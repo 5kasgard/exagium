@@ -1,0 +1,12 @@
+FAILED: prop-46202068076-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 97, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    feat_idx = hash_features(X)  # (n, 31)
+               ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 35, in hash_features
+    idx[:, j] = (j * BASE + x[:, j]) & MASK
+                ~~~~~~~~~~~~~~~~~~~~~^~~~~~
+OverflowError: Python integer 2047 out of bounds for uint8
+
