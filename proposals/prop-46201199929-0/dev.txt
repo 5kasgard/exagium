@@ -1,0 +1,12 @@
+FAILED: prop-46201199929-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 187, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    w0, w_lin, V = train_fm(X_train, y_train, config, rng)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 89, in train_fm
+    scores += w_lin[j * 256 + vals]
+                    ~~~~~~~~^~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
