@@ -1,0 +1,15 @@
+FAILED: prop-46194529479-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 195, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    params, acc = train_fm(Z_tr, y_tr, Z_va, y_va, k, lr, L2, max_epochs, SEED + i * 100)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 107, in train_fm
+    gw0, gw, gV = fm_gradients(Z_batch, y_batch, w0, w, V, L2)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in fm_gradients
+    gV = Z.T @ (diff[:, None] * ZV) - Z2.T @ (diff[:, None] * V) + L2 * V
+                                              ~~~~~~~~~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (64,1) (108,4) 
+

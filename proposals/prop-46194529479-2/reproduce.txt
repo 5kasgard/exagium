@@ -1,0 +1,15 @@
+FAILED: prop-46194529479-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    params, val_acc = train_model(X_tr, y_tr, X_val, y_val, d, C, cfg, cfg_rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 109, in train_model
+    logits, h, x_emb = forward(emb, W1, b1, W2, b2, Xb)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in forward
+    idx = (np.arange(d) * 256 + X_batch.T).T  # [B, d]
+           ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (16,) (16,128) 
+
