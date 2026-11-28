@@ -1,0 +1,12 @@
+FAILED: prop-46196445918-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 185, in <module>
+    main()
+  File "/w/train.py", line 151, in main
+    W_base, W_hash, b = train_model(Z_base_train, y_train, H_hash, GRID_EPOCHS, rng)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in train_model
+    X_batch = X[idx]          # (B, 16) uint8
+              ^
+NameError: name 'X' is not defined
+
