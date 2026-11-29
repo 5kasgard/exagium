@@ -1,0 +1,12 @@
+FAILED: prop-46203618547-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 129, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    params = train_model(train_X, train_y, d, H, C, epochs, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 61, in train_model
+    acc += T[j*256 + xb[:, j]]
+             ~~~~~~^~~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
