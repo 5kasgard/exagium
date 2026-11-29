@@ -1,0 +1,9 @@
+FAILED: prop-46272293912-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    dv = (sum_v - v) * probs[:, :, None]  # (bsz, R)
+         ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,4) (256,2,1) 
+
