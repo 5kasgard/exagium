@@ -1,0 +1,12 @@
+FAILED: prop-46264060121-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 301, in <module>
+    main()
+  File "/w/train.py", line 275, in main
+    params = train_fm(X_tr, y_tr, X_val, y_val, col_types, k, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 197, in train_fm
+    m, v = m_states['ord_w'][j], v_states['ord_w'][j]
+                                 ~~~~~~~~~~~~~~~~~^^^
+IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed
+
