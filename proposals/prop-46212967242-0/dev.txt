@@ -1,0 +1,12 @@
+FAILED: prop-46212967242-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 160, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    h = np.array([hash_idx(p_idx, v1[i], v2[i], K) for i in range(bs)], dtype=np.int32)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 24, in hash_idx
+    h = (h * 0x85ebca6b) & 0xFFFFFFFF
+         ~~^~~~~~~~~~~~
+OverflowError: Python integer 2246822507 out of bounds for uint8
+
