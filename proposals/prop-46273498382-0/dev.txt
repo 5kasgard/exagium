@@ -1,0 +1,12 @@
+FAILED: prop-46273498382-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 238, in <module>
+    main()
+  File "/w/train.py", line 170, in main
+    T, bias = train_one(X_all, y_all, d, E, C, lr, rng)  # but train_one expects X_train, y_train
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 84, in train_one
+    Z_batch = np.concatenate([emb[j][X_batch[:, j]] for j in range(d)], axis=1)
+                                     ^^^^^^^
+NameError: name 'X_batch' is not defined. Did you mean: 'Z_batch'?
+
