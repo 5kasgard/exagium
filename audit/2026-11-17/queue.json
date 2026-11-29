@@ -27670,7 +27670,7 @@
    "id": "K96",
    "title": "Worker cards: pure pre-call size check with sourced limits, in a new cards module",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-29T11:41:40Z",
@@ -27737,13 +27737,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-11-29T11:45:26Z",
+     "worker": "worker-46258766655",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "c11509c70ecaf6f4",
-   "work_types_at": "2026-11-29T11:41:49Z"
+   "work_types_at": "2026-11-29T11:41:49Z",
+   "claimed_by": "worker-46258766655",
+   "claimed_at": "2026-11-29T11:45:26Z",
+   "lease_until": "2026-11-29T13:45:26Z"
   },
   {
    "id": "K97",
