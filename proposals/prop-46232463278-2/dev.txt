@@ -1,0 +1,9 @@
+FAILED: prop-46232463278-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 154, in main
+    T = W1.reshape(d, 256, W).astype(np.float32)
+        ^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 31648 into shape (16,256,32)
+
