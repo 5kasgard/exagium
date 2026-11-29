@@ -1,0 +1,12 @@
+FAILED: prop-46300720923-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    W, b = train_lda(X_train_z, y_train, C, lam)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 52, in train_lda
+    b = -0.5 * np.sum(class_means * W, axis=0) + np.log(priors)
+                      ~~~~~~~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (10,64) (64,10) 
+
