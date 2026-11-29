@@ -1,0 +1,15 @@
+FAILED: prop-46214653077-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 58, in main
+    indices[i] = compute_indices(X[i])
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 38, in compute_indices
+    inds.append(fnv1a_ngram(1, j, [x[j]]))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 31, in fnv1a_ngram
+    h ^= b; h = (h * FNV_PRIME) & MASK32
+    ^^^^^^
+OverflowError: Python integer 3950255460 out of bounds for uint8
+
