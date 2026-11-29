@@ -1,0 +1,9 @@
+FAILED: prop-46216823805-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 40, in main
+    emb = (rng.uniform(-1, 1, (d, 256, E)) * math.sqrt(6.0 / (256 + E))).astype(np.float32)
+                                       ^
+UnboundLocalError: cannot access local variable 'E' where it is not associated with a value
+
