@@ -27665,6 +27665,77 @@
    },
    "work_types_key": "4580435b837c28e5",
    "work_types_at": "2026-11-28T07:09:32Z"
+  },
+  {
+   "id": "K96",
+   "title": "Worker cards: pure pre-call size check with sourced limits, in a new cards module",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20a",
+   "generated_at": "2026-11-29T11:41:40Z",
+   "code": {
+    "files": [
+     "worker/cards.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/repo_index.py",
+     "router/engines.py"
+    ],
+    "new": [
+     "worker/cards.py"
+    ]
+   },
+   "touches": [
+    "worker/cards.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/cards.py (under 80 lines, standard library only) with CARDS, a dict keyed by (pool, model) whose values hold max_input_chars and max_output_tokens. Each number must have a 'source' string naming a provider doc or a ledger/calls.jsonl measurement; leave a field None when no source exists. Add check_size(card_key, prompt_chars, max_tokens) returning (ok, reason): ok is False when the prompt exceeds the measured input size or the requested output budget exceeds the measured output budget, and True with a reason when the card has no limit. Add to worker/test_worker.py a test that check_size refuses a prompt one character over max_input_chars, accepts one at the limit, and returns True for a key with no card.",
+   "refs": [
+    "queue P20a",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K97",
+   "title": "Router: refuse paid calls whose prompt exceeds the declared input limit",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20a",
+   "generated_at": "2026-11-29T11:41:40Z",
+   "code": {
+    "files": [
+     "router/engines.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/slots.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "router/engines.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/engines.py, make paid_guard(engine, prompt_chars, max_tokens) raise Refused before any request when the engine's declared max input chars is known and prompt_chars exceeds it. Take the limit from a module-level dict named PAID_INPUT_LIMITS that holds only entries with a sourced value; leave the other engines unchanged. Add a test in router/test_router.py that a paid_guard call over the limit raises Refused and that one under the limit does not raise.",
+   "refs": [
+    "queue P20a",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
