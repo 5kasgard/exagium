@@ -27731,7 +27731,7 @@
    "id": "K97",
    "title": "Router: refuse paid calls whose prompt exceeds the declared input limit",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-29T11:41:40Z",
@@ -27766,13 +27766,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.914; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-11-29T11:42:39Z",
+     "worker": "worker-46258560528",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "076256ec38291e2a",
-   "work_types_at": "2026-11-29T11:41:49Z"
+   "work_types_at": "2026-11-29T11:41:49Z",
+   "claimed_by": "worker-46258560528",
+   "claimed_at": "2026-11-29T11:42:39Z",
+   "lease_until": "2026-11-29T13:42:39Z"
   }
  ],
  "batches": [
