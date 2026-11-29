@@ -222,6 +222,13 @@ class SpendCaps(unittest.TestCase):
                 engines.compat_call("cerebras", "m", "x" * (engines.PAID["cerebras"]["prompt_chars"] + 1))
         self.assertEqual(self.sent, [])
 
+    def test_prompt_over_declared_input_limit_is_refused(self):
+        with self.env(ROUTER_PAID_POOLS="cerebras", ROUTER_USAGE_LOG=self.log), \
+                mock.patch.dict(engines.PAID_INPUT_LIMITS, {"cerebras": 10}):
+            with self.assertRaises(engines.Refused):
+                engines.paid_guard("cerebras", 11, 10)
+            engines.paid_guard("cerebras", 10, 10)
+
     def test_no_log_means_refused(self):
         with self.env(ROUTER_PAID_POOLS="cerebras"):
             os.environ.pop("ROUTER_USAGE_LOG", None)
