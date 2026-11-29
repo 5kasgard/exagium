@@ -27801,6 +27801,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-11-29T11:44:56Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #265 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model: The diff adds an empty sourced-limits dict and a guard that raises Refused before any request when a declared limit is exceeded, leaves other engines unchanged, and adds a test covering over-limit and under-limit calls, with no network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
