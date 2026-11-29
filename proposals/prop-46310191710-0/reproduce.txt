@@ -1,0 +1,10 @@
+FAILED: prop-46310191710-0 on adult: train.py exited 1:
+num_features=116, embed_dim=8
+Traceback (most recent call last):
+  File "/w/train.py", line 185, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    mu, sd, _ = ordinal_params[j]
+                ~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+

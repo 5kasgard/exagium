@@ -1,0 +1,9 @@
+FAILED: prop-46310191710-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 70, in <module>
+    main()
+  File "/w/train.py", line 43, in main
+    scores = log_prior[None, :] + np.sum(log_lik[:, X_te.T, np.arange(d)], axis=2).T
+                                         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (64,574) (64,) 
+
