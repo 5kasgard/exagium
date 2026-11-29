@@ -5,6 +5,22 @@
    "propose-46203618547": "c5097e068acfa12979bb6bef8609cd1442e6e5b1deae8af30061b26d1b85f2b1"
   }
  },
+ "anthropic": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "split-46204218529": 6
+  },
+  "pending_usd": {
+   "split-46204218529": 0.036
+  },
+  "reserved": 6,
+  "runs": [
+   "split-46204218529"
+  ],
+  "tokens": 0
+ },
  "nvidia": {
   "calls": 3,
   "neurons": 0.0,
@@ -16,10 +32,13 @@
   "calls": 0,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 4,
+  "pending_calls": {
+   "split-46204218529": 1
+  },
+  "reserved": 5,
   "runs": [
-   "gen-46204218529"
+   "gen-46204218529",
+   "split-46204218529"
   ],
   "tokens": 0
  }
