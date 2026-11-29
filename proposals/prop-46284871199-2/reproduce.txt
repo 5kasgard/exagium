@@ -1,0 +1,12 @@
+FAILED: prop-46284871199-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    key_arr3, cls_arr3 = build_table(keys3, cls3, SIZE3, EMPTY3)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 30, in build_table
+    idx = key & (size - 1)
+          ~~~~^~~~~~~~~~~~
+OverflowError: Python integer 65535 out of bounds for uint8
+
