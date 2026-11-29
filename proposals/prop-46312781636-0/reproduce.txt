@@ -1,0 +1,14 @@
+FAILED: prop-46312781636-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 169, in <module>
+    main()
+  File "/w/train.py", line 147, in main
+    params, acc = train_model(X_tr, y_tr, X_val, y_val, d, C, k, lr, MAX_EPOCHS_TUNE, L2, BATCH, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 123, in train_model
+    train_epoch(X_tr, y_tr, W_lin, b, V, C, k, lr, l2, batch, rng, state, step)
+  File "/w/train.py", line 62, in train_epoch
+    logits = b[None, :] + np.sum(W_lin[np.arange(d)[:,None], xb.T, :], axis=0).T
+                                                 ^
+NameError: name 'd' is not defined. Did you mean: 'id'?
+
