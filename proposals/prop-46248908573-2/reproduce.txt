@@ -1,0 +1,13 @@
+FAILED: prop-46248908573-2 on text: train.py exited 1:
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    grad_b_conv[f] = grad_h[:, :, f].sum(axis=0)
+    ~~~~~~~~~~~^^^
+ValueError: setting an array element with a sequence.
+
