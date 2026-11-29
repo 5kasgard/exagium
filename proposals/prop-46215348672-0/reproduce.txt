@@ -1,0 +1,9 @@
+FAILED: prop-46215348672-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 144, in <module>
+    main()
+  File "/w/train.py", line 136, in main
+    header = struct.pack("<iiiif", MAGIC, d, S, best_lr, init_score)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: required argument is not an integer
+
