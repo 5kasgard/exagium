@@ -1,0 +1,12 @@
+FAILED: prop-46322327881-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    logits, h, flat = forward(Xb)
+                      ^^^^^^^^^^^
+  File "/w/train.py", line 57, in forward
+    e = emb[X_batch]                 # advanced indexing works
+        ~~~^^^^^^^^^
+IndexError: index 42 is out of bounds for axis 0 with size 14
+
