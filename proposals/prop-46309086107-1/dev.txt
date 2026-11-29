@@ -1,0 +1,9 @@
+FAILED: prop-46309086107-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    dconv_out_flat = dconv_out.reshape(-1, PATCH_DIM)          # (m*64, 9)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 32768 into shape (9)
+
