@@ -27743,7 +27743,7 @@
    "id": "K97",
    "title": "Router: refuse paid calls whose prompt exceeds the declared input limit",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-29T11:41:40Z",
@@ -27786,16 +27786,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/265",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46258560528",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46258560528",
+     "at": "2026-11-29T11:44:11Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "076256ec38291e2a",
-   "work_types_at": "2026-11-29T11:41:49Z",
-   "claimed_by": "worker-46258560528",
-   "claimed_at": "2026-11-29T11:42:39Z",
-   "lease_until": "2026-11-29T13:42:39Z"
+   "work_types_at": "2026-11-29T11:41:49Z"
   }
  ],
  "batches": [
