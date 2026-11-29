@@ -1,0 +1,9 @@
+FAILED: prop-46302858915-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 101, in main
+    g_V[:, c, f] = (z.T @ (g_c[:, None] * (sum_lat[:, None] - z * v_cf[None, :]))).astype(np.float32)
+    ~~~^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,64) into shape (64,)
+
