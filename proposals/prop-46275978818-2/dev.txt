@@ -1,0 +1,12 @@
+FAILED: prop-46275978818-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    logits, h, e = forward(Xb)
+                   ^^^^^^^^^^^
+  File "/w/train.py", line 56, in forward
+    e = emb[Xb]                       # (batch, d, E)
+        ~~~^^^^
+IndexError: index 115 is out of bounds for axis 0 with size 16
+
