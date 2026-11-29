@@ -1,0 +1,9 @@
+FAILED: prop-46319067438-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 195, in <module>
+    main()
+  File "/w/train.py", line 140, in main
+    gv_ord[idx, f] = np.dot(grad_logits, sum_v[:, f] - vf) + L2 * v_ord[idx, f]
+                                         ^^^^^
+NameError: name 'sum_v' is not defined
+

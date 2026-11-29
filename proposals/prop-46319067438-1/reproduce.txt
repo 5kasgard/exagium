@@ -1,0 +1,16 @@
+FAILED: prop-46319067438-1 on optdigits: train.py exited 1:
+Learning quantization thresholds...
+Traceback (most recent call last):
+  File "/w/train.py", line 118, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    thresholds[j] = find_thresholds(X_tune[:, j], y_tune, C, BINS)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 45, in find_thresholds
+    mi = mutual_info(x_bin, y, C)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 33, in mutual_info
+    return float(np.sum(pxy[nz] * np.log(pxy[nz] / (px[None, :][nz] * py[:, None][nz]))))
+                                                    ~~~~~~~~~~~^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 10
+
