@@ -27670,7 +27670,7 @@
    "id": "K96",
    "title": "Worker cards: pure pre-call size check with sourced limits, in a new cards module",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-29T11:41:40Z",
@@ -27708,13 +27708,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.593; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-11-29T11:42:14Z",
+     "worker": "worker-46258521188",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "c11509c70ecaf6f4",
-   "work_types_at": "2026-11-29T11:41:49Z"
+   "work_types_at": "2026-11-29T11:41:49Z",
+   "claimed_by": "worker-46258521188",
+   "claimed_at": "2026-11-29T11:42:14Z",
+   "lease_until": "2026-11-29T13:42:14Z"
   },
   {
    "id": "K97",
