@@ -349,8 +349,17 @@
  "cloudflare": {
   "calls": 1,
   "neurons": 266.22637939453125,
-  "reserved": 0,
-  "runs": [],
+  "neurons_reserved": 600,
+  "pending": {
+   "worker-46258815271": 600
+  },
+  "pending_calls": {
+   "worker-46258815271": 1
+  },
+  "reserved": 1,
+  "runs": [
+   "worker-46258815271"
+  ],
   "tokens": 6374
  },
  "groq": {
@@ -374,9 +383,10 @@
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-46257548989": 3,
-   "worker-46258766655": 2
+   "worker-46258766655": 2,
+   "worker-46258815271": 1
   },
-  "reserved": 156,
+  "reserved": 157,
   "runs": [
    "propose-46204252871",
    "propose-46205212985",
@@ -430,7 +440,8 @@
    "propose-46257548989",
    "worker-46258521188",
    "worker-46258560528",
-   "worker-46258766655"
+   "worker-46258766655",
+   "worker-46258815271"
   ],
   "tokens": 1953898
  },
@@ -438,8 +449,10 @@
   "calls": 5,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 603,
+  "pending_calls": {
+   "worker-46258815271": 4
+  },
+  "reserved": 607,
   "runs": [
    "gen-46204218529",
    "split-46204218529",
@@ -641,7 +654,8 @@
    "classify-46258437341",
    "gen-46258711486",
    "split-46258711486",
-   "classify-46258711486"
+   "classify-46258711486",
+   "worker-46258815271"
   ],
   "tokens": 906
  },
