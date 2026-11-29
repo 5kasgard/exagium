@@ -1,0 +1,8 @@
+FAILED: prop-46320196118-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 75, in main
+    dhidden *= (conv_out > 0)
+ValueError: non-broadcastable output operand with shape (64,1,32) doesn't match the broadcast shape (64,16,32)
+
