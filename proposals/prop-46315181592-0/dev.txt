@@ -1,0 +1,11 @@
+FAILED: prop-46315181592-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 165, in <module>
+    main()
+  File "/w/train.py", line 142, in main
+    params = train_one(X_train, y_train, d, k, C, lr, epochs, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in train_one
+    grad_linear[j, vals] += grad_lin[:, None]
+ValueError: non-broadcastable output operand with shape (64,) doesn't match the broadcast shape (64,64)
+
