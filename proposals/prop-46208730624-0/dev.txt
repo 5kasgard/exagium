@@ -1,0 +1,12 @@
+FAILED: prop-46208730624-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    params, acc = train_eval(X_tr, y_tr, X_val, y_val, d, C, cfg["E"], cfg["H"], cfg["lr"], cfg["L2"], epochs, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 51, in train_eval
+    e = emb[:, xb.T, :].transpose(1, 0, 2).reshape(len(yb), d * E)  # (B, d*E)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
