@@ -1,0 +1,12 @@
+FAILED: prop-46245921414-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 129, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    Z_tr = make_features(X_tr, D)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 53, in make_features
+    key = bytes([start]) + ctx[start:start+length]
+          ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+numpy._core._exceptions._UFuncNoLoopError: ufunc 'add' did not contain a loop with signature matching types (dtype('S1'), dtype('uint8')) -> None
+
