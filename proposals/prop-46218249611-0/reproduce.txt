@@ -1,0 +1,15 @@
+FAILED: prop-46218249611-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 180, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    w0, w, V = train_fm(Z_tr, y_tr, k, lr, l2, BATCH, epochs, m_rng)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 104, in train_fm
+    logits = fm_forward(z, w0, w, V, k)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 71, in fm_forward
+    inter = 0.5 * (sum_sq - sum_v_sq_x_sq)
+                   ~~~~~~~^~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,) (64,4) 
+
