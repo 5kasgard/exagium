@@ -1,0 +1,16 @@
+FAILED: prop-46288829709-0 on adult: train.py exited 1:
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/w/train.py", line 300, in <module>
+    main()
+  File "/w/train.py", line 207, in main
+    acc, params = train_one(X_tr, y_tr, X_val, y_val, K, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 185, in train_one
+    v[i] *= 0.999; v[i] += 0.001 * gr * gr
+                   ~^^^
+ValueError: setting an array element with a sequence.
+

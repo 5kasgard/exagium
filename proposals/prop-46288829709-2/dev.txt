@@ -1,0 +1,9 @@
+FAILED: prop-46288829709-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 110, in <module>
+    main()
+  File "/w/train.py", line 94, in main
+    m *= 0.9; m += 0.1 * gr
+              ^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (256,16) (16,65) (256,16) 
+
