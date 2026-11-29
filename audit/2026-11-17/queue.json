@@ -27850,7 +27850,7 @@
    "id": "R105",
    "title": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output bud",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "generated_from": "K96",
    "generated_at": "2026-11-29T11:45:13Z",
@@ -27892,16 +27892,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/266",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46258815271",
+     "edits": 2,
+     "why": [
+      "claims from text anyone can write (Q&A): merged only by a person"
+     ],
+     "worker": "worker-46258815271",
+     "at": "2026-11-29T11:49:46Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "8129290a31b15709",
-   "work_types_at": "2026-11-29T11:45:28Z",
-   "claimed_by": "worker-46258815271",
-   "claimed_at": "2026-11-29T11:45:49Z",
-   "lease_until": "2026-11-29T13:45:49Z"
+   "work_types_at": "2026-11-29T11:45:28Z"
   }
  ],
  "batches": [
