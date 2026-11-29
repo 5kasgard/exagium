@@ -1,0 +1,9 @@
+FAILED: prop-46210375766-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 213, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    w_lin = rng.uniform(-0.01, 0.01).astype(np.float32)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'float' object has no attribute 'astype'
+
