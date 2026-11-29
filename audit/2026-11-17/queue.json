@@ -27822,6 +27822,39 @@
    },
    "work_types_key": "076256ec38291e2a",
    "work_types_at": "2026-11-29T11:41:49Z"
+  },
+  {
+   "id": "R105",
+   "title": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output bud",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K96",
+   "generated_at": "2026-11-29T11:45:13Z",
+   "research": {
+    "question": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output budget before making a model call?",
+    "queries": [
+     "LLM API maximum input tokens output tokens documentation",
+     "OpenAI context window max output tokens",
+     "Anthropic Claude context window max output tokens",
+     "pre-call token limit validation LLM API",
+     "characters per token estimation LLM limits"
+    ]
+   },
+   "touches": [
+    "research/cards/R105.md"
+   ],
+   "refs": [
+    "queue K96",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K96. Why: It identifies sourced provider limits and validation practices needed to populate worker/cards.py and test check_size.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
