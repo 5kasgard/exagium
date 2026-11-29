@@ -1,0 +1,9 @@
+FAILED: prop-46231505299-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 88, in <module>
+    main()
+  File "/w/train.py", line 35, in main
+    cols = X[:, j] + j * 256
+           ~~~~~~~~^~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
