@@ -345,14 +345,28 @@
   "runs": [],
   "tokens": 6374
  },
+ "groq": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "worker-46258521188": 1
+  },
+  "reserved": 1,
+  "runs": [
+   "worker-46258521188"
+  ],
+  "tokens": 0
+ },
  "nvidia": {
   "calls": 150,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-46257548989": 3
+   "propose-46257548989": 3,
+   "worker-46258521188": 2
   },
-  "reserved": 150,
+  "reserved": 152,
   "runs": [
    "propose-46204252871",
    "propose-46205212985",
@@ -403,7 +417,8 @@
    "propose-46252455558",
    "propose-46255012035",
    "propose-46256145400",
-   "propose-46257548989"
+   "propose-46257548989",
+   "worker-46258521188"
   ],
   "tokens": 1953898
  },
