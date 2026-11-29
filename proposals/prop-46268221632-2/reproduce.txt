@@ -1,0 +1,15 @@
+FAILED: prop-46268221632-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    flat_emb, W, b = train_split(X_train, y_train, d, E, C, lr, GRID_EPOCHS, rng_config)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 84, in train_split
+    _, demb, dW, db = loss_and_grad(Xb, yb, flat_emb, W, b, d, E, C, l2)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in loss_and_grad
+    idx = X[:, j] + j * 256
+          ~~~~~~~~^~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
