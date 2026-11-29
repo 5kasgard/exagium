@@ -1,0 +1,9 @@
+FAILED: prop-46219224338-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    nodes, root = build_tree(X_train, y_train, 0, depth, [], list(range(X.shape[1])))
+    ^^^^^^^^^^^
+TypeError: cannot unpack non-iterable int object
+
