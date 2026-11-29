@@ -1,0 +1,12 @@
+FAILED: prop-46287292122-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 90, in main
+    flat, h, h_relu, logits = forward(xb)
+                              ^^^^^^^^^^^
+  File "/w/train.py", line 59, in forward
+    e = emb[X_idx, np.arange(d)]  # advanced indexing: emb[X_idx, feature_index]
+        ~~~^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 173 is out of bounds for axis 0 with size 14
+
