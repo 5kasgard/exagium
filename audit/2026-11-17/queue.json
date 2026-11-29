@@ -27827,7 +27827,7 @@
    "id": "R105",
    "title": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output bud",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K96",
    "generated_at": "2026-11-29T11:45:13Z",
@@ -27854,7 +27854,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-11-29T11:45:16Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.987; controls 0.987/0.002"
+    }
+   ]
   }
  ],
  "batches": [
