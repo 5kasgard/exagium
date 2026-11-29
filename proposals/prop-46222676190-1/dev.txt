@@ -1,0 +1,9 @@
+FAILED: prop-46222676190-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 106, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    gV[:, f, c] = z.T @ gSc - (z * z).T @ (g[:, c] * V_f[:, c])
+                                           ~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (51,) (64,) 
+
