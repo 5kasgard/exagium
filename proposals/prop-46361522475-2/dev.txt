@@ -1,0 +1,10 @@
+FAILED: prop-46361522475-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    train_epoch(X_train, y_train, token_emb, pos_emb, W, b, rng)
+  File "/w/train.py", line 34, in train_epoch
+    h += token_emb[xb[:, j]] + pos_emb[j]
+ValueError: operands could not be broadcast together with shapes (64,32) (64,16) (64,32) 
+

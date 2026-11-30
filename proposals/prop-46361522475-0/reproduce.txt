@@ -1,0 +1,9 @@
+FAILED: prop-46361522475-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 78, in main
+    p[np.arange(m), yy] -= 1.0
+    ~^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
