@@ -1,0 +1,12 @@
+FAILED: prop-46531420485-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    acc, params = train_one(X_tr, y_tr, X_va, y_va, d, C, E, H, rng_cfg)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in train_one
+    cat = Emb[xb, np.arange(d)].reshape(n_b, d * E)
+          ~~~^^^^^^^^^^^^^^^^^^
+IndexError: index 28 is out of bounds for axis 0 with size 14
+
