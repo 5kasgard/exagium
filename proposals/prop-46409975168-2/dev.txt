@@ -1,0 +1,17 @@
+FAILED: prop-46409975168-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    W, bias = train_full(X_train, y_train, cfg["M"], C, cfg["lr"], cfg["l2"], cfg["batch"], cfg["epochs"], SEED + i)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in train_full
+    indices_list = [ngram_indices(x, M) for x in X]
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in ngram_indices
+    h = fnv1a(context[i:i+L], L)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 15, in fnv1a
+    h ^= b
+OverflowError: Python integer 67918732 out of bounds for uint8
+
