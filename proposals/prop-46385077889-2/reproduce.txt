@@ -1,0 +1,9 @@
+FAILED: prop-46385077889-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    T1[j, vals] = E[j][maps[j, vals]]
+                       ~~~~^^^^^^^^^
+TypeError: list indices must be integers or slices, not tuple
+
