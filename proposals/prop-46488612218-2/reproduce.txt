@@ -1,0 +1,12 @@
+FAILED: prop-46488612218-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 205, in <module>
+    main()
+  File "/w/train.py", line 175, in main
+    params, val_acc = train_model(X_tr, y_tr, X_val, y_val, d, E, H, C, lr, l2, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 103, in train_model
+    grad_W1 = flat.T @ g + l2 * W1
+              ~~~~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (128,65) (128,32) 
+
