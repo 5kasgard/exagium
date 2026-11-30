@@ -1,0 +1,13 @@
+FAILED: prop-46503044237-0 on adult: train.py exited 1:
+/w/train.py:55: RuntimeWarning: invalid value encountered in divide
+  left_gini = 1.0 - (left0/left_tot)**2 - (left1/left_tot)**2
+/w/train.py:56: RuntimeWarning: invalid value encountered in divide
+  right_gini = 1.0 - (right0/right_tot)**2 - (right1/right_tot)**2
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 111, in main
+    body += struct.pack("<bBiiif", feat, thresh, left, right, is_leaf, p0, p1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 6 items for packing (got 7)
+
