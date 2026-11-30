@@ -1,0 +1,9 @@
+FAILED: prop-46328317014-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    grad_col_reshaped = grad_col.reshape(B, d, K, E)
+                                         ^
+NameError: name 'B' is not defined. Did you mean: 'b'?
+
