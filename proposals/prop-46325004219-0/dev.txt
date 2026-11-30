@@ -1,0 +1,9 @@
+FAILED: prop-46325004219-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 140, in <module>
+    main()
+  File "/w/train.py", line 136, in main
+    out += struct.pack("<h b i i b", feature, threshold, left, right, leaf_class)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'b' format requires -128 <= number <= 127
+
