@@ -1,0 +1,9 @@
+FAILED: prop-46443918912-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 196, in <module>
+    main()
+  File "/w/train.py", line 79, in main
+    linear += w_cat[c_i][x_cat[:, c]]
+                         ~~~~~^^^^^^
+IndexError: index 8 is out of bounds for axis 1 with size 8
+
