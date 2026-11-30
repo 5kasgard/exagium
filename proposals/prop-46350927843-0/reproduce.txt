@@ -1,0 +1,9 @@
+FAILED: prop-46350927843-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 33, in main
+    idx = X + np.arange(d, dtype=np.uint8) * 256  # (n, d)
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
