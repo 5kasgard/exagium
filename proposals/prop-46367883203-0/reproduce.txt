@@ -1,0 +1,12 @@
+FAILED: prop-46367883203-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 149, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    acc = accuracy(Z_val, y_val, params, H, C)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 92, in accuracy
+    logits = Z @ W1 + b1
+             ~~^~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 108 is different from 106)
+
