@@ -1,0 +1,15 @@
+FAILED: prop-46372818105-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 150, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    splits, leaf_logits = build_tree(X_tr, y_tr, depth, d, C)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 87, in build_tree
+    gain, thresh = gini_gain(hist0, hist1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 51, in gini_gain
+    lg0[mask] = l0[mask] / lt[mask]
+                ~~^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
