@@ -1,0 +1,12 @@
+FAILED: prop-46369393413-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 129, in <module>
+    main()
+  File "/w/train.py", line 109, in main
+    grads = backward(logits, yb, flat, e)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 80, in backward
+    grad_W2 = flat.T @ grad_logits + L2 * W2
+              ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,65) (64,65) 
+
