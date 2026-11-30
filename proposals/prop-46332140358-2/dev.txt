@@ -1,0 +1,9 @@
+FAILED: prop-46332140358-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 56, in main
+    lin_scores += linear[j, xb[:, j], :]   # (B, C)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (65,) doesn't match the broadcast shape (64,65)
+
