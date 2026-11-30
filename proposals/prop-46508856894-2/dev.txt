@@ -1,0 +1,12 @@
+FAILED: prop-46508856894-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    acc = eval_model(Z_val, y_val, C, H, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in eval_model
+    logits = Z @ W1 + b1
+             ~~^~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 989 is different from 969)
+

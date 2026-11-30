@@ -1,0 +1,12 @@
+FAILED: prop-46508856894-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 154, in main
+    Z_train, enc = encode(card, X_train_raw)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 41, in encode
+    Z = np.concatenate([E[X[:, j]] for j, E in enumerate(enc)], axis=1).astype(np.float32)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+
