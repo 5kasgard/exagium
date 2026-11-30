@@ -1,0 +1,12 @@
+FAILED: prop-46376417643-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 198, in <module>
+    main()
+  File "/w/train.py", line 164, in main
+    acc, params = train_mlp(X_tr, y_tr, X_va, y_va, cat_cols, ord_cols, cat_maps, ord_stats, E, H, TUNE_EPOCHS)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in train_mlp
+    emb = [rng.uniform(-1, 1, (len(cat_maps[j]) + 1, E)).astype(np.float32) * math.sqrt(6.0 / (len(cat_maps[j]) + 1))
+                                   ~~~~~~~~^^^
+IndexError: list index out of range
+
