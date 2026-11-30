@@ -1,0 +1,15 @@
+FAILED: prop-46363577649-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 186, in <module>
+    main()
+  File "/w/train.py", line 171, in main
+    val_acc, params = train_model(X_train, y_train, X_val, y_val, H1, H2, C, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 129, in train_model
+    dE, db1, dW2, db2, dW3, db3 = loss_and_grad(logits, yb, h1, h1_relu, h2, h2_relu, E, W2, W3, L2)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 84, in loss_and_grad
+    idx = X_batch[i, j]
+          ^^^^^^^
+NameError: name 'X_batch' is not defined. Did you mean: 'y_batch'?
+
