@@ -1,0 +1,12 @@
+FAILED: prop-46345643098-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    grad_conv_W = np.einsum('mij,mik->fjk', col_flat, grad_relu_t) + L2 * conv_W
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: einstein sum subscripts string included output subscript 'f' which never appeared in an input
+

@@ -1,0 +1,11 @@
+FAILED: prop-46345643098-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 203, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    scores, lat, sum_v, sum_v_sq = forward(X_batch)
+                                   ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in forward
+    scores += inter
+ValueError: operands could not be broadcast together with shapes (64,14,2) (64,1,2,4) (64,14,2) 
+
