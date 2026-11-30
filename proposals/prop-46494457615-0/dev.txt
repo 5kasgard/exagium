@@ -1,0 +1,9 @@
+FAILED: prop-46494457615-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    grad_V[:, f] = (z.T @ (grad_logits[:, None] * term)) / BATCH + L2 * V[:, f]
+    ~~~~~~^^^^^^
+ValueError: could not broadcast input array from shape (108,108) into shape (108,)
+
