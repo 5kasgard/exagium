@@ -1,0 +1,8 @@
+FAILED: prop-46405065392-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    grad_h[:, i, :] += grad_h_pool * mask
+ValueError: non-broadcastable output operand with shape (64,16) doesn't match the broadcast shape (64,64,16)
+
