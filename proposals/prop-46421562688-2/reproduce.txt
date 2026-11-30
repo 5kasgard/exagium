@@ -1,0 +1,9 @@
+FAILED: prop-46421562688-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 72, in main
+    e = emb[xb]                       # shape (bs, d, E)
+        ~~~^^^^
+IndexError: index 32 is out of bounds for axis 0 with size 16
+

@@ -1,0 +1,12 @@
+FAILED: prop-46421562688-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    bias, w, V = train_fm(X_tr, y_tr, k, lr, epochs, rng)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 73, in train_fm
+    gV = gV.sum(axis=0) + L2 * V
+         ~~~~~~~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (14,4) (14,256,4) 
+
