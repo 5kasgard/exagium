@@ -1,0 +1,12 @@
+FAILED: prop-46364830351-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 169, in main
+    preds = evaluate_tree(nodes, X_tune)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 141, in evaluate_tree
+    right = node[6]
+            ~~~~^^^
+IndexError: tuple index out of range
+
