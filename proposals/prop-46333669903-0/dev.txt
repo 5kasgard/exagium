@@ -1,0 +1,9 @@
+FAILED: prop-46333669903-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    W_b = W[:, xb.T, :].transpose(1, 0, 2)          # (B, d, C)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
