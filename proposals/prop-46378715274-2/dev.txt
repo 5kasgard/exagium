@@ -1,0 +1,16 @@
+FAILED: prop-46378715274-2 on text: train.py exited 1:
+Trying E=8, H=32
+Traceback (most recent call last):
+  File "/w/train.py", line 169, in <module>
+    main()
+  File "/w/train.py", line 138, in main
+    params = train_model(X_train, y_train, d, C, E, H, rng, epochs, BATCH, LR, L2)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 68, in train_model
+    logits, h, x_cat = forward(xi)
+                       ^^^^^^^^^^^
+  File "/w/train.py", line 47, in forward
+    x_emb = emb[x_idx.reshape(-1)].reshape(batch, d, E)
+            ~~~^^^^^^^^^^^^^^^^^^^
+IndexError: index 114 is out of bounds for axis 0 with size 16
+
