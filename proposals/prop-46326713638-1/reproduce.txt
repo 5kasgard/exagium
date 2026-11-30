@@ -1,0 +1,12 @@
+FAILED: prop-46326713638-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 106, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    train_Z = one_hot_encode(train_X, d, CATEGORIES)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 27, in one_hot_encode
+    Z[np.arange(n), j * cat + vals] = 1.0
+                    ~~~~~~~~^~~~~~
+OverflowError: Python integer 272 out of bounds for uint8
+

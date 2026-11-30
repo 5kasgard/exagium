@@ -1,0 +1,9 @@
+FAILED: prop-46326713638-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 104, in main
+    term2 = (Zb ** 2).T @ (g[:, None] * V[:, :, c])  # D x K
+                           ~~~~~~~~~~~^~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,1) (116,4) 
+

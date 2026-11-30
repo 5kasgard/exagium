@@ -1,0 +1,9 @@
+FAILED: prop-46326713638-2 on text: train.py exited 1:
+Precomputing n-gram hashes...
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 47, in main
+    h ^= ctx[start + k]
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
