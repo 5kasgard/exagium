@@ -1,0 +1,8 @@
+FAILED: prop-46370806680-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 69, in <module>
+    main()
+  File "/w/train.py", line 41, in main
+    h ^= b
+OverflowError: Python integer 67918732 out of bounds for uint8
+

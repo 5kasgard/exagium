@@ -1,0 +1,9 @@
+FAILED: prop-46370806680-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    Z = np.concatenate(Z_list, axis=1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+
