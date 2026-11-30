@@ -1,0 +1,9 @@
+FAILED: prop-46463101197-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 69, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    out = struct.pack("<5if", magic, d, D, C, GAMMA)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 6 items for packing (got 5)
+
