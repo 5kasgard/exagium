@@ -1,0 +1,9 @@
+FAILED: prop-46383113888-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    g_inter_E = (S - E[j, v]) @ W_int.T * grad_out.sum(axis=1, keepdims=True)  # WRONG: need per-class
+                ~~~~~~~~~~~~~~^~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 8)
+
