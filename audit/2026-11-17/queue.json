@@ -30342,7 +30342,7 @@
    "title": "Finding G2-F134 + G2-F135 in worker/repo_index.py: tested_by maps only same-directory tests",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30484,13 +30484,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-01T23:25:51Z",
+     "worker": "worker-46769639619",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "8eb78a4a362a7e81",
-   "work_types_at": "2026-12-01T23:25:33Z"
+   "work_types_at": "2026-12-01T23:25:33Z",
+   "claimed_by": "worker-46769639619",
+   "claimed_at": "2026-12-01T23:25:51Z",
+   "lease_until": "2026-12-02T01:25:51Z"
   },
   {
    "id": "K112",
