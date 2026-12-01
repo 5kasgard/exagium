@@ -1,0 +1,34 @@
+# Handoff: chat 2026-12-02 (Claude, after the 27 Nov - 1 Dec usage limit)
+
+## Read
+Everything added 26 Nov ~20Z to 2 Dec: GLM review (audit/reviews/glm-20261127/), MiMo brief (audit/notes/2026-11-27/), issues #239 #251 #254 #256 #258 #264 #267 #269, PRs #157 #253 #259 #268, K89 and P28 results, cards R92-R106. Summary with checked numbers: project doc claude/HANDOFF-chat-2026-12-02-catchup.md.
+
+## Found and fixed (each with evidence)
+1. **Code lane partly broken by our own PR #271** (1 Dec shift): the README-only folder runner/candidates/online-logreg/ made propose.py families() crash and broke runner/test_runner.py::test_readme_lists_all_candidates. So runner/proposals/test_proposals.py (run for every code item, worker/code_job.py CI_TESTS) and test_runner.py failed on main, propose.yml failed (11:47Z), K102 failed 4 times on that alone, K95 on both files. 2 of K103's 3 failures were real reviewer rejects. Fix: **PR #275** (two commits: families() and the test count a folder only once its train.py exists).
+2. **worker.yml land step lost reject reasons**: `[ -e "$f" ] && git add` as the loop's last command exits 1 under -e -o pipefail when an allowed new file was not created; 17 "failed before a note was written" entries (K5, K17, K98, K99). K99's lost reason (run 46667945833): test_online.py read stdout bytes as a path. Fix: **PR #276** (workflow file: owner merge).
+3. **Stub queue.json on main** from gpt-oss PR #252 (invalid JSON, Q01-Q03 and "// ... remaining items unchanged"; nothing read it). **PR #273** deletes it and adds TrackedJsonParses to tests/test_workflows.py (fails with the stub, passes without). PR #253 (a second stub; description did not match diff) closed.
+4. **#258 cache share corrected**: 78.7% ($6.449 writes + $0.645 reads of $9.014), not 64.1%. Comment posted.
+5. **Progress vs activity is now a weekly number** (ERNIE #264 F1): progress_7d in audit/periodic/indicators.py, **PR #274** (revised after review). Reading (7 days to 2026-12-01 20:30Z): 89 closures, **1** a measured result (K89); 60 research cards, 24 code, 2 doc, 2 other; 151 worker attempts, 66 failed, 42 research nulls. No closures 29-30 Nov.
+
+## Measured and recorded in the queue (pilot)
+- P38: 81 of 82 open items carry no job inputs (top types: experiment 24, build 11, held 10, code_change 8). #254 Gap 1 as written (fall back to work_types) is rejected: an executor needs inputs, not a label. Lever: attach inputs to the 24 experiment items first.
+- Filed (origin review): Q86 parked triage (103 parked by last parking run: resplit 54, owner park 18, gate reject 13, no runs 18), Q87 queue.json cost measured before sharding (rule: shard only if lost races cost > 5% of worker runs/week), Q88 adversarial round over fabric/, Q89 ledger vs results of record (K89), Q90 cannot_fail 31 -> 66 classified.
+- K91: moved to done, then reverted to open the same session: its own rule closes it when K101 decides (blocked_by K101).
+- Issues: #251 closed (tracked by Q86), #239 closed not planned; #254 #256 #264 linked to items.
+
+## Independent review
+A fresh agent checked all of the above. It confirmed #273, #276, the queue intake, and the #258 and #253 facts. It found five errors, all fixed the same session: a second test broken by #271 (added to #275); misleading progress classes (#274 revised); the parked count (Q86 and comments corrected); the K91 move (reverted); and the cause attribution overstated in P38 and #264 (corrected). Minor and open: TrackedJsonParses' comment says 167 tracked JSON files, the branch has 166. Q86-Q90 render batch "None".
+
+## Blocked on the owner (merges were refused to this session)
+1. Merge **#275** first (unbreaks main and the code lane), then #273 and #274 (update their branches; their CI failed only on #275's bug), then **#276** (workflow file).
+2. After #275 is on main: reopen K102 and K103 (escalated -> redo), K95, K98, K99 (parked -> decide_open). Do not reopen before: they would fail the same way.
+3. Unchanged owner items: GLM rec 1 (F006, F033, F011, F009 workflow fixes), #268 and #157 as direction (both drafts), Q29 repo settings.
+
+## Open, in order
+1. Owner merges above; reopen the five items.
+2. P38: attach inputs to the 24 experiment-typed open items (largest measured lever).
+3. Q86, then Q90, Q89, Q88, Q87.
+4. Hold new scope (#267 Stage 0 included) until progress_7d shows closures with results rising week on week.
+
+## Spend
+No paid API calls. Claude subscription only.
