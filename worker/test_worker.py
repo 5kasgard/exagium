@@ -1703,6 +1703,30 @@ class PrSync(unittest.TestCase):
 
 
 
+class SplitPiecesExist(unittest.TestCase):
+    """Q86 step 3: pieces_exist reports whether the splitter produced children."""
+
+    def test_true_when_child_exists(self):
+        import split as S
+        q = {"items": [
+            {"id": "K1", "status": "open", "split_tried": "2026-11-20T00:00:00Z"},
+            {"id": "K2", "status": "proposed", "split_from": "K1"},
+        ]}
+        self.assertTrue(S.pieces_exist(q, q["items"][0]))
+
+    def test_false_when_no_child(self):
+        import split as S
+        q = {"items": [
+            {"id": "K1", "status": "open", "split_tried": "2026-11-20T00:00:00Z"},
+        ]}
+        self.assertFalse(S.pieces_exist(q, q["items"][0]))
+
+    def test_false_when_item_has_no_id(self):
+        import split as S
+        q = {"items": [{"status": "open", "split_tried": "2026-11-20T00:00:00Z"}]}
+        self.assertFalse(S.pieces_exist(q, q["items"][0]))
+
+
 class MainRedGate(unittest.TestCase):
     """2026-12-01: main red 11:30-20:36Z; 9 code attempts failed on the shared checks alone (PR #275)."""
     code = {"id": "K", "status": "open", "code": {"files": ["a.py"], "test": "t.py"}}

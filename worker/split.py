@@ -124,6 +124,17 @@ def check(sub, lines, tests):
             "experiment": exp}, None
 
 
+def pieces_exist(q, i):
+    """Return True if at least one item in the queue has split_from == i['id']."""
+    pid = i.get("id")
+    if not pid:
+        return False
+    for item in q.get("items", []):
+        if item.get("split_from") == pid:
+            return True
+    return False
+
+
 def recently_tried(i):
     import datetime as dt
     t = i.get("split_tried")
