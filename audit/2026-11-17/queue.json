@@ -30249,7 +30249,7 @@
    "title": "Finding Z1-F025 in worker/exhaust.py: HTTP-date Retry-After parsed as 21 seconds",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30269,7 +30269,7 @@
     "worker/exhaust.py",
     "worker/test_worker.py"
    ],
-   "next": "Known answer first: add a test to worker/test_worker.py that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/exhaust.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F025 (worker/exhaust.py:[11]): HTTP-date Retry-After parsed as 21 seconds",
+   "next": "Known answer first: add a test to worker/test_worker.py that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/exhaust.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F025 (worker/exhaust.py:[11]): HTTP-date Retry-After parsed as 21 seconds PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/exhaust.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "audit/findings/register.jsonl Z1-F025",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -30306,6 +30306,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:37:42Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #290 not merged: files a person merges, or not the item's own: worker/exhaust.py, worker/test_worker.py; model verdict: reject; model: The HTTP-date fix and its failing test are valid, but the diff also replaces `_NUM.search` with `fullmatch` on the seconds path, which silently changes results for inputs like \""
     }
    ]
   },
