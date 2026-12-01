@@ -29287,7 +29287,7 @@
   },
   {
    "kind": "decision",
-   "status": "open",
+   "status": "done",
    "origin": "review",
    "needs": "subscription usage",
    "cost": 0,
@@ -29315,6 +29315,14 @@
      "outcome": "filed",
      "from": null,
      "to": "open"
+    },
+    {
+     "at": "2026-12-01T22:48:15Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "null result by its own rule: lost claim races were 1.7% (W47), 0.5% (W48), 1.4% (W49 partial), 0.8% (last 7 days) of worker runs, under the 5% shard threshold; keep the single file. Evidence: audit/notes/2026-12-02/q87-queue-churn.md (594 claim artifacts, script q87_claim_races.py). The 1.2 MB rewrite per claim is a separate size question (#256), not contention.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {

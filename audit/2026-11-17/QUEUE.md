@@ -80,7 +80,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20c | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20c | B3 | Q85 | - | worker/research_job.py, worker/test_worker.py |
 | P20c | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
-| P20c | B3 | Q87 | None | worker/queue_ops.py |
 | P20c | B3 | K108 | None | worker/test_transitions.py |
 | P20c | B3 | K111 | None | worker/repo_index.py, worker/test_worker.py |
 | P20c | B3 | K113 | None | worker/exhaust.py, worker/test_worker.py |
@@ -90,7 +89,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20d | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20d | B3 | Q85 | - | worker/research_job.py, worker/test_worker.py |
 | P20d | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
-| P20d | B3 | Q87 | None | worker/queue_ops.py |
 | P20d | B3 | K108 | None | worker/test_transitions.py |
 | P20d | B3 | K111 | None | worker/repo_index.py, worker/test_worker.py |
 | P20d | B3 | K113 | None | worker/exhaust.py, worker/test_worker.py |
@@ -100,7 +98,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20e | B3 | P38 | - | .github/workflows/worker.yml |
 | P21 | B9 | P35 | - | audit/2026-11-17/web |
 | P21 | B9 | Q86 | None | audit/2026-11-17/queue.json |
-| P21 | B9 | Q87 | None | audit/2026-11-17/queue.json |
 | P23 | B1 | Q70 | B3 | runner/CONTRACT.md, runner/run.py |
 | P23 | B1 | Q71 | B3 | runner/CONTRACT.md, runner/run.py |
 | P23 | B1 | Q75 | B3 | runner/CONTRACT.md, runner/run.py |
@@ -166,13 +163,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P34 | - | K100 | B3 | runner/run.py, runner/test_runner.py |
 | P34 | - | K101 | B3 | runner/results |
 | P36 | - | P39 | - | audit/notes/2026-11-25/forge-os.md |
-| P38 | - | Q87 | None | worker/queue_ops.py |
 | P39 | - | P40 | - | audit/fabric/capabilities-2026-11-25.md, audit/fabric/providers-models-2026-11-25.json |
 | Q85 | - | K111 | None | worker/test_worker.py |
 | Q85 | - | K113 | None | worker/test_worker.py |
 | Q85 | - | K115 | None | worker/test_worker.py |
 | Q85 | - | K116 | None | worker/test_worker.py |
-| Q86 | None | Q87 | None | audit/2026-11-17/queue.json |
 | Q86 | None | K108 | None | worker/test_transitions.py |
 | Q88 | None | Q92 | None | audit/findings/register.jsonl |
 | K110 | None | K114 | None | transfer/test_fetch.py |
@@ -198,7 +193,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (73)
+## Can run now (72)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -268,7 +263,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q79 | B3 |  | minor | medium | fix | Same cwd, HOME and visible files in the counted and the timed runs | From HANDOFF-item4-loop inbox, never filed: differences between the valgrind-counted run and the native timed run are cheap tells a candidate could use to behave differently when counted. The runner now checks that the outputs match (GLM F052); removing the tells is the other half. | owner 2026-11-21: every item ever mentioned |
 | Q80 | B3 |  | minor | medium | decision | Run the record monitor from an account outside the owner's control, on a schedule | The analysis report's recommendation 6 and the trust model's own named gap: record.py monitor (the only check that catches a rewritten and re-anchored history) is a command, not a service, and anything the owner controls can be stopped by the owner. Needs the owner: which outside account or service runs it (Q63 first gives the monitor a test and a workflow). | owner 2026-11-21: every item ever mentioned |
 | Q81 | B3 |  | minor | medium | test | Writer-level standard errors on optdigits (items from one writer are not independent) | From HANDOFF-item4-loop inbox, never filed: optdigits items come from writers, and per-item SEs treat them as independent, which overstates precision. Test, rule fixed before running: recompute the plan-2 and P5 comparisons with writer-clustered SEs where writer ids exist; report which verdicts change. | owner 2026-11-21: every item ever mentioned |
-| Q87 | None |  | minor | medium | decision | queue.json is state, claim lock and merge surface in one 1.2 MB file (#256, GLM rec 3) | Before any redesign, measure what the single file costs: from git history on pilot, count claim and release pushes that lost the race (queue_ops TRIES), their retries and seconds lost per week, and the bytes moved per claim. Rule fixed first: shard (by lane or id range) only if lost races or retries cost more than 5% of worker runs in a week; otherwise record a null and keep the file. Options if it trips: lane-sharded JSON keeping git CAS (#256 B), or store-backed (P11). | issue #256; audit/reviews/glm-20261127/REVIEW.md s9 rec 3 |
 | Q89 | None |  | minor | medium | doc | Results of record are not in the ledger: 4 entries, last 2026-11-06; K89 held on 2026-11-26 (GLM rec 6, #264 F1) | Decide by the ledger's own purpose (README, record/): either propose K89's verdict (online 0.915 vs static 0.449, run 45907417078, rule fixed in experiments/drift_online.py) as a ledger entry through record/, or state in the README that the ledger anchors plans and selected verdicts only, and fix the wording that implies more. Cheapest first: the README sentence; then K89 as the first entry under the new rule. | audit/reviews/glm-20261127/REVIEW.md s9 rec 6; issue #264 F1 |
 | Q90 | None |  | minor | medium | test | Workflow lines that cannot fail doubled, 31 -> 66 since 2026-11-18; workflows are now the largest code area (#264 F2) | Script: list the 66 lines audit/periodic/indicators.py cannot_fail flags, classify each deliberate (has a comment giving the reason, e.g. note writes after a merge) or accidental, and make the indicator report the split. Each accidental one becomes a fix in its workflow; workflow edits are owner merges. | issue #264 F2; issue #269 |
 | Q92 | None |  | minor | medium | test | 52 open findings to verify against today's code before any fix | For each id, read today's file at the cited place and record holds / fixed / superseded with the commit or line. Note: the review base differs by series (G1 83f06fd, G2 5301510d, Z1 df7890aa), so 'changed since review' was measured per series; G1-F085 and G1-F103 are unchanged since 5301510d. Ones that hold become one-file code items; a dead-code or test-file finding gets a spec of its own, not the failing-test template. Z1-F004 (seccomp default-allow, high) may be covered by Q61/Q62: check first. Ids: G1-F027, G1-F085, G1-F092, G1-F093, G1-F094, G1-F097, G1-F098, G1-F101, G1-F102, G1-F103, G2-F114, G2-F116, G2-F118, G2-F119, G2-F121, G2-F126, G2-F129, G2-F130, G2-F136, Z1-F015, Z1-F020, Z1-F021, Z1-F022, Z1-F023, Z1-F030, Z1-F031, Z1-F034, Z1-F035, Z1-F042, Z1-F043, Z1-F044, Z1-F045, Z1-F046, Z1-F047, Z1-F063, Z1-F064, Z1-F070, GM-F002, D1-F001, GM-F001, GM-F003, GM-F004, GM-F005, GM-F006, G1-F100, Z1-F040, Z1-F048, Z1-F060, Z1-F061, Z1-F068, Z1-F069, Z1-F004 | audit/findings/register.jsonl; 2026-12-02 sweep: rev-list base..main -- file > 0 |
@@ -447,7 +441,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (232)
+## Done (233)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -661,6 +655,7 @@ same artifact scores differently through the runner than through a direct run (t
 | Q68 | B3 |  | minor | medium | doc | Documentation drift found by GLM (F080, F081, F096-F099) | Doc job; targets located and values counted on main 2026-11-25 by chat-claude. Replace only these numbers: record/README.md:17 '22 tests' -> '29 tests (1 skipped)'; record/README.md:165 '630 lines, the tests 235, record.yml 127' -> '685 lines, the tests 350, record.yml 154'; audit/periodic/README.md:12 '7,225' -> '7,228' (the baseline JSON's function_lines); loop/README.md:11 and :51 '20 tests' -> '24 tests'; loop/README.md:145 -> 'loop.py 672 lines, tests 399, timer.c 104, confine.c 99, seccomp_filter.h 113, loop.yml 160'; loop/README.md:168 '17–31% faster than both baselines on every host' -> '14.5–33.1% faster than both baselines over the 7 hosts (16.0–33.1% on the six CI hosts)' (GLM F097, recomputed from the committed scoreboards); loop/README.md:173 '(empty now)' -> '(removed when empty; absent now)'; probe/README.md:8 and VERIFY.md:15 '~10 s' -> '~30 s' (probe.py's own docstring, line 11). Source: GLM findings F080, F081, F096-F099 (audit/reviews/glm-20261120/findings.jsonl). Earlier next step: GLM review findings F080, F081, F096-F099: claims, evidence, repro and proposed fixes in audit/reviews/glm-20261120/findings.jsonl and fixes.jsonl; status in RESPONSE.md. Regenerate numbers from the files rather than editing them by hand where possible. | owner 2026-11-21: every item ever mentioned; claude/forge-tool-fit-register.md |
 | Q73 | B3 |  | minor | medium | build | Weight-space programming (Tracr, ALTA) as ground-truth baselines and hybrid parts | From HANDOFF-item4-loop open list item 7 (never filed): compile programs straight into transformer weights, as ground truth for distillation (P19) and as hybrid parts. Start as literature: what compiles today, at what size and cost. | owner 2026-11-21: every item ever mentioned; claude/forge-tool-fit-register.md |
 | Q77 | B3 |  | minor | medium | build | Training on execution traces (ground meaning in effects on machine state) | From HANDOFF-item4-loop open list item 6 and the 4 Nov vision chat, never filed: train small models on machine-level execution traces rather than bytes. Start as literature: what has been tried, at what size, and what a first Forge-sized test would measure. | owner 2026-11-21: every item ever mentioned |
+| Q87 | None |  | minor | medium | decision | queue.json is state, claim lock and merge surface in one 1.2 MB file (#256, GLM rec 3) | Before any redesign, measure what the single file costs: from git history on pilot, count claim and release pushes that lost the race (queue_ops TRIES), their retries and seconds lost per week, and the bytes moved per claim. Rule fixed first: shard (by lane or id range) only if lost races or retries cost more than 5% of worker runs in a week; otherwise record a null and keep the file. Options if it trips: lane-sharded JSON keeping git CAS (#256 B), or store-backed (P11). | issue #256; audit/reviews/glm-20261127/REVIEW.md s9 rec 3 |
 | R100 | B3 |  | minor | medium | test | What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation | Worker job (research): literature card for Q76. Why: It identifies published validation and leakage-prevention practices needed to exercise a frozen test-plan gate end to end with a baseline-only plan. | queue Q76; queue P27 (generator) |
 | R101 | B3 |  | minor | medium | test | What runtime-observable differences (timing, CPU feature exposure, memory layout, environment variables, /proc and syscall behavior) reliably distinguish Valgri | Worker job (research): literature card for Q79. Why: It identifies concrete Valgrind-versus-native tells and published mitigation techniques needed to remove the remaining counted-run differences. | queue Q79; queue P27 (generator) |
 | R102 | B3 |  | minor | medium | test | What sandboxing or isolation mechanisms can run inside unprivileged Kata Containers, gVisor-style guests, or kernel-5.10 containers that deny /proc mounts, and  | Worker job (research): literature card for Q78. Why: It identifies published alternatives and documented CI fallbacks for verifier hosts that cannot run the loop's current jail. | queue Q78; queue P27 (generator) |
