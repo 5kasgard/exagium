@@ -30203,7 +30203,7 @@
    "title": "Finding G2-F134 + G2-F135 in worker/repo_index.py: tested_by maps only same-directory tests",
    "kind": "fix",
    "severity": "minor",
-   "status": "escalated",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30284,6 +30284,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T22:48:55Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "Claude tier, exact change: G2-F134 is real but not as titled: tested_by (repo_index.py:65-67) compares TOP-LEVEL directories, so a module in worker/ is never tested_by tests/test_*.py, and router/review/x.py matches any router/ test. Known answer: build a tiny repo in a temp dir with worker/foo.py and tests/test_foo.py that does 'import foo'; assert tests/test_foo.py is in foo's tested_by (fails today). Fix: also accept tests whose path starts with 'tests/'. Leave G2-F135 (SyntaxError -> None) unchanged: index() skipping an unparsable file is intended; only add a one-line comment saying so. Under 40 changed lines.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
