@@ -32,6 +32,11 @@ def families():
         name = os.path.basename(d)
         if name.startswith("sat-"):
             continue
+        if not os.path.isfile(os.path.join(d, "train.py")):
+            # a folder made ready for a worker before its candidate exists (online-logreg, PR #271 for K99) is not yet
+            # a family: on 2026-12-01 from 11:30Z this crashed propose.yml and runner/proposals/test_proposals.py, and
+            # every code item whose checks ran that file failed with "no accepted edit" (K95, K102, K103)
+            continue
         parts = open(os.path.join(d, "train.py")).read().split('"""')
         # a model-written candidate admitted as is may have no docstring (label-mlp2l, P5a): 26 propose runs crashed
         # here on 2026-11-19 22:43-23:07Z, each holding 3 reserved calls
