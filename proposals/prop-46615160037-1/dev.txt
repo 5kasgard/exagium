@@ -1,0 +1,9 @@
+FAILED: prop-46615160037-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 46, in main
+    Z = enc[np.arange(N_BLOCKS), X_blocks.T].T.astype(np.float32)  # (n, 16)
+        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,2867) 
+
