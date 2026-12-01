@@ -29966,7 +29966,7 @@
    "title": "Finding G2-F127 in runner/proposals/confirm/decide.py: valid_rate_verdict() dead code",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30037,11 +30037,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/292",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46761875845",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46761875845",
+     "at": "2026-12-01T22:40:24Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-46761875845",
-   "claimed_at": "2026-12-01T22:38:48Z",
-   "lease_until": "2026-12-02T00:38:48Z"
+   ]
   },
   {
    "id": "K110",
