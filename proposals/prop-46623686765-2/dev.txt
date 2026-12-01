@@ -1,0 +1,9 @@
+FAILED: prop-46623686765-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 185, in <module>
+    main()
+  File "/w/train.py", line 137, in main
+    g_emb_out[:, p:p+K, :] += g_window * conv_w[f]  # broadcasting
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (64,3,32) (64,32,3) (64,3,32) 
+
