@@ -1775,6 +1775,45 @@ class EventLog(unittest.TestCase):
         self.assertEqual((j["runs"][-1]["from"], j["runs"][-1]["to"]), ("in progress", j["status"]))
 
 
+class ExhaustResetTime(unittest.TestCase):
+    """Z1-F025: HTTP-date Retry-After must be parsed as a datetime, not as the day number."""
+
+    def test_seconds_format(self):
+        from worker.exhaust import reset_time
+        now = 1000.0
+        # Retry-After: 60 (seconds)
+        self.assertEqual(reset_time(429, {"retry-after": "60"}, now), now + 60)
+
+    def test_http_date_format(self):
+        from worker.exhaust import reset_time
+        import datetime as dt
+        now = dt.datetime(2015, 10, 21, 7, 28, 0, tzinfo=dt.timezone.utc).timestamp()
+        # Retry-After: Wed, 21 Oct 2015 07:29:00 GMT (60 seconds from now)
+        http_date = "Wed, 21 Oct 2015 07:29:00 GMT"
+        self.assertEqual(reset_time(429, {"retry-after": http_date}, now), now + 60)
+
+    def test_http_date_format_fractional_seconds(self):
+        from worker.exhaust import reset_time
+        import datetime as dt
+        now = dt.datetime(2015, 10, 21, 7, 28, 0, tzinfo=dt.timezone.utc).timestamp()
+        # Retry-After with fractional seconds in the date is not standard, but the parser should handle the date
+        http_date = "Wed, 21 Oct 2015 07:28:30 GMT"  # 30 seconds from now
+        self.assertEqual(reset_time(429, {"retry-after": http_date}, now), now + 30)
+
+    def test_invalid_retry_after_defaults_to_60(self):
+        from worker.exhaust import reset_time
+        now = 1000.0
+        self.assertEqual(reset_time(429, {"retry-after": "not-a-number"}, now), now + 60)
+        self.assertEqual(reset_time(429, {}, now), now + 60)
+        self.assertEqual(reset_time(429, None, now), now + 60)
+
+    def test_non_429_returns_none(self):
+        from worker.exhaust import reset_time
+        now = 1000.0
+        self.assertIsNone(reset_time(200, {"retry-after": "60"}, now))
+        self.assertIsNone(reset_time(500, {"retry-after": "60"}, now))
+
+
 class GenerateAttachLiterature(unittest.TestCase):
     """P38: a literature item's accepted question becomes its own research job (card-only touches), so the worker can
     claim the backlog item itself; other items still get a separate R item."""
