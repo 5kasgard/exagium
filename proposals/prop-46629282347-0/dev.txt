@@ -1,0 +1,15 @@
+FAILED: prop-46629282347-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    acc, params = train_eval(X_tr, y_tr, X_val, y_val, d, C, E, H, config_rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in train_eval
+    logits, h, flat = forward(Xb)
+                      ^^^^^^^^^^^
+  File "/w/train.py", line 45, in forward
+    e = emb[Xb]  # advanced indexing works
+        ~~~^^^^
+IndexError: index 75 is out of bounds for axis 0 with size 14
+
