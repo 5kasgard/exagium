@@ -30701,7 +30701,7 @@
    "title": "Finding Z1-F062 in probe/probe.py: one timeout discards the whole probe run",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30756,6 +30756,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-01T22:48:53Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "recorded null: the finding does not hold as a defect. probe.py:771-773 exits on the first failed or timed-out measurement on purpose: analyse() builds every statistic from equal reps per measurement, so a profile missing one is not a valid profile, and failing loud is the right outcome for a measurement instrument. Keeping partial reps would be a schema change to analyse() and reanalyse(), not a minimal fix. The worker could not take it anyway: probe.py has 884 lines, over code_job MAX_LINES 600 (prepare failed, run 46761582450).",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
