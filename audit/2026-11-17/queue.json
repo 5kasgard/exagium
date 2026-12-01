@@ -28302,7 +28302,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28507,6 +28507,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:44:51Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "confirmed: PR #283 squash-merged; runner/feedback.py matches the spec (interleave, perturb_from, lookahead_flag, cuts); tests cover honest never flagged, cheat_all at every cut, cheat_even in every seed 0..19, and the ValueError cases; unit green on head e29cc0e",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
