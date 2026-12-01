@@ -28867,7 +28867,7 @@
    "id": "K103",
    "title": "Q71: report the calibrated band in runner evaluate output without enforcing it",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-01T16:03:39Z",
@@ -28994,16 +28994,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46746670837",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46746670837",
+     "edits": 0,
+     "why": [
+      "runner/test_runner.py rc 1"
+     ],
+     "worker": "worker-46746670837",
+     "at": "2026-12-01T21:31:31Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "597d2ec305593e36",
-   "work_types_at": "2026-12-01T19:40:27Z",
-   "claimed_by": "worker-46746670837",
-   "claimed_at": "2026-12-01T21:14:54Z",
-   "lease_until": "2026-12-01T23:14:54Z"
+   "work_types_at": "2026-12-01T19:40:27Z"
   },
   {
    "kind": "fix",
