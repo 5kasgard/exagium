@@ -29929,7 +29929,7 @@
    "title": "Finding G2-F127 in runner/proposals/confirm/decide.py: valid_rate_verdict() dead code",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -29949,7 +29949,7 @@
     "runner/proposals/confirm/decide.py",
     "runner/proposals/confirm/test_decide.py"
    ],
-   "next": "G2-F127: valid_rate_verdict() in runner/proposals/confirm/decide.py:11 is called only from tests (dead code). Remove it and the tests that exist only for it, after checking with grep that no other caller exists anywhere in the repository, workflows included. Every remaining test must pass.",
+   "next": "G2-F127: valid_rate_verdict() in runner/proposals/confirm/decide.py:11 is called only from tests (dead code). Remove it and the tests that exist only for it, after checking with grep that no other caller exists anywhere in the repository, workflows included. Every remaining test must pass. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "audit/findings/register.jsonl G2-F127",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -29986,6 +29986,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:37:23Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #288 not merged: files a person merges, or not the item's own: runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py; model verdict: reject; model: The diff removes only the function and its test, as the item asks, but nothing shows the required grep confirming no other caller exists, incl"
     }
    ]
   },
