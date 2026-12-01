@@ -29456,7 +29456,7 @@
    "id": "K106",
    "title": "Measure queue.json churn from git history (experiment queue_churn)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29487,7 +29487,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-01T21:42:39Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.868; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K107",
