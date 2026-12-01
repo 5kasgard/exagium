@@ -1,0 +1,9 @@
+FAILED: prop-46570869563-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    f, t, l, r, dist = nd
+    ^^^^^^^^^^^^^^^^
+TypeError: cannot unpack non-iterable NoneType object
+
