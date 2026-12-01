@@ -30354,7 +30354,7 @@
    "title": "Finding G2-F134 + G2-F135 in worker/repo_index.py: tested_by maps only same-directory tests",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30504,16 +30504,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/298",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46769639619",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46769639619",
+     "at": "2026-12-01T23:31:13Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "8eb78a4a362a7e81",
-   "work_types_at": "2026-12-01T23:25:33Z",
-   "claimed_by": "worker-46769639619",
-   "claimed_at": "2026-12-01T23:25:51Z",
-   "lease_until": "2026-12-02T01:25:51Z"
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K112",
