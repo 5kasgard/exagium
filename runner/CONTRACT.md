@@ -45,6 +45,27 @@ directly, outside the runner's scored path, on the same card and record files, t
 direct run and the runner produce different output bytes or scores; the procedure and comparison are kept with the
 run's results.
 
+## Labelled-feedback (prequential) mode: proposed, not built (queue K91, after K89)
+K89 held of record (experiment.yml run 45907417078): on the drift task's test block a prequential online model scored
+0.915, the static one 0.449, majority 0.529. Online families can only be candidates if `infer` sees each item's key
+after it answers. Two designs; the data decides between them, not this file.
+- **B, interleaved file plus a look-ahead check (cheaper; tested first).** A card with `"feedback": true` gets
+  `in.rec` = x1, k1, x2, k2, ... (2N records; the keys of the split being scored). `infer` writes out_i before it may
+  use k_i. The file is readable ahead, so this mode *detects* look-ahead instead of preventing it: at C seeded cut
+  points m, the runner re-runs with every key k_j, j >= m, replaced by a different valid value, and requires out_1..out_m
+  byte-identical to the original run. A candidate that reads k_i to answer item i changes out_m at any cut m where
+  it does so. In this mode the "items independent" reorder check does not apply (order is the task); the cut check
+  replaces it. Code: `runner/feedback.py` (K98), runner wiring (K100), reference candidate (K99).
+- **A, lockstep pipe (prevents; costs more).** The runner writes k_i to `infer`'s stdin only after reading out_i.
+  It changes the jail's and the counter's I/O (`runner/jail.py`, `counter/count.py`: guard paths, owner merges).
+  Built only if B fails its rule.
+- **Rule, fixed before any run (K101).** B is adopted if (1) the look-ahead check with C = 5 cuts flags a control
+  that copies k_i at every item, and a control that copies k_i on even items only, in every one of 20 seeded runs;
+  (2) it flags the honest reference candidate (K99) in none of them; and (3) the honest reference, scored under
+  the mode on the drift task's test split, is within 1 SE (0.011 at n = 2000) of K89's 0.915. If (1) or (2) fails,
+  B is rejected and A is filed; if only (3) fails, the mode is kept and the gap is investigated as a runner/
+  candidate mismatch before any online result is claimed.
+
 ## Open questions, to settle with data, not here
 - Whether one checker call per split is fast enough for slow verifiers (Lean): per-item calls may be needed.
 - Whether a fixed per-task output bound is enough, or proofs and programs need a resource budget per item.
