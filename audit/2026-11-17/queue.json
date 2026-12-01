@@ -28625,6 +28625,40 @@
    },
    "work_types_key": "4899858acb28945f",
    "work_types_at": "2026-12-01T12:15:57Z"
+  },
+  {
+   "id": "K103",
+   "title": "Q71: report the calibrated band in runner evaluate output without enforcing it",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q71",
+   "generated_at": "2026-12-01T16:03:39Z",
+   "code": {
+    "files": [
+     "runner/run.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "runner/run.py",
+    "runner/test_runner.py"
+   ],
+   "next": "In runner/run.py cmd_evaluate, after the per-candidate timings are collected, compute the band verdict with band.band_verdict and write it into the evaluate result under a 'band' key as a report only; do not change pass or fail status or exit code. Add a test in runner/test_runner.py that calls the helper that builds the band entry with a 20x honest value and checks that the entry says report and that the run's pass status is unchanged.",
+   "refs": [
+    "queue Q71",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
