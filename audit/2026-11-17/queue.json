@@ -28725,7 +28725,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28817,8 +28817,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-01T23:24:41Z",
+     "worker": "worker-46769440738",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46769440738",
+   "claimed_at": "2026-12-01T23:24:41Z",
+   "lease_until": "2026-12-02T01:24:41Z"
   },
   {
    "kind": "decision",
