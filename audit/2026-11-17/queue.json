@@ -28314,7 +28314,7 @@
   },
   {
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28471,6 +28471,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46743756483",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46743756483",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: infer.c has a syntax error (missing semicolon before the final brace) causing compilation to fail"
+     ],
+     "worker": "worker-46743756483",
+     "at": "2026-12-01T21:03:59Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -28478,10 +28493,7 @@
     "build": 0.433
    },
    "work_types_key": "10041019b245abcf",
-   "work_types_at": "2026-12-01T14:57:30Z",
-   "claimed_by": "worker-46743756483",
-   "claimed_at": "2026-12-01T20:59:10Z",
-   "lease_until": "2026-12-01T22:59:10Z"
+   "work_types_at": "2026-12-01T14:57:30Z"
   },
   {
    "kind": "fix",
