@@ -1847,6 +1847,52 @@ class QualifiesRule(unittest.TestCase):
         self.assertTrue(tier.qualifies_pair([one, two]))
 
 
+class ReaderBakeQualifies(unittest.TestCase):
+    """Z1-F058: zero baseline must not make every reader qualify."""
+
+    def test_zero_baseline_no_qualifier(self):
+        """When the baseline reader keeps 0 claims, no reader should qualify."""
+        import reader_bake as RB, tempfile, json, os, shutil
+        out = tempfile.mkdtemp()
+        bundles = []
+        # Two readers: baseline keeps 0, other keeps 5
+        for spec in ("poolA,model1", "poolB,model2"):
+            d = os.path.join(out, spec.replace("/", "_").replace(",", "__"))
+            os.makedirs(d, exist_ok=True)
+            b = os.path.join(d, "bundle1")
+            os.makedirs(b, exist_ok=True)
+            # search.json is required
+            json.dump({"results": []}, open(os.path.join(b, "search.json"), "w"))
+            bundles.append(b)
+        # Mock rj.read to produce controlled read.json
+        import research_job as rj
+        orig_read = rj.read
+        def mock_read(path):
+            # Determine which reader by the parent directory name
+            spec = os.path.basename(os.path.dirname(path)).replace("__", ",").replace("_", "/")
+            r = {"reading": {"claims": []}, "model_fail": [], "script_kept": [], "check": {"keep": []}}
+            if spec == "poolA,model1":
+                # Baseline: 0 decider_kept
+                r["check"]["keep"] = []
+            else:
+                # Other: 5 decider_kept
+                r["check"]["keep"] = [{"claim": f"c{i}"} for i in range(5)]
+            json.dump(r, open(os.path.join(path, "read.json"), "w"))
+            # calls.jsonl for usage
+            open(os.path.join(path, "calls.jsonl"), "w").close()
+        rj.read = mock_read
+        try:
+            RB.main(out, bundles, ["poolA,model1", "poolB,model2"])
+            summary = json.load(open(os.path.join(out, "summary.json")))
+            # Baseline has 0 kept, so 80% of 0 is 0. The bug: other reader qualifies because 5 >= 0.
+            # Fixed: when baseline is 0, no one qualifies.
+            self.assertEqual(summary["readers"]["poolA,model1"]["qualifies"], False)
+            self.assertEqual(summary["readers"]["poolB,model2"]["qualifies"], False)
+        finally:
+            rj.read = orig_read
+            shutil.rmtree(out)
+
+
 class ChooseModel(unittest.TestCase):
     """K76: choose the judgement model from qualifying runs (cost, then latency)."""
 
