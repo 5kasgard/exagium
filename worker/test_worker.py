@@ -1702,6 +1702,25 @@ class PrSync(unittest.TestCase):
         self.assertEqual(q["items"][0]["status"], "in progress")
 
 
+
+class MainRedGate(unittest.TestCase):
+    """2026-12-01: main red 11:30-20:36Z; 9 code attempts failed on the shared checks alone (PR #275)."""
+    code = {"id": "K", "status": "open", "code": {"files": ["a.py"], "test": "t.py"}}
+    doc = {"id": "D", "status": "open", "targets": [{"path": "x.md", "lines": [1, 1]}]}
+
+    def test_red_main_drops_code_keeps_other_jobs(self):
+        calls = []
+        items, red = Q.gate_code([self.code, self.doc], lambda: calls.append(1) or ["worker/test_worker.py"])
+        self.assertEqual(([i["id"] for i in items], red, len(calls)), (["D"], ["worker/test_worker.py"], 1))
+
+    def test_green_main_keeps_code(self):
+        items, red = Q.gate_code([self.code, self.doc], lambda: [])
+        self.assertEqual(([i["id"] for i in items], red), (["K", "D"], []))
+
+    def test_no_code_ready_runs_no_check(self):
+        items, red = Q.gate_code([self.doc], lambda: self.fail("checked with no code item ready"))
+        self.assertEqual(([i["id"] for i in items], red), (["D"], None))
+
 if __name__ == "__main__":
     unittest.main()
 
