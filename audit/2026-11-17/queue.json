@@ -29456,7 +29456,7 @@
    "id": "K106",
    "title": "Measure queue.json churn from git history (experiment queue_churn)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29502,6 +29502,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/284",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46751921576",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46751921576",
+     "at": "2026-12-01T21:46:50Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -29510,10 +29525,7 @@
     "code_change": 0.646
    },
    "work_types_key": "5fa1993ff77a9076",
-   "work_types_at": "2026-12-01T21:42:49Z",
-   "claimed_by": "worker-46751921576",
-   "claimed_at": "2026-12-01T21:43:18Z",
-   "lease_until": "2026-12-01T23:43:18Z"
+   "work_types_at": "2026-12-01T21:42:49Z"
   },
   {
    "id": "K107",
