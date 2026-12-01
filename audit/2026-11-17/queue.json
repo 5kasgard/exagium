@@ -26205,7 +26205,7 @@
    "id": "R93",
    "title": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing t",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q67",
    "generated_at": "2026-11-27T00:29:09Z",
@@ -26286,6 +26286,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T11:27:58Z",
+     "worker": "claude-tier",
+     "result": "Claude tier: both runs failed the relevance filter's YES control (answering 0.23, 0.26 < 0.3), the same mode as R86: the control is worded for empirical studies and the question asked for 'practices'. 16 of 18 items that hit 'controls wrong' finished on retry, so the filter stays. Change made: question and queries reworded to empirical studies of review-finding/fix correctness.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
