@@ -27628,7 +27628,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -27807,6 +27807,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T16:00:56Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
