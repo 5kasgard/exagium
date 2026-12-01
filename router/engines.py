@@ -79,6 +79,10 @@ PAID = {"cerebras": dict(max_tokens=2000, prompt_chars=40000, calls_per_day=50),
         "gemini": dict(max_tokens=2000, prompt_chars=40000, calls_per_day=50)}
 
 
+# Declared max input chars per paid engine, only where a source records the provider's limit. Empty until sourced.
+PAID_INPUT_LIMITS = {}
+
+
 class Refused(ValueError):
     """A paid call the caps don't allow; raised before any request is sent."""
 
@@ -102,6 +106,9 @@ def paid_guard(engine, prompt_chars, max_tokens):
     cap = PAID.get(engine)
     if cap is None:
         return
+    limit = PAID_INPUT_LIMITS.get(engine)
+    if limit is not None and prompt_chars > limit:
+        raise Refused(f"{engine}: prompt is {prompt_chars} chars, over its declared input limit of {limit}")
     allowed = {x.strip() for x in os.environ.get("ROUTER_PAID_POOLS", "").split(",") if x.strip()}
     if engine not in allowed:
         raise Refused(f"{engine} is a paid pool; this workflow does not list it in ROUTER_PAID_POOLS")
