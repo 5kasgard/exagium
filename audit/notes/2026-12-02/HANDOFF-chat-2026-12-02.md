@@ -39,3 +39,19 @@ Measured: #271 merged with `unit` red (check run on its head); #252 ran no check
 - **PR #280** AGENTS.md: "Main stays green" and "Progress, not activity" (result-bearing work first: experiment-type items become dispatchable experiments with rules fixed first; new directions only when result closures did not fall).
 - The scheduled Claude shift's prompt could not be edited from this session (denied). It reads AGENTS.md first, so #280 carries the same rules to it once merged.
 - Progress lever (from P38): 24 open experiment-type items; 19 are unblocked. Cheapest to make dispatchable need only repository data (e.g. Q87's queue-cost measurement); several need hardware or data the runners lack (Q75 arm64, Q72 perf counters, Q81 writer ids).
+
+## Third pass, 2026-12-02 ~07:55 Brisbane: worker App identity
+- Owner set: ruleset on main (requires `unit`, signed commits, no deletion or force push); repo squash-merge only, auto-delete head branches; created the worker GitHub App (installed on exagium only); App ID stored as a secret WORKER_APP_ID, key as WORKER_APP_PRIVATE_KEY.
+- **PR #287**: worker.yml land mints an App token (create-github-app-token v3.4.0 pinned f418cff; contents and pull-requests write, checks read, no workflows). Worker PRs run tests.yml normally; results already allowed to merge are squash-merged only after `unit` passes (10 min wait); code items stay PR-only. app-probe.yml (PR-triggered, read-only, honours PAUSE) passed: the installation covers 5kasgard/exagium and can read PRs. `unit` green.
+- Dropped unpushed: a workflow_dispatch-based draft (a dispatch run cannot satisfy a required check, GitHub docs).
+- Analysis of which part belongs on which platform: project doc claude/forge-foundation-fit-2026-12-02.md (revised after independent review: fix the queue in git first, measure before any move, defer a Workflows port).
+- After #287 merges: watch the first worker merge; if the squash merge is refused by the signing rule, the PR stays open with the reason in the note.
+
+## Fourth pass, 2026-12-02 ~08:30 Brisbane: working the backlog (one-queue sweep)
+- **Inventory**: queue 229 done, 105 parked, 88+ open; findings register 139 open (130 unique), 81 with no queue item; 13 open issues, 7 open PRs.
+- **Parked pile**: every parked item now has a `parked_reason` field (44 piece-superseded, 17 owner-hold, 13 gate-rejected, 10 piece-not-needed, 10 resplit with no parent, 5 deferred-until with their triggers, 4 parked by a closed PR, 1 cut by blind review, 1 superseded). Parked pieces do not block parents (split.py:171). The real stall: only 1 split candidate; 16 high-value parents (P20, P20a, P35, P9, P31, P5e...) were judged not worker-sized by the free splitter and wait 7 days per try: they need a stronger decomposer.
+- **Findings**: 30 of the 81 unlinked point at files unchanged since their review. Filed K108-K118 (one file each; known answer first, except K108 test-file defect and K109 dead code, specs fitted); Q91 (8 bench findings, deferred until a bench run, as Q01-Q05); Q92 (52 findings to verify against today's code); workflow-file findings linked to Q66 (owner merges); G1-F104 to Q61.
+- **Issues**: closed #1, #113 (older weekly reports), #150 (tracked by P38); linked #103 to P12, #111 to Q62/Q65.
+- **Worker PRs** reviewed against their specs after updating branches (CI green): #277 K102, #283 K98, #285 K105 ready to merge (owner; this session cannot merge); #286 K104 closed as superseded, K104 parked.
+- **Independent check** found and I fixed: 13 items wrongly labelled owner-hold, K104 without a reason, workflow and pending-pr findings inside Q92, 13 findings cited nowhere (added to Q92), template misfits in K108/K109, test gaps noted in K115/K118.
+- Open PRs left for the owner as direction calls: #157, #268 (drafts), #259 (adds LobeHub chat exports to a public repo: check for personal content before merging).
