@@ -30139,7 +30139,7 @@
    "title": "Finding G2-F132 in transfer/meter.py: TimeoutExpired not caught; exit 1 not 3",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30226,8 +30226,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-01T22:55:19Z",
+     "worker": "worker-46764679460",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46764679460",
+   "claimed_at": "2026-12-01T22:55:19Z",
+   "lease_until": "2026-12-02T00:55:19Z"
   },
   {
    "id": "K111",
