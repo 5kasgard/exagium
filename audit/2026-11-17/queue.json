@@ -715,7 +715,7 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "unknown: decide from the record (Q86)"
+   "parked_reason": "deferred-until: a shared, versioned rules module exists"
   },
   {
    "id": "Q28",
@@ -847,7 +847,7 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "unknown: decide from the record (Q86)"
+   "parked_reason": "deferred-until: a cross-module equality test or one module"
   },
   {
    "id": "Q49",
@@ -890,7 +890,7 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "unknown: decide from the record (Q86)"
+   "parked_reason": "deferred-until: the next bench plan is registered in the ledger"
   },
   {
    "id": "Q33",
@@ -1434,7 +1434,7 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "unknown: decide from the record (Q86)"
+   "parked_reason": "deferred-until: per-image meter work touches counter/loop"
   },
   {
    "id": "Q54",
@@ -4844,7 +4844,7 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "unknown: decide from the record (Q86)"
+   "parked_reason": "cut by blind review 2026-11-19; reopen if P20c's cascade test needs a model-as-judge step"
   },
   {
    "id": "R13",
@@ -30318,7 +30318,7 @@
    "touches": [
     "audit/findings/register.jsonl"
    ],
-   "next": "For each id, read today's file at the cited place and record holds / fixed / superseded with the commit that changed it; the ones that hold become known-answer-first code items like K105-K115 (one file each). A free model can read; a script checks each verdict cites a line on main. Ids: G1-F027, G1-F085, G1-F092, G1-F093, G1-F094, G1-F097, G1-F098, G1-F101, G1-F102, G1-F103, G2-F114, G2-F116, G2-F118, G2-F119, G2-F121, G2-F122, G2-F126, G2-F128, G2-F129, G2-F130, G2-F133, G2-F136, Z1-F007, Z1-F008, Z1-F009, Z1-F011, Z1-F013, Z1-F015, Z1-F020, Z1-F021, Z1-F022, Z1-F023, Z1-F030, Z1-F031, Z1-F032, Z1-F033, Z1-F034, Z1-F035, Z1-F042, Z1-F043, Z1-F044, Z1-F045, Z1-F046, Z1-F047, Z1-F052, Z1-F053, Z1-F063, Z1-F064, Z1-F070, GM-F002, D1-F001",
+   "next": "For each id, read today's file at the cited place and record holds / fixed / superseded with the commit that changed it; the ones that hold become known-answer-first code items like K108-K118 (one file each). A free model can read; a script checks each verdict cites a line on main. Ids: G1-F027, G1-F085, G1-F092, G1-F093, G1-F094, G1-F097, G1-F098, G1-F101, G1-F102, G1-F103, G2-F114, G2-F116, G2-F118, G2-F119, G2-F121, G2-F122, G2-F126, G2-F128, G2-F129, G2-F130, G2-F133, G2-F136, Z1-F007, Z1-F008, Z1-F009, Z1-F011, Z1-F013, Z1-F015, Z1-F020, Z1-F021, Z1-F022, Z1-F023, Z1-F030, Z1-F031, Z1-F032, Z1-F033, Z1-F034, Z1-F035, Z1-F042, Z1-F043, Z1-F044, Z1-F045, Z1-F046, Z1-F047, Z1-F052, Z1-F053, Z1-F063, Z1-F064, Z1-F070, GM-F002, D1-F001",
    "refs": [
     "audit/findings/register.jsonl",
     "2026-12-02 sweep: rev-list base..main -- file > 0"
