@@ -28243,7 +28243,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28376,6 +28376,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T16:01:03Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: failed before a note was written",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
