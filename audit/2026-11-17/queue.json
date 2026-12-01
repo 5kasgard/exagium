@@ -26203,20 +26203,20 @@
   },
   {
    "id": "R93",
-   "title": "What established practices should maintainers use to validate automated code-review findings and proposed fixes before merging, especially for security guards, ",
+   "title": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing t",
    "kind": "test",
    "status": "escalated",
    "origin": "generated",
    "generated_from": "Q67",
    "generated_at": "2026-11-27T00:29:09Z",
    "research": {
-    "question": "What established practices should maintainers use to validate automated code-review findings and proposed fixes before merging, especially for security guards, TLS verification, crash paths, and numeric checks?",
+    "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
     "queries": [
-     "automated code review triage",
-     "static analysis false positive validation",
-     "security patch reproducibility review",
-     "TLS certificate verification best practices",
-     "numeric validation substring false positive"
+     "automated code review false positive rate empirical study",
+     "LLM generated patch correctness evaluation",
+     "static analysis warning triage empirical",
+     "automated program repair overfitting patch validation",
+     "security fix validation regression test study"
     ]
    },
    "touches": [
