@@ -30997,7 +30997,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31017,7 +31017,7 @@
     "worker/reader_bake.py",
     "worker/test_worker.py"
    ],
-   "next": "Known answer first: add a test to worker/test_worker.py that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/reader_bake.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F058 (worker/reader_bake.py:[45]): zero baseline makes every reader qualify",
+   "next": "Known answer first: add a test to worker/test_worker.py that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/reader_bake.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F058 (worker/reader_bake.py:[45]): zero baseline makes every reader qualify PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/reader_bake.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "audit/findings/register.jsonl Z1-F058",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -31054,6 +31054,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T23:59:26Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #300 not merged: files a person merges, or not the item's own: worker/reader_bake.py, worker/test_worker.py; model verdict: reject; model: The qualifies fix is minimal and the test would fail on current code, but the test adds a shutil.rmtree file deletion that the item did not ask for, and the mock's compatibi"
     }
    ],
    "work_types": {
