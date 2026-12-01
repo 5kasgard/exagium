@@ -30,8 +30,8 @@ def families():
     out = []
     for d in sorted(glob.glob(os.path.join(ROOT, "runner", "candidates", "*"))):
         name = os.path.basename(d)
-        if name.startswith("sat-"):
-            continue
+        if name.startswith(("sat-", "online-")):   # online-*: feedback-mode candidates (runner/CONTRACT.md, K99); their
+            continue                                # infer reads interleaved keys, so they are no example for a label task
         if not os.path.isfile(os.path.join(d, "train.py")):
             # a folder made ready for a worker before its candidate exists (online-logreg, PR #271 for K99) is not yet
             # a family: on 2026-12-01 from 11:30Z this crashed propose.yml and runner/proposals/test_proposals.py, and

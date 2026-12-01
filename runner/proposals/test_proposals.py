@@ -364,7 +364,8 @@ class FamiliesSkipUnbuilt(unittest.TestCase):
     def test_folder_without_train_py_is_not_listed(self):
         import propose
         with tempfile.TemporaryDirectory() as root:
-            for name, train in (("label-a", '"""A: one line."""\n'), ("empty-b", None), ("sat-c", '"""S."""\n')):
+            for name, train in (("label-a", '"""A: one line."""\n'), ("empty-b", None), ("sat-c", '"""S."""\n'),
+                                ("online-d", '"""O."""\n')):
                 os.makedirs(os.path.join(root, "runner", "candidates", name))
                 if train is not None:
                     open(os.path.join(root, "runner", "candidates", name, "train.py"), "w").write(train)
