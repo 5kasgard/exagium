@@ -28314,7 +28314,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28486,6 +28486,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T21:12:33Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {

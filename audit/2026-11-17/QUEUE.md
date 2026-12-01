@@ -28,7 +28,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q54 | B1 | Q76 | B3 | runner/candidates |
 | Q54 | B1 | Q81 | B3 | runner/candidates |
 | Q54 | B1 | P34 | - | runner/candidates, tasks |
-| Q54 | B1 | K99 | B3 | runner/candidates/online-logreg/infer.c, runner/candidates/online-logreg/test_online.py, runner/candidates/online-logreg/train.py |
 | P3 | B1 | Q67 | B3 | tasks/sat |
 | P3 | B1 | Q70 | B3 | runner/candidates, tasks |
 | P3 | B1 | Q71 | B3 | runner/candidates |
@@ -36,7 +35,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P3 | B1 | Q76 | B3 | runner/candidates |
 | P3 | B1 | Q81 | B3 | runner/candidates |
 | P3 | B1 | P34 | - | runner/candidates, tasks |
-| P3 | B1 | K99 | B3 | runner/candidates/online-logreg/infer.c, runner/candidates/online-logreg/test_online.py, runner/candidates/online-logreg/train.py |
 | P10 | B8 | Q66 | B3 | .github/workflows/whole-audit.yml |
 | P10 | B8 | Q67 | B3 | audit/periodic |
 | P10 | B8 | Q90 | None | audit/periodic/README.md, audit/periodic/indicators.py, audit/periodic/test_indicators.py |
@@ -155,7 +153,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P34 | - | K91 | B1 | runner/CONTRACT.md, runner/run.py, tasks/drift/card.json |
 | P34 | - | K95 | B3 | runner/records.py, runner/test_runner.py |
 | P34 | - | K98 | B3 | runner/feedback.py, runner/test_feedback.py |
-| P34 | - | K99 | B3 | runner/candidates/online-logreg/infer.c, runner/candidates/online-logreg/test_online.py, runner/candidates/online-logreg/train.py |
 | P34 | - | K100 | B3 | runner/run.py, runner/test_runner.py |
 | P34 | - | K101 | B3 | runner/results |
 | P34 | - | K103 | B3 | runner/run.py, runner/test_runner.py |
@@ -289,12 +286,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 |---|---|---|---|---|---|---|---|---|
 | K102 | B3 |  | minor | high | fix | P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place) | In compat_call(name, model, prompt, max_tokens), add a keyword argument schema=None. When it is None, the request body must be exactly what it is today. When it is given, add response_format = schema_response_format(schema_name, schema) to the body, where the name and schema come from the argument (accept a (name, schema) tuple so the signature stays small). Make no other change: callers that pass no schema are untouched, and the paid-call guard and logging stay as they are. In router/test_router.py, add two tests that stub the POST function: (a) with no schema, the sent body has no 'response_format' key, as before; (b) with a schema, the body contains response_format of type json_schema with the given name, and an invalid schema raises ValueError before any request is sent. The existing router suite must still pass. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P32; worker/split.py |
 
-## Escalated (a check failed; the next tier takes it) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K99 | B3 | 2 | minor | high | fix | Reference online candidate runner/candidates/online-logreg (train.py + infer.c) for the feedback mode | Port the learner in experiments/drift_online.py run() to a candidate, following label-linear's file conventions. train.py: decode features exactly as drift_online.data() does, 300 full-batch gradient steps of logistic regression at lr 0.5 from zeros on train.in/train.key, write the 16 weights as little-endian float64 to weights.bin. infer.c: ./infer weights.bin in.rec N, where in.rec is the feedback-mode interleaved file x1,k1,x2,k2,... (records: 4-byte LE length then bytes); for each item read x_i, write the output record (1 byte: 1 iff w.x > 0) and flush, THEN read k_i and update w -= 0.05*(sigmoid(w.x)-y)*x. N=0 writes nothing. test_online.py (unittest): build a small synthetic linear stream in a temp dir, run train.py, compile infer.c with cc -O2 -lm, check exactly N records out, that N=0 writes nothing, and that accuracy on the stream beats the majority label by at least 0.10. PREVIOUS ATTEMPT REJECTED: failed before a note was written. Do the whole item, with a test. | queue K91; runner/CONTRACT.md (labelled-feedback mode) |
-
 ## Needs the owner (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
@@ -303,10 +294,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q83 | B3 |  | major | high | fix | bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it) | 2026-11-25 (owner: decide by data): the fix is known (bench-4's meter pattern, or upload a scrubbed summary only); the Claude tier writes the PR. Only its merge is the owner's (owner-only: guard-merge: a workflow file). Workflow edits cannot land through the bot token (403). Copy bench-4's pattern: meter the key outside the agent container and delete the meter file before upload, or stop uploading events.jsonl/stderr.txt from bench, bench3 and bench5 (upload a scrubbed summary instead). bench.yml is disabled today, so this is latent until any bench is re-enabled: fix before re-enabling. | audit/findings/register.jsonl Z1-F010 |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Parked (100)
+## Parked (101)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K99 | B3 | 2 | minor | high | fix | Reference online candidate runner/candidates/online-logreg (train.py + infer.c) for the feedback mode | Port the learner in experiments/drift_online.py run() to a candidate, following label-linear's file conventions. train.py: decode features exactly as drift_online.data() does, 300 full-batch gradient steps of logistic regression at lr 0.5 from zeros on train.in/train.key, write the 16 weights as little-endian float64 to weights.bin. infer.c: ./infer weights.bin in.rec N, where in.rec is the feedback-mode interleaved file x1,k1,x2,k2,... (records: 4-byte LE length then bytes); for each item read x_i, write the output record (1 byte: 1 iff w.x > 0) and flush, THEN read k_i and update w -= 0.05*(sigmoid(w.x)-y)*x. N=0 writes nothing. test_online.py (unittest): build a small synthetic linear stream in a temp dir, run train.py, compile infer.c with cc -O2 -lm, check exactly N records out, that N=0 writes nothing, and that accuracy on the stream beats the majority label by at least 0.10. PREVIOUS ATTEMPT REJECTED: failed before a note was written. Do the whole item, with a test. | queue K91; runner/CONTRACT.md (labelled-feedback mode) |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
 | K11 | B3 |  | minor | high | fix | Flag dependants when a registered fact changes | In facts/check.py, when a probe returns a value different from the registered value, make the failure outcome include the list of dependants (items, workflows, cards) that the fact's register entry names. Read those names from a 'dependants' field on each entry in facts/register.json; if the field is missing, emit an empty list and do not crash. Add a test in facts/test_check.py: a fixture register with one fact whose dependants are ['P21', 'R18'] and a probe returning a changed value must produce a failure whose dependants are exactly those two names. A probe returning the same value must still produce a pass with no dependants. | queue P30; worker/split.py |
 | K12 | B3 |  | minor | high | fix | Log each detected change as a dated event for the 14-day count | In facts/check.py, every time a changed value is detected, append one JSON line to facts/changes.jsonl with fact id, old value, new value, detected_at (UTC ISO time), and whether the fact has dependants. Do not append for same-value passes. Keep the file path a module constant so tests can redirect it to a temporary directory. Add a test in facts/test_check.py: running the check twice with a probe that changes between runs must produce exactly one line in the temporary changes file, with the correct fact id and old and new values, and running it with an unchanged probe must add no lines. | queue P30; worker/split.py |
