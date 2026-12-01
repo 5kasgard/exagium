@@ -28269,6 +28269,39 @@
     "K100"
    ],
    "next": "Rule fixed in runner/CONTRACT.md (PR #270) before any run: B is adopted if (1) the look-ahead check with 5 cuts flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 (1 SE, n=2000) of K89's 0.915. (1) or (2) fails: file design A (lockstep pipe; jail.py/count.py are guard paths, owner-only: guard-merge). Only (3) fails: keep the mode, investigate the runner/candidate gap before claiming any online result."
+  },
+  {
+   "id": "R106",
+   "title": "What perturbation-based consistency checks are effective for detecting look-ahead or label leakage when models process interleaved input and key records?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K100",
+   "generated_at": "2026-12-01T12:15:13Z",
+   "research": {
+    "question": "What perturbation-based consistency checks are effective for detecting look-ahead or label leakage when models process interleaved input and key records?",
+    "queries": [
+     "lookahead leakage detection perturbation",
+     "label perturbation consistency check",
+     "interleaved input leakage evaluation",
+     "future information leakage model evaluation",
+     "sensitivity analysis label flipping"
+    ]
+   },
+   "touches": [
+    "research/cards/R106.md"
+   ],
+   "refs": [
+    "queue K100",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K100. Why: It informs whether the proposed cut-level label-flip perturbation and lookahead flag are grounded in established leakage-detection methods.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
