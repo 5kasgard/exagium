@@ -27874,7 +27874,7 @@
    "id": "R105",
    "title": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output bud",
    "kind": "test",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K96",
    "generated_at": "2026-11-29T11:45:13Z",
@@ -27931,6 +27931,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T11:27:19Z",
+     "worker": "claude-tier",
+     "result": "Claude tier: card checks pass (untrusted label, script-checked quotes, no instructions). Evidence thin: 2 reported claims from Q&A, links refused; no provider limits documented, so it does not source PAID_INPUT_LIMITS (literature pipeline is the wrong job for vendor docs, cf. R86). PR #266 merged.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
