@@ -4708,7 +4708,7 @@
    },
    "work_types_key": "2dd368deec1b0259",
    "work_types_at": "2026-11-21T04:31:36Z",
-   "parked_reason": "owner-hold"
+   "parked_reason": "parked by its last run: PR #7 closed without merging (found by pr-sync); the PR holds the reason"
   },
   {
    "id": "R11",
@@ -6987,7 +6987,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "piece-superseded: its parent is re-split instead"
   },
   {
    "id": "K3",
@@ -8120,7 +8120,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "resplit: no parent"
   },
   {
    "id": "G6",
@@ -8248,7 +8248,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "resplit: no parent"
   },
   {
    "id": "G8",
@@ -8383,7 +8383,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "resplit: no parent"
   },
   {
    "id": "G10",
@@ -8441,7 +8441,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "resplit: no parent"
   },
   {
    "id": "G11",
@@ -8550,7 +8550,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "resplit: no parent"
   },
   {
    "id": "G13",
@@ -9438,7 +9438,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "piece-not-needed: parent done"
   },
   {
    "id": "K12",
@@ -9548,7 +9548,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "piece-not-needed: parent done"
   },
   {
    "id": "K14",
@@ -9617,7 +9617,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "piece-not-needed: parent done"
   },
   {
    "id": "K15",
@@ -10281,7 +10281,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "parked by its last run: A separate agent's check (2026-11-21) found the gap does not exist: research_job.py:278-283 already logs provider skips and errors, search.j"
   },
   {
    "id": "P26g",
@@ -10427,7 +10427,8 @@
    "refs": [
     "owner 2026-11-21: every item ever mentioned",
     "claude/forge-tool-fit-register.md",
-    "audit/findings/register.jsonl G2-F131, Z1-F049, Z1-F050, Z1-F051 (unchanged since review, 2026-12-02)"
+    "audit/findings/register.jsonl G2-F131, Z1-F049, Z1-F050, Z1-F051 (unchanged since review, 2026-12-02)",
+    "audit/findings/register.jsonl G2-F128, G2-F133, Z1-F007, Z1-F008, Z1-F013, Z1-F032, Z1-F052, Z1-F053 (workflow files, from Q92 2026-12-02)"
    ],
    "blocked_by": [],
    "batch": "B3",
@@ -10448,6 +10449,14 @@
      "at": "2026-12-01T22:00:40Z",
      "worker": "chat-claude-2026-12-02",
      "result": "linked findings G2-F131, Z1-F049, Z1-F050, Z1-F051",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    },
+    {
+     "at": "2026-12-01T22:07:26Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "linked workflow-file findings moved out of Q92",
      "outcome": "note",
      "from": "open",
      "to": "open"
@@ -11220,7 +11229,7 @@
    },
    "work_types_key": "d535312698b8d60c",
    "work_types_at": "2026-11-21T05:15:32Z",
-   "parked_reason": "owner-hold"
+   "parked_reason": "parked by its last run: PR #38 closed unmerged 2026-11-24 (86 lines, over the 80-line gate; no comment); qualifies()/choose() are not in worker/tier.py on main. Par"
   },
   {
    "id": "K21",
@@ -11491,7 +11500,7 @@
      "outcome": "park"
     }
    ],
-   "parked_reason": "owner-hold"
+   "parked_reason": "piece-superseded: its parent is re-split instead"
   },
   {
    "id": "K25",
@@ -17476,7 +17485,7 @@
    },
    "work_types_key": "5e4da775f95d51c7",
    "work_types_at": "2026-11-23T00:06:58Z",
-   "parked_reason": "owner-hold"
+   "parked_reason": "parked by its last run: PR #96 closed without merging (found by pr-sync); the PR holds the reason"
   },
   {
    "id": "R44",
@@ -29541,7 +29550,8 @@
     "analysis": 0.289
    },
    "work_types_key": "966d6feac5e76bf1",
-   "work_types_at": "2026-12-01T21:58:33Z"
+   "work_types_at": "2026-12-01T21:58:33Z",
+   "parked_reason": "superseded: parked_reason recorded for every parked item on 2026-12-02; PR #286 closed"
   },
   {
    "id": "K105",
@@ -29836,7 +29846,7 @@
    "touches": [
     "worker/test_transitions.py"
    ],
-   "next": "Known answer first: add a test to worker/test_transitions.py that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/test_transitions.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: G2-F120 (worker/test_transitions.py:[124]): automated-tier test hardcodes outcome set",
+   "next": "The defect is in the test itself (G2-F120, worker/test_transitions.py:124): the automated-tier test hardcodes its outcome set. Make it read the set from transitions.py, so adding an outcome there cannot leave the test silently incomplete; check by adding a fake outcome locally and seeing the test fail, then remove it. Every existing test must still pass.",
    "refs": [
     "audit/findings/register.jsonl G2-F120",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -29878,7 +29888,7 @@
     "runner/proposals/confirm/decide.py",
     "runner/proposals/confirm/test_decide.py"
    ],
-   "next": "Known answer first: add a test to runner/proposals/confirm/test_decide.py that FAILS on today's code because of the defect below and passes once it is fixed; then change runner/proposals/confirm/decide.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: G2-F127 (runner/proposals/confirm/decide.py:[11]): valid_rate_verdict() dead code",
+   "next": "G2-F127: valid_rate_verdict() in runner/proposals/confirm/decide.py:11 is called only from tests (dead code). Remove it and the tests that exist only for it, after checking with grep that no other caller exists anywhere in the repository, workflows included. Every remaining test must pass.",
    "refs": [
     "audit/findings/register.jsonl G2-F127",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -30130,7 +30140,7 @@
     "worker/rerank_arm.py",
     "worker/test_worker.py"
    ],
-   "next": "Known answer first: add a test to worker/test_worker.py that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/rerank_arm.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F057 (worker/rerank_arm.py:[43]): arm harnesses have no per-item fault isolation",
+   "next": "Known answer first: add the first test of worker/rerank_arm.py to worker/test_worker.py (none exists yet) that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/rerank_arm.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F057 (worker/rerank_arm.py:[43]): arm harnesses have no per-item fault isolation",
    "refs": [
     "audit/findings/register.jsonl Z1-F057",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -30256,7 +30266,7 @@
     "probe/probe.py",
     "probe/test_probe.py"
    ],
-   "next": "Known answer first: add a test to probe/test_probe.py that FAILS on today's code because of the defect below and passes once it is fixed; then change probe/probe.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F062 (probe/probe.py:[405]): one timeout discards the whole probe run",
+   "next": "Known answer first: add a test to probe/test_probe.py that FAILS on today's code because of the defect below and passes once it is fixed; then change probe/probe.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F062 (probe/probe.py:[405]): one timeout discards the whole probe run Where it happens today: probe.py:771-773 exits on the first non-zero rc (the :405 helper already catches TimeoutExpired).",
    "refs": [
     "audit/findings/register.jsonl Z1-F062",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -30279,7 +30289,7 @@
    "kind": "fix",
    "severity": "minor",
    "status": "parked",
-   "parked_reason": "owner-hold",
+   "parked_reason": "deferred-until: the next bench run is planned (ruled by data 2026-11-18, as Q01-Q05)",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30313,7 +30323,7 @@
   },
   {
    "id": "Q92",
-   "title": "51 open findings point at code changed since their review: verify each still holds",
+   "title": "52 open findings to verify against today's code before any fix",
    "kind": "test",
    "severity": "minor",
    "status": "open",
@@ -30326,7 +30336,7 @@
    "touches": [
     "audit/findings/register.jsonl"
    ],
-   "next": "For each id, read today's file at the cited place and record holds / fixed / superseded with the commit that changed it; the ones that hold become known-answer-first code items like K108-K118 (one file each). A free model can read; a script checks each verdict cites a line on main. Ids: G1-F027, G1-F085, G1-F092, G1-F093, G1-F094, G1-F097, G1-F098, G1-F101, G1-F102, G1-F103, G2-F114, G2-F116, G2-F118, G2-F119, G2-F121, G2-F122, G2-F126, G2-F128, G2-F129, G2-F130, G2-F133, G2-F136, Z1-F007, Z1-F008, Z1-F009, Z1-F011, Z1-F013, Z1-F015, Z1-F020, Z1-F021, Z1-F022, Z1-F023, Z1-F030, Z1-F031, Z1-F032, Z1-F033, Z1-F034, Z1-F035, Z1-F042, Z1-F043, Z1-F044, Z1-F045, Z1-F046, Z1-F047, Z1-F052, Z1-F053, Z1-F063, Z1-F064, Z1-F070, GM-F002, D1-F001",
+   "next": "For each id, read today's file at the cited place and record holds / fixed / superseded with the commit or line. Note: the review base differs by series (G1 83f06fd, G2 5301510d, Z1 df7890aa), so 'changed since review' was measured per series; G1-F085 and G1-F103 are unchanged since 5301510d. Ones that hold become one-file code items; a dead-code or test-file finding gets a spec of its own, not the failing-test template. Z1-F004 (seccomp default-allow, high) may be covered by Q61/Q62: check first. Ids: G1-F027, G1-F085, G1-F092, G1-F093, G1-F094, G1-F097, G1-F098, G1-F101, G1-F102, G1-F103, G2-F114, G2-F116, G2-F118, G2-F119, G2-F121, G2-F126, G2-F129, G2-F130, G2-F136, Z1-F015, Z1-F020, Z1-F021, Z1-F022, Z1-F023, Z1-F030, Z1-F031, Z1-F034, Z1-F035, Z1-F042, Z1-F043, Z1-F044, Z1-F045, Z1-F046, Z1-F047, Z1-F063, Z1-F064, Z1-F070, GM-F002, D1-F001, GM-F001, GM-F003, GM-F004, GM-F005, GM-F006, G1-F100, Z1-F040, Z1-F048, Z1-F060, Z1-F061, Z1-F068, Z1-F069, Z1-F004",
    "refs": [
     "audit/findings/register.jsonl",
     "2026-12-02 sweep: rev-list base..main -- file > 0"
