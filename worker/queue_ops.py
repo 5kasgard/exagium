@@ -185,20 +185,51 @@ def event(i, actor, outcome, frm, to, result, t=None, **extra):
     return e
 
 
-def claim(wt, worker, out, types=None):
+def main_red(repo=None):
+    """The shared checks every code item must pass (code_job.CI_TESTS), run on the worker's own checkout of main, the
+    same way code_job runs them. Returns the failing files; [] means green. On 2026-12-01 main was red from 11:30Z to
+    20:36Z (PR #271 merged with tests.yml red); 9 code attempts (K95, K102, K103) failed on those checks alone and the tier
+    then spent redo, escalate and resplit decisions on them (queue run logs; PR #275)."""
+    import code_job
+    repo = repo or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    bad = []
+    for t in code_job.CI_TESTS:
+        r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        if r.returncode:
+            bad.append(t)
+    return bad
+
+
+def gate_code(items, check):
+    """Drop code items while main is red: an attempt cannot pass checks that fail without it. check() runs only when a
+    code item is ready, once. Returns (items, failing checks or None when not checked)."""
+    if not any(job_type(i) == "code" for i in items):
+        return items, None
+    bad = check()
+    return ([i for i in items if job_type(i) != "code"] if bad else items), bad
+
+
+def claim(wt, worker, out, types=None, check=main_red):
     """types: job types the budget can still pay for today (None = any). A research item short of Cloudflare neurons must
-    not stop doc items that run on other pools (2026-11-19 20:24Z: the worker stopped with E1-E4 ready; Q59)."""
+    not stop doc items that run on other pools (2026-11-19 20:24Z: the worker stopped with E1-E4 ready; Q59).
+    While main is red no code item is claimed (gate_code); the failing checks are written to OUT_JSON as main_red."""
+    red = None
     for attempt in range(TRIES):
         sync(wt)
         q, t = load(wt), now()
         expired = expire(q, t)
         r = [i for i in ready(q, t) if types is None or job_type(i) in types]
+        if red is None:
+            r, red = gate_code(r, check)
+        elif red:
+            r = [i for i in r if job_type(i) != "code"]
         if not r:
             if expired:
                 save(wt, q)
                 if not commit_push(wt, f"worker: leases expired {expired}"):
                     continue
-            json.dump({"item": None, "expired": expired, "attempts": attempt + 1}, open(out, "w"))
+            json.dump({"item": None, "expired": expired, "attempts": attempt + 1, "main_red": red}, open(out, "w"))
             return 0
         i = r[0]
         to = T.next_status(i["status"], "claim")
@@ -206,7 +237,7 @@ def claim(wt, worker, out, types=None):
         i.update(status=to, claimed_by=worker, claimed_at=iso(t), lease_until=iso(t + dt.timedelta(hours=LEASE_HOURS)))
         save(wt, q)
         if commit_push(wt, f"worker: {worker} claims {i['id']}" + (f" (leases expired {expired})" if expired else "")):
-            json.dump({"item": i, "expired": expired, "attempts": attempt + 1}, open(out, "w"), indent=1)
+            json.dump({"item": i, "expired": expired, "attempts": attempt + 1, "main_red": red}, open(out, "w"), indent=1)
             return 0
     json.dump({"item": None, "lost_races": TRIES}, open(out, "w"))
     return 1
