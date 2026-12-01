@@ -1,0 +1,12 @@
+FAILED: prop-46552356679-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 174, in main
+    out = pack_weights(card, enc_stats_full, final_params, best_H)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 121, in pack_weights
+    feat_dim = E.shape[1]
+               ~~~~~~~^^^
+IndexError: tuple index out of range
+

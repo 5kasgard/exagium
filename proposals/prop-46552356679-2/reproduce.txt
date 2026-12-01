@@ -1,0 +1,15 @@
+FAILED: prop-46552356679-2 on text: train.py exited 1:
+Extracting features...
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    all_feats = [get_features(X[i], d) for i in range(n)]
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in get_features
+    h = hash_ngram(ngram, i, order)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in hash_ngram
+    h ^= b
+OverflowError: Python int too large to convert to C long
+
