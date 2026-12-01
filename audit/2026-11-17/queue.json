@@ -30139,7 +30139,7 @@
    "title": "Finding G2-F132 in transfer/meter.py: TimeoutExpired not caught; exit 1 not 3",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30234,11 +30234,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46764679460",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46764679460",
+     "edits": 0,
+     "why": [
+      "transfer/test_fetch.py rc 1"
+     ],
+     "worker": "worker-46764679460",
+     "at": "2026-12-01T22:57:35Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-46764679460",
-   "claimed_at": "2026-12-01T22:55:19Z",
-   "lease_until": "2026-12-02T00:55:19Z"
+   ]
   },
   {
    "id": "K111",
