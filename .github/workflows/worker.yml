@@ -500,6 +500,17 @@ jobs:
             t=$(date -u -d "${last:-1970-01-01T00:00:00Z}" +%s 2>/dev/null || echo 0)
             if [ $((now - t)) -ge "$period" ]; then gh workflow run "$wf.yml" -R "$R" --ref main && echo "$wf: last run $last, started"; else echo "$wf: last run $last, not due"; fi
           done
+          # propose.yml chains itself but, by design, not after a failed run (a crash looped 26 times on 2026-11-19). Nothing
+          # restarted it once the cause was fixed: it failed on a red main at 2026-12-01 11:47Z (run 46639892081) and sat 11 h
+          # after main was green again. Restart it once per new main commit: a crash on the same commit cannot loop.
+          if [ ! -f runner/proposals/PAUSE ]; then
+            last=$(gh api "repos/$R/actions/workflows/propose.yml/runs?per_page=5" -q '[.workflow_runs[] | select(.display_title == "propose")] | .[0] | [.status, .conclusion, .head_sha] | @tsv' 2>/dev/null)
+            st=$(echo "$last" | cut -f1); co=$(echo "$last" | cut -f2); sha=$(echo "$last" | cut -f3)
+            head=$(gh api "repos/$R/commits/main" -q .sha 2>/dev/null)
+            if [ "$st" = completed ] && [ "$co" = failure ] && [ -n "$head" ] && [ "$sha" != "$head" ]; then
+              gh workflow run propose.yml -R "$R" --ref main && echo "propose: last run failed on ${sha:0:9}, main is now ${head:0:9}: restarted"
+            else echo "propose: $st/$co on ${sha:0:9}: nothing to restart"; fi
+          fi
       - name: wait 10 minutes, then start the worker unless paused or already started
         run: |
           if [ "${{ steps.gen.outputs.accepted }}" -gt 0 ] 2>/dev/null || [ "${{ steps.split.outputs.accepted }}" -gt 0 ] 2>/dev/null; then echo "new items accepted: starting the worker now"; else sleep 600; fi
