@@ -73,6 +73,11 @@ class Contract(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run_one.load("../x")
 
+    def test_queue_churn_rule(self):
+        import queue_churn
+        self.assertEqual(queue_churn.rule({"lost_races": None, "retries_seconds": None})["verdict"], "invalid")
+        self.assertEqual(queue_churn.rule({"lost_races": 6, "retries_seconds": 0, "worker_runs": 100})["verdict"], "holds")
+
 
 if __name__ == "__main__":
     unittest.main()
