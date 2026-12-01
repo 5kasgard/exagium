@@ -27471,7 +27471,7 @@
    "id": "K93",
    "title": "P32 step 3 prep: pure builder for a JSON-schema response_format (no call wiring)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-11-28T01:52:53Z",
@@ -27535,6 +27535,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T11:27:14Z",
+     "worker": "claude-tier",
+     "result": "Claude tier: PR #261 reviewed (matches spec: pure builder, ValueError on bad name/schema, compat_call untouched), router suite OK on merge, squash-merged.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
