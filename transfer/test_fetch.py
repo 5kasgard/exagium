@@ -45,6 +45,24 @@ class Fetch(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_fetch(b"tampered\n")
 
+    def test_expired_cert_wrong_bytes_does_not_pollute_cache(self):
+        """Z1-F039: on TLS fallback, bad bytes must not be written to cache before hash check."""
+        src = {"x.data": ("https://example.invalid/x.data", hashlib.sha256(GOOD).hexdigest())}
+        calls = []
+
+        def urlopen(url, timeout=None, context=None):
+            calls.append(context)
+            if context is None:
+                raise urllib.error.URLError(ssl.SSLCertVerificationError("certificate has expired"))
+            return Resp(b"tampered\n")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(tasks.SOURCES, src, clear=True), \
+                mock.patch.object(tasks.urllib.request, "urlopen", urlopen), self.assertRaises(SystemExit):
+            tasks.fetch("x.data", d)
+        # Cache file must not exist (bad bytes never written)
+        cache_file = os.path.join(d, "x.data")
+        self.assertFalse(os.path.exists(cache_file), f"cache polluted: {cache_file} exists")
+
     def test_other_errors_still_raise(self):
         def urlopen(url, timeout=None, context=None):
             raise urllib.error.URLError("no route to host")

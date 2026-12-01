@@ -52,12 +52,13 @@ def fetch(name, cache):
                 print(f"{name}: TLS certificate check failed ({e.reason}); fetching anyway, accepted only if sha256 matches", file=sys.stderr)
                 with urllib.request.urlopen(url, timeout=120, context=ssl._create_unverified_context()) as r:
                     data = r.read()
+            # Verify hash BEFORE writing to cache (fixes Z1-F039: TLS fallback cached bytes before hash check)
+            got = hashlib.sha256(data).hexdigest()
+            if got != want:
+                sys.exit(f"{name}: sha256 {got} != pinned {want}")
             with open(path + ".part", "wb") as f:
                 f.write(data)
             os.replace(path + ".part", path)
-    got = hashlib.sha256(open(path, "rb").read()).hexdigest()
-    if got != want:
-        sys.exit(f"{name}: sha256 {got} != pinned {want}")
     return path
 
 
