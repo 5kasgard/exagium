@@ -7,9 +7,8 @@ name: tests
 on:
   push:
     branches: [main]
-    paths: ["record/**", "probe/**", "router/*.py", "worker/**", "facts/**", "runner/**", "audit/periodic/**", "transfer/**", "tests/**", "experiments/**", "agent/**", "fabric/**", ".github/workflows/**"]   # GLM F004
-  pull_request:
-    paths: ["record/**", "probe/**", "router/*.py", "worker/**", "facts/**", "runner/**", "audit/periodic/**", "transfer/**", "tests/**", "experiments/**", "agent/**", "fabric/**", ".github/workflows/**"]   # GLM F004
+  pull_request:   # every PR and every push to main, no path filter (2026-12-02): PR #252 changed only audit/, ran no
+                  # check, and put invalid JSON on main; PR #271 merged red. A check that always runs can be required.
   workflow_dispatch:
 permissions:
   contents: read
