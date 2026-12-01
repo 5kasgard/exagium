@@ -30460,7 +30460,7 @@
    "title": "Finding Z1-F018 in experiments/claim_roots.py: claim_roots has no run(); test special-cases it",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "parked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30546,6 +30546,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T23:24:10Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #296 not merged: model verdict: reject; model: The diff adds a run() that invents a claim_roots.json file format with silent zero defaults, which the item did not ask for, and it does not show removing the test's special-casing of claim_roots, so the defect itself is not clearly fixed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
