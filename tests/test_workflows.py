@@ -269,3 +269,36 @@ class TestIfHasNoComment(unittest.TestCase):
                     if isinstance(cond, str) and "#" in cond:
                         bad.append(f"{os.path.basename(f)}:{where}")
         self.assertEqual(bad, [])
+
+
+class TrackedJsonParses(unittest.TestCase):
+    """2026-11-27: PR #252 (gpt-oss-120b via forge-agent) merged a 4,333-byte stub at audit/2026-11-17/queue.json on main.
+    Its line 49 was '// ... remaining items unchanged': invalid JSON, written in place of edits to the real 1.2 MB queue,
+    which lives on pilot/lgn-20261115 (AGENTS.md, 'Closing every session' 2). Found by ERNIE (issue #264, F1).
+    Every tracked .json must parse, and the queue's path stays off main until the queue moves there on purpose."""
+    ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    # Captured tool output kept as evidence, byte for byte (ledger plan 1, verifications/z-20261106/README): not ours to fix.
+    EVIDENCE = ("verifications/z-20261106/artifacts/",)
+
+    def tracked(self):
+        import subprocess
+        out = subprocess.run(["git", "ls-files", "-z", "*.json"], cwd=self.ROOT, capture_output=True, check=True).stdout
+        return [p for p in out.decode().split("\0") if p]
+
+    def test_every_tracked_json_parses(self):
+        import json
+        files = self.tracked()
+        self.assertGreater(len(files), 100)                  # 167 on 2026-12-02; guards against an empty listing
+        bad = []
+        for p in files:
+            if p.startswith(self.EVIDENCE):
+                continue
+            try:
+                with open(os.path.join(self.ROOT, p), encoding="utf-8") as f:
+                    json.load(f)
+            except (ValueError, UnicodeDecodeError) as e:
+                bad.append(f"{p}: {e}")
+        self.assertEqual(bad, [])
+
+    def test_queue_path_not_on_main(self):
+        self.assertNotIn("audit/2026-11-17/queue.json", self.tracked())
