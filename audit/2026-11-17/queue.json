@@ -28760,10 +28760,10 @@
    ],
    "next": "When the task card has \"feedback\": true: build the scored input with feedback.interleave(split.in records, split.key records) instead of split.in alone; skip the reorder (items independent) check for that task and instead run the candidate again for each of feedback.cuts(N, 5, seed) with keys from feedback.perturb_from(keys, m, alt) where alt flips the label byte (k[0]^1), and record lookahead=True with the first flagged cut if feedback.lookahead_flag(original, perturbed, m) for any cut; a flagged candidate's score is reported as invalid. Cards without the flag behave exactly as before. Add tests in runner/test_runner.py for the input building and the flag path using a stub executor, without the jail. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "work_types": {
-    "code_change": 0.983
+    "code_change": 0.993
    },
-   "work_types_key": "97daf1a8dc93ff52",
-   "work_types_at": "2026-12-01T12:15:57Z",
+   "work_types_key": "8cd1853af9f2d7b5",
+   "work_types_at": "2026-12-01T23:25:33Z",
    "runs": [
     {
      "at": "2026-12-01T22:54:57Z",
@@ -30485,7 +30485,12 @@
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.994
+   },
+   "work_types_key": "8eb78a4a362a7e81",
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K112",
@@ -30681,7 +30686,12 @@
      "from": "in progress",
      "to": "review"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.994
+   },
+   "work_types_key": "59a23bd63c88968b",
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K114",
@@ -30763,7 +30773,12 @@
    ],
    "claimed_by": "worker-46769310024",
    "claimed_at": "2026-12-01T23:23:49Z",
-   "lease_until": "2026-12-02T01:23:49Z"
+   "lease_until": "2026-12-02T01:23:49Z",
+   "work_types": {
+    "code_change": 0.988
+   },
+   "work_types_key": "f62ffb15df7450d2",
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K115",
@@ -30828,7 +30843,12 @@
      "from": "in progress",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.989
+   },
+   "work_types_key": "d4459fd92919a463",
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K116",
@@ -30870,7 +30890,12 @@
      "from": null,
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.991
+   },
+   "work_types_key": "881de41777078e62",
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K117",
@@ -31108,7 +31133,13 @@
      "from": null,
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "review": 0.836,
+    "analysis": 0.282
+   },
+   "work_types_key": "1a6c2c8cf765e177",
+   "work_types_at": "2026-12-01T23:25:33Z"
   }
  ],
  "batches": [
