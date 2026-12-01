@@ -29011,6 +29011,76 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K104",
+   "title": "Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown'",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-01T20:34:57Z",
+   "code": {
+    "files": [
+     "worker/parked_no_runs.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [
+     "worker/backlog.py"
+    ],
+    "new": [
+     "worker/parked_no_runs.py"
+    ]
+   },
+   "touches": [
+    "worker/parked_no_runs.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "Create worker/parked_no_runs.py (under 80 lines) with decide(item) that returns 'resplit', 'park', 'reject', or 'unknown' for a parked item with no parking run, using only fields on the item record (its history, its split_tried, its notes). Fixed rule: if no record evidence matches a reason, return 'unknown' and leave the item parked. Add a unittest in worker/test_backlog.py with one fixture per outcome, including an item with no evidence that must return 'unknown'. Do not change backlog.py's output.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K105",
+   "title": "Q86 step 3: say whether the splitter produced the pieces of a resplit item",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-01T20:34:57Z",
+   "code": {
+    "files": [
+     "worker/split.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/backlog.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/split.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In split.py add pieces_exist(q, i) that returns True when at least one sub-item in the queue names item i as its parent, and False otherwise. Use the existing split_tried marker only to report whether the splitter ran on i. Add a test in worker/test_worker.py with a queue where item i has split_tried and one child, and one where it has split_tried and no child, asserting True and False respectively.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
