@@ -1,0 +1,18 @@
+FAILED: prop-46632463715-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 218, in <module>
+    main()
+  File "/w/train.py", line 179, in main
+    acc = evaluate(enc, X_val, y_val, bias, W_lin, V, feature_offsets)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 154, in evaluate
+    logits = fm_forward(enc, X, bias, W_lin, V, feature_offsets)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 61, in fm_forward
+    lin += (E[idx] @ W_lin[off:off+dim]).sum(axis=1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 49, in _sum
+    return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+
