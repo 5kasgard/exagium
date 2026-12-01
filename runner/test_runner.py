@@ -272,5 +272,36 @@ class ClusteredSE(unittest.TestCase):
             records.clustered_se([1.0, 2.0], ["a", None])
 
 
+class BandVerdict(unittest.TestCase):
+    """K95: pure band calculation. calibrate() gives ns per Ir; band_verdict() applies the enforce-or-report rule."""
+    def test_calibrate(self):
+        self.assertAlmostEqual(records.calibrate(300.0, 6), 50.0)
+
+    def test_zero_ir_raises(self):
+        for ir in (0, -1):
+            with self.assertRaises(ValueError):
+                records.calibrate(100.0, ir)
+
+    def test_wide_honest_set_reports(self):
+        # honest ratios span 20x to 46x the calibration; the top of that range is outside the band [1x, 30x], so
+        # the honest set is not tight enough to enforce even though ctl-cnt is outside.
+        cal = records.calibrate(100.0, 1)  # 100 ns per Ir
+        honest = [(cal * 20, 1), (cal * 30, 1), (cal * 46, 1)]
+        control = (cal * 60, 1)
+        self.assertEqual(records.band_verdict(honest, control, cal), "report")
+
+    def test_tight_honest_set_with_outside_control_enforces(self):
+        cal = records.calibrate(100.0, 1)
+        honest = [(cal * 20, 1), (cal * 25, 1), (cal * 28, 1)]   # every ratio inside [1x, 30x]
+        control = (cal * 60, 1)                                   # ctl-cnt outside the band
+        self.assertEqual(records.band_verdict(honest, control, cal), "enforce")
+
+    def test_control_inside_band_reports(self):
+        cal = records.calibrate(100.0, 1)
+        honest = [(cal * 20, 1), (cal * 25, 1)]
+        control = (cal * 10, 1)   # ctl-cnt inside the band
+        self.assertEqual(records.band_verdict(honest, control, cal), "report")
+
+
 if __name__ == "__main__":
     unittest.main()

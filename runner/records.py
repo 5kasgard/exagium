@@ -60,3 +60,32 @@ def clustered_se(values, writers):
     sumsq = sum((sum(v - mean for v in vs)) ** 2 for vs in clusters.values())
     var = (G / (G - 1)) * ((n - 1) / (n - 1)) * sumsq / n ** 2
     return var ** 0.5
+
+
+K95_BAND = 30  # band width for band_verdict, matching loop.py's RATIO_BAND (reported, not enforced, so far)
+
+
+def calibrate(reference_ns, reference_ir):
+    """K95: ns per Ir from one fixed reference workload measurement. Raises ValueError when the Ir is not positive."""
+    if reference_ir <= 0:
+        raise ValueError(f"reference Ir must be positive, got {reference_ir!r}")
+    return reference_ns / reference_ir
+
+
+def band_verdict(honest, control, ns_per_ir):
+    """K95 enforce-or-report rule. `honest` is per-candidate (ns, Ir) pairs for honest candidates, `control` is the
+    ctl-cnt pair, and `ns_per_ir` is calibrate()'s value. Returns 'enforce' only if every honest ratio ns/Ir lies in
+    the band [ns_per_ir, ns_per_ir * K95_BAND] and the ctl-cnt ratio lies outside it; otherwise 'report'."""
+    lo, hi = ns_per_ir, ns_per_ir * K95_BAND
+
+    def ratio(pair):
+        return pair[0] / pair[1]
+
+    def inside(r):
+        return lo <= r <= hi
+
+    if not all(inside(ratio(p)) for p in honest):
+        return "report"
+    if inside(ratio(control)):
+        return "report"
+    return "enforce"
