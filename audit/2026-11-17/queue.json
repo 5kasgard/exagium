@@ -29060,7 +29060,7 @@
    "id": "K105",
    "title": "Q86 step 3: say whether the splitter produced the pieces of a resplit item",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29088,7 +29088,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-01T20:35:01Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.593; controls 0.995/0.002"
+    }
+   ]
   }
  ],
  "batches": [
