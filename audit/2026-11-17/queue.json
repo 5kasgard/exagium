@@ -1540,12 +1540,12 @@
     }
    ],
    "work_types": {
-    "experiment": 0.629,
-    "code_change": 0.553,
-    "build": 0.449
+    "build": 0.571,
+    "code_change": 0.455,
+    "experiment": 0.264
    },
-   "work_types_key": "1b928a5ab0c88f1e",
-   "work_types_at": "2026-11-26T22:51:33Z",
+   "work_types_key": "ad2e7be114dd489d",
+   "work_types_at": "2026-12-01T12:15:57Z",
    "split_tried": "2026-11-20T22:51:00Z"
   },
   {
@@ -21323,13 +21323,11 @@
    ],
    "generated_at": "2026-11-25T00:52:35Z",
    "work_types": {
-    "build": 0.513,
-    "experiment": 0.421,
-    "code_change": 0.409,
-    "analysis": 0.221
+    "analysis": 0.316,
+    "experiment": 0.25
    },
-   "work_types_key": "0f4a172ceac87ae9",
-   "work_types_at": "2026-11-25T08:44:22Z",
+   "work_types_key": "18a03501d5938a40",
+   "work_types_at": "2026-12-01T12:15:57Z",
    "runs": [
     {
      "at": "2026-11-25T05:24:13Z",
@@ -25617,13 +25615,13 @@
    ],
    "split_tried": "2026-11-26T22:57:54Z",
    "work_types": {
-    "build": 0.979,
-    "doc_change": 0.562,
-    "experiment": 0.266,
-    "sandbox_or_workflow": 0.218
+    "build": 0.853,
+    "code_change": 0.767,
+    "doc_change": 0.353,
+    "experiment": 0.251
    },
-   "work_types_key": "23ca5ee8a09d6f9c",
-   "work_types_at": "2026-11-26T22:57:59Z"
+   "work_types_key": "0ec5fe9ee611ed7e",
+   "work_types_at": "2026-12-01T12:15:57Z"
   },
   {
    "id": "R87",
@@ -28116,7 +28114,12 @@
      "escalated": "failed 2 times in a row",
      "to": "escalated"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.993
+   },
+   "work_types_key": "244d9103f64bf962",
+   "work_types_at": "2026-12-01T12:15:57Z"
   },
   {
    "kind": "fix",
@@ -28205,7 +28208,13 @@
      "escalated": "failed 2 times in a row",
      "to": "escalated"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.964,
+    "build": 0.544
+   },
+   "work_types_key": "9dd563ef0e4846c1",
+   "work_types_at": "2026-12-01T12:15:57Z"
   },
   {
    "kind": "fix",
@@ -28242,7 +28251,12 @@
    "blocked_by": [
     "K98"
    ],
-   "next": "When the task card has \"feedback\": true: build the scored input with feedback.interleave(split.in records, split.key records) instead of split.in alone; skip the reorder (items independent) check for that task and instead run the candidate again for each of feedback.cuts(N, 5, seed) with keys from feedback.perturb_from(keys, m, alt) where alt flips the label byte (k[0]^1), and record lookahead=True with the first flagged cut if feedback.lookahead_flag(original, perturbed, m) for any cut; a flagged candidate's score is reported as invalid. Cards without the flag behave exactly as before. Add tests in runner/test_runner.py for the input building and the flag path using a stub executor, without the jail."
+   "next": "When the task card has \"feedback\": true: build the scored input with feedback.interleave(split.in records, split.key records) instead of split.in alone; skip the reorder (items independent) check for that task and instead run the candidate again for each of feedback.cuts(N, 5, seed) with keys from feedback.perturb_from(keys, m, alt) where alt flips the label byte (k[0]^1), and record lookahead=True with the first flagged cut if feedback.lookahead_flag(original, perturbed, m) for any cut; a flagged candidate's score is reported as invalid. Cards without the flag behave exactly as before. Add tests in runner/test_runner.py for the input building and the flag path using a stub executor, without the jail.",
+   "work_types": {
+    "code_change": 0.983
+   },
+   "work_types_key": "97daf1a8dc93ff52",
+   "work_types_at": "2026-12-01T12:15:57Z"
   },
   {
    "kind": "decision",
@@ -28268,7 +28282,13 @@
     "K99",
     "K100"
    ],
-   "next": "Rule fixed in runner/CONTRACT.md (PR #270) before any run: B is adopted if (1) the look-ahead check with 5 cuts flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 (1 SE, n=2000) of K89's 0.915. (1) or (2) fails: file design A (lockstep pipe; jail.py/count.py are guard paths, owner-only: guard-merge). Only (3) fails: keep the mode, investigate the runner/candidate gap before claiming any online result."
+   "next": "Rule fixed in runner/CONTRACT.md (PR #270) before any run: B is adopted if (1) the look-ahead check with 5 cuts flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 (1 SE, n=2000) of K89's 0.915. (1) or (2) fails: file design A (lockstep pipe; jail.py/count.py are guard paths, owner-only: guard-merge). Only (3) fails: keep the mode, investigate the runner/candidate gap before claiming any online result.",
+   "work_types": {
+    "experiment": 0.888,
+    "decision": 0.214
+   },
+   "work_types_key": "282434b82009c8df",
+   "work_types_at": "2026-12-01T12:15:57Z"
   },
   {
    "id": "R106",
@@ -28309,7 +28329,12 @@
      "outcome": "accept",
      "result": "decision model p=0.894; controls 0.979/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.992
+   },
+   "work_types_key": "d200f9c2ae5e01a3",
+   "work_types_at": "2026-12-01T12:15:57Z"
   },
   {
    "id": "K102",
@@ -28349,7 +28374,12 @@
      "outcome": "accept",
      "result": "decision model p=0.837; controls 0.997/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.989
+   },
+   "work_types_key": "4899858acb28945f",
+   "work_types_at": "2026-12-01T12:15:57Z"
   }
  ],
  "batches": [
