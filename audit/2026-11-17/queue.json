@@ -28135,7 +28135,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28175,7 +28175,7 @@
     "runner/candidates/online-logreg/train.py"
    ],
    "blocked_by": [],
-   "next": "Port the learner in experiments/drift_online.py run() to a candidate, following label-linear's file conventions. train.py: decode features exactly as drift_online.data() does, 300 full-batch gradient steps of logistic regression at lr 0.5 from zeros on train.in/train.key, write the 16 weights as little-endian float64 to weights.bin. infer.c: ./infer weights.bin in.rec N, where in.rec is the feedback-mode interleaved file x1,k1,x2,k2,... (records: 4-byte LE length then bytes); for each item read x_i, write the output record (1 byte: 1 iff w.x > 0) and flush, THEN read k_i and update w -= 0.05*(sigmoid(w.x)-y)*x. N=0 writes nothing. test_online.py (unittest): build a small synthetic linear stream in a temp dir, run train.py, compile infer.c with cc -O2 -lm, check exactly N records out, that N=0 writes nothing, and that accuracy on the stream beats the majority label by at least 0.10.",
+   "next": "Port the learner in experiments/drift_online.py run() to a candidate, following label-linear's file conventions. train.py: decode features exactly as drift_online.data() does, 300 full-batch gradient steps of logistic regression at lr 0.5 from zeros on train.in/train.key, write the 16 weights as little-endian float64 to weights.bin. infer.c: ./infer weights.bin in.rec N, where in.rec is the feedback-mode interleaved file x1,k1,x2,k2,... (records: 4-byte LE length then bytes); for each item read x_i, write the output record (1 byte: 1 iff w.x > 0) and flush, THEN read k_i and update w -= 0.05*(sigmoid(w.x)-y)*x. N=0 writes nothing. test_online.py (unittest): build a small synthetic linear stream in a temp dir, run train.py, compile infer.c with cc -O2 -lm, check exactly N records out, that N=0 writes nothing, and that accuracy on the stream beats the majority label by at least 0.10. PREVIOUS ATTEMPT REJECTED: failed before a note was written. Do the whole item, with a test.",
    "runs": [
     {
      "at": "2026-12-01T11:40:59Z",
@@ -28219,6 +28219,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T13:58:46Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: failed before a note was written"
     }
    ],
    "work_types": {
