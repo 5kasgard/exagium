@@ -28310,6 +28310,38 @@
      "result": "decision model p=0.894; controls 0.979/0.002"
     }
    ]
+  },
+  {
+   "id": "K102",
+   "title": "P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P32",
+   "generated_at": "2026-12-01T12:15:46Z",
+   "code": {
+    "files": [
+     "router/engines.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "router/engines.py",
+    "router/test_router.py"
+   ],
+   "next": "In compat_call(name, model, prompt, max_tokens), add a keyword argument schema=None. When it is None, the request body must be exactly what it is today. When it is given, add response_format = schema_response_format(schema_name, schema) to the body, where the name and schema come from the argument (accept a (name, schema) tuple so the signature stays small). Make no other change: callers that pass no schema are untouched, and the paid-call guard and logging stay as they are. In router/test_router.py, add two tests that stub the POST function: (a) with no schema, the sent body has no 'response_format' key, as before; (b) with a schema, the body contains response_format of type json_schema with the given name, and an invalid schema raises ValueError before any request is sent. The existing router suite must still pass.",
+   "refs": [
+    "queue P32",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
