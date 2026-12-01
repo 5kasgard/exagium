@@ -27661,7 +27661,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -27879,6 +27879,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T21:47:43Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #281 not merged: files a person merges, or not the item's own: runner/records.py, runner/test_runner.py; model verdict: reject; model: With an empty honest list, `all()` is vacuously true, so band_verdict returns 'enforce' whenever ctl-cnt falls outside the band, with no honest evidence at all; the item does not specify this case and the rule says to reject when in doubt, and the code and tests do not guard it.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
