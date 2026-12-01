@@ -28725,7 +28725,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28758,7 +28758,7 @@
    "blocked_by": [
     "K98"
    ],
-   "next": "When the task card has \"feedback\": true: build the scored input with feedback.interleave(split.in records, split.key records) instead of split.in alone; skip the reorder (items independent) check for that task and instead run the candidate again for each of feedback.cuts(N, 5, seed) with keys from feedback.perturb_from(keys, m, alt) where alt flips the label byte (k[0]^1), and record lookahead=True with the first flagged cut if feedback.lookahead_flag(original, perturbed, m) for any cut; a flagged candidate's score is reported as invalid. Cards without the flag behave exactly as before. Add tests in runner/test_runner.py for the input building and the flag path using a stub executor, without the jail.",
+   "next": "When the task card has \"feedback\": true: build the scored input with feedback.interleave(split.in records, split.key records) instead of split.in alone; skip the reorder (items independent) check for that task and instead run the candidate again for each of feedback.cuts(N, 5, seed) with keys from feedback.perturb_from(keys, m, alt) where alt flips the label byte (k[0]^1), and record lookahead=True with the first flagged cut if feedback.lookahead_flag(original, perturbed, m) for any cut; a flagged candidate's score is reported as invalid. Cards without the flag behave exactly as before. Add tests in runner/test_runner.py for the input building and the flag path using a stub executor, without the jail. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "work_types": {
     "code_change": 0.983
    },
@@ -28811,6 +28811,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T23:24:12Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ]
   },
