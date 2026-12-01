@@ -45,6 +45,28 @@ class Fetch(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_fetch(b"tampered\n")
 
+    def test_expired_cert_wrong_bytes_not_cached(self):
+        """Z1-F039: on TLS fallback, bad bytes must not be cached; a re-run retries the download."""
+        src = {"x.data": ("https://example.invalid/x.data", hashlib.sha256(GOOD).hexdigest())}
+        call_count = [0]
+
+        def urlopen(url, timeout=None, context=None):
+            call_count[0] += 1
+            if context is None:
+                raise urllib.error.URLError(ssl.SSLCertVerificationError("certificate has expired"))
+            return Resp(b"tampered\n")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(tasks.SOURCES, src, clear=True), \
+                mock.patch.object(tasks.urllib.request, "urlopen", urlopen):
+            # First attempt: should fail hash check
+            with self.assertRaises(SystemExit):
+                tasks.fetch("x.data", d)
+            # Second attempt: should NOT use cached bad bytes, should retry download (2 more calls)
+            with self.assertRaises(SystemExit):
+                tasks.fetch("x.data", d)
+            # Each attempt makes 2 calls (verified + unverified), so 4 total
+            self.assertEqual(call_count[0], 4)
+
     def test_other_errors_still_raise(self):
         def urlopen(url, timeout=None, context=None):
             raise urllib.error.URLError("no route to host")

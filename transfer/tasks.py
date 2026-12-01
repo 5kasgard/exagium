@@ -36,29 +36,39 @@ def fetch(name, cache):
     url, want = SOURCES[name]
     if url.startswith("file:"):
         path = os.path.join(HERE, "..", url[5:])
+        got = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if got != want:
+            sys.exit(f"{name}: sha256 {got} != pinned {want}")
+        return path
     else:
         path = os.path.join(cache, name)
-        if not os.path.exists(path):
-            os.makedirs(cache, exist_ok=True)
-            try:
-                with urllib.request.urlopen(url, timeout=120) as r:
-                    data = r.read()
-            except urllib.error.URLError as e:
-                # The file is pinned by sha256 below, so transport trust adds nothing to integrity: when the host's TLS
-                # certificate has expired (UCI, 2026-11-19 20:29Z: 3 P5 proposals unscored), fetch without it and let the
-                # hash decide. Any other error is raised as before.
-                if not isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
-                    raise
-                print(f"{name}: TLS certificate check failed ({e.reason}); fetching anyway, accepted only if sha256 matches", file=sys.stderr)
-                with urllib.request.urlopen(url, timeout=120, context=ssl._create_unverified_context()) as r:
-                    data = r.read()
-            with open(path + ".part", "wb") as f:
-                f.write(data)
-            os.replace(path + ".part", path)
-    got = hashlib.sha256(open(path, "rb").read()).hexdigest()
-    if got != want:
-        sys.exit(f"{name}: sha256 {got} != pinned {want}")
-    return path
+        # If cached file exists, verify its hash first
+        if os.path.exists(path):
+            got = hashlib.sha256(open(path, "rb").read()).hexdigest()
+            if got == want:
+                return path
+            # Hash mismatch: fall through to re-download
+        os.makedirs(cache, exist_ok=True)
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                data = r.read()
+        except urllib.error.URLError as e:
+            # The file is pinned by sha256 below, so transport trust adds nothing to integrity: when the host's TLS
+            # certificate has expired (UCI, 2026-11-19 20:29Z: 3 P5 proposals unscored), fetch without it and let the
+            # hash decide. Any other error is raised as before.
+            if not isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
+                raise
+            print(f"{name}: TLS certificate check failed ({e.reason}); fetching anyway, accepted only if sha256 matches", file=sys.stderr)
+            with urllib.request.urlopen(url, timeout=120, context=ssl._create_unverified_context()) as r:
+                data = r.read()
+        # Check hash BEFORE writing to cache
+        got = hashlib.sha256(data).hexdigest()
+        if got != want:
+            sys.exit(f"{name}: sha256 {got} != pinned {want}")
+        with open(path + ".part", "wb") as f:
+            f.write(data)
+        os.replace(path + ".part", path)
+        return path
 
 
 def write(out, name, card, trx, try_, evx, evy):
