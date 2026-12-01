@@ -28860,7 +28860,7 @@
    "id": "K102",
    "title": "P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-12-01T12:15:46Z",
@@ -29032,6 +29032,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:44:54Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "confirmed: PR #277 squash-merged by the Claude tier (router/ is not a guard path); body without schema keeps the same keys in the same order; schema validated before any request; paid_guard first and unchanged; unit green on head cf84c49",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
