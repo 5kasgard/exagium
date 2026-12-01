@@ -8,6 +8,20 @@ PLAN = """On the landed research cards, count the claims whose supporting source
 repeats, and pass if that share is at least 20% of claims."""
 
 
+def run(path):
+    """Read claim-roots data from path; return dict for rule()."""
+    import json, os
+    data_path = os.path.join(path, "claim_roots.json")
+    if not os.path.exists(data_path):
+        return {"claims": 0, "shared_root_claims": 0}
+    with open(data_path) as f:
+        data = json.load(f)
+    return {
+        "claims": data.get("claims", 0),
+        "shared_root_claims": data.get("shared_root_claims", 0),
+    }
+
+
 def rule(result):
     """Pure rule: holds if shared-root claims are at least 20% of claims; invalid if claims is 0 or missing."""
     claims = result.get("claims")
