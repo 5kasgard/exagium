@@ -1,0 +1,41 @@
+# Proves the worker GitHub App (vars.WORKER_APP_ID, secrets.WORKER_APP_PRIVATE_KEY) can mint a token for this repo,
+# with no cost and no write: it reads which repositories the installation covers and one PR, then the token is revoked.
+# Runs on the PR that adds or changes it, so the App is checked before worker.yml depends on it (AGENTS.md: a new
+# workflow path runs once with no cost before it runs for real).
+name: app probe
+on:
+  pull_request:
+    paths: [".github/workflows/app-probe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read   # the PAUSE check only
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: worker/PAUSE stops every keyed self-starting workflow (tests/test_workflows.py PauseStopsSpending)
+        id: pause
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          if gh api "repos/$R/contents/worker/PAUSE" >/dev/null 2>&1; then echo "paused: worker/PAUSE exists"; echo "paused=1" >> "$GITHUB_OUTPUT"; fi
+      - id: app
+        if: steps.pause.outputs.paused != '1'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          app-id: ${{ vars.WORKER_APP_ID || secrets.WORKER_APP_ID }}   # a variable or a secret, either works
+          private-key: ${{ secrets.WORKER_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: read
+      - name: what the token can see (names only, never the token)
+        if: steps.pause.outputs.paused != '1'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          R: ${{ github.repository }}
+        run: |
+          repos=$(gh api /installation/repositories --jq '[.repositories[].full_name] | join(",")')
+          echo "installation covers: $repos"
+          case ",$repos," in *",$R,"*) echo "ok: $R is covered" ;; *) echo "::error::$R is not in the installation"; exit 1 ;; esac
+          gh api "repos/$R/pulls?per_page=1&state=all" --jq '"ok: can read PRs (latest #\(.[0].number))"'
