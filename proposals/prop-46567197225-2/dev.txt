@@ -1,0 +1,12 @@
+FAILED: prop-46567197225-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 104, in main
+    all_indices = [feature_indices(X[i], D) for i in range(n)]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in feature_indices
+    idxs.append((key * HASH_MULT) % D)
+                 ~~~~^~~~~~~~~~~
+OverflowError: Python integer 1234567 out of bounds for uint8
+
