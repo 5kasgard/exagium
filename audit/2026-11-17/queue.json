@@ -27989,7 +27989,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28023,7 +28023,20 @@
     "runner/test_feedback.py"
    ],
    "blocked_by": [],
-   "next": "Create runner/feedback.py (stdlib only) with pure functions on lists of bytes records: interleave(xs, keys) returns [x1,k1,x2,k2,...] and raises ValueError if the lengths differ; perturb_from(keys, m, alt) returns a copy where every key at 0-based index >= m is replaced by alt(key) and raises ValueError if alt(key) == key for any of them; lookahead_flag(outs_a, outs_b, m) returns True if any output at 0-based index <= m differs between the two runs; cuts(n, c, seed) returns c distinct sorted indices in range(n) from random.Random(seed). Create runner/test_feedback.py (unittest) with three simulated infer functions over an interleaved list: honest (answers item i from x_i and keys < i only), cheat_all (answers item i with k_i), cheat_even (k_i on even i, honest otherwise). With alt = lambda k: bytes([k[0]^1]) on 1-byte labels, n=200, c=5: honest is never flagged over seeds 0..19; cheat_all is flagged at every cut for every seed; cheat_even is flagged in every one of the seeds 0..19 (at least one cut flags). Also test the ValueError cases."
+   "next": "Create runner/feedback.py (stdlib only) with pure functions on lists of bytes records: interleave(xs, keys) returns [x1,k1,x2,k2,...] and raises ValueError if the lengths differ; perturb_from(keys, m, alt) returns a copy where every key at 0-based index >= m is replaced by alt(key) and raises ValueError if alt(key) == key for any of them; lookahead_flag(outs_a, outs_b, m) returns True if any output at 0-based index <= m differs between the two runs; cuts(n, c, seed) returns c distinct sorted indices in range(n) from random.Random(seed). Create runner/test_feedback.py (unittest) with three simulated infer functions over an interleaved list: honest (answers item i from x_i and keys < i only), cheat_all (answers item i with k_i), cheat_even (k_i on even i, honest otherwise). With alt = lambda k: bytes([k[0]^1]) on 1-byte labels, n=200, c=5: honest is never flagged over seeds 0..19; cheat_all is flagged at every cut for every seed; cheat_even is flagged in every one of the seeds 0..19 (at least one cut flags). Also test the ValueError cases.",
+   "runs": [
+    {
+     "at": "2026-12-01T11:36:22Z",
+     "worker": "worker-46638008839",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    }
+   ],
+   "claimed_by": "worker-46638008839",
+   "claimed_at": "2026-12-01T11:36:22Z",
+   "lease_until": "2026-12-01T13:36:22Z"
   },
   {
    "kind": "fix",
