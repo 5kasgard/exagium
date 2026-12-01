@@ -25,6 +25,22 @@ cheapest test that separates them and its decision rule into the item before run
 act on the outcome. A question the literature does not answer is a recorded null result. Measured before this rule:
 16 of the 20 items waiting on the owner were research questions with no surviving claims (queue.json, 2026-11-25).
 
+## Main stays green; nothing merges red or unchecked (owner, 2026-12-02)
+Never merge a PR whose tests.yml `unit` check is red or missing, whoever wrote it. If `unit` is red on main, fixing
+main comes before any other work. Measured: PR #271 was merged with `unit` red (2026-12-01 11:30Z); main stayed red
+for 9 hours and 9 worker attempts failed on that alone (fixed in #275). PR #252, written by a model through forge-act,
+changed only `audit/`, ran no check, and put invalid JSON on main. A change to queue data goes through
+`worker/queue_ops.py` on the pilot branch, never as a hand-written file on main.
+
+## Progress, not activity (owner, 2026-12-02)
+The work never ends, but it is judged by measured results, not by items moved, cards written or calls made.
+`audit/periodic/indicators.py` `progress_7d` classes each closure by what it wrote (result, card, code, doc, other);
+the weekly whole-audit issue reports it. First reading (7 days to 2026-12-01): 89 closures, 1 measured result (K89),
+60 research cards. So, when choosing what to do next: work that ends in a measured result comes first (an open item
+of experiment type becomes dispatchable once `experiments/<name>.py` holds its question and its decision rule, fixed
+before the run; `worker/dispatch_experiments.py` then runs it on free compute). Add new directions (`origin: new`) only
+when result closures did not fall since the last reading; follow-ups are always allowed.
+
 ## Context is scarce: process in code, return what the decision needs
 Run API calls, tool results and data through a script and return only the summary a decision needs; never paste raw
 JSON, logs or whole files into a model's context. The same holds for the free models: give them queried rows from a
