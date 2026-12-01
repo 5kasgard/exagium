@@ -2,6 +2,7 @@ import os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import backlog as B  # noqa: E402
 import transitions as T  # noqa: E402
+import parked_no_runs as P  # noqa: E402
 
 
 def item(i, status, **k):
@@ -56,6 +57,18 @@ class RunItems(unittest.TestCase):
         self.assertEqual(G.run_touches("packet_pilot"), "router-runs:experiments/packet_pilot/")
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "split.py")).read()
         self.assertNotIn('"touches": []', src)
+
+
+class ParkedNoRuns(unittest.TestCase):
+    def test_decide_no_run_parked_item(self):
+        cases = [
+            (item("A", "parked", split_tried="2026-11-24T00:00:00Z"), "resplit"),
+            (item("B", "parked", notes="park: duplicate of A"), "park"),
+            (item("C", "parked", runs=[{"result": "reject: out of scope"}]), "reject"),
+            (item("D", "parked"), "unknown"),
+        ]
+        for it, want in cases:
+            self.assertEqual(P.decide(it), want, it["id"])
 
 
 if __name__ == "__main__":
