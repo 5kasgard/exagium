@@ -234,7 +234,7 @@ jobs:
     needs: [claim, prepare, draft, test]
     if: ${{ always() && needs.claim.outputs.item != '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25   # 15 before 2026-12-02; landing now waits up to 10 min for unit on the PR
     permissions:
       contents: write
       pull-requests: write
@@ -260,7 +260,21 @@ jobs:
         with:
           name: test
           path: tested   # its own folder: unpacked into job/ it could replace the draft job's draft.json and bundle.json, forging the reviewer's approval and the item's file list (audit 2026-11-21, B F2, R1 F2)
+      - name: worker app token (PRs from it start CI; main's ruleset needs a passing unit check)
+        id: app
+        if: ${{ vars.WORKER_APP_ID != '' }}
+        continue-on-error: true   # no App or a bad key: land falls back to the Actions token and records why
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          app-id: ${{ vars.WORKER_APP_ID }}
+          private-key: ${{ secrets.WORKER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
       - name: check, apply, merge or open a PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token != '' && 'yes' || 'no' }}
         run: |
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
@@ -297,18 +311,35 @@ jobs:
             python3 -I worker/note.py note.json "lease lost before landing: nothing pushed" "" "$RUN_URL" job/result.json || true; exit 0
           fi
           if [ "$res" = merge ]; then
+            # main takes no direct push (ruleset 2026-12-02: a passing `unit` check, signed commits). The PR is opened with
+            # the worker App's token, so tests.yml runs on it as for any PR (a PR from the Actions token waits for an
+            # approval click; GitHub docs, "Triggering a workflow"). Green -> squash merge, which GitHub signs. Not green
+            # within 10 minutes, or no App token: the PR stays open with the reason in the note; pr_sync records a later merge.
+            b="worker/$ITEM-$GITHUB_RUN_ID"; git switch -q -c "$b"
             git commit -qm "$msg" -m "$TYPE job: drafted by gpt-oss-120b (Cloudflare), checked by Nemotron 3 Ultra (NIM) and by worker/${TYPE}_job.py. Run: $RUN_URL"
-            pushed=0
-            for i in 1 2 3; do
-              if git pull -q --rebase origin main && git push -q origin HEAD:main; then pushed=1; break; fi
-              git rebase --abort 2>/dev/null || true; sleep 5
-            done
-            if [ "$pushed" = 1 ]; then
-              echo "OUTCOME=merged" >> "$GITHUB_ENV"   # recorded before the note: a note failure must not turn a merge into a failure (review of Q60, 6)
-              python3 -I worker/note.py note.json merged "main $(git rev-parse --short HEAD)" "$RUN_URL" job/result.json || true; exit 0
+            git pull -q --rebase origin main || { git rebase --abort 2>/dev/null; echo "::error::the change no longer applies to main"; \
+              python3 -I worker/note.py note.json "failed: the change conflicts with today's main" "" "$RUN_URL" job/result.json || true; \
+              echo "OUTCOME=failed" >> "$GITHUB_ENV"; exit 0; }
+            git push -q origin "$b"
+            sha=$(git rev-parse HEAD)
+            if ! url=$(gh pr create --base main --head "$b" --title "$msg" --body "Queue item $ITEM ($TYPE), accepted by the worker's checks; this run squash-merges it once tests.yml unit passes. Run: $RUN_URL" 2>pr.err); then
+              echo "OUTCOME=pr_not_created" >> "$GITHUB_ENV"; python3 -I worker/note.py note.json "pr not created; branch pushed" "branch $b" "$RUN_URL" job/result.json || true; exit 0
             fi
-            echo "push to main failed 3 times: falling back to a PR (review M2)"
-            git reset -q --soft HEAD~1
+            concl=""
+            if [ "$APP_TOKEN" = yes ]; then
+              for i in $(seq 1 40); do   # 40 x 15 s = 10 min; tests.yml's unit job took about 70 s (run 46736601982)
+                sleep 15
+                concl=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=unit" --jq '[.check_runs[] | select(.status=="completed") | .conclusion][0] // ""' || true)
+                [ -n "$concl" ] && break
+              done
+            fi
+            if [ "$concl" = success ] && gh pr merge "$url" --squash --delete-branch; then
+              echo "OUTCOME=merged" >> "$GITHUB_ENV"   # recorded before the note: a note failure must not turn a merge into a failure (review of Q60, 6)
+              python3 -I worker/note.py note.json merged "$url" "$RUN_URL" job/result.json || true; exit 0
+            fi
+            why="unit: ${concl:-not finished in 10 min}"; [ "$APP_TOKEN" = yes ] || why="no worker App token: tests.yml waits for an approval click"
+            echo "OUTCOME=pr" >> "$GITHUB_ENV"
+            python3 -I worker/note.py note.json pr "$url ($why)" "$RUN_URL" job/result.json || true; exit 0
           fi
           b="worker/$ITEM-$GITHUB_RUN_ID"; git switch -q -c "$b"; git commit -qm "$msg"
           # on today's main: a branch cut from the run's older main "reverts" any workflow change made since, and GitHub
