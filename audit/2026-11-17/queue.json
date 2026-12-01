@@ -30447,7 +30447,7 @@
    "title": "Finding Z1-F018 in experiments/claim_roots.py: claim_roots has no run(); test special-cases it",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30518,11 +30518,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/296",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46768881324",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46768881324",
+     "at": "2026-12-01T23:23:14Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-46768881324",
-   "claimed_at": "2026-12-01T23:21:12Z",
-   "lease_until": "2026-12-02T01:21:12Z"
+   ]
   },
   {
    "id": "K113",
