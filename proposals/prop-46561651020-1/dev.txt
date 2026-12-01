@@ -1,0 +1,8 @@
+FAILED: prop-46561651020-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 62, in <module>
+    main()
+  File "/w/train.py", line 38, in main
+    counts += ALPHA
+numpy._core._exceptions._UFuncOutputCastingError: Cannot cast ufunc 'add' output from dtype('float64') to dtype('int64') with casting rule 'same_kind'
+
