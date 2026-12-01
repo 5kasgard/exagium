@@ -28538,7 +28538,7 @@
    "id": "K102",
    "title": "P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-12-01T12:15:46Z",
@@ -28655,16 +28655,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46727950659",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46727950659",
+     "edits": 0,
+     "why": [
+      "runner/proposals/test_proposals.py rc 1"
+     ],
+     "worker": "worker-46727950659",
+     "at": "2026-12-01T19:42:29Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "13381c913c6945bf",
-   "work_types_at": "2026-12-01T19:40:27Z",
-   "claimed_by": "worker-46727950659",
-   "claimed_at": "2026-12-01T19:35:15Z",
-   "lease_until": "2026-12-01T21:35:15Z"
+   "work_types_at": "2026-12-01T19:40:27Z"
   },
   {
    "id": "K103",
