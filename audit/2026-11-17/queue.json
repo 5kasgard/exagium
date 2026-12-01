@@ -28808,7 +28808,17 @@
     "decision": 0.214
    },
    "work_types_key": "282434b82009c8df",
-   "work_types_at": "2026-12-01T12:15:57Z"
+   "work_types_at": "2026-12-01T12:15:57Z",
+   "runs": [
+    {
+     "at": "2026-12-01T22:55:06Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "pre-run information for criterion (3), recorded before any mode run: K99's candidate reproduces K89's 0.915 only when it streams dev before test; scored on the test split alone (what the mode does) it gets 0.943 (PR #295 description, local run). So (3) as written (within 0.011 of 0.915) is expected to fail on setup, not on a defect. The rule is not changed here: its own branch for '(3) fails alone' (keep the mode, investigate the gap) applies, and this note is that investigation's first finding. Remaining blocker: K100 (runner wiring).",
+     "outcome": "decide_open",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R106",
