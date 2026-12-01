@@ -28351,7 +28351,7 @@
    "id": "K102",
    "title": "P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-12-01T12:15:46Z",
@@ -28384,13 +28384,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.837; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-01T12:16:53Z",
+     "worker": "worker-46644511758",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "4899858acb28945f",
-   "work_types_at": "2026-12-01T12:15:57Z"
+   "work_types_at": "2026-12-01T12:15:57Z",
+   "claimed_by": "worker-46644511758",
+   "claimed_at": "2026-12-01T12:16:53Z",
+   "lease_until": "2026-12-01T14:16:53Z"
   }
  ],
  "batches": [
