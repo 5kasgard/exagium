@@ -28630,7 +28630,7 @@
    "id": "K103",
    "title": "Q71: report the calibrated band in runner evaluate output without enforcing it",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-01T16:03:39Z",
@@ -28665,13 +28665,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.926; controls 0.997/0.003"
+    },
+    {
+     "at": "2026-12-01T16:04:23Z",
+     "worker": "worker-46686677709",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "5c9134ce545e974a",
-   "work_types_at": "2026-12-01T16:03:54Z"
+   "work_types_at": "2026-12-01T16:03:54Z",
+   "claimed_by": "worker-46686677709",
+   "claimed_at": "2026-12-01T16:04:23Z",
+   "lease_until": "2026-12-01T18:04:23Z"
   }
  ],
  "batches": [
