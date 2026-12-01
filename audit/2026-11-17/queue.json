@@ -28804,6 +28804,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T21:12:31Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #277 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model: The diff adds only the schema=None keyword, builds response_format via schema_response_format(*schema) only when schema is given, leaves the body unchanged when it is None, keeps paid_guard and logging in place, and adds the two requested tests with stubbed _send_h, with no new network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
