@@ -125,7 +125,11 @@ jobs:
             [ "${busy:-0}" -gt 0 ] && live=$((live + 1))
           done
           add=$(( ready < LANES - live ? ready : LANES - live )); [ "$add" -gt 0 ] || { echo "ready $ready, live runs $live: no new lane"; exit 0; }
-          for k in $(seq 1 "$add"); do gh workflow run worker.yml -R "$R" --ref main; done
+          # one HTTP 500 from the dispatch API failed this claim job (run 46756570715, 2026-12-01 22:08Z): retry, and a lane
+          # that still does not start is a warning, not a failed claim
+          for k in $(seq 1 "$add"); do
+            gh workflow run worker.yml -R "$R" --ref main || { sleep 15; gh workflow run worker.yml -R "$R" --ref main; } || echo "::warning::lane $k not started after a retry"
+          done
           echo "ready $ready, live runs $live: started $add more"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: env.ITEM != ''
