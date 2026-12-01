@@ -21317,7 +21317,7 @@
     "worker/queue_ops.py",
     ".github/workflows/worker.yml"
    ],
-   "next": "2026-12-01 Claude shift, measured (queue.json runs): worker lane was 0 from about 11-29 to 12-01. The generator had no candidate and the splitter's two were 'busy': P32, Q71 and P20a each had one sub-item (K93, K95, K97) approved by the free tier but held for the Claude tier (router/ and runner/ paths). Hold-to-decision over all 6 holds: median 47.7 h, max 80.1 h; the last three waited 48-80 h because no Claude shift ran 11-27..12-01 (usage limit). 32 other open items sat in the splitter's 7-day retry window after 'not worker-sized'. Hypotheses: (H1) the held-review wait is what empties the worker lane (splitter blocks a parent while any sub-item is unfinished); (H2) the lane empties anyway because the splitter refuses the remaining parents. Cheapest test: replay the queue from 11-26 to 12-01 with split.candidates treating a sub-item in 'review' with a free-tier approve ('hold') as finished; rule: if that adds >= 1 candidate on >= 3 of the 5 days, change split.py's busy rule (not a guard path) with a test; otherwise H2 stands and the claude lane must cut parents by hand each shift. 2026-11-25 later (chat-claude): (a) DONE: worker/pr_sync.py (PR #172, blind review: CHANGES then MERGE; runs in tier.yml before the tier) moved 5 more stale items on its first run (G8, R30, R62 done; R10, R43 parked). K60 (#129) and K62 (#132) merged; #145/#151 closed; K72 and K68 were redone by free workers within 10 minutes (PRs #173, #171, in review for the tier). Open: (b) the splitter's sub-items carry a known-answer test fixed before the code (the K72 repro form) so a passing test means the item is done; measure merits-rejections after passing tests before/after (baseline 28 of 49). Then (c) P33. Measured 2026-11-25T08:40Z (chat-claude, from queue.json + GitHub PR records): ready() was 0 of 76 open. The worker is not the bottleneck; its inputs are. (1) Code items: 49 of 73 splitter K items reached a PR with tests passing (67%), but only 9 are done. Of the rest, 28 were rejected on merits after tests passed (the coder's own tests pass trivially: K72, K68 reproduced today) and 9 waited on a person because auto-merge takes only experiments/*.py (tier.py MERGE_ALLOW). 3 of those 9 (K25 #40, K53 #80, K59 #118) and K50 (#66) were already merged and the queue never heard: reconciled to done; K20 (#38 closed) parked. (2) 21 open items are blocked; ~17 are experiment-type with no experiments/<name>.py yet (the path that auto-merges). (3) The findings->targets converter has reach of 1 item (Q68; 111 located findings, only Q68's are Markdown-only), so it was done by hand, not built. Done today: Q68 given 10 exact doc targets with counted values; K72, K68 reopened with the rejection repro in next; ready() 0 -> 3. PRs #129 (K60) and #132 (K62) reviewed MERGE, wait for the owner (this session may not merge to main). Next, by size of effect: (a) the queue must learn of merges/closures by itself (a sync step: PR merged -> decide_done, closed -> park), else items rot as waiting on the owner; (b) splitter sub-items must carry a known-answer test written before the code (the repro form above), so 'tests pass' means the item is done; (c) P33 to widen auto-merge beyond experiments/. Then measure free-worker P/Q completions per day. Earlier: Probe result 2026-11-25T05:18Z: Q73 claimed and merged by a free worker in about 3 min (research/cards/Q73.md, main e807cc9); Q77 escalated (no_claims). First backlog items done by free workers. Second cause: 55 of 78 open items declare bare-directory touches, which overlap live claims; research jobs need only their card. Next: the gated converter (literature -> research with card-only touches; doc_change -> targets), then measure free-worker P/Q completions per day. Probe 2026-11-25T05:30Z: Q73 and Q77 (literature) given research jobs by hand; measure whether free workers claim and land them (vs R items: 3 of R63-R70 done). Converter design from #150 (GPT/opencode and Claude agree): doc_change -> targets, literature -> research, gated with known-answer controls. Measured 2026-11-25T02:25Z (issue #150 comment): workers claim every few minutes on generated R items (3 of R63-R70 done, 5 escalated); 0 of 77 open P/Q items reach them. Filter table: 26 split-tried <7d, 9 blocked, 9 held, 7 owner_action, 6 busy parent, 4 literature, 4 sandbox_or_workflow, 3 doc_change, 4 review/analysis, 3 candidates. Gap: no path turns doc_change -> targets or literature -> research. Free agent asked for the smallest gated converter (#150). Measure: free-worker P/Q completions per day before/after. Brief and free-agent analysis on GitHub issue #150 (/oc). Verify its counts against queue.json, then the smallest change that gets ready() non-empty; measure: ready() count and claims per day before/after.",
+   "next": "2026-12-02 chat, measured (pilot e46e401ea): 81 of 82 open items carry no job inputs (code/targets/research). Their top work type: experiment 24, build 11, held 10, code_change 8, owner_action 7, analysis 6, sandbox_or_workflow 5, literature 4, review 3, doc_change 2. So #254 Gap 1 as written (job_type() falls back to work_types) would hand workers items they cannot run: an executor needs the inputs, not the label. The lever is attaching inputs, largest first: the 24 experiment-typed items (an experiment file with its rule, for dispatch_experiments.py). Separately, code-lane failures 2026-12-01 had two infrastructure causes, not item size: PR #271's empty candidate folder broke runner/proposals/test_proposals.py (fix PR #275) and worker.yml's land step lost reject reasons when an allowed new file was not created (fix PR #276). 2026-12-01 Claude shift, measured (queue.json runs): worker lane was 0 from about 11-29 to 12-01. The generator had no candidate and the splitter's two were 'busy': P32, Q71 and P20a each had one sub-item (K93, K95, K97) approved by the free tier but held for the Claude tier (router/ and runner/ paths). Hold-to-decision over all 6 holds: median 47.7 h, max 80.1 h; the last three waited 48-80 h because no Claude shift ran 11-27..12-01 (usage limit). 32 other open items sat in the splitter's 7-day retry window after 'not worker-sized'. Hypotheses: (H1) the held-review wait is what empties the worker lane (splitter blocks a parent while any sub-item is unfinished); (H2) the lane empties anyway because the splitter refuses the remaining parents. Cheapest test: replay the queue from 11-26 to 12-01 with split.candidates treating a sub-item in 'review' with a free-tier approve ('hold') as finished; rule: if that adds >= 1 candidate on >= 3 of the 5 days, change split.py's busy rule (not a guard path) with a test; otherwise H2 stands and the claude lane must cut parents by hand each shift. 2026-11-25 later (chat-claude): (a) DONE: worker/pr_sync.py (PR #172, blind review: CHANGES then MERGE; runs in tier.yml before the tier) moved 5 more stale items on its first run (G8, R30, R62 done; R10, R43 parked). K60 (#129) and K62 (#132) merged; #145/#151 closed; K72 and K68 were redone by free workers within 10 minutes (PRs #173, #171, in review for the tier). Open: (b) the splitter's sub-items carry a known-answer test fixed before the code (the K72 repro form) so a passing test means the item is done; measure merits-rejections after passing tests before/after (baseline 28 of 49). Then (c) P33. Measured 2026-11-25T08:40Z (chat-claude, from queue.json + GitHub PR records): ready() was 0 of 76 open. The worker is not the bottleneck; its inputs are. (1) Code items: 49 of 73 splitter K items reached a PR with tests passing (67%), but only 9 are done. Of the rest, 28 were rejected on merits after tests passed (the coder's own tests pass trivially: K72, K68 reproduced today) and 9 waited on a person because auto-merge takes only experiments/*.py (tier.py MERGE_ALLOW). 3 of those 9 (K25 #40, K53 #80, K59 #118) and K50 (#66) were already merged and the queue never heard: reconciled to done; K20 (#38 closed) parked. (2) 21 open items are blocked; ~17 are experiment-type with no experiments/<name>.py yet (the path that auto-merges). (3) The findings->targets converter has reach of 1 item (Q68; 111 located findings, only Q68's are Markdown-only), so it was done by hand, not built. Done today: Q68 given 10 exact doc targets with counted values; K72, K68 reopened with the rejection repro in next; ready() 0 -> 3. PRs #129 (K60) and #132 (K62) reviewed MERGE, wait for the owner (this session may not merge to main). Next, by size of effect: (a) the queue must learn of merges/closures by itself (a sync step: PR merged -> decide_done, closed -> park), else items rot as waiting on the owner; (b) splitter sub-items must carry a known-answer test written before the code (the repro form above), so 'tests pass' means the item is done; (c) P33 to widen auto-merge beyond experiments/. Then measure free-worker P/Q completions per day. Earlier: Probe result 2026-11-25T05:18Z: Q73 claimed and merged by a free worker in about 3 min (research/cards/Q73.md, main e807cc9); Q77 escalated (no_claims). First backlog items done by free workers. Second cause: 55 of 78 open items declare bare-directory touches, which overlap live claims; research jobs need only their card. Next: the gated converter (literature -> research with card-only touches; doc_change -> targets), then measure free-worker P/Q completions per day. Probe 2026-11-25T05:30Z: Q73 and Q77 (literature) given research jobs by hand; measure whether free workers claim and land them (vs R items: 3 of R63-R70 done). Converter design from #150 (GPT/opencode and Claude agree): doc_change -> targets, literature -> research, gated with known-answer controls. Measured 2026-11-25T02:25Z (issue #150 comment): workers claim every few minutes on generated R items (3 of R63-R70 done, 5 escalated); 0 of 77 open P/Q items reach them. Filter table: 26 split-tried <7d, 9 blocked, 9 held, 7 owner_action, 6 busy parent, 4 literature, 4 sandbox_or_workflow, 3 doc_change, 4 review/analysis, 3 candidates. Gap: no path turns doc_change -> targets or literature -> research. Free agent asked for the smallest gated converter (#150). Measure: free-worker P/Q completions per day before/after. Brief and free-agent analysis on GitHub issue #150 (/oc). Verify its counts against queue.json, then the smallest change that gets ready() non-empty; measure: ready() count and claims per day before/after.",
    "refs": [
     "audit/notes/2026-11-25/HANDOFF-chat-2026-11-25.md"
    ],
@@ -21334,6 +21334,14 @@
      "worker": "chat-claude",
      "result": "probe: Q73 done by worker-45552151061 (merged main e807cc9); Q77 escalated no_claims",
      "outcome": null
+    },
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "measured: 81 of 82 open items lack job inputs; see next",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
     }
    ],
    "split_tried": "2026-11-26T03:39:03Z"
@@ -25582,7 +25590,7 @@
    "id": "K91",
    "title": "Runner contract: a labelled-feedback (prequential) mode so online families can be candidates on the drift task (P3, after K89 held)",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P3",
    "filed_at": "2026-11-26T22:52:58Z",
@@ -25611,6 +25619,14 @@
      "by": "claude-shift-2026-11-26b",
      "outcome": "filed",
      "result": "filed from K89's holds verdict"
+    },
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "design and deciding rule merged: runner/CONTRACT.md, PR #270 (2026-12-01); code continues in K98-K101",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "split_tried": "2026-11-26T22:57:54Z",
@@ -28801,6 +28817,176 @@
    },
    "work_types_key": "597d2ec305593e36",
    "work_types_at": "2026-12-01T19:40:27Z"
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "review",
+   "needs": "subscription usage",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": null,
+   "filed_at": "2026-12-01T20:26:23Z",
+   "id": "Q86",
+   "severity": "major",
+   "value": "high",
+   "title": "84 of 103 parked items have no recorded reason; 'parked' holds four meanings (#251, #254 Gap 2)",
+   "next": "Measured 2026-12-02 (pilot e46e401ea): of 103 parked, 84 carry no park event (parked before structured run logs, P37b), 15 resplit, 4 owner park. Step 1 (script, no model): classify the 84 from their own fields into resplit-pending / rejected / owner-hold / dead-end, with every rule shown and a sample of 10 checked by hand; decision rule fixed first: an item whose class cannot be decided from its record stays parked with reason 'unknown' and is listed, not guessed. Step 2: a parked_reason field written by transitions.py on every move into parked; backlog.py reads it before its string parsing (MiMo #254 Gap 2). Step 3: reopen or close by class.",
+   "touches": [
+    "worker/transitions.py",
+    "worker/backlog.py",
+    "worker/test_transitions.py",
+    "audit/2026-11-17/queue.json"
+   ],
+   "refs": [
+    "issue #251",
+    "issue #254 Gap 2",
+    "audit/notes/2026-11-27/queue-jobs-research-brief.md"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "filed from the 2026-12-02 read of the reviews (GLM, MiMo, ERNIE); see audit/notes/2026-12-02/",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "decision",
+   "status": "open",
+   "origin": "review",
+   "needs": "subscription usage",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": null,
+   "filed_at": "2026-12-01T20:26:23Z",
+   "id": "Q87",
+   "severity": "minor",
+   "value": "medium",
+   "title": "queue.json is state, claim lock and merge surface in one 1.2 MB file (#256, GLM rec 3)",
+   "next": "Before any redesign, measure what the single file costs: from git history on pilot, count claim and release pushes that lost the race (queue_ops TRIES), their retries and seconds lost per week, and the bytes moved per claim. Rule fixed first: shard (by lane or id range) only if lost races or retries cost more than 5% of worker runs in a week; otherwise record a null and keep the file. Options if it trips: lane-sharded JSON keeping git CAS (#256 B), or store-backed (P11).",
+   "touches": [
+    "worker/queue_ops.py",
+    "audit/2026-11-17/queue.json"
+   ],
+   "refs": [
+    "issue #256",
+    "audit/reviews/glm-20261127/REVIEW.md s9 rec 3"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "filed from the 2026-12-02 read of the reviews (GLM, MiMo, ERNIE); see audit/notes/2026-12-02/",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "test",
+   "status": "open",
+   "origin": "review",
+   "needs": "subscription usage",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": null,
+   "filed_at": "2026-12-01T20:26:23Z",
+   "id": "Q88",
+   "severity": "major",
+   "value": "high",
+   "title": "Adversarial review round over fabric/ (agent, act, gateway, record): the newest layer with real authority has had none (GLM rec 5)",
+   "next": "Same shape as the measuring core's four rounds: a fresh reviewer per component with VERIFY.md-style briefs, every finding reproduced before it is filed, findings into audit/findings/. Start with fabric/act (it can start deploys, PR #234) and fabric/agent (the server-side loop, PR #236).",
+   "touches": [
+    "audit/findings/",
+    "fabric/act/",
+    "fabric/agent/",
+    "fabric/record/"
+   ],
+   "refs": [
+    "audit/reviews/glm-20261127/REVIEW.md s7.5, s8 weakness 2, s9 rec 5"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "filed from the 2026-12-02 read of the reviews (GLM, MiMo, ERNIE); see audit/notes/2026-12-02/",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "doc",
+   "status": "open",
+   "origin": "review",
+   "needs": "subscription usage",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": null,
+   "filed_at": "2026-12-01T20:26:23Z",
+   "id": "Q89",
+   "severity": "minor",
+   "value": "medium",
+   "title": "Results of record are not in the ledger: 4 entries, last 2026-11-06; K89 held on 2026-11-26 (GLM rec 6, #264 F1)",
+   "next": "Decide by the ledger's own purpose (README, record/): either propose K89's verdict (online 0.915 vs static 0.449, run 45907417078, rule fixed in experiments/drift_online.py) as a ledger entry through record/, or state in the README that the ledger anchors plans and selected verdicts only, and fix the wording that implies more. Cheapest first: the README sentence; then K89 as the first entry under the new rule.",
+   "touches": [
+    "ledger/",
+    "README.md"
+   ],
+   "refs": [
+    "audit/reviews/glm-20261127/REVIEW.md s9 rec 6",
+    "issue #264 F1"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "filed from the 2026-12-02 read of the reviews (GLM, MiMo, ERNIE); see audit/notes/2026-12-02/",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "test",
+   "status": "open",
+   "origin": "review",
+   "needs": "subscription usage",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": null,
+   "filed_at": "2026-12-01T20:26:23Z",
+   "id": "Q90",
+   "severity": "minor",
+   "value": "medium",
+   "title": "Workflow lines that cannot fail doubled, 31 -> 66 since 2026-11-18; workflows are now the largest code area (#264 F2)",
+   "next": "Script: list the 66 lines audit/periodic/indicators.py cannot_fail flags, classify each deliberate (has a comment giving the reason, e.g. note writes after a merge) or accidental, and make the indicator report the split. Each accidental one becomes a fix in its workflow; workflow edits are owner merges.",
+   "touches": [
+    "audit/periodic/indicators.py",
+    "audit/periodic/test_indicators.py",
+    "audit/periodic/README.md"
+   ],
+   "refs": [
+    "issue #264 F2",
+    "issue #269"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-01T20:26:23Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "filed from the 2026-12-02 read of the reviews (GLM, MiMo, ERNIE); see audit/notes/2026-12-02/",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
