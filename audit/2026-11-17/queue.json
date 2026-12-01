@@ -29501,7 +29501,7 @@
    "id": "K107",
    "title": "Run experiment queue_churn (Q87)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29523,7 +29523,15 @@
    "blocked_by": [
     "K106"
    ],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-01T21:42:41Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.868; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
