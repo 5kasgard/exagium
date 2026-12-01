@@ -29391,7 +29391,7 @@
    "id": "K105",
    "title": "Q86 step 3: say whether the splitter produced the pieces of a resplit item",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29409,7 +29409,7 @@
     "worker/split.py",
     "worker/test_worker.py"
    ],
-   "next": "In split.py add pieces_exist(q, i) that returns True when at least one sub-item in the queue names item i as its parent, and False otherwise. Use the existing split_tried marker only to report whether the splitter ran on i. Add a test in worker/test_worker.py with a queue where item i has split_tried and one child, and one where it has split_tried and no child, asserting True and False respectively.",
+   "next": "In split.py add pieces_exist(q, i) that returns True when at least one sub-item in the queue names item i as its parent, and False otherwise. Use the existing split_tried marker only to report whether the splitter ran on i. Add a test in worker/test_worker.py with a queue where item i has split_tried and one child, and one where it has split_tried and no child, asserting True and False respectively. PREVIOUS ATTEMPT REJECTED: failed: the change conflicts with today's main. Do the whole item, with a test.",
    "refs": [
     "queue Q86",
     "worker/split.py"
@@ -29473,6 +29473,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T21:48:16Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: failed: the change conflicts with today's main"
     }
    ],
    "work_types": {
