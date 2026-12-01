@@ -27630,7 +27630,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -27713,16 +27713,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46638004317",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46638004317",
+     "edits": 0,
+     "why": [
+      "runner/test_runner.py rc 1",
+      "runner/proposals/test_proposals.py rc 1"
+     ],
+     "worker": "worker-46638004317",
+     "at": "2026-12-01T11:44:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "4580435b837c28e5",
-   "work_types_at": "2026-11-28T07:09:32Z",
-   "claimed_by": "worker-46638004317",
-   "claimed_at": "2026-12-01T11:36:19Z",
-   "lease_until": "2026-12-01T13:36:19Z"
+   "work_types_at": "2026-11-28T07:09:32Z"
   },
   {
    "id": "K96",
