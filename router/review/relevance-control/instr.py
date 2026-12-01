@@ -38,7 +38,10 @@ def score(results, labels):
 
 def decide(sc):
     """PLAN rule, pure -> chosen key or None."""
-    base = sc.get("A@0.5", {}).get("recall") or 0.0
+    a = sc.get("A@0.5", {})
+    if not a.get("requests_ok") or a.get("recall") is None:   # K117 (Z1-F059): a failed baseline is unknown, not 0.0
+        return None
+    base = a["recall"]
     ok = [(v["recall"], k) for k, v in sc.items() if v["requests_ok"] and v["controls"] and v["precision"] is not None
           and v["precision"] >= 0.7 and v["recall"] is not None]
     if not ok:

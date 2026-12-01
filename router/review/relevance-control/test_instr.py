@@ -28,6 +28,13 @@ class T(unittest.TestCase):
         self.assertFalse(sc["A@0.5"]["requests_ok"])
         self.assertIsNone(I.decide(sc))
 
+    def test_failed_baseline_adopts_nothing(self):
+        # K117 / Z1-F059: when A's requests fail, A@0.5 recall is None; a missing baseline must not read as 0.0
+        b = {"x": [0.9, 0.0, 0.6, 0.6, 0.1, 0.1, 0.0]}           # B@0.5 alone: recall 1.0, precision 1.0
+        sc = I.score({"A": {"x": None}, "B": b}, self.L)
+        self.assertFalse(sc["A@0.5"]["requests_ok"])
+        self.assertIsNone(I.decide(sc))
+
     def test_production_uses_the_chosen_variant(self):
         self.assertEqual(I.ASKS["B"], I.RJ.REL_ASK)
         self.assertEqual(I.RJ.REL_KEEP, 0.3)
