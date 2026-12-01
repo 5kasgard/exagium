@@ -29016,7 +29016,7 @@
    "id": "K104",
    "title": "Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown'",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29046,7 +29046,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-01T20:34:59Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.867; controls 0.995/0.002"
+    }
+   ]
   },
   {
    "id": "K105",
