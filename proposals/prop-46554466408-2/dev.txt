@@ -1,0 +1,9 @@
+FAILED: prop-46554466408-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 54, in main
+    emb = E[:, xb.T, :].transpose(1, 0, 2)  # [bs, d, D]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
