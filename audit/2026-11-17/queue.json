@@ -30623,7 +30623,7 @@
    "title": "Finding Z1-F039 in transfer/tasks.py: TLS fallback caches bytes before the hash check",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30686,8 +30686,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #291 not merged: files a person merges, or not the item's own: transfer/tasks.py, transfer/test_fetch.py; model verdict: reject; model: The regression test is valid, but the tasks.py change goes beyond the item: it restructures fetch(), adds a hash-check-then-re-download path for mismatched cached files (new ne"
+    },
+    {
+     "at": "2026-12-01T23:23:49Z",
+     "worker": "worker-46769310024",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46769310024",
+   "claimed_at": "2026-12-01T23:23:49Z",
+   "lease_until": "2026-12-02T01:23:49Z"
   },
   {
    "id": "K115",
