@@ -27661,7 +27661,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -27848,6 +27848,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-01T20:36:40Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "infrastructure failure fixed: PR #275 (merged 14f44d0) unbroke test_proposals.py and runner/test_runner.py, which failed both tries; no resplit needed",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -28571,7 +28579,7 @@
    "id": "K102",
    "title": "P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-12-01T12:15:46Z",
@@ -28704,6 +28712,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T20:36:40Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "infrastructure failure fixed: PR #275 (merged 14f44d0) unbroke runner/proposals/test_proposals.py, which failed all 4 tries",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -28716,7 +28732,7 @@
    "id": "K103",
    "title": "Q71: report the calibrated band in runner evaluate output without enforcing it",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-01T16:03:39Z",
@@ -28827,6 +28843,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T20:36:40Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "PR #275 (merged 14f44d0) fixed the test_runner/test_proposals failure of one try; the other two were reviewer rejects: the added test must also assert the run's pass status and exit code are unchanged",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
