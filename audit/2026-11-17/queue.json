@@ -30773,7 +30773,7 @@
    "title": "Finding Z1-F039 in transfer/tasks.py: TLS fallback caches bytes before the hash check",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "parked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30882,6 +30882,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T23:59:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #299 not merged: files a person merges, or not the item's own: transfer/tasks.py, transfer/test_fetch.py; model verdict: reject; model: Moving the hash check inside the download branch means a cached file that already exists is returned without any sha256 verification, which is a new behavior beyond the item's fix and weakens the integrity check on cache hits.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
