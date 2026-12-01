@@ -8,6 +8,11 @@ PLAN = """On the landed research cards, count the claims whose supporting source
 repeats, and pass if that share is at least 20% of claims."""
 
 
+def run(_):
+    """Read input data and return counts for the rule. Placeholder returns invalid-input defaults."""
+    return {"claims": 0, "shared_root_claims": 0}
+
+
 def rule(result):
     """Pure rule: holds if shared-root claims are at least 20% of claims; invalid if claims is 0 or missing."""
     claims = result.get("claims")

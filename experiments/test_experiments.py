@@ -26,6 +26,10 @@ class Contract(unittest.TestCase):
         self.assertEqual(claim_roots.rule({"claims": 10, "shared_root_claims": 1})["verdict"], "fails")
         self.assertEqual(claim_roots.rule({"claims": 0, "shared_root_claims": 0})["verdict"], "invalid")
 
+    def test_claim_roots_has_run(self):
+        m, _ = run_one.load("claim_roots")
+        self.assertTrue(callable(m.run))
+
     def test_packet_pilot_no_pilot(self):
         import packet_pilot
         self.assertEqual(packet_pilot.rule({"status": "no_pilot"})["verdict"], "invalid")
