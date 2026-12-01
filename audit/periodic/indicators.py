@@ -183,12 +183,15 @@ def flow(queue, qgit, qpath="audit/2026-11-17/queue.json", days=7, now=None):
             "open_now": open_now, "littles_wait_days": round(open_now / per_day, 1) if per_day else None}
 
 
-# Progress vs activity (issue #264 F1, ERNIE 2026-11-29: "make busy vs productive a number"). Heuristic, labelled as one:
-# a closure is classed by what it wrote (its `touches`), first match wins. RESULT paths hold measured outcomes.
-RESULT = ("runner/results/", "experiments/", "results/", "ledger/", "transfer/", "runs/", "verifications/", "facts/")
+# Progress vs activity (issue #264 F1, ERNIE 2026-11-29: "make busy vs productive a number"). Heuristic, labelled as one.
+# A closure is classed by what it wrote (its `touches`), however it was closed, first match wins. `result` is a lower
+# bound: an item with an `experiment` input, or one that wrote a measured-outcome path. Code that measures (facts/,
+# experiments/) is code, not a result; a result recorded without one of these paths is missed (P5a, 2026-11-20).
+RESULT = ("runner/results/", "results/", "ledger/", "verifications/")
 DONE_OUT = {"merged", "solved", "confirm", "decide_done"}             # outcomes that close an item (worker/transitions.py)
 ATTEMPT = {"claim"}                                                    # one worker attempt starts with one claim
-WASTED = {"failed", "guard_blocked", "redo", "no_claims", "lease_expired"}
+FAILED = {"failed", "guard_blocked", "lease_expired"}                  # an attempt that ended without a change
+NULL = {"no_claims"}                                                   # a research run that found nothing to keep
 
 
 def _ts(s):
@@ -198,53 +201,50 @@ def _ts(s):
         return None
 
 
-def closure_class(i, decided_only):
-    """What a closed item delivered, by its touches. 'decision' = closed by a decide_done run with no merge or solve."""
+def closure_class(i):
+    """What a closed item delivered, by what it wrote."""
     t = i.get("touches") or []
     t = [t] if isinstance(t, str) else t
-    if any(str(x).startswith(RESULT) for x in t) or i.get("experiment"):
+    if i.get("experiment") or any(str(x).startswith(RESULT) for x in t):
         return "result"
-    if decided_only:
-        return "decision"
     if t and all(str(x).startswith("research/cards/") for x in t):
         return "card"
-    if i.get("code"):
+    if i.get("code") or any(str(x).endswith((".py", ".js", ".mjs", ".c", ".yml")) for x in t):
         return "code"
-    if i.get("targets") or i.get("kind") == "doc":
+    if t and all(str(x).endswith(".md") for x in t):
         return "doc"
     return "other"
 
 
 def progress(queue, days=7, now=None):
-    """Activity (worker attempts and wasted runs, from every item's run log) against progress (closures in the window,
-    classed by what they wrote). result_share = closures that wrote a measured outcome / all closures;
-    attempts_per_closure = worker claims / closures. Both are week-on-week signals; no thresholds until weeks of data.
-    Structured run logs start 2026-11-24 (queue P37b), so a window reaching before that undercounts attempts.
-    First reading (2026-12-02, pilot queue at e46e401ea): 151 attempts, 163 wasted runs, 89 closures: 41 cards,
-    35 decisions, 7 code, 3 results, 2 doc, 1 other; result_share 0.034."""
+    """Activity against progress over the window. Activity, from every item's run log: worker attempts (claims), the
+    attempts that failed (failed, guard-blocked, lease expired) and research nulls (no claims kept). Tier retries
+    (redo) are decisions about attempts already counted, not attempts. Progress: items whose last move to done falls in
+    the window, classed by closure_class. result_share = result closures / all closures (a lower bound, see RESULT);
+    attempts_per_closure = claims / closures. Week-on-week signals; no thresholds until weeks of data.
+    Structured run logs start 2026-11-24 (queue P37b), so a window reaching before that undercounts attempts."""
     if queue is None:
         return None
     now = now or dt.datetime.now(dt.timezone.utc).timestamp()
     since = now - days * 86400
-    attempts = wasted = 0
+    attempts = failed = nulls = 0
     closed = collections.Counter()
     for i in queue["items"]:
         runs = [r for r in i.get("runs", []) if _ts(r.get("at")) is not None]
         recent = [r for r in runs if _ts(r["at"]) >= since]
         attempts += sum(1 for r in recent if r.get("outcome") in ATTEMPT)
-        wasted += sum(1 for r in recent if r.get("outcome") in WASTED)
+        failed += sum(1 for r in recent if r.get("outcome") in FAILED)
+        nulls += sum(1 for r in recent if r.get("outcome") in NULL)
         if i.get("status") != "done":
             continue
         ends = [r for r in runs if r.get("to") == "done"] or [r for r in runs if r.get("outcome") in DONE_OUT]
-        if not ends or _ts(ends[0]["at"]) < since:
+        if not ends or _ts(ends[-1]["at"]) < since:
             continue
-        decided_only = not any(r.get("outcome") in {"merged", "solved", "confirm"} for r in runs)
-        closed[closure_class(i, decided_only)] += 1
+        closed[closure_class(i)] += 1
     n = sum(closed.values())
-    return {"window_days": days, "worker_attempts": attempts, "wasted_runs": wasted, "closed": n,
-            "closed_by_class": dict(closed), "result_share": round(closed["result"] / n, 3) if n else None,
+    return {"window_days": days, "worker_attempts": attempts, "failed_attempts": failed, "research_nulls": nulls,
+            "closed": n, "closed_by_class": dict(closed), "result_share": round(closed["result"] / n, 3) if n else None,
             "attempts_per_closure": round(attempts / n, 2) if n else None}
-
 
 def connectors(repo, manifest="audit/periodic/connectors.json"):
     """Which connectors a real part has gone through end to end. The manifest names, per connector, the evidence

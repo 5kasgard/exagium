@@ -72,20 +72,21 @@ class Progress(unittest.TestCase):
             {"id": "R1", "status": "done", "touches": ["research/cards/R1.md"],
              "runs": [{"at": a(5), "outcome": "claim"}, {"at": a(4), "outcome": "merged", "to": "done"}]},
             {"id": "K1", "status": "done", "code": {"files": ["x.py"]}, "touches": ["x.py"],
-             "runs": [{"at": a(30), "outcome": "claim"}, {"at": a(29), "outcome": "failed"},
+             "runs": [{"at": a(30), "outcome": "claim"}, {"at": a(29), "outcome": "failed"}, {"at": a(28), "outcome": "redo"},
                       {"at": a(10), "outcome": "claim"}, {"at": a(9), "outcome": "merged", "to": "done"}]},
-            {"id": "E1", "status": "done", "touches": ["experiments/e.py", "README.md"],
+            {"id": "E1", "status": "done", "experiment": {"file": "experiments/e.py"}, "touches": ["experiments/e.py"],
              "runs": [{"at": a(2), "outcome": "solved", "to": "done"}]},
+            {"id": "F1", "status": "done", "touches": ["facts/check.py"], "runs": [{"at": a(3), "outcome": "decide_done", "to": "done"}]},
             {"id": "D1", "status": "done", "touches": ["x.md"], "runs": [{"at": a(1), "outcome": "decide_done", "to": "done"}]},
             {"id": "OLD", "status": "done", "touches": ["x.py"], "code": {}, "runs": [{"at": a(24 * 9), "outcome": "merged", "to": "done"}]},
             {"id": "O1", "status": "open", "runs": [{"at": a(3), "outcome": "claim"}, {"at": a(2), "outcome": "guard_blocked"}]},
+            {"id": "R2", "status": "open", "runs": [{"at": a(3), "outcome": "claim"}, {"at": a(2), "outcome": "no_claims"}]},
         ]
         r = I.progress({"items": items}, days=7, now=self.NOW)
-        self.assertEqual(r["closed"], 4)                                     # OLD closed outside the window
-        self.assertEqual(r["closed_by_class"], {"card": 1, "code": 1, "result": 1, "decision": 1})
-        self.assertEqual(r["worker_attempts"], 4)
-        self.assertEqual(r["wasted_runs"], 2)
-        self.assertEqual(r["result_share"], 0.25)
+        self.assertEqual(r["closed"], 5)                                     # OLD closed outside the window
+        self.assertEqual(r["closed_by_class"], {"card": 1, "code": 2, "result": 1, "doc": 1})   # facts/ code is code
+        self.assertEqual((r["worker_attempts"], r["failed_attempts"], r["research_nulls"]), (5, 2, 1))   # redo is no attempt
+        self.assertEqual(r["result_share"], 0.2)
         self.assertEqual(r["attempts_per_closure"], 1.0)
 
     def test_no_queue_or_no_closures(self):
