@@ -27599,7 +27599,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -27666,6 +27666,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T11:27:21Z",
+     "worker": "claude-tier",
+     "result": "Claude tier: PR #262 not merged. band_verdict uses a fixed x2 band around the calibration, and the '20x-46x reports' test passes only because calibrate(1.0,1.0) puts both ratios out of band; with a calibration inside the honest set (~31 ns/Ir) a x2 band [15.5,62] contains 20 and 46 and would enforce, the opposite of the spec. Change: band_verdict(honest, control, ns_per_ir, tol) with tol a required argument, band [ns_per_ir/(1+tol), ns_per_ir*(1+tol)], no hard-coded factor. Tests: honest ratios 20 and 46 with calibrate(31.0,1.0) and tol=0.25 -> 'report'; honest 30,32 with calib 31, tol 0.25, ctl-cnt 100 -> 'enforce'; zero Ir raises ValueError.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
