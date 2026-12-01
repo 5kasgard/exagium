@@ -29402,7 +29402,7 @@
    "id": "K105",
    "title": "Q86 step 3: say whether the splitter produced the pieces of a resplit item",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29498,6 +29498,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/285",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46753003748",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46753003748",
+     "at": "2026-12-01T21:50:42Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -29505,10 +29520,7 @@
     "analysis": 0.444
    },
    "work_types_key": "9e6e8d5533ca1046",
-   "work_types_at": "2026-12-01T20:35:12Z",
-   "claimed_by": "worker-46753003748",
-   "claimed_at": "2026-12-01T21:49:02Z",
-   "lease_until": "2026-12-01T23:49:02Z"
+   "work_types_at": "2026-12-01T20:35:12Z"
   },
   {
    "id": "K106",
