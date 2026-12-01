@@ -30911,7 +30911,7 @@
    "title": "Finding Z1-F057 in worker/rerank_arm.py: arm harnesses have no per-item fault isolation",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30998,13 +30998,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-01T23:59:55Z",
+     "worker": "worker-46774887189",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "d4459fd92919a463",
-   "work_types_at": "2026-12-01T23:25:33Z"
+   "work_types_at": "2026-12-01T23:25:33Z",
+   "claimed_by": "worker-46774887189",
+   "claimed_at": "2026-12-01T23:59:55Z",
+   "lease_until": "2026-12-02T01:59:55Z"
   },
   {
    "id": "K116",
