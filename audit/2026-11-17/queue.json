@@ -29852,7 +29852,7 @@
    "title": "Finding G2-F120 in worker/test_transitions.py: automated-tier test hardcodes outcome set",
    "kind": "fix",
    "severity": "minor",
-   "status": "escalated",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -29870,7 +29870,7 @@
    "touches": [
     "worker/test_transitions.py"
    ],
-   "next": "The defect is in the test itself (G2-F120, worker/test_transitions.py:124): the automated-tier test hardcodes its outcome set. Make it read the set from transitions.py, so adding an outcome there cannot leave the test silently incomplete; check by adding a fake outcome locally and seeing the test fail, then remove it. Every existing test must still pass.",
+   "next": "The defect is in the test itself (G2-F120, worker/test_transitions.py:124): the automated-tier test hardcodes its outcome set. Make it read the set from transitions.py, so adding an outcome there cannot leave the test silently incomplete; check by adding a fake outcome locally and seeing the test fail, then remove it. Every existing test must still pass. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "audit/findings/register.jsonl G2-F120",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -29929,6 +29929,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T22:37:58Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ]
   },
