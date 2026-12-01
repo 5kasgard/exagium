@@ -30529,7 +30529,7 @@
    "title": "Finding Z1-F025 in worker/exhaust.py: HTTP-date Retry-After parsed as 21 seconds",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30592,8 +30592,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #290 not merged: files a person merges, or not the item's own: worker/exhaust.py, worker/test_worker.py; model verdict: reject; model: The HTTP-date fix and its failing test are valid, but the diff also replaces `_NUM.search` with `fullmatch` on the seconds path, which silently changes results for inputs like \""
+    },
+    {
+     "at": "2026-12-01T23:22:48Z",
+     "worker": "worker-46769131251",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46769131251",
+   "claimed_at": "2026-12-01T23:22:48Z",
+   "lease_until": "2026-12-02T01:22:48Z"
   },
   {
    "id": "K114",
