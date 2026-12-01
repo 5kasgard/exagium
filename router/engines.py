@@ -159,13 +159,16 @@ def compat_models(name):
     return st, sorted(m.get("id", "") for m in j.get("data", []) if isinstance(m, dict)), h
 
 
-def compat_call(name, model, prompt, max_tokens=64):
+def compat_call(name, model, prompt, max_tokens=64, schema=None):
     paid_guard(name, len(prompt), max_tokens)
     t0 = time.time()
+    body = {"model": model, "max_tokens": max_tokens,
+            "messages": [{"role": "user", "content": prompt}]}
+    if schema is not None:   # K102: (name, schema) tuple; None keeps the body exactly as it was
+        body["response_format"] = schema_response_format(*schema)
     base, key = compat_base(name), os.environ[OPENAI_COMPAT[name][1]]
     req = urllib.request.Request(base + "/chat/completions", method="POST",
-                                 data=json.dumps({"model": model, "max_tokens": max_tokens,
-                                                  "messages": [{"role": "user", "content": prompt}]}).encode(),
+                                 data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     st, j, h = _send_h(req)
     text = (j.get("choices") or [{}])[0].get("message", {}).get("content") if st == 200 else None
