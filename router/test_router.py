@@ -424,5 +424,49 @@ class SchemaResponseFormat(unittest.TestCase):
                 engines.schema_response_format("ok", bad)
 
 
+class CompatCallSchema(unittest.TestCase):
+    """ITEM K102: optional schema argument on compat_call adds response_format only when given."""
+
+    def _run(self, **kw):
+        import json
+        sent = []
+
+        def fake_send(req):
+            sent.append(json.loads(req.data))
+            return 200, {"choices": [{"message": {"content": "x"}}], "usage": {}}, {}
+
+        with mock.patch.object(engines, "_send_h", fake_send), \
+                mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k"}):
+            engines.compat_call("nvidia", "m", "hi", **kw)
+        return sent
+
+    def test_no_schema_sends_no_response_format(self):
+        sent = self._run()
+        self.assertEqual(len(sent), 1)
+        self.assertNotIn("response_format", sent[0])
+        # The body has the same keys it had before K102.
+        self.assertEqual(sorted(sent[0]), ["max_tokens", "messages", "model"])
+
+    def test_schema_adds_response_format_and_invalid_schema_raises_before_sending(self):
+        schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+        sent = self._run(schema=("answer_schema", schema))
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0]["response_format"], {"type": "json_schema", "json_schema": {
+            "name": "answer_schema", "schema": schema, "strict": True}})
+
+        # Invalid schema: ValueError before any request is sent (fake_send never runs).
+        seen = []
+
+        def fake_send(req):
+            seen.append(req)
+            return 200, {}, {}
+
+        with mock.patch.object(engines, "_send_h", fake_send), \
+                mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k"}):
+            with self.assertRaises(ValueError):
+                engines.compat_call("nvidia", "m", "hi", schema=("answer_schema", "not a dict"))
+        self.assertEqual(seen, [])
+
+
 if __name__ == "__main__":
     unittest.main()
