@@ -29478,7 +29478,7 @@
    "id": "K106",
    "title": "Measure queue.json churn from git history (experiment queue_churn)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29499,7 +29499,7 @@
     "experiments/queue_churn.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/queue_churn.py with PLAN: over the pilot branch's git history, count commits that touch queue.json per ISO week, the bytes of queue.json per commit, and the bytes moved per claim (size of each claim commit's queue.json). run() reads these with `git log --follow --format` and `git show --stat` style calls on queue.json, and sets lost_races and retries_seconds to null, with a note that they live only in worker run logs (queue_ops TRIES), not in git. rule(result) returns 'invalid' with why 'lost-race and retry counts are not in git history' whenever those fields are null; otherwise 'holds' when lost races plus retries exceed 5% of worker runs in any week (shard), else 'fails' (keep the file). Add a test in experiments/test_experiments.py that feeds rule() a synthetic result with null lost_races and asserts verdict 'invalid', and one with lost_races over 5% of runs asserting 'holds'.",
+   "next": "Create experiments/queue_churn.py with PLAN: over the pilot branch's git history, count commits that touch queue.json per ISO week, the bytes of queue.json per commit, and the bytes moved per claim (size of each claim commit's queue.json). run() reads these with `git log --follow --format` and `git show --stat` style calls on queue.json, and sets lost_races and retries_seconds to null, with a note that they live only in worker run logs (queue_ops TRIES), not in git. rule(result) returns 'invalid' with why 'lost-race and retry counts are not in git history' whenever those fields are null; otherwise 'holds' when lost races plus retries exceed 5% of worker runs in any week (shard), else 'fails' (keep the file). Add a test in experiments/test_experiments.py that feeds rule() a synthetic result with null lost_races and asserts verdict 'invalid', and one with lost_races over 5% of runs asserting 'holds'. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue Q87",
     "worker/split.py"
@@ -29539,6 +29539,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T21:48:12Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #284 not merged: model verdict: reject; model: The weekly 5% check in rule() reads worker_runs, lost_races and retries_seconds per week, but run() never emits those per-week fields (weeks only holds commits and sizes), so the holds path is unreachable from real output, and the fallback that treats the whole res"
     }
    ],
    "work_types": {
