@@ -27628,7 +27628,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -27647,7 +27647,7 @@
     "runner/records.py",
     "runner/test_runner.py"
    ],
-   "next": "Add two functions to runner/records.py. calibrate(reference_ns, reference_ir) returns ns per Ir from one fixed reference workload measurement, and raises ValueError if Ir is not positive. band_verdict(honest, control, ns_per_ir) takes per-candidate (ns, Ir) pairs for honest candidates and the ctl-cnt pair, and returns 'enforce' only if every honest candidate's ns/Ir ratio lies inside a band of [lo, hi] derived from the calibration and the ctl-cnt ratio lies outside it, otherwise 'report'. Add a class in runner/test_runner.py showing that a set of honest candidates with ratios between 20x and 46x returns 'report', that a tight honest set with ctl-cnt outside returns 'enforce', and that a zero Ir raises ValueError.",
+   "next": "Add two functions to runner/records.py. calibrate(reference_ns, reference_ir) returns ns per Ir from one fixed reference workload measurement, and raises ValueError if Ir is not positive. band_verdict(honest, control, ns_per_ir) takes per-candidate (ns, Ir) pairs for honest candidates and the ctl-cnt pair, and returns 'enforce' only if every honest candidate's ns/Ir ratio lies inside a band of [lo, hi] derived from the calibration and the ctl-cnt ratio lies outside it, otherwise 'report'. Add a class in runner/test_runner.py showing that a set of honest candidates with ratios between 20x and 46x returns 'report', that a tight honest set with ctl-cnt outside returns 'enforce', and that a zero Ir raises ValueError. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q71",
     "worker/split.py"
@@ -27752,6 +27752,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T13:58:43Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
