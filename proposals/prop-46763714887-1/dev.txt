@@ -1,0 +1,9 @@
+FAILED: prop-46763714887-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    indices = (pos_offsets + xb.T).T  # (B, d) -> each row is d indices
+               ~~~~~~~~~~~~^~~~~~
+ValueError: operands could not be broadcast together with shapes (16,) (16,64) 
+
