@@ -30181,7 +30181,7 @@
    "title": "Finding G2-F132 in transfer/meter.py: TimeoutExpired not caught; exit 1 not 3",
    "kind": "fix",
    "severity": "minor",
-   "status": "escalated",
+   "status": "parked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30314,6 +30314,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T23:24:15Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
