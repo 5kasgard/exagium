@@ -1775,6 +1775,39 @@ class EventLog(unittest.TestCase):
         self.assertEqual((j["runs"][-1]["from"], j["runs"][-1]["to"]), ("in progress", j["status"]))
 
 
+class ExhaustResetTime(unittest.TestCase):
+    """Z1-F025: HTTP-date Retry-After must be parsed as a timestamp, not as seconds."""
+
+    def test_retry_after_seconds(self):
+        import exhaust
+        now = 1000.0
+        self.assertEqual(exhaust.reset_time(429, {"retry-after": "30"}, now), 1030.0)
+        self.assertEqual(exhaust.reset_time(429, {"retry-after": "0"}, now), 1000.0)
+        self.assertEqual(exhaust.reset_time(429, {"retry-after": "30.5"}, now), 1030.5)
+
+    def test_retry_after_http_date(self):
+        import exhaust
+        # Wed, 21 Oct 2015 07:28:00 GMT = 1445412480
+        now = 1000.0
+        http_date = "Wed, 21 Oct 2015 07:28:00 GMT"
+        result = exhaust.reset_time(429, {"retry-after": http_date}, now)
+        # Should parse as timestamp, not as "21" seconds
+        self.assertEqual(result, 1445412480.0)
+
+    def test_retry_after_invalid_defaults_to_60(self):
+        import exhaust
+        now = 1000.0
+        self.assertEqual(exhaust.reset_time(429, {"retry-after": "not-a-number"}, now), 1060.0)
+        self.assertEqual(exhaust.reset_time(429, {}, now), 1060.0)
+        self.assertEqual(exhaust.reset_time(429, None, now), 1060.0)
+
+    def test_non_429_returns_none(self):
+        import exhaust
+        now = 1000.0
+        self.assertIsNone(exhaust.reset_time(200, {"retry-after": "30"}, now))
+        self.assertIsNone(exhaust.reset_time(404, {"retry-after": "30"}, now))
+
+
 class GenerateAttachLiterature(unittest.TestCase):
     """P38: a literature item's accepted question becomes its own research job (card-only touches), so the worker can
     claim the backlog item itself; other items still get a separate R item."""
