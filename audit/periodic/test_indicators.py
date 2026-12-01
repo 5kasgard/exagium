@@ -57,5 +57,41 @@ class Connectors(unittest.TestCase):
         self.assertEqual((c["used"], c["total"]), (1, 4))
 
 
+
+class Progress(unittest.TestCase):
+    """Issue #264 F1: busy vs productive as a number."""
+    NOW = 1_800_000_000
+
+    def at(self, hours_ago):
+        import datetime as dt
+        return dt.datetime.fromtimestamp(self.NOW - hours_ago * 3600, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def test_classes_attempts_and_window(self):
+        a = self.at
+        items = [
+            {"id": "R1", "status": "done", "touches": ["research/cards/R1.md"],
+             "runs": [{"at": a(5), "outcome": "claim"}, {"at": a(4), "outcome": "merged", "to": "done"}]},
+            {"id": "K1", "status": "done", "code": {"files": ["x.py"]}, "touches": ["x.py"],
+             "runs": [{"at": a(30), "outcome": "claim"}, {"at": a(29), "outcome": "failed"},
+                      {"at": a(10), "outcome": "claim"}, {"at": a(9), "outcome": "merged", "to": "done"}]},
+            {"id": "E1", "status": "done", "touches": ["experiments/e.py", "README.md"],
+             "runs": [{"at": a(2), "outcome": "solved", "to": "done"}]},
+            {"id": "D1", "status": "done", "touches": ["x.md"], "runs": [{"at": a(1), "outcome": "decide_done", "to": "done"}]},
+            {"id": "OLD", "status": "done", "touches": ["x.py"], "code": {}, "runs": [{"at": a(24 * 9), "outcome": "merged", "to": "done"}]},
+            {"id": "O1", "status": "open", "runs": [{"at": a(3), "outcome": "claim"}, {"at": a(2), "outcome": "guard_blocked"}]},
+        ]
+        r = I.progress({"items": items}, days=7, now=self.NOW)
+        self.assertEqual(r["closed"], 4)                                     # OLD closed outside the window
+        self.assertEqual(r["closed_by_class"], {"card": 1, "code": 1, "result": 1, "decision": 1})
+        self.assertEqual(r["worker_attempts"], 4)
+        self.assertEqual(r["wasted_runs"], 2)
+        self.assertEqual(r["result_share"], 0.25)
+        self.assertEqual(r["attempts_per_closure"], 1.0)
+
+    def test_no_queue_or_no_closures(self):
+        self.assertIsNone(I.progress(None))
+        r = I.progress({"items": [{"id": "O", "status": "open", "runs": []}]}, now=self.NOW)
+        self.assertEqual((r["closed"], r["result_share"], r["attempts_per_closure"]), (0, None, None))
+
 if __name__ == "__main__":
     unittest.main()

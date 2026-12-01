@@ -183,6 +183,69 @@ def flow(queue, qgit, qpath="audit/2026-11-17/queue.json", days=7, now=None):
             "open_now": open_now, "littles_wait_days": round(open_now / per_day, 1) if per_day else None}
 
 
+# Progress vs activity (issue #264 F1, ERNIE 2026-11-29: "make busy vs productive a number"). Heuristic, labelled as one:
+# a closure is classed by what it wrote (its `touches`), first match wins. RESULT paths hold measured outcomes.
+RESULT = ("runner/results/", "experiments/", "results/", "ledger/", "transfer/", "runs/", "verifications/", "facts/")
+DONE_OUT = {"merged", "solved", "confirm", "decide_done"}             # outcomes that close an item (worker/transitions.py)
+ATTEMPT = {"claim"}                                                    # one worker attempt starts with one claim
+WASTED = {"failed", "guard_blocked", "redo", "no_claims", "lease_expired"}
+
+
+def _ts(s):
+    try:
+        return dt.datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def closure_class(i, decided_only):
+    """What a closed item delivered, by its touches. 'decision' = closed by a decide_done run with no merge or solve."""
+    t = i.get("touches") or []
+    t = [t] if isinstance(t, str) else t
+    if any(str(x).startswith(RESULT) for x in t) or i.get("experiment"):
+        return "result"
+    if decided_only:
+        return "decision"
+    if t and all(str(x).startswith("research/cards/") for x in t):
+        return "card"
+    if i.get("code"):
+        return "code"
+    if i.get("targets") or i.get("kind") == "doc":
+        return "doc"
+    return "other"
+
+
+def progress(queue, days=7, now=None):
+    """Activity (worker attempts and wasted runs, from every item's run log) against progress (closures in the window,
+    classed by what they wrote). result_share = closures that wrote a measured outcome / all closures;
+    attempts_per_closure = worker claims / closures. Both are week-on-week signals; no thresholds until weeks of data.
+    Structured run logs start 2026-11-24 (queue P37b), so a window reaching before that undercounts attempts.
+    First reading (2026-12-02, pilot queue at e46e401ea): 151 attempts, 163 wasted runs, 89 closures: 41 cards,
+    35 decisions, 7 code, 3 results, 2 doc, 1 other; result_share 0.034."""
+    if queue is None:
+        return None
+    now = now or dt.datetime.now(dt.timezone.utc).timestamp()
+    since = now - days * 86400
+    attempts = wasted = 0
+    closed = collections.Counter()
+    for i in queue["items"]:
+        runs = [r for r in i.get("runs", []) if _ts(r.get("at")) is not None]
+        recent = [r for r in runs if _ts(r["at"]) >= since]
+        attempts += sum(1 for r in recent if r.get("outcome") in ATTEMPT)
+        wasted += sum(1 for r in recent if r.get("outcome") in WASTED)
+        if i.get("status") != "done":
+            continue
+        ends = [r for r in runs if r.get("to") == "done"] or [r for r in runs if r.get("outcome") in DONE_OUT]
+        if not ends or _ts(ends[0]["at"]) < since:
+            continue
+        decided_only = not any(r.get("outcome") in {"merged", "solved", "confirm"} for r in runs)
+        closed[closure_class(i, decided_only)] += 1
+    n = sum(closed.values())
+    return {"window_days": days, "worker_attempts": attempts, "wasted_runs": wasted, "closed": n,
+            "closed_by_class": dict(closed), "result_share": round(closed["result"] / n, 3) if n else None,
+            "attempts_per_closure": round(attempts / n, 2) if n else None}
+
+
 def connectors(repo, manifest="audit/periodic/connectors.json"):
     """Which connectors a real part has gone through end to end. The manifest names, per connector, the evidence
     paths; a connector counts as used only if every path exists in the repo and is not empty. Hand-kept list,
@@ -254,7 +317,10 @@ def delta(new, old):
                       "ci_not_success_runs": sum(v["not_success"] for v in (r["ci_7d"] or {}).values()),
                       "open_items": (r["queue"] or {}).get("by_status", {}).get("open"),
                       "littles_wait_days": (r.get("flow_7d") or {}).get("littles_wait_days"),
-                      "connectors_used": (r.get("connectors") or {}).get("used")}
+                      "connectors_used": (r.get("connectors") or {}).get("used"),
+                      "closed_7d": (r.get("progress_7d") or {}).get("closed"),
+                      "result_share": (r.get("progress_7d") or {}).get("result_share"),
+                      "attempts_per_closure": (r.get("progress_7d") or {}).get("attempts_per_closure")}
     a, b = pick(old), pick(new)
     return {k: {"was": a.get(k), "now": b[k]} for k in b if a.get(k) != b[k]}
 
@@ -276,7 +342,8 @@ def main(argv=None):
          "size": size(repo, files), "duplication": duplication(repo, files), "unreferenced": unreferenced(repo, files),
          "cannot_fail": cannot_fail(repo, files), "ci_7d": ci(load(a.runs)), "queue": queue_state(load(a.queue), a.queue_git),
          "stale_branches": stale_branches(repo), "claims_without_evidence": claims_without_evidence(repo),
-         "churn_7d": churn(repo), "flow_7d": flow(load(a.queue), a.queue_git), "connectors": connectors(repo)}
+         "churn_7d": churn(repo), "flow_7d": flow(load(a.queue), a.queue_git), "progress_7d": progress(load(a.queue)),
+         "connectors": connectors(repo)}
     r["change"] = delta(r, load(a.previous))
     if a.out:
         with open(a.out, "x") as fh:
