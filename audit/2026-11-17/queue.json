@@ -30593,7 +30593,7 @@
    "title": "Finding Z1-F025 in worker/exhaust.py: HTTP-date Retry-After parsed as 21 seconds",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30664,11 +30664,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/297",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46769131251",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46769131251",
+     "at": "2026-12-01T23:25:22Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-46769131251",
-   "claimed_at": "2026-12-01T23:22:48Z",
-   "lease_until": "2026-12-02T01:22:48Z"
+   ]
   },
   {
    "id": "K114",
