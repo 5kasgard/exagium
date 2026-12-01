@@ -31,3 +31,11 @@ Unchanged owner items: GLM rec 1 (F006, F033, F011, F009 workflow fixes), #268 a
 
 ## Spend
 No paid API calls. Claude subscription only.
+
+## Second pass, 2026-12-02 ~07:10 Brisbane: guards so 1 Dec cannot repeat, and steering to results
+Measured: #271 merged with `unit` red (check run on its head); #252 ran no check (tests.yml path filter excluded audit/); main has no branch protection; 9 code attempts lost to the red main (K95, K102, K103).
+- **PR #278** worker/queue_ops.py: no code item is claimed while main is red (runs code_job.CI_TESTS, ~40 s, only when a code item is ready; failing checks go to claim.json as main_red). Checked on the real commits: 96cc530 -> red, 14f44d0 -> green. 153 tests OK.
+- **PR #279** tests.yml: `unit` runs on every PR and push to main, so it can be made a required check. Owner step after merge: branch rule on main requiring `unit` (repo setting).
+- **PR #280** AGENTS.md: "Main stays green" and "Progress, not activity" (result-bearing work first: experiment-type items become dispatchable experiments with rules fixed first; new directions only when result closures did not fall).
+- The scheduled Claude shift's prompt could not be edited from this session (denied). It reads AGENTS.md first, so #280 carries the same rules to it once merged.
+- Progress lever (from P38): 24 open experiment-type items; 19 are unblocked. Cheapest to make dispatchable need only repository data (e.g. Q87's queue-cost measurement); several need hardware or data the runners lack (Q75 arm64, Q72 perf counters, Q81 writer ids).
