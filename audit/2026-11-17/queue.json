@@ -29565,7 +29565,7 @@
    "id": "K105",
    "title": "Q86 step 3: say whether the splitter produced the pieces of a resplit item",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29676,6 +29676,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:37:15Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #285 not merged: files a person merges, or not the item's own: worker/split.py, worker/test_worker.py; model verdict: reject; model: The item asks the splitter-tried marker to be used to report whether the splitter ran on i, but pieces_exist never reads split_tried, and the split_from parent field is not shown to match the existing queue schema, so this may not match main.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
