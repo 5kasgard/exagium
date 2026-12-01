@@ -29966,7 +29966,7 @@
    "title": "Finding G2-F127 in runner/proposals/confirm/decide.py: valid_rate_verdict() dead code",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30052,6 +30052,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:44:49Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "confirmed: PR #292 squash-merged by the Claude tier; diff removes only valid_rate_verdict and its test; git grep on main finds no other caller (workflows included); unit green on head ff427ce",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },

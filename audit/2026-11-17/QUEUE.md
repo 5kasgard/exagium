@@ -122,7 +122,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7f | B7 | Q67 | B3 | worker/research_job.py |
 | P7f | B7 | Q85 | - | worker/research_job.py |
 | P29 | B3 | P34 | - | runner/proposals |
-| P29 | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | Q62 | B3 | P34 | - | runner/jail.py |
 | P26a | B3 | Q85 | - | worker/research_job.py |
 | P26a | B3 | K112 | None | experiments/claim_roots.py, experiments/test_experiments.py |
@@ -147,23 +146,18 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q67 | B3 | K118 | None | probe/probe.py, probe/test_probe.py |
 | Q70 | B3 | P34 | - | runner, tasks |
 | Q70 | B3 | K91 | B1 | runner/CONTRACT.md, runner/run.py, tasks/drift/card.json |
-| Q70 | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | Q71 | B3 | P34 | - | runner |
 | Q71 | B3 | K91 | B1 | runner/CONTRACT.md, runner/run.py |
-| Q71 | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | Q72 | B3 | K118 | None | probe/probe.py, probe/test_probe.py |
 | Q75 | B3 | P34 | - | runner |
 | Q75 | B3 | K91 | B1 | runner/CONTRACT.md, runner/run.py |
-| Q75 | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | Q76 | B3 | P34 | - | runner |
 | Q76 | B3 | K91 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q76 | B3 | Q89 | None | ledger |
-| Q76 | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | Q79 | B3 | P34 | - | runner/run.py |
 | Q79 | B3 | K91 | B1 | runner/run.py |
 | Q81 | B3 | P34 | - | runner |
 | Q81 | B3 | K91 | B1 | runner/CONTRACT.md, runner/run.py |
-| Q81 | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | P33 | - | P38 | - | .github/workflows/worker.yml |
 | P33 | - | K102 | B3 | router/engines.py |
 | P34 | - | P5e | B3 | runner/proposals/confirm, runner/proposals/judge.py, runner/proposals/stage.py |
@@ -173,9 +167,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P34 | - | K98 | B3 | runner/feedback.py, runner/test_feedback.py |
 | P34 | - | K100 | B3 | runner/run.py, runner/test_runner.py |
 | P34 | - | K101 | B3 | runner/results |
-| P34 | - | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | P36 | - | P39 | - | audit/notes/2026-11-25/forge-os.md |
-| P5e | B3 | K109 | None | runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py |
 | P38 | - | Q87 | None | worker/queue_ops.py |
 | P39 | - | P40 | - | audit/fabric/capabilities-2026-11-25.md, audit/fabric/providers-models-2026-11-25.json |
 | Q85 | - | K111 | None | worker/test_worker.py |
@@ -313,13 +305,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K107 | None |  | minor | medium | test | Run experiment queue_churn (Q87) | Runs experiments/queue_churn.py once K106 lands; its own rule decides. (blocked by K106) | queue K106; experiments/README.md |
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (3)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K98 | B3 | 3 | minor | high | fix | runner/feedback.py: pure helpers for the labelled-feedback mode and its look-ahead check | Create runner/feedback.py (stdlib only) with pure functions on lists of bytes records: interleave(xs, keys) returns [x1,k1,x2,k2,...] and raises ValueError if the lengths differ; perturb_from(keys, m, alt) returns a copy where every key at 0-based index >= m is replaced by alt(key) and raises ValueError if alt(key) == key for any of them; lookahead_flag(outs_a, outs_b, m) returns True if any output at 0-based index <= m differs between the two runs; cuts(n, c, seed) returns c distinct sorted indices in range(n) from random.Random(seed). Create runner/test_feedback.py (unittest) with three simulated infer functions over an interleaved list: honest (answers item i from x_i and keys < i only), cheat_all (answers item i with k_i), cheat_even (k_i on even i, honest otherwise). With alt = lambda k: bytes([k[0]^1]) on 1-byte labels, n=200, c=5: honest is never flagged over seeds 0..19; cheat_all is flagged at every cut for every seed; cheat_even is flagged in every one of the seeds 0..19 (at least one cut flags). Also test the ValueError cases. PREVIOUS ATTEMPT REJECTED: failed before a note was written. Do the whole item, with a test. | queue K91; runner/CONTRACT.md (labelled-feedback mode) |
 | K102 | B3 |  | minor | high | fix | P32 step 3: optional schema argument on compat_call, default off (builder from K93 already in place) | In compat_call(name, model, prompt, max_tokens), add a keyword argument schema=None. When it is None, the request body must be exactly what it is today. When it is given, add response_format = schema_response_format(schema_name, schema) to the body, where the name and schema come from the argument (accept a (name, schema) tuple so the signature stays small). Make no other change: callers that pass no schema are untouched, and the paid-call guard and logging stay as they are. In router/test_router.py, add two tests that stub the POST function: (a) with no schema, the sent body has no 'response_format' key, as before; (b) with a schema, the body contains response_format of type json_schema with the given name, and an invalid schema raises ValueError before any request is sent. The existing router suite must still pass. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P32; worker/split.py |
-| K109 | None |  | minor | medium | fix | Finding G2-F127 in runner/proposals/confirm/decide.py: valid_rate_verdict() dead code | G2-F127: valid_rate_verdict() in runner/proposals/confirm/decide.py:11 is called only from tests (dead code). Remove it and the tests that exist only for it, after checking with grep that no other caller exists anywhere in the repository, workflows included. Every remaining test must pass. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | audit/findings/register.jsonl G2-F127; file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02) |
 
 ## Escalated (a check failed; the next tier takes it) (3)
 
@@ -465,7 +456,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (229)
+## Done (230)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -654,6 +645,7 @@ same artifact scores differently through the runner than through a direct run (t
 | G8 | B3 |  | minor | medium | fix | F035: The worker spec card predates 2026-11-20 and contradicts the code: 'Paid pools can't be reserved' while worker | Fix review finding glm-20261120:F035 (doc-drift, low). Claim: The worker spec card predates 2026-11-20 and contradicts the code: 'Paid pools can't be reserved' while worker.yml reserves openrouter_paid:3:8 per research/code run, the Files list omits code_job/transitions/tier/generate/split/diagnose/note, and 'Not yet: code items' although the code job ran (K1, PR #9). Evidence at worker/README.md lines [37, 37]:   half each free pool's daily allowance. Calls are counted exactly; Cloudflare neurons are projected (1,000 per call)
   and checked against recorded use, so one run can overshoot by the difference. Paid pools can't be reserved. Proposed fix: Regenerate the worker spec card's Status/Files/Not-yet sections from the current subsystem (paid pools are reserved; code items ran; workers always run since 2026-11-20). Add a test in worker/test_worker.py that fails on the current code and passes after the fix. Change nothing else. | audit/reviews/glm-20261120/findings.jsonl; worker/intake_review.py |
 | K1 | B3 |  | minor | medium | fix | Canary for the code job: worker/diagnose.py gains classes(), the sorted list of failure class names | Add a function classes() to worker/diagnose.py that returns the sorted list of every class name in RULES plus 'unknown'. Change nothing else. First end-to-end run of the code job (owner 2026-11-20: workers do code work): coder, reviewer, the no-secrets test job, and a PR. | worker/code_job.py on main |
+| K109 | None |  | minor | medium | fix | Finding G2-F127 in runner/proposals/confirm/decide.py: valid_rate_verdict() dead code | G2-F127: valid_rate_verdict() in runner/proposals/confirm/decide.py:11 is called only from tests (dead code). Remove it and the tests that exist only for it, after checking with grep that no other caller exists anywhere in the repository, workflows included. Every remaining test must pass. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | audit/findings/register.jsonl G2-F127; file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02) |
 | K18 | B3 |  | minor | medium | fix | Q59: script guard rejects a guarantee whose scope words are dropped (E3 case) | In lost_guarantee() in worker/doc_job.py, add the scope and strength words the E3 failure dropped (anyone, anybody, whatever, ever, never, any, all, no matter) to the set it checks, so that when one is present in the old line and absent from the new line, check_edits() rejects the edit and the item ends as no change, not a PR. Add a test in class GuaranteeWords in worker/test_worker.py using the exact E3 pair: old 'Results can never be changed or deleted after they are recorded, by anyone at all, whatever the reason given.' and new 'Results cannot be changed or deleted once recorded.' must be rejected. Also add a control that must pass: a same-meaning rewrite that keeps every listed word (e.g. only 'recorded' to 'written down') is accepted. Both tests must pass, and the existing GuaranteeWords and DocSafety tests must still pass. PREVIOUS ATTEMPT REJECTED: reviewer: reject: The change misses adding "no matter" and does not include the required new tests, so it does not fully satisfy the item.. Do the whole item, with a test. | queue Q59; worker/split.py |
 | K25 | B3 |  | minor | medium | fix | F083: verify TLS certificates in the facts probe | Replace any unverified SSL context (ssl._create_unverified_context or verify_mode CERT_NONE) in the fetch path with ssl.create_default_context() so check_hostname and certificate verification stay on. Test: a fetch against a host whose certificate does not verify returns a failure, not a verified fact. | queue Q67; worker/split.py |
 | K49 | B3 |  | minor | medium | fix | Order each slot's fillers by calibrated score, keeping the pinned override | In router/slots.py, chain(slot, override) takes an optional calibration registry argument. When override is given it still returns only that (pool, model) filler, unchanged. Otherwise it sorts the slot's fillers by calibration score(actor, slot family), highest first, keeping the original order for ties. With no registry passed, the output is identical to the current chain. Add tests to router/test_router.py: an override returns exactly that filler; with a registry where filler B has more successes than filler A, B comes first; with no registry, the order matches the original. | queue P26c; worker/split.py |
