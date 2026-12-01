@@ -58,5 +58,20 @@ class RunItems(unittest.TestCase):
         self.assertNotIn('"touches": []', src)
 
 
+class ParkedNoRuns(unittest.TestCase):
+    def test_decide_each_outcome(self):
+        """K104: a no-run parked item is decided from its record; no evidence stays 'unknown'."""
+        import parked_no_runs as P
+        cases = [
+            ({"id": "R", "status": "parked", "split_tried": "2026-11-24T00:00:00Z"}, "resplit"),
+            ({"id": "J", "status": "parked", "notes": "duplicate of Q12; reject"}, "reject"),
+            ({"id": "D", "status": "parked", "notes": "owner wants this deferred"}, "park"),
+            ({"id": "U", "status": "parked"}, "unknown"),
+        ]
+        for rec, want in cases:
+            with self.subTest(rec=rec):
+                self.assertEqual(P.decide(rec), want)
+
+
 if __name__ == "__main__":
     unittest.main()
