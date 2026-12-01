@@ -29828,7 +29828,7 @@
    "title": "Finding G2-F120 in worker/test_transitions.py: automated-tier test hardcodes outcome set",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -29868,11 +29868,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "failed: no draft (prepare or draft job did not finish)",
+     "where": "",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46756570715",
+     "edits": 0,
+     "why": [],
+     "worker": "worker-46756570715",
+     "at": "2026-12-01T22:09:24Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-46756570715",
-   "claimed_at": "2026-12-01T22:08:56Z",
-   "lease_until": "2026-12-02T00:08:56Z"
+   ]
   },
   {
    "id": "K109",
