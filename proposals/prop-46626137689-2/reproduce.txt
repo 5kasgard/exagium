@@ -1,0 +1,15 @@
+FAILED: prop-46626137689-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 63, in main
+    x_emb = np.transpose(x_emb, (1, 0, 2))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 677, in transpose
+    return _wrapfunc(a, 'transpose', axes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 54, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
