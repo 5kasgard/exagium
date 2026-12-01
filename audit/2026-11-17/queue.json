@@ -29289,7 +29289,7 @@
    "id": "K104",
    "title": "Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown'",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29378,6 +29378,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #282 not merged: files a person merges, or not the item's own: worker/parked_no_runs.py, worker/test_backlog.py; model verdict: reject; model: The diff labels its work as K104 while the item is Q86, which suggests it may have been written for a different item, and substring keyword matching (e.g. 'hold', 'wait'"
+    },
+    {
+     "at": "2026-12-01T21:48:37Z",
+     "worker": "worker-46752913387",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -29385,7 +29393,10 @@
     "analysis": 0.663
    },
    "work_types_key": "a374d33a1cb61524",
-   "work_types_at": "2026-12-01T20:35:12Z"
+   "work_types_at": "2026-12-01T20:35:12Z",
+   "claimed_by": "worker-46752913387",
+   "claimed_at": "2026-12-01T21:48:37Z",
+   "lease_until": "2026-12-01T23:48:37Z"
   },
   {
    "id": "K105",
