@@ -28525,7 +28525,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28705,6 +28705,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-01T22:55:04Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "done by the Claude tier: PR #295 merged (unit green). Parked reason 'piece-superseded' did not hold (K91 was never re-split) and left K101 an orphan. Fidelity on the built drift task: streaming dev then test gives test accuracy 0.915, equal to K89; the test split alone from the warm start gives 0.943.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
