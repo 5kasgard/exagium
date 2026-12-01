@@ -29954,7 +29954,7 @@
    "title": "Finding G2-F127 in runner/proposals/confirm/decide.py: valid_rate_verdict() dead code",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30017,8 +30017,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #288 not merged: files a person merges, or not the item's own: runner/proposals/confirm/decide.py, runner/proposals/confirm/test_decide.py; model verdict: reject; model: The diff removes only the function and its test, as the item asks, but nothing shows the required grep confirming no other caller exists, incl"
+    },
+    {
+     "at": "2026-12-01T22:38:48Z",
+     "worker": "worker-46761875845",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46761875845",
+   "claimed_at": "2026-12-01T22:38:48Z",
+   "lease_until": "2026-12-02T00:38:48Z"
   },
   {
    "id": "K110",
