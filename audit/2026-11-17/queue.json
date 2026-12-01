@@ -29832,7 +29832,7 @@
    "id": "K107",
    "title": "Run experiment queue_churn (Q87)",
    "kind": "test",
-   "status": "open",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29861,6 +29861,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.868; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-01T22:48:18Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "superseded: Q87 measured directly from the claim artifacts (audit/notes/2026-12-02/q87-queue-churn.md); K106's experiment could only return invalid because lost races are not in git history",
+     "outcome": "park",
+     "from": "open",
+     "to": "parked"
     }
    ],
    "work_types": {
