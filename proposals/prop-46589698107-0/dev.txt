@@ -1,0 +1,13 @@
+FAILED: prop-46589698107-0 on adult: train.py exited 1:
+Total 26048 samples, train 20839, tune 5209
+Trying config: {'E': 4, 'H': 16, 'lr': 0.003}
+Traceback (most recent call last):
+  File "/w/train.py", line 282, in <module>
+    main()
+  File "/w/train.py", line 230, in main
+    model = train_model(X_train, y_train, types, config, seed=SEED, epochs=TUNE_EPOCHS)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 134, in train_model
+    np.add.at(grad_embeddings[i], xb[:, j], gh)
+ValueError: array is not broadcastable to correct shape
+
