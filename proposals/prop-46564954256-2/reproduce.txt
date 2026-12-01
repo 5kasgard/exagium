@@ -1,0 +1,12 @@
+FAILED: prop-46564954256-2 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    buckets.append(hash_feature((pos, xi[pos])))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 24, in hash_feature
+    h = (h * 31 + x) & 0xffffffff
+         ~~~~~~~^~~
+OverflowError: Python integer 21177036665 out of bounds for uint8
+

@@ -1,0 +1,12 @@
+FAILED: prop-46564954256-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 90, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    acc, params = train_eval(X_tr, y_tr, X_val, y_val, d, C, D, rng_d)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 28, in train_eval
+    xb, yb = X_tr[idx], yb = y_tr[idx]
+    ^^^^^^
+ValueError: too many values to unpack (expected 2)
+
