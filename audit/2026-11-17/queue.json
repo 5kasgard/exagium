@@ -30620,7 +30620,7 @@
    "title": "Finding Z1-F059 in router/review/relevance-control/instr.py: failed baseline reads 0.0; variant adopted wrongly",
    "kind": "fix",
    "severity": "minor",
-   "status": "escalated",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30701,6 +30701,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T22:49:20Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "solved by the Claude tier: PR #293 merged (unit green). Known answer first: test_failed_baseline_adopts_nothing failed on main (decide() adopted B@0.5 when A's requests failed, reading the baseline recall as 0.0) and passes with the fix (decide() returns None when A@0.5 has failed requests or no recall).",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ]
   },
