@@ -30709,7 +30709,7 @@
    "title": "Finding Z1-F039 in transfer/tasks.py: TLS fallback caches bytes before the hash check",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30780,11 +30780,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46769310024",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46769310024",
+     "edits": 0,
+     "why": [
+      "transfer/test_fetch.py rc 1"
+     ],
+     "worker": "worker-46769310024",
+     "at": "2026-12-01T23:25:55Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
-   "claimed_by": "worker-46769310024",
-   "claimed_at": "2026-12-01T23:23:49Z",
-   "lease_until": "2026-12-02T01:23:49Z",
    "work_types": {
     "code_change": 0.988
    },
