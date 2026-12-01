@@ -25,7 +25,7 @@ jobs:
         if: steps.pause.outputs.paused != '1'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         with:
-          app-id: ${{ vars.WORKER_APP_ID }}
+          app-id: ${{ vars.WORKER_APP_ID || secrets.WORKER_APP_ID }}   # a variable or a secret, either works
           private-key: ${{ secrets.WORKER_APP_PRIVATE_KEY }}
           permission-contents: read
           permission-pull-requests: read

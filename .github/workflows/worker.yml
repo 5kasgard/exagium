@@ -262,11 +262,10 @@ jobs:
           path: tested   # its own folder: unpacked into job/ it could replace the draft job's draft.json and bundle.json, forging the reviewer's approval and the item's file list (audit 2026-11-21, B F2, R1 F2)
       - name: worker app token (PRs from it start CI; main's ruleset needs a passing unit check)
         id: app
-        if: ${{ vars.WORKER_APP_ID != '' }}
         continue-on-error: true   # no App or a bad key: land falls back to the Actions token and records why
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         with:
-          app-id: ${{ vars.WORKER_APP_ID }}
+          app-id: ${{ vars.WORKER_APP_ID || secrets.WORKER_APP_ID }}   # a variable or a secret, either works
           private-key: ${{ secrets.WORKER_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
