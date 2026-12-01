@@ -28139,7 +28139,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28274,6 +28274,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-01T20:40:24Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "worker.yml land-step bug fixed (PR #276): its failures were recorded as 'failed before a note was written', the reviewer's reason lost; no resplit needed",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -28284,7 +28292,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28425,6 +28433,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-01T20:40:24Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "worker.yml land-step bug fixed (PR #276). Lost reviewer reason recovered from run 46667945833: test_online.py called read_records on the raw stdout bytes instead of a file path; write the output to a file and read that",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
