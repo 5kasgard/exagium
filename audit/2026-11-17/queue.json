@@ -29514,7 +29514,7 @@
    "id": "K106",
    "title": "Measure queue.json churn from git history (experiment queue_churn)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29581,6 +29581,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #284 not merged: model verdict: reject; model: The weekly 5% check in rule() reads worker_runs, lost_races and retries_seconds per week, but run() never emits those per-week fields (weeks only holds commits and sizes), so the holds path is unreachable from real output, and the fallback that treats the whole res"
+    },
+    {
+     "at": "2026-12-01T21:49:06Z",
+     "worker": "worker-46753009255",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -29589,7 +29597,10 @@
     "code_change": 0.646
    },
    "work_types_key": "5fa1993ff77a9076",
-   "work_types_at": "2026-12-01T21:42:49Z"
+   "work_types_at": "2026-12-01T21:42:49Z",
+   "claimed_by": "worker-46753009255",
+   "claimed_at": "2026-12-01T21:49:06Z",
+   "lease_until": "2026-12-01T23:49:06Z"
   },
   {
    "id": "K107",
