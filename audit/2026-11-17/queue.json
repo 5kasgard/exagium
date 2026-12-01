@@ -28670,7 +28670,7 @@
    "id": "K103",
    "title": "Q71: report the calibrated band in runner evaluate output without enforcing it",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-01T16:03:39Z",
@@ -28766,16 +28766,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46728033625",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46728033625",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added test only checks the band verdict report but does not verify that the runner's pass status remains unchanged as required"
+     ],
+     "worker": "worker-46728033625",
+     "at": "2026-12-01T19:39:18Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "5c9134ce545e974a",
-   "work_types_at": "2026-12-01T16:03:54Z",
-   "claimed_by": "worker-46728033625",
-   "claimed_at": "2026-12-01T19:35:43Z",
-   "lease_until": "2026-12-01T21:35:43Z"
+   "work_types_at": "2026-12-01T16:03:54Z"
   }
  ],
  "batches": [
