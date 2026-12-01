@@ -30543,6 +30543,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T23:58:57Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #298 not merged: files a person merges, or not the item's own: worker/repo_index.py, worker/test_worker.py; model: The diff makes only the two requested changes: tested_by no longer filters by top-level directory (G2-F134), and SyntaxError modules now return an error entry instead of None (G2-F135). Both new tests should fail on the current code and pass with the fix, and the only added file operation is cleanup of the test's own temp directory.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
