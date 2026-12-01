@@ -30320,7 +30320,7 @@
    "title": "Finding Z1-F039 in transfer/tasks.py: TLS fallback caches bytes before the hash check",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30340,7 +30340,7 @@
     "transfer/tasks.py",
     "transfer/test_fetch.py"
    ],
-   "next": "Known answer first: add a test to transfer/test_fetch.py that FAILS on today's code because of the defect below and passes once it is fixed; then change transfer/tasks.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F039 (transfer/tasks.py:[50]): TLS fallback caches bytes before the hash check",
+   "next": "Known answer first: add a test to transfer/test_fetch.py that FAILS on today's code because of the defect below and passes once it is fixed; then change transfer/tasks.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F039 (transfer/tasks.py:[50]): TLS fallback caches bytes before the hash check PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: transfer/tasks.py, transfer/test_fetch.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "audit/findings/register.jsonl Z1-F039",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -30377,6 +30377,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:37:53Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #291 not merged: files a person merges, or not the item's own: transfer/tasks.py, transfer/test_fetch.py; model verdict: reject; model: The regression test is valid, but the tasks.py change goes beyond the item: it restructures fetch(), adds a hash-check-then-re-download path for mismatched cached files (new ne"
     }
    ]
   },
