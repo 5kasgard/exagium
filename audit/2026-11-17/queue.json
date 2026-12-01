@@ -29414,7 +29414,7 @@
    "id": "K104",
    "title": "Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown'",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -29526,6 +29526,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T22:04:38Z",
+     "worker": "chat-claude-2026-12-02",
+     "result": "superseded: parked_reason recorded for every parked item from its record on 2026-12-02; PR #286 closed (its 'park' keyword matches 'parked')",
+     "outcome": "park",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
