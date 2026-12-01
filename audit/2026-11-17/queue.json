@@ -30666,7 +30666,7 @@
    "title": "Finding Z1-F025 in worker/exhaust.py: HTTP-date Retry-After parsed as 21 seconds",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "parked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30752,6 +30752,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-01T23:59:08Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #297 not merged: files a person merges, or not the item's own: worker/exhaust.py, worker/test_worker.py; model verdict: reject; model: The HTTP-date fix and its test are correct, but replacing the `_NUM.search` with `fullmatch` silently changes existing behavior: inputs like \"120s\" or \"30 seconds\" previously parsed as 120 and 30 seconds and now fall through to the date parser and return the 60-second default, which the item did not ask for.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
