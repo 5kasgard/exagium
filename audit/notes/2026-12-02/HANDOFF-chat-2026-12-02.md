@@ -19,13 +19,12 @@ Everything added 26 Nov ~20Z to 2 Dec: GLM review (audit/reviews/glm-20261127/),
 ## Independent review
 A fresh agent checked all of the above. It confirmed #273, #276, the queue intake, and the #258 and #253 facts. It found five errors, all fixed the same session: a second test broken by #271 (added to #275); misleading progress classes (#274 revised); the parked count (Q86 and comments corrected); the K91 move (reverted); and the cause attribution overstated in P38 and #264 (corrected). Minor and open: TrackedJsonParses' comment says 167 tracked JSON files, the branch has 166. Q86-Q90 render batch "None".
 
-## Blocked on the owner (merges were refused to this session)
-1. Merge **#275** first (unbreaks main and the code lane), then #273 and #274 (update their branches; their CI failed only on #275's bug), then **#276** (workflow file).
-2. After #275 is on main: reopen K102 and K103 (escalated -> redo), K95, K98, K99 (parked -> decide_open). Do not reopen before: they would fail the same way.
-3. Unchanged owner items: GLM rec 1 (F006, F033, F011, F009 workflow fixes), #268 and #157 as direction (both drafts), Q29 repo settings.
+## Closed out the same session
+The owner merged #275, #273, #274 and #276 (2026-12-01 20:36-20:40Z), all green on CI. Reopened: K102 and K103 (redo; K103's note carries its reviewer's ask), K95 after #275; K98 and K99 after #276 (K99's note carries its recovered reject reason).
+Unchanged owner items: GLM rec 1 (F006, F033, F011, F009 workflow fixes), #268 and #157 as direction (both drafts), Q29 repo settings.
 
 ## Open, in order
-1. Owner merges above; reopen the five items.
+1. Watch the five reopened items through the worker; the next weekly audit (Monday 21:43 UTC) is progress_7d's first scheduled reading.
 2. P38: attach inputs to the 24 experiment-typed open items (largest measured lever).
 3. Q86, then Q90, Q89, Q88, Q87.
 4. Hold new scope (#267 Stage 0 included) until progress_7d shows closures with results rising week on week.
