@@ -30973,7 +30973,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31015,16 +31015,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/300",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46774076725",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46774076725",
+     "at": "2026-12-01T23:58:02Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "881de41777078e62",
-   "work_types_at": "2026-12-01T23:25:33Z",
-   "claimed_by": "worker-46774076725",
-   "claimed_at": "2026-12-01T23:54:27Z",
-   "lease_until": "2026-12-02T01:54:27Z"
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K117",
