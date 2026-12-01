@@ -29696,7 +29696,7 @@
    "id": "K106",
    "title": "Measure queue.json churn from git history (experiment queue_churn)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -29786,6 +29786,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T22:37:56Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
