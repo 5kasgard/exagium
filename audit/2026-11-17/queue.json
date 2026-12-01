@@ -30911,7 +30911,7 @@
    "title": "Finding Z1-F057 in worker/rerank_arm.py: arm harnesses have no per-item fault isolation",
    "kind": "fix",
    "severity": "minor",
-   "status": "escalated",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30931,7 +30931,7 @@
     "worker/rerank_arm.py",
     "worker/test_worker.py"
    ],
-   "next": "Known answer first: add the first test of worker/rerank_arm.py to worker/test_worker.py (none exists yet) that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/rerank_arm.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F057 (worker/rerank_arm.py:[43]): arm harnesses have no per-item fault isolation",
+   "next": "Known answer first: add the first test of worker/rerank_arm.py to worker/test_worker.py (none exists yet) that FAILS on today's code because of the defect below and passes once it is fixed; then change worker/rerank_arm.py as little as possible to make it pass, with every existing test still passing. If no failing test can be written, the finding no longer holds: say so in the note and change no code. Defect: Z1-F057 (worker/rerank_arm.py:[43]): arm harnesses have no per-item fault isolation PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "audit/findings/register.jsonl Z1-F057",
     "file unchanged on main since the review (git rev-list base..main -- file = 0, 2026-12-02)"
@@ -30992,6 +30992,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-01T23:59:31Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
