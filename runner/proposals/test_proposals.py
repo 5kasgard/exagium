@@ -357,5 +357,23 @@ class TestProposeArm(unittest.TestCase):
         self.assertEqual(e.exception.code, 2)
 
 
+
+class FamiliesSkipUnbuilt(unittest.TestCase):
+    """2026-12-01: runner/candidates/online-logreg/ held only a README (PR #271, for K99); families() opened its train.py
+    and crashed, breaking propose.yml and every code item whose checks ran this file."""
+    def test_folder_without_train_py_is_not_listed(self):
+        import propose
+        with tempfile.TemporaryDirectory() as root:
+            for name, train in (("label-a", '"""A: one line."""\n'), ("empty-b", None), ("sat-c", '"""S."""\n')):
+                os.makedirs(os.path.join(root, "runner", "candidates", name))
+                if train is not None:
+                    open(os.path.join(root, "runner", "candidates", name, "train.py"), "w").write(train)
+            old = propose.ROOT
+            propose.ROOT = root
+            try:
+                self.assertEqual(propose.families(), "- label-a: A: one line.")
+            finally:
+                propose.ROOT = old
+
 if __name__ == "__main__":
     unittest.main()
