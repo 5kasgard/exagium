@@ -28082,7 +28082,7 @@
   },
   {
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28131,11 +28131,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "failed before a note was written",
+     "where": "",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46638747316",
+     "edits": 0,
+     "why": [],
+     "worker": "worker-46638747316",
+     "at": "2026-12-01T11:44:13Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-46638747316",
-   "claimed_at": "2026-12-01T11:40:59Z",
-   "lease_until": "2026-12-01T13:40:59Z"
+   ]
   },
   {
    "kind": "fix",
