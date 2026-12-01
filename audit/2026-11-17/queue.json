@@ -28162,7 +28162,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28328,13 +28328,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-01T21:23:41Z",
+     "worker": "worker-46748276571",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "b4dcbf04ac52aa90",
-   "work_types_at": "2026-12-01T14:57:30Z"
+   "work_types_at": "2026-12-01T14:57:30Z",
+   "claimed_by": "worker-46748276571",
+   "claimed_at": "2026-12-01T21:23:41Z",
+   "lease_until": "2026-12-01T23:23:41Z"
   },
   {
    "kind": "fix",
