@@ -121,8 +121,10 @@ class ReadmeListsAllCandidates(unittest.TestCase):
     """GLM F066: the Parts section of runner/README.md must list every candidate family in runner/candidates/."""
     def test_readme_lists_all_candidates(self):
         cand_dir = os.path.join(HERE, "candidates")
+        # a family is a folder with its train.py; a folder made ready for a worker before the candidate exists
+        # (online-logreg, PR #271 for K99) is not one yet, the same rule as propose.families() (PR #275)
         families = sorted([d for d in os.listdir(cand_dir)
-                           if os.path.isdir(os.path.join(cand_dir, d))])
+                           if os.path.isfile(os.path.join(cand_dir, d, "train.py"))])
         self.assertEqual(len(families), 9, f"expected 9 families, found {families}")
         readme = open(os.path.join(HERE, "README.md")).read()
         # Extract the candidates line from the Parts section
