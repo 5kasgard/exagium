@@ -1,0 +1,14 @@
+FAILED: prop-46604712021-2 on text: train.py exited 1:
+Total 24000, train 19200, val 4800
+Trying E=4, H=0...
+Traceback (most recent call last):
+  File "/w/train.py", line 214, in <module>
+    main()
+  File "/w/train.py", line 177, in main
+    params, val_acc = train_model(X_train, y_train, X_val, y_val, d, C, E, H,
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 69, in train_model
+    emb_seq = emb[:, xb.T].transpose(1, 0, 2)  # (batch, d, E)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
