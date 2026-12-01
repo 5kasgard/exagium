@@ -1521,7 +1521,7 @@
    "blocked_by": [
     "P2"
    ],
-   "next": "2026-11-26 late shift: K88 is done (drift task with a pinned card, PR #244). K89 runs the pre-registered online-vs-static experiment (experiments/drift_online.py, PR #246). Next, if K89 holds: a labelled-feedback mode in runner/CONTRACT.md so online families can be candidates. 2026-11-26 Claude tier: first worker-sized piece filed as K87 (drifting-stream generator, tasks/drift.py). After it: wire it into tasks/build.py with a card (code item), then a pre-registered experiment comparing an online learner with a static one. Owner 2026-11-18: in progress in another chat. Outside review 2026-11-19 (finding 2): include outside-strength baselines (tuned GBM, random-search control, kNN or PFN, a lookup table, a solver variant) and a tuning split, and require each task to clear the majority baseline by a margin. vision (optdigits, MNIST under a pre-registered plan), audio KWS, next-char, tabular (+ a PFN), time-series anomaly, a small control task, SAT and simple formal lemmas, rule learning emitted as code. From P2 (2026-11-18): build on runner/ and tasks/; settle the contract's open questions here: outputs over one bound (proofs, programs), slow checkers (one call per split may not do), per-item time limits, a tuning split fixed in every card (P1's capacity lesson), and a harder SAT set (P2's planted 4.2-ratio instances are easy). Owner 2026-11-19 (adds to what exists; does not change how anything works): include stateful and continually learning families (recurrent, state-space, online learners, test-time training) where a task can show their advantage (drifting data, control loops, long sequences), measured over time for forgetting, not once. Whole-system review, 2026-11-19 (owner asked to look past current work; adds, does not change how anything works): tasks are the bottleneck, not candidates: a standing task-intake path (new tasks from P16 sources and the research worker), difficulty calibrated by item response theory (shared with P20b and P6), and held-out splits that cannot have leaked (with Q25). Outside review 2026-11-19 (gpt-oss-120b, router-runs reviews/44470377631; llama-4-scout timed out): finding 11 accepted narrowly: tasks with people data (UCI Adult has sex and race columns) record per-group outcomes alongside per-item ones, so gaps between groups are visible; no separate gate. 2026-11-19 07:45Z: owner says this chat owns P3 (then P5); claimed by chat. Step 1 DONE 2026-11-19 (main 8408ef2 plan, 8f46c37 families, a9887fc/06b2bb9 result; run 44486290814): label-gbdt, label-knn, label-wisard added, tuning split in every label card; trees beat linear/mlp16 on text (+10.4 SE) and adult (+2.4 SE), not optdigits, at 3-18x the instructions; WiSARD less accurate and dearer on all 3; all reproduce, also across two machines; outside check 44498301665 applied (4/4 wording). Forecast Brier 0.152 over 4. Limitations: kNN k at grid edge (15) on text and adult; old families untuned. NEXT (step 2): new task kinds (MNIST under a plan, audio KWS, time-series anomaly, control, harder SAT, rule-as-code), a PFN, and wider grids for kNN/trees as a follow-up only if cheap.",
+   "next": "2026-12-01: K91's design is in runner/CONTRACT.md; worker items K98-K100 and decision K101 filed. 2026-11-26 late shift: K88 is done (drift task with a pinned card, PR #244). K89 runs the pre-registered online-vs-static experiment (experiments/drift_online.py, PR #246). Next, if K89 holds: a labelled-feedback mode in runner/CONTRACT.md so online families can be candidates. 2026-11-26 Claude tier: first worker-sized piece filed as K87 (drifting-stream generator, tasks/drift.py). After it: wire it into tasks/build.py with a card (code item), then a pre-registered experiment comparing an online learner with a static one. Owner 2026-11-18: in progress in another chat. Outside review 2026-11-19 (finding 2): include outside-strength baselines (tuned GBM, random-search control, kNN or PFN, a lookup table, a solver variant) and a tuning split, and require each task to clear the majority baseline by a margin. vision (optdigits, MNIST under a pre-registered plan), audio KWS, next-char, tabular (+ a PFN), time-series anomaly, a small control task, SAT and simple formal lemmas, rule learning emitted as code. From P2 (2026-11-18): build on runner/ and tasks/; settle the contract's open questions here: outputs over one bound (proofs, programs), slow checkers (one call per split may not do), per-item time limits, a tuning split fixed in every card (P1's capacity lesson), and a harder SAT set (P2's planted 4.2-ratio instances are easy). Owner 2026-11-19 (adds to what exists; does not change how anything works): include stateful and continually learning families (recurrent, state-space, online learners, test-time training) where a task can show their advantage (drifting data, control loops, long sequences), measured over time for forgetting, not once. Whole-system review, 2026-11-19 (owner asked to look past current work; adds, does not change how anything works): tasks are the bottleneck, not candidates: a standing task-intake path (new tasks from P16 sources and the research worker), difficulty calibrated by item response theory (shared with P20b and P6), and held-out splits that cannot have leaked (with Q25). Outside review 2026-11-19 (gpt-oss-120b, router-runs reviews/44470377631; llama-4-scout timed out): finding 11 accepted narrowly: tasks with people data (UCI Adult has sex and race columns) record per-group outcomes alongside per-item ones, so gaps between groups are visible; no separate gate. 2026-11-19 07:45Z: owner says this chat owns P3 (then P5); claimed by chat. Step 1 DONE 2026-11-19 (main 8408ef2 plan, 8f46c37 families, a9887fc/06b2bb9 result; run 44486290814): label-gbdt, label-knn, label-wisard added, tuning split in every label card; trees beat linear/mlp16 on text (+10.4 SE) and adult (+2.4 SE), not optdigits, at 3-18x the instructions; WiSARD less accurate and dearer on all 3; all reproduce, also across two machines; outside check 44498301665 applied (4/4 wording). Forecast Brier 0.152 over 4. Limitations: kNN k at grid edge (15) on text and adult; old families untuned. NEXT (step 2): new task kinds (MNIST under a plan, audio KWS, time-series anomaly, control, harder SAT, rule-as-code), a PFN, and wider grids for kNN/trees as a follow-up only if cheap.",
    "refs": [
     "project doc claude/forge-next-item-2026-11-18.md",
     "README.md (Next) on main"
@@ -25593,7 +25593,7 @@
     "runner/run.py",
     "tasks/drift/card.json"
    ],
-   "next": "K89 held of record (experiment.yml run 45907417078): on the drift task's test block, a prequential online logistic model scored 0.915, the static model 0.449 and majority 0.529. For online families to compete, the contract needs a mode in which infer sees each item's key after it answers. Design it in runner/CONTRACT.md first: the card flag, how keys reach infer (a second input stream, read after each output record), and how the jail keeps the key from being read early. Then cut it into worker-sized code items. Hypothesis to test before building: a reference online candidate under the new mode reproduces K89's 0.915 within 1 SE (0.011 at n=2000).",
+   "next": "2026-12-01 Claude tier: designed in runner/CONTRACT.md (PR #270): B interleaved file + look-ahead cut check vs A lockstep pipe, rule fixed before any code. Cut into K98 (feedback.py helpers + controls), K99 (online-logreg candidate; folder made in main), K100 (run.py wiring, after K98), K101 (decision by the rule, after K99, K100). K91 is done when K101 decides. K89 held of record (experiment.yml run 45907417078): on the drift task's test block, a prequential online logistic model scored 0.915, the static model 0.449 and majority 0.529. For online families to compete, the contract needs a mode in which infer sees each item's key after it answers. Design it in runner/CONTRACT.md first: the card flag, how keys reach infer (a second input stream, read after each output record), and how the jail keeps the key from being read early. Then cut it into worker-sized code items. Hypothesis to test before building: a reference online candidate under the new mode reproduces K89's 0.915 within 1 SE (0.011 at n=2000).",
    "refs": [
     "queue P3",
     "queue K89 (experiments/drift_online.py, run 45907417078)",
@@ -25603,7 +25603,9 @@
    "needs": "subscription usage",
    "cost": 0,
    "value": "high",
-   "blocked_by": [],
+   "blocked_by": [
+    "K101"
+   ],
    "batch": "B1",
    "runs": [
     {
@@ -27962,6 +27964,151 @@
    },
    "work_types_key": "8129290a31b15709",
    "work_types_at": "2026-11-29T11:45:28Z"
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K91",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue K91",
+    "runner/CONTRACT.md (labelled-feedback mode)"
+   ],
+   "filed_at": "2026-12-01T11:31:16Z",
+   "id": "K98",
+   "title": "runner/feedback.py: pure helpers for the labelled-feedback mode and its look-ahead check",
+   "code": {
+    "files": [
+     "runner/feedback.py"
+    ],
+    "test": "runner/test_feedback.py",
+    "context": [
+     "runner/CONTRACT.md",
+     "runner/records.py"
+    ],
+    "new": [
+     "runner/feedback.py",
+     "runner/test_feedback.py"
+    ]
+   },
+   "touches": [
+    "runner/feedback.py",
+    "runner/test_feedback.py"
+   ],
+   "blocked_by": [],
+   "next": "Create runner/feedback.py (stdlib only) with pure functions on lists of bytes records: interleave(xs, keys) returns [x1,k1,x2,k2,...] and raises ValueError if the lengths differ; perturb_from(keys, m, alt) returns a copy where every key at 0-based index >= m is replaced by alt(key) and raises ValueError if alt(key) == key for any of them; lookahead_flag(outs_a, outs_b, m) returns True if any output at 0-based index <= m differs between the two runs; cuts(n, c, seed) returns c distinct sorted indices in range(n) from random.Random(seed). Create runner/test_feedback.py (unittest) with three simulated infer functions over an interleaved list: honest (answers item i from x_i and keys < i only), cheat_all (answers item i with k_i), cheat_even (k_i on even i, honest otherwise). With alt = lambda k: bytes([k[0]^1]) on 1-byte labels, n=200, c=5: honest is never flagged over seeds 0..19; cheat_all is flagged at every cut for every seed; cheat_even is flagged in every one of the seeds 0..19 (at least one cut flags). Also test the ValueError cases."
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K91",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue K91",
+    "runner/CONTRACT.md (labelled-feedback mode)"
+   ],
+   "filed_at": "2026-12-01T11:31:16Z",
+   "id": "K99",
+   "title": "Reference online candidate runner/candidates/online-logreg (train.py + infer.c) for the feedback mode",
+   "code": {
+    "files": [
+     "runner/candidates/online-logreg/train.py",
+     "runner/candidates/online-logreg/infer.c"
+    ],
+    "test": "runner/candidates/online-logreg/test_online.py",
+    "context": [
+     "experiments/drift_online.py",
+     "runner/CONTRACT.md",
+     "runner/candidates/label-linear/train.py",
+     "runner/candidates/label-linear/infer.c",
+     "tasks/drift/card.json"
+    ],
+    "new": [
+     "runner/candidates/online-logreg/train.py",
+     "runner/candidates/online-logreg/infer.c",
+     "runner/candidates/online-logreg/test_online.py"
+    ]
+   },
+   "touches": [
+    "runner/candidates/online-logreg/infer.c",
+    "runner/candidates/online-logreg/test_online.py",
+    "runner/candidates/online-logreg/train.py"
+   ],
+   "blocked_by": [],
+   "next": "Port the learner in experiments/drift_online.py run() to a candidate, following label-linear's file conventions. train.py: decode features exactly as drift_online.data() does, 300 full-batch gradient steps of logistic regression at lr 0.5 from zeros on train.in/train.key, write the 16 weights as little-endian float64 to weights.bin. infer.c: ./infer weights.bin in.rec N, where in.rec is the feedback-mode interleaved file x1,k1,x2,k2,... (records: 4-byte LE length then bytes); for each item read x_i, write the output record (1 byte: 1 iff w.x > 0) and flush, THEN read k_i and update w -= 0.05*(sigmoid(w.x)-y)*x. N=0 writes nothing. test_online.py (unittest): build a small synthetic linear stream in a temp dir, run train.py, compile infer.c with cc -O2 -lm, check exactly N records out, that N=0 writes nothing, and that accuracy on the stream beats the majority label by at least 0.10."
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K91",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue K91",
+    "runner/CONTRACT.md (labelled-feedback mode)"
+   ],
+   "filed_at": "2026-12-01T11:31:16Z",
+   "id": "K100",
+   "title": "runner/run.py: card flag \"feedback\" runs candidates on the interleaved input and applies the look-ahead cut check",
+   "code": {
+    "files": [
+     "runner/run.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/feedback.py",
+     "runner/CONTRACT.md"
+    ],
+    "new": []
+   },
+   "touches": [
+    "runner/run.py",
+    "runner/test_runner.py"
+   ],
+   "blocked_by": [
+    "K98"
+   ],
+   "next": "When the task card has \"feedback\": true: build the scored input with feedback.interleave(split.in records, split.key records) instead of split.in alone; skip the reorder (items independent) check for that task and instead run the candidate again for each of feedback.cuts(N, 5, seed) with keys from feedback.perturb_from(keys, m, alt) where alt flips the label byte (k[0]^1), and record lookahead=True with the first flagged cut if feedback.lookahead_flag(original, perturbed, m) for any cut; a flagged candidate's score is reported as invalid. Cards without the flag behave exactly as before. Add tests in runner/test_runner.py for the input building and the flag path using a stub executor, without the jail."
+  },
+  {
+   "kind": "decision",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K91",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue K91",
+    "runner/CONTRACT.md (labelled-feedback mode)"
+   ],
+   "filed_at": "2026-12-01T11:31:16Z",
+   "id": "K101",
+   "title": "Decide the feedback-mode design by K91's pre-registered rule (B adopted, or A lockstep filed)",
+   "touches": [
+    "runner/results/"
+   ],
+   "blocked_by": [
+    "K99",
+    "K100"
+   ],
+   "next": "Rule fixed in runner/CONTRACT.md (PR #270) before any run: B is adopted if (1) the look-ahead check with 5 cuts flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 (1 SE, n=2000) of K89's 0.915. (1) or (2) fails: file design A (lockstep pipe; jail.py/count.py are guard paths, owner-only: guard-merge). Only (3) fails: keep the mode, investigate the runner/candidate gap before claiming any online result."
   }
  ],
  "batches": [
