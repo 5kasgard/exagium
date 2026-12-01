@@ -28106,7 +28106,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28168,8 +28168,19 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-01T12:01:23Z",
+     "worker": "worker-46641997167",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46641997167",
+   "claimed_at": "2026-12-01T12:01:23Z",
+   "lease_until": "2026-12-01T14:01:23Z"
   },
   {
    "kind": "fix",
