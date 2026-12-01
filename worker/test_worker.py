@@ -1721,6 +1721,74 @@ class MainRedGate(unittest.TestCase):
         items, red = Q.gate_code([self.doc], lambda: self.fail("checked with no code item ready"))
         self.assertEqual(([i["id"] for i in items], red), (["D"], None))
 
+class RepoIndexDefects(unittest.TestCase):
+    """Tests for G2-F134 (tested_by maps only same-directory tests) and G2-F135 (SyntaxError dropped silently)."""
+
+    def setUp(self):
+        import tempfile, os, shutil
+        self.tmpdir = tempfile.mkdtemp()
+        self.dirs = ("worker", "router", "runner", "facts", "transfer", "record", "counter", "probe", "loop", "audit", "tasks", "experiments")
+        for d in self.dirs:
+            os.makedirs(os.path.join(self.tmpdir, d))
+        self._os = os
+        self._shutil = shutil
+
+    def tearDown(self):
+        self._shutil.rmtree(self.tmpdir)
+
+    def test_tested_by_finds_cross_directory_tests(self):
+        """G2-F134: tested_by should find tests in different top-level directories, not just same directory."""
+        import sys, os
+        # Create a module in worker/
+        worker_mod = self._os.path.join(self.tmpdir, "worker", "mod.py")
+        with open(worker_mod, "w") as f:
+            f.write('"""Worker module."""\n\ndef foo():\n    pass\n')
+
+        # Create a test in router/ that imports the module by its bare name (as static analysis sees it)
+        router_test = self._os.path.join(self.tmpdir, "router", "test_mod.py")
+        with open(router_test, "w") as f:
+            f.write('"""Test for mod."""\nimport mod\n\ndef test_foo():\n    assert mod.foo() is None\n')
+
+        # Build the index
+        sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+        import worker.repo_index as RI
+        mods = RI.build(self.tmpdir)
+
+        # Find the worker/mod.py entry
+        mod_entry = next(m for m in mods if m["path"] == "worker/mod.py")
+        
+        # The test in router/ should be found even though it's in a different top-level directory
+        self.assertIn("router/test_mod.py", mod_entry["tested_by"],
+                      "Cross-directory test should appear in tested_by (G2-F134)")
+
+    def test_syntax_error_module_not_dropped_silently(self):
+        """G2-F135: module with SyntaxError should appear in index with error info, not be dropped."""
+        import sys, os
+        # Create a module with a syntax error in worker/
+        bad_mod = self._os.path.join(self.tmpdir, "worker", "bad.py")
+        with open(bad_mod, "w") as f:
+            f.write('"""Bad module."""\ndef foo(\n    pass\n')
+
+        # Create a test file that would import it (doesn't matter if it works at runtime)
+        test_bad = self._os.path.join(self.tmpdir, "worker", "test_bad.py")
+        with open(test_bad, "w") as f:
+            f.write('"""Test for bad."""\nimport worker.bad\n')
+
+        # Build the index
+        sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+        import worker.repo_index as RI
+        mods = RI.build(self.tmpdir)
+
+        # The bad module should appear in the index
+        bad_entries = [m for m in mods if m["path"] == "worker/bad.py"]
+        self.assertEqual(len(bad_entries), 1, "SyntaxError module should not be dropped (G2-F135)")
+        
+        bad_entry = bad_entries[0]
+        self.assertIn("error", bad_entry, "SyntaxError entry should have error field")
+        self.assertTrue(bad_entry["error"].startswith("SyntaxError:"), "Error should describe the syntax error")
+        self.assertEqual(bad_entry["parts"], [], "SyntaxError module should have empty parts")
+        self.assertEqual(bad_entry["imports"], [], "SyntaxError module should have empty imports")
+
 if __name__ == "__main__":
     unittest.main()
 

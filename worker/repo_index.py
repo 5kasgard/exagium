@@ -23,8 +23,9 @@ def module(repo, path):
     src = open(os.path.join(repo, path), encoding="utf-8", errors="replace").read()
     try:
         tree = ast.parse(src)
-    except SyntaxError:
-        return None
+    except SyntaxError as e:
+        # G2-F135: don't drop silently; return a minimal entry with the error
+        return {"path": path, "doc": "", "lines": src.count("\n"), "parts": [], "imports": [], "error": f"SyntaxError: {e}"}
     doc = (ast.get_docstring(tree) or "").strip().split("\n")[0][:200]
     parts, imports = [], set()
     for n in tree.body:
@@ -64,8 +65,7 @@ def build(repo):
         stem.setdefault(os.path.splitext(os.path.basename(m["path"]))[0], []).append(m["path"])
     for m in mods:   # which tests import this module (by module name, as the tests do)
         name = os.path.splitext(os.path.basename(m["path"]))[0]
-        m["tested_by"] = sorted(t["path"] for t in mods if os.path.basename(t["path"]).startswith("test_") and name in t["imports"]
-                                and os.path.dirname(t["path"]).split("/")[0] == os.path.dirname(m["path"]).split("/")[0])
+        m["tested_by"] = sorted(t["path"] for t in mods if os.path.basename(t["path"]).startswith("test_") and name in t["imports"])
     return mods
 
 
