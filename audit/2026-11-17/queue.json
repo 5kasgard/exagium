@@ -29852,7 +29852,7 @@
    "title": "Finding G2-F120 in worker/test_transitions.py: automated-tier test hardcodes outcome set",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -29935,8 +29935,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-01T22:38:23Z",
+     "worker": "worker-46761797693",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-46761797693",
+   "claimed_at": "2026-12-01T22:38:23Z",
+   "lease_until": "2026-12-02T00:38:23Z"
   },
   {
    "id": "K109",
