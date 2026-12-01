@@ -30866,7 +30866,7 @@
    "title": "Finding Z1-F057 in worker/rerank_arm.py: arm harnesses have no per-item fault isolation",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30931,16 +30931,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46772924390",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46772924390",
+     "edits": 0,
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-46772924390",
+     "at": "2026-12-01T23:53:52Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "d4459fd92919a463",
-   "work_types_at": "2026-12-01T23:25:33Z",
-   "claimed_by": "worker-46772924390",
-   "claimed_at": "2026-12-01T23:46:51Z",
-   "lease_until": "2026-12-02T01:46:51Z"
+   "work_types_at": "2026-12-01T23:25:33Z"
   },
   {
    "id": "K116",
