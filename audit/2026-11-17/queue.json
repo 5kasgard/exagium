@@ -30423,7 +30423,7 @@
    "title": "Finding Z1-F059 in router/review/relevance-control/instr.py: failed baseline reads 0.0; variant adopted wrongly",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30488,11 +30488,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46761139755",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46761139755",
+     "edits": 0,
+     "why": [
+      "router/review/relevance-control/test_instr.py rc 1"
+     ],
+     "worker": "worker-46761139755",
+     "at": "2026-12-01T22:36:18Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-46761139755",
-   "claimed_at": "2026-12-01T22:34:33Z",
-   "lease_until": "2026-12-02T00:34:33Z"
+   ]
   },
   {
    "id": "K118",
