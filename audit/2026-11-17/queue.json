@@ -29451,6 +29451,71 @@
    },
    "work_types_key": "9e6e8d5533ca1046",
    "work_types_at": "2026-12-01T20:35:12Z"
+  },
+  {
+   "id": "K106",
+   "title": "Measure queue.json churn from git history (experiment queue_churn)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q87",
+   "generated_at": "2026-12-01T21:42:36Z",
+   "code": {
+    "files": [
+     "experiments/queue_churn.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/queue_drift.py",
+     "worker/tier.py"
+    ],
+    "new": [
+     "experiments/queue_churn.py"
+    ]
+   },
+   "touches": [
+    "experiments/queue_churn.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/queue_churn.py with PLAN: over the pilot branch's git history, count commits that touch queue.json per ISO week, the bytes of queue.json per commit, and the bytes moved per claim (size of each claim commit's queue.json). run() reads these with `git log --follow --format` and `git show --stat` style calls on queue.json, and sets lost_races and retries_seconds to null, with a note that they live only in worker run logs (queue_ops TRIES), not in git. rule(result) returns 'invalid' with why 'lost-race and retry counts are not in git history' whenever those fields are null; otherwise 'holds' when lost races plus retries exceed 5% of worker runs in any week (shard), else 'fails' (keep the file). Add a test in experiments/test_experiments.py that feeds rule() a synthetic result with null lost_races and asserts verdict 'invalid', and one with lost_races over 5% of runs asserting 'holds'.",
+   "refs": [
+    "queue Q87",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K107",
+   "title": "Run experiment queue_churn (Q87)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q87",
+   "generated_at": "2026-12-01T21:42:36Z",
+   "experiment": {
+    "name": "queue_churn"
+   },
+   "touches": [
+    "router-runs:experiments/queue_churn/"
+   ],
+   "next": "Runs experiments/queue_churn.py once K106 lands; its own rule decides.",
+   "refs": [
+    "queue K106",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K106"
+   ],
+   "batch": null
   }
  ],
  "batches": [
