@@ -31769,7 +31769,7 @@
    "filed_at": "2026-12-02T05:23:58Z",
    "id": "K124",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "new",
    "value": "medium",
    "batch": "B1",
@@ -31792,6 +31792,14 @@
      "from": null,
      "to": "open",
      "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    },
+    {
+     "at": "2026-12-02T06:36:18Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "holds by its own rule (fixed in commit 0d297561 before the run): experiment.yml run 46825117754, record router-runs experiments/lane_framework/46825117754/. scikit-learn 1.9.1 (installed outside, bound read-only) imported, fitted HistGradientBoosting on 1,000 adult rows and predicted dev (6,513) inside runner/jail.py's jail unchanged, in confine mode: exit 0, 0.91 s, 132 MB peak, dev 0.834 (label-gbdt all train 0.866); joblib went serial (process creation refused). Not shown: bubblewrap mode; a framework candidate in the runner contract. Follow-up K126. PR #312.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
