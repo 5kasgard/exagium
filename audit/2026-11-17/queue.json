@@ -31692,7 +31692,7 @@
    "id": "K120",
    "title": "Run experiment feedback_mode (K101)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K101",
    "generated_at": "2026-12-02T02:28:45Z",
@@ -31729,6 +31729,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-02T08:55:28Z",
+     "worker": "experiment",
+     "result": "experiment feedback_mode: invalid: missing field: copy_flagged_all (https://github.com/5kasgard/exagium/actions/runs/46845766478; router-runs experiments/feedback_mode/46845766478)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
