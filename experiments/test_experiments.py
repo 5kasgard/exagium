@@ -20,6 +20,25 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_minif2f_unescape(self):
+        import minif2f_statements as M
+        new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"
+        self.assertEqual(M.unescape(new), "${ a.0 $e |- ph $. $( (Contributed by X.) $) a $p |- ph $= ? $. $}")
+        old = "$(\n @{\n b.0 @e |- ph $@\n $@ (Contributed by Y.) $@\n b @p |- ph @= ? @.\n @}\n$)"
+        self.assertEqual(M.unescape(old), "${ b.0 $e |- ph $. $( (Contributed by Y.) $) b $p |- ph $= ? $. $}")
+        self.assertEqual(M.unescape("${ c $p |- ph $= ? $. $}"), "${ c $p |- ph $= ? $. $}")   # plain files as they are
+        self.assertIsNone(M.unescape("not metamath"))
+
+    def test_minif2f_rule(self):
+        import minif2f_statements as M
+        ok = {"baseline_exit": 0, "control_good": True, "control_bad": False}
+        good = dict(ok, **{f"{u}/{s}": {"well_formed": 230} for u in M.UPSTREAMS for s in M.SPLITS})
+        self.assertEqual(M.rule(good)["verdict"], "holds")
+        self.assertIn("facebookresearch", M.rule(good)["why"])   # a tie goes to the maintained fork
+        thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
+        self.assertEqual(M.rule(thin)["verdict"], "fails")
+        self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+
     def test_lane_framework_rule(self):
         import lane_framework as LF
         ok = {"exit": 0, "jail_mode": "bwrap", "probe": {"stages": ["import", "fit", "predict"], "dev_accuracy": 0.86}}
