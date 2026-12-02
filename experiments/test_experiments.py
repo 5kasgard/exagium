@@ -20,6 +20,43 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_minif2f_unescape(self):
+        import minif2f_statements as M
+        new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"
+        self.assertEqual(M.unescape(new), "${ a.0 $e |- ph $. $( (Contributed by X.) $) a $p |- ph $= ? $. $}")
+        old = "$(\n @{\n b.0 @e |- ph $@\n $@ (Contributed by Y.) $@\n b @p |- ph @= ? @.\n @}\n$)"
+        self.assertEqual(M.unescape(old), "${ b.0 $e |- ph $. $( (Contributed by Y.) $) b $p |- ph $= ? $. $}")
+        self.assertEqual(M.unescape("${ c $p |- ph $= ? $. $}"), "${ c $p |- ph $= ? $. $}")   # plain files as they are
+        self.assertIsNone(M.unescape("not metamath"))
+
+    def test_minif2f_rule(self):
+        import minif2f_statements as M
+        ok = {"baseline_exit": 0, "control_good": True, "control_bad": False}
+        good = dict(ok, **{f"{u}/{s}": {"well_formed": 230} for u in M.UPSTREAMS for s in M.SPLITS})
+        self.assertEqual(M.rule(good)["verdict"], "holds")
+        self.assertIn("facebookresearch", M.rule(good)["why"])   # a tie goes to the maintained fork
+        thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
+        self.assertEqual(M.rule(thin)["verdict"], "fails")
+        self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+    def test_route_select_known_answer(self):
+        import random, route_select as R
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy")
+        rng = random.Random(1)
+        X = np.array([[rng.uniform(-1, 1)] for _ in range(400)])
+        right = {"a": (X[:, 0] < 0).astype(float), "b": (X[:, 0] >= 0).astype(float)}
+        idx = list(range(400))
+        _, picks = R.select(np, X, right, ["a", "b"], False, idx[:300], idx[300:])
+        self.assertEqual(sum(right[p][i] for i, p in zip(idx[300:], picks)), 100)   # each part chosen where it is right
+
+    def test_route_select_rule(self):
+        import route_select as R
+        self.assertEqual(R.rule({k: {"gain": 0.05, "se": 0.01} for k in R.SETS})["verdict"], "holds")
+        self.assertEqual(R.rule({k: {"gain": 0.0, "se": 0.01} for k in R.SETS})["verdict"], "fails")
+        self.assertEqual(R.rule({"error": "data not built: x"})["verdict"], "invalid")
+
     def test_lane_framework_rule(self):
         import lane_framework as LF
         ok = {"exit": 0, "jail_mode": "bwrap", "probe": {"stages": ["import", "fit", "predict"], "dev_accuracy": 0.86}}
