@@ -33396,7 +33396,7 @@
    "id": "R116",
    "title": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify fi",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q92",
    "generated_at": "2026-12-02T10:15:09Z",
@@ -33429,13 +33429,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.855; controls 0.989/0.003"
+    },
+    {
+     "at": "2026-12-02T10:15:52Z",
+     "worker": "worker-46859320447",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "9bab2eb76bcb565d",
-   "work_types_at": "2026-12-02T10:15:25Z"
+   "work_types_at": "2026-12-02T10:15:25Z",
+   "claimed_by": "worker-46859320447",
+   "claimed_at": "2026-12-02T10:15:52Z",
+   "lease_until": "2026-12-02T12:15:52Z"
   }
  ],
  "batches": [
