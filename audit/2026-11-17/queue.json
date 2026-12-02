@@ -31985,6 +31985,178 @@
      "result": "filed from K123's result"
     }
    ]
+  },
+  {
+   "id": "K129",
+   "title": "Extract set.mm's proved theorems into a train split (script, miniF2F exclusion)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K128",
+   "generated_at": "2026-12-02T07:32:39Z",
+   "code": {
+    "files": [
+     "experiments/setmm_train.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_statements.py"
+    ],
+    "new": [
+     "experiments/setmm_train.py"
+    ]
+   },
+   "touches": [
+    "experiments/setmm_train.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/setmm_train.py (under 80 lines) with a function that takes metamath-knife's statement listing and proof export for set.mm at 58e397f, keeps each proved theorem's statement and proof, and drops any theorem whose statement matches a miniF2F conclusion. It writes one JSON line per theorem to a path argument, and it has no network calls. Add a test in experiments/test_experiments.py that feeds a small fixture listing with one proved theorem, one unproved axiom-like entry and one entry matching a miniF2F conclusion, and checks that only the first is written.",
+   "refs": [
+    "queue K128",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K130",
+   "title": "Check the 22 failing shipped proofs against earlier set.mm snapshots",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K128",
+   "generated_at": "2026-12-02T07:32:39Z",
+   "code": {
+    "files": [
+     "experiments/minif2f_snapshots.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_statements.py"
+    ],
+    "new": [
+     "experiments/minif2f_snapshots.py"
+    ]
+   },
+   "touches": [
+    "experiments/minif2f_snapshots.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/minif2f_snapshots.py (under 80 lines) with PLAN text saying that the 22 shipped miniF2F proofs failing on every snapshot from 2021-07 to today are re-verified against set.mm snapshots from the oldest proofs' contribution date (Oct 2020) onward, and a run() that verifies each proof against each snapshot with metamath-knife and returns the per-snapshot pass counts. rule() returns holds when some snapshot passes at least 20 of the 22, and fails otherwise. Add a test in experiments/test_experiments.py that checks rule() on a fixed result dict for each verdict.",
+   "refs": [
+    "queue K128",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K131",
+   "title": "Lean arm: write experiments/lean_arm.py with its fixed pass rule (no measurement yet)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-02T07:32:39Z",
+   "code": {
+    "files": [
+     "experiments/lean_arm.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_statements.py"
+    ],
+    "new": [
+     "experiments/lean_arm.py"
+    ]
+   },
+   "touches": [
+    "experiments/lean_arm.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/lean_arm.py with a PLAN string saying: install elan and a pinned Lean miniF2F variant with its Mathlib on CI, time setup cold and with actions/cache, record cache bytes, check each split's 244 statements with sorry, and record seconds per statement. Add run() that returns a dict with keys setup_cold_min, setup_cached_min, cache_bytes, and per split (valid, test) compiled, total=244, sec_per_statement, all set to None for now, plus measured: false. Add rule(result) that returns {\"verdict\": \"invalid\", \"why\": ...} when measured is false or any value is None; returns \"fails\" with a reason when setup_cached_min > 10 or when either split has compiled < 200; otherwise \"holds\" stating that the Lean arm is worth adding. Test in experiments/test_experiments.py: rule returns invalid for the stub, fails at setup_cached_min = 10.5, fails when one split has 199 compiled, holds at exactly setup_cached_min = 10 and 200 compiled in both splits.",
+   "refs": [
+    "queue K127",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K132",
+   "title": "Run experiment lean_arm (K127)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-02T07:32:39Z",
+   "experiment": {
+    "name": "lean_arm"
+   },
+   "touches": [
+    "router-runs:experiments/lean_arm/"
+   ],
+   "next": "Runs experiments/lean_arm.py once K131 lands; its own rule decides.",
+   "refs": [
+    "queue K131",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K131"
+   ],
+   "batch": "B1"
+  },
+  {
+   "id": "K133",
+   "title": "Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-02T07:32:39Z",
+   "code": {
+    "files": [
+     "experiments/proof_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_statements.py"
+    ],
+    "new": [
+     "experiments/proof_arms.py"
+    ]
+   },
+   "touches": [
+    "experiments/proof_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proof_arms.py (new, under 80 lines) with a function stage_b_allowed(system_result) that returns True only when the system's setup_cached_min is at most 10 and its valid and test splits each have at least 200 of 244 statements that compile or parse, and a function stage(results) that maps a dict of system name to result to a dict of name to 'A-only' or 'B'. Import nothing from lean_arm beyond the same plain dict shape. Test in experiments/test_experiments.py: a system with cached start 10 and 200/200 goes to B; a system with cached start 10.1 stays A-only; a system with 199 in one split stays A-only; the function does not treat a missing key as passing.",
+   "refs": [
+    "queue K127",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
   }
  ],
  "batches": [
