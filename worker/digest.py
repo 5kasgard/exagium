@@ -126,7 +126,20 @@ PAID_POOLS = ("openrouter_paid", "anthropic")
 def actor(w):
     w = str(w or "")
     return ("free worker" if w.startswith("worker-") else "Claude API tier" if w.startswith("tier-")
-            else "generator" if w.startswith("generator") else "Claude session" if w.startswith("claude") else "owner or chat")
+            else "generator" if w.startswith("generator") else "experiment job" if w.startswith("experiment")
+            else "Claude session" if w.startswith("claude") else "owner or chat")
+
+
+# Actors that run with no person present (P9: the share of work done with no human). "Claude session" is left out: it
+# covers both scheduled shifts and chats with the owner (worker names claude-shift, chat-claude-...), so it cannot be
+# counted either way; "experiment" runs were labelled "owner or chat" before 2026-12-03.
+NO_HUMAN = ("free worker", "Claude API tier", "generator", "experiment job")
+
+
+def no_human_count(actors):
+    """(how many of these actor labels ran with no person present, how many labels)."""
+    actors = list(actors)
+    return sum(a in NO_HUMAN for a in actors), len(actors)
 
 
 def idle_runs(since):
@@ -147,7 +160,7 @@ def idle_runs(since):
 
 def loop_metrics(q, since, ledgers):
     """Throughput, who acted, outcome classes, spend and cost per landed item, idle runs with budget left. By script."""
-    acts, outcomes, landed = {}, {}, 0
+    acts, outcomes, landed, landed_by = {}, {}, 0, []
     for i in q["items"]:
         for r in i.get("runs", []):
             if r.get("at", "") >= since and r.get("outcome") != "claim":   # a claim is not an action taken (P37b)
@@ -156,6 +169,8 @@ def loop_metrics(q, since, ledgers):
                 o = r.get("outcome") or "none"
                 outcomes[o] = outcomes.get(o, 0) + 1
                 landed += o in LANDED
+                if o in LANDED:
+                    landed_by.append(a)
     usd = sum(float((v or {}).get("usd", 0) or 0) for l in ledgers.values() for k, v in l.items() if k in PAID_POOLS)
     calls = {}
     for l in ledgers.values():
@@ -167,7 +182,8 @@ def loop_metrics(q, since, ledgers):
             f"- outcomes: {', '.join(f'{k} {v}' for k, v in sorted(outcomes.items())) or 'none'}",
             f"- paid spend: ${usd:.4f}" + (f" (${usd / landed:.4f} per landed item)" if landed else "")
             + f"; calls by pool: {', '.join(f'{k} {v}' for k, v in sorted(calls.items())) or 'none'}",
-            f"- worker runs that found no ready item with budget left: " + (f"{idle[0]} of {idle[1]}" if idle else "not measured (no GH_TOKEN)")]
+            f"- worker runs that found no ready item with budget left: " + (f"{idle[0]} of {idle[1]}" if idle else "not measured (no GH_TOKEN)"),
+            "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by))]
 
 
 def flag(summary):

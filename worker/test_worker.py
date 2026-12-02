@@ -536,6 +536,18 @@ class LoopMetrics(unittest.TestCase):
         self.assertIn("Claude API tier 1, free worker 1", out[1])
         self.assertIn("$0.0060 ($0.0060 per landed item)", out[3])
         self.assertIn("not measured", out[4])
+        self.assertEqual(out[5], "- landed with no person present (P9): 1 of 1 (1.00)")
+
+    def test_no_human_share(self):   # K140/K141 (P9)
+        self.assertEqual(digest.actor("experiment-dispatch"), "experiment job")   # was "owner or chat"
+        self.assertEqual(digest.no_human_count([digest.actor("worker-1"), digest.actor("chat-claude-x"), digest.actor("tier-x")]), (2, 3))
+        self.assertEqual(digest.no_human_count([]), (0, 0))
+        q = {"items": [{"id": "A", "runs": [{"at": "2026-11-20T01:00:00Z", "worker": "worker-1", "outcome": "merged"}]},
+                       {"id": "B", "runs": [{"at": "2026-11-20T02:00:00Z", "worker": "owner", "outcome": "decide_done"}]}]}
+        with unittest.mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GH_TOKEN", None)
+            out = digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})
+        self.assertEqual(out[5], "- landed with no person present (P9): 1 of 2 (0.50)")
 
 
 class GenerateThroughput(unittest.TestCase):
