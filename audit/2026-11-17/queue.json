@@ -33184,6 +33184,39 @@
    },
    "work_types_key": "eab1d53d3857af84",
    "work_types_at": "2026-12-02T09:22:23Z"
+  },
+  {
+   "id": "R113",
+   "title": "What are the published cold-start/installation, cache-fill, per-statement checking costs and proof success rates for Lean 4, Isabelle/HOL, HOL Light, and Metama",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K127",
+   "generated_at": "2026-12-02T09:40:37Z",
+   "research": {
+    "question": "What are the published cold-start/installation, cache-fill, per-statement checking costs and proof success rates for Lean 4, Isabelle/HOL, HOL Light, and Metamath on the miniF2F benchmark?",
+    "queries": [
+     "miniF2F Lean 4 Isabelle HOL Light Metamath proof success rate comparison",
+     "proof assistant installation cache fill cold start benchmark Lean 4 Metamath",
+     "Metamath set.mm checking time metamath-knife 0.6 seconds",
+     "GPT-f miniF2F 1 percent Metamath 23.9 percent Lean deterministic tidy",
+     "HOL Light tiny kernel checking cost versus Lean elaboration benchmark"
+    ]
+   },
+   "touches": [
+    "research/cards/R113.md"
+   ],
+   "refs": [
+    "queue K127",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K127. Why: It establishes the literature baseline for which systems meet the ≤10-minute cached-start gate for stage B and what cost/function measurements the K127 runs must reproduce or challenge.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
   }
  ],
  "batches": [
