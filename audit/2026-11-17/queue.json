@@ -33472,7 +33472,7 @@
    "id": "R113",
    "title": "What are the published cold-start/installation, cache-fill, per-statement checking costs and proof success rates for Lean 4, Isabelle/HOL, HOL Light, and Metama",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K127",
    "generated_at": "2026-12-02T09:40:37Z",
@@ -33558,6 +33558,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T18:07:27Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: What published pass rates on the miniF2F benchmark exist for provers in Isabelle/HOL, HOL Light, and Metamath?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
