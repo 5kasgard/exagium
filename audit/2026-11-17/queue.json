@@ -31990,7 +31990,7 @@
    "id": "K129",
    "title": "Extract set.mm's proved theorems into a train split (script, miniF2F exclusion)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32020,7 +32020,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T07:32:41Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.415; controls 0.997/0.001"
+    }
+   ]
   },
   {
    "id": "K130",
