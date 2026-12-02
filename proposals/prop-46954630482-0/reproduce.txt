@@ -1,0 +1,28 @@
+FAILED: prop-46954630482-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    build_tree(X[idx], y[idx], 0, rng)
+  File "/w/train.py", line 73, in build_tree
+    build_tree(X[left_mask], y[left_mask], depth + 1, rng)
+  File "/w/train.py", line 73, in build_tree
+    build_tree(X[left_mask], y[left_mask], depth + 1, rng)
+  File "/w/train.py", line 73, in build_tree
+    build_tree(X[left_mask], y[left_mask], depth + 1, rng)
+  [Previous line repeated 2 more times]
+  File "/w/train.py", line 76, in build_tree
+    build_tree(X[right_mask], y[right_mask], depth + 1, rng)
+  File "/w/train.py", line 76, in build_tree
+    build_tree(X[right_mask], y[right_mask], depth + 1, rng)
+  File "/w/train.py", line 76, in build_tree
+    build_tree(X[right_mask], y[right_mask], depth + 1, rng)
+  File "/w/train.py", line 73, in build_tree
+    build_tree(X[left_mask], y[left_mask], depth + 1, rng)
+  File "/w/train.py", line 76, in build_tree
+    build_tree(X[right_mask], y[right_mask], depth + 1, rng)
+  File "/w/train.py", line 61, in build_tree
+    node.label = np.bincount(y).argmax()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: attempt to get argmax of an empty sequence
+
