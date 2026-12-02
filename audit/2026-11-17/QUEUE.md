@@ -115,35 +115,29 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26a | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
-| P26a | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26b | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26b | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26b | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26b | B3 | K135 | B1 | experiments/proof_search.py |
-| P26b | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
-| P26c | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26d | B3 | Q84 | - | facts/register.json |
 | P26d | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26d | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26d | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26d | B3 | K135 | B1 | experiments/proof_search.py |
-| P26d | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26e | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
-| P26e | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26g | B3 | Q85 | - | worker/research_job.py |
 | P26g | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
-| P26g | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -298,12 +292,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q25 | B1 |  | minor | high | test | No held-out task set: model, harness and pool all chosen on the same 3 record.py tasks | Held-out tasks come with the mixed suite (P3). Ruled by data 2026-11-18: still holds for model routing only: no routing claim without a held-out task set (E E-04); not needed for Actions measurement jobs. (blocked by P3) | E E-04 |
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K136 | B1 | 1 | minor | high | fix | Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run) | Create experiments/minif2f_closure.py with PLAN in words: for each dev statement, count the train theorems whose conclusion unifies with the statement's conclusion and whose hypotheses are exactly the statement's own $e hypotheses under one substitution (hypothesis (a) of NEXT STEP). run() returns a JSON-able dict with dev statements checked, statements with at least one unifying train theorem, and statements proved (checked by the proof's substitution applied to the statement). rule(result) returns holds if at least 1 dev statement is proved, fails if none is proved, invalid if the dev or train inputs are missing or empty. Add a test in experiments/test_experiments.py that rule() returns invalid on empty input and fails on a result with zero proved statements. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K135; worker/split.py |
-
 ## Escalated (a check failed; the next tier takes it) (6)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
@@ -323,10 +311,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q83 | B3 |  | major | high | fix | bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it) | 2026-11-25 (owner: decide by data): the fix is known (bench-4's meter pattern, or upload a scrubbed summary only); the Claude tier writes the PR. Only its merge is the owner's (owner-only: guard-merge: a workflow file). Workflow edits cannot land through the bot token (403). Copy bench-4's pattern: meter the key outside the agent container and delete the meter file before upload, or stop uploading events.jsonl/stderr.txt from bench, bench3 and bench5 (upload a scrubbed summary instead). bench.yml is disabled today, so this is latent until any bench is re-enabled: fix before re-enabling. | audit/findings/register.jsonl Z1-F010 |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Parked (110)
+## Parked (111)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K136 | B1 | 1 | minor | high | fix | Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run) | Create experiments/minif2f_closure.py with PLAN in words: for each dev statement, count the train theorems whose conclusion unifies with the statement's conclusion and whose hypotheses are exactly the statement's own $e hypotheses under one substitution (hypothesis (a) of NEXT STEP). run() returns a JSON-able dict with dev statements checked, statements with at least one unifying train theorem, and statements proved (checked by the proof's substitution applied to the statement). rule(result) returns holds if at least 1 dev statement is proved, fails if none is proved, invalid if the dev or train inputs are missing or empty. Add a test in experiments/test_experiments.py that rule() returns invalid on empty input and fails on a result with zero proved statements. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K135; worker/split.py |
 | K106 | None | 1 | minor | medium | fix | Measure queue.json churn from git history (experiment queue_churn) | Create experiments/queue_churn.py with PLAN: over the pilot branch's git history, count commits that touch queue.json per ISO week, the bytes of queue.json per commit, and the bytes moved per claim (size of each claim commit's queue.json). run() reads these with `git log --follow --format` and `git show --stat` style calls on queue.json, and sets lost_races and retries_seconds to null, with a note that they live only in worker run logs (queue_ops TRIES), not in git. rule(result) returns 'invalid' with why 'lost-race and retry counts are not in git history' whenever those fields are null; otherwise 'holds' when lost races plus retries exceed 5% of worker runs in any week (shard), else 'fails' (keep the file). Add a test in experiments/test_experiments.py that feeds rule() a synthetic result with null lost_races and asserts verdict 'invalid', and one with lost_races over 5% of runs asserting 'holds'. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q87; worker/split.py |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
 | K104 | None |  | minor | high | fix | Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown' | Create worker/parked_no_runs.py (under 80 lines) with decide(item) that returns 'resplit', 'park', 'reject', or 'unknown' for a parked item with no parking run, using only fields on the item record (its history, its split_tried, its notes). Fixed rule: if no record evidence matches a reason, return 'unknown' and leave the item parked. Add a unittest in worker/test_backlog.py with one fixture per outcome, including an item with no evidence that must return 'unknown'. Do not change backlog.py's output. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/parked_no_runs.py, worker/test_backlog.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q86; worker/split.py |

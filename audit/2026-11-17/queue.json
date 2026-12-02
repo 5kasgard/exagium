@@ -32621,7 +32621,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32710,6 +32710,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T13:53:33Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #327 not merged: 81 changed lines (over 80); model verdict: reject; model: The 'proved' count does not check the train proof's substitution as the item requires: it only tests that the proof is non-empty and that the conclusion matches, and the diff also reads from the tasks/minif2f source module without showing that it makes no network access or other unrequested side effects.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
