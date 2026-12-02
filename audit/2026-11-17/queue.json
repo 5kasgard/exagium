@@ -32476,7 +32476,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32513,6 +32513,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.776; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-02T08:27:07Z",
+     "worker": "worker-46841351632",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -32521,7 +32529,10 @@
     "code_change": 0.58
    },
    "work_types_key": "c52145c412d86626",
-   "work_types_at": "2026-12-02T08:26:42Z"
+   "work_types_at": "2026-12-02T08:26:42Z",
+   "claimed_by": "worker-46841351632",
+   "claimed_at": "2026-12-02T08:27:07Z",
+   "lease_until": "2026-12-02T10:27:07Z"
   },
   {
    "id": "K137",
