@@ -31493,7 +31493,7 @@
    "id": "K119",
    "title": "K101: encode K91's pre-registered design-B rule as a pure rule(result) function",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K101",
    "generated_at": "2026-12-02T02:28:45Z",
@@ -31530,6 +31530,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.624; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-02T02:29:26Z",
+     "worker": "worker-46795384381",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -31537,7 +31545,10 @@
     "experiment": 0.227
    },
    "work_types_key": "876fe4ddf25dd913",
-   "work_types_at": "2026-12-02T02:28:57Z"
+   "work_types_at": "2026-12-02T02:28:57Z",
+   "claimed_by": "worker-46795384381",
+   "claimed_at": "2026-12-02T02:29:26Z",
+   "lease_until": "2026-12-02T04:29:26Z"
   },
   {
    "id": "K120",
