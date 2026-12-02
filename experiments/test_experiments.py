@@ -74,6 +74,19 @@ class Contract(unittest.TestCase):
         thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
         self.assertEqual(M.rule(thin)["verdict"], "fails")
         self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+    def test_lean_arm_rule(self):
+        import lean_arm as L
+        self.assertEqual(L.rule(L.run())["verdict"], "invalid")
+        ok = {"measured": True, "setup_cold_min": 30.0, "setup_cached_min": 5.0, "cache_bytes": 10,
+              "valid": {"compiled": 244, "total": 244, "sec_per_statement": 0.5},
+              "test": {"compiled": 244, "total": 244, "sec_per_statement": 0.5}}
+        self.assertEqual(L.rule(ok)["verdict"], "holds")
+        self.assertEqual(L.rule(dict(ok, setup_cached_min=10.5))["verdict"], "fails")
+        self.assertEqual(L.rule(dict(ok, valid={**ok["valid"], "compiled": 199}))["verdict"], "fails")
+        edge = dict(ok, setup_cached_min=10.0, valid={**ok["valid"], "compiled": 200},
+                    test={**ok["test"], "compiled": 200})
+        self.assertEqual(L.rule(edge)["verdict"], "holds")
+
     def test_route_select_known_answer(self):
         import random, route_select as R
         try:
