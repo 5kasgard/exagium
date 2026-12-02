@@ -33892,7 +33892,7 @@
    "id": "K140",
    "title": "Add a pure human-vs-worker count helper to digest.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -33908,7 +33908,7 @@
     "worker/digest.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/digest.py, add a pure function no_human_count(actors) that takes a list of actor labels (strings as returned by the existing actor(w) function) and returns (no_human, total): no_human is how many labels are worker labels, not a person or the owner, and total is len(actors). Use actor()'s existing labelling to decide what counts as a worker; do not change actor(). Add a test in the Digest class of worker/test_worker.py: for ['<one worker label>', '<one person label>', '<one worker label>'] it returns (2, 3), and for an empty list it returns (0, 0). Use the label formats that actor() really produces, taken from the file.",
+   "next": "In worker/digest.py, add a pure function no_human_count(actors) that takes a list of actor labels (strings as returned by the existing actor(w) function) and returns (no_human, total): no_human is how many labels are worker labels, not a person or the owner, and total is len(actors). Use actor()'s existing labelling to decide what counts as a worker; do not change actor(). Add a test in the Digest class of worker/test_worker.py: for ['<one worker label>', '<one person label>', '<one worker label>'] it returns (2, 3), and for an empty list it returns (0, 0). Use the label formats that actor() really produces, taken from the file. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P9",
     "worker/split.py"
@@ -33948,6 +33948,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T22:08:36Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #328 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The worker label set ('free worker', 'Claude API tier') is hardcoded and cannot be verified against actor() from the visible diff, and excluding 'Claude session' from workers is "
     }
    ],
    "work_types": {
