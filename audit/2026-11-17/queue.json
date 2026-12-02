@@ -32696,13 +32696,21 @@
     "runner/CONTRACT.md (labelled-feedback mode)",
     "queue K89 (0.915, run 45907417078)"
    ],
-   "next": "Filed by K91's pre-registered rule: K101 rejected design B because its 5-cut look-ahead check misses the even-items control on 1 of 20 seeds (exact, audit/notes/2026-12-02/k101-decision.md). Design A prevents look-ahead by construction: infer reads x_i from its input, writes out_i, and only then receives k_i on stdin from the runner. jail.py and count.py are guard paths: the Claude tier designs and drafts the PR; the owner merges it (owner-only: guard-merge, the merge only). Step 1 (Claude tier, before any code): write in runner/CONTRACT.md the I/O protocol (who writes what, in which order, how a deadlocked or early-reading infer is ended and reported) and a rule fixed before any run: A is adopted if (a) a control that blocks reading k_i before writing out_i is ended and reported invalid (not scored) in 20 of 20 runs, (b) the honest online-logreg is never reported invalid, and (c) online-logreg under A scores within 0.011 (1 SE, n=2000) of K89's 0.915 on the drift test split, with the measured cost (Ir/item and wall time) against design B's recorded; if (c) fails alone, the gap is investigated as a runner/candidate mismatch (K99's note: 0.943 from a warm start on the test split alone) before any online result is claimed. Step 2: cut the non-guard parts (run.py wiring, online-logreg reading k_i from stdin, controls, tests) into worker items.",
+   "next": "Filed by K91's pre-registered rule: K101 rejected design B because its 5-cut look-ahead check misses the even-items control on 1 of 20 seeds (exact, audit/notes/2026-12-02/k101-decision.md). Design A prevents look-ahead by construction: infer reads x_i from its input, writes out_i, and only then receives k_i on stdin from the runner. jail.py and count.py are guard paths: the Claude tier designs and drafts the PR; the owner merges it (owner-only: guard-merge, the merge only). Step 1 (Claude tier, before any code): write in runner/CONTRACT.md the I/O protocol (who writes what, in which order, how a deadlocked or early-reading infer is ended and reported) and a rule fixed before any run: A is adopted if (a) a control that blocks reading k_i before writing out_i is ended and reported invalid (not scored) in 20 of 20 runs, (b) the honest online-logreg is never reported invalid, and (c) online-logreg under A scores within 0.011 (1 SE, n=2000) of K89's 0.915 on the drift test split, with the measured cost (Ir/item and wall time) against design B's recorded; if (c) fails alone, the gap is investigated as a runner/candidate mismatch (K99's note: 0.943 from a warm start on the test split alone) before any online result is claimed. Step 2: cut the non-guard parts (run.py wiring, online-logreg reading k_i from stdin, controls, tests) into worker items. COMPETING HYPOTHESIS, tested BEFORE any guard-path work (step 0): B-exhaustive, the same cut check with a cut at every item (C = n). At cut m = i any read of k_j (j >= i) while answering item i changes out_i, so for a deterministic infer detection is certain, as A's prevention is, with no change to jail.py or count.py (run.py only, not a guard path); its cost is n jailed reruns per candidate. Test: experiments/feedback_cut_cost.py times run.py's timed() rerun of online-logreg on the drift dev split at 50 seeded cuts on one ubuntu-24.04 runner and extrapolates to 2000. Rule, fixed here before the run: B-exhaustive is adopted (A not built) if the extrapolated full check takes at most 60 min wall per candidate (experiment.yml's job timeout-minutes: 60, the measured system's budget for one experiment) and copy-k, copy-even and honest controls give 20/20, 20/20, 0/20 under it; otherwise A is built as below. Invalid if the 50 timings vary by more than 3x (then re-measure with 200).",
    "runs": [
     {
      "at": "2026-12-02T08:49:58Z",
      "by": "claude-shift-2026-12-02b",
      "outcome": "filed",
      "result": "filed from K101's verdict (design B rejected at criterion 1)"
+    },
+    {
+     "at": "2026-12-02T08:53:50Z",
+     "worker": "claude-shift-2026-12-02b",
+     "result": "step 0 added: competing hypothesis B-exhaustive (C = n) and its cost rule, fixed before any run",
+     "outcome": "decide_open",
+     "from": "open",
+     "to": "open"
     }
    ]
   }
