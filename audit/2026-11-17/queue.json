@@ -32860,7 +32860,7 @@
    "id": "R108",
    "title": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unificati",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K135",
    "generated_at": "2026-12-02T08:54:08Z",
@@ -32945,6 +32945,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T13:53:06Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: What test pass rate did Holophrasm report on Metamath set.mm theorems?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
