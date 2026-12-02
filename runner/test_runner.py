@@ -272,5 +272,54 @@ class ClusteredSE(unittest.TestCase):
             records.clustered_se([1.0, 2.0], ["a", None])
 
 
+class FeedbackMode(unittest.TestCase):
+    """K100: the labelled-feedback mode's input and look-ahead check (CONTRACT.md design B), with stub executors."""
+    N = 200
+
+    @classmethod
+    def setUpClass(cls):
+        global R
+        import run as R
+
+    def setUp(self):
+        self.xs = [bytes([i % 256]) for i in range(self.N)]
+        self.keys = [bytes([i % 2]) for i in range(self.N)]
+
+    def sim(self, how):
+        """an executor over an interleaved stream: output i from x_i (honest), k_i (cheat_all) or k_i on even i"""
+        def rerun(keys):
+            return [keys[i] if how == "all" or (how == "even" and i % 2 == 0) else self.xs[i][:1] for i in range(self.N)]
+        return rerun
+
+    def test_feedback_input_is_interleaved_records(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "fb.rec")
+            records.write(p, R.FB.interleave(self.xs, self.keys))
+            got = records.read(p)
+        self.assertEqual(len(got), 2 * self.N)
+        self.assertEqual(got[0::2], self.xs)
+        self.assertEqual(got[1::2], self.keys)
+
+    def test_only_online_candidates_get_the_interleaved_input(self):
+        card = {"feedback": True}
+        self.assertTrue(R.is_feedback({"name": "online-logreg"}, card))
+        self.assertFalse(R.is_feedback({"name": "majority"}, card))
+        self.assertFalse(R.is_feedback({"name": "label-linear"}, {}))
+        with self.assertRaises(R.Failed):
+            R.is_feedback({"name": "online-logreg"}, {})
+
+    def test_honest_never_flagged_cheats_always_flagged(self):
+        for seed in range(20):
+            for how, flagged in (("honest", False), ("all", True), ("even", True)):
+                rerun = self.sim(how)
+                cuts, m = R.lookahead_check(rerun(self.keys), rerun, self.keys, self.N, seed)
+                self.assertEqual(len(cuts), 5)
+                self.assertEqual(m is not None, flagged, f"{how} seed {seed}: flagged at {m}")
+
+    def test_flip_label_changes_only_the_label_byte(self):
+        self.assertEqual(R.flip_label(b"\x00ab"), b"\x01ab")
+        self.assertEqual(R.flip_label(b"\x01"), b"\x00")
+
+
 if __name__ == "__main__":
     unittest.main()

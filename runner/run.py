@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 import jail as J  # noqa: E402  (loop's jail plus Q10's limits)
 import loop as L  # noqa: E402
 import records  # noqa: E402
+import feedback as FB  # noqa: E402  (labelled-feedback mode, CONTRACT.md design B; K98, K100)
 
 TASKS = os.path.join(REPO, "tasks")
 CANDS = os.path.join(HERE, "candidates")
@@ -194,6 +195,30 @@ def check(t, split, out, inp=None, key=None):
     return items
 
 
+def is_feedback(c, card):
+    """Labelled-feedback candidates (CONTRACT.md design B) are named online-*: they get x1,k1,x2,k2,... and run only on a
+    card with "feedback": true. Other candidates on such a card (its baselines) get the split's items alone, as before."""
+    if c["name"].startswith("online-") and not card.get("feedback"):
+        raise Failed(f"{c['name']}: a labelled-feedback candidate needs a card with \"feedback\": true")
+    return c["name"].startswith("online-")
+
+
+def flip_label(k):
+    """A different valid key: the label byte flipped (k[0] ^ 1), as K101's rule states."""
+    return bytes([k[0] ^ 1]) + k[1:]
+
+
+def lookahead_check(base, rerun, keys, n, seed, c=5):
+    """Look-ahead check (design B): at c seeded cuts m, rerun(keys') with every key from m on replaced must leave outputs
+    0..m byte-identical. base: the original run's output records; rerun: keys -> output records. -> (cuts, first flagged
+    cut or None)."""
+    cuts = FB.cuts(n, c, seed)
+    for m in cuts:
+        if FB.lookahead_flag(base, rerun(FB.perturb_from(keys, m, flip_label)), m):
+            return cuts, m
+    return cuts, None
+
+
 def mean_se(xs):
     m = statistics.fmean(xs)
     return m, (statistics.stdev(xs) / math.sqrt(len(xs)) if len(xs) > 1 else None)
@@ -247,8 +272,13 @@ def cmd_evaluate(a):
         empty = os.path.join(work, "empty.rec")
         open(empty, "wb").close()
         n = card["items"][a.split]
+        keys = records.read(os.path.join(t["dir"], f"{a.split}.key"))
+        fb_inp = os.path.join(work, "feedback.rec")
+        if card.get("feedback"):   # K100: x1,k1,x2,k2,... of the split being scored
+            records.write(fb_inp, FB.interleave(records.read(inp), keys))
         res = {}
         for c in cs:
+            c["inp"] = fb_inp if is_feedback(c, card) else inp
             w = train(c, t)
             if plan and train(c, t) != w:
                 raise Failed(f"{c['name']}: training does not reproduce byte for byte; the test gate refuses")
@@ -256,13 +286,13 @@ def cmd_evaluate(a):
             open(c["weights_path"], "wb").write(w)
             c["exe"] = os.path.join(work, f"{c['name']}.infer")
             J.compile_candidate(os.path.join(c["dir"], "infer.c"), c["exe"])   # Q56: never compile candidate code on the host
-            out, _ = timed(c, inp, n, timer, cpu)
+            out, _ = timed(c, c["inp"], n, timer, cpu)
             items = check(t, a.split, out)
             out0, _ = timed(c, empty, 0, timer, cpu)
             if out0 != b"":   # F053: with no items there is nothing to answer
                 raise Failed(f"{c['name']}: with N = 0 it must write no records (wrote {len(out0)} bytes)")
             rec_dir = a.records or os.path.join(work, "records")
-            ir_n, sha_n, rec_n = count(c, inp, n, rec_dir)
+            ir_n, sha_n, rec_n = count(c, c["inp"], n, rec_dir)
             ir_0, sha_0, rec_0 = count(c, empty, 0, rec_dir)
             # F052: the counted run must be the run that was scored, else the instruction count measures another program
             if sha_n != hashlib.sha256(out).hexdigest() or sha_0 != hashlib.sha256(out0).hexdigest():
@@ -275,10 +305,18 @@ def cmd_evaluate(a):
                                   items=items, output_b64=base64.b64encode(out).decode(),
                                   ir_n=ir_n, ir_0=ir_0, ir_per_item=(ir_n - ir_0) / n,
                                   counter_exit=[0, 0], counter_records=[rec_n, rec_0], ns_n=[], ns_0=[])
+            if c["inp"] == fb_inp:   # the cut check replaces the reorder check (order is the task)
+                cut_in = os.path.join(work, "cut.rec")
+
+                def rerun(k2, c=c, cut_in=cut_in):
+                    records.write(cut_in, FB.interleave(records.read(inp), k2))
+                    return records.unpack(timed(c, cut_in, n, timer, cpu)[0], count=n)
+                cuts, flagged = lookahead_check(records.unpack(out, count=n), rerun, keys, n, a.seed)
+                res[c["name"]]["lookahead"] = dict(cuts=cuts, flagged_at=flagged)
+                res[c["name"]]["invalid"] = flagged is not None   # a flagged candidate's score is not a result
         rng = random.Random(a.seed)
         order = list(cs)
         rows = records.read(inp)
-        keys = records.read(os.path.join(t["dir"], f"{a.split}.key"))
         perm_in, perm_key = os.path.join(work, "perm.rec"), os.path.join(work, "perm.key")
         base = {c["name"]: records.unpack(base64.b64decode(res[c["name"]]["output_b64"])) for c in cs}
         for _ in range(a.rounds):
@@ -289,6 +327,13 @@ def cmd_evaluate(a):
             records.write(perm_in, [rows[i] for i in perm])
             records.write(perm_key, [keys[i] for i in perm])
             for c in order:
+                if c["inp"] == fb_inp:   # stream order is the task: time the same interleaved file
+                    o, ns = timed(c, fb_inp, n, timer, cpu)
+                    if o != base64.b64decode(res[c["name"]]["output_b64"]):
+                        raise Failed(f"{c['name']}: a timing run's output differs from the scored run")
+                    res[c["name"]]["ns_n"].append(ns)
+                    res[c["name"]]["ns_0"].append(timed(c, empty, 0, timer, cpu)[1])
+                    continue
                 o, ns = timed(c, perm_in, n, timer, cpu)
                 try:
                     got = records.unpack(o, count=n)
@@ -306,7 +351,7 @@ def cmd_evaluate(a):
         floor = statistics.fmean(x["score"] for x in res[card["floor"]]["items"])
         for name, r in res.items():
             r["mean"], r["se"] = mean_se([x["score"] for x in r["items"]])
-            r["above_floor"] = r["mean"] > floor if name != card["floor"] else None
+            r["above_floor"] = r["mean"] > floor if name != card["floor"] and not r.get("invalid") else None
             r["ns_per_item"] = statistics.fmean((x - y) / n for x, y in zip(r["ns_n"], r["ns_0"]))
             r["ns_per_ir"] = statistics.fmean(r["ns_n"]) / r["ir_n"]
         # F053, reported not enforced: in runner results so far honest trivial baselines (majority, sat-zeros) reach
