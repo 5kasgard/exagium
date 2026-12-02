@@ -28937,7 +28937,7 @@
   },
   {
    "kind": "decision",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28982,6 +28982,14 @@
      "outcome": "decide_open",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-02T08:50:06Z",
+     "worker": "claude-shift-2026-12-02b",
+     "result": "Decided by K91's pre-registered rule (runner/CONTRACT.md, PR #270): FAILS at criterion (1). The 5-cut look-ahead check flags an even-items-only control only when a cut lands on a cheating item (miss chance 2^-5 per run); on n=2000 and seeds 0..19, seed 4's cuts [211,483,621,811,1477] are all odd, so the control escapes (seed 8 with the 1-based reading). Exact: audit/notes/2026-12-02/k101-cut-power.py, cross-checked through run.lookahead_check (copy-k 20/20, copy-even 19/20, honest 0/20). By the rule B is rejected and design A is filed: K138. (2),(3) not needed for the verdict.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
