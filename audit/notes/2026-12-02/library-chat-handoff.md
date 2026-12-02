@@ -125,3 +125,19 @@ question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no cal
 1. K135 (first prover above the floor).
 2. K127 stage A (Lean setup cost on CI).
 3. K126 (framework lane: bubblewrap; candidate form).
+
+## Continued (fifth round)
+- Prior art read for K135 (arXiv 2109.00110): miniF2F Metamath GPT-f Pass@1 1.0% valid; Lean GPT-f 23.9%, Lean's
+  deterministic tidy 16.8%. Proving is where Lean is cheap; Metamath is the cheap exact checker. K135 set to medium and
+  after the Lean task.
+- **Lean arm** (Claude tier review of the worker's PR #315, landed as #323 after `unit` passed on the head): first rule
+  fails on a cache gate that did not fit (run 46842524263: 1.65 min, 9.5 GiB vs 5 GiB for Actions-cache storage the arm
+  does not need); second rule, fitted and fixed before its run, holds (run 46843018314): cold setup 1.73 min, 500 of 500
+  statements elaborate at 0.04 s each. K131 confirmed, K132 done, K133 superseded.
+- CI does not run on bot-token PRs (#315), and a README-only push started no run on #323; `tests.yml` dispatched on the
+  branch gave the head its `unit` check before the merge.
+
+## Open, in order (updated)
+1. K127 next: a Lean proof task beside tasks/minif2f (checker = elaboration with no sorry, no new axioms).
+2. K135 (Metamath prover; expect about 0-2% from prior art).
+3. K126 (framework lane: bubblewrap; candidate form).
