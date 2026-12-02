@@ -10,7 +10,7 @@ from ledger import CAPS, ROLLING_NEURONS, rolling_neurons  # noqa: E402  the sam
 
 # Reviewers qualified by the record (P31 known-answer runs; earlier blind reviews). One or two per pool.
 REVIEWERS = [
-    ("openrouter", "particle-ai/particle-1:free"),            # P31: 5/5 controls, 30/30 twice
+    # particle-ai/particle-1:free (P31: 5/5, 30/30 twice) left: its free variant was delisted (facts run 46831224781)
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"),      # P31: 5/5, 29/30 twice
     ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),          # worker reviewer and checker
     ("groq", "openai/gpt-oss-120b"),                          # worker drafter

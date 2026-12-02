@@ -24,7 +24,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
 import transitions as T
 
-PROPOSER = "particle-ai/particle-1:free"      # P31: 30/30 twice on the known-answer grading set
+PROPOSER = "nvidia/nemotron-3.5-super-vl:free"  # P31: 5/5 controls, 29/30 twice on the known-answer grading set.
+# Was particle-ai/particle-1:free (P31: 30/30 twice) until OpenRouter delisted its free variant: facts check run
+# 46831224781 (2026-12-02); every draft from ~04:00Z failed and was logged as "not the asked shape" (run 46842016962).
 DECIDER = "perplexity/pplx-decider-v1.3:free"  # P31: checker trial 6/6 twice; another family than the proposer
 MAX_PER_DAY = 10   # 2026-11-22 data: research items land 18 of 25 (72%; splitter code items 6 of 51); 68 open items qualify;
                    # 7 more a day is about 14 NVIDIA + 28 OpenRouter calls against 675 and 419 left of the daily caps (2026-11-21)
@@ -45,6 +47,9 @@ ITEM {id}: {title}
 NEXT STEP: {next}
 
 Reply with JSON only: {{"question": "...?", "queries": ["3 to 5 short search queries"], "why": "one sentence"}}"""
+
+
+CALL_ERROR = "_call_error"   # draft_fn's marker for a failed model call
 
 
 def words(s):
@@ -255,6 +260,8 @@ def _run(wt, out, calls, draft_fn=None, decide_fn=None):
         def draft_fn(prompt):
             r = engines.call("openrouter", PROPOSER, prompt, max_tokens=1500)
             calls.append({k: r.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage", "error")})
+            if not r.get("ok"):   # a failed call is not a badly shaped draft: say so, so the log shows the cause
+                return {CALL_ERROR: f"status {r.get('status')}: {str(r.get('error'))[:150]}"}
             m = re.search(r"\{.*\}", r.get("text") or "", re.S)
             try:
                 return json.loads(m.group(0)) if m else None
@@ -265,7 +272,11 @@ def _run(wt, out, calls, draft_fn=None, decide_fn=None):
     for k, src in enumerate(candidates(q)):
         if len(drafts) >= room or k >= MAX_TRIES:
             break
-        d, why = check(draft_fn(DRAFT.format(id=src["id"], title=src["title"], next=src.get("next", "")[:1500])))
+        raw = draft_fn(DRAFT.format(id=src["id"], title=src["title"], next=src.get("next", "")[:1500]))
+        if isinstance(raw, dict) and CALL_ERROR in raw:
+            log.append({"source": src["id"], "ok": False, "why": "draft call failed: " + raw[CALL_ERROR], "draft": None})
+            break   # the next source would fail the same way; spend no more calls this run
+        d, why = check(raw)
         if d and near_dup(d["question"], existing + [x[1]["question"] for x in drafts]):
             d, why = None, "near-duplicate of an existing research question"
         log.append({"source": src["id"], "ok": d is not None, "why": why, "draft": d})

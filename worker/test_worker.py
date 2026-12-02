@@ -559,6 +559,20 @@ class GenerateThroughput(unittest.TestCase):
             G.run("wt", out, draft_fn=lambda prompt: tried.append(1) or None, decide_fn=lambda p: ([], None))
         self.assertEqual(len(tried), G.MAX_TRIES)
 
+    def test_a_failed_draft_call_is_named_and_stops_the_run(self):
+        """2026-12-02: the proposer model was delisted; every failed call was logged as 'not the asked shape' for hours."""
+        import generate as G
+        from unittest import mock
+        q = {"items": [{"id": f"P{n}", "status": "open", "kind": "build", "title": "t" * 20, "next": "n"} for n in range(5)]}
+        tried = []
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(G.Q, "sync"), mock.patch.object(G.Q, "load", return_value=q), \
+                mock.patch.object(G, "regate", return_value=[]):
+            G.run("wt", out, draft_fn=lambda prompt: tried.append(1) or {G.CALL_ERROR: "status 404: no endpoints"},
+                  decide_fn=lambda p: ([], None))
+            log = json.load(open(os.path.join(out, "generate.json")))["log"]
+        self.assertEqual(len(tried), 1)
+        self.assertEqual(log[0]["why"], "draft call failed: status 404: no endpoints")
+
     def test_calls_fit_the_reservation(self):
         """Regate decide + MAX_TRIES drafts + final decide <= the workflows' openrouter:4 (review 2026-11-22: 5 before)."""
         import generate as G, re
