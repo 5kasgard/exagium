@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_check2",
+ "plan": "Why: an independent review of PR #337 found a soundness hole in tasks/minif2f_lean/check.py: verdict() accepted the text \"'NAME' does not depend on any axioms\" anywhere in Lean's output, so a proof that used sorry and then printed that sentence itself (#print \"...\", #eval IO.println) would have scored 1; and a proof could add commands after the theorem (macro_rules could redefine '#print axioms'). The fixed lean-tactics script prints nothing and holds no command, so run 46994715824's 60 of 256 could not use it, but the checker changed, so the result is re-established under the new one. Fix: Lean's --json messages, only the axioms message on the appended print's own line counts (exactly one), and a proof holding a command-level word is scored 0 unrun. Method: minif2f_lean_rerun's (same build, the six controls, one run.py evaluate of lean-sorry and lean-tactics on dev), plus three spoof controls on mathd_numbertheory_66 that must score 0: a '#print' of the fake line, an '#eval IO.println' of it, a macro_rules redefining the print. Rule, fixed before the run: holds if all nine controls are right, run.py exits 0, lean-sorry scores 0 and lean-tactics proves at least 1 dev statement. Reported: lean-tactics' count against run 46994715824's 60, and its rate on original problems only (12 of the 256 dev items are '.variants.' duplicates, the review's finding 5) beside tidy's 16.8%.",
+ "file": "experiments/minif2f_lean_check2.py",
+ "file_commit": "bd38df060c50b2695830f1ad1deca09fbcccbb66 2026-12-03T09:53:36+10:00",
+ "content_sha256": "e35e53e23ac818dbbd4241cc1e2e35c4feef85da4c6dac8ba4abde6d710748b3",
+ "started": "2026-12-02T23:54:01Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "run.py exit 1/1:   File \"/home/runner/work/exagium/exagium/tasks/minif2f_lean/check.py\", line 94, in main\n    ins, outs = records(a[0]), records(a[2])\n                ^^^^^^^\nNameError: name 'records' is not defined\n\n"
+ },
+ "finished": "2026-12-02T23:59:40Z"
+}

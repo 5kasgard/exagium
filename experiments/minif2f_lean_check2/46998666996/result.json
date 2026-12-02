@@ -1,0 +1,35 @@
+{
+ "build_min": 1.58,
+ "controls": {
+  "shipped_66": 1,
+  "shipped_302": 1,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom": 0,
+  "exit": 0,
+  "spoof_print": 0,
+  "spoof_eval": 0,
+  "spoof_macro": 0
+ },
+ "controls_expected": {
+  "shipped_66": 1,
+  "shipped_302": 1,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom": 0,
+  "exit": 0,
+  "spoof_print": 0,
+  "spoof_eval": 0,
+  "spoof_macro": 0
+ },
+ "lean-sorry": {
+  "exit": 1,
+  "seconds": 182.0,
+  "tail": "FAILED: checker rejected the output (exit 1): Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/tasks/minif2f_lean/check.py\", line 111, in <module>\n    sys.exit(main(sys.argv[1:]))\n             ^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/exagium/exagium/tasks/minif2f_lean/check.py\", line 94, in main\n    ins, outs = records(a[0]), records(a[2])\n                ^^^^^^^\nNameError: name 'records' is not defined\n\n"
+ },
+ "lean-tactics": {
+  "exit": 1,
+  "seconds": 182.0,
+  "tail": "FAILED: checker rejected the output (exit 1): Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/tasks/minif2f_lean/check.py\", line 111, in <module>\n    sys.exit(main(sys.argv[1:]))\n             ^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/exagium/exagium/tasks/minif2f_lean/check.py\", line 94, in main\n    ins, outs = records(a[0]), records(a[2])\n                ^^^^^^^\nNameError: name 'records' is not defined\n\n"
+ }
+}
