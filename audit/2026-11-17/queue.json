@@ -31951,6 +31951,40 @@
    },
    "work_types_key": "7725ae1c3801451d",
    "work_types_at": "2026-12-02T07:05:39Z"
+  },
+  {
+   "id": "K128",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "high",
+   "batch": "B1",
+   "blocked_by": [],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T07:30:06Z",
+   "title": "minif2f: a train split from set.mm's own proved theorems, and the task in runner.yml",
+   "touches": [
+    "tasks/minif2f/",
+    "tasks/build.py",
+    ".github/workflows/runner.yml"
+   ],
+   "refs": [
+    "queue K123 (task holds, run 46830660346)",
+    "arXiv 2009.03393 (GPT-f trained on set.mm's proofs)"
+   ],
+   "next": "tasks/minif2f has no train items, so a candidate has nothing to learn from but its own search. set.mm 58e397f's proved theorems (statement plus proof) are the natural train split (GPT-f trained on set.mm, arXiv 2009.03393); extract them by script with metamath-knife (its statement listing and proof export), excluding anything that states a miniF2F conclusion, and size the split by what a candidate can read within the jail's limits (measure). Also: add minif2f to runner.yml's matrix (workflow: owner merge) once a candidate above the floor exists. Open from the drift run (46831996877): 22 of the 45 shipped proofs fail on every snapshot tried (2021-07 to today); try earlier snapshots (the oldest proofs are marked contributed in Oct 2020) before suspecting the harness.",
+   "runs": [
+    {
+     "at": "2026-12-02T07:30:06Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from K123's result"
+    }
+   ]
   }
  ],
  "batches": [

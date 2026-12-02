@@ -93,3 +93,18 @@ question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no cal
 1. K123 step 2: the Metamath proof task (card, build, check.py), contract test that run.py does not change.
 2. K127 stage A (Lean first): setup cost on CI.
 3. K126 (framework lane: bubblewrap; candidate form).
+
+## Continued (third round)
+- **K123 step 2 holds** (run 46830660346, PR #314 merged after `unit` passed): `tasks/minif2f`, the first proof task.
+  Controls right ('?', '$' injection, 45 cut proofs all 0); runner/run.py unedited ran it with the floor (0.000) in
+  146 s; checker 0.36 s/item. CONTRACT.md's untested kinds now include one tested: proofs. K123 done.
+- **Drift, inconclusive by its rule** (run 46831996877): the 45 shipped proofs verify 23 on set.mm 2021-07, 21 on 2021-10
+  and 2022-06, 4 today: set.mm's changes broke at least 19; 22 are unexplained. For the library: a proof is a result
+  only together with the pinned library it was checked against.
+- CI caught a test clash (facts/check.py is also 'check'); fixed by loading tasks/minif2f modules by path.
+- K128 filed (follow-up): a train split from set.mm's proved theorems; minif2f in runner.yml later (owner merge).
+
+## Open, in order (updated)
+1. K128 (minif2f train split), then a first prover candidate above the floor.
+2. K127 stage A (Lean setup cost on CI).
+3. K126 (framework lane: bubblewrap; candidate form).
