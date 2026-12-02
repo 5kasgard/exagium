@@ -23,3 +23,11 @@ the key on a fraction r of items is 1 - (1 - r)^5: 0.41 at r = 0.1, 0.049 at r =
 candidate that peeks on 1% of items gains up to about 1 point of accuracy and is caught one run in twenty. Raising C
 buys power linearly in reruns (each cut is a full re-run of infer). A lockstep pipe prevents look-ahead by construction,
 which is why the rule asked for perfect detection of the even control.
+
+Independent check (review.yml run 46845081588, prompt `router/review/k101-check/prompt.md` on branch
+review/k101-2026-12-02; replies on router-runs `reviews/46845081588/`): groq gpt-oss-120b and nvidia nemotron-3-ultra
+both judged claim 1 (the even-items escape chance and 0.53 for 20/20) TRUE, claim 3 (power 0.049 at 1%) TRUE, and the
+known-false control claim 2 FALSE with the right value ((2/3)^5 = 0.13). Both caught the control.
+
+Follow-up filed in K138 before any run: a competing hypothesis, B-exhaustive (a cut at every item, run.py only), with a
+cost rule (at most 60 min per candidate, experiment.yml's job limit), tested before any guard-path work on design A.
