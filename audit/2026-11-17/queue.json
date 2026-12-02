@@ -31034,7 +31034,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31120,13 +31120,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-02T00:29:11Z",
+     "worker": "worker-46779248996",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "f587d65ceb24dc5e",
-   "work_types_at": "2026-12-02T00:03:26Z"
+   "work_types_at": "2026-12-02T00:03:26Z",
+   "claimed_by": "worker-46779248996",
+   "claimed_at": "2026-12-02T00:29:11Z",
+   "lease_until": "2026-12-02T02:29:11Z"
   },
   {
    "id": "K117",
