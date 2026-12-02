@@ -41,6 +41,15 @@ class Contract(unittest.TestCase):
         self.assertEqual(T.rule(dict(ok, shipped_ones=0))["verdict"], "invalid")
         self.assertEqual(T.rule({"error": "task not built: x"})["verdict"], "invalid")
 
+    def test_minif2f_drift_rule(self):
+        import minif2f_drift as D
+        snap = lambda *v: {"snapshots": dict(zip(list(D.SNAPSHOTS), [{"verify": x} for x in v]))}
+        self.assertEqual(D.rule(snap(10, 40, 30, 4))["verdict"], "holds")
+        self.assertIn("harness", D.rule(snap(3, 4, 4, 4))["why"])
+        self.assertIn("inconclusive", D.rule(snap(20, 20, 20, 4))["why"])
+        bad = {"snapshots": {k: {"error": "x"} for k in D.OLD} | {"pinned": {"verify": 4}}}
+        self.assertEqual(D.rule(bad)["verdict"], "invalid")
+
     def test_minif2f_unescape(self):
         import minif2f_statements as M
         new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"
