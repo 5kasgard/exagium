@@ -33708,7 +33708,7 @@
    "id": "R115",
    "title": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, accord",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "Q90",
    "generated_at": "2026-12-02T09:58:13Z",
@@ -33794,6 +33794,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T21:10:27Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which empirical studies mine source code comments that claim a branch is unreachable, such as 'should never happen' or 'cannot happen'?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
