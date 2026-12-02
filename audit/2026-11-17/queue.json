@@ -32150,7 +32150,7 @@
    "id": "K133",
    "title": "Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32180,7 +32180,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T07:32:46Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.922; controls 0.997/0.001"
+    }
+   ]
   }
  ],
  "batches": [
