@@ -31034,7 +31034,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31097,13 +31097,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #300 not merged: files a person merges, or not the item's own: worker/reader_bake.py, worker/test_worker.py; model verdict: reject; model: The qualifies fix is minimal and the test would fail on current code, but the test adds a shutil.rmtree file deletion that the item did not ask for, and the mock's compatibi"
+    },
+    {
+     "at": "2026-12-02T00:13:51Z",
+     "worker": "worker-46776995841",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "f587d65ceb24dc5e",
-   "work_types_at": "2026-12-02T00:03:26Z"
+   "work_types_at": "2026-12-02T00:03:26Z",
+   "claimed_by": "worker-46776995841",
+   "claimed_at": "2026-12-02T00:13:51Z",
+   "lease_until": "2026-12-02T02:13:51Z"
   },
   {
    "id": "K117",
