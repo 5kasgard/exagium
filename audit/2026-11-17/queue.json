@@ -34237,6 +34237,40 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K144",
+   "title": "K101 criterion (3): online-logreg under the feedback mode (cut at every item) on the drift test split, vs K89's 0.915",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K138",
+   "touches": [
+    "ledger/entries/",
+    "runner/results/drift-feedback-test/"
+   ],
+   "next": "Rule fixed before the run (runner/CONTRACT.md, K101 (3)): the honest reference online-logreg, scored under the labelled-feedback mode with C = N cuts (PR #334) on tasks/drift's test split (n = 2000), is within 0.011 (1 SE) of K89's 0.915: holds -> the mode is the runner's way to score online families (P3 adds online candidates beside the baselines); fails -> keep the mode, investigate the runner/candidate gap first (K99's note: 0.943 from a warm start on the test split alone) and claim no online result. Also reported: flagged (must be none), Ir/item and wall, and the baselines' test scores. Path, as P5d did (ledger entry 5 = plan, entry 8 = result): write the plan entry freezing runner, drift card, built data and the candidates (online-logreg plus the drift card's baselines and floor), then the test-split run, then the result entry.",
+   "refs": [
+    "queue K138",
+    "queue K101",
+    "queue K89",
+    "runner/CONTRACT.md",
+    "ledger/entries/000005.json"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-02T23:00:39Z",
+     "worker": "claude-shift",
+     "outcome": "filed",
+     "result": "K138 decided by K143 (B-exhaustive adopted); criterion (3) is the remaining measurement"
+    }
+   ]
   }
  ],
  "batches": [
