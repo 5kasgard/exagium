@@ -32471,6 +32471,70 @@
    },
    "work_types_key": "26aeac7942aa7569",
    "work_types_at": "2026-12-02T08:15:30Z"
+  },
+  {
+   "id": "K136",
+   "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K135",
+   "generated_at": "2026-12-02T08:26:30Z",
+   "code": {
+    "files": [
+     "experiments/minif2f_closure.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_train.py"
+    ],
+    "new": [
+     "experiments/minif2f_closure.py"
+    ]
+   },
+   "touches": [
+    "experiments/minif2f_closure.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/minif2f_closure.py with PLAN in words: for each dev statement, count the train theorems whose conclusion unifies with the statement's conclusion and whose hypotheses are exactly the statement's own $e hypotheses under one substitution (hypothesis (a) of NEXT STEP). run() returns a JSON-able dict with dev statements checked, statements with at least one unifying train theorem, and statements proved (checked by the proof's substitution applied to the statement). rule(result) returns holds if at least 1 dev statement is proved, fails if none is proved, invalid if the dev or train inputs are missing or empty. Add a test in experiments/test_experiments.py that rule() returns invalid on empty input and fails on a result with zero proved statements.",
+   "refs": [
+    "queue K135",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K137",
+   "title": "Run experiment minif2f_closure (K135)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K135",
+   "generated_at": "2026-12-02T08:26:30Z",
+   "experiment": {
+    "name": "minif2f_closure"
+   },
+   "touches": [
+    "router-runs:experiments/minif2f_closure/"
+   ],
+   "next": "Runs experiments/minif2f_closure.py once K136 lands; its own rule decides.",
+   "refs": [
+    "queue K136",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K136"
+   ],
+   "batch": "B1"
   }
  ],
  "batches": [
