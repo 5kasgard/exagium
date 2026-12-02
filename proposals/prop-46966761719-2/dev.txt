@@ -1,0 +1,9 @@
+FAILED: prop-46966761719-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 95, in <module>
+    main()
+  File "/w/train.py", line 65, in main
+    diff = embed_sum[:, None, :] - embed                                 # (d, bsz, K)
+           ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,1,8) (14,256,8) 
+

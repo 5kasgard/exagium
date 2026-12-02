@@ -1,0 +1,11 @@
+FAILED: prop-46966761719-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 180, in <module>
+    main()
+  File "/w/train.py", line 177, in main
+    write_weights(forest, n_features, n_classes, sys.argv[4])
+  File "/w/train.py", line 152, in write_weights
+    f.write(struct.pack("<BBBBi10I", 1, feat, thresh, 0, left, right, *[0]*10))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 15 items for packing (got 16)
+
