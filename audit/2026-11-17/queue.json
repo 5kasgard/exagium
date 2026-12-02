@@ -19739,14 +19739,15 @@
    "needs": "subscription usage",
    "cost": 0,
    "value": "high",
-   "blocked_by": [
-    "P33"
-   ],
+   "blocked_by": [],
    "touches": [
-    "tasks/",
-    "runner/"
+    "tasks/minif2f_lean/",
+    "tasks/build.py",
+    "runner/candidates/lean-sorry/",
+    "runner/candidates/lean-tactics/",
+    "experiments/minif2f_lean_*.py"
    ],
-   "next": "Owner 2026-11-24 (hypothesis). Check published results first (P7 rule): miniF2F-style suites, Lean version pinning on CI, kernel check time per proof. Rule to fix before running: the domain is kept if a free model's proofs check on at least one held-out statement set within the runner's caps. Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): DEFER from both (reasons: unknown Lean toolchain cost on CI; no demonstrated need). Applied: deferred behind P33. The owner's scope includes theorem provers, so the need half is overruled; the cost half stands. First step when started is their cheapest test: one trivial Lean proof checked on CI inside the task contract, with toolchain install time and check time recorded.",
+   "next": "2026-12-03 (chat-claude-2026-12-02-library): unblocked from P33 by data. It was deferred behind P33 only because the blind review (45385736919) called the Lean toolchain's CI cost unknown; K127 measured it (run 46843018314: cold setup 1.73 min, 500 of 500 statements elaborate), and P33 is a key-broker change with no technical link to a task domain. First step built, PR #337: tasks/minif2f_lean (google-deepmind/miniF2F f0a20e1, 256 dev, 244 test), check.py (Lean must exit clean, only the standard axioms), candidates lean-sorry (floor) and lean-tactics (a fixed tactic portfolio). Runs: 46992575751 fails on a harness fault (lean-tactics run without its baseline; controls and floor held); 46994715824 holds: lean-tactics proved 60 of 256 dev (0.234 +- 0.027; tidy 16.8% in arXiv 2109.00110). Independent review then found a checker hole a future candidate could use (a printed fake axioms line); fixed (--json positions, command words refused) and re-run with spoof controls (minif2f_lean_check2). Owner 2026-11-24 (hypothesis). Check published results first (P7 rule): miniF2F-style suites, Lean version pinning on CI, kernel check time per proof. Rule to fix before running: the domain is kept if a free model's proofs check on at least one held-out statement set within the runner's caps. Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): DEFER from both (reasons: unknown Lean toolchain cost on CI; no demonstrated need). Applied: deferred behind P33. The owner's scope includes theorem provers, so the need half is overruled; the cost half stands. First step when started is their cheapest test: one trivial Lean proof checked on CI inside the task contract, with toolchain install time and check time recorded.",
    "refs": [
     "claude/HANDOFF-chat-2026-11-24-queue-closeout.md"
    ],
@@ -19757,6 +19758,14 @@
      "worker": "claude-chat",
      "result": "Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): DEFER from both (reasons: unknown Lean toolchain cost on CI; no demonstrated need). Applied: deferred behind P33. The owner's scope includes theorem provers, so the need half is overrul",
      "outcome": "review_applied"
+    },
+    {
+     "at": "2026-12-02T23:53:50Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "note",
+     "from": "open",
+     "to": "open",
+     "result": "unblocked from P33 by K127's measured CI cost; first step built (PR #337)"
     }
    ],
    "work_types": {
