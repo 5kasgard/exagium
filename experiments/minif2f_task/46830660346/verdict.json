@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_task",
+ "plan": "Question: runner/CONTRACT.md claims one contract holds every kind of task with no task code in the runner, and names proofs and slow verifiers as untested. tasks/minif2f (243 dev, 243 test statements, openai/miniF2F 4e433ff; proofs checked by metamath-knife v0.3.9 against set.mm 58e397f in check.py) is the first proof task. Method: build the task with tasks/build.py (data digests must match the card); then checker controls, calling check.py directly on the dev inputs: (a) '?' for every item, (b) a proof holding '$' (could add an axiom) for every item, (c) the 45 proofs miniF2F shipped for dev items, each with its last step removed, (d) those 45 proofs as shipped; then runner/run.py evaluate (this commit's file, not edited by this change) on dev with the floor candidate proof-unknown, after installing valgrind and bubblewrap on this throwaway runner. Rule, fixed before the run: holds if (a), (b) and (c) score 0 on every item, (d) scores 1 on at least one item, and run.py finishes with exit 0 and proof-unknown's dev mean is 0. Fails if a control scores wrongly or run.py cannot run the task (the contract fails for proofs: CONTRACT.md's own test). Invalid if the task, set.mm or the verifier cannot be built, or (d) scores 0 everywhere (then the checker passes nothing and cannot be judged). Reported: how many of the 45 shipped proofs still verify against today's set.mm (proofs from 2021 may break as set.mm changes), seconds per item in the checker, and run.py's wall time.",
+ "file": "experiments/minif2f_task.py",
+ "file_commit": "2f60d8b6b884df33618c8091e000fd2a0f85ea0a 2026-12-02T17:11:40+10:00",
+ "content_sha256": "55f61793538f5502c5e2ddae042e9acd8edcecabe0e467a58bc61b4ab2d8144f",
+ "started": "2026-12-02T07:11:55Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "controls right; 4 of 45 shipped proofs verify; run.py ran the task unchanged (146.5 s)"
+ },
+ "finished": "2026-12-02T07:20:02Z"
+}
