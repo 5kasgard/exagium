@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_rerun",
+ "plan": "Why a rerun: minif2f_lean_task (rule fixed in 072c1e92) failed by its rule in run 46992575751, but on a harness fault, not the task: it ran lean-tactics alone, and runner/run.py refuses an evaluation without the task's baseline ('every evaluation must include the baselines'). Everything else held there: all six checker controls right, the floor lean-sorry 0.0000 on 256 dev items in 568 s through run.py unedited. That record stands. This file changes only the harness: one run.py evaluate with both candidates, as run.py requires; build and controls as before. The rule is minif2f_lean_task's, unchanged: holds if every control is right, run.py exits 0, lean-sorry scores 0, and lean-tactics proves at least 1 dev statement (P34's keep rule: proofs that check on a held-out set within the runner's caps). Fails otherwise. Invalid if the task or toolchain cannot be built. Reported: lean-tactics' dev rate against tidy's 16.8% (a different tactic list and Lean version, so a reference, not a match), seconds per item, and run.py's time.",
+ "file": "experiments/minif2f_lean_rerun.py",
+ "file_commit": "c93b265163ce717f5f6b9095d0d6d93d032b6de1 2026-12-03T09:26:58+10:00",
+ "content_sha256": "fba0d38d3558bd3469eeb3a51cb402a8348e843c58fbb1a0d3467f6fe14b8bde",
+ "started": "2026-12-02T23:27:17Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "controls right; run.py ran the task unchanged; lean-tactics proved 60 of 256 dev (0.234; tidy 0.168 in arXiv 2109.00110)"
+ },
+ "finished": "2026-12-02T23:49:46Z"
+}
