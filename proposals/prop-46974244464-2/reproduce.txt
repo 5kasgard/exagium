@@ -1,0 +1,15 @@
+FAILED: prop-46974244464-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 158, in main
+    params = train_fm(X_tr, y_tr, d, k, C, np.random.default_rng(SEED), epochs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 114, in train_fm
+    grads = fm_backward(params, xb, yb, d, k, C, probs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 59, in fm_backward
+    g[np.arange(n), y] -= 1.0
+    ~^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
