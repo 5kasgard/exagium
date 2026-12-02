@@ -1,0 +1,11 @@
+FAILED: prop-46790721135-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 155, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    params = train_split(X_train, y_train, d, C, D, H, TUNE_EPOCHS, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 95, in train_split
+    np.add.at(grads[0][j], z[:, j], gh[:, j*D:(j+1)*D])
+ValueError: array is not broadcastable to correct shape
+
