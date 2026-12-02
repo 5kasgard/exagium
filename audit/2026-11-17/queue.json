@@ -33708,7 +33708,7 @@
    "id": "R115",
    "title": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, accord",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "Q90",
    "generated_at": "2026-12-02T09:58:13Z",
@@ -33779,6 +33779,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46935766492",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46935766492",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-46935766492",
+     "at": "2026-12-02T18:11:34Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -33797,10 +33812,7 @@
       "code cannot fail flag audit indicator GitHub"
      ]
     }
-   ],
-   "claimed_by": "worker-46935766492",
-   "claimed_at": "2026-12-02T18:08:01Z",
-   "lease_until": "2026-12-02T20:08:01Z"
+   ]
   },
   {
    "id": "R116",
