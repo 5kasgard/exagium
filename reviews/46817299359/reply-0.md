@@ -1,0 +1,3 @@
+<!-- groq openai/gpt-oss-120b status=200 latency=1.17s -->
+
+**Item A – DEFER** – Adding a “framework” lane would dilute the project’s core promise of exact instruction‑count reproducibility, and the initial cheap test (run scikit‑learn GBM in the current jail) already shows multiple refusals (imports, threading, memory limits), indicating that substantial jail‑policy changes would be required before a meaningful lane could be defined. A cheaper test (simply import scikit‑learn and attempt a fit) already signals these issues, so the idea should be postponed until a clear policy for tolerances and reproducibility is established.

@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-02T05:28:14Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 1.17,
+ "usage": {
+  "queue_time": 0.176885926,
+  "prompt_tokens": 379,
+  "prompt_time": 0.015879751,
+  "completion_tokens": 436,
+  "completion_time": 0.91026377,
+  "total_tokens": 815,
+  "total_time": 0.926143521,
+  "completion_tokens_details": {
+   "reasoning_tokens": 309
+  }
+ },
+ "finish": "stop",
+ "text": "**Item A \u2013 DEFER** \u2013 Adding a \u201cframework\u201d lane would dilute the project\u2019s core promise of exact instruction\u2011count reproducibility, and the initial cheap test (run scikit\u2011learn GBM in the current jail) already shows multiple refusals (imports, threading, memory limits), indicating that substantial jail\u2011policy changes would be required before a meaningful lane could be defined. A cheaper test (simply import scikit\u2011learn and attempt a fit) already signals these issues, so the idea should be postponed until a clear policy for tolerances and reproducibility is established.",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "999",
+  "x-ratelimit-remaining-tokens": "7284",
+  "x-ratelimit-reset-requests": "1m26.4s",
+  "x-ratelimit-reset-tokens": "5.37s"
+ },
+ "error": null
+}
