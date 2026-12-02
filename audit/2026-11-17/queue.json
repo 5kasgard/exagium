@@ -34163,7 +34163,7 @@
    "id": "K143",
    "title": "Run experiment feedback_cut_cost (K138 step 0: B-exhaustive cost vs design A)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "split_from": "K138",
    "experiment": {
@@ -34190,6 +34190,14 @@
      "worker": "claude-shift",
      "outcome": "filed",
      "result": "K138 step 0 made dispatchable: experiment file with its rule in PR #331"
+    },
+    {
+     "at": "2026-12-02T22:53:08Z",
+     "worker": "experiment-dispatch",
+     "result": "experiment feedback_cut_cost started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ]
   }
