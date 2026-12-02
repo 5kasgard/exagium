@@ -1,0 +1,9 @@
+FAILED: prop-46842528109-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    embed_sum += embed[j, xb[:, j]]
+                 ~~~~~^^^^^^^^^^^^^
+IndexError: index 97 is out of bounds for axis 1 with size 65
+
