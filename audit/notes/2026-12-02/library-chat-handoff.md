@@ -113,10 +113,15 @@ question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no cal
 - **K128 holds** (run 46836183474, PR #317 merged after `unit` passed): minif2f's train split is set.mm's 48,492 proved
   theorems in the task's form; 4 with a miniF2F conclusion left out (leakage guard); 200 of 200 random items verify;
   runner/run.py unedited ran with it (262.5 s, floor 0). K128 done.
-- K129 filed: a first prover candidate above the floor (prior art first; one-step closure, then bounded search, then a
-  learned ranking), then minif2f in runner.yml (owner merge).
+- K135 filed: a first prover candidate above the floor (prior art first; one-step closure, then bounded search, then a
+  learned ranking), then minif2f in runner.yml (owner merge). (An earlier push of this note named it K129 before the
+  item existed: K129 was already taken by the splitter's cut of K128's work, now closed as superseded.)
+- K125 closed: live check passed (8 proposals carry peritem.json; the store ingests them, 352,205 -> 386,612 item rows).
+- The splitter is cutting this chat's items into worker pieces (K129-K134): the free workers have claimable work again.
+- Process note: `git pull --rebase` on the shallow pilot worktree replayed already-landed commits; sync by fetch and
+  reset to the remote instead (nothing unpushed is lost that way).
 
 ## Open, in order (updated)
-1. K129 (first prover above the floor).
+1. K135 (first prover above the floor).
 2. K127 stage A (Lean setup cost on CI).
 3. K126 (framework lane: bubblewrap; candidate form).

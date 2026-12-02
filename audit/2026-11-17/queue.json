@@ -32428,6 +32428,41 @@
    },
    "work_types_key": "abfda7ea69c9f0ab",
    "work_types_at": "2026-12-02T07:33:53Z"
+  },
+  {
+   "id": "K135",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "high",
+   "batch": "B1",
+   "blocked_by": [],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T08:09:55Z",
+   "title": "minif2f: a first prover candidate above the floor (train on set.mm's proofs), then the task in runner.yml",
+   "touches": [
+    "runner/candidates/proof-search/",
+    "experiments/proof_search.py",
+    ".github/workflows/runner.yml"
+   ],
+   "refs": [
+    "queue K123, K128 (task and train split hold)",
+    "arXiv 2109.00110 (miniF2F: per-system pass rates)",
+    "arXiv 2009.03393 (GPT-f on set.mm)"
+   ],
+   "next": "The task and its 48,492-item train split hold (runs 46830660346, 46836183474); every candidate so far scores 0. First, the world's evidence (AGENTS.md): the miniF2F paper reports pass rates per formal system, Metamath included; read the number to beat and how cheap provers did before guessing. Cheapest hypotheses, each a candidate in the pure lane (numpy train, C infer), ranked by expected cost: (a) one-step closure: try every train theorem whose conclusion unifies with the statement's and whose hypotheses are the statement's own $e (a lookup with substitution), (b) the same with one level of hypotheses discharged by other train theorems (breadth-first, bounded), (c) a learned ranking of which theorem to try first, from train proofs' first steps. Overlaps K134 (how much train a candidate can read within the jail's limits): use its measurement. Rule to fix before any run: a candidate is above the floor if it proves at least 1 dev statement (the checker verifies it, so one is a real result); then minif2f joins runner.yml's matrix (workflow: owner merge).",
+   "runs": [
+    {
+     "at": "2026-12-02T08:09:55Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from K128's result"
+    }
+   ]
   }
  ],
  "batches": [
