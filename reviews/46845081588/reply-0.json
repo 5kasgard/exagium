@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-02T08:50:50Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 4.03,
+ "usage": {
+  "queue_time": 0.086235522,
+  "prompt_tokens": 442,
+  "prompt_time": 0.021906769,
+  "completion_tokens": 1813,
+  "completion_time": 3.823700552,
+  "total_tokens": 2255,
+  "total_time": 3.845607321,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1616
+  }
+ },
+ "finish": "stop",
+ "text": "1: TRUE \u2013 the program is flagged exactly when a cut lands on an even index, so the escape chance is (\u00bd)^5\u22480.031 and the per\u2011run flag probability is 31/32, giving (31/32)^20\u22480.53 for 20 runs.  \n2: FALSE \u2013 cuts must hit a multiple\u2011of\u20113 index to detect cheating; the chance a cut hits such an index is 1/3, so escaping a run is roughly (2/3)^5\u22480.13, not 2\u207b\u2075.  \n3: TRUE \u2013 with \u22481\u202f% (\u224820) cheating positions, the chance none of the 5 distinct cuts hit them is C(1980,5)/C(2000,5)\u22480.99\u2075, so the flag probability is about 1\u20110.99\u2075\u22480.049.",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "999",
+  "x-ratelimit-remaining-tokens": "7382",
+  "x-ratelimit-reset-requests": "1m26.4s",
+  "x-ratelimit-reset-tokens": "4.635s"
+ },
+ "error": null
+}
