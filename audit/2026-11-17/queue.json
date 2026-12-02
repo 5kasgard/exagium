@@ -32336,7 +32336,7 @@
    "id": "K134",
    "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:33:42Z",
@@ -32381,6 +32381,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/318",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46836426598",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46836426598",
+     "at": "2026-12-02T08:03:23Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -32389,10 +32404,7 @@
     "code_change": 0.353
    },
    "work_types_key": "abfda7ea69c9f0ab",
-   "work_types_at": "2026-12-02T07:33:53Z",
-   "claimed_by": "worker-46836426598",
-   "claimed_at": "2026-12-02T07:53:55Z",
-   "lease_until": "2026-12-02T09:53:55Z"
+   "work_types_at": "2026-12-02T07:33:53Z"
   }
  ],
  "batches": [
