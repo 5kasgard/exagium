@@ -57,6 +57,21 @@ class Contract(unittest.TestCase):
         self.assertEqual(m.rule({**base, "online": 0.55})["verdict"], "fails")
         self.assertEqual(m.rule({**base, "pinned": False})["verdict"], "invalid")
 
+    def test_feedback_mode_rule(self):
+        import feedback_mode
+        base = {"copy_ki_flagged": True, "even_items_flagged": True,
+                "honest_flagged": False, "score": 0.920}
+        self.assertEqual(feedback_mode.rule(base)["verdict"], "holds")
+        flagged = {**base, "honest_flagged": True}
+        self.assertEqual(feedback_mode.rule(flagged)["verdict"], "fails")
+        self.assertIn("design A (lockstep)", feedback_mode.rule(flagged)["why"])
+        gap = {**base, "score": 0.930}
+        self.assertEqual(feedback_mode.rule(gap)["verdict"], "fails")
+        self.assertIn("keep mode, investigate runner/candidate gap", feedback_mode.rule(gap)["why"])
+        missing = dict(base)
+        del missing["score"]
+        self.assertEqual(feedback_mode.rule(missing)["verdict"], "invalid")
+
     def test_runner_verdicts(self):
         with tempfile.TemporaryDirectory() as d:
             for name, body, want, rc in (
