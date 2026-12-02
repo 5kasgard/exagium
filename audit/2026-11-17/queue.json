@@ -34158,6 +34158,40 @@
      "result": "decision model p=0.339; controls 0.997/0.002"
     }
    ]
+  },
+  {
+   "id": "K143",
+   "title": "Run experiment feedback_cut_cost (K138 step 0: B-exhaustive cost vs design A)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K138",
+   "experiment": {
+    "name": "feedback_cut_cost"
+   },
+   "touches": [
+    "router-runs:experiments/feedback_cut_cost/"
+   ],
+   "next": "Runs experiments/feedback_cut_cost.py once PR #331 lands on main; its own rule decides (holds: B-exhaustive adopted, K138's design A not built; fails: build A as K138 says; invalid: fix the set-up named in the result and rerun).",
+   "refs": [
+    "queue K138",
+    "PR #331",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-02T22:51:29Z",
+     "worker": "claude-shift",
+     "outcome": "filed",
+     "result": "K138 step 0 made dispatchable: experiment file with its rule in PR #331"
+    }
+   ]
   }
  ],
  "batches": [
