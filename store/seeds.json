@@ -1,0 +1,315 @@
+{
+ "fetched": "2026-12-02",
+ "sources": {
+  "huggingface": {
+   "url": "https://huggingface.co/api/models-tags-by-type",
+   "sha256": "31de406171cb557742a7e59cff212cf15bf551bbc715042ce822a8620731971c"
+  },
+  "openml": {
+   "url": "https://www.openml.org/api/v1/json/tasktype/list",
+   "sha256": "3e787ab594805c7ca12c79e31954dad41c933e75f2372fcac1a8fcb014e27bc7"
+  }
+ },
+ "problems": [
+  {
+   "id": "hf:text-classification",
+   "name": "Text Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:token-classification",
+   "name": "Token Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:table-question-answering",
+   "name": "Table Question Answering",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:question-answering",
+   "name": "Question Answering",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:zero-shot-classification",
+   "name": "Zero-Shot Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:translation",
+   "name": "Translation",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:summarization",
+   "name": "Summarization",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:feature-extraction",
+   "name": "Feature Extraction",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-generation",
+   "name": "Text Generation",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:fill-mask",
+   "name": "Fill-Mask",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:sentence-similarity",
+   "name": "Sentence Similarity",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-to-speech",
+   "name": "Text-to-Speech",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-to-audio",
+   "name": "Text-to-Audio",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:automatic-speech-recognition",
+   "name": "Automatic Speech Recognition",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:audio-to-audio",
+   "name": "Audio-to-Audio",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:audio-classification",
+   "name": "Audio Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:audio-text-to-text",
+   "name": "Audio-Text-to-Text",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:voice-activity-detection",
+   "name": "Voice Activity Detection",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:depth-estimation",
+   "name": "Depth Estimation",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-classification",
+   "name": "Image Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:object-detection",
+   "name": "Object Detection",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-segmentation",
+   "name": "Image Segmentation",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-to-image",
+   "name": "Text-to-Image",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-to-text",
+   "name": "Image-to-Text",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-to-image",
+   "name": "Image-to-Image",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-to-video",
+   "name": "Image-to-Video",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:unconditional-image-generation",
+   "name": "Unconditional Image Generation",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:video-classification",
+   "name": "Video Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:reinforcement-learning",
+   "name": "Reinforcement Learning",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:robotics",
+   "name": "Robotics",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:tabular-classification",
+   "name": "Tabular Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:tabular-regression",
+   "name": "Tabular Regression",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-ranking",
+   "name": "Text Ranking",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:time-series-forecasting",
+   "name": "Time Series Forecasting",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-to-video",
+   "name": "Text-to-Video",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-text-to-text",
+   "name": "Image-Text-to-Text",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-text-to-image",
+   "name": "Image-Text-to-Image",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-text-to-video",
+   "name": "Image-Text-to-Video",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:visual-question-answering",
+   "name": "Visual Question Answering",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:document-question-answering",
+   "name": "Document Question Answering",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:zero-shot-image-classification",
+   "name": "Zero-Shot Image Classification",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:graph-ml",
+   "name": "Graph Machine Learning",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:mask-generation",
+   "name": "Mask Generation",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:zero-shot-object-detection",
+   "name": "Zero-Shot Object Detection",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:text-to-3d",
+   "name": "Text-to-3D",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-to-3d",
+   "name": "Image-to-3D",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:image-feature-extraction",
+   "name": "Image Feature Extraction",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:video-text-to-text",
+   "name": "Video-Text-to-Text",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:keypoint-detection",
+   "name": "Keypoint Detection",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:visual-document-retrieval",
+   "name": "Visual Document Retrieval",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:any-to-any",
+   "name": "Any-to-Any",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "hf:video-to-video",
+   "name": "Video-to-Video",
+   "source": "https://huggingface.co/api/models-tags-by-type"
+  },
+  {
+   "id": "openml:1",
+   "name": "Supervised Classification",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:2",
+   "name": "Supervised Regression",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:3",
+   "name": "Learning Curve",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:4",
+   "name": "Supervised Data Stream Classification",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:5",
+   "name": "Clustering",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:6",
+   "name": "Machine Learning Challenge",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:7",
+   "name": "Survival Analysis",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  },
+  {
+   "id": "openml:8",
+   "name": "Subgroup Discovery",
+   "source": "https://www.openml.org/api/v1/json/tasktype/list"
+  }
+ ]
+}
