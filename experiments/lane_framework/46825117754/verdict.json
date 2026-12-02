@@ -1,0 +1,13 @@
+{
+ "name": "lane_framework",
+ "plan": "Question (library plan, 'measurement lanes'): the pure lane (numpy train, C infer, counted instructions) stays as it is; can a framework lane run CPU frameworks inside the same jail, or what must it relax? Blind review (review.yml run 46817299359) asked for the cheapest form, so: install scikit-learn==1.9.1 into a folder outside the jail (the lane's install step, done by the trusted side), bind it read-only, and inside runner/jail.py's jail() unchanged (rlimits, seccomp filter, no network, CPU 120 s) run one script in stages: import sklearn; fit HistGradientBoostingClassifier(random_state=0) on the first 1,000 rows of adult's train split; predict adult's dev split. Rule, fixed before the run: holds if all three stages finish inside the jail with exit 0. Fails otherwise; the result lists the first stage that did not finish and the jail's stderr, which is what a framework lane must relax (each a guard-path change for the owner). Invalid if the trusted side cannot build adult (tasks/build.py, pinned digests) or install the package, or the jail check fails. Reported, not judged: dev accuracy against label-gbdt's 0.8664 (run 44626963486, trained on all of train), wall seconds, peak memory, and the jail mode (bwrap or confine).",
+ "file": "experiments/lane_framework.py",
+ "file_commit": "0d297561e19217aab94ec89d0f49d86bfab4871a 2026-12-02T16:30:03+10:00",
+ "content_sha256": "2aa5e09f7968a1f16949e1834e840acbcb18bcf84f1054ba43f538e0d21dd9e2",
+ "started": "2026-12-02T06:30:23Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "import, fit and predict finished in the jail (confine); dev accuracy 0.8344848764010441"
+ },
+ "finished": "2026-12-02T06:35:03Z"
+}

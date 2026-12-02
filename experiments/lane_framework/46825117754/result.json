@@ -1,0 +1,22 @@
+{
+ "jail_mode": "confine",
+ "exit": 0,
+ "outer_wall_s": 1.253467321395874,
+ "stderr_tail": "/tmp/lane-sk-rstl04rc/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 13] Permission denied.  joblib will operate in serial mode\n  warnings.warn(\"%s.  joblib will operate in serial mode\" % (e,))\n",
+ "probe": {
+  "stages": [
+   "import",
+   "fit",
+   "predict"
+  ],
+  "sklearn_from": "/tmp/lane-sk-rstl04rc/sklearn/__init__.py",
+  "sklearn": "1.9.1",
+  "dev_accuracy": 0.8344848764010441,
+  "wall_s": 0.9088611602783203,
+  "maxrss_kb": 132500
+ },
+ "rows": 1000,
+ "dev_items": 6513,
+ "label_gbdt_dev": 0.866421004145555,
+ "jail_check": "{'mode': 'confine', 'limits': {'as_bytes': 8589934592, 'fsize': 1073741824, 'nofile': 256}, 'seccomp_on_candidates': True, 'compile_jailed': True, 'counter_filtered': None, 'disable_userns': None, 'tmpfs_size': None}"
+}
