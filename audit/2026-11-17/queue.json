@@ -32802,18 +32802,17 @@
    "id": "R108",
    "title": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unificati",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K135",
    "generated_at": "2026-12-02T08:54:08Z",
    "research": {
-    "question": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unification, bounded hypothesis chaining, first-step ranking) have been evaluated as baselines?",
+    "question": "What pass rate do published provers report on the miniF2F Metamath/set.mm split?",
     "queries": [
-     "miniF2F Metamath set.mm pass rate baseline automated prover",
-     "miniF2F paper pass rates per formal system Metamath",
-     "one-step theorem lookup unification Metamath automated theorem proving",
-     "bounded breadth-first hypothesis chaining set.mm proof search",
-     "learned ranking first proof step theorem selection automated proving"
+     "miniF2F Metamath set.mm pass rate",
+     "GPT-f miniF2F Metamath results",
+     "holophrasm Metamath theorem proving results",
+     "miniF2F Metamath baseline prover accuracy"
     ]
    },
    "touches": [
@@ -32859,13 +32858,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T10:43:51Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources read cover miniF2F and neural provers but do not report the Metamath-split pass rates or the inexpensive search baselines (unification, bounded chaining, first-step ranking), so the question as posed is multi-part and only partly answered."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "d39dfd073ebff43d",
-   "work_types_at": "2026-12-02T08:54:42Z"
+   "work_types_at": "2026-12-02T08:54:42Z",
+   "research_history": [
+    {
+     "question": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unification, bounded hypothesis chaining, first-step ranking) have been evaluated as baselines?",
+     "queries": [
+      "miniF2F Metamath set.mm pass rate baseline automated prover",
+      "miniF2F paper pass rates per formal system Metamath",
+      "one-step theorem lookup unification Metamath automated theorem proving",
+      "bounded breadth-first hypothesis chaining set.mm proof search",
+      "learned ranking first proof step theorem selection automated proving"
+     ]
+    }
+   ]
   },
   {
    "id": "K139",
