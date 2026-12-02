@@ -1,0 +1,9 @@
+FAILED: prop-46989693040-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    Eb = E[xb]  # (bsz, d, K, C)
+         ~^^^^
+IndexError: index 50 is out of bounds for axis 0 with size 14
+
