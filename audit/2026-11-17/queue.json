@@ -31862,7 +31862,7 @@
    "filed_at": "2026-12-02T05:23:58Z",
    "id": "K125",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "medium",
    "batch": "B3",
@@ -31884,6 +31884,14 @@
      "from": null,
      "to": "open",
      "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    },
+    {
+     "at": "2026-12-02T08:09:50Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "built and live: PR #311 (owner merged). runner/proposals/peritem.py keeps each scored proposal's per-item scores and outputs, packed (adult 9,989 B, text 7,415 B, lossless); live check: the proposals branch at 2026-12-02 07:57Z holds 8 peritem.json files, and store/build.py ingests them (item rows 352,205 -> 386,612). Proposals scored before stay counted as debt.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "split_tried": "2026-12-02T05:27:04Z",
