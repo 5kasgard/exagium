@@ -32478,7 +32478,7 @@
    "id": "K134",
    "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:33:42Z",
@@ -32552,6 +32552,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46864207094",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46864207094",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The change adds 89 new lines (over the 80‑line limit) and thus exceeds the allowed number of changed lines."
+     ],
+     "worker": "worker-46864207094",
+     "at": "2026-12-02T10:50:41Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -32560,10 +32575,7 @@
     "code_change": 0.353
    },
    "work_types_key": "abfda7ea69c9f0ab",
-   "work_types_at": "2026-12-02T07:33:53Z",
-   "claimed_by": "worker-46864207094",
-   "claimed_at": "2026-12-02T10:44:45Z",
-   "lease_until": "2026-12-02T12:44:45Z"
+   "work_types_at": "2026-12-02T07:33:53Z"
   },
   {
    "id": "K135",
