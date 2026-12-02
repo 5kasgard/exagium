@@ -32933,17 +32933,17 @@
    "id": "R109",
    "title": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K137",
    "generated_at": "2026-12-02T08:59:53Z",
    "research": {
-    "question": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
+    "question": "Does augmenting Lean training data with derived or added lemmas improve MiniF2F proof success rates?",
     "queries": [
-     "MiniF2F closure automated theorem proving Lean",
-     "deductive closure improves theorem proving benchmark Lean",
-     "MiniF2F proof success rate preprocessing experiment",
-     "formal theorem proving closure axioms GitHub"
+     "Pythagoras-Prover augmented Lean formalisation MiniF2F",
+     "data augmentation Lean theorem prover MiniF2F ablation",
+     "synthetic lemma generation Lean prover MiniF2F",
+     "MiniF2F pass rate augmented training data"
     ]
    },
    "touches": [
@@ -32989,13 +32989,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T10:43:57Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The one source read is relevant but the broad question about 'closure-based' augmentation was never addressed, so a narrower question about lemma or data augmentation with MiniF2F ablations can be checked against published work."
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "385161f7d0268b4b",
-   "work_types_at": "2026-12-02T09:00:16Z"
+   "work_types_at": "2026-12-02T09:00:16Z",
+   "research_history": [
+    {
+     "question": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
+     "queries": [
+      "MiniF2F closure automated theorem proving Lean",
+      "deductive closure improves theorem proving benchmark Lean",
+      "MiniF2F proof success rate preprocessing experiment",
+      "formal theorem proving closure axioms GitHub"
+     ]
+    }
+   ]
   },
   {
    "id": "R110",
