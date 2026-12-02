@@ -30939,7 +30939,7 @@
    "title": "Finding Z1-F057 in worker/rerank_arm.py: arm harnesses have no per-item fault isolation",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31088,6 +31088,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T08:46:15Z",
+     "worker": "claude-shift-2026-12-02b",
+     "result": "Claude tier: PR #304 reviewed and merged (8e116e9). Its test fails on the old main (checked: 1 failed) and passes after; 154 worker tests pass. The tier held it only for size (99 lines over 80) and paths, not for a defect.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
