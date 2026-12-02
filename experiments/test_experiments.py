@@ -125,6 +125,11 @@ class Contract(unittest.TestCase):
         self.assertIn("open scoped Nat in\ntheorem b : 1 = 1 := by\n  sorry\n", rows[1][1])
         self.assertNotIn("a note", rows[1][1])
 
+    def test_minif2f_lean_rerun_keeps_the_rule(self):
+        import minif2f_lean_rerun as R, minif2f_lean_task as T
+        self.assertIs(R.rule, T.rule)
+        self.assertIn("lean-tactics proves at least 1 dev statement", R.PLAN)
+
     def test_minif2f_lean_task_rule(self):
         import minif2f_lean_task as T
         exp = {"shipped_66": 1, "shipped_302": 1, "sorry": 0, "native_decide": 0, "axiom": 0, "exit": 0}
