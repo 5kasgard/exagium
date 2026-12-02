@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-02T05:06:47Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 7.94,
+ "usage": {
+  "queue_time": 0.188506849,
+  "prompt_tokens": 3638,
+  "prompt_time": 0.208182688,
+  "completion_tokens": 3551,
+  "completion_time": 7.383133902,
+  "total_tokens": 7189,
+  "total_time": 7.59131659,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2394
+  }
+ },
+ "finish": "stop",
+ "text": "**Findings \u2013 reference implementation (train.py\u202f/\u202finfer.c)**  \n\n| # | Type | Location (file\u202f:\u202fline\u2248) | Issue & Why it matters | Suggested fix |\n|---|------|------------------------|------------------------|---------------|\n| 1 | **BUG** | `train.py : 71` (function **discounts**) | The fallback `(0.5,\u202f1.0,\u202f1.5)` is returned whenever *any* of `n1\u2026n4` is zero. This can happen for very sparse orders (e.g., order\u202f1 on a tiny vocabulary). The fallback values are not guaranteed to satisfy `0\u202f\u2264\u202fD_k\u202f\u2264\u202fk`; a negative `D3` would make `gamma` negative, breaking the probability recursion. | Replace the fallback with a safe clamp: compute `y` only when `n1>0` and `n2>0`; otherwise set `D = (min(1.0,1), min(2.0,2), min(3.0,3))`. After computing `d`, always clamp each `D_k` to `[0,\u202fk]`. Add an explicit `assert gamma>=0` in `model`. |\n| 2 | **NOTE** | `train.py : 94\u2011101` (function **model**) | The code correctly uses **raw counts** for the highest order (`k==N`) and **continuation counts** for all lower orders, matching the interpolated modified Kneser\u2011Ney formulation (Chen & Goodman \u00a73.5). No bug here. | \u2013 |\n| 3 | **NOTE** | `train.py : 103\u2011108` | The denominator `tot[h]` is the sum of continuation counts for history `h`, which equals the number of distinct left neighbours of `h`. This is the proper denominator for the KN discounts. | \u2013 |\n| 4 | **RISK** | `train.py : 115\u2011119` (function **predict**) | If a history `h` is missing from `gamma`, the loop `continue`s, leaving `p` unchanged. The comment in the header says \u201cabsent\u202fh\u202fhas\u202f\u03b3\u202f=\u202f1\u201d. Skipping the multiplication is mathematically equivalent (\u202f\u03b3\u202f\u00b7\u202fp\u202f=\u202fp\u202f), but the intent is unclear and could confuse future maintainers. | Replace the `continue` with `g = 1.0` and keep the multiplication (`p = a + g * p`). This makes the code self\u2011documenting and matches the documented definition. |\n| 5 | **BUG** | `infer.c : 46` (function **find**) | The binary search assumes the table is sorted by key, which `train.py` guarantees. However `find` returns **0** when the key is absent *without* initializing `*v`. In the inner loop `a` is used uninitialised if `find` fails, leading to undefined behaviour on some platforms. | Initialise `*v = 0.0f` before the binary search or set it in the `if (lo < n && e[lo].k == k)` branch and also in the `else` branch. |\n| 6 | **NOTE** | `infer.c : 91\u2011100` (reading input records) | The record format exactly mirrors `records()` in `train.py` (4\u2011byte little\u2011endian length followed by the payload). No mismatch. | \u2013 |\n| 7 | **NOTE** | `infer.c : 121\u2011124` (buffer `buf[8]`) | Maximum order is 7 \u21d2 history length \u2264\u202f6, plus one symbol for the n\u2011gram \u2192 7 bytes. Buffer of 8 bytes is sufficient; no overflow. | \u2013 |\n| 8 | **RISK** | `infer.c : 136\u2011138` (loop variable `N`) | The variable `N` is reused for \u201cnumber of records to process\u201d while `order` holds the model order. If the input file contains more than\u202f2\u00b3\u00b9\u20111 records, `N` may overflow a signed `long`. | Rename the record\u2011count variable to `n_rec` (or use `size_t`) and keep `order` unchanged. |\n| 9 | **NOTE** | `infer.c : 151\u2011155` (probability update) | The recursion `prob[c] = a + g * prob[c]` exactly mirrors `train.py`\u2019s list\u2011comprehension `p = [a + g * p[w] \u2026]`. Types (`float` \u2192 `double`) are safe. | \u2013 |\n|10 | **NOTE** | `infer.c : 165\u2011167` (tie\u2011breaking) | The best class is initialised to `0` and only replaced on a *strictly* greater probability, yielding the \u201clowest index on a tie\u201d rule described in the header. | \u2013 |\n\n### Verdict\n*The core algorithm is implemented correctly*: discounts are derived from count\u2011of\u2011counts, continuation counts and \u03b3 are computed per history, and the inference routine reproduces the same recursive interpolation as `predict()`. The few issues above are either minor safety bugs (uninitialised `a` in `find`) or stylistic risks (fallback discounts, ambiguous handling of missing histories, variable name clash). Fixing those points yields a clean, deterministic reference implementation with no unfair advantage over an equally\u2011implemented additive\u2011smoothed competitor.",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "999",
+  "x-ratelimit-remaining-tokens": "4136",
+  "x-ratelimit-reset-requests": "1m26.4s",
+  "x-ratelimit-reset-tokens": "28.98s"
+ },
+ "error": null
+}
