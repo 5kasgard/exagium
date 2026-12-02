@@ -1,0 +1,12 @@
+FAILED: prop-46915073037-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 144, in <module>
+    main()
+  File "/w/train.py", line 127, in main
+    bias, linear, emb = train_fm(X_tr, y_tr, C, d, k, rng, n_iter)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 42, in train_fm
+    scores += linear[:, j, xb[:, j]].T  # (bsz, C)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (1,10) doesn't match the broadcast shape (64,10)
+

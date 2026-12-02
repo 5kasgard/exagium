@@ -1,0 +1,17 @@
+FAILED: prop-46915073037-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    W, bias = train_model(train_X, train_y, cfg["hash_size"], cfg["max_n"], C,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in train_model
+    feats = get_feature_indices(batch_x[i], max_n, hash_size)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 45, in get_feature_indices
+    h = fnv1a_32(context[start:start + n])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in fnv1a_32
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+

@@ -1,0 +1,8 @@
+FAILED: prop-46915073037-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 112, in main
+    np.add.at(gemb[ci], xb[:, cat_idx[ci]], ge)
+ValueError: array is not broadcastable to correct shape
+
