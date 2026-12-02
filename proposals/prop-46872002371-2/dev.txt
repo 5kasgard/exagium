@@ -1,0 +1,11 @@
+FAILED: prop-46872002371-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 74, in main
+    logits = forward(xb)  # (C, B)
+             ^^^^^^^^^^^
+  File "/w/train.py", line 44, in forward
+    lin[c] += W_lin[c, j, xb[:, j]]
+ValueError: non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (64,)
+
