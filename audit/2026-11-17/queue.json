@@ -32795,6 +32795,43 @@
      "result": "decision model p=0.996; controls 0.995/0.002"
     }
    ]
+  },
+  {
+   "id": "K139",
+   "title": "K138 step 0: write the B-exhaustive cut-cost experiment (no guard paths touched)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K138",
+   "generated_at": "2026-12-02T08:54:32Z",
+   "code": {
+    "files": [
+     "experiments/feedback_cut_cost.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/run.py",
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/feedback_cut_cost.py"
+    ]
+   },
+   "touches": [
+    "experiments/feedback_cut_cost.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/feedback_cut_cost.py (under 80 lines) with experiment name feedback_cut_cost. PLAN: time run.py's timed() rerun of online-logreg on the drift dev split at 50 seeded cuts on one ubuntu-24.04 runner, extrapolate the full cut-at-every-item check to 2000 items, and report the wall time per candidate. run() returns a JSON-able dict with the 50 timings, the extrapolated minutes, and the max/min timing ratio. rule(result) returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...} as follows: invalid if max/min of the 50 timings exceeds 3 (the rule says re-measure with 200); holds if the extrapolated full check is at most 60 minutes per candidate and the copy-k, copy-even and honest controls score 20/20, 20/20, 0/20 under it; fails otherwise. In experiments/test_experiments.py add a test that feeds synthetic results to rule() and checks each of the three verdicts (holds at 45 min with the right control scores, fails at 75 min, invalid at a 3.5x spread).",
+   "refs": [
+    "queue K138",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
