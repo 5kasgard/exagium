@@ -19774,7 +19774,7 @@
    "touches": [
     "audit/2026-11-17/web/"
    ],
-   "next": "Owner 2026-11-24 ('a graph network like Graphify, honestly'). Graphify (open source, uv tool install graphifyy) gives graph.html, a report and graph.json and labels inferred edges. Test, rule fixed before running: 10 fixed dependency questions about the repo (answers checked by script against queue.json and the register); keep the tool that answers more correctly at lower cost; extracted and inferred edges must stay apart in the view. Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): KEEP from both. Applied: kept. Cheapest test as filed: 10 fixed dependency questions, script-checked, Graphify vs P21's v0.",
+   "next": "Step 1 done 2026-12-02: truth set experiments/graph_truth.py (PR #321; K63/K64/K67/K77/K83 closed as superseded). Step 2: experiments/graph_grade.py with its rule committed first: score P21 v0's data, audit/2026-11-17/graph_view.py (#237) and Graphify's graph.json on the 10 questions plus seeded controls (Q5 and Q7 are empty on real data, so seed a parked blocker and a cycle); define directory/file overlap and 'branch:' entries in touches in the rule; run Graphify on CI. Data: live items name other items 193 times in prose outside link fields (~3x the formal links), so score extracted and inferred edges apart. Owner 2026-11-24 ('a graph network like Graphify, honestly'). Graphify (open source, uv tool install graphifyy) gives graph.html, a report and graph.json and labels inferred edges. Test, rule fixed before running: 10 fixed dependency questions about the repo (answers checked by script against queue.json and the register); keep the tool that answers more correctly at lower cost; extracted and inferred edges must stay apart in the view. Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): KEEP from both. Applied: kept. Cheapest test as filed: 10 fixed dependency questions, script-checked, Graphify vs P21's v0.",
    "refs": [
     "claude/HANDOFF-chat-2026-11-24-queue-closeout.md"
    ],
@@ -19785,6 +19785,14 @@
      "worker": "claude-chat",
      "result": "Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): KEEP from both. Applied: kept. Cheapest test as filed: 10 fixed dependency questions, script-checked, Graphify vs P21's v0.",
      "outcome": "review_applied"
+    },
+    {
+     "at": "2026-12-02T08:46:38Z",
+     "worker": "claude-chat-2026-12-02-graphs",
+     "result": "truth set landed (PR #321); grader is next",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -20004,7 +20012,7 @@
    "id": "K63",
    "title": "Fixed dependency questions with script-computed ground truth (experiment file)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P35",
    "generated_at": "2026-11-24T12:28:42Z",
@@ -20080,6 +20088,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-02T08:46:38Z",
+     "worker": "claude-chat-2026-12-02-graphs",
+     "result": "superseded: the whole truth set landed as experiments/graph_truth.py, PR #321 merged (unit run 46843456371); local run holds at pilot 392832d7a; all 10 answers re-derived by an independent agent. Handoff: claude/HANDOFF-chat-2026-12-02-graphs.md",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -20095,7 +20111,7 @@
    "id": "K64",
    "title": "Fixed 10-question truth set, computed by script from queue.json and the findings register",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P35",
    "generated_at": "2026-11-24T14:32:23Z",
@@ -20185,6 +20201,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-02T08:46:38Z",
+     "worker": "claude-chat-2026-12-02-graphs",
+     "result": "superseded: the whole truth set landed as experiments/graph_truth.py, PR #321 merged (unit run 46843456371); local run holds at pilot 392832d7a; all 10 answers re-derived by an independent agent. Handoff: claude/HANDOFF-chat-2026-12-02-graphs.md",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -20381,7 +20405,7 @@
    "id": "K67",
    "title": "Truth set part 1: 5 queue dependency questions computed by script",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P35",
    "generated_at": "2026-11-24T18:12:07Z",
@@ -20484,6 +20508,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-02T08:46:38Z",
+     "worker": "claude-chat-2026-12-02-graphs",
+     "result": "superseded: the whole truth set landed as experiments/graph_truth.py, PR #321 merged (unit run 46843456371); local run holds at pilot 392832d7a; all 10 answers re-derived by an independent agent. Handoff: claude/HANDOFF-chat-2026-12-02-graphs.md",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -22940,7 +22972,7 @@
    "id": "K77",
    "title": "Truth set Q1-Q3: queue dependency answers computed by script",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P35",
    "generated_at": "2026-11-25T21:50:13Z",
@@ -23038,6 +23070,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-02T08:46:38Z",
+     "worker": "claude-chat-2026-12-02-graphs",
+     "result": "superseded: the whole truth set landed as experiments/graph_truth.py, PR #321 merged (unit run 46843456371); local run holds at pilot 392832d7a; all 10 answers re-derived by an independent agent. Handoff: claude/HANDOFF-chat-2026-12-02-graphs.md",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -24595,7 +24635,7 @@
    "id": "K83",
    "title": "Truth set Q1 only: which items depend on P21, computed by script from queue.json",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P35",
    "generated_at": "2026-11-26T01:08:43Z",
@@ -24698,6 +24738,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-02T08:46:38Z",
+     "worker": "claude-chat-2026-12-02-graphs",
+     "result": "superseded: the whole truth set landed as experiments/graph_truth.py, PR #321 merged (unit run 46843456371); local run holds at pilot 392832d7a; all 10 answers re-derived by an independent agent. Handoff: claude/HANDOFF-chat-2026-12-02-graphs.md",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "piece-superseded: its parent is re-split instead"
