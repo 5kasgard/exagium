@@ -32967,7 +32967,7 @@
    "id": "R109",
    "title": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K137",
    "generated_at": "2026-12-02T08:59:53Z",
@@ -33029,6 +33029,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The one source read is relevant but the broad question about 'closure-based' augmentation was never addressed, so a narrower question about lemma or data augmentation with MiniF2F ablations can be checked against published work."
+    },
+    {
+     "at": "2026-12-02T10:45:18Z",
+     "worker": "worker-46864293041",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -33046,7 +33054,10 @@
       "formal theorem proving closure axioms GitHub"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-46864293041",
+   "claimed_at": "2026-12-02T10:45:18Z",
+   "lease_until": "2026-12-02T12:45:18Z"
   },
   {
    "id": "R110",
