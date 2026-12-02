@@ -33271,7 +33271,7 @@
    "id": "R111",
    "title": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked,",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q86",
    "generated_at": "2026-12-02T09:16:34Z",
@@ -33334,6 +33334,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources cover issue-tracking smells, resolution-time outliers, and a programming language roadmap, so none answers the question about explicit status-reason schemas or reopening criteria, and the question should be narrowed to what published work can address."
+    },
+    {
+     "at": "2026-12-02T15:07:04Z",
+     "worker": "worker-46910582835",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -33352,7 +33360,10 @@
       "GitHub issue parked blocked status reason"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-46910582835",
+   "claimed_at": "2026-12-02T15:07:04Z",
+   "lease_until": "2026-12-02T17:07:04Z"
   },
   {
    "id": "R112",
