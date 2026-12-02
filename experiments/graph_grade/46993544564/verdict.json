@@ -1,0 +1,13 @@
+{
+ "name": "graph_grade",
+ "plan": "Score three graph tools (v0 = P21's web; view = graph_view.py from #237; graphify = graphifyy 0.9.125 code-only, no model) on two fixed question sets. Set A: graph_truth.py's 10 record questions, answered from each tool's graph by a fixed reader; a tool scores a question only if its answer equals the truth exactly; a question whose node or edge kinds are absent from the tool's graph is scored 'not covered' (0). v0 is also run on a seeded copy of the queue (one live item blocked by a parked one, one live two-item cycle) because Q5 and Q7 are empty on real data, plus one link to a missing id for Q6), and scores Q5-Q7 only if right on both; view's table lists only cross-batch overlaps, so its Q8 is read after path_key and is expected partial; graphify in code-only mode is expected to draw no item nodes (recorded); graphify carries no status, so only Q1 (item nodes adjacent to P11, either direction) is read from it, the rest not covered. Set B: in-repo Python import edges, truth from ast with a fixed resolver (module path from the repo root, then the importing file's own folder, then folders the file adds with sys.path.insert/append, string literals joined from its folder, its parent or the root; then relative imports; imports and from-imports left unresolved that match a repo file name are counted and published; a set B score on truth without sys.path folders is published beside it, outside the rule); B1 importers of worker/transitions.py, B2 what worker/queue_ops.py imports, B3 files worker/code_job.py reaches at any depth, B4 F1 of the whole file-to-file edge set. Touches paths are compared by graph_truth.path_key; 'branch:' entries count as paths. Rule, fixed before the run: invalid if any tool fails to run or produce a graph, or if the truth controls fail. Otherwise the verdict names, per set, the tool with the most exact answers (B4 counts as exact at F1 >= 0.95), cost (seconds) breaking ties; it holds if those winners match the forecast written here before the run: v0 wins set A, graphify wins set B; fails otherwise. The decision either way: the winner of each set becomes that record's extractor for P21's triples; no tool is adopted for a set it lost.",
+ "file": "experiments/graph_grade.py",
+ "file_commit": "ac41cfccea23b0fdb63a3a29a0c5ef693df13321 2026-12-03T09:19:21+10:00",
+ "content_sha256": "f6d9216e1423746f1c449d1d9c2b40c1feb780b2303560aee07c7849968e6860",
+ "started": "2026-12-02T23:19:54Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "set A winner v0 {'v0': 7, 'view': 0, 'graphify': 0}; set B winner view {'v0': 0, 'view': 0, 'graphify': 0}; forecast {'A': 'v0', 'B': 'graphify'}; v0 seeded {'Q5': True, 'Q7': True, 'Q6': False}"
+ },
+ "finished": "2026-12-02T23:20:12Z"
+}

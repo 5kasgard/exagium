@@ -1,0 +1,369 @@
+{
+ "pilot_commit": "a626dbbc8a73a08ff40e2831775eadddd24e1e8f",
+ "truth_controls": [],
+ "truth_A": {
+  "Q1": [
+   "P12",
+   "P13",
+   "P15",
+   "P16",
+   "P19",
+   "P6"
+  ],
+  "Q2": [
+   "P12",
+   "P13",
+   "P15",
+   "P16",
+   "P19",
+   "P6"
+  ],
+  "Q3": [
+   "P16",
+   "Q29",
+   "Q83"
+  ],
+  "Q4": {
+   "item": "P11",
+   "waiting": [
+    "P12",
+    "P13",
+    "P15",
+    "P16",
+    "P19",
+    "P6"
+   ]
+  },
+  "Q5": [],
+  "Q6": [],
+  "Q7": [],
+  "Q8": {
+   ".github/workflows/propose.yml": [
+    "K86",
+    "P20e"
+   ],
+   ".github/workflows/runner.yml": [
+    "K135",
+    "Q75"
+   ],
+   ".github/workflows/worker.yml": [
+    "P20e",
+    "P33",
+    "P38",
+    "P7b",
+    "P7c"
+   ],
+   "audit/2026-11-17/queue.json": [
+    "P21",
+    "Q86"
+   ],
+   "audit/2026-11-17/render.py": [
+    "P21",
+    "P22"
+   ],
+   "audit/2026-11-17/web": [
+    "P21",
+    "P35"
+   ],
+   "audit/periodic": [
+    "P10",
+    "Q67"
+   ],
+   "branch: anchor-test": [
+    "Q09",
+    "Q28"
+   ],
+   "branch: q2-main": [
+    "Q09",
+    "Q28"
+   ],
+   "branch: q2-shadow": [
+    "Q09",
+    "Q28"
+   ],
+   "counter": [
+    "Q64",
+    "Q72"
+   ],
+   "experiments": [
+    "P26a",
+    "P26b",
+    "P26c",
+    "P26d",
+    "P26e",
+    "P26g"
+   ],
+   "facts": [
+    "P26d",
+    "Q67"
+   ],
+   "ledger": [
+    "Q63",
+    "Q76",
+    "Q89"
+   ],
+   "loop": [
+    "Q65",
+    "Q69",
+    "Q71",
+    "Q78",
+    "Q81"
+   ],
+   "probe": [
+    "Q67",
+    "Q72"
+   ],
+   "record": [
+    "Q63",
+    "Q80"
+   ],
+   "router/bench6": [
+    "P28",
+    "P29"
+   ],
+   "router/engines.py": [
+    "P20",
+    "P20a",
+    "P20c",
+    "P20e",
+    "P33",
+    "Q67"
+   ],
+   "router/slots.py": [
+    "P26c",
+    "P33"
+   ],
+   "router/workers": [
+    "P20",
+    "P20a",
+    "P20f"
+   ],
+   "runner": [
+    "P34",
+    "Q70",
+    "Q71",
+    "Q75",
+    "Q76",
+    "Q81"
+   ],
+   "runner/CONTRACT.md": [
+    "K126",
+    "P23"
+   ],
+   "runner/candidates": [
+    "P3",
+    "Q54"
+   ],
+   "runner/run.py": [
+    "K126",
+    "P23",
+    "Q79"
+   ],
+   "tasks": [
+    "P3",
+    "P34",
+    "Q25",
+    "Q54",
+    "Q70"
+   ],
+   "worker": [
+    "P20c",
+    "P20d"
+   ],
+   "worker/generate.py": [
+    "P38",
+    "Q67"
+   ],
+   "worker/ledger.py": [
+    "P20e",
+    "P33"
+   ],
+   "worker/research_job.py": [
+    "P26a",
+    "P26g",
+    "P7b",
+    "P7c",
+    "P7d",
+    "P7f",
+    "Q67",
+    "Q85"
+   ],
+   "worker/tier.py": [
+    "P31",
+    "Q67"
+   ]
+  },
+  "Q9": [
+   "Z1-F003",
+   "Z1-F004",
+   "Z1-F012"
+  ],
+  "Q10": [
+   [
+    ".github/workflows/worker.yml",
+    6
+   ],
+   [
+    "audit/periodic/indicators.py",
+    5
+   ],
+   [
+    "worker/tier.py",
+    5
+   ],
+   [
+    "record/record.py",
+    4
+   ],
+   [
+    "worker/queue_ops.py",
+    4
+   ]
+  ]
+ },
+ "v0": {
+  "seconds": 1.273,
+  "A": {
+   "Q1": "right",
+   "Q2": "right",
+   "Q3": "right",
+   "Q4": "right",
+   "Q5": "right",
+   "Q6": "wrong",
+   "Q7": "right",
+   "Q8": "right",
+   "Q9": "not covered",
+   "Q10": "not covered"
+  },
+  "seeded": {
+   "Q5": true,
+   "Q7": true,
+   "Q6": false
+  },
+  "B": {
+   "B1": "not covered",
+   "B2": "not covered",
+   "B3": "not covered",
+   "B4_f1": 0.0
+  }
+ },
+ "view": {
+  "seconds": 0.021,
+  "A": {
+   "Q1": "not covered",
+   "Q2": "not covered",
+   "Q3": "not covered",
+   "Q4": "not covered",
+   "Q5": "not covered",
+   "Q6": "not covered",
+   "Q7": "not covered",
+   "Q8": "wrong",
+   "Q9": "not covered",
+   "Q10": "not covered"
+  },
+  "B": {
+   "B1": "not covered",
+   "B2": "not covered",
+   "B3": "not covered",
+   "B4_f1": 0.0
+  }
+ },
+ "graphify": {
+  "seconds": 5.826,
+  "nodes": 5494,
+  "links": 9376,
+  "item_nodes": 0,
+  "item_links": 0,
+  "A": {
+   "Q1": "not covered",
+   "Q2": "not covered",
+   "Q3": "not covered",
+   "Q4": "not covered",
+   "Q5": "not covered",
+   "Q6": "not covered",
+   "Q7": "not covered",
+   "Q8": "not covered",
+   "Q9": "not covered",
+   "Q10": "not covered"
+  },
+  "B": {
+   "B1": "wrong",
+   "B2": "wrong",
+   "B3": "wrong",
+   "B4_f1": 0.72
+  },
+  "B_edges": 111,
+  "B_without_sys_path": {
+   "B1": "wrong",
+   "B2": "wrong",
+   "B3": "wrong",
+   "B4_f1": 0.7431,
+   "edges": 142
+  }
+ },
+ "truth_B": {
+  "B1": [
+   "worker/backlog.py",
+   "worker/generate.py",
+   "worker/pr_sync.py",
+   "worker/queue_ops.py",
+   "worker/test_backlog.py",
+   "worker/test_transitions.py",
+   "worker/test_worker.py"
+  ],
+  "B2": [
+   "worker/code_job.py",
+   "worker/transitions.py"
+  ],
+  "B3": [
+   "router/engines.py",
+   "router/slots.py",
+   "worker/doc_job.py",
+   "worker/repo_index.py"
+  ],
+  "edges": 189,
+  "unresolved_local": 10,
+  "unresolved_sample": [
+   [
+    "experiments/feedback_cut_cost.py",
+    "loop"
+   ],
+   [
+    "experiments/feedback_cut_cost.py",
+    "build"
+   ],
+   [
+    "experiments/lane_framework.py",
+    "loop"
+   ],
+   [
+    "experiments/minif2f_train.py",
+    "build"
+   ],
+   [
+    "experiments/minif2f_train.py",
+    "check"
+   ],
+   [
+    "experiments/minif2f_train.py",
+    "source"
+   ],
+   [
+    "router/bench3/measure.py",
+    "grade"
+   ],
+   [
+    "router/bench4/measure.py",
+    "grade"
+   ],
+   [
+    "runner/proposals/packet.py",
+    "records"
+   ],
+   [
+    "verifications/z-20261106/scripts/adv_levels2.py",
+    "probe"
+   ]
+  ]
+ }
+}
