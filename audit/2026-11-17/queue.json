@@ -32043,7 +32043,7 @@
    "id": "K129",
    "title": "Extract set.mm's proved theorems into a train split (script, miniF2F exclusion)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32080,6 +32080,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.415; controls 0.997/0.001"
+    },
+    {
+     "at": "2026-12-02T08:09:52Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "superseded: the extraction it describes was built and verified under K128 (tasks/minif2f/train_split.py, PR #317; 200 of 200 sampled items verify, run 46836183474).",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
