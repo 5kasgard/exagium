@@ -32478,7 +32478,7 @@
    "id": "K134",
    "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:33:42Z",
@@ -32544,6 +32544,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #318 not merged: 156 changed lines (over 80); model verdict: reject; model: The diff adds file deletion (os.remove of a temp file) and a network-fetching cargo install from git that the item does not explicitly ask for, and it hard-codes JAIL_READ_LIMIT = 65536 as matching the jail's enforced limit without any "
+    },
+    {
+     "at": "2026-12-02T10:44:45Z",
+     "worker": "worker-46864207094",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -32552,7 +32560,10 @@
     "code_change": 0.353
    },
    "work_types_key": "abfda7ea69c9f0ab",
-   "work_types_at": "2026-12-02T07:33:53Z"
+   "work_types_at": "2026-12-02T07:33:53Z",
+   "claimed_by": "worker-46864207094",
+   "claimed_at": "2026-12-02T10:44:45Z",
+   "lease_until": "2026-12-02T12:44:45Z"
   },
   {
    "id": "K135",
