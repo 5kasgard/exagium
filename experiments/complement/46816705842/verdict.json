@@ -1,0 +1,13 @@
+{
+ "name": "complement",
+ "plan": "Question: the store (P11, PR #309) found that parts fail on different items: on text's held-out 20% the best part scores 0.538 while some part is right on 0.670 of items; adult dev 0.866 against 0.947. Is any of that gap reachable by a simple combination, or is it only a ceiling? Data: the committed results files in SETS, which hold every part's per-item output and score; no download. Labels: where some part scored 1, its output is the label; where no part did, every combination that picks among the parts' outputs is wrong, so no label is needed. Method, fixed: 5-fold cross-fitting over items (seeded permutation, seed 0). Primary combination: a weighted vote, each part's weight log(a/(1-a)) with a its accuracy on the 4 training folds (clipped to 0.01-0.99), the answer with the largest summed weight, ties to the training-best part's answer. Baseline: the training-best single part, scored on the same held-out fold (also cross-fitted, so both are honest). Reported, not judged: a plain plurality vote, the any-part-right ceiling, and digits-heldout as a set where the ceiling gap is small. Rule, fixed before the run: holds if the weighted vote minus the cross-fitted best part is at least max(0.01, 2 paired SE) on at least 2 of the 3 judged sets (adult-dev, text-dev, text-heldout). Fails otherwise. Invalid if a file is missing, the parts' item counts differ, or an item has two parts scored right with different outputs (the label derivation would be wrong). If it holds: combinations are a part kind in the library, and a runner candidate that fits one inside train is filed. If it fails: the gap is a signal for compartments (README Next step 5), not a cheap win. Caveat either way: dev was used to pick the families kept in these files, so dev-set results lean optimistic; text-heldout is the cleanest set.",
+ "file": "experiments/complement.py",
+ "file_commit": "56086111674c220b89508dcefc4ae418684dab56 2026-12-02T15:22:03+10:00",
+ "content_sha256": "78fff5f7b1e3ffb3686ad7a60fec6ede347be4bb2ef73e9f699a382670bd350c",
+ "started": "2026-12-02T05:23:20Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "0 of 3 judged sets clear the bar. adult-dev: -0.0064 (SE 0.0024); text-dev: -0.2300 (SE 0.0069); text-heldout: -0.2510 (SE 0.0078)"
+ },
+ "finished": "2026-12-02T05:23:21Z"
+}
