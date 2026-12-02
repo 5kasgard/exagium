@@ -31612,7 +31612,7 @@
    "filed_at": "2026-12-02T05:23:58Z",
    "id": "K121",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "high",
    "batch": "B9",
@@ -31641,6 +31641,14 @@
      "from": null,
      "to": "open",
      "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    },
+    {
+     "at": "2026-12-02T05:25:56Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "null result by its own rule, CI-reproduced: complement (run 46816705842) fails 0 of 3; its log(a/(1-a)) weight is negative under 0.5 accuracy, so its text numbers measure that defect; adult stands at -0.0064 +- 0.0024. complement_samme (run 46816708934, attempt 2 after a router-runs push race) fails 0 of 3: adult -0.0064 +- 0.0024, text dev -0.0288 +- 0.0041, text held-out -0.0494 +- 0.0046. A vote of parts does not reach the any-part-right ceiling; next K122 (route per input). Records: router-runs experiments/complement/, experiments/complement_samme/.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
