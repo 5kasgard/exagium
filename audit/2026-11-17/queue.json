@@ -33960,7 +33960,7 @@
    "id": "K141",
    "title": "Report the no-human share in loop_metrics using the new helper",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -33993,13 +33993,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.854; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-02T22:08:18Z",
+     "worker": "worker-46981767103",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "cf27a43c039f11d6",
-   "work_types_at": "2026-12-02T22:05:27Z"
+   "work_types_at": "2026-12-02T22:05:27Z",
+   "claimed_by": "worker-46981767103",
+   "claimed_at": "2026-12-02T22:08:18Z",
+   "lease_until": "2026-12-03T00:08:18Z"
   },
   {
    "id": "K142",
