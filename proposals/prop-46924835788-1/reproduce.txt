@@ -1,0 +1,9 @@
+FAILED: prop-46924835788-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 46, in main
+    assert np.all(X != 255) and np.all(y != 255)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
