@@ -33018,18 +33018,17 @@
    "id": "R110",
    "title": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K138",
    "generated_at": "2026-12-02T08:59:53Z",
    "research": {
-    "question": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and pre-registered adoption criteria, that prevent look-ahead leakage?",
+    "question": "What published design patterns prevent deadlock in synchronous request-response pipes between a producer and a consumer process?",
     "queries": [
-     "lockstep pipe protocol online inference look-ahead prevention",
-     "synchronous request-response pipe deadlock detection producer consumer",
-     "streaming online learning feedback loop synchronous I/O architecture",
-     "bidirectional pipe deadlock handling stdin stdout subprocess",
-     "pre-registered adoption criteria online system evaluation protocol"
+     "synchronous request response pipe deadlock prevention",
+     "bidirectional pipe deadlock stdin stdout subprocess",
+     "producer consumer protocol deadlock freedom verification",
+     "lockstep inter-process communication protocol design"
     ]
    },
    "touches": [
@@ -33075,13 +33074,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T10:44:04Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The four sources covered streaming refinement, embodied perception budgets, agent self-updates, and cloud-edge inference, none of which address pipe-level deadlock, so a narrower question focused on the deadlock mechanics can be searched, and the arXiv and Semantic Scholar errors look transient rath"
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "263ee3120d067147",
-   "work_types_at": "2026-12-02T09:00:16Z"
+   "work_types_at": "2026-12-02T09:00:16Z",
+   "research_history": [
+    {
+     "question": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and pre-registered adoption criteria, that prevent look-ahead leakage?",
+     "queries": [
+      "lockstep pipe protocol online inference look-ahead prevention",
+      "synchronous request-response pipe deadlock detection producer consumer",
+      "streaming online learning feedback loop synchronous I/O architecture",
+      "bidirectional pipe deadlock handling stdin stdout subprocess",
+      "pre-registered adoption criteria online system evaluation protocol"
+     ]
+    }
+   ]
   },
   {
    "id": "R111",
