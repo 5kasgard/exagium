@@ -23,6 +23,7 @@ on:
   workflow_dispatch:
 env:
   LEDGER_REF: main
+  LEDGER_APP: ${{ secrets.LEDGER_APP_PRIVATE_KEY != '' }}   # 'true' once the owner adds the exagium-ledger App's secrets
   WRITER: .github/workflows/record.yml
 concurrency:
   group: record-writer   # one writer at a time, across every ref
@@ -40,6 +41,9 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0   # github.sha: the commit the certificate will name  # zizmor: ignore[artipacked] this job pushes with the checkout token and uploads no workspace artifact
+      - name: worker/PAUSE also stops this job using the ledger App's key (the job token is used, as before the App)
+        run: |
+          if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE: no ledger App token"; echo "LEDGER_APP=false" >> "$GITHUB_ENV"; fi
       - name: step aside if the branch has moved on
         id: current
         run: |
@@ -91,10 +95,27 @@ jobs:
           subject-path: ${{ steps.ingest.outputs.file }}
           predicate-type: https://github.com/5kasgard/exagium/blob/main/record/README.md
           predicate: ${{ steps.ingest.outputs.predicate }}
+      - name: a token that may push to main past the ruleset (the exagium-ledger App, a bypass actor; owner 2026-12-02)
+        # main requires the "unit" check, which a commit made here can never have: on 2026-12-02 entry 5 was attested and
+        # then refused (GH013, run 46816479579). Without the App's secrets this falls back to the job token, as before.
+        if: steps.current.outputs.go == 'yes' && steps.ingest.outputs.n != '0' && env.LEDGER_APP == 'true'
+        id: ledger_app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          app-id: ${{ secrets.LEDGER_APP_ID }}
+          private-key: ${{ secrets.LEDGER_APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: check every anchor and commit
         if: steps.current.outputs.go == 'yes' && steps.ingest.outputs.n != '0'
         id: commit
+        env:
+          LEDGER_TOKEN: ${{ steps.ledger_app.outputs.token }}
         run: |
+          push_ledger() {   # with the App's token when there is one (see the step above), else the job's
+            if [ -n "$LEDGER_TOKEN" ]; then
+              git -c http.https://github.com/.extraheader= push -q "https://x-access-token:${LEDGER_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:"$LEDGER_REF"
+            else git push -q origin HEAD:"$LEDGER_REF"; fi
+          }
           s=$(printf %06d ${{ steps.ingest.outputs.seq }})
           cp "${{ steps.att.outputs.bundle-path }}" ledger/anchors/$s.sigstore.json
           # exit 2 (an explorer unreachable) mustn't orphan the attestation just made; exit 1 or 3 stops here
@@ -104,7 +125,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add ledger
           git commit -q -m "ledger: entries ${{ steps.ingest.outputs.from }}-${{ steps.ingest.outputs.seq }}, head sha256 ${{ steps.ingest.outputs.sha }} (run ${{ github.run_id }})"
-          git push -q origin "HEAD:$LEDGER_REF"
+          push_ledger
       - name: after a failure past attesting, keep the orphaned attestation's bundle and entries on ci-runs
         # not after a committed attestation: a refused proposal fails the run later, and that is no orphan
         if: (failure() || cancelled()) && steps.att.outcome == 'success' && steps.commit.outcome != 'success'
@@ -137,8 +158,28 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0  # zizmor: ignore[artipacked] this job pushes with the checkout token and uploads no workspace artifact
         with:
           ref: ${{ env.LEDGER_REF }}
-      - name: complete pending OpenTimestamps proofs
+      - name: worker/PAUSE also stops this job using the ledger App's key (the job token is used, as before the App)
         run: |
+          if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE: no ledger App token"; echo "LEDGER_APP=false" >> "$GITHUB_ENV"; fi
+      - name: a token that may push to main past the ruleset (the exagium-ledger App, a bypass actor; owner 2026-12-02)
+        # main requires the "unit" check, which a commit made here can never have: on 2026-12-02 entry 5 was attested and
+        # then refused (GH013, run 46816479579). Without the App's secrets this falls back to the job token, as before.
+        if: env.LEDGER_APP == 'true'
+        id: ledger_app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          app-id: ${{ secrets.LEDGER_APP_ID }}
+          private-key: ${{ secrets.LEDGER_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: complete pending OpenTimestamps proofs
+        env:
+          LEDGER_TOKEN: ${{ steps.ledger_app.outputs.token }}
+        run: |
+          push_ledger() {   # with the App's token when there is one (see the step above), else the job's
+            if [ -n "$LEDGER_TOKEN" ]; then
+              git -c http.https://github.com/.extraheader= push -q "https://x-access-token:${LEDGER_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:"$LEDGER_REF"
+            else git push -q origin HEAD:"$LEDGER_REF"; fi
+          }
           python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes --only-binary=:all: -r record/requirements-writer.txt
           export PATH="$RUNNER_TEMP/venv/bin:$PATH"
           shopt -s nullglob
@@ -147,7 +188,7 @@ jobs:
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add ledger/anchors
-          git diff --cached --quiet || { git commit -q -m "ledger: upgrade OpenTimestamps proofs (run ${{ github.run_id }})"; git push -q origin "HEAD:$LEDGER_REF"; }
+          git diff --cached --quiet || { git commit -q -m "ledger: upgrade OpenTimestamps proofs (run ${{ github.run_id }})"; push_ledger; }
       - name: no proof may stay pending more than 48 hours after its attestation (the upgrade failed silently for 5 days)
         run: |
           "$RUNNER_TEMP/venv/bin/python" -I record/record.py check-anchors --ref "refs/heads/$LEDGER_REF" --workflow "$WRITER" \
