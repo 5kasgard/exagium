@@ -39,7 +39,7 @@
 
 ## Open, in order
 1. K144: drift test-split run under the mode (criterion 3), via a ledger plan entry.
-2. PR #333 (owner merge), then Q85's claim-control replay (router/review/claim-control/).
+2. PR #333 merged by the owner (2026-12-02 23:08Z): Q85's claim-control replay is now an ordinary PR (router/review/claim-control/probe.py) plus a decisions-probe dispatch with checker=review:claim-control.
 3. Claude lane by value: P33, Q84, P5e, P5d, P39, P40, Q83, Q54; 30 stale items, oldest 12.1 d (P3, P26a-g).
 4. render notes: K144 shares runner/results and ledger/entries with P5c, P34, Q89 (no dependency set).
 5. README updated with the K143 result (PR #335, merged).
