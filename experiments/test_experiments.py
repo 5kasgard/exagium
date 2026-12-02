@@ -33,7 +33,7 @@ class Contract(unittest.TestCase):
         self.assertEqual((stmt, proof), ("${ a.0 $e |- ph $. a $p |- ph $= ? $. $}", "a.0"))
         self.assertEqual(S.split_proof(stmt), (stmt, None))
         self.assertEqual(C.splice(stmt, b"a.0"), "${ a.0 $e |- ph $. a $p |- ph $= a.0 $. $}")
-        for bad in (b"", b"a.0 $. x $a |- ps", b"a.0\x00", "\u00e9".encode()):   # empty, '$', control byte, non-ASCII
+        for bad in (b"", b"a.0 $. x $a |- ps", b"a.0\x00", "é".encode()):   # empty, '$', control byte, non-ASCII
             self.assertIsNone(C.splice(stmt, bad))
         self.assertIsNone(C.splice(stmt.replace("? $.", "x $."), b"a.0"))   # no '?' slot: nothing to fill
 
@@ -192,6 +192,45 @@ class Contract(unittest.TestCase):
                     os.remove(p)
         with self.assertRaises(SystemExit):
             run_one.load("../x")
+
+
+class GraphTruth(unittest.TestCase):
+    """experiments/graph_truth.py on a small queue whose answers are known by hand (P35 truth set)."""
+    def setUp(self):
+        import graph_truth as g
+        self.g = g
+        it = lambda i, st="open", b=(), needs="free", touches=(), informs=(): dict(
+            id=i, status=st, blocked_by=list(b), needs=needs, touches=list(touches), informs=list(informs))
+        self.q = {"items": [
+            it("P11", touches=["store/"]), it("A", b=["P11"], touches=["store/x.py (new)"]), it("B", b=["A"]),
+            it("C", b=["P11"], st="done"), it("D", b=["C"]), it("E", needs="the owner", touches=["store/"]),
+            it("F", st="waiting on the owner"), it("G", st="parked"), it("H", b=["G", "ZZ"], informs=["YY"]),
+            it("X", b=["Y"]), it("Y", b=["X"])]}
+        self.reg = [dict(id="F1", status="open", severity="high", file="a.py", queue=["H (open)"]),
+                    dict(id="F2", status="open", severity="high", file="a.py", queue=["G (parked)"]),
+                    dict(id="F3", status="open", severity="low", file="b.py", queue=[]),
+                    dict(id="F4", status="fixed", severity="high", file="b.py", queue=[])]
+
+    def test_known_answers(self):
+        a = self.g.answer(self.q, self.reg)
+        self.assertEqual(a["Q1"], ["A", "C"])
+        self.assertEqual(a["Q2"], ["A", "B", "C", "D"])
+        self.assertEqual(a["Q3"], ["E", "F"])
+        self.assertEqual(a["Q4"], {"item": "P11", "waiting": ["A", "B", "D"]})   # C is done, so not live
+        self.assertEqual(a["Q5"], ["H"])
+        self.assertEqual(a["Q6"], ["H->YY (informs)", "H->ZZ (blocked_by)"])
+        self.assertEqual(sorted(a["Q7"]), ["X", "Y"])
+        self.assertEqual(a["Q8"], {"store": ["E", "P11"]})   # 'store/x.py' is a different path from 'store/'
+        self.assertEqual(a["Q9"], ["F2"])   # F1 is carried by live H; F2 only by parked G
+        self.assertEqual(a["Q10"], [["a.py", 2], ["b.py", 1]])
+        self.assertEqual(self.g.controls(self.q, a), [])
+
+    def test_no_cycle_and_rule(self):
+        q = {"items": [i for i in self.q["items"] if i["id"] not in ("X", "Y")]}
+        self.assertEqual(self.g.find_cycle(q["items"]), [])
+        a = self.g.answer(q, self.reg)
+        self.assertEqual(self.g.rule({"answers": a, "control_failures": [], "pilot_commit": "0" * 40, "items": 9, "findings": 4})["verdict"], "holds")
+        self.assertEqual(self.g.rule({"answers": {}, "control_failures": []})["verdict"], "invalid")
 
 
 if __name__ == "__main__":
