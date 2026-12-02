@@ -1,0 +1,60 @@
+# Handoff: library chat, 2026-12-02 (chat-claude-2026-12-02-library)
+
+Owner, this chat: broaden the Forge into a library of everything "AI" (parts, models, kinds of problem, methods),
+starting nearly complete and growing and pruning on evidence, kept on the record; "follow the data and connectors and
+maths and tools"; cheapest tools that do the job well. Plan with the evidence: project doc
+claude/forge-library-2026-12-02.md (reviewed by an independent agent; 8 findings, all applied).
+
+## Done (measured, not activity)
+- **P11 smallest version built, PR #309** (branch claude/p11-store): store/build.py, query.py, seed.py, README,
+  10 known-answer tests; independent agent review, 7 findings, 6 fixed with a test each, 1 rejected with evidence
+  (store/gnomon-trial is tracked). P11's first test answered in one query (0.45 s). `unit` green on the PR head.
+- **Outside seeds:** 60 problem kinds (Hugging Face's 52 model pipeline tags from /api/models-tags-by-type, OpenML's 8
+  task types), fetched by script with source URL and sha256. The Forge's 5 tasks are instances of 5 of them; SAT of none.
+- **First reading:** parts fail on different items: text held-out (P5c) best 0.538, any-part-right 0.670; adult dev
+  0.866 vs 0.947; digits 0.986 vs 0.993.
+- **K121, null by rules fixed before the runs:** a vote of parts does not reach that ceiling. complement (run
+  46816705842) and complement_samme (run 46816708934, attempt 2): adult -0.0064 ± 0.0024, text dev -0.0288 ± 0.0041,
+  text held-out -0.0494 ± 0.0046. complement's first weight was wrong for many-class tasks (negative under 0.5
+  accuracy); kept on the record as run, fixed in a second file with its own rule, not edited after the result.
+- README: proposer numbers re-read (2,939 proposals, 1,703 valid, 484 above label-linear; were Nov 23's 1,097/644),
+  store row, Progress row, Next step 5.
+
+## Found
+- **Workers idle since 02:31Z** (no pilot commit for 3 h while worker runs succeeded): every open item (87 of 87)
+  lacks job inputs (targets/research/code), so ready() offers nothing and each worker run idles ~10 min. Not a crash;
+  already measured in P38 today. Lever (P38): attach inputs, experiment items first. This chat's K121 shipped as a
+  runnable experiment for that reason.
+- **experiment.yml record job has no push retry:** two record jobs finishing together lost a router-runs race
+  (run 46816708934 attempt 1); a re-run fixed it. Guard path (workflow): for the owner or a P20e/Q66-style item.
+- **WebFetch summaries miscounted** the Hugging Face list (51 vs the raw 47 tasks / 52 tags): counts come from raw
+  fetches by script.
+
+## Owner-only
+- Merge PR #309: it edits .github/workflows/tests.yml (adds store/test_store.py and experiments/test_complement.py to
+  the unit job). Everything else in it is ordinary code.
+
+## Filed (queue, each with touches and origin)
+- K122 (follow-up, B9, blocked by K121 → now unblocked): route each input to one part, one runner candidate.
+- K123 (follow-up of P3, B1): first proof task, miniF2F's Metamath statements; Metamath chosen over Lean by data
+  (Mathlib cache 2.7-5.1 GB, about 4 GB of GitHub's 10 GB cache quota in one project).
+- K124 (origin new, B1): framework lane probe (scikit-learn inside the jail unchanged). Sent to review.yml blind
+  (prompt audit/reviews/2026-12-02-library/new-items-prompt.md on the PR branch); its call is recorded below.
+- K125 (follow-up, B3): keep per-item outputs for scored proposals (1,703 lack them).
+- P11 next: updated with the above.
+
+## Open, in order
+1. Owner: merge #309 (workflow line).
+2. K122 (Claude lane: candidate design; rule in experiments/route_select.py before any run).
+3. K123, then K125; K124 per the blind review.
+4. Library breadth: seeds for parts and methods from an outside machine-readable source (none chosen yet; the
+   research lane can find one). Not filed: AGENTS.md admits new directions only while result closures hold.
+
+## Spend
+No paid API calls. Claude subscription only. Free compute: GitHub Actions (tests, 2 experiment runs, 1 review run).
+
+## Blind review of the new direction (AGENTS.md step 3)
+review.yml run 46817299359, prompt router/review/2026-12-02-library-new-items.md (PR branch), idea-blind.
+gpt-oss-120b (Groq): DEFER K124. Rejected in part: its reason cites refusals the test "already shows", but no test
+has run (unsupported). Accepted: the cheaper test (import and one fit inside the jail) answers the same first
+question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no call.
