@@ -32078,7 +32078,7 @@
    "id": "K131",
    "title": "Lean arm: write experiments/lean_arm.py with its fixed pass rule (no measurement yet)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32108,7 +32108,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T07:32:44Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.816; controls 0.997/0.001"
+    }
+   ]
   },
   {
    "id": "K132",
