@@ -33299,7 +33299,7 @@
    "id": "R115",
    "title": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, accord",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q90",
    "generated_at": "2026-12-02T09:58:13Z",
@@ -33326,7 +33326,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-02T09:58:17Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.921; controls 0.986/0.003"
+    }
+   ]
   }
  ],
  "batches": [
