@@ -30386,7 +30386,7 @@
    "title": "Finding G2-F134 + G2-F135 in worker/repo_index.py: tested_by maps only same-directory tests",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -30559,6 +30559,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T02:13:48Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "recorded null; PR #298 closed. Measured on main: dropping repo_index's top-level-directory check adds 12 cross-directory tested_by links, about 10 of them name collisions (four decide.py modules <- runner/proposals/confirm/test_decide.py, probe/probe.py <- router/test_router.py, transfer/tasks.py <- tasks/test_drift.py). The check prevents bare-name false links, so G2-F134 as a defect does not hold; tests/ is outside DIRS, so the one real gap (tests/test_workflows.py) is not indexed at all. G2-F135: skipping an unparsable file is intended.",
+     "outcome": "decide_done",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
