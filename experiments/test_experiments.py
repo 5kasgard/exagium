@@ -147,6 +147,35 @@ class Contract(unittest.TestCase):
         self.assertEqual(m.rule({**base, "online": 0.55})["verdict"], "fails")
         self.assertEqual(m.rule({**base, "pinned": False})["verdict"], "invalid")
 
+    def test_feedback_mode_rule(self):
+        import importlib.util as u
+        spec = u.spec_from_file_location("e_fb", os.path.join(os.path.dirname(os.path.abspath(__file__)), "feedback_mode.py"))
+        m = u.module_from_spec(spec); spec.loader.exec_module(m)
+
+        # passing: all conditions hold
+        good = {"copy_flagged_all": True, "even_flagged_all": True, "honest_flagged_any": False, "online_logreg_score": 0.915}
+        self.assertEqual(m.rule(good)["verdict"], "holds")
+
+        # honest flagged -> design A verdict
+        bad_honest = {**good, "honest_flagged_any": True}
+        self.assertEqual(m.rule(bad_honest)["verdict"], "fails")
+        self.assertEqual(m.rule(bad_honest)["why"], "design A (lockstep)")
+
+        # copy not flagged -> design A verdict
+        bad_copy = {**good, "copy_flagged_all": False}
+        self.assertEqual(m.rule(bad_copy)["verdict"], "fails")
+        self.assertEqual(m.rule(bad_copy)["why"], "design A (lockstep)")
+
+        # score too high (0.930 > 0.915 + 0.011) -> gap verdict
+        bad_score = {**good, "online_logreg_score": 0.930}
+        self.assertEqual(m.rule(bad_score)["verdict"], "fails")
+        self.assertEqual(m.rule(bad_score)["why"], "keep mode, investigate runner/candidate gap")
+
+        # missing field -> invalid
+        missing = {**good}
+        del missing["copy_flagged_all"]
+        self.assertEqual(m.rule(missing)["verdict"], "invalid")
+
     def test_runner_verdicts(self):
         with tempfile.TemporaryDirectory() as d:
             for name, body, want, rc in (
