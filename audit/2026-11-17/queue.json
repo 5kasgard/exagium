@@ -32888,6 +32888,71 @@
      "result": "decision model p=0.059; controls 0.994/0.003"
     }
    ]
+  },
+  {
+   "id": "R109",
+   "title": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K137",
+   "generated_at": "2026-12-02T08:59:53Z",
+   "research": {
+    "question": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
+    "queries": [
+     "MiniF2F closure automated theorem proving Lean",
+     "deductive closure improves theorem proving benchmark Lean",
+     "MiniF2F proof success rate preprocessing experiment",
+     "formal theorem proving closure axioms GitHub"
+    ]
+   },
+   "touches": [
+    "research/cards/R109.md"
+   ],
+   "refs": [
+    "queue K137",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K137. Why: Evidence on closure-based augmentation will inform the experiment's decision rule for whether to run minif2f_closure after K136 lands.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "R110",
+   "title": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K138",
+   "generated_at": "2026-12-02T08:59:53Z",
+   "research": {
+    "question": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and pre-registered adoption criteria, that prevent look-ahead leakage?",
+    "queries": [
+     "lockstep pipe protocol online inference look-ahead prevention",
+     "synchronous request-response pipe deadlock detection producer consumer",
+     "streaming online learning feedback loop synchronous I/O architecture",
+     "bidirectional pipe deadlock handling stdin stdout subprocess",
+     "pre-registered adoption criteria online system evaluation protocol"
+    ]
+   },
+   "touches": [
+    "research/cards/R110.md"
+   ],
+   "refs": [
+    "queue K138",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K138. Why: To ground the CONTRACT.md I/O protocol, deadlock/early-read rules, and adoption criteria in established published patterns rather than ad hoc design.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
