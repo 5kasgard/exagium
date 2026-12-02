@@ -33448,7 +33448,7 @@
    "id": "R113",
    "title": "What are the published cold-start/installation, cache-fill, per-statement checking costs and proof success rates for Lean 4, Isabelle/HOL, HOL Light, and Metama",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K127",
    "generated_at": "2026-12-02T09:40:37Z",
@@ -33519,6 +33519,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46910714095",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46910714095",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-46910714095",
+     "at": "2026-12-02T15:11:29Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -33537,10 +33552,7 @@
       "HOL Light tiny kernel checking cost versus Lean elaboration benchmark"
      ]
     }
-   ],
-   "claimed_by": "worker-46910714095",
-   "claimed_at": "2026-12-02T15:07:34Z",
-   "lease_until": "2026-12-02T17:07:34Z"
+   ]
   },
   {
    "id": "R114",
