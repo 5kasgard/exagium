@@ -32216,7 +32216,7 @@
    "id": "K133",
    "title": "Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32261,6 +32261,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46834030862",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46834030862",
+     "edits": 0,
+     "why": [
+      "experiments/test_experiments.py rc 1"
+     ],
+     "worker": "worker-46834030862",
+     "at": "2026-12-02T07:38:29Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -32268,10 +32283,7 @@
     "analysis": 0.444
    },
    "work_types_key": "68ead5d7ad0ed12e",
-   "work_types_at": "2026-12-02T07:32:54Z",
-   "claimed_by": "worker-46834030862",
-   "claimed_at": "2026-12-02T07:36:40Z",
-   "lease_until": "2026-12-02T09:36:40Z"
+   "work_types_at": "2026-12-02T07:32:54Z"
   },
   {
    "id": "K134",
