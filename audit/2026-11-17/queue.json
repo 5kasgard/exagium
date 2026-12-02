@@ -33258,7 +33258,7 @@
    "id": "R114",
    "title": "How much wall-clock time and peak memory overhead does bubblewrap add when executing Python programs with read-only filesystem bindings?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K126",
    "generated_at": "2026-12-02T09:58:13Z",
@@ -33285,7 +33285,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T09:58:15Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.777; controls 0.986/0.003"
+    }
+   ]
   },
   {
    "id": "R115",
