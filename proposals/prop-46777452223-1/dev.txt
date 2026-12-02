@@ -1,0 +1,12 @@
+FAILED: prop-46777452223-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 161, in <module>
+    main()
+  File "/w/train.py", line 142, in main
+    params, _ = train_mlp(Z_train, y_train, C, H, LR, L2, BATCH, MAX_EPOCHS, rng_cfg)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 89, in train_mlp
+    return params, enc
+                   ^^^
+NameError: name 'enc' is not defined
+
