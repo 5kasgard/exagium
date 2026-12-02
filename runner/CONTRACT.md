@@ -69,6 +69,15 @@ after it answers. Two designs; the data decides between them, not this file.
   the mode on the drift task's test split, is within 1 SE (0.011 at n = 2000) of K89's 0.915. If (1) or (2) fails,
   B is rejected and A is filed; if only (3) fails, the mode is kept and the gap is investigated as a runner/
   candidate mismatch before any online result is claimed.
+- **Decided (2026-12-02/03).** B with C = 5 was rejected by (1), exactly: the even-items control escapes when all
+  5 cuts are odd, on seed 4 of 0..19 (K101, `audit/notes/2026-12-02/k101-decision.md` on the pilot branch). Before
+  building A, its rival was timed (K143, rule fixed first in K138): **B-exhaustive**, a cut at every item (C = N). For a
+  deterministic `infer`, any read of k_j (j >= i) while answering item i changes out_i at cut i, so detection is
+  certain, as A's prevention is, with no guard-path change. Measured under bwrap on ubuntu-24.04 (experiment.yml run
+  46989399234): 50 reruns of online-logreg on drift dev, 0.012-0.019 s each, 0.5 min extrapolated for N = 2000
+  against the 60-min job limit; controls 20/20, 20/20, 0/20; honest flagged at none of the 50 cuts; dev accuracy
+  0.945. So the runner uses C = N and **A is not built**. Not covered: a non-deterministic `infer` (the reproducibility
+  checks already refuse one whose output changes between runs). Criterion (3) is still to be measured on the test split.
 
 ## Open questions, to settle with data, not here
 - Whether one checker call per split is fast enough for slow verifiers (Lean): per-item calls may be needed.

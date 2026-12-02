@@ -311,7 +311,9 @@ def cmd_evaluate(a):
                 def rerun(k2, c=c, cut_in=cut_in):
                     records.write(cut_in, FB.interleave(records.read(inp), k2))
                     return records.unpack(timed(c, cut_in, n, timer, cpu)[0], count=n)
-                cuts, flagged = lookahead_check(records.unpack(out, count=n), rerun, keys, n, a.seed)
+                # a cut at every item (C = n): certain detection for a deterministic infer, 0.5 min extrapolated for n = 2000
+                # under bwrap (K143, experiment.yml run 46989399234); 5 cuts missed a half-time cheat 1 run in 32 (K101)
+                cuts, flagged = lookahead_check(records.unpack(out, count=n), rerun, keys, n, a.seed, c=n)
                 res[c["name"]]["lookahead"] = dict(cuts=cuts, flagged_at=flagged)
                 res[c["name"]]["invalid"] = flagged is not None   # a flagged candidate's score is not a result
         rng = random.Random(a.seed)
