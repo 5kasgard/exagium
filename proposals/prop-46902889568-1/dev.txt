@@ -1,0 +1,9 @@
+FAILED: prop-46902889568-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    e = emb[xb]                    # (bs, d, D)
+        ~~~^^^^
+IndexError: index 110 is out of bounds for axis 0 with size 16
+
