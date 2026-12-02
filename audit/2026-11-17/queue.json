@@ -32224,6 +32224,42 @@
    },
    "work_types_key": "68ead5d7ad0ed12e",
    "work_types_at": "2026-12-02T07:32:54Z"
+  },
+  {
+   "id": "K134",
+   "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K128",
+   "generated_at": "2026-12-02T07:33:42Z",
+   "code": {
+    "files": [
+     "experiments/minif2f_train_size.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_statements.py"
+    ],
+    "new": [
+     "experiments/minif2f_train_size.py"
+    ]
+   },
+   "touches": [
+    "experiments/minif2f_train_size.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/minif2f_train_size.py with a PLAN string saying what is measured: the count of set.mm 58e397f proved theorems after the miniF2F exclusion, and how many of their statement-plus-proof texts fit the jail's read limit. run() uses metamath-knife to list the statements and export proofs (reuse the knife() pattern from minif2f_statements.py), applies tasks/minif2f/train_split.exclude, and returns JSON with the total, the kept count, the dropped count, and the number under the read limit. rule(result) returns holds when the under-limit count is at least 1000, fails when it is below that, and invalid when run() returned an error. Add a test in experiments/test_experiments.py that calls rule() on a fixed result dict for each verdict.",
+   "refs": [
+    "queue K128",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
   }
  ],
  "batches": [
