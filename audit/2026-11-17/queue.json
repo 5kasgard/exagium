@@ -32087,7 +32087,7 @@
    "id": "K131",
    "title": "Lean arm: write experiments/lean_arm.py with its fixed pass rule (no measurement yet)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32124,6 +32124,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.816; controls 0.997/0.001"
+    },
+    {
+     "at": "2026-12-02T07:34:19Z",
+     "worker": "worker-46833703056",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -32131,7 +32139,10 @@
     "build": 0.209
    },
    "work_types_key": "51340fc78c8a2a5a",
-   "work_types_at": "2026-12-02T07:32:54Z"
+   "work_types_at": "2026-12-02T07:32:54Z",
+   "claimed_by": "worker-46833703056",
+   "claimed_at": "2026-12-02T07:34:19Z",
+   "lease_until": "2026-12-02T09:34:19Z"
   },
   {
    "id": "K132",
