@@ -33512,18 +33512,18 @@
    "id": "R114",
    "title": "How much wall-clock time and peak memory overhead does bubblewrap add when executing Python programs with read-only filesystem bindings?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K126",
    "generated_at": "2026-12-02T09:58:13Z",
    "research": {
-    "question": "How much wall-clock time and peak memory overhead does bubblewrap add when executing Python programs with read-only filesystem bindings?",
+    "question": "What is the measured startup-time overhead of Linux user-namespace sandboxing (bubblewrap or similar unshare-based isolation) for short-lived processes such as a Python interpreter?",
     "queries": [
-     "bubblewrap read-only bind mount Python performance overhead",
-     "bubblewrap namespace isolation wall time peak memory benchmark",
-     "Linux bubblewrap versus unconfined Python execution overhead",
-     "site:github.com bubblewrap Python read-only mount example",
-     "site:stackoverflow.com bubblewrap read-only filesystem Python"
+     "bubblewrap sandbox startup latency measurement",
+     "Linux namespace sandbox overhead benchmark",
+     "unshare namespace process creation overhead",
+     "Python interpreter startup time benchmark",
+     "container sandbox overhead Flatpak bwrap"
     ]
    },
    "touches": [
@@ -33569,13 +33569,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T15:06:32Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The only source read was an off-topic Deno release note, and no published work on bubblewrap's wall-clock or memory cost was found, so a narrower question about namespace-sandbox startup overhead, which is more likely to have measured data in the literature, is worth retrying."
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "2732df20c9ad5fd3",
-   "work_types_at": "2026-12-02T09:58:26Z"
+   "work_types_at": "2026-12-02T09:58:26Z",
+   "research_history": [
+    {
+     "question": "How much wall-clock time and peak memory overhead does bubblewrap add when executing Python programs with read-only filesystem bindings?",
+     "queries": [
+      "bubblewrap read-only bind mount Python performance overhead",
+      "bubblewrap namespace isolation wall time peak memory benchmark",
+      "Linux bubblewrap versus unconfined Python execution overhead",
+      "site:github.com bubblewrap Python read-only mount example",
+      "site:stackoverflow.com bubblewrap read-only filesystem Python"
+     ]
+    }
+   ]
   },
   {
    "id": "R115",
