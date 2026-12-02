@@ -104,6 +104,36 @@ class Contract(unittest.TestCase):
         thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
         self.assertEqual(M.rule(thin)["verdict"], "fails")
         self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+    def test_lean_arm_rule(self):
+        import lean_arm as L
+        ok = {"stage": "B", "setup_cold_min": 12.0, "cache_bytes": 4 * 2**30,
+              "valid": {"elaborated": 250, "total": 256}, "test": {"elaborated": 240, "total": 244}}
+        self.assertEqual(L.rule(ok)["verdict"], "holds")
+        self.assertEqual(L.rule(dict(ok, setup_cold_min=31))["verdict"], "fails")
+        self.assertEqual(L.rule(dict(ok, cache_bytes=6 * 2**30))["verdict"], "fails")
+        self.assertEqual(L.rule(dict(ok, valid={"elaborated": 199, "total": 256}))["verdict"], "fails")
+        a_only = {"stage": "A", "setup_cold_min": 45.0, "cache_bytes": 1}   # stage B skipped when A fails
+        self.assertIn("cold setup", L.rule(a_only)["why"])
+        self.assertEqual(L.rule({"error": "elan not installed: x"})["verdict"], "invalid")
+
+    def test_lean_arm_elaborate_rule(self):
+        import lean_arm_elaborate as E
+        ok = {"stage": "B", "setup_cold_min": 1.7, "cache_bytes": 10 * 2**30, "disk_free_gib": 70,
+              "valid": {"elaborated": 250, "total": 256, "sec_per_statement": 0.5}, "test": {"elaborated": 240, "total": 244}}
+        self.assertEqual(E.rule(ok)["verdict"], "holds")   # 10 GiB on disk no longer fails it
+        self.assertEqual(E.rule(dict(ok, test={"elaborated": 150, "total": 244}))["verdict"], "fails")
+        self.assertEqual(E.rule({"stage": "A", "setup_cold_min": 45})["verdict"], "fails")
+        self.assertEqual(E.rule({"error": "x"})["verdict"], "invalid")
+
+    def test_lean_arm_attribution(self):
+        import lean_arm as L, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
+            f.write("import X\n\ntheorem a : True := by\n  sorry\n\ntheorem b : 1 = 2 := by\n  sorry\n")
+        spans = L.theorem_lines(f.name)
+        self.assertEqual(spans, [("a", 3, 5), ("b", 6, 7)])
+        out = "M/V.lean:6:8: error: unknown x\nM/V.lean:4:2: warning: declaration uses 'sorry'\n"
+        self.assertEqual(L.failed_theorems(out, spans, "M/V.lean"), {"b"})   # warnings do not count
+
     def test_route_select_known_answer(self):
         import random, route_select as R
         try:
