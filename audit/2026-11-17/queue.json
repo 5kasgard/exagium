@@ -31983,7 +31983,7 @@
   {
    "id": "K128",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "high",
    "batch": "B1",
@@ -32011,6 +32011,14 @@
      "from": null,
      "to": "open",
      "result": "filed from K123's result"
+    },
+    {
+     "at": "2026-12-02T08:08:52Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "holds (rule fixed before the run): experiment.yml run 46836183474. tasks/minif2f train = set.mm 58e397f's 48,492 proved theorems in the task's form (renamed tr.<label>; 4 with a miniF2F conclusion left out); 200 of 200 random train items verify with check.py's functions (1.4 s each); runner/run.py unedited ran with the split in place (262.5 s, floor 0). PR #317 merged. The runner.yml step moves to K129 (once a candidate beats the floor).",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
