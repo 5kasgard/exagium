@@ -104,6 +104,13 @@ class Contract(unittest.TestCase):
         thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
         self.assertEqual(M.rule(thin)["verdict"], "fails")
         self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+    def test_minif2f_closure_rule(self):
+        import minif2f_closure as C
+        self.assertEqual(C.rule({})["verdict"], "invalid")
+        zero = {"dev_statements_checked": 1, "train_theorems_checked": 1, "statements_proved": 0}
+        self.assertEqual(C.rule(zero)["verdict"], "fails")
+        self.assertEqual(C.rule(dict(zero, statements_proved=1))["verdict"], "holds")
+
     def test_lean_arm_rule(self):
         import lean_arm as L
         ok = {"stage": "B", "setup_cold_min": 12.0, "cache_bytes": 4 * 2**30,
