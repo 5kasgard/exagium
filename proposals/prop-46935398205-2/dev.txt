@@ -1,0 +1,12 @@
+FAILED: prop-46935398205-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 207, in <module>
+    main()
+  File "/w/train.py", line 190, in main
+    w0, w, V = train_fm(train_X, train_y, C, k, epochs_tune, rng_k)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 147, in train_fm
+    gw0 += l2 * w0
+           ^^
+NameError: name 'l2' is not defined. Did you mean: 'L2'?
+

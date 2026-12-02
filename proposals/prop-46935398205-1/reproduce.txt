@@ -1,0 +1,12 @@
+FAILED: prop-46935398205-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    grads = backward(Xb, yb, logits, H, col, pooled, emb, W_conv, b_conv, W_fc, b_fc)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 87, in backward
+    grad_W_conv_flat = col.transpose(0, 2, 1).reshape(-1, F).T @ grad_H.reshape(N * 14, F)  # Wrong shape logic
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 896 is different from 1344)
+
