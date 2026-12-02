@@ -1,0 +1,9 @@
+FAILED: prop-46891696470-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    h = (h * 31 + b) & 0xFFFFFFFF
+         ~~~~~~~^~~
+OverflowError: Python integer 82287508839 out of bounds for uint8
+
