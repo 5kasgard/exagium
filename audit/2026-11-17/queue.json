@@ -32322,7 +32322,7 @@
    "id": "K132",
    "title": "Run experiment lean_arm (K127)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32351,6 +32351,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.816; controls 0.997/0.001"
+    },
+    {
+     "at": "2026-12-02T09:04:46Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "lean_arm (rule fixed in a2bad028) fails, run 46842524263: cold setup 1.65 min, 9.5 GiB on disk > a 5 GiB gate that assumed Actions-cache storage; lean_arm_elaborate (gate fitted to that measurement, fixed in 4b1e914b before its run) holds, run 46843018314: google-deepmind/miniF2F f0a20e1 (Lean 4.27) cold setup 1.73 min, valid 256/256 and test 244/244 elaborate, about 0.04 s each. PR #323 merged.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
