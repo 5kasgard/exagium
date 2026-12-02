@@ -31692,7 +31692,7 @@
    "id": "K120",
    "title": "Run experiment feedback_mode (K101)",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "K101",
    "generated_at": "2026-12-02T02:28:45Z",
@@ -31737,6 +31737,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T22:46:19Z",
+     "worker": "claude-shift",
+     "result": "Moot: parent K101 was decided at 08:50Z 2026-12-02 by exact computation (design B rejected at criterion 1; audit/notes/2026-12-02/k101-decision.md); this run started 4 min later on K119's specified stub and went invalid (run 46845766478). Nothing left for it to decide. Cause fixed: PR #329 (dispatcher skips experiments whose parent is closed). Design A continues as K138.",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
