@@ -25,7 +25,7 @@ kernel type on x86, and text weights now match byte for byte across two CPU fami
 - `run.py`: `evaluate` (dev; test only under a ledger plan) and `reproduce` (train twice, compare).
 - `jail.py`, `limits.c`: the hardened jail. `q55.py`: the cross-host weights test.
 - `records.py`: the record format. `checkers/label.py`: the built-in label checker.
-- `candidates/`: `majority`, `label-gbdt`, `label-knn`, `label-linear`, `label-mlp16`, `label-mlp2l`, `label-wisard` (any label task); `label-ngram` (P5's text proposal, P5d), `label-kn` (Kneser-Ney reference, P5d) (text only); `sat-zeros`, `sat-walksat`, `online-logreg` (labelled-feedback mode only, see the contract; K99).
+- `candidates/`: `majority`, `label-gbdt`, `label-knn`, `label-linear`, `label-mlp16`, `label-mlp2l`, `label-wisard` (any label task); `label-ngram` (P5's text proposal, P5d), `label-kn` (Kneser-Ney reference, P5d) (text only); `sat-zeros`, `sat-walksat`, `online-logreg` (labelled-feedback mode only, see the contract; K99); `proof-unknown` (minif2f's floor: answers '?', K123).
 - `../tasks/`: `build.py` (all tasks, downloads pinned by sha256), one `card.json` per task, `sat/check.py`.
 - `../.github/workflows/runner.yml`: builds each task, runs the tests, reproduces and scores on dev (manual; no secrets).
 

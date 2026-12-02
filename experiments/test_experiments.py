@@ -20,6 +20,27 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_minif2f_task_checker_guards(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tasks", "minif2f"))
+        import check as C, source as S
+        stmt, proof = S.split_proof("${ a.0 $e |- ph $. a $p |- ph $= a.0 $. $}")
+        self.assertEqual((stmt, proof), ("${ a.0 $e |- ph $. a $p |- ph $= ? $. $}", "a.0"))
+        self.assertEqual(S.split_proof(stmt), (stmt, None))
+        self.assertEqual(C.splice(stmt, b"a.0"), "${ a.0 $e |- ph $. a $p |- ph $= a.0 $. $}")
+        for bad in (b"", b"a.0 $. x $a |- ps", b"a.0\x00", "\u00e9".encode()):   # empty, '$', control byte, non-ASCII
+            self.assertIsNone(C.splice(stmt, bad))
+        self.assertIsNone(C.splice(stmt.replace("? $.", "x $."), b"a.0"))   # no '?' slot: nothing to fill
+
+    def test_minif2f_task_rule(self):
+        import minif2f_task as T
+        ok = {"question_ones": 0, "dollar_ones": 0, "cut_ones": 0, "shipped_ones": 40, "shipped_proofs": 45,
+              "run_py_exit": 0, "floor_mean": 0, "run_py_seconds": 1.0}
+        self.assertEqual(T.rule(ok)["verdict"], "holds")
+        self.assertEqual(T.rule(dict(ok, cut_ones=1))["verdict"], "fails")
+        self.assertEqual(T.rule(dict(ok, run_py_exit=1, run_py_tail="x"))["verdict"], "fails")
+        self.assertEqual(T.rule(dict(ok, shipped_ones=0))["verdict"], "invalid")
+        self.assertEqual(T.rule({"error": "task not built: x"})["verdict"], "invalid")
+
     def test_minif2f_unescape(self):
         import minif2f_statements as M
         new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"

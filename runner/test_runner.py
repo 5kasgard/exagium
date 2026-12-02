@@ -125,7 +125,7 @@ class ReadmeListsAllCandidates(unittest.TestCase):
         # (online-logreg, PR #271 for K99) is not one yet, the same rule as propose.families() (PR #275)
         families = sorted([d for d in os.listdir(cand_dir)
                            if os.path.isfile(os.path.join(cand_dir, d, "train.py"))])
-        self.assertEqual(len(families), 12, f"expected 12 families, found {families}")
+        self.assertEqual(len(families), 13, f"expected 13 families, found {families}")   # 13th: proof-unknown (K123)
         readme = open(os.path.join(HERE, "README.md")).read()
         # Extract the candidates line from the Parts section
         m = re.search(r"`candidates/`:([^.\n]+)", readme)
