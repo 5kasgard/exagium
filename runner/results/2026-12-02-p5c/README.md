@@ -15,17 +15,18 @@ are the runs' `confirm` artifacts, unchanged; `overlap.py` and `overlap-text.jso
 **Check added after the run (not one of the fixed rules): window overlap.** Text items are 16-byte windows cut at random
 places in one text, and the 80/20 cut is random, so 1,560 of the 4,800 held-out targets lie inside a kept item's window.
 The n-gram proposals count n-grams inside their inputs, so on those items they have seen the target in context. That leak
-is real and explains most of rule 3's sign: the leader scores 0.567 on those items and 0.523 on the rest; gbdt 0.415 and
+is real but small, and it does not explain rule 3's sign: on the clean items the proposals still rose 0.013 more than
+the baselines from dev. The leader scores 0.567 on the overlapping items and 0.523 on the rest; gbdt 0.415 and
 0.398. On the 3,240 items with no overlap, every proposal still holds rule 1: the leader is +0.126 ± 0.0079 over gbdt
 (16 SE), the fifth +0.049 ± 0.0085 (5.8 SE). The dev split (a separate region of the text, no such overlap) gave the
 leader +0.108 over gbdt. `overlap.py` rebuilds the positions and checks them against `tasks/text/card.json`'s digests.
 
 ## Optdigits: one of five holds, narrowly
-- **Rule 1: 1 of 5.** prop-46768330808-0 reads 0.9843 against gbdt 0.9703: +0.0140 ± 0.0065 (2.15 SE; the rule needs
+- **Rule 1: 1 of 5.** prop-46768330808-0 reads 0.9843 against gbdt 0.9703: +0.0140 ± 0.0065 (2.14 SE; the rule needs
   more than 2), +2.4 SE over mlp16, +3.0 SE over linear. The other four (identical scores, 0.9738) are within 1 SE of gbdt.
 - **Rule 2: 1 of 5 advances** (the same one). It costs 263,447 Ir/item, 6.2× gbdt: more accurate, much dearer.
 - **Rule 3: winner's curse, in direction.** The five dropped 0.013 from dev; baselines 0.006; excess 0.0068.
-- 573 items and a 2.15 SE margin: one more split could easily read it as a tie, as P5b's leader did.
+- 573 items and a 2.14 SE margin: one more split could easily read it as a tie, as P5b's leader did.
 
 ## Forecasts (made before the runs)
 | forecast | p | outcome | Brier |
