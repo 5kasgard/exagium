@@ -33189,7 +33189,7 @@
    "id": "R113",
    "title": "What are the published cold-start/installation, cache-fill, per-statement checking costs and proof success rates for Lean 4, Isabelle/HOL, HOL Light, and Metama",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K127",
    "generated_at": "2026-12-02T09:40:37Z",
@@ -33216,7 +33216,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T09:40:39Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.971; controls 0.993/0.003"
+    }
+   ]
   }
  ],
  "batches": [
