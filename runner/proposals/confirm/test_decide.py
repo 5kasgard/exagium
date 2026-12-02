@@ -45,5 +45,28 @@ class Rules(unittest.TestCase):
         self.assertIn("**0 of 5** hold", txt)
 
 
+
+class OtherTask(unittest.TestCase):
+    """P5c: the same rules on another task, with its own candidates and its own baseline dev scores for rule 3."""
+    def test_text_candidates_and_text_baselines(self):
+        props = ["prop-1-0", "prop-2-0"]
+        base = {"label-gbdt": cand([1] * 160 + [0] * 240, 130000), "label-mlp16": cand([1] * 130 + [0] * 270, 10000),
+                "label-linear": cand([1] * 135 + [0] * 265, 7000)}
+        r = dict(base, **{"prop-1-0": cand([1] * 200 + [0] * 200, 40000), "prop-2-0": cand([1] * 150 + [0] * 250, 3000)})
+        with tempfile.TemporaryDirectory() as d:
+            cp, bp = os.path.join(d, "c.json"), os.path.join(d, "b.md")
+            json.dump({"candidates": r}, open(cp, "w"))
+            open(bp, "w").write("| prop-1-0 | text | True | True | True | 0.4998 ± 0.0065 | x | 1 | 1 |\n"
+                                "| prop-2-0 | text | True | True | True | 0.4527 ± 0.0064 | x | 1 | 1 |\n")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                decide.main(cp, bp, "text", props)
+        txt = out.getvalue()
+        self.assertIn("P5c decision, text", txt)
+        self.assertIn("**1 of 2** hold", txt)          # 0.50 vs gbdt 0.40 holds; 0.375 does not
+        self.assertNotIn("prop-44492370928-2", txt)     # P5b's digits candidates are not decided here
+        # rule 3 uses text's baseline dev scores: gbdt dropped 0.3923 - 0.40, so a negative baseline drop appears
+        self.assertIn("baselines -0.", txt)
+
 if __name__ == "__main__":
     unittest.main()
