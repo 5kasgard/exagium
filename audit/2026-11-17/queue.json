@@ -33122,7 +33122,7 @@
    "id": "R112",
    "title": "How do independent security reviewers structure component-specific briefs and reproduce findings before filing them in adversarial audits of deployment actuator",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q88",
    "generated_at": "2026-12-02T09:22:12Z",
@@ -33149,7 +33149,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-02T09:22:14Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.660; controls 0.988/0.002"
+    }
+   ]
   }
  ],
  "batches": [
