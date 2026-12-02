@@ -58,9 +58,23 @@ Everything runs on free compute: GitHub Actions runners (2 runner types; loop on
 | Nov 26 | The system's clock moved off GitHub's scheduler, which fired 0 times in 6–7 h for `schedules.yml` and `sandbox-eval.yml` (2 for `dash-snapshot.yml`): four Cloudflare cron triggers in `forge-act` now dispatch them. After the move, `schedules.yml` ran every hour at :05 from 04:05 to 08:05 UTC and `dash-snapshot.yml` every hour at :41, all green | PR #218; Actions runs of schedules.yml and dash-snapshot.yml, 2026-11-26 (event workflow_dispatch) |
 | Nov 26 | Can an online learner beat a static one on a drifting stream? (P3, queue K89, rule fixed first) **Yes:** on the drift task's test block a prequential online logistic model scored 0.915, the static model 0.449, majority 0.529 (difference 0.466, bootstrap p2.5 0.441; rule: at least 0.10) | `experiments/drift_online.py`, experiment.yml run 45907417078 |
 | Dec 2 | Online learners can now be runner candidates (P3, queue K98-K100): the runner's labelled-feedback mode gives an `online-*` candidate each item's key after its answer and checks at 5 seeded cuts that no answer used a later key. The reference candidate (`runner/candidates/online-logreg`) reproduces K89's 0.915 exactly when it streams dev then test; scored under the mode on dev it gets 0.945, not flagged (local run, confine jail). Not yet judged: K101's pre-registered rule (controls flagged in 20 seeded runs, test-split score) decides whether the mode is kept. Also measured: lost queue-claim races are 0.5-1.7% of worker runs a week, under Q87's 5% rule, so the queue file is not sharded | PRs #295, #302; `audit/notes/2026-12-02/q87-queue-churn.md` on the pilot branch |
+| Dec 2 | Do the proposer's new leaders hold on data the selection never saw? (P5c, plan fixed first) **On text, yes:** all 5 top proposals are above every family on a held-out 20% of train; the best, an n-gram character model, is +0.134 ± 0.006 over gbdt (21 SE) at 0.46× its instructions, and +0.126 ± 0.008 on the 3,240 items with no window overlap (a check added after the run). On digits, 1 of 5, narrowly (+2.15 SE; the rule needs 2) and at 6.2× gbdt's instructions; the other four tie gbdt. Forecasts' mean Brier 0.277 | `runner/results/2026-12-02-p5c/`; runs 46792188966, 46792204554 |
 
 ## Best result so far
-On one task (optdigits), dev data only (the test set is spent), one host, one session: direction, not a claim. **It does not carry over:** with one generic program per family, the logic-gate network costs 0.47× mlp16's instructions per item on digits, 2.1× on next-character text and 1.3× on UCI Adult, and it is last or near last on accuracy on both (`transfer/results/2026-11-18/`).
+**A proposal confirmed above every family on held-out data (P5c, 2026-12-02).** On next-character text (tinyshakespeare,
+16 bytes of context), a free model's proposal, an interpolated n-gram character model, beats the strongest family
+(gradient-boosted trees) on a held-out 20% of train the selection never scored: 0.538 against 0.403, +0.134 ± 0.006,
+at 0.46× gbdt's instructions per item. On the items whose target does not overlap a training window it is still
++0.126 ± 0.008. One task, one split, one host; dev selection removed, not every fit to train
+(`runner/results/2026-12-02-p5c/`; run 46792188966).
+
+| text, held-out 20% of train | accuracy | instructions per item |
+|---|---|---|
+| prop-46084072558-2 (n-gram, proposed by a free model) | 0.538 | 40,533 |
+| label-gbdt (strongest family) | 0.403 | 88,068 |
+| label-mlp16 | 0.339 | 10,130 |
+
+Earlier, on one task (optdigits), dev data only (the test set is spent), one host, one session: direction, not a claim. **It does not carry over:** with one generic program per family, the logic-gate network costs 0.47× mlp16's instructions per item on digits, 2.1× on next-character text and 1.3× on UCI Adult, and it is last or near last on accuracy on both (`transfer/results/2026-11-18/`).
 
 | | dev accuracy | instructions per image | large-N cost per image |
 |---|---|---|---|
