@@ -32759,7 +32759,7 @@
    "id": "R108",
    "title": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unificati",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K135",
    "generated_at": "2026-12-02T08:54:08Z",
@@ -32786,7 +32786,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T08:54:12Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.996; controls 0.995/0.002"
+    }
+   ]
   }
  ],
  "batches": [
