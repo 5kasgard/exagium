@@ -44,7 +44,7 @@ def main(out, bundles, readers):
         print(spec, json.dumps(tot))
     base = rows[readers[0]]["decider_kept"]
     for spec, t in rows.items():
-        t["qualifies"] = t["reader_fail"] == 0 and t["decider_kept"] >= 0.8 * base
+        t["qualifies"] = base > 0 and t["reader_fail"] == 0 and t["decider_kept"] >= 0.8 * base
     json.dump({"baseline": readers[0], "rule": __doc__.split("Rule fixed before the run")[1].strip(), "readers": rows},
               open(os.path.join(out, "summary.json"), "w"), indent=1)
     return 0

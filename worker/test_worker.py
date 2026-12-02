@@ -1876,3 +1876,23 @@ class ChooseModel(unittest.TestCase):
         good = self.rec(cost=2.0)
         cheap_bad = self.rec(agree=26, cost=1.0)
         self.assertEqual(tier.choose({"good": [good, good], "bad": [cheap_bad, cheap_bad]}), "good")
+
+
+class ReaderBakeZeroBaseline(unittest.TestCase):
+    """K116: a zero baseline must not make every reader qualify."""
+
+    def test_zero_baseline_qualifies_no_reader(self):
+        import reader_bake as RB, tempfile
+        bundle, out = tempfile.mkdtemp(), tempfile.mkdtemp()
+        with open(os.path.join(bundle, "search.json"), "w") as f:
+            f.write("{}")
+
+        def fake_read(d):
+            with open(os.path.join(d, "read.json"), "w") as f:
+                json.dump({"model_fail": [], "reading": {"claims": []}, "check": {"keep": []}}, f)
+            open(os.path.join(d, "calls.jsonl"), "w").close()
+
+        with unittest.mock.patch.object(RB.rj, "read", side_effect=fake_read):
+            self.assertEqual(RB.main(out, [bundle], ["a,1", "b,2"]), 0)
+        summary = json.load(open(os.path.join(out, "summary.json")))
+        self.assertEqual([r["qualifies"] for r in summary["readers"].values()], [False, False])
