@@ -32239,7 +32239,7 @@
    "id": "K133",
    "title": "Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32299,6 +32299,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-02T07:51:39Z",
+     "worker": "worker-46836109485",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -32306,7 +32314,10 @@
     "analysis": 0.444
    },
    "work_types_key": "68ead5d7ad0ed12e",
-   "work_types_at": "2026-12-02T07:32:54Z"
+   "work_types_at": "2026-12-02T07:32:54Z",
+   "claimed_by": "worker-46836109485",
+   "claimed_at": "2026-12-02T07:51:39Z",
+   "lease_until": "2026-12-02T09:51:39Z"
   },
   {
    "id": "K134",
