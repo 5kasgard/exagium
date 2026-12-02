@@ -376,5 +376,35 @@ class FamiliesSkipUnbuilt(unittest.TestCase):
             finally:
                 propose.ROOT = old
 
+
+class PerItem(unittest.TestCase):
+    """K125: one proposal's per-item scores and outputs kept beside result.json."""
+    def test_extract_only_the_named_candidate(self):
+        import peritem
+        dev = {"task": "text", "split": "dev", "run_id": 7, "candidates": {
+            "majority": {"mean": 0.1, "items": [{"score": 0}], "output_b64": "AA=="},
+            "prop-1-0": {"mean": 1.0, "se": 0.0, "items": [{"score": 1, "x": 9}], "output_b64": "AQ=="}}}
+        out = peritem.extract(dev, "prop-1-0")
+        self.assertEqual((out["candidate"], out["task"], out["n"]), ("prop-1-0", "text", 1))
+
+    def test_pack_round_trip(self):
+        import base64, peritem
+        recs = [b"a", b"b", b"c", b"d", b"e", b"f", b"g", b"h", b"i"]
+        b64 = base64.b64encode(b"".join(len(r).to_bytes(4, "little") + r for r in recs)).decode()
+        scores = [1, 0, 1, 1, 0, 0, 0, 1, 1]   # nine items: the bits cross a byte
+        p = peritem.pack(scores, b64)
+        self.assertEqual((p["output_width"], "scores" in p), (1, False))
+        self.assertEqual(peritem.unpack(p), (scores, recs))
+        ragged = [b"ab", b"c"]   # records of different lengths and partial scores keep the plain forms
+        b64r = base64.b64encode(b"".join(len(r).to_bytes(4, "little") + r for r in ragged)).decode()
+        p = peritem.pack([0.5, 1], b64r)
+        self.assertEqual((p["scores"], "output_b64" in p), ([0.5, 1], True))
+        self.assertEqual(peritem.unpack(p), ([0.5, 1], ragged))
+
+    def test_nothing_when_unscored(self):
+        import peritem
+        self.assertIsNone(peritem.extract({"candidates": {"prop-1-0": {"mean": 0}}}, "prop-1-0"))
+        self.assertIsNone(peritem.extract({}, "prop-1-0"))
+
 if __name__ == "__main__":
     unittest.main()

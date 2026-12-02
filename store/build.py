@@ -17,6 +17,7 @@ Status is derived, never set by hand: seeded (outside source only), stubbed (exi
 evaluated (has a measure). Grow and prune rules come later, from measured spread (forge-library doc).
 """
 import argparse
+import base64
 import glob
 import json
 import os
@@ -124,6 +125,9 @@ def ingest_proposals(db, repo, ref):
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
     results = [n for n in names if n.endswith("/result.json")]
     blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, results)) if results else b""
+    per = [n for n in names if n.endswith("/peritem.json")]   # K125: kept by propose.yml from 2026-12-02 on
+    per_blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, per)) if per else b""
+    peritem = {path.split("/")[1]: r for path, r in zip(per, split_batch(per_blobs))}
     for path, r in zip(results, split_batch(blobs)):
         name = path.split("/")[1]
         node(db, "part:" + name, "part", kind_of(name), LANE, ref + ":" + path)
@@ -134,8 +138,23 @@ def ingest_proposals(db, repo, ref):
         db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
                    (name, "part:" + name, "task:" + r["task"], "dev", None, r["mean"], r.get("se"),
                     r.get("ir_per_item"), r.get("ns_per_item"), LANE, ref + ":" + path))
-        # per-item outputs of proposals are not kept on the branch: counted as debt, not invented
-        db.execute("insert into skipped values (?,?)", (ref + ":" + path, "no per-item scores"))
+        items = unpack_peritem(peritem.get(name))
+        if not items:   # scored before K125 kept per-item outputs: counted as debt, not invented
+            db.execute("insert into skipped values (?,?)", (ref + ":" + path, "no per-item scores")); continue
+        # the run is the proposal's own scoring run; every proposal of a task is scored on the same dev split, so
+        # proposals compare item by item with each other (baselines come from the runner results' own runs)
+        db.executemany("insert into item values (?,?,?,?,?,?)",
+                       ((name, "part:" + name, "task:" + r["task"], "dev", i, sc) for i, sc in enumerate(items)))
+
+
+def unpack_peritem(p):
+    """Scores from runner/proposals/peritem.py's packed form (bits for 0/1 scores, a list otherwise)."""
+    if not p or "n" not in p:
+        return None
+    if "score_bits" in p:
+        bits = base64.b64decode(p["score_bits"])
+        return [(bits[i // 8] >> (i % 8)) & 1 for i in range(p["n"])]
+    return p.get("scores")
 
 
 def input_lines(ref, paths):

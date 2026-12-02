@@ -137,6 +137,7 @@ jobs:
               tail -n 5 "out/$k/reproduce.txt" "out/$k/dev.txt" || true
             fi
             python3 -I runner/proposals/judge.py one "$name" "$st" "out/$k/reproduce.json" "out/$k/dev.json" "out/$k/result.json" "$task"
+            python3 -I runner/proposals/peritem.py "out/$k/dev.json" "$name" "out/$k/peritem.json" || true   # K125: per-item scores for the store
           done
           # keep the proposal's folder name inside the artifact (a marker file one level up sets the artifact's root)
           mkdir -p staged && cp -r "out/$K" "staged/$K" && echo "$K" > "staged/k-$K.txt"
@@ -195,7 +196,7 @@ jobs:
             for k in $(seq 0 $((N - 1))); do
               [ -f "replies/$k/task" ] || continue
               d="$P/proposals/prop-$SRC-$k"; mkdir -p "$d"
-              for f in task prompt.md reply.md reproduce.txt dev.txt result.json; do   # at most 2 MB each (review 44486820706, 6)
+              for f in task prompt.md reply.md reproduce.txt dev.txt result.json peritem.json; do   # at most 2 MB each (review 44486820706, 6)
                 [ -f "$src/$k/$f" ] && [ "$(stat -c %s "$src/$k/$f")" -le 2000000 ] && cp "$src/$k/$f" "$d/" || true
               done
               for r in "$src/$k"/records/*.json; do   # the counter records behind the board's Ir numbers (GLM F055)
