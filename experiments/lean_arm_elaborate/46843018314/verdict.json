@@ -1,0 +1,13 @@
+{
+ "name": "lean_arm_elaborate",
+ "plan": "Why a second rule: lean_arm (rule fixed in a2bad028 before its run) failed on its cache gate, run 46842524263: cold setup 1.65 min (Mathlib cache 1.5 min, imports 0.14 min) but 9.5 GiB on disk against a 5 GiB gate. That gate assumed the setup would be stored in GitHub's Actions cache (10 GB per repository); a 1.65-minute cold start needs no cache, and the disk is a throwaway runner's (78 GiB free in that run), so the gate measured a cost the arm does not pay. The failed record stands; this file fixes the gate before its own run (AGENTS.md: rules must fit the measured system) and runs stage B, which lean_arm skipped. Same method as lean_arm.run() (google-deepmind/miniF2F f0a20e1, elan v4.5.0), stage B always run. Rule, fixed before the run: holds if cold setup is at most 30 minutes, disk use stays under the runner's free space, and at least 200 statements elaborate in each split (Valid.lean 256, Test.lean 244). Fails otherwise; invalid if a tool cannot be fetched.",
+ "file": "experiments/lean_arm_elaborate.py",
+ "file_commit": "4b1e914b19023cd08f9e5a14585f21b3942830d1 2026-12-02T18:37:31+10:00",
+ "content_sha256": "25bdb8a688c30c3218e9086d48bd36a2be0bf8526862075ab4b9968b213037d2",
+ "started": "2026-12-02T08:37:52Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "cold setup 1.73 min; valid 256 of 256, test 244 of 244 elaborate; 0.042 s/statement"
+ },
+ "finished": "2026-12-02T08:39:57Z"
+}
