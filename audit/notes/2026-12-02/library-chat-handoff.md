@@ -108,3 +108,15 @@ question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no cal
 1. K128 (minif2f train split), then a first prover candidate above the floor.
 2. K127 stage A (Lean setup cost on CI).
 3. K126 (framework lane: bubblewrap; candidate form).
+
+## Continued (fourth round)
+- **K128 holds** (run 46836183474, PR #317 merged after `unit` passed): minif2f's train split is set.mm's 48,492 proved
+  theorems in the task's form; 4 with a miniF2F conclusion left out (leakage guard); 200 of 200 random items verify;
+  runner/run.py unedited ran with it (262.5 s, floor 0). K128 done.
+- K129 filed: a first prover candidate above the floor (prior art first; one-step closure, then bounded search, then a
+  learned ranking), then minif2f in runner.yml (owner merge).
+
+## Open, in order (updated)
+1. K129 (first prover above the floor).
+2. K127 stage A (Lean setup cost on CI).
+3. K126 (framework lane: bubblewrap; candidate form).
