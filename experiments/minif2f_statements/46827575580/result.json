@@ -1,0 +1,37 @@
+{
+ "setmm_sha256": "98e5bda245eb87cba1dd6ad92974f057dc9c5caefa74a8f1b1fd60f20d9a5c26",
+ "baseline_exit": 0,
+ "baseline_lines": 1,
+ "control_good": true,
+ "control_bad": false,
+ "openai/valid": {
+  "files": 244,
+  "well_formed": 243,
+  "not_well_formed": [
+   "amc12a-2002-p21.mm"
+  ]
+ },
+ "openai/test": {
+  "files": 244,
+  "well_formed": 243,
+  "not_well_formed": [
+   "aime-1994-p3.mm"
+  ]
+ },
+ "facebookresearch/valid": {
+  "files": 244,
+  "well_formed": 242,
+  "not_well_formed": [
+   "amc12a-2002-p21.mm",
+   "imo-1962-p4.mm"
+  ]
+ },
+ "facebookresearch/test": {
+  "files": 244,
+  "well_formed": 242,
+  "not_well_formed": [
+   "aime-1994-p3.mm",
+   "imo-2019-p1.mm"
+  ]
+ }
+}

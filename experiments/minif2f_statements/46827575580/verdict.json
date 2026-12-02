@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_statements",
+ "plan": "Question: K123's first proof task would use miniF2F's Metamath statements, but upstream ships each one commented out with a '?' proof, and a Metamath list post (Dec 2022) knew of no check of them; the two upstreams (openai 4e433ff, facebookresearch e4f1130) differ on 31 of 488 files. Some files are plain, uncommented Metamath (a few with proofs); they are used as they are. Method: for each upstream and split (valid, test; 244 each), un-escape each statement (inside its $( $) comment, '@' stands for '$'), append it alone to set.mm pinned at 58e397f, and run metamath-knife built from its v0.3.9 commit with -g -p (check grammar, parse every statement); no proof is checked, so '?' proofs are not errors. A statement is well-formed if the run's output and exit equal the run on set.mm alone. Controls, fixed: set.mm alone must give exit 0; a known-good statement (|- ph from |- ph) must pass and a known-bad one (|- ( ph -> )) must be flagged. Rule, fixed before the run: holds if, for at least one upstream, at least 200 of 244 statements are well-formed in each split; the upstream with more well-formed statements is then pinned for the task (ties: facebookresearch, the maintained fork). Fails otherwise: Metamath miniF2F is dropped as K123's source and another verifier-scored source is chosen. Invalid if a control fails, or the data or verifier cannot be fetched or built. 200 of 244 (82%) is chosen so each split keeps at least 200 items, enough to tell candidates 5 points apart (SE at most 0.035).",
+ "file": "experiments/minif2f_statements.py",
+ "file_commit": "06ae9451f1474a44be2b63b2fd1637c1a4a4f634 2026-12-02T16:48:43+10:00",
+ "content_sha256": "23ca71fd1c6a5afe52bf84ff94804df351db0334984309bc8453a63186d7da55",
+ "started": "2026-12-02T06:49:05Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "pin openai: {'openai': [243, 243], 'facebookresearch': [242, 242]}"
+ },
+ "finished": "2026-12-02T06:56:52Z"
+}
