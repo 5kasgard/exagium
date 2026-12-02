@@ -66,6 +66,19 @@ class Judge(unittest.TestCase):
             self.assertFalse(v["reproduced"]); self.assertFalse(v["valid"])
             self.assertFalse(judge.one("p", "not extracted: missing", rep, dev)["valid"])
 
+    def test_the_task_bar_is_judged_where_one_is_set(self):   # P5d: label-kn on text
+        with tempfile.TemporaryDirectory() as d:
+            rep, dev = self.write(d, [1] * 90 + [0] * 10, [1] * 20 + [0] * 80, [1] * 60 + [0] * 40)
+            self.assertNotIn("beats_bar", judge.one("p", "extracted", rep, dev))   # task "t" has no bar
+            r = json.load(open(dev)); r["task"] = "text"
+            for bar, beats in (([1] * 95 + [0] * 5, False), ([1] * 70 + [0] * 30, True)):
+                r["candidates"]["label-kn"] = {"items": items(bar)}
+                json.dump(r, open(dev, "w"))
+                v = judge.one("p", "extracted", rep, dev)
+                self.assertEqual((v["bar"], v["beats_bar"]), ("label-kn", beats))
+            del r["candidates"]["label-kn"]; json.dump(r, open(dev, "w"))
+            self.assertNotIn("beats_bar", judge.one("p", "extracted", rep, dev))   # bar not scored: no verdict
+
     def test_unequal_item_lists_are_not_valid(self):
         with tempfile.TemporaryDirectory() as d:
             rep, dev = self.write(d, [1] * 90, [1] * 20 + [0] * 80, [1] * 60 + [0] * 40)
