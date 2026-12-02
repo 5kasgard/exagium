@@ -45,7 +45,7 @@ directly, outside the runner's scored path, on the same card and record files, t
 direct run and the runner produce different output bytes or scores; the procedure and comparison are kept with the
 run's results.
 
-## Labelled-feedback (prequential) mode: proposed, not built (queue K91, after K89)
+## Labelled-feedback (prequential) mode: design B built (K100, 2026-12-02), not yet judged by K101's rule
 K89 held of record (experiment.yml run 45907417078): on the drift task's test block a prequential online model scored
 0.915, the static one 0.449, majority 0.529. Online families can only be candidates if `infer` sees each item's key
 after it answers. Two designs; the data decides between them, not this file.
@@ -56,6 +56,10 @@ after it answers. Two designs; the data decides between them, not this file.
   byte-identical to the original run. A candidate that reads k_i to answer item i changes out_m at any cut m where
   it does so. In this mode the "items independent" reorder check does not apply (order is the task); the cut check
   replaces it. Code: `runner/feedback.py` (K98), runner wiring (K100), reference candidate (K99).
+  As built (K100): only candidates named `online-*` get the interleaved input, and only on a card with
+  `"feedback": true` (an `online-*` candidate on another card is refused); the card's baselines get the split's items
+  alone, as before. Changed key = the label byte flipped. Timing rounds re-run the same interleaved file (no permutation)
+  and require the scored output. A flagged candidate is reported with `invalid: true` and no `above_floor`.
 - **A, lockstep pipe (prevents; costs more).** The runner writes k_i to `infer`'s stdin only after reading out_i.
   It changes the jail's and the counter's I/O (`runner/jail.py`, `counter/count.py`: guard paths, owner merges).
   Built only if B fails its rule.

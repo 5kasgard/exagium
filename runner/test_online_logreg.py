@@ -1,7 +1,7 @@
 """online-logreg (queue K99): train.py warm start + infer.c in the labelled-feedback mode, on a synthetic stream."""
 import json, os, random, shutil, struct, subprocess, sys, tempfile, unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidates", "online-logreg")   # here, not in the candidate folder: run.py cand() refuses extra files there
 D = 4
 
 
