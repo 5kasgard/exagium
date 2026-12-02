@@ -1,0 +1,9 @@
+FAILED: prop-46964625716-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    grad = grad * (x > 0)  # ReLU after conv3
+           ~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,16,64) (64,64) 
+
