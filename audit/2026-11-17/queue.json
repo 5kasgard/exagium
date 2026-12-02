@@ -32478,7 +32478,7 @@
    "id": "K134",
    "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:33:42Z",
@@ -32498,7 +32498,7 @@
     "experiments/minif2f_train_size.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/minif2f_train_size.py with a PLAN string saying what is measured: the count of set.mm 58e397f proved theorems after the miniF2F exclusion, and how many of their statement-plus-proof texts fit the jail's read limit. run() uses metamath-knife to list the statements and export proofs (reuse the knife() pattern from minif2f_statements.py), applies tasks/minif2f/train_split.exclude, and returns JSON with the total, the kept count, the dropped count, and the number under the read limit. rule(result) returns holds when the under-limit count is at least 1000, fails when it is below that, and invalid when run() returned an error. Add a test in experiments/test_experiments.py that calls rule() on a fixed result dict for each verdict.",
+   "next": "Create experiments/minif2f_train_size.py with a PLAN string saying what is measured: the count of set.mm 58e397f proved theorems after the miniF2F exclusion, and how many of their statement-plus-proof texts fit the jail's read limit. run() uses metamath-knife to list the statements and export proofs (reuse the knife() pattern from minif2f_statements.py), applies tasks/minif2f/train_split.exclude, and returns JSON with the total, the kept count, the dropped count, and the number under the read limit. rule(result) returns holds when the under-limit count is at least 1000, fails when it is below that, and invalid when run() returned an error. Add a test in experiments/test_experiments.py that calls rule() on a fixed result dict for each verdict. PREVIOUS ATTEMPT REJECTED: 156 changed lines (over 80); model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K128",
     "worker/split.py"
@@ -32538,6 +32538,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T10:44:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #318 not merged: 156 changed lines (over 80); model verdict: reject; model: The diff adds file deletion (os.remove of a temp file) and a network-fetching cargo install from git that the item does not explicitly ask for, and it hard-codes JAIL_READ_LIMIT = 65536 as matching the jail's enforced limit without any "
     }
    ],
    "work_types": {
