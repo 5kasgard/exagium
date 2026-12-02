@@ -1,0 +1,87 @@
+"""Questions asked of the store (queue P11). Each is one query over store/forge.db, no hand-picked files.
+
+    python3 -I store/query.py [DB]      prints JSON: wins per task, coverage, debt
+
+wins: for each task and split, the latest run that kept per-item scores; per part its mean, cost
+(Ir/item) and how many items only it got right; the best single part; and the oracle (an item counts if any
+part got it right; with scores between 0 and 1, the mean of each item's best score). Only parts with per-item
+scores take part, and only runs where every part has the same number of items. A gap between oracle and best single says parts fail on different items: that difference
+is the signal P11 exists to keep (owner, 2026-11-19), not proof that a combination would reach the oracle.
+coverage: outside problem kinds with and without a Forge task. debt: records the store did not ingest, by reason.
+"""
+import json
+import sqlite3
+import sys
+
+RUNS = """
+create temp table it as
+  select i.task, i.split, i.idx, i.part, i.score from item i join runs r using (run, task, split);
+create index temp.it_k on it(task, split, idx);
+create temp table best as select task, split, idx, max(score) top from it group by 1,2,3;
+create temp table solo as
+  select it.task, it.split, it.part from it join best b using (task, split, idx)
+  where it.score = b.top and b.top > 0 group by it.task, it.split, it.idx having count(*) = 1;
+create temp table counts as select task, split, part, count(*) n from it group by 1,2,3;
+"""
+WINS = """
+select r.task, r.split, r.run, m.part, m.mean, m.se, m.ir_per_item,
+       (select count(*) from solo s where s.task=r.task and s.split=r.split and s.part=m.part) only_it,
+       (select avg(top) from best b where b.task=r.task and b.split=r.split) oracle
+from runs r
+join measure m on m.run=r.run and m.task=r.task and m.split=r.split
+join counts c on c.task=m.task and c.split=m.split and c.part=m.part
+where (select min(n) = max(n) from counts k where k.task=r.task and k.split=r.split)
+order by r.task, r.split, m.mean desc, m.ir_per_item is null, m.ir_per_item  -- ties: the cheaper part leads
+"""
+
+
+def best_without_items(db):
+    """Best mean per task and split among parts with no per-item scores (proposals): shown beside the wins, since
+    the best single part of the wins query is only the best of the parts that kept per-item scores."""
+    return {f"{t} {s}": {"part": p, "mean": m} for t, s, p, m in db.execute(
+        "select task, split, part, max(mean) from measure m where not exists (select 1 from item i"
+        " where i.run=m.run and i.part=m.part) group by 1,2")}
+
+
+def run_order(run):
+    """Newest first: numeric run ids (GitHub run ids grow) before any path used as an id, then by value."""
+    return (run.isdigit(), len(run), run)
+
+
+def wins(db):
+    out = {}
+    db.executescript("drop table if exists temp.runs; drop table if exists temp.it; drop table if exists temp.best;"
+                     " drop table if exists temp.solo; drop table if exists temp.counts;"
+                     " create temp table runs(task text, split text, run text);")
+    newest = {}
+    for task, split, run in db.execute("select distinct task, split, run from item"):
+        newest.setdefault((task, split), []).append(run)
+    db.executemany("insert into temp.runs values (?,?,?)",
+                   ((t, s, max(runs, key=run_order)) for (t, s), runs in newest.items()))
+    db.executescript(RUNS)
+    for task, split, run, part, mean, se, ir, only, oracle in db.execute(WINS):
+        t = out.setdefault(f"{task} {split}", {"run": run, "oracle": oracle, "parts": []})
+        t["parts"].append({"part": part, "mean": mean, "se": se, "ir_per_item": ir, "only_it_right": only})
+    for t in out.values():
+        t["best_single"] = t["parts"][0]["part"]
+        t["oracle_gap"] = t["oracle"] - t["parts"][0]["mean"]
+    return out
+
+
+def coverage(db):
+    rows = db.execute("select n.id, n.status, (select group_concat(e.src) from edge e where e.dst=n.id"
+                      " and e.rel='instance_of') from node n where n.axis='problem' order by n.id").fetchall()
+    return {"problem_kinds": len(rows), "with_forge_task": sum(1 for r in rows if r[2]),
+            "tasks_with_no_outside_kind": [r[0] for r in db.execute(
+                "select id from node where axis='task' and id not in"
+                " (select src from edge where rel='instance_of')")],
+            "covered": {r[0]: r[2] for r in rows if r[2]}}
+
+
+def debt(db):
+    return dict(db.execute("select reason, count(*) from skipped group by 1 order by 2 desc").fetchall())
+
+
+if __name__ == "__main__":
+    db = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else "store/forge.db")
+    print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db), "debt": debt(db)}, indent=1))
