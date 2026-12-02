@@ -58,3 +58,20 @@ review.yml run 46817299359, prompt router/review/2026-12-02-library-new-items.md
 gpt-oss-120b (Groq): DEFER K124. Rejected in part: its reason cites refusals the test "already shows", but no test
 has run (unsupported). Accepted: the cheaper test (import and one fit inside the jail) answers the same first
 question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no call.
+
+## Continued (same chat, later)
+- PR #309 merged by the owner (store in CI).
+- **K124 holds** (experiment.yml run 46825117754): scikit-learn 1.9.1 imports, fits and predicts inside the jail
+  unchanged, in confine mode: 0.91 s, 132 MB, adult dev 0.834 on 1,000 rows (label-gbdt all train 0.866). A no-cost dry
+  run first caught a harness bug (confine maps only command arguments). PR #312 merged after `unit` passed. K124 done;
+  follow-up K126 filed (bubblewrap mode; a framework candidate form in the contract).
+- **K125 built, PR #311 (needs the owner: propose.yml):** per-item scores and outputs kept beside each proposal's
+  result.json, packed (adult 9,989 bytes, text 7,415, lossless); the store ingests them.
+- **K123 data:** verifier speeds on set.mm (metamath-knife about 0.6 s, metamath.exe 3.3 s, checkmm 5-6 s, Python
+  about 15 s); miniF2F's Metamath statements are commented out and unchecked upstream; the two upstreams differ on 31 of
+  488. Stopped: installing metamath-knife in this workspace was refused by the permission check; owner decides.
+
+## Open, in order (updated)
+1. Owner: merge #311 (workflow lines); decide whether metamath-knife may be installed (here or in an experiment on CI)
+   for K123's statement check.
+2. K122 (router per input), K126 (framework lane), K123 once the verifier question is settled.
