@@ -33271,7 +33271,7 @@
    "id": "R111",
    "title": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked,",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q86",
    "generated_at": "2026-12-02T09:16:34Z",
@@ -33357,6 +33357,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-02T15:12:16Z",
+     "worker": "worker-46911645817",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -33375,7 +33383,10 @@
       "GitHub issue parked blocked status reason"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-46911645817",
+   "claimed_at": "2026-12-02T15:12:16Z",
+   "lease_until": "2026-12-02T17:12:16Z"
   },
   {
    "id": "R112",
