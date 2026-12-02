@@ -1,0 +1,9 @@
+FAILED: prop-46844718375-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 107, in <module>
+    main()
+  File "/w/train.py", line 54, in main
+    zv = z[:, :, None] * V[None, :, :, :]  # (bsz, d, K, C)
+         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,64,1) (1,64,8,10) 
+

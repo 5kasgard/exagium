@@ -1,0 +1,12 @@
+FAILED: prop-46844718375-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 73, in main
+    logits = forward_idx(idx)
+             ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in forward_idx
+    logits[:, c] += W[c, j * 256 + xb[:, j]]
+                         ~~~~~~~~^~~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+

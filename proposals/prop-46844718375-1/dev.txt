@@ -1,0 +1,19 @@
+FAILED: prop-46844718375-1 on text: train.py exited 1:
+Trying E=16, H=32
+  Val acc: 0.3706
+Trying E=32, H=64
+  Val acc: 0.4040
+Trying E=32, H=32
+  Val acc: 0.3835
+Trying E=16, H=64
+  Val acc: 0.3904
+Best config: E=32, H=64, val_acc=0.4040
+Training on full data for 25 epochs
+Traceback (most recent call last):
+  File "/w/train.py", line 225, in <module>
+    main()
+  File "/w/train.py", line 214, in main
+    out = struct.pack("<4i", magic, d, E, H, C)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 4 items for packing (got 5)
+
