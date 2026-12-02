@@ -32336,7 +32336,7 @@
    "id": "K134",
    "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:33:42Z",
@@ -32373,6 +32373,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.710; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-02T07:53:55Z",
+     "worker": "worker-46836426598",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -32381,7 +32389,10 @@
     "code_change": 0.353
    },
    "work_types_key": "abfda7ea69c9f0ab",
-   "work_types_at": "2026-12-02T07:33:53Z"
+   "work_types_at": "2026-12-02T07:33:53Z",
+   "claimed_by": "worker-46836426598",
+   "claimed_at": "2026-12-02T07:53:55Z",
+   "lease_until": "2026-12-02T09:53:55Z"
   }
  ],
  "batches": [
