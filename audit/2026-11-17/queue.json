@@ -32800,7 +32800,7 @@
    "id": "K139",
    "title": "K138 step 0: write the B-exhaustive cut-cost experiment (no guard paths touched)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K138",
    "generated_at": "2026-12-02T08:54:32Z",
@@ -32831,7 +32831,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-02T08:54:34Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.059; controls 0.994/0.003"
+    }
+   ]
   }
  ],
  "batches": [
