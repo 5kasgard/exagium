@@ -1,0 +1,9 @@
+FAILED: prop-46922310137-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    m[i] = BETA1 * m[i] + (1 - BETA1) * gr
+           ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (128,256) (256,128) 
+
