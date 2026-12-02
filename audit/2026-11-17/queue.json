@@ -31050,7 +31050,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "escalated",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31159,6 +31159,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T02:14:06Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "Claude tier: the last reject was a reviewer error, not a defect in the draft's approach. worker/test_worker.py puts worker/ on sys.path at line 4 and imports worker modules by bare name (line 948: import reader_bake as RB), so 'import reader_bake as RB' inside the test is correct. Keep that form and write the comment '# worker/ is on sys.path (top of this file)' on the import line so the reviewer, who sees only the diff, can tell. Rest of the item unchanged: known-answer test first, minimal fix.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
