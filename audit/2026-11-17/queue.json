@@ -33436,7 +33436,7 @@
    "id": "R113",
    "title": "What are the published cold-start/installation, cache-fill, per-statement checking costs and proof success rates for Lean 4, Isabelle/HOL, HOL Light, and Metama",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K127",
    "generated_at": "2026-12-02T09:40:37Z",
@@ -33499,6 +33499,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read cover only the benchmark itself and one Lean 4 system, so the other three systems' rates are missing, and installation, cache-fill, and per-statement timing costs are unlikely to be published as comparable figures and should be dropped from the question."
+    },
+    {
+     "at": "2026-12-02T15:07:34Z",
+     "worker": "worker-46910714095",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -33517,7 +33525,10 @@
       "HOL Light tiny kernel checking cost versus Lean elaboration benchmark"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-46910714095",
+   "claimed_at": "2026-12-02T15:07:34Z",
+   "lease_until": "2026-12-02T17:07:34Z"
   },
   {
    "id": "R114",
