@@ -1,0 +1,9 @@
+FAILED: prop-46937383029-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 128, in main
+    assert len(header) + len(body) == expected_size
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
