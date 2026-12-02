@@ -115,18 +115,20 @@ def build_drift(out):
 
 def build_minif2f(out, cache, with_verifier=True):
     """queue K123: miniF2F's Metamath statements (openai 4e433ff; 2 not well-formed left out), dev = its valid split,
-    test = its test split, no train items yet; each input is the statement with its proof replaced by '?', keys are
+    test = its test split, train = set.mm's proved theorems (K128); each input is the statement with its proof replaced by '?', keys are
     empty (the checker verifies). with_verifier also puts set.mm and metamath-knife in tasks/minif2f/source.CACHE for
     check.py (needs cargo)."""
     sys.path.insert(0, os.path.join(HERE, "minif2f"))
-    import source as M
+    import source as M, train_split as TS
     rows = M.statements(cache)
-    splits = {"train": ([], []),
+    # K128: train = set.mm's own proved theorems, minus any whose conclusion is a miniF2F conclusion
+    concl = {TS.conclusion(r[1]) for sp in rows.values() for r in sp}
+    tr_in, tr_key, _ = TS.build(open(M.setmm(), encoding="utf-8").read(), concl)
+    splits = {"train": (tr_in, tr_key),
               "dev": ([r[1].encode() for r in rows["valid"]], [b""] * len(rows["valid"])),
               "test": ([r[1].encode() for r in rows["test"]], [b""] * len(rows["test"]))}
     save(out, "minif2f", splits)
     if with_verifier:
-        M.setmm()
         M.verifier()
 
 
