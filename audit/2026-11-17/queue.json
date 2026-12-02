@@ -32825,7 +32825,7 @@
    "id": "R108",
    "title": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unificati",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K135",
    "generated_at": "2026-12-02T08:54:08Z",
@@ -32887,6 +32887,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources read cover miniF2F and neural provers but do not report the Metamath-split pass rates or the inexpensive search baselines (unification, bounded chaining, first-step ranking), so the question as posed is multi-part and only partly answered."
+    },
+    {
+     "at": "2026-12-02T10:45:15Z",
+     "worker": "worker-46864288158",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -32905,7 +32913,10 @@
       "learned ranking first proof step theorem selection automated proving"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-46864288158",
+   "claimed_at": "2026-12-02T10:45:15Z",
+   "lease_until": "2026-12-02T12:45:15Z"
   },
   {
    "id": "K139",
