@@ -1,0 +1,13 @@
+{
+ "name": "route_select",
+ "plan": "Question: the store (P11) found parts fail on different items, and K121 found that a vote of the parts does not capture it (null). Can the right part be picked from the input instead? Method: DCS-LA, overall local accuracy (Woods, Kegelmeyer and Bowyer 1997): for each item, the part most accurate on its K=10 nearest items, ties to the overall best part. Data: the committed per-item outputs and scores of runner run 44626963486 (p5a: adult, text, optdigits dev, 7 parts each) and the items' inputs from tasks/build.py (pinned digests). Distance: text (16 bytes of context) Hamming over bytes; adult and optdigits Euclidean over bytes z-scored on the neighbour pool. 5-fold cross-fitting over items (seed 0): neighbours and accuracies come only from the other 4 folds, and the baseline is the cross-fitted best single part on the same items. Rule, fixed before the run: holds if selection minus the best part is at least max(0.01, 2 paired SE) on at least 2 of the 3 sets. Fails otherwise. Invalid if the data cannot be built, or for any item some part scored right with an output other than the built key (the files and the data would not line up). Forecast, recorded before the run: fails. Prior work found local accuracy alone falls well short of the oracle (Cruz, Sabourin and Cavalcanti, arXiv 1810.01270) and dynamic selection no better than static on handwriting (Ko, Sabourin and Britto 2007). If it holds, a router candidate (K122 step 2) is worth its C cost; if it fails, the per-item differences stay a signal for compartments (README Next 5), and K122 closes as a recorded null.",
+ "file": "experiments/route_select.py",
+ "file_commit": "5e65f497d5ac6153c7ff41a35e944a16aace43e9 2026-12-02T16:49:55+10:00",
+ "content_sha256": "b20777364756d6f2363c4e9458d944b7ca0dbd1b1cfafcf85d850754bf2de1bf",
+ "started": "2026-12-02T06:50:16Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "0 of 3 sets clear the bar. adult-dev: -0.0072 (SE 0.0026); text-dev: -0.0223 (SE 0.0035); digits-dev: -0.0021 (SE 0.0021)"
+ },
+ "finished": "2026-12-02T06:50:26Z"
+}

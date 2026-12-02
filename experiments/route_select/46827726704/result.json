@@ -1,0 +1,53 @@
+{
+ "adult-dev": {
+  "n": 6513,
+  "parts": [
+   "label-gbdt",
+   "label-knn",
+   "label-linear",
+   "label-mlp16",
+   "label-mlp2l",
+   "label-wisard",
+   "majority"
+  ],
+  "best_single_crossfit": 0.866421004145555,
+  "selected": 0.8592046675879011,
+  "gain": -0.007216336557653923,
+  "se": 0.0026088324909778727,
+  "ceiling_any_right": 0.9473360970366959
+ },
+ "text-dev": {
+  "n": 6000,
+  "parts": [
+   "label-gbdt",
+   "label-knn",
+   "label-linear",
+   "label-mlp16",
+   "label-mlp2l",
+   "label-wisard",
+   "majority"
+  ],
+  "best_single_crossfit": 0.3923333333333333,
+  "selected": 0.37,
+  "gain": -0.022333333333333334,
+  "se": 0.0034604077307262126,
+  "ceiling_any_right": 0.571
+ },
+ "digits-dev": {
+  "n": 956,
+  "parts": [
+   "label-gbdt",
+   "label-knn",
+   "label-linear",
+   "label-mlp16",
+   "label-mlp2l",
+   "label-wisard",
+   "majority"
+  ],
+  "best_single_crossfit": 0.9864016736401674,
+  "selected": 0.9843096234309623,
+  "gain": -0.0020920502092050207,
+  "se": 0.0020920502092050207,
+  "ceiling_any_right": 0.9926778242677824
+ }
+}
