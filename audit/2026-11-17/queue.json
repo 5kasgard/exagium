@@ -31101,7 +31101,7 @@
    "title": "Finding Z1-F058 in worker/reader_bake.py: zero baseline makes every reader qualify",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "parked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31241,6 +31241,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T05:27:54Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #305 not merged: files a person merges, or not the item's own: worker/reader_bake.py, worker/test_worker.py; model verdict: reject; model: The diff is otherwise minimal and the one-line guard fixes the zero-baseline case, but the new test uses unittest.mock without importing it and its fail-before/pass-after behavior cannot be confirmed from the diff, so under the when-in-doubt rule it should be rejected.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
