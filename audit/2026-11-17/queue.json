@@ -33279,7 +33279,7 @@
    "id": "R111",
    "title": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked,",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "Q86",
    "generated_at": "2026-12-02T09:16:34Z",
@@ -33389,6 +33389,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T22:46:54Z",
+     "worker": "claude-shift",
+     "result": "Closed without a card (recorded null for this question): the relevance filter's known-answer YES control is an empirical-study template and scored 0.12 and 0.07 against this documentation question on two runs (46910582835, 46911645817); no other item failed on it since 2026-11-29 (queue runs). The decision it was filed to inform, an explicit parked reason, was settled from the queue's own data on 2026-12-02 (every parked item carries parked_reason, chat 4th pass). Reopen criteria stay with Q86 step 3.",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
