@@ -31738,9 +31738,11 @@
     "runner/CONTRACT.md 'Open questions'",
     "arXiv 2109.00110 (miniF2F)",
     "Lean Zulip: Mathlib cache 2.7-5.1 GB; one project's CI cache about 4 GB of GitHub's 10 GB",
-    "arXiv 2606.29493 (miniF2F ports and fixes differ; record the exact upstream)"
+    "arXiv 2606.29493 (miniF2F ports and fixes differ; record the exact upstream)",
+    "groups.google.com/g/metamath 'Question about verifier speed' and 'checkmm.cpp' threads (2025)",
+    "groups.google.com/g/metamath 'miniF2F database' (Dec 2022)"
    ],
-   "next": "Why Metamath first, by data: miniF2F targets Metamath and Lean (488 statements; Metamath MIT, Lean Apache). Lean needs Mathlib, whose cache is 2.7-5.1 GB and filled one project's CI cache to about 4 GB of GitHub's 10 GB quota; a Metamath verifier is a small program over set.mm. So Metamath tests the contract's open questions (outputs over one bound, slow checkers, per-item limits) at a fraction of the setup cost; Lean follows once it is worth that cost. Steps: pin one upstream commit (ports differ, arXiv 2606.29493); build train/dev/test from the statements; check.py verifies a proof record against set.mm with the statement fixed; a floor candidate that outputs nothing. The contract fails for proofs if runner/run.py must change (CONTRACT.md's own test). Measure per-item checker time.",
+   "next": "2026-12-02 tool data (chat): verifiers on all of set.mm: metamath-knife about 0.57-0.64 s, metamath.exe about 3.3 s, checkmmc about 5.2 s, checkmm about 6.0 s, the Python verifier about 15 s (Metamath list benchmarks, Sep-Oct 2025) -> check.py should call metamath-knife (one load of set.mm per split, then each proof). Risk found: a Metamath list post (Dec 2022) says miniF2F's Metamath statements were all commented out (proof '?') and not known to have been checked, and forks fixed statements (one freezes 'v2', Oct 2022, 488 statements, and says to name the version). So step 1, before any task card: pin one upstream commit and set.mm commit, and check by script that every statement parses and its hypotheses and conclusion are well-formed against that set.mm (a statement that does not parse is dropped and counted, not fixed by hand). Why Metamath first, by data: miniF2F targets Metamath and Lean (488 statements; Metamath MIT, Lean Apache). Lean needs Mathlib, whose cache is 2.7-5.1 GB and filled one project's CI cache to about 4 GB of GitHub's 10 GB quota; a Metamath verifier is a small program over set.mm. So Metamath tests the contract's open questions (outputs over one bound, slow checkers, per-item limits) at a fraction of the setup cost; Lean follows once it is worth that cost. Steps: pin one upstream commit (ports differ, arXiv 2606.29493); build train/dev/test from the statements; check.py verifies a proof record against set.mm with the statement fixed; a floor candidate that outputs nothing. The contract fails for proofs if runner/run.py must change (CONTRACT.md's own test). Measure per-item checker time.",
    "runs": [
     {
      "at": "2026-12-02T05:23:58Z",
@@ -31848,6 +31850,40 @@
    },
    "work_types_key": "6bb1c2a33ee62f7f",
    "work_types_at": "2026-12-02T05:27:12Z"
+  },
+  {
+   "id": "K126",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "medium",
+   "batch": "B1",
+   "blocked_by": [],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T06:36:20Z",
+   "title": "Framework lane in the runner: a framework candidate form (train.py + predict.py, wall time and peak memory) and a bubblewrap-mode run",
+   "touches": [
+    "runner/CONTRACT.md",
+    "runner/run.py",
+    "experiments/lane_framework.py"
+   ],
+   "refs": [
+    "queue K124 (holds in confine mode, run 46825117754)",
+    "project doc claude/forge-library-2026-12-02.md (lanes)"
+   ],
+   "next": "K124 showed a CPU framework runs in the jail unchanged in confine mode (0.91 s, 132 MB). Two gaps before a framework lane is real: (1) bubblewrap mode, which the runner uses where namespaces are allowed: rerun experiments/lane_framework.py on a runner where L.JAIL picks bwrap (loop.yml records which), same rule; (2) a candidate form in runner/CONTRACT.md for the lane: train.py and predict.py both in Python with the framework bound read-only, measured by wall time and peak memory (no instruction counts), results labelled lane=framework and never ranked against the pure lane without a stated rule. CONTRACT.md's own test applies: the lane fails if task cards or checkers must change. runner/run.py and CONTRACT.md overlap Q70/Q71/K91/P34: land after K91's open work or batch with it.",
+   "runs": [
+    {
+     "at": "2026-12-02T06:36:20Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from K124's result"
+    }
+   ]
   }
  ],
  "batches": [
