@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_task",
+ "plan": "Question (P34, owner 2026-11-24; unblocked by K127's measurement: cold setup 1.73 min, 500 of 500 statements elaborate, run 46843018314): does a Lean 4 proof task hold under runner/CONTRACT.md with runner/run.py unedited, and does the cheapest prover beat the floor? Prior art: on miniF2F, Lean's deterministic tidy baseline proved 16.8% of valid with no learning, against GPT-f's 1.0% in Metamath (arXiv 2109.00110). Method: build tasks/minif2f_lean (google-deepmind/miniF2F f0a20e1; 256 dev, 244 test; digests must match the card) with its toolchain; checker controls through check.py's own score(): on test's two statements that ship proofs (mathd_numbertheory_66, mathd_algebra_302) the shipped proofs must score 1, and 'sorry', 'native_decide', a proof that declares an axiom, and '#exit' must score 0; then runner/run.py evaluate on dev with the floor lean-sorry and the tactic portfolio lean-tactics. Rule, fixed before the run: holds if every control is right, run.py exits 0, lean-sorry scores 0, and lean-tactics proves at least 1 dev statement (P34's keep rule: proofs that check on a held-out set within the runner's caps). Fails otherwise. Invalid if the task or toolchain cannot be built. Reported: lean-tactics' dev rate against tidy's 16.8% (a different tactic list and Lean version, so a reference, not a match), seconds per item, and run.py's time.",
+ "file": "experiments/minif2f_lean_task.py",
+ "file_commit": "072c1e92b65a28261d9106a58f86ffb90f75f0b0 2026-12-03T09:13:19+10:00",
+ "content_sha256": "77f0e2955160901156c7ecaf91edb2f59c7e4c0f4a30e0464d62cfa909e2e605",
+ "started": "2026-12-02T23:13:42Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "run.py exit 0/1: e theorem's axioms are only propext, Classical.choice, Quot.sound); floor lean-sorry = 0.0000; jail confine)\n  lean-sorry     0.0000 \u00b1 0.0000  Ir/item      155.2  ns/item     410.7  above floor: None\n"
+ },
+ "finished": "2026-12-02T23:25:44Z"
+}

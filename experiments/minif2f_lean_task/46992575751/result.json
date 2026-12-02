@@ -1,0 +1,33 @@
+{
+ "build_min": 1.45,
+ "controls": {
+  "shipped_66": 1,
+  "shipped_302": 1,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom": 0,
+  "exit": 0
+ },
+ "controls_expected": {
+  "shipped_66": 1,
+  "shipped_302": 1,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom": 0,
+  "exit": 0
+ },
+ "control_seconds_each": 4.23,
+ "lean-sorry": {
+  "exit": 0,
+  "seconds": 568.4,
+  "tail": "minif2f_lean / dev (256 items, proved (Lean exits 0, no error, and the theorem's axioms are only propext, Classical.choice, Quot.sound); floor lean-sorry = 0.0000; jail confine)\n  lean-sorry     0.0000 \u00b1 0.0000  Ir/item      155.2  ns/item     410.7  above floor: None\n",
+  "mean": 0.0,
+  "proved": 0,
+  "n": 256
+ },
+ "lean-tactics": {
+  "exit": 1,
+  "seconds": 3.7,
+  "tail": "FAILED: minif2f_lean: every evaluation must include the baselines ['lean-sorry']; missing ['lean-sorry']\n"
+ }
+}
