@@ -33138,7 +33138,7 @@
    "id": "R110",
    "title": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K138",
    "generated_at": "2026-12-02T08:59:53Z",
@@ -33223,6 +33223,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T13:53:20Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: What published protocol rules ensure deadlock freedom for two-party request-response exchanges over bounded, bidirectional channels?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
