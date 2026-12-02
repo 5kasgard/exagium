@@ -34388,7 +34388,7 @@
    "id": "K146",
    "title": "Pre-registered held-out experiment: lean-tactics on the test split, rule fixed in code before the run",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-02T23:58:21Z",
@@ -34419,7 +34419,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-02T23:58:25Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.838; controls 0.998/0.002"
+    }
+   ]
   }
  ],
  "batches": [
