@@ -31488,6 +31488,70 @@
    },
    "work_types_key": "1a6c2c8cf765e177",
    "work_types_at": "2026-12-01T23:25:33Z"
+  },
+  {
+   "id": "K119",
+   "title": "K101: encode K91's pre-registered design-B rule as a pure rule(result) function",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K101",
+   "generated_at": "2026-12-02T02:28:45Z",
+   "code": {
+    "files": [
+     "experiments/feedback_mode.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/drift_online.py"
+    ],
+    "new": [
+     "experiments/feedback_mode.py"
+    ]
+   },
+   "touches": [
+    "experiments/feedback_mode.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/feedback_mode.py (under 80 lines) with a PLAN string stating the pre-registered rule in words: B is adopted if (1) the 5-cut look-ahead check flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) it flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 of K89's 0.915 (n=2000, 1 SE). Add rule(result) returning {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...}: 'holds' when (1), (2) and (3) hold; 'fails' with why naming design A (lockstep) when (1) or (2) fails; 'fails' with why 'keep mode, investigate runner/candidate gap' when only (3) fails; 'invalid' when a required field is missing. Add a stub run() returning {} for now. Test in experiments/test_experiments.py: a synthetic passing result gives 'holds', a result with a flagged honest run gives the design-A verdict, a result with score 0.930 gives the gap verdict, and a missing field gives 'invalid'.",
+   "refs": [
+    "queue K101",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K120",
+   "title": "Run experiment feedback_mode (K101)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K101",
+   "generated_at": "2026-12-02T02:28:45Z",
+   "experiment": {
+    "name": "feedback_mode"
+   },
+   "touches": [
+    "router-runs:experiments/feedback_mode/"
+   ],
+   "next": "Runs experiments/feedback_mode.py once K119 lands; its own rule decides.",
+   "refs": [
+    "queue K119",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K119"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
