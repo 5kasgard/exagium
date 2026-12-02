@@ -33892,7 +33892,7 @@
    "id": "K140",
    "title": "Add a pure human-vs-worker count helper to digest.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -33962,16 +33962,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46984501235",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46984501235",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added function misuses actor(), uses wrong label strings, and the test uses fabricated labels instead of actual actor() output, violating the item specifications"
+     ],
+     "worker": "worker-46984501235",
+     "at": "2026-12-02T22:26:48Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "15e29e2471700874",
-   "work_types_at": "2026-12-02T22:05:27Z",
-   "claimed_by": "worker-46984501235",
-   "claimed_at": "2026-12-02T22:24:05Z",
-   "lease_until": "2026-12-03T00:24:05Z"
+   "work_types_at": "2026-12-02T22:05:27Z"
   },
   {
    "id": "K141",
