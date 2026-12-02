@@ -32372,7 +32372,7 @@
    "id": "K133",
    "title": "Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate",
    "kind": "fix",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32456,6 +32456,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T09:04:49Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "superseded: experiments/lean_arm.py and lean_arm_elaborate.py hold the staged rule (setup first, statements only after) and its results (PR #323).",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {

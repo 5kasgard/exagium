@@ -113,40 +113,34 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q85 | - | worker/research_job.py |
 | P26a | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26a | B3 | K127 | B1 | experiments/proof_arms.py |
-| P26a | B3 | K133 | B1 | experiments/proof_arms.py, experiments/test_experiments.py |
 | P26a | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26b | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26b | B3 | K127 | B1 | experiments/proof_arms.py |
-| P26b | B3 | K133 | B1 | experiments/proof_arms.py, experiments/test_experiments.py |
 | P26b | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26b | B3 | K135 | B1 | experiments/proof_search.py |
 | P26b | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
-| P26c | B3 | K133 | B1 | experiments/proof_arms.py, experiments/test_experiments.py |
 | P26c | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26d | B3 | Q84 | - | facts/register.json |
 | P26d | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26d | B3 | K127 | B1 | experiments/proof_arms.py |
-| P26d | B3 | K133 | B1 | experiments/proof_arms.py, experiments/test_experiments.py |
 | P26d | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26d | B3 | K135 | B1 | experiments/proof_search.py |
 | P26d | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26e | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
-| P26e | B3 | K133 | B1 | experiments/proof_arms.py, experiments/test_experiments.py |
 | P26e | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26g | B3 | Q85 | - | worker/research_job.py |
 | P26g | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
-| P26g | B3 | K133 | B1 | experiments/proof_arms.py, experiments/test_experiments.py |
 | P26g | B3 | K134 | B1 | experiments/minif2f_train_size.py, experiments/test_experiments.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
@@ -311,7 +305,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 |---|---|---|---|---|---|---|---|---|
 | K134 | B1 |  | minor | high | fix | Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment) | Create experiments/minif2f_train_size.py with a PLAN string saying what is measured: the count of set.mm 58e397f proved theorems after the miniF2F exclusion, and how many of their statement-plus-proof texts fit the jail's read limit. run() uses metamath-knife to list the statements and export proofs (reuse the knife() pattern from minif2f_statements.py), applies tasks/minif2f/train_split.exclude, and returns JSON with the total, the kept count, the dropped count, and the number under the read limit. rule(result) returns holds when the under-limit count is at least 1000, fails when it is below that, and invalid when run() returned an error. Add a test in experiments/test_experiments.py that calls rule() on a fixed result dict for each verdict. | queue K128; worker/split.py |
 
-## Escalated (a check failed; the next tier takes it) (5)
+## Escalated (a check failed; the next tier takes it) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -319,7 +313,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K120 | B3 |  | minor | high | test | Run experiment feedback_mode (K101) | Runs experiments/feedback_mode.py once K119 lands; its own rule decides. | queue K119; experiments/README.md |
 | R108 | B1 |  | minor | high | test | What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unificati | Worker job (research): literature card for K135. Why: It establishes the pass-rate number to beat and confirms whether cheap lookup/chaining strategies are documented baselines before implementing a learned first-step ranker. | queue K135; queue P27 (generator) |
 | R109 | B1 |  | minor | high | test | Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks? | Worker job (research): literature card for K137. Why: Evidence on closure-based augmentation will inform the experiment's decision rule for whether to run minif2f_closure after K136 lands. | queue K137; queue P27 (generator) |
-| K133 | B1 |  | minor | medium | fix | Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate | Create experiments/proof_arms.py (new, under 80 lines) with a function stage_b_allowed(system_result) that returns True only when the system's setup_cached_min is at most 10 and its valid and test splits each have at least 200 of 244 statements that compile or parse, and a function stage(results) that maps a dict of system name to result to a dict of name to 'A-only' or 'B'. Import nothing from lean_arm beyond the same plain dict shape. Test in experiments/test_experiments.py: a system with cached start 10 and 200/200 goes to B; a system with cached start 10.1 stays A-only; a system with 199 in one split stays A-only; the function does not treat a missing key as passing. | queue K127; worker/split.py |
 
 ## Needs the owner (3)
 
@@ -460,7 +453,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (257)
+## Done (258)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -676,6 +669,7 @@ same artifact scores differently through the runner than through a direct run (t
 | K125 | B3 |  | minor | medium | build | Keep per-item outputs for scored proposals, so the store compares 1,703 valid proposals item by item | The store's wins query sees only parts with per-item scores; the proposals branch keeps result.json summaries and count records, not each item's output, so the best proposals (text dev 0.500, digits 0.991) cannot be compared item by item. Find where the scoring job has the runner's per-candidate output (output_b64 and items in run.py's result) and save it beside result.json (size check first: 6,000 items x 1 byte is small). Then store/build.py ingests it. Same batch as P5e/P29 (they write runner/proposals/). | PR #309 (store debt: 'no per-item scores' 1,703); queue P11 |
 | K131 | B1 |  | minor | medium | fix | Lean arm: write experiments/lean_arm.py with its fixed pass rule (no measurement yet) | Create experiments/lean_arm.py with a PLAN string saying: install elan and a pinned Lean miniF2F variant with its Mathlib on CI, time setup cold and with actions/cache, record cache bytes, check each split's 244 statements with sorry, and record seconds per statement. Add run() that returns a dict with keys setup_cold_min, setup_cached_min, cache_bytes, and per split (valid, test) compiled, total=244, sec_per_statement, all set to None for now, plus measured: false. Add rule(result) that returns {"verdict": "invalid", "why": ...} when measured is false or any value is None; returns "fails" with a reason when setup_cached_min > 10 or when either split has compiled < 200; otherwise "holds" stating that the Lean arm is worth adding. Test in experiments/test_experiments.py: rule returns invalid for the stub, fails at setup_cached_min = 10.5, fails when one split has 199 compiled, holds at exactly setup_cached_min = 10 and 200 compiled in both splits. | queue K127; worker/split.py |
 | K132 | B1 |  | minor | medium | test | Run experiment lean_arm (K127) | Runs experiments/lean_arm.py once K131 lands; its own rule decides. | queue K131; experiments/README.md |
+| K133 | B1 |  | minor | medium | fix | Proof arms: record the statement-check count per split in experiments/proof_arms.py for the staged gate | Create experiments/proof_arms.py (new, under 80 lines) with a function stage_b_allowed(system_result) that returns True only when the system's setup_cached_min is at most 10 and its valid and test splits each have at least 200 of 244 statements that compile or parse, and a function stage(results) that maps a dict of system name to result to a dict of name to 'A-only' or 'B'. Import nothing from lean_arm beyond the same plain dict shape. Test in experiments/test_experiments.py: a system with cached start 10 and 200/200 goes to B; a system with cached start 10.1 stays A-only; a system with 199 in one split stays A-only; the function does not treat a missing key as passing. | queue K127; worker/split.py |
 | K18 | B3 |  | minor | medium | fix | Q59: script guard rejects a guarantee whose scope words are dropped (E3 case) | In lost_guarantee() in worker/doc_job.py, add the scope and strength words the E3 failure dropped (anyone, anybody, whatever, ever, never, any, all, no matter) to the set it checks, so that when one is present in the old line and absent from the new line, check_edits() rejects the edit and the item ends as no change, not a PR. Add a test in class GuaranteeWords in worker/test_worker.py using the exact E3 pair: old 'Results can never be changed or deleted after they are recorded, by anyone at all, whatever the reason given.' and new 'Results cannot be changed or deleted once recorded.' must be rejected. Also add a control that must pass: a same-meaning rewrite that keeps every listed word (e.g. only 'recorded' to 'written down') is accepted. Both tests must pass, and the existing GuaranteeWords and DocSafety tests must still pass. PREVIOUS ATTEMPT REJECTED: reviewer: reject: The change misses adding "no matter" and does not include the required new tests, so it does not fully satisfy the item.. Do the whole item, with a test. | queue Q59; worker/split.py |
 | K25 | B3 |  | minor | medium | fix | F083: verify TLS certificates in the facts probe | Replace any unverified SSL context (ssl._create_unverified_context or verify_mode CERT_NONE) in the fetch path with ssl.create_default_context() so check_hostname and certificate verification stay on. Test: a fetch against a host whose certificate does not verify returns a failure, not a verified fact. | queue Q67; worker/split.py |
 | K49 | B3 |  | minor | medium | fix | Order each slot's fillers by calibrated score, keeping the pinned override | In router/slots.py, chain(slot, override) takes an optional calibration registry argument. When override is given it still returns only that (pool, model) filler, unchanged. Otherwise it sorts the slot's fillers by calibration score(actor, slot family), highest first, keeping the original order for ties. With no registry passed, the output is identical to the current chain. Add tests to router/test_router.py: an override returns exactly that filler; with a registry where filler B has more successes than filler A, B comes first; with no registry, the order matches the original. | queue P26c; worker/split.py |
