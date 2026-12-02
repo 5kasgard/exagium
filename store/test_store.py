@@ -61,6 +61,8 @@ class Store(unittest.TestCase):
         write(r, "proposals/prop-1-0/result.json", {"task": "optdigits", "valid": True, "mean": 0.9, "se": 0.01})
         write(r, "proposals/prop-1-1/result.json", {"task": "optdigits", "valid": False})
         write(r, "proposals/prop-1-2/result.json", {"task": "optdigits", "extract": "not scored", "valid": False})
+        write(r, "proposals/prop-1-3/result.json", {"task": "optdigits", "valid": True, "mean": 0.5, "se": 0.1})
+        write(r, "proposals/prop-1-3/peritem.json", {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})
         git(r, "add", "-A"); git(r, "commit", "-qm", "proposals"); git(r, "checkout", "-q", "main")
         cls.db = build.build(r, os.path.join(r, "forge.db"))
 
@@ -94,6 +96,10 @@ class Store(unittest.TestCase):
     def test_proposal_kind_from_its_name(self):
         kind = self.db.execute("select kind from node where id='part:prop-9-0'").fetchone()[0]
         self.assertEqual(kind, "proposal")
+
+    def test_proposal_per_item_scores_when_kept(self):
+        rows = self.db.execute("select idx, score from item where part='part:prop-1-3' order by idx").fetchall()
+        self.assertEqual(rows, [(0, 1), (1, 0)])
 
     def test_ragged_run_left_out_of_wins(self):
         self.assertNotIn("task:adult dev", query.wins(self.db))
