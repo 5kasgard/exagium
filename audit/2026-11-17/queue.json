@@ -32233,7 +32233,7 @@
    "id": "K131",
    "title": "Lean arm: write experiments/lean_arm.py with its fixed pass rule (no measurement yet)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32301,6 +32301,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T09:04:44Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "Claude tier review of PR #315: rule right, run() was a stub; measurement added and landed through #323 (CI never ran on the bot-token PR #315, closed with a pointer).",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
