@@ -74,6 +74,18 @@ class Contract(unittest.TestCase):
         thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
         self.assertEqual(M.rule(thin)["verdict"], "fails")
         self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+
+    def test_minif2f_train_size_rule(self):
+        import minif2f_train_size as M
+        # holds: under_read_limit >= 1000
+        self.assertEqual(M.rule({"under_read_limit": 1000})["verdict"], "holds")
+        self.assertEqual(M.rule({"under_read_limit": 1500})["verdict"], "holds")
+        # fails: under_read_limit < 1000
+        self.assertEqual(M.rule({"under_read_limit": 999})["verdict"], "fails")
+        self.assertEqual(M.rule({"under_read_limit": 0})["verdict"], "fails")
+        # invalid: error present
+        self.assertEqual(M.rule({"error": "knife export failed"})["verdict"], "invalid")
+        self.assertEqual(M.rule({"error": "set.mm not fetched"})["verdict"], "invalid")
     def test_route_select_known_answer(self):
         import random, route_select as R
         try:
