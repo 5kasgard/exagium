@@ -33916,7 +33916,7 @@
    "id": "K140",
    "title": "Add a pure human-vs-worker count helper to digest.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -34001,6 +34001,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T22:51:08Z",
+     "worker": "claude-shift",
+     "result": "Done by the Claude tier in PR #330 (merged; unit green): no_human_count + a 'landed with no person present' line in loop_metrics, and experiment runs no longer labelled 'owner or chat'. The free tier failed twice on the spec, not the code: K141 asked for a dict key but loop_metrics returns lines, and K140/K141 edited the same lines. First reading (pilot queue, 2026-11-26 to 2026-12-03): 36 of 83 landed with no person present (0.43).",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
