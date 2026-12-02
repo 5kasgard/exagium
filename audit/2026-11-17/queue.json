@@ -28725,7 +28725,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K91",
    "severity": "minor",
@@ -28872,6 +28872,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-02T02:18:41Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "done by the Claude tier: PR #302 merged (unit green). Decisions the item left open, now in runner/CONTRACT.md: only online-* candidates get the interleaved input (baselines run on items alone); timing rounds re-run the same file; flagged -> invalid. No-cost run (local, confine jail, valgrind): drift dev, online-logreg 0.9450 ± 0.0051 not flagged at cuts [275,1165,1564,1643,1735], label-linear 0.5200, majority 0.5180.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
