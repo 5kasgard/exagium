@@ -33391,6 +33391,38 @@
    },
    "work_types_key": "afd15bccb2664957",
    "work_types_at": "2026-12-02T09:58:26Z"
+  },
+  {
+   "id": "R116",
+   "title": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify fi",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "Q92",
+   "generated_at": "2026-12-02T10:15:09Z",
+   "research": {
+    "question": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify findings as fixed, superseded, or unchanged when review baselines differ by series?",
+    "queries": [
+     "verify finding still valid after commit codebase changes",
+     "classify code review finding fixed superseded unchanged",
+     "dead code test file finding separate specification template",
+     "seccomp default allow finding covered by related checks"
+    ]
+   },
+   "touches": [
+    "research/cards/R116.md"
+   ],
+   "refs": [
+    "queue Q92",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for Q92. Why: Published criteria for persistence and classification directly support recording holds/fixed/superseded per series and routing valid findings to one-file items or standalone specs.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
