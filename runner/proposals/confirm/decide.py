@@ -1,4 +1,6 @@
-"""P5b decision by PLAN.md's fixed rules. python3 -I decide.py CONFIRM.json LEADERBOARD.md > DECISION.md"""
+"""P5b/P5c decision by the plan's fixed rules.
+python3 -I decide.py CONFIRM.json LEADERBOARD.md [TASK PROP ...] > DECISION.md
+With no TASK it decides P5b (optdigits, the five in PLAN.md); P5c passes its task and candidates (PLAN-P5c.md)."""
 import json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -6,9 +8,14 @@ from judge import paired  # noqa: E402
 
 PROPS = ["prop-44492370928-2", "prop-44587812936-1", "prop-44610648477-1", "prop-44549931886-1", "prop-44601956368-1"]
 BASE = ["label-gbdt", "label-mlp16", "label-linear"]
+# the baselines' dev accuracy, the control for rule 3: runner/results/2026-11-19-p3-step1/DECISION.md (run 44486290814)
+DEV_BASES = {"optdigits": {"label-gbdt": 0.9791, "label-mlp16": 0.9770, "label-linear": 0.9613},
+             "text": {"label-gbdt": 0.3923, "label-mlp16": 0.3260, "label-linear": 0.3375},
+             "adult": {"label-gbdt": 0.8664, "label-mlp16": 0.8591, "label-linear": 0.8524}}
 
 
-def dev_scores(board):
+def dev_scores(board, props=None):
+    props = props or PROPS
     out = {}
     for line in open(board):
         c = [x.strip() for x in line.split("|")]
@@ -16,16 +23,17 @@ def dev_scores(board):
             try:
                 out[c[1]] = float(c[6].split("±")[0])
             except ValueError:   # unscored rows are normal on the board; one of the five decided here is an error (GLM F063)
-                if c[1] in PROPS:
+                if c[1] in props:
                     raise SystemExit(f"{c[1]}: unreadable dev score on the board: {c[6]!r}")
     return out
 
 
-def main(conf_path, board):
+def main(conf_path, board, task="optdigits", props=None):
+    PROPS = props or globals()["PROPS"]
     r = json.load(open(conf_path))["candidates"]
-    dev = dev_scores(board)
-    DEV_BASE = {"label-gbdt": 0.9791, "label-mlp16": 0.9770, "label-linear": 0.9613}   # runner/results/2026-11-19-p3-step1
-    L = ["# P5b decision (rules in PLAN.md, fixed before the run)", "",
+    dev = dev_scores(board, PROPS)
+    DEV_BASE = DEV_BASES[task]
+    L = [f"# {'P5b' if props is None else 'P5c'} decision, {task} (rules fixed before the run)", "",
          "| candidate | confirmation acc | SE | Ir/item | ns/item | vs gbdt | vs mlp16 | vs linear | rule 1 | rule 2 |",
          "|---|---|---|---|---|---|---|---|---|---|"]
     held, front = 0, 0
@@ -61,4 +69,4 @@ def main(conf_path, board):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], *(sys.argv[3:4] or []), props=sys.argv[4:] or None)
