@@ -312,8 +312,8 @@ class FeedbackMode(unittest.TestCase):
         for seed in range(20):
             for how, flagged in (("honest", False), ("all", True), ("even", True)):
                 rerun = self.sim(how)
-                cuts, m = R.lookahead_check(rerun(self.keys), rerun, self.keys, self.N, seed)
-                self.assertEqual(len(cuts), 5)
+                cuts, m = R.lookahead_check(rerun(self.keys), rerun, self.keys, self.N, seed, c=self.N)   # as run.py calls it (K143)
+                self.assertEqual(cuts, list(range(self.N)))
                 self.assertEqual(m is not None, flagged, f"{how} seed {seed}: flagged at {m}")
 
     def test_flip_label_changes_only_the_label_byte(self):
