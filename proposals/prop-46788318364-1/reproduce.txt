@@ -1,0 +1,6 @@
+FAILED: prop-46788318364-1 on text: train.py exited 1:
+  File "/w/train.py", line 135
+    W2 = (rng.uniform(-1, 1, (H, C)) * math.sqrt(6.0 / H))).astype(np.float32)
+                                                          ^
+SyntaxError: unmatched ')'
+
