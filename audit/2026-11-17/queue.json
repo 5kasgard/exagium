@@ -31679,7 +31679,7 @@
    "filed_at": "2026-12-02T05:23:58Z",
    "id": "K122",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "medium",
    "batch": "B9",
@@ -31705,6 +31705,14 @@
      "from": null,
      "to": "open",
      "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    },
+    {
+     "at": "2026-12-02T06:59:42Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "null by its own rule, forecast 'fails' recorded before the run: experiment.yml run 46827726704 (route_select, DCS-LA K=10, cross-fitted on p5a dev): adult -0.0072 +- 0.0026, text -0.0223 +- 0.0035, digits -0.0021 +- 0.0021; alignment check passed. With K121: neither a vote nor input-based selection reaches the any-part-right ceiling; a router candidate (step 2) is not worth its C cost on this evidence. PR #313.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
