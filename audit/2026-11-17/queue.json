@@ -32520,7 +32520,7 @@
    "id": "K137",
    "title": "Run experiment minif2f_closure (K135)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32542,7 +32542,15 @@
    "blocked_by": [
     "K136"
    ],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T08:26:34Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.776; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
