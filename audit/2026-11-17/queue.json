@@ -22661,7 +22661,17 @@
     "build": 0.242
    },
    "work_types_key": "12c009b755ec0cc4",
-   "work_types_at": "2026-11-25T08:55:36Z"
+   "work_types_at": "2026-11-25T08:55:36Z",
+   "runs": [
+    {
+     "at": "2026-12-02T22:54:24Z",
+     "worker": "claude-shift",
+     "result": "Cause of 'no job type fits': the replay needs the OpenRouter key, which only workflow branches get, and each replay needed its own decisions-probe.yml branch (guard merge). PR #333 adds a generic review:<dir> checker (owner-only: guard-merge). After it merges: router/review/claim-control/{PLAN.md, claims.json, labels.json, probe.py} is an ordinary PR; the plan in next stands.",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K74",
