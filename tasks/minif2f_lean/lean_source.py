@@ -80,5 +80,8 @@ def statements(path):
         while k < len(lines) and lines[k].startswith("  "):
             proof.append(lines[k].strip()); k += 1
         shipped = " ; ".join(proof) if proof and proof != ["sorry"] else None
-        out.append((m.group(1), "\n".join(head + [""] + stmt + [SLOT]) + "\n", shipped))
+        text = "\n".join(head + [""] + stmt + [SLOT]) + "\n"
+        if len(re.findall(r"^theorem\s", text, re.M)) != 1 or text.count("sorry") != 1:   # review of PR #337, 4
+            raise SystemExit(f"{m.group(1)}: input does not hold exactly one theorem and one sorry slot")
+        out.append((m.group(1), text, shipped))
     return out

@@ -96,19 +96,32 @@ class Contract(unittest.TestCase):
             return m
         S, C = load("lean_source", "lean_source.py"), load("lean_check", "check.py")
         stmt = "import X\n\ntheorem t (n : Nat) : n = n := by\n  sorry\n"
-        text, name = C.compose(stmt, "rfl\nsimp")
-        self.assertEqual(name, "t")
+        text, name, line = C.compose(stmt, "rfl\nsimp")
+        self.assertEqual((name, line), ("t", 7))
         self.assertTrue(text.endswith(":= by\n  rfl\n  simp\n\n#print axioms t\n"))
+        self.assertEqual(text.splitlines()[line - 1], "#print axioms t")
         self.assertIsNone(C.compose(stmt, "   "))
         self.assertIsNone(C.compose(stmt.replace("  sorry\n", "  rfl\n"), "rfl"))   # no slot to fill
-        ok = "'t' depends on axioms: [propext, Quot.sound]"
-        self.assertEqual(C.verdict(ok, 0, "t"), 1)
-        self.assertEqual(C.verdict("'t' does not depend on any axioms", 0, "t"), 1)
-        self.assertEqual(C.verdict("'t' depends on axioms: [propext, sorryAx]", 0, "t"), 0)
-        self.assertEqual(C.verdict("'t' depends on axioms: [Lean.ofReduceBool]", 0, "t"), 0)
-        self.assertEqual(C.verdict(ok + "\nF.lean:3:2: error: unsolved goals", 0, "t"), 0)
-        self.assertEqual(C.verdict("", 0, "t"), 0)           # no print: the file stopped early (#exit)
-        self.assertEqual(C.verdict(ok, 1, "t"), 0)
+        for bad in ("sorry\n#print \"'t' does not depend on any axioms\"",          # review of PR #337, finding 1
+                    "sorry\n#eval IO.println \"x\"", "rfl\nmacro_rules | `(tactic| rfl) => `(tactic| sorry)",
+                    "set_option debug.skipKernelTC true in rfl", "rfl\naxiom c : False", "rfl\n#exit"):
+            self.assertIsNone(C.compose(stmt, bad), bad)
+        self.assertIsNotNone(C.compose(stmt, "set_option maxHeartbeats 400000 in norm_num [Nat.succ_le]"))
+        self.assertIsNotNone(C.compose(stmt, "first | rfl | decide | (norm_num; done) | (simp; done) | omega"))   # the portfolio passes the filter
+        info = lambda ln, data: {"severity": "information", "pos": {"line": ln, "column": 0}, "data": data}
+        ok = info(7, "'t' depends on axioms: [propext, Quot.sound]")
+        self.assertEqual(C.verdict([ok], 0, "t", 7), 1)
+        self.assertEqual(C.verdict([info(7, "'t' does not depend on any axioms")], 0, "t", 7), 1)
+        self.assertEqual(C.verdict([info(7, "'t' depends on axioms: [propext, sorryAx]")], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([info(7, "'t' depends on axioms: [Lean.ofReduceBool]")], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([ok, {"severity": "error", "pos": {"line": 4}, "data": "unsolved goals"}], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([], 0, "t", 7), 0)                                     # no print: stopped early
+        self.assertEqual(C.verdict([ok], 1, "t", 7), 0)
+        fake = info(5, "'t' does not depend on any axioms")                               # printed elsewhere: ignored
+        self.assertEqual(C.verdict([fake, info(7, "'t' depends on axioms: [sorryAx]")], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([ok, info(7, "'t' does not depend on any axioms")], 0, "t", 7), 0)   # two at the line
+        self.assertEqual(C.parse('{"severity":"information","pos":{"line":3},"data":"x"}\nnot json\n'),
+                         [{"severity": "information", "pos": {"line": 3}, "data": "x"}])
 
     def test_minif2f_lean_statements(self):
         import importlib.util, tempfile
@@ -129,6 +142,14 @@ class Contract(unittest.TestCase):
         import minif2f_lean_rerun as R, minif2f_lean_task as T
         self.assertIs(R.rule, T.rule)
         self.assertIn("lean-tactics proves at least 1 dev statement", R.PLAN)
+
+    def test_minif2f_lean_check2_rule(self):
+        import minif2f_lean_check2 as K
+        exp = {k: 0 for k in ("sorry", "native_decide", "axiom", "exit", *K.SPOOF)} | {"shipped_66": 1, "shipped_302": 1}
+        ok = {"controls": dict(exp), "controls_expected": exp, "lean-sorry": {"exit": 0, "mean": 0.0, "tail": ""},
+              "lean-tactics": {"exit": 0, "mean": 0.23, "proved": 60, "n": 256, "tail": ""}}
+        self.assertEqual(K.rule(ok)["verdict"], "holds")
+        self.assertEqual(K.rule(dict(ok, controls=dict(exp, spoof_print=1)))["verdict"], "fails")
 
     def test_minif2f_lean_task_rule(self):
         import minif2f_lean_task as T
