@@ -32122,7 +32122,7 @@
    "id": "K132",
    "title": "Run experiment lean_arm (K127)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32144,7 +32144,15 @@
    "blocked_by": [
     "K131"
    ],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T07:32:47Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.816; controls 0.997/0.001"
+    }
+   ]
   },
   {
    "id": "K133",
