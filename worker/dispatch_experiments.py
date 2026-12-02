@@ -10,12 +10,25 @@ sys.path.insert(0, HERE)
 import queue_ops as Q  # noqa: E402
 
 
+CLOSED = ("done", "parked")
+
+
+def moot(q, i):
+    """The parent this experiment was split from is already closed: its run has nothing left to decide. K120 ran 4 minutes
+    after its parent K101 was decided by exact computation and went invalid on a stub (run 46845766478, 2026-12-02)."""
+    p = next((x for x in q["items"] if x["id"] == i.get("split_from")), None)
+    return p is not None and p.get("status") in CLOSED
+
+
 def ready(q, repo):
     out = []
     for i in q["items"]:
         n = (i.get("experiment") or {}).get("name", "")
         if i.get("status") == "open" and re.fullmatch(r"[a-z0-9_]+", n or "") and os.path.isfile(os.path.join(repo, "experiments", n + ".py")) \
                 and all(next((x for x in q["items"] if x["id"] == b), {}).get("status") == "done" for b in i.get("blocked_by", [])):
+            if moot(q, i):
+                print(f"{i['id']}: not started, parent {i['split_from']} is closed (for the Claude tier to close or redirect)")
+                continue
             out.append((i["id"], n))
     return out
 

@@ -1313,8 +1313,12 @@ class Experiments(unittest.TestCase):
             q = {"items": [{"id": "E1", "status": "open", "experiment": {"name": "x1"}},
                            {"id": "E2", "status": "open", "experiment": {"name": "missing"}},
                            {"id": "E3", "status": "open", "experiment": {"name": "x1"}, "blocked_by": ["E9"]},
-                           {"id": "E9", "status": "open"}]}
-            self.assertEqual(DE.ready(q, d), [("E1", "x1")])
+                           {"id": "E9", "status": "open"},
+                           {"id": "E4", "status": "open", "experiment": {"name": "x1"}, "split_from": "P1"},
+                           {"id": "P1", "status": "done"},
+                           {"id": "E5", "status": "open", "experiment": {"name": "x1"}, "split_from": "P2"},
+                           {"id": "P2", "status": "open"}]}
+            self.assertEqual(DE.ready(q, d), [("E1", "x1"), ("E5", "x1")])   # E4's parent is closed: nothing left to decide
 
 
 
