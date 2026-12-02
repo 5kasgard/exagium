@@ -32713,6 +32713,72 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R107",
+   "title": "What published criteria or thresholds determine when to enable a feedback mode in automated experiment pipelines?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K120",
+   "generated_at": "2026-12-02T08:54:08Z",
+   "research": {
+    "question": "What published criteria or thresholds determine when to enable a feedback mode in automated experiment pipelines?",
+    "queries": [
+     "feedback mode experiment pipeline enable criteria",
+     "automated experiment feedback loop activation threshold",
+     "when to switch to feedback mode in machine learning experiments",
+     "adaptive feedback mode gating rules experimentation",
+     "human-in-the-loop feedback mode trigger conditions"
+    ]
+   },
+   "touches": [
+    "research/cards/R107.md"
+   ],
+   "refs": [
+    "queue K120",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K120. Why: The findings will specify the rule that decides whether experiments/feedback_mode.py runs after K119 lands.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R108",
+   "title": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unificati",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K135",
+   "generated_at": "2026-12-02T08:54:08Z",
+   "research": {
+    "question": "What pass-rate floor do published automated provers report on miniF2F’s Metamath/set.mm split, and which inexpensive proof-search strategies (one-step unification, bounded hypothesis chaining, first-step ranking) have been evaluated as baselines?",
+    "queries": [
+     "miniF2F Metamath set.mm pass rate baseline automated prover",
+     "miniF2F paper pass rates per formal system Metamath",
+     "one-step theorem lookup unification Metamath automated theorem proving",
+     "bounded breadth-first hypothesis chaining set.mm proof search",
+     "learned ranking first proof step theorem selection automated proving"
+    ]
+   },
+   "touches": [
+    "research/cards/R108.md"
+   ],
+   "refs": [
+    "queue K135",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K135. Why: It establishes the pass-rate number to beat and confirms whether cheap lookup/chaining strategies are documented baselines before implementing a learned first-step ranker.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
   }
  ],
  "batches": [
