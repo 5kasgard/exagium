@@ -32647,7 +32647,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32783,6 +32783,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46992428830",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46992428830",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-46992428830",
+     "at": "2026-12-02T23:24:02Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -32791,10 +32807,7 @@
     "code_change": 0.238
    },
    "work_types_key": "727b6410995484e5",
-   "work_types_at": "2026-12-02T10:54:00Z",
-   "claimed_by": "worker-46992428830",
-   "claimed_at": "2026-12-02T23:12:46Z",
-   "lease_until": "2026-12-03T01:12:46Z"
+   "work_types_at": "2026-12-02T10:54:00Z"
   },
   {
    "id": "K137",
