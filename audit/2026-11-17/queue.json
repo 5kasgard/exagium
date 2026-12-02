@@ -33887,6 +33887,105 @@
    },
    "work_types_key": "9bab2eb76bcb565d",
    "work_types_at": "2026-12-02T10:15:25Z"
+  },
+  {
+   "id": "K140",
+   "title": "Add a pure human-vs-worker count helper to digest.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-02T22:05:14Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, add a pure function no_human_count(actors) that takes a list of actor labels (strings as returned by the existing actor(w) function) and returns (no_human, total): no_human is how many labels are worker labels, not a person or the owner, and total is len(actors). Use actor()'s existing labelling to decide what counts as a worker; do not change actor(). Add a test in the Digest class of worker/test_worker.py: for ['<one worker label>', '<one person label>', '<one worker label>'] it returns (2, 3), and for an empty list it returns (0, 0). Use the label formats that actor() really produces, taken from the file.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K141",
+   "title": "Report the no-human share in loop_metrics using the new helper",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-02T22:05:14Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In loop_metrics(q, since, ledgers) in worker/digest.py, compute the actor label of each landed item in the window (reuse whatever loop_metrics already reads for 'who acted'), pass the list to no_human_count, and add the key 'no_human_share' to the returned dict: no_human / total as a float rounded to 2 places, or None when total is 0. Add a test in the Digest class of worker/test_worker.py that calls loop_metrics on a small fixture with two landed items, one by a worker and one by a person, and asserts no_human_share == 0.5.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K142",
+   "title": "Feed tier.py's known-answer control results into the calibration registry",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26c",
+   "generated_at": "2026-12-02T22:05:14Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/slots.py",
+     "router/engines.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py, where the grading run's 5 known-answer controls are scored (qualifies(run) / the run that feeds it), record each control's pass or fail through the same registry recording call that slots.run uses for each fallback try (K50), keyed by pool:model. Do not change qualifies() or qualifies_pair() results. Add a test in worker/test_worker.py class Tier that runs qualifies() on a fixed run with 5 controls and checks that the registry gets 5 recorded outcomes, with the same pool:model key, and that the qualification result is unchanged.",
+   "refs": [
+    "queue P26c",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
