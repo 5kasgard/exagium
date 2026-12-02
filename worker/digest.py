@@ -129,6 +129,14 @@ def actor(w):
             else "generator" if w.startswith("generator") else "Claude session" if w.startswith("claude") else "owner or chat")
 
 
+def no_human_count(actors):
+    """Return (no_human, total) where no_human is the count of worker labels (not a person or the owner).
+    Worker labels per actor(): 'free worker', 'Claude API tier', 'generator'."""
+    worker_labels = {"free worker", "Claude API tier", "generator"}
+    no_human = sum(1 for a in actors if a in worker_labels)
+    return no_human, len(actors)
+
+
 def idle_runs(since):
     """Worker runs in the window that claimed nothing although not stopped for budget (needs GH_TOKEN; else None)."""
     if not os.environ.get("GH_TOKEN"):

@@ -1789,6 +1789,18 @@ class EventLog(unittest.TestCase):
         self.assertEqual((j["runs"][-1]["from"], j["runs"][-1]["to"]), ("in progress", j["status"]))
 
 
+class Digest(unittest.TestCase):
+    """Tests for worker/digest.py."""
+
+    def test_no_human_count(self):
+        from worker.digest import no_human_count
+        # Use the exact label strings that actor() produces
+        self.assertEqual(no_human_count([]), (0, 0))
+        self.assertEqual(no_human_count(["free worker", "owner or chat", "free worker"]), (2, 3))
+        self.assertEqual(no_human_count(["Claude API tier", "Claude session", "generator"]), (2, 3))
+        self.assertEqual(no_human_count(["owner or chat", "Claude session"]), (0, 2))
+
+
 class GenerateAttachLiterature(unittest.TestCase):
     """P38: a literature item's accepted question becomes its own research job (card-only touches), so the worker can
     claim the backlog item itself; other items still get a separate R item."""
