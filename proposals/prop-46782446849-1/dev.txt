@@ -1,0 +1,9 @@
+FAILED: prop-46782446849-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    np.add.at(grad_W_lin[p].T, v, g)   # grad_W_lin[p] is [256, C], .T is [C, 256]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 104 is out of bounds for axis 0 with size 65
+
