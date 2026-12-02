@@ -28922,6 +28922,14 @@
      "outcome": "decide_open",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-02T02:18:52Z",
+     "worker": "claude-shift-2026-12-02",
+     "result": "unblocked 2026-12-02 (K98, K99, K100 done). Next, in order: (a) two control candidates for criterion (1): online-copyk (answers k_i, i.e. reads the key record before writing) and online-copyeven (k_i on even items, honest otherwise), as runner/candidates/online-* folders, train.py copied from online-logreg; (b) 20 seeded dev-split evaluations (--seed 0..19, --rounds 1) of online-logreg + both controls + baselines: (1) needs both controls flagged in all 20, (2) online-logreg flagged in none; (c) criterion (3) needs a ledger plan for the drift test split (run.py --split test --plan SEQ) and a runner.yml drift entry (workflow: owner merge) or a local run; expected about 0.943 vs 0.915 (setup gap recorded above). Local confine-mode run of the dev path already works (PR #302 comment).",
+     "outcome": "decide_open",
+     "from": "open",
+     "to": "open"
     }
    ]
   },
