@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_train",
+ "plan": "Question: K128 turns set.mm 58e397f's 48,492 proved theorems into minif2f's train split, each re-wrapped after set.mm with its enclosing $d and $e and renamed (tasks/minif2f/train_split.py). Re-wrapping could break an item (a variable declared only inside its block, a renamed hypothesis a normal proof names), and then the train split would teach wrong pairs. Test: build the task (card digests must match), take 200 train items at random (seed 0), splice each key (the proof) into its input and verify with the task's own check.py functions (metamath-knife v0.3.9 against set.mm). Then runner/run.py, unedited, evaluates the floor on dev with the 48,492-item train split in place. Rule, fixed before the run: holds if at least 196 of 200 verify and run.py exits 0 with the floor at 0. Fails otherwise (the failing labels are listed). Invalid if the task or verifier cannot be built.",
+ "file": "experiments/minif2f_train.py",
+ "file_commit": "0e44eece59f741c6108dc09e1a8eed490cbbf757 2026-12-02T17:51:52+10:00",
+ "content_sha256": "89e9a1bf814fe75ed19fdbc8b64332aff0b4c74bcce59cc43c29c1584c811773",
+ "started": "2026-12-02T07:52:13Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "200 of 200 train items verify; run.py ran (262.5 s)"
+ },
+ "finished": "2026-12-02T08:02:31Z"
+}
