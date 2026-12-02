@@ -1,0 +1,80 @@
+name: gate
+# Test-gated scoring (runner/CONTRACT.md "Test gate"; queue P5d): build one task, reproduce every candidate's training
+# twice in the jail, and score them on one split. On `test`, runner/run.py refuses unless ledger entry PLAN is a plan
+# that freezes the runner, card, built data and every candidate's code as they are now, and the ledger verifies.
+# `dev` with no plan is the no-cost dry run that AGENTS.md asks of a new path. No secrets; read-only token.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [optdigits, text, adult]
+        default: text
+      cands:
+        description: candidate names under runner/candidates/, space-separated, fixed in the plan
+        default: majority label-linear label-mlp16 label-gbdt label-ngram label-kn
+      split:
+        type: choice
+        options: [dev, test]
+        default: dev
+      plan:
+        description: ledger entry number of the plan (required for test; empty for dev)
+        default: ""
+permissions: {}
+concurrency:
+  group: gate
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240   # runner.yml's: label-gbdt trains about 21 min on text, three times
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: inputs are checked before use (passed through env, never pasted into the script)
+        env:
+          TASK: ${{ inputs.task }}
+          CANDS: ${{ inputs.cands }}
+          SPLIT: ${{ inputs.split }}
+          PLAN: ${{ inputs.plan }}
+        run: |
+          [[ "$TASK" =~ ^(optdigits|text|adult)$ ]] || { echo "::error::bad task"; exit 1; }
+          [[ "$CANDS" =~ ^[a-z0-9][a-z0-9-]{0,40}( [a-z0-9][a-z0-9-]{0,40}){0,9}$ ]] || { echo "::error::bad cands"; exit 1; }
+          [[ "$SPLIT" =~ ^(dev|test)$ ]] || { echo "::error::bad split"; exit 1; }
+          if [ "$SPLIT" = test ]; then [[ "$PLAN" =~ ^[0-9]{1,6}$ ]] || { echo "::error::test needs a plan number"; exit 1; }
+          else [ -z "$PLAN" ] || { echo "::error::dev takes no plan"; exit 1; }; fi
+          { echo "TASK=$TASK"; echo "CANDS=$CANDS"; echo "SPLIT=$SPLIT"; echo "PLAN=$PLAN"; } >> "$GITHUB_ENV"
+      - name: tools
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y -qq valgrind bubblewrap
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q numpy==2.5.3
+          # run.py checks the ledger with this same interpreter (record.py verify, check-anchors): the writer's pinned deps
+          "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes --only-binary=:all: -r record/requirements-writer.txt
+          "$RUNNER_TEMP/venv/bin/python" -m unittest runner/test_runner.py
+          mkdir -p out
+      - name: the gate's own ledger checks, on every run (so the dev dry run proves them before a test run needs them)
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -I record/record.py verify
+          "$RUNNER_TEMP/venv/bin/python" -I record/record.py check-anchors
+      - name: build the task
+        run: '"$RUNNER_TEMP/venv/bin/python" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$TASK"'
+      - name: reproduce training (twice, in the jail)
+        run: |
+          set +e; "$RUNNER_TEMP/venv/bin/python" runner/run.py reproduce --data "$RUNNER_TEMP/built" --task "$TASK" \
+            --cand $CANDS --out "out/reproduce-$TASK.json" 2>&1 | tee "out/reproduce-$TASK.txt"; rc=${PIPESTATUS[0]}; set -e
+          echo "exit $rc"; exit $rc
+      - name: score
+        run: |
+          extra=(); [ "$SPLIT" = test ] && extra=(--plan "$PLAN")
+          set +e; "$RUNNER_TEMP/venv/bin/python" runner/run.py evaluate --data "$RUNNER_TEMP/built" --task "$TASK" \
+            --cand $CANDS --split "$SPLIT" --rounds 3 "${extra[@]}" --records out/records --out "out/$SPLIT-$TASK.json" \
+            2>&1 | tee "out/$SPLIT-$TASK.txt"; rc=${PIPESTATUS[0]}; set -e; echo "exit $rc"; exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: gate-${{ inputs.task }}-${{ inputs.split }}
+          path: out/
