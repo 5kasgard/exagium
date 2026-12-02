@@ -56,6 +56,36 @@ class Contract(unittest.TestCase):
         bad = {"snapshots": {k: {"error": "x"} for k in D.OLD} | {"pinned": {"verify": 4}}}
         self.assertEqual(D.rule(bad)["verdict"], "invalid")
 
+    def test_minif2f_train_split(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "minif2f_train_split", os.path.join(os.path.dirname(HERE), "tasks", "minif2f", "train_split.py"))
+        T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
+        db = ("$( a comment with $p inside $) $c |- wff $. $v ph ps $. wph $f wff ph $. wps $f wff ps $. "
+              "${ h1 $e |- ph $. $d ph ps $. "
+              "${ h2 $e |- ps $. th1 $p |- ph $= h1 $. $} "
+              "th2 $p |- ps $= ( wph ) AB $. $} "
+              "th3 $p |- ( ph -> ph ) $= ? $. leak $p |- ps $= wps $.")
+        rows = list(T.theorems(db))
+        self.assertEqual([r[0] for r in rows], ["th1", "th2", "th3", "leak"])   # the comment's $p is not a theorem
+        label, d, e, f, p = rows[0]
+        self.assertEqual((d, [h for h, _ in e]), ([["ph", "ps"]], ["h1", "h2"]))   # both enclosing scopes
+        s, k = T.item(label, d, e, f, p)
+        self.assertEqual(s, "${ $d ph ps $. tr.th1.0 $e |- ph $. tr.th1.1 $e |- ps $. tr.th1 $p |- ph $= ? $. $}")
+        self.assertEqual(k, "tr.th1.0")                    # a normal proof's hypothesis is renamed with it
+        self.assertEqual(T.item(*rows[1])[1], "( wph ) AB")   # a compressed proof names none: kept as it is
+        ins, keys, left = T.build(db, {"|- ps"})
+        self.assertEqual(len(ins), 1)                      # only th1: th2 and leak state "|- ps" (left out); th3 incomplete
+        self.assertEqual(left, {"incomplete": 1, "minif2f_conclusion": 2})
+        self.assertEqual(T.conclusion("${ x $p |- ps $= ? $. $}"), "|- ps")
+
+    def test_minif2f_train_rule(self):
+        import minif2f_train as M
+        ok = {"verify": 199, "sample": 200, "not_verifying": ["x"], "run_py_exit": 0, "floor_mean": 0.0, "run_py_seconds": 1}
+        self.assertEqual(M.rule(ok)["verdict"], "holds")
+        self.assertEqual(M.rule(dict(ok, verify=150))["verdict"], "fails")
+        self.assertEqual(M.rule({"error": "task not built: x"})["verdict"], "invalid")
+
     def test_minif2f_unescape(self):
         import minif2f_statements as M
         new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"

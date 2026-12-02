@@ -21,10 +21,11 @@
   "https://github.com/openai/miniF2F at 4e433ff5cadff23f9911a2bb5bbab2d351ce5554 (metamath/, MIT licence)",
   "https://github.com/metamath/set.mm at 58e397fb4323ed30244325a266f78e2271fa0956 (set.mm, sha256 98e5bda245eb87cb...)",
   "https://github.com/metamath/metamath-knife at 5268bcfccbbea251e9b24568938c184ee17fb604 (v0.3.9)",
-  "left out, not well-formed against that set.mm: valid/amc12a-2002-p21, test/aime-1994-p3 (experiment.yml run 46827575580)"
+  "left out, not well-formed against that set.mm: valid/amc12a-2002-p21, test/aime-1994-p3 (experiment.yml run 46827575580)",
+  "train: tasks/minif2f/train_split.py over set.mm 58e397f (GPT-f trained on set.mm's proofs, arXiv 2009.03393)"
  ],
  "splits": {
-  "train": "none yet (0 items): a candidate brings its own search; a train split from set.mm's proved theorems is a follow-up",
+  "train": "set.mm 58e397f's 48,492 proved theorems (K128), each in the task's form: input = its $d and $e from every enclosing block and its conclusion with '?' as proof, key = set.mm's proof; renamed 'tr.<label>' (labels are unique in a database); 4 whose conclusion is a miniF2F conclusion left out",
   "dev": "miniF2F valid, 243 statements; 45 of them shipped with proofs upstream, removed from the inputs",
   "test": "miniF2F test, 243 statements, scored only under a ledger plan (test_gate)"
  },
@@ -32,14 +33,14 @@
  "items": {
   "dev": 243,
   "test": 243,
-  "train": 0
+  "train": 48492
  },
  "data": {
   "dev.in": "ee0d92ee29511258bd4334acc464a7237a1f571577a1fd04dc67cabde1814316",
   "dev.key": "96c5023576733f88726277165f7fa44936426956bcbcca126d7f1169216e1a4b",
   "test.in": "43896d555f0ce30dafee89d3ab9c6be4cd8222e262be9cd1f4fcc4395a04b20c",
   "test.key": "96c5023576733f88726277165f7fa44936426956bcbcca126d7f1169216e1a4b",
-  "train.in": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "train.key": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  "train.in": "58f76b403c7bde6d96886fc3df9d259611771c6f3b4fdcfcf2a767ccca7b037b",
+  "train.key": "3ce3c78ba961cf5bacc529602f80da7680237eae08fb361bc19e523ed42e76b5"
  }
 }
