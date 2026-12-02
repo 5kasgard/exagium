@@ -1876,3 +1876,38 @@ class ChooseModel(unittest.TestCase):
         good = self.rec(cost=2.0)
         cheap_bad = self.rec(agree=26, cost=1.0)
         self.assertEqual(tier.choose({"good": [good, good], "bad": [cheap_bad, cheap_bad]}), "good")
+
+
+class RerankArmFaultIsolation(unittest.TestCase):
+    """K115: one bad item in a multi-item run must not abort the rest of the arm run."""
+
+    def test_one_bad_item_aborts_today_and_not_after_the_fix(self):
+        import rerank_arm as R, tempfile, json, os, unittest.mock
+        with tempfile.TemporaryDirectory() as d:
+            qp = os.path.join(d, "q.json")
+            json.dump({"items": [{"id": "BAD", "research": {"question": "q"}},
+                                  {"id": "GOOD", "research": {"question": "q"}}]}, open(qp, "w"))
+
+            def search(item_path, dest):
+                it = json.load(open(item_path))
+                if it["item"]["id"] == "BAD":
+                    raise RuntimeError("boom")
+                os.makedirs(dest, exist_ok=True)
+                json.dump({"pool": [], "sources": []}, open(os.path.join(dest, "search.json"), "w"))
+
+            def read(path):
+                open(os.path.join(path, "calls.jsonl"), "w").close()
+                json.dump({"reading": {"claims": []}, "check": {"keep": []}, "script_kept": []},
+                          open(os.path.join(path, "read.json"), "w"))
+
+            out = os.path.join(d, "out")
+            with unittest.mock.patch.object(R.rj, "search", side_effect=search), \
+                    unittest.mock.patch.object(R.rj, "read", side_effect=read), \
+                    unittest.mock.patch.object(R.rj, "rerank_scores", return_value=([], None)), \
+                    unittest.mock.patch.object(R.rj, "pick", return_value=[]):
+                rc = R.main(qp, out, ["BAD", "GOOD"])
+            self.assertEqual(rc, 0)
+            summary = json.load(open(os.path.join(out, "summary.json")))
+            rows = {r["id"]: r for r in summary["items"]}
+            self.assertEqual(rows["BAD"].get("error"), "item failed: boom")
+            self.assertIn("cite", rows["GOOD"])

@@ -27,6 +27,38 @@ def summarise(arm_dir):
             "model_fail": r.get("model_fail") or []}
 
 
+def _run_item(it, iid, out):
+    d0 = os.path.join(out, iid)
+    os.makedirs(d0, exist_ok=True)
+    json.dump({"item": it}, open(os.path.join(d0, "item.json"), "w"))
+    cite = os.path.join(d0, "cite")
+    rj.search(os.path.join(d0, "item.json"), cite)
+    s = json.load(open(os.path.join(cite, "search.json")))
+    kinds = [k for k in it["research"].get("kinds", list(rj.APIS)) if k in rj.APIS]
+    calls = []
+    scores, err = rj.rerank_scores(it["research"]["question"], s["pool"], calls)
+    with open(os.path.join(out, "usage.jsonl"), "a") as f:
+        for c in calls:
+            f.write(json.dumps(c) + "\n")
+    row = {"id": iid, "pool": len(s["pool"])}
+    if scores is None:
+        row["error"] = "rerank failed: " + err
+        return row
+    rr = os.path.join(d0, "rerank")
+    os.makedirs(rr, exist_ok=True)
+    picked = rj.pick(s["pool"], kinds, scores)
+    json.dump(dict(s, sources=picked), open(os.path.join(rr, "search.json"), "w"), indent=1)
+    key = lambda x: x["title"] + x["abstract"][:80]
+    row["sources"] = len(s["sources"])
+    row["overlap"] = len({key(x) for x in s["sources"]} & {key(x) for x in picked})
+    for arm, path in (("cite", cite), ("rerank", rr)):
+        rj.read(path)
+        row[arm] = summarise(path)
+        with open(os.path.join(path, "calls.jsonl")) as f, open(os.path.join(out, "usage.jsonl"), "a") as g:
+            g.write(f.read())
+    return row
+
+
 def main(queue_path, out, ids):
     q = json.load(open(queue_path))
     items = {i["id"]: i for i in (q["items"] if isinstance(q, dict) else q)}
@@ -36,34 +68,10 @@ def main(queue_path, out, ids):
         it = items.get(iid)
         if not it or not it.get("research"):
             rows.append({"id": iid, "error": "no such research item"}); continue
-        d0 = os.path.join(out, iid)
-        os.makedirs(d0, exist_ok=True)
-        json.dump({"item": it}, open(os.path.join(d0, "item.json"), "w"))
-        cite = os.path.join(d0, "cite")
-        rj.search(os.path.join(d0, "item.json"), cite)
-        s = json.load(open(os.path.join(cite, "search.json")))
-        kinds = [k for k in it["research"].get("kinds", list(rj.APIS)) if k in rj.APIS]
-        calls = []
-        scores, err = rj.rerank_scores(it["research"]["question"], s["pool"], calls)
-        with open(os.path.join(out, "usage.jsonl"), "a") as f:
-            for c in calls:
-                f.write(json.dumps(c) + "\n")
-        row = {"id": iid, "pool": len(s["pool"])}
-        if scores is None:
-            row["error"] = "rerank failed: " + err
-            rows.append(row); continue
-        rr = os.path.join(d0, "rerank")
-        os.makedirs(rr, exist_ok=True)
-        picked = rj.pick(s["pool"], kinds, scores)
-        json.dump(dict(s, sources=picked), open(os.path.join(rr, "search.json"), "w"), indent=1)
-        key = lambda x: x["title"] + x["abstract"][:80]
-        row["sources"] = len(s["sources"])
-        row["overlap"] = len({key(x) for x in s["sources"]} & {key(x) for x in picked})
-        for arm, path in (("cite", cite), ("rerank", rr)):
-            rj.read(path)
-            row[arm] = summarise(path)
-            with open(os.path.join(path, "calls.jsonl")) as f, open(os.path.join(out, "usage.jsonl"), "a") as g:
-                g.write(f.read())
+        try:
+            row = _run_item(it, iid, out)
+        except Exception as exc:
+            row = {"id": iid, "error": "item failed: " + str(exc)}
         rows.append(row)
         print(json.dumps(row))
     ok = [r for r in rows if "cite" in r and "rerank" in r]
