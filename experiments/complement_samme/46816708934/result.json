@@ -1,0 +1,86 @@
+{
+ "adult-dev": {
+  "n": 6513,
+  "parts": [
+   "label-gbdt",
+   "label-knn",
+   "label-linear",
+   "label-mlp16",
+   "label-mlp2l",
+   "label-wisard",
+   "majority"
+  ],
+  "best_single_crossfit": 0.866421004145555,
+  "weighted_vote": 0.8599723629663749,
+  "plurality_vote": 0.8599723629663749,
+  "gain_weighted": -0.006448641179180101,
+  "se_weighted": 0.0023575391668116063,
+  "gain_plurality": -0.006448641179180101,
+  "se_plurality": 0.0023575391668116063,
+  "ceiling_any_right": 0.9473360970366959
+ },
+ "text-dev": {
+  "n": 6000,
+  "parts": [
+   "label-gbdt",
+   "label-knn",
+   "label-linear",
+   "label-mlp16",
+   "label-mlp2l",
+   "label-wisard",
+   "majority"
+  ],
+  "best_single_crossfit": 0.3923333333333333,
+  "weighted_vote": 0.3635,
+  "plurality_vote": 0.36033333333333334,
+  "gain_weighted": -0.028833333333333332,
+  "se_weighted": 0.004109991840796585,
+  "gain_plurality": -0.032,
+  "se_plurality": 0.003748852874129303,
+  "ceiling_any_right": 0.571
+ },
+ "text-heldout": {
+  "n": 4800,
+  "parts": [
+   "label-gbdt",
+   "label-linear",
+   "label-mlp16",
+   "majority",
+   "prop-44879338368-2",
+   "prop-44953670791-2",
+   "prop-45319134398-2",
+   "prop-46084072558-2",
+   "prop-46263009076-2"
+  ],
+  "best_single_crossfit": 0.5375,
+  "weighted_vote": 0.488125,
+  "plurality_vote": 0.48854166666666665,
+  "gain_weighted": -0.049375,
+  "se_weighted": 0.004646355306835133,
+  "gain_plurality": -0.04895833333333333,
+  "se_plurality": 0.00447597248729247,
+  "ceiling_any_right": 0.67
+ },
+ "digits-heldout": {
+  "n": 573,
+  "parts": [
+   "label-gbdt",
+   "label-linear",
+   "label-mlp16",
+   "majority",
+   "prop-44847957236-1",
+   "prop-44886495335-1",
+   "prop-44917040500-1",
+   "prop-44929503127-1",
+   "prop-46768330808-0"
+  ],
+  "best_single_crossfit": 0.9842931937172775,
+  "weighted_vote": 0.9738219895287958,
+  "plurality_vote": 0.9738219895287958,
+  "gain_weighted": -0.010471204188481676,
+  "se_weighted": 0.0055062521463043875,
+  "gain_plurality": -0.010471204188481676,
+  "se_plurality": 0.0055062521463043875,
+  "ceiling_any_right": 0.9930191972076788
+ }
+}

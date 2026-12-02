@@ -1,0 +1,13 @@
+{
+ "name": "complement_samme",
+ "plan": "Why a second version: complement.py (rule committed in 56086111 before its run) failed on 0 of 3 judged sets, but its primary weight log(a/(1-a)) is negative for any part under 0.5 accuracy, which on many-class tasks (next-character text: most parts under 0.5) makes a vote count against the answer. Its text results measured that defect, not combination; its adult result (2 classes, all parts above 0.5) stands: -0.0064. This version changes only the weight, to the multi-class form used by SAMME (Zhu et al. 2009, multi-class AdaBoost): log((K-1) a/(1-a)), K the number of distinct labels among the items, positive whenever a part beats chance (a > 1/K); a part at or below chance gets weight 0. Everything else as in complement.py: data, labels, 5-fold cross-fitting with seed 0, the cross-fitted best part as baseline, and the rule: holds if the vote minus the best part is at least max(0.01, 2 paired SE) on at least 2 of adult-dev, text-dev, text-heldout; fails otherwise; invalid on the same conditions. Fixed before this version's run.",
+ "file": "experiments/complement_samme.py",
+ "file_commit": "2f21bc0dbdd8bca1306330fc286e899e1bb0215c 2026-12-02T15:22:36+10:00",
+ "content_sha256": "da1c6177abc6eb534431ab0686c0b1bc2c766534b745fd394fbf66f1003c56f7",
+ "started": "2026-12-02T05:23:19Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "0 of 3 judged sets clear the bar. adult-dev: -0.0064 (SE 0.0024); text-dev: -0.0288 (SE 0.0041); text-heldout: -0.0494 (SE 0.0046)"
+ },
+ "finished": "2026-12-02T05:23:21Z"
+}
