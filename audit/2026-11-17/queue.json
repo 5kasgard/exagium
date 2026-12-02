@@ -33989,7 +33989,7 @@
    "id": "K141",
    "title": "Report the no-human share in loop_metrics using the new helper",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -34053,16 +34053,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46985091981",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46985091981",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The new no_human_count treats 'Claude session' as non‑human, causing the test expecting a 0.5 share to fail; it needs to count only worker‑type actors as non‑human."
+     ],
+     "worker": "worker-46985091981",
+     "at": "2026-12-02T22:32:35Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "cf27a43c039f11d6",
-   "work_types_at": "2026-12-02T22:05:27Z",
-   "claimed_by": "worker-46985091981",
-   "claimed_at": "2026-12-02T22:27:24Z",
-   "lease_until": "2026-12-03T00:27:24Z"
+   "work_types_at": "2026-12-02T22:05:27Z"
   },
   {
    "id": "K142",
