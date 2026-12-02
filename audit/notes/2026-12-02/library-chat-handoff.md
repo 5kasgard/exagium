@@ -75,3 +75,21 @@ question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no cal
 1. Owner: merge #311 (workflow lines); decide whether metamath-knife may be installed (here or in an experiment on CI)
    for K123's statement check.
 2. K122 (router per input), K126 (framework lane), K123 once the verifier question is settled.
+
+## Continued again (owner: "follow the data" on the verifier; asked about a Lean arm and shared a Gemini comparison)
+- Verifier decision by data: the chat workspace's permission check refused the install, so metamath-knife v0.3.9 is
+  built inside the CI experiment (the Forge's measurement compute: free, no secrets).
+- **K123 step 1 holds** (run 46827575580; controls passed): 486 of 488 openai/miniF2F statements well-formed against
+  set.mm 58e397f (facebookresearch 484); openai 4e433ff pinned. Step 2 (task card, check.py with metamath-knife -v)
+  spelled out in the item.
+- **K122 step 1 null, forecast before the run** (run 46827726704): selecting the locally most accurate part loses on
+  adult, text and digits. With K121: the any-part-right gap is not reachable by vote or input selection. K122 done.
+- PR #313 merged after `unit` passed (both experiments, tests, README rows). #311 merged by the owner.
+- **K127 filed and widened:** proof arms, one system at a time, on the systems that share miniF2F (Lean 4, Isabelle,
+  HOL Light; Metamath done); Gemini's comparison recorded as hypotheses h1-h4. Blind review run 46829107775: DEFER
+  (gpt-oss; its "setup first" staging accepted) and KEEP (Nemotron; its local test rejected). Rule staged.
+
+## Open, in order (updated)
+1. K123 step 2: the Metamath proof task (card, build, check.py), contract test that run.py does not change.
+2. K127 stage A (Lean first): setup cost on CI.
+3. K126 (framework lane: bubblewrap; candidate form).
