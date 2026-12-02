@@ -104,6 +104,18 @@ class Contract(unittest.TestCase):
         thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
         self.assertEqual(M.rule(thin)["verdict"], "fails")
         self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+    def test_feedback_cut_cost_rule(self):   # K138 step 0
+        import feedback_cut_cost as F
+        ok = {"controls": {"copyk": 20, "copyeven": 20, "honest": 0}, "jail_mode": "bwrap", "n": 2000, "flagged": [],
+              "wall_s_mean": 1.5, "spread": 1.4, "extrapolated_min": 50.0}
+        self.assertEqual(F.rule(ok)["verdict"], "holds")
+        self.assertEqual(F.rule(dict(ok, extrapolated_min=61.0))["verdict"], "fails")
+        self.assertEqual(F.rule(dict(ok, flagged=[7]))["verdict"], "fails")
+        self.assertEqual(F.rule(dict(ok, controls={"copyk": 20, "copyeven": 19, "honest": 0}))["verdict"], "fails")
+        self.assertEqual(F.rule(dict(ok, jail_mode="confine"))["verdict"], "invalid")
+        self.assertEqual(F.rule(dict(ok, spread=3.5))["verdict"], "invalid")
+        self.assertEqual(F.rule({"error": "setup: x"})["verdict"], "invalid")
+
     def test_lean_arm_rule(self):
         import lean_arm as L
         ok = {"stage": "B", "setup_cold_min": 12.0, "cache_bytes": 4 * 2**30,
