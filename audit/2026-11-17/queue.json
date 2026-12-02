@@ -32820,7 +32820,7 @@
    "id": "K138",
    "title": "Labelled-feedback mode, design A: a lockstep pipe (the runner writes k_i to infer's stdin only after reading out_i), filed by K101's rule",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K101",
    "severity": "minor",
@@ -32858,6 +32858,14 @@
      "outcome": "decide_open",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-02T23:00:14Z",
+     "worker": "claude-shift",
+     "result": "Decided by its own step-0 rule (fixed 2026-12-02 08:53Z, before the run): K143 held (experiment.yml run 46989399234): B-exhaustive (a cut at every item) costs 0.5 min extrapolated for n=2000 under bwrap (50 reruns, 0.012-0.019 s, spread 1.58x) against the 60-min limit; controls 20/20, 20/20, 0/20; honest flagged at none of 50 cuts. So design A (guard paths) is not built. runner/run.py now passes c=n and CONTRACT.md records the decision (PR #334, merged, unit green). Remaining: K101 criterion (3) on the drift test split, filed as K144.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
