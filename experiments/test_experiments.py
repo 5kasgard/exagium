@@ -38,6 +38,24 @@ class Contract(unittest.TestCase):
         thin = dict(good, **{f"{u}/test": {"well_formed": 150} for u in M.UPSTREAMS})
         self.assertEqual(M.rule(thin)["verdict"], "fails")
         self.assertEqual(M.rule(dict(good, control_bad=True))["verdict"], "invalid")
+    def test_route_select_known_answer(self):
+        import random, route_select as R
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy")
+        rng = random.Random(1)
+        X = np.array([[rng.uniform(-1, 1)] for _ in range(400)])
+        right = {"a": (X[:, 0] < 0).astype(float), "b": (X[:, 0] >= 0).astype(float)}
+        idx = list(range(400))
+        _, picks = R.select(np, X, right, ["a", "b"], False, idx[:300], idx[300:])
+        self.assertEqual(sum(right[p][i] for i, p in zip(idx[300:], picks)), 100)   # each part chosen where it is right
+
+    def test_route_select_rule(self):
+        import route_select as R
+        self.assertEqual(R.rule({k: {"gain": 0.05, "se": 0.01} for k in R.SETS})["verdict"], "holds")
+        self.assertEqual(R.rule({k: {"gain": 0.0, "se": 0.01} for k in R.SETS})["verdict"], "fails")
+        self.assertEqual(R.rule({"error": "data not built: x"})["verdict"], "invalid")
 
     def test_lane_framework_rule(self):
         import lane_framework as LF
