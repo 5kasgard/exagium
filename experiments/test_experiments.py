@@ -20,6 +20,23 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_lane_framework_rule(self):
+        import lane_framework as LF
+        ok = {"exit": 0, "jail_mode": "bwrap", "probe": {"stages": ["import", "fit", "predict"], "dev_accuracy": 0.86}}
+        self.assertEqual(LF.rule(ok)["verdict"], "holds")
+        stopped = {"exit": 1, "jail_mode": "bwrap", "probe": {"stages": ["import"]}, "stderr_tail": "Bad system call"}
+        r = LF.rule(stopped)
+        self.assertEqual(r["verdict"], "fails")
+        self.assertIn("stopped at fit", r["why"])
+        self.assertEqual(LF.rule({"exit": 0, "probe": {"stages": ["import", "fit", "predict"]}, "jail_mode": "x",
+                                  "stderr_tail": ""} | {"exit": 137})["verdict"], "fails")   # killed after the last stage
+        self.assertEqual(LF.rule({"error": "adult not built: x"})["verdict"], "invalid")
+
+    def test_lane_framework_records(self):
+        import lane_framework as LF
+        b = (2).to_bytes(4, "little") + b"ab" + (1).to_bytes(4, "little") + b"c"
+        self.assertEqual(LF.records(b), [b"ab", b"c"])
+
     def test_claim_roots_rule(self):
         import claim_roots
         self.assertEqual(claim_roots.rule({"claims": 10, "shared_root_claims": 2})["verdict"], "holds")
