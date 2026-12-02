@@ -31513,7 +31513,7 @@
    "id": "K119",
    "title": "K101: encode K91's pre-registered design-B rule as a pure rule(result) function",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "K101",
    "generated_at": "2026-12-02T02:28:45Z",
@@ -31610,6 +31610,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T08:46:17Z",
+     "worker": "claude-shift-2026-12-02b",
+     "result": "Claude tier: PR #316 reviewed and merged (e69d8b4). rule() encodes K101's pre-registered (1)-(3) as written, incl. the design-A and runner-gap branches and 'invalid' on a missing field; the previous reject (alias fields, partial counts) no longer applies: fixed field names, booleans computed upstream. 24 experiments tests pass.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
