@@ -33892,7 +33892,7 @@
    "id": "K140",
    "title": "Add a pure human-vs-worker count helper to digest.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -33954,13 +33954,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #328 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The worker label set ('free worker', 'Claude API tier') is hardcoded and cannot be verified against actor() from the visible diff, and excluding 'Claude session' from workers is "
+    },
+    {
+     "at": "2026-12-02T22:24:05Z",
+     "worker": "worker-46984501235",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "15e29e2471700874",
-   "work_types_at": "2026-12-02T22:05:27Z"
+   "work_types_at": "2026-12-02T22:05:27Z",
+   "claimed_by": "worker-46984501235",
+   "claimed_at": "2026-12-02T22:24:05Z",
+   "lease_until": "2026-12-03T00:24:05Z"
   },
   {
    "id": "K141",
