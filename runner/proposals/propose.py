@@ -53,6 +53,17 @@ def scores(task):
     return "(none recorded)"
 
 
+def goal(task):
+    """What a proposal must beat on this task (judge.BAR: the best known method, where one has been measured)."""
+    from judge import BAR
+    if task in BAR:
+        name, what = BAR[task]
+        return (f"Propose ONE new model family for this task that you expect to beat {name}, {what}, on dev accuracy, or\n"
+                f"to match it at a lower cost per item. Re-implementing a known method does not count as new.")
+    return ("Propose ONE new model family for this task that you expect to beat label-linear on dev accuracy, or to match it at a\n"
+            "lower cost per item.")
+
+
 def prompt(task):
     contract = open(os.path.join(ROOT, "runner", "CONTRACT.md")).read()
     card = open(os.path.join(ROOT, "tasks", task, "card.json")).read()
@@ -94,8 +105,7 @@ Rules that the checks enforce:
 {scores(task)}
 
 # Your answer
-Propose ONE new model family for this task that you expect to beat label-linear on dev accuracy, or to match it at a
-lower cost per item. Answer with exactly three fenced blocks, in this order and nothing else:
+{goal(task)} Answer with exactly three fenced blocks, in this order and nothing else:
 ```hypothesis
 (at most 10 lines: the family, why it should do well here, and what result would show it does not)
 ```

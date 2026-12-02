@@ -43,3 +43,9 @@ Over the first 20 proposals:
 
 ## Not claimed
 Anything on the test split; anything about models other than Nemotron 3 Ultra on NIM; agent harnesses.
+
+**Amendment 2026-12-02 (P5d): the best known method per task.** On text's sealed test split the loop's best proposal
+held above every family but an interpolated modified Kneser-Ney reference beat it by 4.4 SE
+(`runner/results/2026-12-02-p5d/`). From now on, where `judge.py`'s `BAR` names a task's best known method (text:
+`label-kn`), `propose.yml` scores it beside each proposal, the prompt asks to beat it, and the result and leaderboard
+record `beats_bar` (above it by more than 2 paired SE). Validity and `beats_linear` are unchanged.
