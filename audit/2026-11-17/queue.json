@@ -33271,7 +33271,7 @@
    "id": "R111",
    "title": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked,",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "Q86",
    "generated_at": "2026-12-02T09:16:34Z",
@@ -33365,6 +33365,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46911645817",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46911645817",
+     "edits": 0,
+     "why": [
+      "relevance filter failed: batch 1 of 5: controls wrong (answering 0.07, unrelated 0.00)"
+     ],
+     "worker": "worker-46911645817",
+     "at": "2026-12-02T15:15:45Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -33383,10 +33399,7 @@
       "GitHub issue parked blocked status reason"
      ]
     }
-   ],
-   "claimed_by": "worker-46911645817",
-   "claimed_at": "2026-12-02T15:12:16Z",
-   "lease_until": "2026-12-02T17:12:16Z"
+   ]
   },
   {
    "id": "R112",
