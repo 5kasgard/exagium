@@ -33708,7 +33708,7 @@
    "id": "R115",
    "title": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, accord",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q90",
    "generated_at": "2026-12-02T09:58:13Z",
@@ -33771,6 +33771,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources read were about technical debt detection, ad-hoc logging, and comment generation, none addressing cannot-fail or unreachable-code markers, so a narrower question about 'should never happen'-style comments and assumed-unreachable branches should be searched instead."
+    },
+    {
+     "at": "2026-12-02T18:08:01Z",
+     "worker": "worker-46935766492",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -33789,7 +33797,10 @@
       "code cannot fail flag audit indicator GitHub"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-46935766492",
+   "claimed_at": "2026-12-02T18:08:01Z",
+   "lease_until": "2026-12-02T20:08:01Z"
   },
   {
    "id": "R116",
