@@ -5,6 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import complement as C  # noqa: E402
+import complement_samme as S  # noqa: E402
 
 
 def three_parts(n=300):
@@ -42,6 +43,17 @@ class Complement(unittest.TestCase):
         right = {"a": [1, 1], "b": [0, 0]}
         best, picks = C.combine(["a", "b"], outs, right, [0, 1], [0, 1], weighted=False)
         self.assertEqual((best, picks), ("a", [b"x", b"x"]))
+
+    def test_samme_weights_stay_positive_above_chance(self):
+        # 4 labels; part a right on 40% (above chance 25%), b on 10% (below): a must win every disagreement,
+        # where complement.py's log(a/(1-a)) would give a a negative weight
+        n = 100
+        outs = {"a": [b"x" if i < 40 else b"q" for i in range(n)], "b": [b"z" if i < 90 else b"x" for i in range(n)]}
+        right = {"a": [int(i < 40) for i in range(n)], "b": [int(i >= 90) for i in range(n)]}
+        outs["c"], right["c"] = [b"w"] * n, [0] * n
+        outs["d"], right["d"] = [b"v"] * n, [0] * n
+        _, picks = S.combine(sorted(outs), outs, right, list(range(n)), list(range(n)))
+        self.assertEqual(picks[:40], [b"x"] * 40)
 
     def test_rule(self):
         ok = {"gain_weighted": 0.05, "se_weighted": 0.01}
