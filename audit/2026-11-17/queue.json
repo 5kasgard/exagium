@@ -31076,6 +31076,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T02:26:14Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #304 not merged: 99 changed lines (over 80); files a person merges, or not the item's own: worker/rerank_arm.py, worker/test_worker.py; model: The diff adds a fault-isolation test that would fail on today's code, since the BAD item's RuntimeError propagates out of main, and wraps only the per-item body in try/except with a minimal refactor into _run_item, adding no network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
