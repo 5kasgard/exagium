@@ -86,6 +86,55 @@ class Contract(unittest.TestCase):
         self.assertEqual(M.rule(dict(ok, verify=150))["verdict"], "fails")
         self.assertEqual(M.rule({"error": "task not built: x"})["verdict"], "invalid")
 
+    def test_minif2f_lean_checker(self):
+        import importlib.util
+        d = os.path.join(os.path.dirname(HERE), "tasks", "minif2f_lean")
+        sys.path.insert(0, d)
+        def load(name, f):   # by path, under unique names (facts/check.py is also 'check' in this process)
+            spec = importlib.util.spec_from_file_location(name, os.path.join(d, f))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+        S, C = load("lean_source", "lean_source.py"), load("lean_check", "check.py")
+        stmt = "import X\n\ntheorem t (n : Nat) : n = n := by\n  sorry\n"
+        text, name = C.compose(stmt, "rfl\nsimp")
+        self.assertEqual(name, "t")
+        self.assertTrue(text.endswith(":= by\n  rfl\n  simp\n\n#print axioms t\n"))
+        self.assertIsNone(C.compose(stmt, "   "))
+        self.assertIsNone(C.compose(stmt.replace("  sorry\n", "  rfl\n"), "rfl"))   # no slot to fill
+        ok = "'t' depends on axioms: [propext, Quot.sound]"
+        self.assertEqual(C.verdict(ok, 0, "t"), 1)
+        self.assertEqual(C.verdict("'t' does not depend on any axioms", 0, "t"), 1)
+        self.assertEqual(C.verdict("'t' depends on axioms: [propext, sorryAx]", 0, "t"), 0)
+        self.assertEqual(C.verdict("'t' depends on axioms: [Lean.ofReduceBool]", 0, "t"), 0)
+        self.assertEqual(C.verdict(ok + "\nF.lean:3:2: error: unsolved goals", 0, "t"), 0)
+        self.assertEqual(C.verdict("", 0, "t"), 0)           # no print: the file stopped early (#exit)
+        self.assertEqual(C.verdict(ok, 1, "t"), 0)
+
+    def test_minif2f_lean_statements(self):
+        import importlib.util, tempfile
+        spec = importlib.util.spec_from_file_location(
+            "lean_source2", os.path.join(os.path.dirname(HERE), "tasks", "minif2f_lean", "lean_source.py"))
+        S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+        src = ("import M\n\nopen scoped Real\n\n/-- doc -/\ntheorem a (x : Nat) :\n    x = x := by\n  sorry\n\n"
+               "-- a note\nopen scoped Nat in\ntheorem b : 1 = 1 :=\n  rfl\n")
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
+            f.write(src)
+        rows = S.statements(f.name)
+        self.assertEqual([(r[0], r[2]) for r in rows], [("a", None), ("b", "rfl")])
+        self.assertTrue(rows[0][1].endswith("/-- doc -/\ntheorem a (x : Nat) :\n    x = x := by\n  sorry\n"))
+        self.assertIn("open scoped Nat in\ntheorem b : 1 = 1 := by\n  sorry\n", rows[1][1])
+        self.assertNotIn("a note", rows[1][1])
+
+    def test_minif2f_lean_task_rule(self):
+        import minif2f_lean_task as T
+        exp = {"shipped_66": 1, "shipped_302": 1, "sorry": 0, "native_decide": 0, "axiom": 0, "exit": 0}
+        ok = {"controls": dict(exp), "controls_expected": exp, "lean-sorry": {"exit": 0, "mean": 0.0, "tail": ""},
+              "lean-tactics": {"exit": 0, "mean": 0.1, "proved": 25, "n": 256, "tail": ""}}
+        self.assertEqual(T.rule(ok)["verdict"], "holds")
+        self.assertEqual(T.rule(dict(ok, controls=dict(exp, native_decide=1)))["verdict"], "fails")
+        self.assertEqual(T.rule(dict(ok, **{"lean-tactics": dict(ok["lean-tactics"], proved=0)}))["verdict"], "fails")
+        self.assertEqual(T.rule({"error": "task not built: x"})["verdict"], "invalid")
+
     def test_minif2f_unescape(self):
         import minif2f_statements as M
         new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"

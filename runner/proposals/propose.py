@@ -30,8 +30,8 @@ def families():
     out = []
     for d in sorted(glob.glob(os.path.join(ROOT, "runner", "candidates", "*"))):
         name = os.path.basename(d)
-        if name.startswith(("sat-", "online-", "proof-")):   # online-*: feedback-mode candidates (runner/CONTRACT.md, K99);
-            continue                                # their infer reads interleaved keys; proof-*: minif2f (K123). Neither
+        if name.startswith(("sat-", "online-", "proof-", "lean-")):   # online-*: feedback-mode candidates (runner/CONTRACT.md, K99);
+            continue                                # their infer reads interleaved keys; proof-*, lean-*: proof tasks (K123, P34). Neither
                                                     # is an example for a label task
         if not os.path.isfile(os.path.join(d, "train.py")):
             # a folder made ready for a worker before its candidate exists (online-logreg, PR #271 for K99) is not yet
