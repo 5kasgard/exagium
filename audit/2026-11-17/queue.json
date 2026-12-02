@@ -32950,7 +32950,7 @@
    "id": "R110",
    "title": "What published patterns define lockstep request-then-response I/O protocols for online inference pipes, including deadlock detection, early-read prevention, and",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K138",
    "generated_at": "2026-12-02T08:59:53Z",
@@ -32984,13 +32984,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.639; controls 0.991/0.002"
+    },
+    {
+     "at": "2026-12-02T09:01:13Z",
+     "worker": "worker-46846754117",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "263ee3120d067147",
-   "work_types_at": "2026-12-02T09:00:16Z"
+   "work_types_at": "2026-12-02T09:00:16Z",
+   "claimed_by": "worker-46846754117",
+   "claimed_at": "2026-12-02T09:01:13Z",
+   "lease_until": "2026-12-02T11:01:13Z"
   }
  ],
  "batches": [
