@@ -1,0 +1,9 @@
+FAILED: prop-46977291780-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    grad_conv_out[:, f, :, :] = grad_gap[:, f:f+1, None, None] / pool_size
+    ~~~~~~~~~~~~~^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,1,1,1) into shape (64,6,6)
+
