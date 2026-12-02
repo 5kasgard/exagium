@@ -1,0 +1,12 @@
+FAILED: prop-46868183233-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 159, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    grads = backward_batch(xb, yb, logits, e, e_pad, conv_out, pooled)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 122, in backward_batch
+    grad_conv_w[f, :, k] = np.dot(grad_conv_out[:, :, f].T, e_pad[:, k:k+CONTEXT_LEN, :]).sum(axis=0)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: shapes (16,64) and (64,16,32) not aligned: 64 (dim 1) != 16 (dim 1)
+
