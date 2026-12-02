@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-02T07:00:32Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 1.73,
+ "usage": {
+  "queue_time": 0.844003559,
+  "prompt_tokens": 395,
+  "prompt_time": 0.149479014,
+  "completion_tokens": 313,
+  "completion_time": 0.656056287,
+  "total_tokens": 708,
+  "total_time": 0.805535301,
+  "completion_tokens_details": {
+   "reasoning_tokens": 244
+  }
+ },
+ "finish": "stop",
+ "text": "DEFER \u2013 we lack evidence that any of the proposed systems will meet the 10\u2011minute cached run and \u2265200\u2011statement check thresholds, and a cheaper preliminary test (e.g., measuring only installation and cache\u2011fill time) could first determine feasibility before committing to full statement\u2011checking benchmarks.",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "999",
+  "x-ratelimit-remaining-tokens": "7508",
+  "x-ratelimit-reset-requests": "1m26.4s",
+  "x-ratelimit-reset-tokens": "3.69s"
+ },
+ "error": null
+}

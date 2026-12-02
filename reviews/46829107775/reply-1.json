@@ -1,0 +1,23 @@
+{
+ "t": "2026-12-02T07:00:34Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 26.22,
+ "usage": {
+  "prompt_tokens": 354,
+  "completion_tokens": 1018,
+  "total_tokens": 1372,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 924
+  }
+ },
+ "finish": "stop",
+ "text": "KEEP \u2014 The proposal adds arms incrementally with concrete, measurable CI cost gates (\u226410 min cached, \u2265200/244 statements) on systems that already share the miniF2F benchmark (Lean 4, Isabelle, HOL Light), while deferring systems without a miniF2F port; a cheaper preliminary test would be a local compile-and-check of each system's miniF2F port before consuming CI minutes.",
+ "limits": {},
+ "error": null
+}
