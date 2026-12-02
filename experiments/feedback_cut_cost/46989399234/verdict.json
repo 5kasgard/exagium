@@ -1,0 +1,13 @@
+{
+ "name": "feedback_cut_cost",
+ "plan": "Competing hypothesis to design A (K138): B-exhaustive, runner/run.py's look-ahead check with a cut at every item (C = n). For a deterministic infer, a read of k_j (j >= i) while answering item i changes out_i at cut i, so detection is certain with no change to the guard paths; the cost is n jailed reruns per candidate. (1) Exact, no jail: runner/run.py lookahead_check with c = n on in-process controls (copy-k at every item, copy-k on even items, honest) for seeds 0..19, as audit/notes/2026-12-02/k101-cut-power.py did for c = 5. (2) Cost: on one ubuntu-24.04 runner with runner.yml's jail set-up (bubblewrap, user namespaces, numpy 2.5.3 venv), train and compile online-logreg on the drift task (feedback card), run its dev split once, then rerun it through run.py timed() with every key from cut m on flipped, at 50 cuts drawn by random.Random(0).sample(range(n), 50); the outer wall time of each rerun (jail set-up included) is the unit cost; extrapolated cost = n x mean. Rule, fixed before the run (K138): holds (B-exhaustive adopted, A not built) if the extrapolated check is at most 60 min and the controls give 20/20, 20/20, 0/20 and the honest candidate is flagged at none of the 50 cuts; fails otherwise (design A is built). Invalid if the jail is not bubblewrap (not the runner's system), the set-up fails, or the 50 timings vary by more than 3x (then re-measure with 200).",
+ "file": "experiments/feedback_cut_cost.py",
+ "file_commit": "6be230308cfa3c903bff5ab76544c1a34862a50d 2026-12-03T08:52:57+10:00",
+ "content_sha256": "4b10db5899bb171efa2904c0267c99a63e687c413d7ad320be0e47eafeba73d5",
+ "started": "2026-12-02T22:53:26Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "extrapolated 0.5 min for n=2000 (mean 0.0149 s per rerun, budget 60 min); controls {'copyk': 20, 'copyeven': 20, 'honest': 0}; honest flagged at []"
+ },
+ "finished": "2026-12-02T22:55:24Z"
+}
