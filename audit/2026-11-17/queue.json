@@ -32718,7 +32718,7 @@
    "id": "R107",
    "title": "What published criteria or thresholds determine when to enable a feedback mode in automated experiment pipelines?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K120",
    "generated_at": "2026-12-02T08:54:08Z",
@@ -32745,7 +32745,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-02T08:54:10Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.301; controls 0.995/0.002"
+    }
+   ]
   },
   {
    "id": "R108",
