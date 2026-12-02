@@ -1,0 +1,17 @@
+FAILED: prop-46879813934-1 on text: train.py exited 1:
+/w/train.py:68: RuntimeWarning: invalid value encountered in log
+  loss = -np.log(probs[np.arange(N), y] + 1e-12).mean()
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 156, in main
+    params = train_loop(params, X_tr, y_tr, X_tu, y_tu, epochs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 122, in train_loop
+    grads = backward(params, cache, grad_logits, xb, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 93, in backward
+    grad_conv_w[c, k] = Z[:, k:k+L, :].transpose(0,2,1) @ grad_H[:, :, c:c+1]
+    ~~~~~~~~~~~^^^^^^
+ValueError: could not broadcast input array from shape (64,32,1) into shape (32,)
+
