@@ -39,7 +39,7 @@ claude/forge-library-2026-12-02.md (reviewed by an independent agent; 8 findings
 - K123 (follow-up of P3, B1): first proof task, miniF2F's Metamath statements; Metamath chosen over Lean by data
   (Mathlib cache 2.7-5.1 GB, about 4 GB of GitHub's 10 GB cache quota in one project).
 - K124 (origin new, B1): framework lane probe (scikit-learn inside the jail unchanged). Sent to review.yml blind
-  (prompt audit/reviews/2026-12-02-library/new-items-prompt.md on the PR branch); its call is recorded below.
+  (prompt router/review/2026-12-02-library-new-items.md on the PR branch); its call is recorded below.
 - K125 (follow-up, B3): keep per-item outputs for scored proposals (1,703 lack them).
 - P11 next: updated with the above.
 
