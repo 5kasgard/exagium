@@ -1,0 +1,15 @@
+FAILED: prop-46944255984-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 180, in <module>
+    main()
+  File "/w/train.py", line 154, in main
+    params_tuned, val_acc = train_loop(params, X_train, y_train, X_val, y_val, lr, l2, MAX_EPOCHS_TUNE)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 126, in train_loop
+    grads = backward(params, caches[:-1], grad_out, X[idx])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 58, in backward
+    emb_sum, h1, h2, logits, _ = caches
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 5, got 4)
+
