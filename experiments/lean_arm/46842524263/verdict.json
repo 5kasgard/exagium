@@ -1,0 +1,13 @@
+{
+ "name": "lean_arm",
+ "plan": "Question (K127, owner 2026-12-02: a Lean arm for proof tasks if the data supports it): what does a Lean arm cost on the Forge's CI, and do miniF2F's Lean statements elaborate there? Why Lean: on miniF2F, GPT-f reached Pass@1 1.0% (valid) in Metamath but 23.9% in Lean, where the deterministic tidy baseline alone reached 16.8% (arXiv 2109.00110): Lean's automation is where proving gets traction, Metamath's cheap exact checking is the other arm. Method, one experiment job: install elan, clone google-deepmind/miniF2F f0a20e1 (the AlphaProof evaluation's fork; Lean 4.27; its own CI builds on GitHub Actions), fetch Mathlib's prebuilt cache, build the imports; time it all (cold setup) and measure the cache's bytes (stage A). Then elaborate Valid.lean and Test.lean (every statement closed with 'sorry') and count statements with no error attributed to their lines (stage B). Rule, fixed before the run (changed from PR #315's draft before any run: a cached start cannot be measured inside one experiment job without a workflow change, so the gate is the cold setup, which needs none): holds if cold setup is at most 30 minutes, the cache at most 5 GiB, and at least 200 statements elaborate in each split. Fails otherwise (stage B is skipped when stage A fails). Invalid if a tool cannot be fetched or built.",
+ "file": "experiments/lean_arm.py",
+ "file_commit": "a2bad0284edf11ed2e198749f5f16675255da715 2026-12-02T18:34:19+10:00",
+ "content_sha256": "bc11b1dd0a0d51202079e837c46c47569188b5d4baee19ef5adb60290db81383",
+ "started": "2026-12-02T08:34:43Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "cache 9.5 GiB > 5"
+ },
+ "finished": "2026-12-02T08:36:23Z"
+}
