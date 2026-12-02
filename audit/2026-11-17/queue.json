@@ -32476,7 +32476,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32521,6 +32521,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46841351632",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46841351632",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: run() performs a network call (pip installing numpy) which violates the no‑network‑calls requirement."
+     ],
+     "worker": "worker-46841351632",
+     "at": "2026-12-02T08:30:51Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -32529,10 +32544,7 @@
     "code_change": 0.58
    },
    "work_types_key": "c52145c412d86626",
-   "work_types_at": "2026-12-02T08:26:42Z",
-   "claimed_by": "worker-46841351632",
-   "claimed_at": "2026-12-02T08:27:07Z",
-   "lease_until": "2026-12-02T10:27:07Z"
+   "work_types_at": "2026-12-02T08:26:42Z"
   },
   {
    "id": "K137",
