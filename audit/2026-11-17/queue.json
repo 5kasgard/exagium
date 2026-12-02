@@ -34184,7 +34184,7 @@
    "id": "K143",
    "title": "Run experiment feedback_cut_cost (K138 step 0: B-exhaustive cost vs design A)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K138",
    "experiment": {
@@ -34219,6 +34219,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-02T22:55:45Z",
+     "worker": "experiment",
+     "result": "experiment feedback_cut_cost: holds: extrapolated 0.5 min for n=2000 (mean 0.0149 s per rerun, budget 60 min); controls {'copyk': 20, 'copyeven': 20, 'honest': 0}; honest flagged at [] (https://github.com/5kasgard/exagium/actions/runs/46989399234; router-runs experiments/feedback_cut_cost/46989399234)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   }
