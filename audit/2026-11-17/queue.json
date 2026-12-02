@@ -2401,7 +2401,7 @@
    "touches": [
     "store/"
    ],
-   "next": "Owner, 2026-11-19: add to the queue only, no work yet. Hypothesis: compartments, hidden connections, composition, tool-making and void-finding all need every result in one place with per-item detail; today results are JSON files across loop/results, runs/, bench and research. Smallest version: one schema (SQLite or JSONL plus an index), filled by a script from existing results, never hand-edited; ledger stays the source of truth and the store is rebuilt from it. Ingest P3's per-item output when it lands. First test: can one query answer 'which family wins on which items of which task, at what cost' for optdigits plus P1's tasks? Debt check for the auditor: count of result files the store does not ingest. Owner 2026-11-19 (adds to what exists; does not change how anything works): keep per-item detail and provenance, never only averages (two parts at 0.97 can fail on different items: that difference is the signal); record edges between parts as well as parts: derived-from (lineage, as in AlphaEvolve's archive), combined-with, distilled-into; every stored measurement is a pinned frame (hash, task, host, split, uncertainty) and the motion between frames (what changed, up or down) is queryable; recompute, don't relabel, as the collection grows. Whole-system review, 2026-11-19 (owner asked to look past current work; adds, does not change how anything works): also store every plan's forecast (P23) and score calibration per source (Claude, each worker, the owner); provenance edges claim -> run -> code digest -> data; the web view (P21) reads from the store once it exists. P21 2026-11-19: the store holds typed triples (node, link kind, node, with source and time) so any graph can be queried from it, not only fixed tables.",
+   "next": "2026-12-02 (chat, owner: 'let's go, follow the data'): smallest version built, PR #309 (store/build.py, query.py, seed.py, 10 known-answer tests; independent agent review: 7 findings, 6 fixed with tests, 1 rejected with evidence). First test answered in one query (0.45 s): which part wins on which items, at what cost. Reading: text held-out (P5c) best part 0.538, any-part-right 0.670; adult dev 0.866 vs 0.947; digits 0.986 vs 0.993. Follow-up K121: a vote of parts does not reach that ceiling (null). Outside problem kinds seeded (60: Hugging Face 52 pipeline tags, OpenML 8 task types); the Forge's tasks are instances of 5. Debt counted in the store: per-item outputs of proposals (1,703; K125), experiment and router-runs results, research cards, edges between parts, forecasts. Library plan (project doc claude/forge-library-2026-12-02.md): the library is this store widened, not a new tree; entries grow only on a scored run or a verified claim. Owner, 2026-11-19: add to the queue only, no work yet. Hypothesis: compartments, hidden connections, composition, tool-making and void-finding all need every result in one place with per-item detail; today results are JSON files across loop/results, runs/, bench and research. Smallest version: one schema (SQLite or JSONL plus an index), filled by a script from existing results, never hand-edited; ledger stays the source of truth and the store is rebuilt from it. Ingest P3's per-item output when it lands. First test: can one query answer 'which family wins on which items of which task, at what cost' for optdigits plus P1's tasks? Debt check for the auditor: count of result files the store does not ingest. Owner 2026-11-19 (adds to what exists; does not change how anything works): keep per-item detail and provenance, never only averages (two parts at 0.97 can fail on different items: that difference is the signal); record edges between parts as well as parts: derived-from (lineage, as in AlphaEvolve's archive), combined-with, distilled-into; every stored measurement is a pinned frame (hash, task, host, split, uncertainty) and the motion between frames (what changed, up or down) is queryable; recompute, don't relabel, as the collection grows. Whole-system review, 2026-11-19 (owner asked to look past current work; adds, does not change how anything works): also store every plan's forecast (P23) and score calibration per source (Claude, each worker, the owner); provenance edges claim -> run -> code digest -> data; the web view (P21) reads from the store once it exists. P21 2026-11-19: the store holds typed triples (node, link kind, node, with source and time) so any graph can be queried from it, not only fixed tables.",
    "origin": "new",
    "informs": [
     "P21"
@@ -31604,6 +31604,182 @@
    },
    "work_types_key": "4161c521e8ce3d6e",
    "work_types_at": "2026-12-02T02:28:57Z"
+  },
+  {
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T05:23:58Z",
+   "id": "K121",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "high",
+   "batch": "B9",
+   "blocked_by": [],
+   "title": "Does a vote of parts reach the any-part-right ceiling the store found? (experiments complement, complement_samme)",
+   "experiment": {
+    "name": "complement_samme"
+   },
+   "touches": [
+    "experiments/complement.py",
+    "experiments/complement_samme.py",
+    "experiments/test_complement.py",
+    "router-runs:experiments/complement/",
+    "router-runs:experiments/complement_samme/"
+   ],
+   "refs": [
+    "PR #309",
+    "queue P11"
+   ],
+   "next": "Rules fixed in the files before any run (commits 56086111, 2f21bc0d on claude/p11-store). Local runs: both fail. complement: 0 of 3 (its log(a/(1-a)) weight is negative under 0.5 accuracy, so on text it voted against good parts; adult, binary, stands at -0.0064 +- 0.0024). complement_samme (weight log((K-1)a/(1-a))): adult -0.0064 +- 0.0024, text dev -0.0288 +- 0.0041, text held-out -0.0494 +- 0.0046; plurality vote also loses everywhere. CI runs dispatched on the PR branch for the record; close with their run ids. Conclusion if they match: the ceiling gap is real but weaker parts drag any vote down; the next test is a router that picks a part from the input (K122).",
+   "runs": [
+    {
+     "at": "2026-12-02T05:23:58Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    }
+   ]
+  },
+  {
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T05:23:58Z",
+   "id": "K122",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "medium",
+   "batch": "B9",
+   "blocked_by": [
+    "K121"
+   ],
+   "title": "Pick a part per input: a learned router as one runner candidate on text and adult (after K121's null for voting)",
+   "touches": [
+    "runner/candidates/route-select/",
+    "experiments/route_select.py"
+   ],
+   "refs": [
+    "queue K121",
+    "queue P11",
+    "runner/CONTRACT.md"
+   ],
+   "next": "Hypothesis: the gap between the best part and any-part-right (text held-out 0.538 vs 0.670) is reachable by choosing a part from the input, not by voting. Cheapest test: one candidate whose train.py trains 2-3 of the existing families on a split inside train, then a small gating model (e.g. logistic on the input) that predicts which family is right, all within the T0 contract (numpy train, C infer). Rule to fix in experiments/route_select.py before any run: holds if on text and adult dev the router beats the best member by max(0.01, 2 paired SE); the cost (Ir/item, the sum of members plus the gate) is reported. Prior art to check first (AGENTS.md): mixture-of-experts gating, classifier selection by local accuracy.",
+   "runs": [
+    {
+     "at": "2026-12-02T05:23:58Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    }
+   ]
+  },
+  {
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T05:23:58Z",
+   "id": "K123",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "high",
+   "batch": "B1",
+   "blocked_by": [],
+   "title": "First proof task under the task contract: miniF2F's Metamath statements (MIT), pinned version, small verifier",
+   "touches": [
+    "tasks/minif2f/",
+    "tasks/build.py"
+   ],
+   "refs": [
+    "queue P3",
+    "runner/CONTRACT.md 'Open questions'",
+    "arXiv 2109.00110 (miniF2F)",
+    "Lean Zulip: Mathlib cache 2.7-5.1 GB; one project's CI cache about 4 GB of GitHub's 10 GB",
+    "arXiv 2606.29493 (miniF2F ports and fixes differ; record the exact upstream)"
+   ],
+   "next": "Why Metamath first, by data: miniF2F targets Metamath and Lean (488 statements; Metamath MIT, Lean Apache). Lean needs Mathlib, whose cache is 2.7-5.1 GB and filled one project's CI cache to about 4 GB of GitHub's 10 GB quota; a Metamath verifier is a small program over set.mm. So Metamath tests the contract's open questions (outputs over one bound, slow checkers, per-item limits) at a fraction of the setup cost; Lean follows once it is worth that cost. Steps: pin one upstream commit (ports differ, arXiv 2606.29493); build train/dev/test from the statements; check.py verifies a proof record against set.mm with the statement fixed; a floor candidate that outputs nothing. The contract fails for proofs if runner/run.py must change (CONTRACT.md's own test). Measure per-item checker time.",
+   "runs": [
+    {
+     "at": "2026-12-02T05:23:58Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    }
+   ]
+  },
+  {
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T05:23:58Z",
+   "id": "K124",
+   "kind": "test",
+   "status": "open",
+   "origin": "new",
+   "value": "medium",
+   "batch": "B1",
+   "blocked_by": [],
+   "title": "Measurement lane 'framework': what the jail blocks when one scikit-learn candidate trains and scores on adult",
+   "touches": [
+    "experiments/lane_framework.py"
+   ],
+   "refs": [
+    "project doc claude/forge-library-2026-12-02.md (lanes)",
+    "runner/jail.py",
+    "runner/CONTRACT.md"
+   ],
+   "next": "Hypothesis (library plan): the pure lane (numpy train, C infer, counted instructions) stays as it is, and a framework lane adds CPU frameworks with weaker but stated claims. Cheapest test: run a scikit-learn HistGradientBoosting train and predict on adult inside runner/jail.py's confinement unchanged, and record each refusal (import, threads/fork, memory rlimit, CPU 120 s). Rule to fix in the file: holds if it trains and scores with no jail change; fails lists what the lane must relax, each a guard-path change for the owner. Reported: wall time, peak memory, accuracy against label-gbdt.",
+   "runs": [
+    {
+     "at": "2026-12-02T05:23:58Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    }
+   ]
+  },
+  {
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-02T05:23:58Z",
+   "id": "K125",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "medium",
+   "batch": "B3",
+   "blocked_by": [],
+   "title": "Keep per-item outputs for scored proposals, so the store compares 1,703 valid proposals item by item",
+   "touches": [
+    "runner/proposals/"
+   ],
+   "refs": [
+    "PR #309 (store debt: 'no per-item scores' 1,703)",
+    "queue P11"
+   ],
+   "next": "The store's wins query sees only parts with per-item scores; the proposals branch keeps result.json summaries and count records, not each item's output, so the best proposals (text dev 0.500, digits 0.991) cannot be compared item by item. Find where the scoring job has the runner's per-candidate output (output_b64 and items in run.py's result) and save it beside result.json (size check first: 6,000 items x 1 byte is small). Then store/build.py ingests it. Same batch as P5e/P29 (they write runner/proposals/).",
+   "runs": [
+    {
+     "at": "2026-12-02T05:23:58Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "outcome": "filed",
+     "from": null,
+     "to": "open",
+     "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    }
+   ]
   }
  ],
  "batches": [
