@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_drift",
+ "plan": "Question: experiments/minif2f_task.py (run 46830660346) found 4 of the 45 proofs that openai/miniF2F ships for dev statements verify against set.mm 58e397f (2026). Two hypotheses: (drift) the proofs were written against set.mm of 2021 and theorems they use were renamed or changed since, which would be evidence for the claim that changes are expensive in Metamath because proofs name exact theorems; (harness) our un-escaping, splicing or verifier call is wrong. Test: the same 45 statements with their shipped proofs, through the task's own check.py functions (splice, run_knife with metamath-knife v0.3.9), against set.mm at three older commits (the last before 2021-07-01, 2021-10-01 and 2022-06-02; the proofs are marked contributed in 2021 and the statements were last fixed in April 2022) and at the pinned commit. Rule, fixed before the run: holds (drift) if at least 35 of 45 verify against at least one older snapshot; fails (harness) if at most 10 do against every snapshot; otherwise inconclusive, reported as fails with the counts. Invalid if a snapshot's set.mm alone does not verify with this verifier (that snapshot is then left out; invalid only if all three older ones are).",
+ "file": "experiments/minif2f_drift.py",
+ "file_commit": "e9c22beff69ebdb62a9e87088565f7dd0aed555d 2026-12-02T17:21:33+10:00",
+ "content_sha256": "e9ef878228bfc701dbb101bbdc0b9d52373e2fcf028a78a27fa72f6a7d9c0c07",
+ "started": "2026-12-02T07:21:53Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "inconclusive: {'2021-07-01': 23, '2021-10-01': 21, '2022-06-02': 21, 'pinned': 4}"
+ },
+ "finished": "2026-12-02T07:25:17Z"
+}
