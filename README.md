@@ -66,20 +66,24 @@ Everything runs on free compute: GitHub Actions runners (2 runner types; loop on
 | Dec 2 | The first proof task under the task contract (queue K123 step 2; rule fixed before the run) **holds:** `tasks/minif2f` holds miniF2F's Metamath statements (243 dev, 243 test; proofs removed from the inputs), and `check.py` scores a proof 1 when metamath-knife v0.3.9 verifies it against set.mm 58e397f with the statement unchanged. Controls: '?', a '$' injection and the 45 shipped dev proofs cut short all score 0. `runner/run.py`, unedited, ran the task with the floor candidate (0.000) in 146 s; the checker costs 0.36 s per item. The contract held for proofs, which it had named as untested | `tasks/minif2f/`; `experiments/minif2f_task.py`; experiment.yml run 46830660346 |
 | Dec 2 | Why do only 4 of the 45 proofs miniF2F ships for dev verify against today's set.mm? (rule fixed before the run) **Inconclusive by its rule:** against set.mm of July 2021, 23 verify; October 2021, 21; June 2022, 21; today, 4. So set.mm's changes since 2021 broke at least 19 of them (proofs name exact theorems, and those were renamed or changed); why the other 22 fail on every snapshot is open. For the library: a proof is only a result together with the pinned library it was checked against | `experiments/minif2f_drift.py`; experiment.yml run 46831996877 |
 | Dec 2 | The proof task gets training data (queue K128; rule fixed before the run) **holds:** set.mm's 48,492 proved theorems, each re-wrapped in the task's form with its enclosing hypotheses and conditions and renamed (labels are unique in a database), are minif2f's train split; 4 whose conclusion is a miniF2F conclusion are left out so no answer leaks. 200 of 200 random train items verify with the task's own checker, and runner/run.py, unedited, ran with the split in place (262 s; floor 0). A candidate can now learn from 41 MB of real proofs, as GPT-f did (arXiv 2009.03393) | `tasks/minif2f/train_split.py`; `experiments/minif2f_train.py`; experiment.yml run 46836183474 |
+| Dec 2 | Does the P5c text winner hold on the sealed test split, and is it better than the textbook method? (P5d; plan frozen as ledger entry 5 before the run) **It holds** (+0.093 ± 0.006 over gbdt, 15.7 SE, on 5,000 never-scored items) **and the textbook method is better:** an interpolated modified Kneser-Ney n-gram reads 0.482 against the proposal's 0.460 (+0.022 ± 0.005, 4.4 SE), at 2.06× its instructions. The loop rediscovered a weaker known method. Along the way: the ledger writer could not push since main's ruleset (fixed with a bypass App, #310) | `runner/results/2026-12-02-p5d/`; gate run 46826559076 |
 
 ## Best result so far
-**A proposal confirmed above every family on held-out data (P5c, 2026-12-02).** On next-character text (tinyshakespeare,
-16 bytes of context), a free model's proposal, an interpolated n-gram character model, beats the strongest family
-(gradient-boosted trees) on a held-out 20% of train the selection never scored: 0.538 against 0.403, +0.134 ± 0.006,
-at 0.46× gbdt's instructions per item. On the items whose target does not overlap a training window it is still
-+0.126 ± 0.008. One task, one split, one host; dev selection removed, not every fit to train
-(`runner/results/2026-12-02-p5c/`; run 46792188966).
+**A free model's proposal holds on a sealed test split, and a textbook method still beats it (P5d, 2026-12-02).** On
+next-character text (tinyshakespeare, 16 bytes of context), the proposal, an interpolated n-gram character model, beats
+every family on 5,000 test items never scored before: 0.460 against gradient-boosted trees' 0.367, +0.093 ± 0.006, at
+0.30× their instructions per item. It was first confirmed on a held-out 20% of train (P5c, +0.134 ± 0.006). But an
+interpolated modified Kneser-Ney n-gram (Chen & Goodman 1998), added as a reference before the test run, is better:
+0.482, +0.022 ± 0.005 (4.4 SE), at 2.06× the proposal's cost. So the loop rediscovered a weaker form of a known method;
+it did not beat the state of the art. One task, one host (`runner/results/2026-12-02-p5d/`; gate run 46826559076,
+plan frozen as ledger entry 5).
 
-| text, held-out 20% of train | accuracy | instructions per item |
+| text, sealed test split | accuracy | instructions per item |
 |---|---|---|
-| prop-46084072558-2 (n-gram, proposed by a free model) | 0.538 | 40,533 |
-| label-gbdt (strongest family) | 0.403 | 88,068 |
-| label-mlp16 | 0.339 | 10,130 |
+| label-kn (Kneser-Ney reference, 1998) | 0.482 | 80,396 |
+| label-ngram (proposed by a free model) | 0.460 | 38,966 |
+| label-gbdt (strongest family before) | 0.367 | 131,154 |
+| label-linear | 0.328 | 7,360 |
 
 Earlier, on one task (optdigits), dev data only (the test set is spent), one host, one session: direction, not a claim. **It does not carry over:** with one generic program per family, the logic-gate network costs 0.47× mlp16's instructions per item on digits, 2.1× on next-character text and 1.3× on UCI Adult, and it is last or near last on accuracy on both (`transfer/results/2026-11-18/`).
 

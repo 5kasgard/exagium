@@ -1,0 +1,7 @@
+text / test (5000 items, accuracy; floor majority = 0.1494; jail bwrap)
+  label-kn       0.4824 ± 0.0071  Ir/item    80395.6  ns/item   11442.9  above floor: True
+  label-ngram    0.4600 ± 0.0070  Ir/item    38966.4  ns/item    5390.6  above floor: True
+  label-gbdt     0.3674 ± 0.0068  Ir/item   131153.9  ns/item   18009.5  above floor: True
+  label-linear   0.3282 ± 0.0066  Ir/item     7360.1  ns/item     671.9  above floor: True
+  label-mlp16    0.3200 ± 0.0066  Ir/item    10130.4  ns/item     836.1  above floor: True
+  majority       0.1494 ± 0.0050  Ir/item      319.0  ns/item      27.8  above floor: None
