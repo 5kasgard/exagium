@@ -1,0 +1,13 @@
+FAILED: prop-46832617071-0 on optdigits: train.py exited 1:
+Selected: num_trees=20, max_depth=20, tune_acc=0.9773
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    weights = serialize_forest(forest, d, C)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 94, in serialize_forest
+    out += struct.pack("<BBiiiBB", feat, thresh, left, right, leaf_class, is_leaf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 7 items for packing (got 6)
+
