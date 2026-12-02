@@ -113,6 +113,23 @@ def build_drift(out):
                         "test": rec(X[3 * b:], y[3 * b:])})
 
 
+def build_minif2f(out, cache, with_verifier=True):
+    """queue K123: miniF2F's Metamath statements (openai 4e433ff; 2 not well-formed left out), dev = its valid split,
+    test = its test split, no train items yet; each input is the statement with its proof replaced by '?', keys are
+    empty (the checker verifies). with_verifier also puts set.mm and metamath-knife in tasks/minif2f/source.CACHE for
+    check.py (needs cargo)."""
+    sys.path.insert(0, os.path.join(HERE, "minif2f"))
+    import source as M
+    rows = M.statements(cache)
+    splits = {"train": ([], []),
+              "dev": ([r[1].encode() for r in rows["valid"]], [b""] * len(rows["valid"])),
+              "test": ([r[1].encode() for r in rows["test"]], [b""] * len(rows["test"]))}
+    save(out, "minif2f", splits)
+    if with_verifier:
+        M.setmm()
+        M.verifier()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -124,6 +141,8 @@ def main():
         build_sat(a.out)
     if "drift" in a.only:
         build_drift(a.out)
+    if "minif2f" in a.only:   # not in the default list: it needs cargo to build the verifier
+        build_minif2f(a.out, a.cache)
     bad = []
     for name in a.only:
         man = json.load(open(os.path.join(a.out, name, "manifest.json")))

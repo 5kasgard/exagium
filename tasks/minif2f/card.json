@@ -1,0 +1,45 @@
+{
+ "task": "minif2f",
+ "kind": "verifier-scored: formal proof (Metamath)",
+ "description": "miniF2F's Metamath statements (olympiad and school maths), openai/miniF2F 4e433ff; a candidate writes a proof, checked against set.mm 58e397f by metamath-knife v0.3.9. Queue K123.",
+ "input": {
+  "bytes": "up to 1,539",
+  "meaning": "one Metamath statement block ${ ... $}, hypotheses ($e, $d) and the $p conclusion, with its proof written '$= ? $.'"
+ },
+ "output": {
+  "max_len": 65536,
+  "meaning": "the proof body that replaces '?': labels, or a compressed proof, printable ASCII without '$'",
+  "bound_source": "loop/timer.c caps a candidate's stdout at 16 MiB (TIMER_OUTPUT_LIMIT in loop/loop.py); 243 items x (65,536 + 4) bytes fits under it; the largest proof shipped in miniF2F is 5,305 bytes"
+ },
+ "checker": "check.py",
+ "metric": "proved (the proof verifies against set.mm and the statement is unchanged)",
+ "baselines": [
+  "proof-unknown"
+ ],
+ "floor": "proof-unknown",
+ "sources": [
+  "https://github.com/openai/miniF2F at 4e433ff5cadff23f9911a2bb5bbab2d351ce5554 (metamath/, MIT licence)",
+  "https://github.com/metamath/set.mm at 58e397fb4323ed30244325a266f78e2271fa0956 (set.mm, sha256 98e5bda245eb87cb...)",
+  "https://github.com/metamath/metamath-knife at 5268bcfccbbea251e9b24568938c184ee17fb604 (v0.3.9)",
+  "left out, not well-formed against that set.mm: valid/amc12a-2002-p21, test/aime-1994-p3 (experiment.yml run 46827575580)"
+ ],
+ "splits": {
+  "train": "none yet (0 items): a candidate brings its own search; a train split from set.mm's proved theorems is a follow-up",
+  "dev": "miniF2F valid, 243 statements; 45 of them shipped with proofs upstream, removed from the inputs",
+  "test": "miniF2F test, 243 statements, scored only under a ledger plan (test_gate)"
+ },
+ "test_gate": "plan",
+ "items": {
+  "dev": 243,
+  "test": 243,
+  "train": 0
+ },
+ "data": {
+  "dev.in": "ee0d92ee29511258bd4334acc464a7237a1f571577a1fd04dc67cabde1814316",
+  "dev.key": "96c5023576733f88726277165f7fa44936426956bcbcca126d7f1169216e1a4b",
+  "test.in": "43896d555f0ce30dafee89d3ab9c6be4cd8222e262be9cd1f4fcc4395a04b20c",
+  "test.key": "96c5023576733f88726277165f7fa44936426956bcbcca126d7f1169216e1a4b",
+  "train.in": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "train.key": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ }
+}

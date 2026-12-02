@@ -20,6 +20,42 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_minif2f_task_checker_guards(self):
+        import importlib.util
+        d = os.path.join(os.path.dirname(HERE), "tasks", "minif2f")
+        sys.path.insert(0, d)   # check.py imports source by name
+        def load(name, f):   # by path, under a unique name: facts/check.py is also 'check' in this process
+            spec = importlib.util.spec_from_file_location(name, os.path.join(d, f))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+        S, C = load("minif2f_source", "source.py"), load("minif2f_check", "check.py")
+        stmt, proof = S.split_proof("${ a.0 $e |- ph $. a $p |- ph $= a.0 $. $}")
+        self.assertEqual((stmt, proof), ("${ a.0 $e |- ph $. a $p |- ph $= ? $. $}", "a.0"))
+        self.assertEqual(S.split_proof(stmt), (stmt, None))
+        self.assertEqual(C.splice(stmt, b"a.0"), "${ a.0 $e |- ph $. a $p |- ph $= a.0 $. $}")
+        for bad in (b"", b"a.0 $. x $a |- ps", b"a.0\x00", "\u00e9".encode()):   # empty, '$', control byte, non-ASCII
+            self.assertIsNone(C.splice(stmt, bad))
+        self.assertIsNone(C.splice(stmt.replace("? $.", "x $."), b"a.0"))   # no '?' slot: nothing to fill
+
+    def test_minif2f_task_rule(self):
+        import minif2f_task as T
+        ok = {"question_ones": 0, "dollar_ones": 0, "cut_ones": 0, "shipped_ones": 40, "shipped_proofs": 45,
+              "run_py_exit": 0, "floor_mean": 0, "run_py_seconds": 1.0}
+        self.assertEqual(T.rule(ok)["verdict"], "holds")
+        self.assertEqual(T.rule(dict(ok, cut_ones=1))["verdict"], "fails")
+        self.assertEqual(T.rule(dict(ok, run_py_exit=1, run_py_tail="x"))["verdict"], "fails")
+        self.assertEqual(T.rule(dict(ok, shipped_ones=0))["verdict"], "invalid")
+        self.assertEqual(T.rule({"error": "task not built: x"})["verdict"], "invalid")
+
+    def test_minif2f_drift_rule(self):
+        import minif2f_drift as D
+        snap = lambda *v: {"snapshots": dict(zip(list(D.SNAPSHOTS), [{"verify": x} for x in v]))}
+        self.assertEqual(D.rule(snap(10, 40, 30, 4))["verdict"], "holds")
+        self.assertIn("harness", D.rule(snap(3, 4, 4, 4))["why"])
+        self.assertIn("inconclusive", D.rule(snap(20, 20, 20, 4))["why"])
+        bad = {"snapshots": {k: {"error": "x"} for k in D.OLD} | {"pinned": {"verify": 4}}}
+        self.assertEqual(D.rule(bad)["verdict"], "invalid")
+
     def test_minif2f_unescape(self):
         import minif2f_statements as M
         new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"
