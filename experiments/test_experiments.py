@@ -21,8 +21,14 @@ class Contract(unittest.TestCase):
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
     def test_minif2f_task_checker_guards(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tasks", "minif2f"))
-        import check as C, source as S
+        import importlib.util
+        d = os.path.join(os.path.dirname(HERE), "tasks", "minif2f")
+        sys.path.insert(0, d)   # check.py imports source by name
+        def load(name, f):   # by path, under a unique name: facts/check.py is also 'check' in this process
+            spec = importlib.util.spec_from_file_location(name, os.path.join(d, f))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+        S, C = load("minif2f_source", "source.py"), load("minif2f_check", "check.py")
         stmt, proof = S.split_proof("${ a.0 $e |- ph $. a $p |- ph $= a.0 $. $}")
         self.assertEqual((stmt, proof), ("${ a.0 $e |- ph $. a $p |- ph $= ? $. $}", "a.0"))
         self.assertEqual(S.split_proof(stmt), (stmt, None))
