@@ -86,6 +86,15 @@ class Contract(unittest.TestCase):
         self.assertIn("cold setup", L.rule(a_only)["why"])
         self.assertEqual(L.rule({"error": "elan not installed: x"})["verdict"], "invalid")
 
+    def test_lean_arm_elaborate_rule(self):
+        import lean_arm_elaborate as E
+        ok = {"stage": "B", "setup_cold_min": 1.7, "cache_bytes": 10 * 2**30, "disk_free_gib": 70,
+              "valid": {"elaborated": 250, "total": 256, "sec_per_statement": 0.5}, "test": {"elaborated": 240, "total": 244}}
+        self.assertEqual(E.rule(ok)["verdict"], "holds")   # 10 GiB on disk no longer fails it
+        self.assertEqual(E.rule(dict(ok, test={"elaborated": 150, "total": 244}))["verdict"], "fails")
+        self.assertEqual(E.rule({"stage": "A", "setup_cold_min": 45})["verdict"], "fails")
+        self.assertEqual(E.rule({"error": "x"})["verdict"], "invalid")
+
     def test_lean_arm_attribution(self):
         import lean_arm as L, tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
