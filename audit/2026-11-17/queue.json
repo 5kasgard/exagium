@@ -31731,7 +31731,7 @@
    "filed_at": "2026-12-02T05:23:58Z",
    "id": "K123",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "high",
    "batch": "B1",
@@ -31759,6 +31759,14 @@
      "from": null,
      "to": "open",
      "result": "filed from the 2026-12-02 library chat (P11 built, PR #309)"
+    },
+    {
+     "at": "2026-12-02T07:30:04Z",
+     "worker": "chat-claude-2026-12-02-library",
+     "result": "holds (step 2, rule fixed before the run): experiment.yml run 46830660346. tasks/minif2f (243 dev, 243 test, openai/miniF2F 4e433ff; check.py = metamath-knife v0.3.9 -v against set.mm 58e397f, statement fixed, '$' refused): controls right ('?', injection, 45 cut proofs all 0; 4 of 45 shipped proofs verify), runner/run.py unedited ran it with the floor proof-unknown (0.000) in 146 s, checker 0.36 s/item. Drift follow-up (run 46831996877, inconclusive by its rule): shipped proofs verify 23/45 on set.mm 2021-07, 21 on 2021-10 and 2022-06, 4 today. PR #314 merged; PRs #313 (step 1) merged.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "split_tried": "2026-12-02T05:27:04Z",
