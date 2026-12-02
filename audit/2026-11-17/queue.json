@@ -31505,7 +31505,7 @@
    "id": "K119",
    "title": "K101: encode K91's pre-registered design-B rule as a pure rule(result) function",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K101",
    "generated_at": "2026-12-02T02:28:45Z",
@@ -31525,7 +31525,7 @@
     "experiments/feedback_mode.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/feedback_mode.py (under 80 lines) with a PLAN string stating the pre-registered rule in words: B is adopted if (1) the 5-cut look-ahead check flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) it flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 of K89's 0.915 (n=2000, 1 SE). Add rule(result) returning {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...}: 'holds' when (1), (2) and (3) hold; 'fails' with why naming design A (lockstep) when (1) or (2) fails; 'fails' with why 'keep mode, investigate runner/candidate gap' when only (3) fails; 'invalid' when a required field is missing. Add a stub run() returning {} for now. Test in experiments/test_experiments.py: a synthetic passing result gives 'holds', a result with a flagged honest run gives the design-A verdict, a result with score 0.930 gives the gap verdict, and a missing field gives 'invalid'.",
+   "next": "Create experiments/feedback_mode.py (under 80 lines) with a PLAN string stating the pre-registered rule in words: B is adopted if (1) the 5-cut look-ahead check flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) it flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 of K89's 0.915 (n=2000, 1 SE). Add rule(result) returning {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...}: 'holds' when (1), (2) and (3) hold; 'fails' with why naming design A (lockstep) when (1) or (2) fails; 'fails' with why 'keep mode, investigate runner/candidate gap' when only (3) fails; 'invalid' when a required field is missing. Add a stub run() returning {} for now. Test in experiments/test_experiments.py: a synthetic passing result gives 'holds', a result with a flagged honest run gives the design-A verdict, a result with score 0.930 gives the gap verdict, and a missing field gives 'invalid'. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K101",
     "worker/split.py"
@@ -31573,6 +31573,12 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-02T07:37:04Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #306 not merged: model verdict: reject; model: When the item count is absent, `_all` treats any positive flag count as 'every item', so a partial result can return 'holds' instead of 'invalid'; the rule also accepts many undeclared field-name aliases, which goes beyond the spec."
     }
    ],
    "work_types": {
