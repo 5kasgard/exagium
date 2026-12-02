@@ -32087,7 +32087,7 @@
    "id": "K131",
    "title": "Lean arm: write experiments/lean_arm.py with its fixed pass rule (no measurement yet)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32132,6 +32132,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/315",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46833703056",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-46833703056",
+     "at": "2026-12-02T07:36:04Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -32139,10 +32154,7 @@
     "build": 0.209
    },
    "work_types_key": "51340fc78c8a2a5a",
-   "work_types_at": "2026-12-02T07:32:54Z",
-   "claimed_by": "worker-46833703056",
-   "claimed_at": "2026-12-02T07:34:19Z",
-   "lease_until": "2026-12-02T09:34:19Z"
+   "work_types_at": "2026-12-02T07:32:54Z"
   },
   {
    "id": "K132",
