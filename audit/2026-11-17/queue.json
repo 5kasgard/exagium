@@ -33708,18 +33708,18 @@
    "id": "R115",
    "title": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, accord",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q90",
    "generated_at": "2026-12-02T09:58:13Z",
    "research": {
-    "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+    "question": "What empirical studies identify code comments such as 'should never happen' or 'cannot happen' that mark assumed-unreachable branches, and how do they separate these from unannotated error paths?",
     "queries": [
-     "cannot fail code comment deliberate accidental indicator",
-     "infallible code section annotation software engineering",
-     "cannot fail assumption code review rationale comment",
-     "workflow code deliberate accidental design technical debt",
-     "code cannot fail flag audit indicator GitHub"
+     "should never happen comment empirical study",
+     "unreachable code assumptions comments mining",
+     "assertions defensive programming empirical analysis",
+     "assumed unreachable branch code comments",
+     "self-admitted technical debt unreachable code"
     ]
    },
    "touches": [
@@ -33765,13 +33765,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T18:07:39Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources read were about technical debt detection, ad-hoc logging, and comment generation, none addressing cannot-fail or unreachable-code markers, so a narrower question about 'should never happen'-style comments and assumed-unreachable branches should be searched instead."
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "afd15bccb2664957",
-   "work_types_at": "2026-12-02T09:58:26Z"
+   "work_types_at": "2026-12-02T09:58:26Z",
+   "research_history": [
+    {
+     "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+     "queries": [
+      "cannot fail code comment deliberate accidental indicator",
+      "infallible code section annotation software engineering",
+      "cannot fail assumption code review rationale comment",
+      "workflow code deliberate accidental design technical debt",
+      "code cannot fail flag audit indicator GitHub"
+     ]
+    }
+   ]
   },
   {
    "id": "R116",
