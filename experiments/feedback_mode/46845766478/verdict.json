@@ -1,0 +1,13 @@
+{
+ "name": "feedback_mode",
+ "plan": "B is adopted if (1) the 5-cut look-ahead check flags a copy-k_i control at every item and an even-items-only control in all 20 seeded runs, (2) it flags the honest online-logreg in none, and (3) online-logreg scored under the mode on the drift test split is within 0.011 of K89's 0.915 (n=2000, 1 SE).",
+ "file": "experiments/feedback_mode.py",
+ "file_commit": "e69d8b4377c3b56732420d300e5787d7ea01a75e 2026-12-02T18:44:53+10:00",
+ "content_sha256": "4b28f7b62ff6bb56358d89ffd52a89fdf073a34b0984f20270a5027750adf349",
+ "started": "2026-12-02T08:55:09Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "missing field: copy_flagged_all"
+ },
+ "finished": "2026-12-02T08:55:09Z"
+}
