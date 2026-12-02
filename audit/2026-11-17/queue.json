@@ -32893,7 +32893,7 @@
    "id": "R109",
    "title": "Do published studies show that closure-based augmentation improves automated theorem-proving performance on MiniF2F or similar Lean benchmarks?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K137",
    "generated_at": "2026-12-02T08:59:53Z",
@@ -32919,7 +32919,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-02T08:59:55Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.640; controls 0.991/0.002"
+    }
+   ]
   },
   {
    "id": "R110",
