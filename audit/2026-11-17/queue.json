@@ -33271,18 +33271,18 @@
    "id": "R111",
    "title": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked,",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q86",
    "generated_at": "2026-12-02T09:16:34Z",
    "research": {
-    "question": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked, blocked, or resplit work items?",
+    "question": "What explicit status-reason fields or blocked/parked taxonomies do empirical studies or tracker documentation report for issue tracker work items?",
     "queries": [
-     "parked reason field issue tracker workflow",
-     "blocked ticket taxonomy software engineering",
-     "resplit work item reopen criteria",
-     "explicit status reason versus string parsing backlog",
-     "GitHub issue parked blocked status reason"
+     "issue tracker blocked status reason field",
+     "Jira blocked flag impediment taxonomy",
+     "stale on-hold issues empirical study",
+     "issue tracking smells backlog status",
+     "work item reopened resolution reason analysis"
     ]
    },
    "touches": [
@@ -33328,13 +33328,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-02T15:06:19Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources cover issue-tracking smells, resolution-time outliers, and a programming language roadmap, so none answers the question about explicit status-reason schemas or reopening criteria, and the question should be narrowed to what published work can address."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "ae2261155584cf02",
-   "work_types_at": "2026-12-02T09:16:47Z"
+   "work_types_at": "2026-12-02T09:16:47Z",
+   "research_history": [
+    {
+     "question": "What explicit status-reason schemas and reopening criteria are documented in software issue tracking, workflow systems, and practitioner discussions for parked, blocked, or resplit work items?",
+     "queries": [
+      "parked reason field issue tracker workflow",
+      "blocked ticket taxonomy software engineering",
+      "resplit work item reopen criteria",
+      "explicit status reason versus string parsing backlog",
+      "GitHub issue parked blocked status reason"
+     ]
+    }
+   ]
   },
   {
    "id": "R112",
