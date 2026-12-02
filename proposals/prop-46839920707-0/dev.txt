@@ -1,0 +1,11 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-46839920707-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:71:50: error: subscripted value is neither array nor pointer nor vector
+   71 |             for (int e = 0; e < E; e++) h[e] += e[e];
+      |                                                  ^
+/w/infer.c:76:55: error: 'W1' undeclared (first use in this function); did you mean 'h1'?
+   76 |             for (int e = 0; e < E; e++) sum += h[e] * W1[(long)e * H1 + u];
+      |                                                       ^~
+      |                                                       h1
+/w/infer.c:76:55: note: each undeclared identifier is reported only once for each function it appears in
+
