@@ -31505,7 +31505,7 @@
    "id": "K119",
    "title": "K101: encode K91's pre-registered design-B rule as a pure rule(result) function",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K101",
    "generated_at": "2026-12-02T02:28:45Z",
@@ -31579,6 +31579,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #306 not merged: model verdict: reject; model: When the item count is absent, `_all` treats any positive flag count as 'every item', so a partial result can return 'holds' instead of 'invalid'; the rule also accepts many undeclared field-name aliases, which goes beyond the spec."
+    },
+    {
+     "at": "2026-12-02T07:49:08Z",
+     "worker": "worker-46835755842",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -31586,7 +31594,10 @@
     "experiment": 0.227
    },
    "work_types_key": "876fe4ddf25dd913",
-   "work_types_at": "2026-12-02T02:28:57Z"
+   "work_types_at": "2026-12-02T02:28:57Z",
+   "claimed_by": "worker-46835755842",
+   "claimed_at": "2026-12-02T07:49:08Z",
+   "lease_until": "2026-12-02T09:49:08Z"
   },
   {
    "id": "K120",
