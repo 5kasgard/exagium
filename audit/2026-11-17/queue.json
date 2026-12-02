@@ -33253,6 +33253,72 @@
    },
    "work_types_key": "3dac295d1204ca74",
    "work_types_at": "2026-12-02T09:40:55Z"
+  },
+  {
+   "id": "R114",
+   "title": "How much wall-clock time and peak memory overhead does bubblewrap add when executing Python programs with read-only filesystem bindings?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K126",
+   "generated_at": "2026-12-02T09:58:13Z",
+   "research": {
+    "question": "How much wall-clock time and peak memory overhead does bubblewrap add when executing Python programs with read-only filesystem bindings?",
+    "queries": [
+     "bubblewrap read-only bind mount Python performance overhead",
+     "bubblewrap namespace isolation wall time peak memory benchmark",
+     "Linux bubblewrap versus unconfined Python execution overhead",
+     "site:github.com bubblewrap Python read-only mount example",
+     "site:stackoverflow.com bubblewrap read-only filesystem Python"
+    ]
+   },
+   "touches": [
+    "research/cards/R114.md"
+   ],
+   "refs": [
+    "queue K126",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K126. Why: Published bwrap overhead and read-only mount behavior inform the bwrap-mode rerun and the read-only framework contract without requiring task-card or checker changes.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "R115",
+   "title": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, accord",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "Q90",
+   "generated_at": "2026-12-02T09:58:13Z",
+   "research": {
+    "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+    "queries": [
+     "cannot fail code comment deliberate accidental indicator",
+     "infallible code section annotation software engineering",
+     "cannot fail assumption code review rationale comment",
+     "workflow code deliberate accidental design technical debt",
+     "code cannot fail flag audit indicator GitHub"
+    ]
+   },
+   "touches": [
+    "research/cards/R115.md"
+   ],
+   "refs": [
+    "queue Q90",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for Q90. Why: Published conventions for marking infallible code and separating intentional guarantees from oversights will guide the classification script and the indicator’s deliberate/accidental split.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
