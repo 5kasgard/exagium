@@ -32637,7 +32637,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "parked",
+   "status": "open",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32734,6 +32734,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-02T22:48:05Z",
+     "worker": "claude-shift",
+     "result": "Back into the worker lane (it was an orphan cause: K137 blocked by a parked item with no parked_reason). The tier's reject of PR #327 had two causes, both in the spec, now fixed in next: 'proved' must be decided by the task's own verifier, and the build must reuse the pinned path experiments/minif2f_task.py already uses (no new fetches). Kept despite K135's prior-art note (GPT-f 2-5 of 243 valid): the run is one free experiment and its rule is fixed.",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
