@@ -1,0 +1,8 @@
+FAILED: prop-47121849251-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 53, in main
+    scores += table[j, xb[:, j], :]
+ValueError: non-broadcastable output operand with shape (10,) doesn't match the broadcast shape (64,10)
+
