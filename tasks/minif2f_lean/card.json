@@ -1,0 +1,43 @@
+{
+ "task": "minif2f_lean",
+ "kind": "verifier-scored: formal proof (Lean 4 + Mathlib)",
+ "description": "miniF2F's Lean 4 statements, google-deepmind/miniF2F f0a20e1 (Lean 4.27, Mathlib via formal_conjectures); a candidate writes a tactic proof, checked by Lean with only the standard axioms allowed. Queue P34 (K127's arm test: cold setup 1.73 min, 500 of 500 statements elaborate).",
+ "input": {
+  "bytes": "up to about 2,600",
+  "meaning": "a self-contained Lean file: imports, 'open scoped' lines, the problem's docstring and theorem statement, ending in the line '  sorry'"
+ },
+ "output": {
+  "max_len": 65536,
+  "meaning": "a tactic proof (UTF-8) that replaces the '  sorry' line, indented by the checker",
+  "bound_source": "loop/timer.c caps a candidate's stdout at 16 MiB; 256 items x (65,536 + 4) bytes fits under it"
+ },
+ "checker": "check.py",
+ "metric": "proved (Lean exits 0, no error, and the theorem's axioms are only propext, Classical.choice, Quot.sound)",
+ "baselines": [
+  "lean-sorry"
+ ],
+ "floor": "lean-sorry",
+ "sources": [
+  "https://github.com/google-deepmind/miniF2F at f0a20e14c1eeccd859d51bb4c2b3ee487889c303 (Apache 2.0; a fork of openai/miniF2F)",
+  "https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh (toolchain from the repo's lean-toolchain: leanprover/lean4:v4.27.0)"
+ ],
+ "splits": {
+  "train": "none (0 items): Mathlib is the knowledge a candidate brings",
+  "dev": "MiniF2F/Valid.lean, 256 statements",
+  "test": "MiniF2F/Test.lean, 244 statements (2 ship proofs upstream, removed from the inputs), scored only under a ledger plan (test_gate)"
+ },
+ "test_gate": "plan",
+ "items": {
+  "dev": 256,
+  "test": 244,
+  "train": 0
+ },
+ "data": {
+  "dev.in": "c660d1d710119319bd9b763662528ba35ef0ec8dd01d5b59e2176235ddfd28ad",
+  "dev.key": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+  "test.in": "9ec17a23fef95074139286a918ad3235e2ba714ca362f1afec3c078e1529fe70",
+  "test.key": "116d7399ce18e417bb9d1586091987731f6b78e79edbea12349960da3b9269b2",
+  "train.in": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "train.key": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ }
+}

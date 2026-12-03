@@ -86,6 +86,95 @@ class Contract(unittest.TestCase):
         self.assertEqual(M.rule(dict(ok, verify=150))["verdict"], "fails")
         self.assertEqual(M.rule({"error": "task not built: x"})["verdict"], "invalid")
 
+    def test_minif2f_lean_checker(self):
+        import importlib.util
+        d = os.path.join(os.path.dirname(HERE), "tasks", "minif2f_lean")
+        sys.path.insert(0, d)
+        def load(name, f):   # by path, under unique names (facts/check.py is also 'check' in this process)
+            spec = importlib.util.spec_from_file_location(name, os.path.join(d, f))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+        S, C = load("lean_source", "lean_source.py"), load("lean_check", "check.py")
+        stmt = "import X\n\ntheorem t (n : Nat) : n = n := by\n  sorry\n"
+        text, name, line = C.compose(stmt, "rfl\nsimp")
+        self.assertEqual((name, line), ("t", 7))
+        self.assertTrue(text.endswith(":= by\n  rfl\n  simp\n\n#print axioms t\n"))
+        self.assertEqual(text.splitlines()[line - 1], "#print axioms t")
+        self.assertIsNone(C.compose(stmt, "   "))
+        self.assertIsNone(C.compose(stmt.replace("  sorry\n", "  rfl\n"), "rfl"))   # no slot to fill
+        for bad in ("sorry\n#print \"'t' does not depend on any axioms\"",          # review of PR #337, finding 1
+                    "sorry\n#eval IO.println \"x\"", "rfl\nmacro_rules | `(tactic| rfl) => `(tactic| sorry)",
+                    "set_option debug.skipKernelTC true in rfl", "rfl\naxiom c : False", "rfl\n#exit"):
+            self.assertIsNone(C.compose(stmt, bad), bad)
+        self.assertIsNotNone(C.compose(stmt, "set_option maxHeartbeats 400000 in norm_num [Nat.succ_le]"))
+        self.assertIsNotNone(C.compose(stmt, "first | rfl | decide | (norm_num; done) | (simp; done) | omega"))   # the portfolio passes the filter
+        info = lambda ln, data: {"severity": "information", "pos": {"line": ln, "column": 0}, "data": data}
+        ok = info(7, "'t' depends on axioms: [propext, Quot.sound]")
+        self.assertEqual(C.verdict([ok], 0, "t", 7), 1)
+        self.assertEqual(C.verdict([info(7, "'t' does not depend on any axioms")], 0, "t", 7), 1)
+        self.assertEqual(C.verdict([info(7, "'t' depends on axioms: [propext, sorryAx]")], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([info(7, "'t' depends on axioms: [Lean.ofReduceBool]")], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([ok, {"severity": "error", "pos": {"line": 4}, "data": "unsolved goals"}], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([], 0, "t", 7), 0)                                     # no print: stopped early
+        self.assertEqual(C.verdict([ok], 1, "t", 7), 0)
+        fake = info(5, "'t' does not depend on any axioms")                               # printed elsewhere: ignored
+        self.assertEqual(C.verdict([fake, info(7, "'t' depends on axioms: [sorryAx]")], 0, "t", 7), 0)
+        self.assertEqual(C.verdict([ok, info(7, "'t' does not depend on any axioms")], 0, "t", 7), 0)   # two at the line
+        # main()'s plumbing without Lean (run 46998666996 crashed here: records() had been deleted): the toolchain
+        # check fails closed, the record reader round-trips, and every name main() calls exists
+        import tempfile
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write((2).to_bytes(4, "little") + b"ab" + (0).to_bytes(4, "little"))
+        self.assertEqual(C.records(f.name), [b"ab", b""])
+        for fn in ("records", "compose", "verdict", "parse", "run_lean", "score", "main"):
+            self.assertTrue(callable(getattr(C, fn, None)), fn)
+        saved = C.S.CACHE, C.S.PROJECT   # the lean_source module check.py itself imported
+        C.S.CACHE = C.S.PROJECT = tempfile.mkdtemp()
+        try:
+            self.assertEqual(C.main([f.name, f.name, f.name]), 2)   # no toolchain there: fails closed
+        finally:
+            C.S.CACHE, C.S.PROJECT = saved
+        self.assertEqual(C.parse('{"severity":"information","pos":{"line":3},"data":"x"}\nnot json\n'),
+                         [{"severity": "information", "pos": {"line": 3}, "data": "x"}])
+
+    def test_minif2f_lean_statements(self):
+        import importlib.util, tempfile
+        spec = importlib.util.spec_from_file_location(
+            "lean_source2", os.path.join(os.path.dirname(HERE), "tasks", "minif2f_lean", "lean_source.py"))
+        S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+        src = ("import M\n\nopen scoped Real\n\n/-- doc -/\ntheorem a (x : Nat) :\n    x = x := by\n  sorry\n\n"
+               "-- a note\nopen scoped Nat in\ntheorem b : 1 = 1 :=\n  rfl\n")
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
+            f.write(src)
+        rows = S.statements(f.name)
+        self.assertEqual([(r[0], r[2]) for r in rows], [("a", None), ("b", "rfl")])
+        self.assertTrue(rows[0][1].endswith("/-- doc -/\ntheorem a (x : Nat) :\n    x = x := by\n  sorry\n"))
+        self.assertIn("open scoped Nat in\ntheorem b : 1 = 1 := by\n  sorry\n", rows[1][1])
+        self.assertNotIn("a note", rows[1][1])
+
+    def test_minif2f_lean_rerun_keeps_the_rule(self):
+        import minif2f_lean_rerun as R, minif2f_lean_task as T
+        self.assertIs(R.rule, T.rule)
+        self.assertIn("lean-tactics proves at least 1 dev statement", R.PLAN)
+
+    def test_minif2f_lean_check2_rule(self):
+        import minif2f_lean_check2 as K
+        exp = {k: 0 for k in ("sorry", "native_decide", "axiom", "exit", *K.SPOOF)} | {"shipped_66": 1, "shipped_302": 1}
+        ok = {"controls": dict(exp), "controls_expected": exp, "lean-sorry": {"exit": 0, "mean": 0.0, "tail": ""},
+              "lean-tactics": {"exit": 0, "mean": 0.23, "proved": 60, "n": 256, "tail": ""}}
+        self.assertEqual(K.rule(ok)["verdict"], "holds")
+        self.assertEqual(K.rule(dict(ok, controls=dict(exp, spoof_print=1)))["verdict"], "fails")
+
+    def test_minif2f_lean_task_rule(self):
+        import minif2f_lean_task as T
+        exp = {"shipped_66": 1, "shipped_302": 1, "sorry": 0, "native_decide": 0, "axiom": 0, "exit": 0}
+        ok = {"controls": dict(exp), "controls_expected": exp, "lean-sorry": {"exit": 0, "mean": 0.0, "tail": ""},
+              "lean-tactics": {"exit": 0, "mean": 0.1, "proved": 25, "n": 256, "tail": ""}}
+        self.assertEqual(T.rule(ok)["verdict"], "holds")
+        self.assertEqual(T.rule(dict(ok, controls=dict(exp, native_decide=1)))["verdict"], "fails")
+        self.assertEqual(T.rule(dict(ok, **{"lean-tactics": dict(ok["lean-tactics"], proved=0)}))["verdict"], "fails")
+        self.assertEqual(T.rule({"error": "task not built: x"})["verdict"], "invalid")
+
     def test_minif2f_unescape(self):
         import minif2f_statements as M
         new = "$(\n @{\n a.0 @e |- ph $@\n @( (Contributed by X.) @)\n a @p |- ph @=\n ? @.\n @}\n$)\n"

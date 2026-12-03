@@ -132,6 +132,23 @@ def build_minif2f(out, cache, with_verifier=True):
         M.verifier()
 
 
+def build_minif2f_lean(out, with_toolchain=True):
+    """queue P34: miniF2F's Lean 4 statements (google-deepmind/miniF2F f0a20e1), dev = Valid.lean (256), test =
+    Test.lean (244), no train items (Mathlib is the knowledge); each input is a self-contained Lean file ending in
+    '  sorry', keys are empty (the checker elaborates). with_toolchain also sets up elan, Mathlib's cache and the
+    imports in tasks/minif2f_lean/lean_source.CACHE for check.py."""
+    sys.path.insert(0, os.path.join(HERE, "minif2f_lean"))
+    import lean_source as LS
+    LS.checkout()
+    rows = {sp: LS.statements(os.path.join(LS.PROJECT, f)) for sp, f in LS.SPLITS.items()}
+    splits = {"train": ([], [])}
+    for sp, r in rows.items():
+        splits[sp] = ([x[1].encode() for x in r], [b""] * len(r))
+    save(out, "minif2f_lean", splits)
+    if with_toolchain:
+        LS.setup()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -145,6 +162,8 @@ def main():
         build_drift(a.out)
     if "minif2f" in a.only:   # not in the default list: it needs cargo to build the verifier
         build_minif2f(a.out, a.cache)
+    if "minif2f_lean" in a.only:   # not in the default list: it installs a Lean toolchain and Mathlib's cache
+        build_minif2f_lean(a.out)
     bad = []
     for name in a.only:
         man = json.load(open(os.path.join(a.out, name, "manifest.json")))
