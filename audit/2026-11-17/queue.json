@@ -35023,11 +35023,11 @@
    "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "open",
    "needs": "free",
    "cost": 0,
    "value": "medium",
-   "next": "In runner/run.py, digests() lists the runner's own files a test-split plan must freeze; it omits runner/feedback.py, which cmd_evaluate imports (as FB) and runs for every card with \"feedback\": true. Add os.path.join(HERE, \"feedback.py\") to the tools list in digests(), right after limits.c. Test in runner/test_runner.py: digests() of any task and candidate list includes an entry named runner/feedback.py whose sha256 equals the file's. Nothing else changes. Blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done.",
+   "next": "In runner/run.py, digests() lists the runner's own files a test-split plan must freeze; it omits runner/feedback.py, which cmd_evaluate imports (as FB) and runs for every card with \"feedback\": true. Add os.path.join(HERE, \"feedback.py\") to the tools list in digests(), right after limits.c. Test in runner/test_runner.py: digests() of any task and candidate list includes an entry named runner/feedback.py whose sha256 equals the file's. Nothing else changes. Blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K144",
     "ledger/inbox/k144-drift-test.json (PR #346)",
@@ -35084,6 +35084,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-03T12:20:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #352 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject; model: The code matches the item, but the item is explicitly blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done, and nothing in th"
     }
    ],
    "work_types": {
