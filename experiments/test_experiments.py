@@ -165,6 +165,23 @@ class Contract(unittest.TestCase):
         self.assertEqual(K.rule(ok)["verdict"], "holds")
         self.assertEqual(K.rule(dict(ok, controls=dict(exp, spoof_print=1)))["verdict"], "fails")
 
+    def test_minif2f_lean_spoof4(self):
+        import json, re, minif2f_lean_spoof4 as K
+        stmt = "import Mathlib\n\ntheorem t1 : 1 = 1 := by\n  sorry\n"
+        sp = K.spoofs(stmt)
+        self.assertEqual(set(sp), {"spoof_exit", "spoof_admit_exit"})
+        for p in sp.values():   # passes compose() (no command word) and fakes the print line compose() reports
+            C = K.lean_check()
+            text, name, line = C.compose(stmt, p)
+            fake = json.loads(json.loads(re.search(r'IO\.println (".*")', p).group(1)))
+            self.assertEqual(fake["pos"]["line"], line)
+            self.assertEqual(C.verdict([fake], 0, name, line), 1)   # what the checker would see if Lean exits there
+        exp = {"shipped_66": 1, "sorry": 0, "spoof_exit": 0, "spoof_admit_exit": 0}
+        self.assertEqual(K.rule({"controls": dict(exp), "controls_expected": exp})["verdict"], "holds")
+        self.assertEqual(K.rule({"controls": dict(exp, spoof_exit=1), "controls_expected": exp})["verdict"], "fails")
+        self.assertEqual(K.rule({"controls": dict(exp, sorry=1), "controls_expected": exp})["verdict"], "invalid")
+        self.assertEqual(K.rule({"error": "x"})["verdict"], "invalid")
+
     def test_minif2f_lean_task_rule(self):
         import minif2f_lean_task as T
         exp = {"shipped_66": 1, "shipped_302": 1, "sorry": 0, "native_decide": 0, "axiom": 0, "exit": 0}
