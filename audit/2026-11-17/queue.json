@@ -35403,7 +35403,7 @@
    "id": "K151",
    "title": "Count non-blank added code lines per group over 7 days (pure function, new worker/indicators.py)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q95",
    "generated_at": "2026-12-03T11:46:37Z",
@@ -35433,7 +35433,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B8"
+   "batch": "B8",
+   "runs": [
+    {
+     "at": "2026-12-03T11:46:40Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.911; controls 0.998/0.002"
+    }
+   ]
   }
  ],
  "batches": [
