@@ -35031,7 +35031,7 @@
    "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "parked",
    "needs": "free",
    "cost": 0,
    "value": "medium",
@@ -35121,6 +35121,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-03T15:24:31Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #353 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject; model: The item is blocked by K144, and changing runner/run.py now would void K144's frozen plan (ledger entry 9) before its test run is done, so this change should not merge yet.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {

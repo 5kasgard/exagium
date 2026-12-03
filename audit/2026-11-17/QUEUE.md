@@ -93,7 +93,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P23 | B1 | Q76 | B3 | runner/CONTRACT.md, runner/run.py |
 | P23 | B1 | Q79 | B3 | runner/run.py |
 | P23 | B1 | Q81 | B3 | runner/CONTRACT.md, runner/run.py |
-| P23 | B1 | K149 | - | runner/run.py |
 | P23 | B1 | K150 | - | runner/run.py |
 | P5c | B1 | Q70 | B3 | runner/candidates/label-emblin, runner/results |
 | P5c | B1 | Q71 | B3 | runner/candidates/label-emblin, runner/results |
@@ -154,31 +153,25 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q70 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q70 | B3 | K135 | B1 | runner/candidates/proof-search |
 | Q70 | B3 | K147 | B1 | tasks/build.py, tasks/minif2f_lean/check.py, tasks/minif2f_lean/lean_source.py |
-| Q70 | B3 | K149 | - | runner/run.py, runner/test_runner.py |
 | Q70 | B3 | K150 | - | runner/run.py, runner/test_runner.py |
 | Q71 | B3 | P34 | - | runner/candidates/lean-sorry, runner/candidates/lean-tactics |
 | Q71 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q71 | B3 | K135 | B1 | runner/candidates/proof-search |
-| Q71 | B3 | K149 | - | runner/run.py, runner/test_runner.py |
 | Q71 | B3 | K150 | - | runner/run.py, runner/test_runner.py |
 | Q75 | B3 | P34 | - | runner/candidates/lean-sorry, runner/candidates/lean-tactics |
 | Q75 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q75 | B3 | K135 | B1 | .github/workflows/runner.yml, runner/candidates/proof-search |
-| Q75 | B3 | K149 | - | runner/run.py, runner/test_runner.py |
 | Q75 | B3 | K150 | - | runner/run.py, runner/test_runner.py |
 | Q76 | B3 | P34 | - | runner/candidates/lean-sorry, runner/candidates/lean-tactics |
 | Q76 | B3 | Q89 | None | ledger |
 | Q76 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q76 | B3 | K135 | B1 | runner/candidates/proof-search |
-| Q76 | B3 | K149 | - | runner/run.py, runner/test_runner.py |
 | Q76 | B3 | K150 | - | runner/run.py, runner/test_runner.py |
 | Q79 | B3 | K126 | B1 | runner/run.py |
-| Q79 | B3 | K149 | - | runner/run.py |
 | Q79 | B3 | K150 | - | runner/run.py |
 | Q81 | B3 | P34 | - | runner/candidates/lean-sorry, runner/candidates/lean-tactics |
 | Q81 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q81 | B3 | K135 | B1 | runner/candidates/proof-search |
-| Q81 | B3 | K149 | - | runner/run.py, runner/test_runner.py |
 | Q81 | B3 | K150 | - | runner/run.py, runner/test_runner.py |
 | P33 | - | P38 | - | .github/workflows/worker.yml |
 | P36 | - | P39 | - | audit/notes/2026-11-25/forge-os.md |
@@ -191,7 +184,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q88 | None | Q92 | None | audit/findings/register.jsonl |
 | Q89 | None | Q96 | - | README.md |
 | Q90 | None | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
-| K126 | B1 | K149 | - | runner/run.py |
 | K126 | B1 | K150 | - | runner/run.py |
 
 ## Batches (related items done together)
@@ -313,11 +305,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q94) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (2)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K149 |  | 1 | minor | medium | fix | runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs | In runner/run.py, digests() lists the runner's own files a test-split plan must freeze; it omits runner/feedback.py, which cmd_evaluate imports (as FB) and runs for every card with "feedback": true. Add os.path.join(HERE, "feedback.py") to the tools list in digests(), right after limits.c. Test in runner/test_runner.py: digests() of any task and candidate list includes an entry named runner/feedback.py whose sha256 equals the file's. Nothing else changes. Blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue K144; ledger/inbox/k144-drift-test.json (PR #346); runner/run.py digests() |
 | K151 | B8 |  | minor | high | fix | Count non-blank added code lines per group over 7 days (pure function, new worker/indicators.py) | Create worker/indicators.py (under 80 lines) with GROUPS = {'ops': ['worker/', 'router/', 'fabric/', 'agent/', '.github/'], 'core': ['runner/', 'tasks/', 'counter/', 'probe/', 'record/', 'store/', 'experiments/']} and a pure function parse_added(diff_text) that takes `git log -p --since=7.days` output and returns {path: count of non-blank lines starting with '+' (not '+++')}, plus group_counts(per_path) that sums per GROUPS prefix (paths matching neither are ignored, workflow files under .github/ count as ops). Add a class IndicatorsLines to worker/test_worker.py that feeds a small hand-written diff and asserts the per-group totals: a blank '+' line is not counted, '+++ b/x' headers are not counted, a path under .github/workflows/ lands in ops. Do not wire it to progress_7d yet; progress_7d's location is not in the listed files. | queue Q95; worker/split.py |
 
 ## Needs the owner (3)
@@ -328,12 +319,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q83 | B3 |  | major | high | fix | bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it) | 2026-11-25 (owner: decide by data): the fix is known (bench-4's meter pattern, or upload a scrubbed summary only); the Claude tier writes the PR. Only its merge is the owner's (owner-only: guard-merge: a workflow file). Workflow edits cannot land through the bot token (403). Copy bench-4's pattern: meter the key outside the agent container and delete the meter file before upload, or stop uploading events.jsonl/stderr.txt from bench, bench3 and bench5 (upload a scrubbed summary instead). bench.yml is disabled today, so this is latent until any bench is re-enabled: fix before re-enabling. | audit/findings/register.jsonl Z1-F010 |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Parked (121)
+## Parked (122)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K136 | B1 | 1 | minor | high | fix | Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run) | Create experiments/minif2f_closure.py (under 80 changed lines with its test). Reuse, do not copy: import experiments/minif2f_task.py's build-and-check path (B.build_minif2f into a temp dir, S.statements(cache)['valid'] for the dev statements, and minif2f_task.check(built, proofs) to verify) and experiments/minif2f_train.py's train theorems; fetch nothing else. For each dev statement, find train theorems whose conclusion unifies with the statement's conclusion under one substitution and whose hypotheses map to the statement's own $e hypotheses; build the one-step proof (the statement's hypothesis labels in the theorem's hypothesis order, then the theorem's label); take the first candidate per statement. 'proved' counts ONLY the statements whose proof minif2f_task.check accepts (the verifier decides, not the unifier). run() returns {'dev': n, 'with_candidate': k, 'proved': m} or {'error': ...}. rule(result): invalid if 'error' in result or dev == 0; holds if proved >= 1; else fails. Test in experiments/test_experiments.py: rule() is invalid on {} and on an error, fails on proved 0, holds on proved 1. Prior art (K135): GPT-f proved about 2-5 of 243 valid on Metamath, so 'fails' is the likely outcome and is a result, not a defect. | queue K135; worker/split.py |
 | K106 | None | 1 | minor | medium | fix | Measure queue.json churn from git history (experiment queue_churn) | Create experiments/queue_churn.py with PLAN: over the pilot branch's git history, count commits that touch queue.json per ISO week, the bytes of queue.json per commit, and the bytes moved per claim (size of each claim commit's queue.json). run() reads these with `git log --follow --format` and `git show --stat` style calls on queue.json, and sets lost_races and retries_seconds to null, with a note that they live only in worker run logs (queue_ops TRIES), not in git. rule(result) returns 'invalid' with why 'lost-race and retry counts are not in git history' whenever those fields are null; otherwise 'holds' when lost races plus retries exceed 5% of worker runs in any week (shard), else 'fails' (keep the file). Add a test in experiments/test_experiments.py that feeds rule() a synthetic result with null lost_races and asserts verdict 'invalid', and one with lost_races over 5% of runs asserting 'holds'. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q87; worker/split.py |
+| K149 |  | 1 | minor | medium | fix | runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs | In runner/run.py, digests() lists the runner's own files a test-split plan must freeze; it omits runner/feedback.py, which cmd_evaluate imports (as FB) and runs for every card with "feedback": true. Add os.path.join(HERE, "feedback.py") to the tools list in digests(), right after limits.c. Test in runner/test_runner.py: digests() of any task and candidate list includes an entry named runner/feedback.py whose sha256 equals the file's. Nothing else changes. Blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue K144; ledger/inbox/k144-drift-test.json (PR #346); runner/run.py digests() |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
 | K104 | None |  | minor | high | fix | Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown' | Create worker/parked_no_runs.py (under 80 lines) with decide(item) that returns 'resplit', 'park', 'reject', or 'unknown' for a parked item with no parking run, using only fields on the item record (its history, its split_tried, its notes). Fixed rule: if no record evidence matches a reason, return 'unknown' and leave the item parked. Add a unittest in worker/test_backlog.py with one fixture per outcome, including an item with no evidence that must return 'unknown'. Do not change backlog.py's output. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/parked_no_runs.py, worker/test_backlog.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q86; worker/split.py |
 | K105 | None |  | minor | high | fix | Q86 step 3: say whether the splitter produced the pieces of a resplit item | In split.py add pieces_exist(q, i) that returns True when at least one sub-item in the queue names item i as its parent, and False otherwise. Use the existing split_tried marker only to report whether the splitter ran on i. Add a test in worker/test_worker.py with a queue where item i has split_tried and one child, and one where it has split_tried and no child, asserting True and False respectively. PREVIOUS ATTEMPT REJECTED: failed: the change conflicts with today's main. Do the whole item, with a test. | queue Q86; worker/split.py |
