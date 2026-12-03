@@ -1,0 +1,12 @@
+FAILED: prop-47051797294-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 277, in <module>
+    main()
+  File "/w/train.py", line 156, in main
+    grad_W_conv = np.einsum('blf,blkd->fdk', grad_conv, emb_pad) + L2 * W_conv
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: einstein sum subscripts string contains too many subscripts for operand 1
+
