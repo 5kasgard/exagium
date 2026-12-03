@@ -536,6 +536,10 @@ jobs:
         run: |
           sleep 300
           timeout 60 gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1 && { echo paused; exit 0; }
+          # the wait step may already have started one (a changed fact fails the job after it): 2026-12-03 08:44Z and
+          # 08:49Z were two chains from one idle run
+          busy=$(timeout 60 gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
+          if [ "$busy" -gt 0 ] 2>/dev/null; then echo "a worker run is already queued or running ($busy)"; exit 0; fi
           timeout 60 gh workflow run worker.yml -R "$R" --ref main && echo "worker started after an idle failure"
 
   chain:
