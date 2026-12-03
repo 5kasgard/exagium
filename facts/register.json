@@ -106,10 +106,10 @@
     "kind": "openrouter_listed",
     "model": "particle-ai/particle-1:free"
    },
-   "value": false,
+   "value": true,
    "recheck_days": 1,
    "cited_by": [
-    "queue P31 (qualified judgement-tier candidate, 2026-11-20); changed 2026-12-02 (facts check run 46831224781): the :free variant is delisted, only the paid particle-ai/particle-1 is listed. Its users (worker/generate.py PROPOSER, router/pick.py) moved to nvidia/nemotron-3.5-super-vl:free (fact or-nemotron35-super-free). Kept so a return of the free variant is seen."
+    "queue P31 (qualified judgement-tier candidate, 2026-11-20); changed 2026-12-02 (facts check run 46831224781): the :free variant is delisted, only the paid particle-ai/particle-1 is listed. Its users (worker/generate.py PROPOSER, router/pick.py) moved to nvidia/nemotron-3.5-super-vl:free (fact or-nemotron35-super-free). Kept so a return of the free variant is seen. Relisted 2026-12-03 (facts check in worker run 47069035213 at 08:43Z; the Claude shift's own probe agreed at 08:55Z): value set to true. Users stay on nvidia/nemotron-3.5-super-vl:free: nothing measured favours switching back, and P31's qualification would have to be rerun first."
    ]
   },
   {
