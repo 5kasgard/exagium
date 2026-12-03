@@ -34510,7 +34510,8 @@
     "reservoir.lean-lang.org/@GasStationManager/SafeVerify; @mistralai/SafeVerify",
     "Lean Zulip 2026-01-04: a SafeVerify-passing exploit via implemented_by (already refused by check.py's word list)"
    ],
-   "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter."
+   "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter.",
+   "split_tried": "2026-12-03T00:52:18Z"
   },
   {
    "id": "R117",
