@@ -1,0 +1,68 @@
+[
+ {
+  "candidate": "majority",
+  "task": "drift",
+  "sha256": [
+   "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+   "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+  ],
+  "identical": true,
+  "jail": {
+   "mode": "bwrap",
+   "limits": {
+    "as_bytes": 8589934592,
+    "fsize": 1073741824,
+    "nofile": 256
+   },
+   "seccomp_on_candidates": true,
+   "compile_jailed": true,
+   "counter_filtered": true,
+   "disable_userns": true,
+   "tmpfs_size": 2147483648
+  }
+ },
+ {
+  "candidate": "label-linear",
+  "task": "drift",
+  "sha256": [
+   "5c3dce32ba886b8bc70482d103d6ea7dff204271d06dd65fe1a2b80323394772",
+   "5c3dce32ba886b8bc70482d103d6ea7dff204271d06dd65fe1a2b80323394772"
+  ],
+  "identical": true,
+  "jail": {
+   "mode": "bwrap",
+   "limits": {
+    "as_bytes": 8589934592,
+    "fsize": 1073741824,
+    "nofile": 256
+   },
+   "seccomp_on_candidates": true,
+   "compile_jailed": true,
+   "counter_filtered": true,
+   "disable_userns": true,
+   "tmpfs_size": 2147483648
+  }
+ },
+ {
+  "candidate": "online-logreg",
+  "task": "drift",
+  "sha256": [
+   "47f505785975e7c98c3f952451f3171be08dcdb9cbc0e96be42e9331f421c9f7",
+   "47f505785975e7c98c3f952451f3171be08dcdb9cbc0e96be42e9331f421c9f7"
+  ],
+  "identical": true,
+  "jail": {
+   "mode": "bwrap",
+   "limits": {
+    "as_bytes": 8589934592,
+    "fsize": 1073741824,
+    "nofile": 256
+   },
+   "seccomp_on_candidates": true,
+   "compile_jailed": true,
+   "counter_filtered": true,
+   "disable_userns": true,
+   "tmpfs_size": 2147483648
+  }
+ }
+]
