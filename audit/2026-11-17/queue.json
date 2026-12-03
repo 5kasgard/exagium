@@ -34559,7 +34559,7 @@
    "id": "R117",
    "title": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundnes",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K147",
    "generated_at": "2026-12-03T00:51:59Z",
@@ -34622,6 +34622,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources were mostly applied case reports and pipeline descriptions that never addressed sandboxed separate-process olean replay, so a narrower question about published independent-checker replay work may find relevant literature."
+    },
+    {
+     "at": "2026-12-03T01:16:39Z",
+     "worker": "worker-47010161578",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -34640,7 +34648,10 @@
       "reproducible Lean 4 olean compilation lake env lean toolchain"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-47010161578",
+   "claimed_at": "2026-12-03T01:16:39Z",
+   "lease_until": "2026-12-03T03:16:39Z"
   },
   {
    "id": "R118",
