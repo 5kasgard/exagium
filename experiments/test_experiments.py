@@ -181,6 +181,15 @@ class Contract(unittest.TestCase):
         self.assertEqual(K.rule({"controls": dict(exp, spoof_exit=1), "controls_expected": exp})["verdict"], "fails")
         self.assertEqual(K.rule({"controls": dict(exp, sorry=1), "controls_expected": exp})["verdict"], "invalid")
         self.assertEqual(K.rule({"error": "x"})["verdict"], "invalid")
+    def test_minif2f_lean_spoof5(self):
+        import minif2f_lean_spoof5 as K
+        self.assertIn("(IO.Process.exit 0 : IO Unit)", K.typed("IO.Process.exit 0"))
+        self.assertIsNotNone(K.K.lean_check().compose("import Mathlib\n\ntheorem t1 : 1 = 1 := by\n  sorry\n", K.IO_RUNS))
+        exp = {"shipped_66": 1, "sorry": 0, "spoof_exit": 0, "spoof_admit_exit": 0}
+        ok = {"controls": dict(exp), "controls_expected": exp, "io_ran": True}
+        self.assertEqual(K.rule(ok)["verdict"], "holds")
+        self.assertEqual(K.rule(dict(ok, io_ran=False))["verdict"], "invalid")
+        self.assertEqual(K.rule(dict(ok, controls=dict(exp, spoof_exit=1)))["verdict"], "fails")
 
     def test_minif2f_lean_task_rule(self):
         import minif2f_lean_task as T
