@@ -34848,6 +34848,41 @@
      ]
     }
    ]
+  },
+  {
+   "id": "K148",
+   "title": "Ledger the confirm step's model calls in the shared daily ledger (smaller split of K82)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20e",
+   "generated_at": "2026-12-03T08:43:59Z",
+   "code": {
+    "files": [
+     "runner/proposals/confirm/decide.py"
+    ],
+    "test": "runner/proposals/confirm/test_decide.py",
+    "context": [
+     "router/pick.py",
+     "router/engines.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "runner/proposals/confirm/decide.py",
+    "runner/proposals/confirm/test_decide.py"
+   ],
+   "next": "In decide.py, make each model call in the confirm step record one usage entry through the same ledger path review calls use (the record router/pick.py and engines.log_usage produce, read by the worker from ledger/<date>.json). Add one test to test_decide.py with a stubbed model call that asserts exactly one ledger record is written per call, with no prompt or reply text in it, and that the decision output is unchanged.",
+   "refs": [
+    "queue P20e",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
