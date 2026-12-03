@@ -219,14 +219,31 @@ CODE_CONTROLS = [
 ]
 
 
+def _verdict_obj(reply):
+    """The first JSON object in the reply that carries a verdict. A greedy {.*} match spanned two objects, or prose with
+    braces after the JSON, and failed to parse: 18 'no verdict' deferrals on 10 PRs, 2026-11-22..12-03 (queue runs; PR
+    #350 deferred 4 times in a row while the controls passed)."""
+    dec, text, i = json.JSONDecoder(), reply or "", 0
+    while True:
+        i = text.find("{", i)
+        if i < 0:
+            return None
+        try:
+            d, _ = dec.raw_decode(text, i)
+        except json.JSONDecodeError:
+            d = None
+        if isinstance(d, dict) and d.get("verdict") in ("approve", "reject"):
+            return d
+        i += 1
+
+
 def code_verdict(ctx, ask):
     reply = ask(CODE_PROMPT.format(**ctx))
-    m = re.search(r"\{.*\}", reply or "", re.S)
-    try:
-        d = json.loads(m.group(0)) if m else None
-    except json.JSONDecodeError:
-        d = None
-    return d.get("verdict") if isinstance(d, dict) and d.get("verdict") in ("approve", "reject") else None, (d or {}).get("reason", "")
+    d = _verdict_obj(reply)
+    if d is None:   # say what came back, so the next 'no verdict' has a cause in the log (no secrets: model text only)
+        print(f"tier: no verdict parsed from reply ({len(reply or '')} chars): {(reply or '')[:300]!r}", file=sys.stderr)
+        return None, ""
+    return d["verdict"], d.get("reason", "")
 
 
 def pr_files(n):

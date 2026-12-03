@@ -1751,6 +1751,23 @@ class MainRedGate(unittest.TestCase):
         items, red = Q.gate_code([self.doc], lambda: self.fail("checked with no code item ready"))
         self.assertEqual(([i["id"] for i in items], red), (["D"], None))
 
+class TierVerdictParse(unittest.TestCase):
+    """A verdict is read from the first JSON object that carries one, not from a greedy {.*} span."""
+    def test_replies(self):
+        import contextlib, io
+        import tier as T
+        ctx = {"title": "t", "next": "n", "diff": "d"}
+        cases = [('{"verdict": "approve", "reason": "ok"}', "approve"),
+                 ('```json\n{"verdict": "reject", "reason": "x"}\n```', "reject"),
+                 ('{"verdict": "approve", "reason": "a"} note: returns {path: count}', "approve"),
+                 ('{"verdict": "approve", "reason": "a"}\n{"verdict": "reject", "reason": "b"}', "approve"),
+                 ('I think {not json} then {"verdict": "reject", "reason": "r"}', "reject"),
+                 ('{"verdict": "maybe"}', None), ("", None), (None, None)]
+        for reply, want in cases:
+            with self.subTest(reply=reply), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(T.code_verdict(ctx, lambda p, r=reply: r)[0], want)
+
+
 if __name__ == "__main__":
     unittest.main()
 
