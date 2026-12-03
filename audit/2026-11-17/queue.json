@@ -34516,7 +34516,7 @@
    "id": "R117",
    "title": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundnes",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K147",
    "generated_at": "2026-12-03T00:51:59Z",
@@ -34543,7 +34543,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-03T00:52:01Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.778; controls 0.980/0.003"
+    }
+   ]
   }
  ],
  "batches": [
