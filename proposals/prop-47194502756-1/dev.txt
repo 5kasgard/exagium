@@ -1,0 +1,14 @@
+FAILED: prop-47194502756-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 208, in <module>
+    main()
+  File "/w/train.py", line 168, in main
+    buckets_cache[max_n] = [get_buckets(X[i], 0, max_n) for i in range(n)]  # B not needed yet
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 39, in get_buckets
+    h = fnv1a_64(seq[i:i+L])
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 28, in fnv1a_64
+    h ^= b
+OverflowError: Python int too large to convert to C long
+
