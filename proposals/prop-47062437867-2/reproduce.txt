@@ -1,0 +1,21 @@
+FAILED: prop-47062437867-2 on adult: train.py exited 1:
+Trying E=8 H=32 lr=0.003 L2=0.0001
+  tune acc=0.8627
+Trying E=8 H=64 lr=0.003 L2=0.0001
+  tune acc=0.8616
+Trying E=16 H=32 lr=0.003 L2=0.0001
+  tune acc=0.8587
+Trying E=16 H=64 lr=0.003 L2=0.0001
+  tune acc=0.8602
+Best config: E=8 H=32 lr=0.003 L2=0.0001 acc=0.8627
+Traceback (most recent call last):
+  File "/w/train.py", line 224, in <module>
+    main()
+  File "/w/train.py", line 213, in main
+    ord_mean, ord_std, emb, W1, b1, W2, b2, _ = train_loop(X, y, ord_idx, cat_idx, C, E, H, lr, L2,
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 114, in train_loop
+    ord_mean, ord_std, emb, W1, b1, W2, b2 = params
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 7)
+
