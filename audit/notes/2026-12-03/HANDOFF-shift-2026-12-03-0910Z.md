@@ -46,3 +46,13 @@ No items with origin "new" this shift (K149 is a follow-up), so no blind review 
 
 ## Spend
 No paid API calls. Claude subscription only; free compute: GitHub Actions (gate dry run 47069675480, record, CI).
+
+## Addendum 11:44Z-12:05Z (woken by the owner's merges of #344 and #347)
+- **K144 decided: criterion (3) fails, as plan 9 forecast; the mode is kept.** gate run 47098818970 (main, drift, test,
+  plan 9; no frozen file had changed): online-logreg 0.943 ± 0.005, |m − 0.915| = 0.028 > 0.011; look-ahead flagged
+  none of 2,000 cuts; training byte-identical; majority 0.529, label-linear 0.4495. Verdict written by a separate
+  grader agent (the ledger refuses a verdict by the plan's author; not bypassed by renaming): **ledger entry 10**
+  (PR #351, merged). The gap is the protocol (K99: 0.915 dev-then-test stream, 0.943 test alone), written into
+  runner/CONTRACT.md; README progress row added. K144 decide_done; **K149 unblocked** (free-worker code item).
+- Lanes after: parked 118, claude 69, blocked 21, owner-only 6, review 3, worker 1; orphans 0; stale 50.
+  7-day flow 108 created / 76 finished.
