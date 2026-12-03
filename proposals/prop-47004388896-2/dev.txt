@@ -1,0 +1,9 @@
+FAILED: prop-47004388896-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    n = X_idx.shape[0] = X_bytes.shape[0]
+        ^^^^^
+UnboundLocalError: cannot access local variable 'X_idx' where it is not associated with a value
+

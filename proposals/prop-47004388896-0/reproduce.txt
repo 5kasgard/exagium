@@ -1,0 +1,9 @@
+FAILED: prop-47004388896-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 140, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    conv_out = col @ conv_w.reshape(9, 8).T + conv_b  # (B*64, 8)
+               ~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 8 is different from 9)
+
