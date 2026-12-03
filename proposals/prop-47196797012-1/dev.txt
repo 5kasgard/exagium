@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-47196797012-1/infer.c does not compile in the jail:
+/w/infer.c:31:21: error: static declaration of 'tanhf' follows non-static declaration
+   31 | static inline float tanhf(float x) { return tanhf(x); }
+      |                     ^~~~~
+In file included from /w/infer.c:5:
+/usr/include/x86_64-linux-gnu/bits/mathcalls.h:75:1: note: previous declaration of 'tanhf' with type 'float(float)'
+   75 | __MATHCALL_VEC (tanh,, (_Mdouble_ __x));
+      | ^~~~~~~~~~~~~~
+
