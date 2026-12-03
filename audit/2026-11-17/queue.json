@@ -35390,7 +35390,7 @@
    "touches": [
     "audit/notes/2026-12-03/aim-scores.md"
    ],
-   "next": "Owner 2026-12-03: scope is not his wish (neither 'broad library' nor an outside reviewer's 'narrow to formal/SAT/C'); it is whatever the evidence says beats the problem across as many dimensions as possible. Step 1 (fix before any scoring, write here): the score per problem kind = (a) headroom: published best-known result and its source, and whether a verifiable frontier remains; (b) evaluability: an exact or verifier checker exists, cost per item on free CPU or a named free accelerator; (c) contamination: a held-out or freshly made split exists; (d) our record: count of measured results that beat the best-known bar (P5d-style), from store/; (e) cost to add a task card. Step 2: score the 60 seeded kinds (store seeds) plus Metamath, Lean, SAT, C kernels, SWE-rebench; (a) and (c) by research cards on free models (quotes checked by script), (b), (d), (e) by script. Step 3, rule fixed now as a proposal to settle in step 1: grow the top kinds by expected measured results per free-compute hour; a kind with no result beating its bar after a fixed number of plans is pruned to watch status (wake on new outside evidence, as backlog.py wake). Re-score monthly.",
+   "next": "Owner 2026-12-03: scope is not anyone's wish; 'broad library' and an outside reviewer's 'narrow to formal/SAT/C' are two hypotheses among many (e.g. hardware-cost frontiers, distillation to code, uncontaminated agent evals, hybrids, kinds not yet seeded), all scored the same way; the aim is whatever the evidence says beats the problem across as many dimensions as possible. Add hypotheses as found; none is privileged by who proposed it. Step 1 (fix before any scoring, write here): the score per problem kind = (a) headroom: published best-known result and its source, and whether a verifiable frontier remains; (b) evaluability: an exact or verifier checker exists, cost per item on free CPU or a named free accelerator; (c) contamination: a held-out or freshly made split exists; (d) our record: count of measured results that beat the best-known bar (P5d-style), from store/; (e) cost to add a task card. Step 2: score the 60 seeded kinds (store seeds) plus Metamath, Lean, SAT, C kernels, SWE-rebench; (a) and (c) by research cards on free models (quotes checked by script), (b), (d), (e) by script. Step 3, rule fixed now as a proposal to settle in step 1: grow the top kinds by expected measured results per free-compute hour; a kind with no result beating its bar after a fixed number of plans is pruned to watch status (wake on new outside evidence, as backlog.py wake). Re-score monthly.",
    "refs": [
     "owner chat 2026-12-03",
     "claude/forge-library-2026-12-02.md (seeds, grow/prune on evidence)",
@@ -35532,6 +35532,45 @@
    "claimed_by": "worker-47099332285",
    "claimed_at": "2026-12-03T11:47:56Z",
    "lease_until": "2026-12-03T13:47:56Z"
+  },
+  {
+   "id": "P43",
+   "title": "Ops machinery outweighs the measuring core (confirmed): competing hypotheses for fixing it, each with its cheapest test and a rule fixed before running",
+   "kind": "decision",
+   "severity": "major",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "informs": [
+    "P42",
+    "P36",
+    "P41"
+   ],
+   "batch": "B8",
+   "touches": [
+    "audit/notes/2026-12-03/split-hypotheses.md"
+   ],
+   "next": "Confirmed by measurement (a62303d, non-blank code incl. tests): worker/router/fabric/agent 14,015 lines + 5,094 workflow lines vs runner/tasks/counter/probe/record/store 9,297; owner and Claude chats had raised the same drift on 2026-12-02; progress_7d to 12-01: 1 measured result in 89 closures. Hypotheses (not exhaustive, none privileged by who proposed it): H1 split ops into its own repo; H2 freeze ops growth by Q95's rule; H3 archive idle workflows (Q93); H4 package the core (Q94/Q96); H5 replace owned ops code with off-the-shelf parts (managed queue/state, P41-type tools) and count lines removed; H6 move live state off git branches (queue, runs) to a store (D1/Neon) and measure push races and repair time; H7 route Claude shift time to product items first and measure results/week; H8 change nothing (control). Step 1: one research card on how comparable research labs and ML platforms keep infra small (sources, quotes checked by script). Step 2: per hypothesis, metric (ops lines, measured results/week, incidents and hours spent on repairs, owner-merge load) and cheapest test, rule fixed in this item before any run. Run the cheapest first; combinations allowed; adopt only what the numbers move.",
+   "refs": [
+    "outside review (Gemini) relayed 2026-12-03, checked against the repo",
+    "claude/forge-library-2026-12-02.md (queue: machinery 35% vs product 21.5% of items)",
+    "AGENTS.md 'Progress, not activity'",
+    "queue Q93, Q94, Q95, Q96, P41, P42"
+   ],
+   "filed_at": "2026-12-03T11:49:03Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:49:03Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed: owner 2026-12-03, the split is real; fixes are hypotheses to test",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
@@ -35630,7 +35669,8 @@
    "name": "Whole-system auditor",
    "items": [
     "P10",
-    "Q95"
+    "Q95",
+    "P43"
    ],
    "why": "Its own folder and workflow; independent of the builders and the process manager by design.",
    "worker": "Scripts weekly; free models of another family for the direction check; Claude agents monthly or on a tripped indicator; reports to the owner directly."

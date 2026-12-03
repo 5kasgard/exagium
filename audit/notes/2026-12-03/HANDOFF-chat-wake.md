@@ -42,3 +42,7 @@ checking agent.
 - Scope (narrow to formal/SAT/C vs broad): neither adopted. Correction from the owner: his goal is not a broad library
   either; scope is whatever the evidence says beats the problem across the most dimensions. Filed P42: score every
   problem kind by headroom, evaluability, contamination, our record and cost, with grow/prune rules fixed before scoring.
+- Owner, later: the ops/core split is real (raised by him and by Claude chats before); all fixes and the scope question
+  are hypotheses, not a choice between his view and an outside one. P42 reworded so; filed P43 (batch B8): eight
+  hypotheses for the split (separate repo, Q95 freeze rule, archive, package, off-the-shelf replacement, state off git
+  branches, shift time to product items, change nothing as control), each to get a metric and a rule before running.
