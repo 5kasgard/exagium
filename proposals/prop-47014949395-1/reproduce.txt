@@ -1,0 +1,11 @@
+FAILED: prop-47014949395-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 143, in main
+    params, val_acc = train_loop(emb, W1, b1, W2, b2, X_tr, y_tr, X_val, y_val, MAX_EPOCHS_SEARCH, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 99, in train_loop
+    g_emb[j, xb[:, j]] += g_h[:, j*E:(j+1)*E]
+ValueError: operands could not be broadcast together with shapes (64,8) (64,0) (64,8) 
+
