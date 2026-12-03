@@ -29,3 +29,14 @@
 ## Spend
 No paid API. Free: review.yml x2 (groq gpt-oss-120b, openrouter nemotron free), tests CI. Claude: this chat plus one
 checking agent.
+
+## Later the same chat: outside review (Gemini, relayed by the owner), checked against the repo
+- Confirmed: ops code ~14,015 lines + 5,094 workflow lines vs core ~9,297 (non-blank, a62303d); 126 sys.path.insert;
+  no packaging; 867 commits; 8 of 54 workflows idle over 14 days. Wrong or overstated: loop.yml is not dead (26 Nov);
+  deploy workflows have no code refs but are the only deploy path; pick-arm/reader-bake/probe-youtube serve live modules
+  or open P7b; spoof5 was invalid by its own rule (P34), not a catch; its K147 design mostly restates K147.
+- Filed (origin review, follow-ups): K150 (runner edges, after K144 and K149), Q93 (workflow evidence table, rule fixed),
+  Q94 (packaging cost count), Q95 (ops-lines vs results indicator, batch B8), Q96 (installable core, after Q94).
+  K147's next step gained: lean binary run directly in the jail, an .olean size cap, network and tampered-statement controls.
+- Not adopted: narrowing the Forge to formal/SAT/C domains (conflicts with the owner's 2026-12-02 breadth goal);
+  Q95's weekly reading is the data that settles it.

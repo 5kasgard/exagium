@@ -34663,9 +34663,10 @@
     "queue P34; runs 47004883958, 47005412309",
     "arXiv 2608.11941 (compile container + scorer container + SafeVerify)",
     "reservoir.lean-lang.org/@GasStationManager/SafeVerify; @mistralai/SafeVerify",
-    "Lean Zulip 2026-01-04: a SafeVerify-passing exploit via implemented_by (already refused by check.py's word list)"
+    "Lean Zulip 2026-01-04: a SafeVerify-passing exploit via implemented_by (already refused by check.py's word list)",
+    "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)"
    ],
-   "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter.",
+   "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter. ADDED 2026-12-03 (outside review, checked): run the resolved lean binary directly in phase 1 (LEAN_PATH and binary path resolved outside the jail with lake env), not lake inside the jail (lake forks and touches .lake state); cap the .olean crossing back (e.g. 16 MiB) and trust nothing else from phase 1; two more controls scoring 0: a run_tac network attempt, and a tampered statement (closing the theorem early or a same-named theorem of another type). check.py:112 cleanup to shutil.rmtree(work, ignore_errors=True).",
    "split_tried": "2026-12-03T00:52:18Z",
    "work_types": {
     "code_change": 0.886,
@@ -35150,6 +35151,174 @@
      "after": "2027-01-02"
     }
    ]
+  },
+  {
+   "id": "K150",
+   "title": "Runner feedback mode: two edges before any non-binary or slow online-* task (alt key on the task card; budget check for cuts at every item)",
+   "kind": "fix",
+   "severity": "minor",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K144",
+    "K149"
+   ],
+   "touches": [
+    "runner/run.py",
+    "runner/test_runner.py"
+   ],
+   "next": "(1) flip_label (run.py:206) flips k[0]^1, valid only for one-byte binary labels: read the alternate key rule from the task card (default: today's flip) and refuse a feedback task whose card gives none for a non-binary key. (2) Cuts at every item (run.py:316, c=n) cost n reruns: time the first rerun and, if n x that time exceeds the job budget (60 min, tests.yml/gate.yml timeout), stop with 'invalid: look-ahead check exceeds budget' rather than run past the cap. The ~2 s/pass x 2,000 example is an outside estimate, not measured. Tests: a 3-class key without a card rule is refused; a fake slow rerun trips the budget stop. Blocked by K144: run.py is frozen by ledger entry 9 until the drift test run.",
+   "refs": [
+    "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
+    "runner/run.py:206-219, :316",
+    "queue K143, K144 (entry 9 freeze), K149 (same file)"
+   ],
+   "filed_at": "2026-12-03T11:42:48Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:42:48Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed from verified outside review",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "id": "Q93",
+   "title": "Workflow evidence table: for each of the 54 workflows, triggers, last run, code references, the module or queue item it serves, and a keep / merge / archive call by rule",
+   "kind": "doc",
+   "severity": "minor",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "touches": [
+    "audit/notes/2026-12-03/workflow-table.md"
+   ],
+   "next": "Script only (gh api for last runs; grep for references incl. .toml and fabric/act/discord.js dispatch lists). Rule fixed before running: archive = no run in 14 days AND no reference AND no open/parked item naming it; merge = same job shape differing only by target (the 7 *-deploy.yml); keep otherwise. Measured 2026-12-03: 8 of 54 idle over 14 days (anchor-test, record-e2e, bench, bench2-5, transfer). Known traps from the check: the deploy workflows have no code refs but are the only deploy path; pick-arm/reader-bake match live worker modules; probe-youtube serves open P7b; bench3-6 are covered by parked Q91; counter.yml and loop.yml carry tests that tests.yml skips. The table decides; any deletion or workflow merge is then a PR the owner merges (owner-only: guard-merge, delete).",
+   "refs": [
+    "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
+    ".github/workflows/",
+    "queue Q91, P7b"
+   ],
+   "filed_at": "2026-12-03T11:42:48Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:42:48Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed from verified outside review",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "id": "Q94",
+   "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
+   "kind": "test",
+   "severity": "minor",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "touches": [
+    "audit/notes/2026-12-03/packaging-count.md"
+   ],
+   "next": "Script only, no code change: per top-level folder count sys.path.insert sites (126 repo-wide, measured 2026-12-03), files importing across folders, guard paths (worker/backlog-free list in tier.py GUARD; runner/jail.py, counter/count.py) a package move would edit, and whether the jail's bind mounts would see a venv-installed package. Verify the claim that python3 -I still loads the venv's site-packages and .pth files with a two-file probe. Output: the count and the cheapest layout (package_dir mapping vs moving folders). Decides Q96.",
+   "refs": [
+    "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
+    "no pyproject.toml/setup.py on main (checked a62303d)"
+   ],
+   "filed_at": "2026-12-03T11:42:48Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:42:48Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed from verified outside review",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "id": "Q95",
+   "title": "Indicator: ops code added vs measured results per week, with a rule fixed now (meta-work gravity check)",
+   "kind": "build",
+   "severity": "minor",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "touches": [
+    "audit/periodic/indicators.py",
+    "audit/periodic/test_indicators.py"
+   ],
+   "next": "Add to indicators.py: non-blank code lines added in worker/, router/, fabric/, agent/, .github/ vs runner/, tasks/, counter/, probe/, record/, store/, experiments/ over 7 days, next to progress_7d's measured-result count. Baseline 2026-12-03 (a62303d, non-blank incl. tests): ops 14,015 + 5,094 workflow lines vs core 9,297. Rule, proposed and to be fixed in the item before the first reading: if ops lines grew and measured results were 0 in the same week, the next week takes no new ops items (follow-up fixes only). Group with Q90/P10, which write the same files.",
+   "refs": [
+    "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
+    "AGENTS.md 'Progress, not activity'",
+    "audit/periodic/indicators.py progress_7d",
+    "queue Q90, P10"
+   ],
+   "filed_at": "2026-12-03T11:42:48Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:42:48Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed from verified outside review",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ],
+   "batch": "B8"
+  },
+  {
+   "id": "Q96",
+   "title": "Make the measuring core installable and time an outsider's first task run from a clean machine",
+   "kind": "build",
+   "severity": "minor",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "Q94"
+   ],
+   "touches": [
+    "pyproject.toml",
+    "README.md"
+   ],
+   "next": "After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge.",
+   "refs": [
+    "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
+    "queue Q94"
+   ],
+   "filed_at": "2026-12-03T11:42:48Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:42:48Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed from verified outside review",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
@@ -35247,7 +35416,8 @@
    "id": "B8",
    "name": "Whole-system auditor",
    "items": [
-    "P10"
+    "P10",
+    "Q95"
    ],
    "why": "Its own folder and workflow; independent of the builders and the process manager by design.",
    "worker": "Scripts weekly; free models of another family for the direction check; Claude agents monthly or on a tripped indicator; reports to the owner directly."
