@@ -14,8 +14,8 @@
   flagged at once (exit 1; the dashboard's stale count via snapshot.py, unchanged); an unwatchable deferred item is an
   ORPHAN. Code review (review.yml run 47094427367): applied 3 nemotron points (zoneless-time TypeError, reproduced;
   missing status; exit-code test), rejected 2 gpt-oss points with evidence (returns are in the nested lane(); strict
-  schema fails loud by design). **Not merged**: this session's merge call was refused by its permission layer; it waits
-  for the owner or the next Claude shift (not a guard file; unit green).
+  schema fails loud by design). **Merged** as main a62303d (this session's own merge call was refused by its
+  permission layer; merged by the owner).
 
 ## Not done / hypothesis
 - AGENTS.md says queue data goes through queue_ops.py; filing a new item and adding fields has no queue_ops command, so
@@ -23,8 +23,9 @@
 - README not changed: no measured result this session.
 
 ## Open, in order
-1. Merge PR #349. Until then the wake fields sit unread (harmless).
-2. Unchanged from the 09:10Z shift: PRs #344, #347 (owner-only: guard-merge), then K144's drift test run.
+1. Unchanged from the 09:10Z shift: PRs #344, #347 (owner-only: guard-merge), then K144's drift test run.
+2. Q95 (ops-lines vs results indicator, value high) and Q93/Q94 (script-only counts) are in the Claude lane: no job type
+   fits them yet.
 
 ## Spend
 No paid API. Free: review.yml x2 (groq gpt-oss-120b, openrouter nemotron free), tests CI. Claude: this chat plus one
