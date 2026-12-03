@@ -7,9 +7,28 @@
  "groq": {
   "calls": 1,
   "neurons": 0.0,
-  "reserved": 0,
-  "runs": [],
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "worker-46999723254": 1
+  },
+  "reserved": 1,
+  "runs": [
+   "worker-46999723254"
+  ],
   "tokens": 1870
+ },
+ "nvidia": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "worker-46999723254": 2
+  },
+  "reserved": 2,
+  "runs": [
+   "worker-46999723254"
+  ],
+  "tokens": 0
  },
  "openrouter_paid": {
   "calls": 1,
