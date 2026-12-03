@@ -35429,11 +35429,12 @@
    ],
    "batch": "B8",
    "work_types": {
-    "code_change": 0.978,
-    "experiment": 0.3
+    "experiment": 0.503,
+    "analysis": 0.25,
+    "code_change": 0.208
    },
-   "work_types_key": "4acd36039ca84502",
-   "work_types_at": "2026-12-03T12:02:49Z"
+   "work_types_key": "2cfa318ceca42a73",
+   "work_types_at": "2026-12-03T23:09:24Z"
   },
   {
    "id": "Q96",
@@ -36032,7 +36033,14 @@
      "from": null,
      "to": "waiting on the owner"
     }
-   ]
+   ],
+   "work_types": {
+    "owner_action": 0.938,
+    "sandbox_or_workflow": 0.732,
+    "experiment": 0.226
+   },
+   "work_types_key": "474c2e0187fade9a",
+   "work_types_at": "2026-12-03T23:09:24Z"
   },
   {
    "id": "K153",
@@ -36119,7 +36127,12 @@
      "escalated": "failed 2 times in a row",
      "to": "escalated"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.98
+   },
+   "work_types_key": "173f3a621b0cb36a",
+   "work_types_at": "2026-12-03T23:09:24Z"
   }
  ],
  "batches": [
