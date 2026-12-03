@@ -19,6 +19,7 @@ body{display:flex;flex-direction:column}#wrap{position:relative;flex:1;min-heigh
 <header><h1>The Forge as a web: queue items, the files they write, and what waits on what</h1>
 <div class="bar"><input id="q" type="search" placeholder="Find an item, e.g. P11 or knowledge">
 <label><input type="checkbox" id="done"> done items</label><label><input type="checkbox" id="files" checked> files</label><label><input type="checkbox" id="finds" checked> findings</label><label><input type="checkbox" id="focus" checked> focus</label>
+<select id="view"><option value="">Views…</option><option value="owner">Waiting on the owner</option><option value="uncarried">High findings no live item carries</option></select>
 <span id="src"></span></div></header>
 <div id="wrap"><svg id="svg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--blk)"/></marker></defs><g id="vp"><g id="E"></g><g id="N"></g></g></svg>
 <details id="legend"><summary>Key</summary>
@@ -86,13 +87,24 @@ function pick(id,keep){sel=id;const n=byId[id];const U=closure(id,up),W=closure(
   ['needs first (all upstream)',[...U].join(', ')||'nothing'],['unlocks (all downstream)',[...W].join(', ')||'nothing'],['writes',n.touches.join(', ')],['informs',D.edges.filter(e=>e.kind==='informs'&&e.s===n.id).map(e=>e.t).join(', ')],['informed by',D.edges.filter(e=>e.kind==='informs'&&e.t===n.id).map(e=>e.s).join(', ')],
   ['gate',n.gate?'its text says "only if" or go/no-go; the queue does not enforce it':''],['next',n.next],['refs',n.refs.join('; ')]]}
  else if(n.type==='file'){rows=[['written by',D.edges.filter(e=>e.t===id&&e.kind==='writes').map(e=>e.s).join(', ')],['open findings',D.edges.filter(e=>e.t===id&&e.kind==='in').map(e=>e.s.slice(8)).join(', ')]]}
- else if(n.type==='finding'){rows=[['severity',n.severity],['file',n.file],['carried by (queue)',n.carried.join(', ')||'none'],['carried by a live item',D.edges.filter(e=>e.kind==='carries'&&e.t===id&&e.live).map(e=>e.s).join(', ')||'none (no live item carries it)']]}
+ else if(n.type==='finding'){rows=[['status','open (only open findings are drawn)'],['severity',n.severity],['file',n.file],['carried by (queue)',n.carried.join(', ')||'none'],['carried by a live item',D.edges.filter(e=>e.kind==='carries'&&e.t===id&&e.live).map(e=>e.s).join(', ')||'none (no live item carries it)']]}
  else if(n.type==='missing'){rows=[['named by',D.edges.filter(e=>e.s===id||e.t===id).map(e=>e.s===id?e.t:e.s).join(', ')]]}
  else rows=[['waited on by',D.edges.filter(e=>e.s===id).map(e=>e.t).join(', ')]];
  p.innerHTML='<button class="x" onclick="clearSel()">×</button><h2>'+esc(n.type==='item'?n.id+': '+n.title:n.title)+'</h2><table>'+rows.filter(r=>r[1]).map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</table><p style="font-size:12px;color:var(--mut)">The plain record: <a href="'+D.source+'">queue.json</a>. This view only reads it; editing the queue is done in the record.</p>'}
-function clearSel(){const was=focusSet;sel=null;focusSet=null;FP=null;if(was){draw();fit()}$('panel').style.display='none';Object.values(els).forEach(g=>g.classList.remove('dim'));document.querySelectorAll('#E line').forEach(l=>l.classList.remove('dim'))}
+function clearSel(){if($('view'))$('view').value='';const was=focusSet;sel=null;focusSet=null;FP=null;if(was){draw();fit()}$('panel').style.display='none';Object.values(els).forEach(g=>g.classList.remove('dim'));document.querySelectorAll('#E line').forEach(l=>l.classList.remove('dim'))}
 $('done').onchange=e=>{showDone=e.target.checked;draw();fit()};$('files').onchange=e=>{showFiles=e.target.checked;draw();fit()};$('finds').onchange=e=>{showFinds=e.target.checked;draw();fit()};$('focus').onchange=e=>{focusOn=e.target.checked;if(!focusOn&&focusSet){focusSet=null;FP=null;draw();fit()}else if(focusOn&&sel)pick(sel)};
-$('q').oninput=e=>{const v=e.target.value.trim().toLowerCase();if(!v)return clearSel();const n=D.nodes.find(n=>visible(n)&&(n.id.toLowerCase()===v||(n.title||'').toLowerCase().includes(v)));if(n){pick(n.id);if(!focusOn)center(n)}};
+// saved views (P21: a question asked again becomes a view; both were asked by the P35 truth set and the timing test)
+const LIVE=n=>n.type==='item'&&n.status!=='done'&&n.status!=='parked';
+const VIEWS={owner:{title:'Live items waiting on the owner',q:()=>D.nodes.filter(n=>LIVE(n)&&(n.needs==='the owner'||n.status==='waiting on the owner')).map(n=>n.id)},
+ uncarried:{title:'Open high findings that no live item carries',q:()=>D.nodes.filter(n=>n.type==='finding'&&n.severity==='high'&&!D.edges.some(e=>e.kind==='carries'&&e.t===n.id&&e.live)).map(n=>n.id)}};
+function showView(k){const V=VIEWS[k];if(!V)return clearSel();const ids=V.q();sel=null;focusSet=new Set(ids);FP={};
+ ids.forEach((x,i)=>{const a=2*Math.PI*i/Math.max(ids.length,1)-Math.PI/2,r=Math.max(110,ids.length*40/(2*Math.PI));FP[x]=[r*Math.cos(a),r*Math.sin(a)]});
+ draw();const p=$('panel');p.style.display='block';p.innerHTML='<button class="x" onclick="clearSel()">×</button><h2>'+esc(V.title)+' ('+ids.length+')</h2><p>'+esc(ids.map(x=>x.includes(':')?x.split(':')[1]:x).join(', ')||'none')+'</p><p style="font-size:12px;color:var(--mut)">A saved query over the record; tap a node for its details.</p>';fit()}
+$('view').onchange=e=>{$('q').value='';showView(e.target.value)};
+// search: an exact id or label first, then a title match; over every node the filters allow, not only the focused ones (timing test 2026-12-03)
+const lab=n=>n.type==='finding'||n.type==='missing'?n.id.split(':')[1]:n.type==='file'?n.title:n.id;
+$('q').oninput=e=>{$('view').value='';const v=e.target.value.trim().toLowerCase();if(!v)return clearSel();const ok=D.nodes.filter(visible0);
+ const n=ok.find(n=>n.id.toLowerCase()===v||lab(n).toLowerCase()===v)||ok.find(n=>(n.title||'').toLowerCase().includes(v));if(n){pick(n.id);if(!focusOn)center(n)}};
 // pan and zoom (mouse, wheel, touch, pinch)
 const svg=$('svg'),vp=$('vp');let T={x:0,y:0,k:1};const apply=()=>vp.setAttribute('transform',`translate(${T.x},${T.y}) scale(${T.k})`);
 function fit(){const V=D.nodes.filter(visible),xs=V.map(X),ys=V.map(Y),r=svg.getBoundingClientRect();const w=Math.max(...xs)-Math.min(...xs)+80,h=Math.max(...ys)-Math.min(...ys)+80;
