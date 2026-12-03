@@ -36046,7 +36046,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36153,13 +36153,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-03T23:52:33Z",
+     "worker": "worker-47231263035",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.98
    },
    "work_types_key": "173f3a621b0cb36a",
-   "work_types_at": "2026-12-03T23:09:24Z"
+   "work_types_at": "2026-12-03T23:09:24Z",
+   "claimed_by": "worker-47231263035",
+   "claimed_at": "2026-12-03T23:52:33Z",
+   "lease_until": "2026-12-04T01:52:33Z"
   }
  ],
  "batches": [
