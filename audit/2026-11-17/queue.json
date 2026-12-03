@@ -35818,7 +35818,7 @@
    "id": "R123",
    "title": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "Q96",
    "generated_at": "2026-12-03T12:43:13Z",
@@ -35860,16 +35860,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47108456710",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47108456710",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-47108456710",
+     "at": "2026-12-03T12:47:41Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "ee683d39ce440e38",
-   "work_types_at": "2026-12-03T12:43:31Z",
-   "claimed_by": "worker-47108456710",
-   "claimed_at": "2026-12-03T12:44:02Z",
-   "lease_until": "2026-12-03T14:44:02Z"
+   "work_types_at": "2026-12-03T12:43:31Z"
   }
  ],
  "batches": [
