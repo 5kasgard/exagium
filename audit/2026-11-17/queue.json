@@ -34914,7 +34914,7 @@
    "id": "K148",
    "title": "Ledger the confirm step's model calls in the shared daily ledger (smaller split of K82)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-03T08:43:59Z",
@@ -34933,7 +34933,7 @@
     "runner/proposals/confirm/decide.py",
     "runner/proposals/confirm/test_decide.py"
    ],
-   "next": "In decide.py, make each model call in the confirm step record one usage entry through the same ledger path review calls use (the record router/pick.py and engines.log_usage produce, read by the worker from ledger/<date>.json). Add one test to test_decide.py with a stubbed model call that asserts exactly one ledger record is written per call, with no prompt or reply text in it, and that the decision output is unchanged.",
+   "next": "In decide.py, make each model call in the confirm step record one usage entry through the same ledger path review calls use (the record router/pick.py and engines.log_usage produce, read by the worker from ledger/<date>.json). Add one test to test_decide.py with a stubbed model call that asserts exactly one ledger record is written per call, with no prompt or reply text in it, and that the decision output is unchanged. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P20e",
     "worker/split.py"
@@ -34973,6 +34973,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T11:47:31Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
