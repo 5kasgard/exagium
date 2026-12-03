@@ -34914,7 +34914,7 @@
    "id": "K148",
    "title": "Ledger the confirm step's model calls in the shared daily ledger (smaller split of K82)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-03T08:43:59Z",
@@ -34987,16 +34987,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47099309660",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47099309660",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The change only adds a helper function and a test but does not modify the confirm step’s existing model calls to record usage, so it does not fulfill the item’s requirement."
+     ],
+     "worker": "worker-47099309660",
+     "at": "2026-12-03T11:49:54Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "2f612009ce84c811",
-   "work_types_at": "2026-12-03T08:44:10Z",
-   "claimed_by": "worker-47099309660",
-   "claimed_at": "2026-12-03T11:47:48Z",
-   "lease_until": "2026-12-03T13:47:48Z"
+   "work_types_at": "2026-12-03T08:44:10Z"
   },
   {
    "id": "K149",
