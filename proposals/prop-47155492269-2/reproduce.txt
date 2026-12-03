@@ -1,0 +1,10 @@
+FAILED: prop-47155492269-2 on adult: train.py exited 1:
+Best params: depth=3, min_leaf=1, tune_acc=0.0000
+Traceback (most recent call last):
+  File "/w/train.py", line 210, in <module>
+    main()
+  File "/w/train.py", line 194, in main
+    num_nodes = len(final_nodes)
+                ^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
+
