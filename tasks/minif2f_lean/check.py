@@ -26,6 +26,14 @@ COMMANDS = re.compile(r"(?<![\w.'])(#[A-Za-z_]+|macro|macro_rules|elab|elab_rule
                       r"section|variable|universe|unsafe|implemented_by|extern|import|debug\.[\w.]+)(?![\w'])")
 
 
+def records(path):
+    b, i, out = open(path, "rb").read(), 0, []
+    while i < len(b):
+        n = int.from_bytes(b[i:i + 4], "little")
+        out.append(b[i + 4:i + 4 + n]); i += 4 + n
+    return out
+
+
 def compose(stmt, proof):
     """-> (text with the proof in its slot and '#print axioms' after it, theorem name, line of the print), or None if
     the output may not be used as a proof."""

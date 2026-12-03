@@ -120,6 +120,20 @@ class Contract(unittest.TestCase):
         fake = info(5, "'t' does not depend on any axioms")                               # printed elsewhere: ignored
         self.assertEqual(C.verdict([fake, info(7, "'t' depends on axioms: [sorryAx]")], 0, "t", 7), 0)
         self.assertEqual(C.verdict([ok, info(7, "'t' does not depend on any axioms")], 0, "t", 7), 0)   # two at the line
+        # main()'s plumbing without Lean (run 46998666996 crashed here: records() had been deleted): the toolchain
+        # check fails closed, the record reader round-trips, and every name main() calls exists
+        import tempfile
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write((2).to_bytes(4, "little") + b"ab" + (0).to_bytes(4, "little"))
+        self.assertEqual(C.records(f.name), [b"ab", b""])
+        for fn in ("records", "compose", "verdict", "parse", "run_lean", "score", "main"):
+            self.assertTrue(callable(getattr(C, fn, None)), fn)
+        saved = C.S.CACHE, C.S.PROJECT   # the lean_source module check.py itself imported
+        C.S.CACHE = C.S.PROJECT = tempfile.mkdtemp()
+        try:
+            self.assertEqual(C.main([f.name, f.name, f.name]), 2)   # no toolchain there: fails closed
+        finally:
+            C.S.CACHE, C.S.PROJECT = saved
         self.assertEqual(C.parse('{"severity":"information","pos":{"line":3},"data":"x"}\nnot json\n'),
                          [{"severity": "information", "pos": {"line": 3}, "data": "x"}])
 
