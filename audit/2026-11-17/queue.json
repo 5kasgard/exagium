@@ -35464,18 +35464,18 @@
    "id": "R120",
    "title": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q95",
    "generated_at": "2026-12-03T11:46:14Z",
    "research": {
-    "question": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes, and are there published rules for pausing new operational work when code grows while measured results stay zero?",
+    "question": "Do published empirical studies find that lines of code added per week correlate with measured software delivery outcomes such as throughput, lead time, or defect rates?",
     "queries": [
-     "weekly code churn lines added versus measured delivery outcomes",
-     "non-blank lines of code added software engineering metric",
-     "pause new operational work when measured results are zero",
-     "operational code versus core code volume indicator research",
-     "code volume grows without outcomes developer productivity metric"
+     "lines of code productivity metric validity",
+     "code churn delivery throughput empirical study",
+     "lines of code added correlation software delivery",
+     "code churn defect prediction empirical study",
+     "software productivity measurement lines of code critique"
     ]
    },
    "touches": [
@@ -35521,13 +35521,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T12:20:05Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The five sources were off-topic (a SPACE framework overview, a Copilot case study, a McKinsey critique, and general measurement pieces), and the original question bundles an unsupported policy rule about pausing work with the metric question, so a narrower question about whether LOC-based measures t"
     }
    ],
    "work_types": {
     "literature": 0.992
    },
    "work_types_key": "afd5757632f3fde6",
-   "work_types_at": "2026-12-03T11:46:53Z"
+   "work_types_at": "2026-12-03T11:46:53Z",
+   "research_history": [
+    {
+     "question": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes, and are there published rules for pausing new operational work when code grows while measured results stay zero?",
+     "queries": [
+      "weekly code churn lines added versus measured delivery outcomes",
+      "non-blank lines of code added software engineering metric",
+      "pause new operational work when measured results are zero",
+      "operational code versus core code volume indicator research",
+      "code volume grows without outcomes developer productivity metric"
+     ]
+    }
+   ]
   },
   {
    "id": "K151",
