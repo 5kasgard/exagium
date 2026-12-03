@@ -35989,6 +35989,40 @@
      ]
     }
    ]
+  },
+  {
+   "id": "K152",
+   "kind": "fix",
+   "severity": "minor",
+   "status": "waiting on the owner",
+   "origin": "follow-up",
+   "needs": "the owner",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "refs": [
+    "PR #355",
+    "PR #350 (K151) deferred 4x: tier runs incl. 47195130283",
+    "queue run entries: 18 'no verdict from the reviewing model' on 10 items since 2026-11-22"
+   ],
+   "title": "Tier: read the code verdict from the first JSON object that carries one, and log the reply head when none parses",
+   "next": "owner-only: guard-merge: merge PR #355 (worker/tier.py is a guard path). After merge, the hypothesis (greedy {.*} parse is the cause of 'no verdict') is graded by the tier logs: rule fixed now: over the next 10 code PRs the tier judges, if any 'no verdict' still occurs, its logged reply head names the cause and a follow-up is filed; if 0 of 10, close as fixed.",
+   "filed_at": "2026-12-03T22:58:00Z",
+   "split_from": "K151",
+   "runs": [
+    {
+     "at": "2026-12-03T22:58:00Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "filed: PR #355 opened (old parse returns None on 3 of 8 test replies, new passes all; worker/test_worker.py 158 OK)",
+     "outcome": "filed",
+     "from": null,
+     "to": "waiting on the owner"
+    }
+   ]
   }
  ],
  "batches": [

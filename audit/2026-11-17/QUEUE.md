@@ -78,10 +78,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20c | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20c | B3 | Q85 | - | worker/research_job.py, worker/test_worker.py |
 | P20c | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
+| P20c | B3 | K152 | - | worker/test_worker.py, worker/tier.py |
 | P20d | B3 | P33 | - | worker/ledger.py |
 | P20d | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20d | B3 | Q85 | - | worker/research_job.py, worker/test_worker.py |
 | P20d | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
+| P20d | B3 | K152 | - | worker/test_worker.py, worker/tier.py |
 | P20e | B3 | P33 | - | .github/workflows/worker.yml, router/engines.py, worker/ledger.py |
 | P20e | B3 | P38 | - | .github/workflows/worker.yml |
 | P21 | B9 | Q86 | None | audit/2026-11-17/queue.json |
@@ -103,6 +105,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7f | B7 | P26g | B3 | worker/research_job.py |
 | P7f | B7 | Q67 | B3 | worker/research_job.py |
 | P7f | B7 | Q85 | - | worker/research_job.py |
+| P31 | B3 | K152 | - | worker/tier.py |
 | P26a | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26a | B3 | Q85 | - | worker/research_job.py |
 | P26a | B3 | K126 | B1 | experiments/lane_framework.py |
@@ -148,6 +151,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q67 | B3 | Q85 | - | worker/research_job.py |
 | Q67 | B3 | Q90 | None | audit/periodic/README.md, audit/periodic/indicators.py, audit/periodic/test_indicators.py |
 | Q67 | B3 | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
+| Q67 | B3 | K152 | - | worker/tier.py |
 | Q70 | B3 | P34 | - | runner/candidates/lean-sorry, runner/candidates/lean-tactics, tasks/build.py, tasks/minif2f_lean |
 | Q70 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q70 | B3 | K135 | B1 | runner/candidates/proof-search |
@@ -185,6 +189,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P39 | - | Q94 | - | audit/notes/2026-12-03/packaging-count.md |
 | P39 | - | P42 | - | audit/notes/2026-12-03/aim-scores.md |
 | P39 | - | P43 | B8 | audit/notes/2026-12-03/split-hypotheses.md |
+| Q85 | - | K152 | - | worker/test_worker.py |
 | Q88 | None | Q92 | None | audit/findings/register.jsonl |
 | Q89 | None | Q96 | - | README.md |
 | Q90 | None | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
@@ -309,13 +314,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q94) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Needs the owner (4)
+## Needs the owner (5)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K149 |  | 1 | minor | medium | fix | runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs | In runner/run.py, digests() lists the runner's own files a test-split plan must freeze; it omits runner/feedback.py, which cmd_evaluate imports (as FB) and runs for every card with "feedback": true. Add os.path.join(HERE, "feedback.py") to the tools list in digests(), right after limits.c. Test in runner/test_runner.py: digests() of any task and candidate list includes an entry named runner/feedback.py whose sha256 equals the file's. Nothing else changes. Blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue K144; ledger/inbox/k144-drift-test.json (PR #346); runner/run.py digests() |
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. (blocked by P11) | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q83 | B3 |  | major | high | fix | bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it) | 2026-11-25 (owner: decide by data): the fix is known (bench-4's meter pattern, or upload a scrubbed summary only); the Claude tier writes the PR. Only its merge is the owner's (owner-only: guard-merge: a workflow file). Workflow edits cannot land through the bot token (403). Copy bench-4's pattern: meter the key outside the agent container and delete the meter file before upload, or stop uploading events.jsonl/stderr.txt from bench, bench3 and bench5 (upload a scrubbed summary instead). bench.yml is disabled today, so this is latent until any bench is re-enabled: fix before re-enabling. | audit/findings/register.jsonl Z1-F010 |
+| K152 |  |  | minor | medium | fix | Tier: read the code verdict from the first JSON object that carries one, and log the reply head when none parses | owner-only: guard-merge: merge PR #355 (worker/tier.py is a guard path). After merge, the hypothesis (greedy {.*} parse is the cause of 'no verdict') is graded by the tier logs: rule fixed now: over the next 10 code PRs the tier judges, if any 'no verdict' still occurs, its logged reply head names the cause and a follow-up is filed; if 0 of 10, close as fixed. | PR #355; PR #350 (K151) deferred 4x: tier runs incl. 47195130283; queue run entries: 18 'no verdict from the reviewing model' on 10 items since 2026-11-22 |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
 ## Parked (121)
