@@ -77,7 +77,7 @@ after it answers. Two designs; the data decides between them, not this file.
   46989399234): 50 reruns of online-logreg on drift dev, 0.012-0.019 s each, 0.5 min extrapolated for N = 2000
   against the 60-min job limit; controls 20/20, 20/20, 0/20; honest flagged at none of the 50 cuts; dev accuracy
   0.945. So the runner uses C = N and **A is not built**. Not covered: a non-deterministic `infer` (the reproducibility
-  checks already refuse one whose output changes between runs). Criterion (3) is still to be measured on the test split.
+  checks already refuse one whose output changes between runs). Criterion (3), measured (K144, plan fixed first as ledger entry 9; gate run 47098818970; verdict entry 10 by a separate grader): online-logreg on drift's sealed test split scores 0.943 ± 0.005, not flagged at any of 2,000 cuts, so (3) **fails** (0.028 from 0.915, limit 0.011), as the plan forecast. As the rule says, the mode is kept. The gap is the protocol, not the runner: K99 ran the same candidate outside the runner and got 0.915 streaming dev then test, 0.943 on test alone, and the gate scores a split alone from the trained weights. Online results are therefore claimed only under that protocol (`runner/results/2026-12-03-k144/`).
 
 ## Open questions, to settle with data, not here
 - Whether one checker call per split is fast enough for slow verifiers (Lean): per-item calls may be needed.
