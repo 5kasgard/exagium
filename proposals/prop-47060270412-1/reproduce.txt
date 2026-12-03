@@ -1,0 +1,9 @@
+FAILED: prop-47060270412-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    emb_batch = emb[np.arange(d), x_batch.T].transpose(1,0,2)
+                ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+
