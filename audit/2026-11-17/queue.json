@@ -35363,7 +35363,7 @@
    "id": "R120",
    "title": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q95",
    "generated_at": "2026-12-03T11:46:14Z",
@@ -35390,7 +35390,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B8"
+   "batch": "B8",
+   "runs": [
+    {
+     "at": "2026-12-03T11:46:17Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.938; controls 0.985/0.003"
+    }
+   ]
   }
  ],
  "batches": [
