@@ -272,6 +272,28 @@ class ClusteredSE(unittest.TestCase):
             records.clustered_se([1.0, 2.0], ["a", None])
 
 
+class FeedbackDigest(unittest.TestCase):
+    """K149: a test-split plan must freeze runner/feedback.py too, since cmd_evaluate imports and runs it."""
+    def test_feedback_is_frozen(self):
+        import run as R
+        with tempfile.TemporaryDirectory() as d:
+            task_dir = os.path.join(d, "task")
+            os.makedirs(task_dir)
+            checker = os.path.join(task_dir, "checker.py")
+            card_path = os.path.join(task_dir, "card.json")
+            open(checker, "w").close()
+            open(card_path, "w").close()
+            cand_dir = os.path.join(d, "cand")
+            os.makedirs(cand_dir)
+            for f in R.CODE:
+                open(os.path.join(cand_dir, f), "w").close()
+            t = dict(name="t", checker=checker, card_path=card_path, card={"data": {}})
+            c = dict(name="c", dir=cand_dir)
+            names = {x["name"]: x["sha256"] for x in R.digests(t, [c])}
+            self.assertIn("runner/feedback.py", names)
+            self.assertEqual(names["runner/feedback.py"], R.sha_file(os.path.join(R.HERE, "feedback.py")))
+
+
 class FeedbackMode(unittest.TestCase):
     """K100: the labelled-feedback mode's input and look-ahead check (CONTRACT.md design B), with stub executors."""
     N = 200
