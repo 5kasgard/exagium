@@ -1,0 +1,12 @@
+FAILED: prop-46993235872-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    grads = backward(params, cache, dlogits, Xb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 89, in backward
+    dconv_w[f, k] = dconv[:, :, f].T @ emb_seq[:, k:k+L_out]
+                    ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 14 is different from 64)
+
