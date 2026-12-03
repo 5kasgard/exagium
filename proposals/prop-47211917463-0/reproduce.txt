@@ -1,0 +1,11 @@
+FAILED: prop-47211917463-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 94, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    acc = eval_nb(X_tune, y_tune, log_prior, log_prob)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 54, in eval_nb
+    scores += log_prob[:, j, X[:, j]]
+ValueError: operands could not be broadcast together with shapes (574,10) (10,574) (574,10) 
+
