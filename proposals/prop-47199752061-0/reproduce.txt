@@ -1,0 +1,9 @@
+FAILED: prop-47199752061-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    g_relu[conv <= 0] = 0
+    ~~~~~~^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+

@@ -1,0 +1,12 @@
+FAILED: prop-47199752061-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    logits, h = forward(bx)
+                ^^^^^^^^^^^
+  File "/w/train.py", line 61, in forward
+    e = emb[batch_x[:, t]]                 # (B, E)
+        ~~~^^^^^^^^^^^^^^^
+IndexError: arrays used as indices must be of integer (or boolean) type
+
