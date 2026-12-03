@@ -1,0 +1,15 @@
+FAILED: prop-47041540056-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 226, in <module>
+    main()
+  File "/w/train.py", line 209, in main
+    cfg = tune_hyperparams(X_train, y_train, X_val, y_val, vocab_size)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 183, in tune_hyperparams
+    grads = model.backward(cache, dlogits, X_train[idx])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 99, in backward
+    dtanh = dtanh(h_tilde) * dh_tilde
+            ^^^^^
+UnboundLocalError: cannot access local variable 'dtanh' where it is not associated with a value
+
