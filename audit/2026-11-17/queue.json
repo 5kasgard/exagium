@@ -34432,7 +34432,7 @@
    "id": "K146",
    "title": "Pre-registered held-out experiment: lean-tactics on the test split, rule fixed in code before the run",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-02T23:58:21Z",
@@ -34453,7 +34453,7 @@
     "experiments/minif2f_heldout.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Write a new experiment module (under 80 lines) with PLAN text stating: the fixed lean-tactics portfolio is run once on the 244 test statements, each proof is checked by the Lean kernel with exit code 0 and only the standard axioms, and the domain is kept if at least one proof checks. run() loads the 'test' split via load_split from minif2f_statements.py, applies the fixed portfolio, and returns a JSON-able dict with counts checked, attempted, and the per-statement check results. rule(result) returns {\"verdict\": \"holds\" if checked >= 1, \"fails\" if checked == 0 over a complete run, \"invalid\" if the run is missing statements or any statement errored with a harness fault}, with a 'why' string. Test in experiments/test_experiments.py: rule() returns 'invalid' for a result with fewer than 244 entries, 'fails' for 244 entries all unchecked, and 'holds' when one entry is checked.",
+   "next": "Write a new experiment module (under 80 lines) with PLAN text stating: the fixed lean-tactics portfolio is run once on the 244 test statements, each proof is checked by the Lean kernel with exit code 0 and only the standard axioms, and the domain is kept if at least one proof checks. run() loads the 'test' split via load_split from minif2f_statements.py, applies the fixed portfolio, and returns a JSON-able dict with counts checked, attempted, and the per-statement check results. rule(result) returns {\"verdict\": \"holds\" if checked >= 1, \"fails\" if checked == 0 over a complete run, \"invalid\" if the run is missing statements or any statement errored with a harness fault}, with a 'why' string. Test in experiments/test_experiments.py: rule() returns 'invalid' for a result with fewer than 244 entries, 'fails' for 244 entries all unchecked, and 'holds' when one entry is checked. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P34",
     "worker/split.py"
@@ -34493,6 +34493,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T01:15:47Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
