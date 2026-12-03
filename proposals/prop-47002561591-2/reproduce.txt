@@ -1,0 +1,12 @@
+FAILED: prop-47002561591-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    bias, linear, embed = train_fm(X_train, y_train, k, lr, l2, EPOCHS, BATCH, rng)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 81, in train_fm
+    np.add.at(g_lin, j*256 + vals, g)
+                     ~~~~~~^~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
