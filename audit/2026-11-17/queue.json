@@ -715,7 +715,16 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "deferred-until: a shared, versioned rules module exists"
+   "parked_reason": "deferred-until: a shared, versioned rules module exists",
+   "wake": [
+    {
+     "filed": "shared.{0,20}rules module|versioned rules module"
+    },
+    {
+     "after": "2027-01-02"
+    }
+   ],
+   "aged_from": "2026-12-03T11:30:00Z"
   },
   {
    "id": "Q28",
@@ -847,7 +856,16 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "deferred-until: a cross-module equality test or one module"
+   "parked_reason": "deferred-until: a cross-module equality test or one module",
+   "wake": [
+    {
+     "filed": "canonical\\(\\)|sha256_file|cross-module equality"
+    },
+    {
+     "after": "2027-01-02"
+    }
+   ],
+   "aged_from": "2026-12-03T11:30:00Z"
   },
   {
    "id": "Q49",
@@ -890,7 +908,16 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "deferred-until: the next bench plan is registered in the ledger"
+   "parked_reason": "deferred-until: the next bench plan is registered in the ledger",
+   "wake": [
+    {
+     "filed": "bench plan|next bench|bench ?run|bench-?7"
+    },
+    {
+     "after": "2027-01-02"
+    }
+   ],
+   "aged_from": "2026-12-03T11:30:00Z"
   },
   {
    "id": "Q33",
@@ -1434,7 +1461,16 @@
     "status": "parked",
     "why": "status written without a structured event (before the 2026-11-20 render check, or born in this state); the run log is folded from here (P37b)"
    },
-   "parked_reason": "deferred-until: per-image meter work touches counter/loop"
+   "parked_reason": "deferred-until: per-image meter work touches counter/loop",
+   "wake": [
+    {
+     "filed": "per-image meter|scale\\.py|counter.{0,30}loop|loop.{0,30}counter"
+    },
+    {
+     "after": "2027-01-02"
+    }
+   ],
+   "aged_from": "2026-12-03T11:30:00Z"
   },
   {
    "id": "Q54",
@@ -31576,6 +31612,14 @@
      "from": null,
      "to": "parked"
     }
+   ],
+   "wake": [
+    {
+     "filed": "bench plan|next bench|bench ?run|bench-?7"
+    },
+    {
+     "after": "2027-01-02"
+    }
    ]
   },
   {
@@ -35069,6 +35113,41 @@
      "outcome": "filed",
      "from": null,
      "to": "parked"
+    }
+   ],
+   "wake": [
+    {
+     "filed": "approval gate|human approval|approv\\w* (before|of) (agent|tool)"
+    },
+    {
+     "item": "P7c",
+     "status": [
+      "in progress",
+      "review",
+      "done"
+     ]
+    },
+    {
+     "item": "P33",
+     "status": [
+      "in progress",
+      "review",
+      "done"
+     ]
+    },
+    {
+     "item": "P36",
+     "status": [
+      "in progress",
+      "review",
+      "done"
+     ]
+    },
+    {
+     "filed": "telegram|whatsapp"
+    },
+    {
+     "after": "2027-01-02"
     }
    ]
   }
