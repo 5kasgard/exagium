@@ -1,0 +1,9 @@
+FAILED: prop-47054286562-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    T[j] = (E @ W1_block).astype(np.float32)
+            ~~^~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 8 is different from 1)
+
