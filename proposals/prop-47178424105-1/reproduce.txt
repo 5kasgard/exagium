@@ -1,0 +1,11 @@
+FAILED: prop-47178424105-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 164, in <module>
+    main()
+  File "/w/train.py", line 143, in main
+    acc, params = train_model(X_tr, y_tr, X_val, y_val, cfg, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 107, in train_model
+    grad_emb[xb[i, t_step]] += grad_tanh[i]
+ValueError: operands could not be broadcast together with shapes (32,) (64,) (32,) 
+

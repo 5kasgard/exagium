@@ -1,0 +1,15 @@
+FAILED: prop-47178424105-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 246, in <module>
+    main()
+  File "/w/train.py", line 227, in main
+    params = train_model(X_train, y_train, types, ordinal_idx, cat_idx, k, lr, l2, TUNE_EPOCHS, cfg_rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 164, in train_model
+    loss, grads = fm_forward(xb, yb, params, types, ordinal_idx, cat_idx, k, train=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 109, in fm_forward
+    g_w_ord += L2 * w_ord
+               ^^
+NameError: name 'L2' is not defined
+
