@@ -34336,7 +34336,7 @@
     "ledger/entries/",
     "runner/results/drift-feedback-test/"
    ],
-   "next": "Rule fixed before the run (runner/CONTRACT.md, K101 (3)): the honest reference online-logreg, scored under the labelled-feedback mode with C = N cuts (PR #334) on tasks/drift's test split (n = 2000), is within 0.011 (1 SE) of K89's 0.915: holds -> the mode is the runner's way to score online families (P3 adds online candidates beside the baselines); fails -> keep the mode, investigate the runner/candidate gap first (K99's note: 0.943 from a warm start on the test split alone) and claim no online result. Also reported: flagged (must be none), Ir/item and wall, and the baselines' test scores. Path, as P5d did (ledger entry 5 = plan, entry 8 = result): write the plan entry freezing runner, drift card, built data and the candidates (online-logreg plus the drift card's baselines and floor), then the test-split run, then the result entry.",
+   "next": "Waiting on PR #347 (owner-only: guard-merge, gate.yml accepts drift) and PR #346 (plan, ledger entry 9). Then dispatch gate.yml task=drift cands 'majority label-linear online-logreg' split=test plan=9, grade by the plan's decision rule from test-drift.json, write the verdict entry via ledger/inbox. Do not change any frozen file (run.py, records.py, jail.py, feedback.py, the three candidates, tasks/drift/card.json) before the run. Rule fixed before the run (runner/CONTRACT.md, K101 (3)): the honest reference online-logreg, scored under the labelled-feedback mode with C = N cuts (PR #334) on tasks/drift's test split (n = 2000), is within 0.011 (1 SE) of K89's 0.915: holds -> the mode is the runner's way to score online families (P3 adds online candidates beside the baselines); fails -> keep the mode, investigate the runner/candidate gap first (K99's note: 0.943 from a warm start on the test split alone) and claim no online result. Also reported: flagged (must be none), Ir/item and wall, and the baselines' test scores. Path, as P5d did (ledger entry 5 = plan, entry 8 = result): write the plan entry freezing runner, drift card, built data and the candidates (online-logreg plus the drift card's baselines and floor), then the test-split run, then the result entry.",
    "refs": [
     "queue K138",
     "queue K101",
@@ -34356,6 +34356,14 @@
      "worker": "claude-shift",
      "outcome": "filed",
      "result": "K138 decided by K143 (B-exhaustive adopted); criterion (3) is the remaining measurement"
+    },
+    {
+     "at": "2026-12-03T08:54:34Z",
+     "worker": "claude-shift-2026-12-03-0840Z",
+     "result": "Dev dry run of the gate path with task=drift (gate.yml from branch claude/k144-gate-drift, run 47069675480): online-logreg 0.945, look-ahead flagged at none of 2,000 cuts, label-linear 0.520, majority 0.518. Plan proposal PR #346 (ledger entry 9 on merge; freezes the 24 run.py digests, equal to the dry run's, plus feedback.py, CONTRACT.md, branch gate.yml; forecast m near 0.943 from K99, i.e. outcome 3). Gate change PR #347 is owner-only: guard-merge. Then: dispatch gate.yml task=drift cands 'majority label-linear online-logreg' split=test plan=9; grade by the plan's rule; write the verdict entry. Any change to a frozen file before the run voids the plan.",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -34925,6 +34933,52 @@
    },
    "work_types_key": "2f612009ce84c811",
    "work_types_at": "2026-12-03T08:44:10Z"
+  },
+  {
+   "id": "K149",
+   "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
+   "kind": "fix",
+   "severity": "minor",
+   "status": "open",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "next": "In runner/run.py, digests() lists the runner's own files a test-split plan must freeze; it omits runner/feedback.py, which cmd_evaluate imports (as FB) and runs for every card with \"feedback\": true. Add os.path.join(HERE, \"feedback.py\") to the tools list in digests(), right after limits.c. Test in runner/test_runner.py: digests() of any task and candidate list includes an entry named runner/feedback.py whose sha256 equals the file's. Nothing else changes. Blocked by K144 because changing run.py voids K144's frozen plan (ledger entry 9) until its test run is done.",
+   "refs": [
+    "queue K144",
+    "ledger/inbox/k144-drift-test.json (PR #346)",
+    "runner/run.py digests()"
+   ],
+   "blocked_by": [
+    "K144"
+   ],
+   "baseline": null,
+   "parked_reason": null,
+   "touches": [
+    "runner/run.py",
+    "runner/test_runner.py"
+   ],
+   "code": {
+    "files": [
+     "runner/run.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/feedback.py"
+    ]
+   },
+   "origin": "follow-up",
+   "split_from": "K144",
+   "runs": [
+    {
+     "at": "2026-12-03T08:54:34Z",
+     "worker": "claude-shift-2026-12-03-0840Z",
+     "result": "Found while writing K144's plan: run.py's digests() does not freeze feedback.py, so a plan can hold while the feedback code changes. K144's plan freezes it as an extra.",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
