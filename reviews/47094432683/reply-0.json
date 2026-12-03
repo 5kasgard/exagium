@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-03T11:17:25Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 1.07,
+ "usage": {
+  "queue_time": 0.169405309,
+  "prompt_tokens": 521,
+  "prompt_time": 0.035812538,
+  "completion_tokens": 382,
+  "completion_time": 0.789281533,
+  "total_tokens": 903,
+  "total_time": 0.825094071,
+  "completion_tokens_details": {
+   "reasoning_tokens": 270
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"call\": \"defer\",\n  \"why\": \"n8n offers a low\u2011cost way to add an approval gate and glue logic, but its lack of external secret storage and native version control creates security and maintenance concerns that must be validated. A short trial can quantify performance and integration effort before committing resources.\",\n  \"missing\": \"potential security implications of storing credentials in n8n's DB and the effort required to sync n8n workflows with the existing ledger and GitHub Actions\"\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "998",
+  "x-ratelimit-remaining-tokens": "4105",
+  "x-ratelimit-reset-requests": "2m52.8s",
+  "x-ratelimit-reset-tokens": "29.212s"
+ },
+ "error": null
+}
