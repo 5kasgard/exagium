@@ -35844,7 +35844,7 @@
    "id": "R123",
    "title": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q96",
    "generated_at": "2026-12-03T12:43:13Z",
@@ -35907,6 +35907,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The job read no sources and the hits were mostly off-topic, so the question needs narrowing to what published empirical work can actually answer rather than engineering checklists."
+    },
+    {
+     "at": "2026-12-03T15:25:06Z",
+     "worker": "worker-47138232775",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -35925,7 +35933,10 @@
       "optdigits end-to-end benchmark runtime Python"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-47138232775",
+   "claimed_at": "2026-12-03T15:25:06Z",
+   "lease_until": "2026-12-03T17:25:06Z"
   }
  ],
  "batches": [
