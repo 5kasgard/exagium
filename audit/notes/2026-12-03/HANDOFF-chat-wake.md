@@ -39,5 +39,6 @@ checking agent.
 - Filed (origin review, follow-ups): K150 (runner edges, after K144 and K149), Q93 (workflow evidence table, rule fixed),
   Q94 (packaging cost count), Q95 (ops-lines vs results indicator, batch B8), Q96 (installable core, after Q94).
   K147's next step gained: lean binary run directly in the jail, an .olean size cap, network and tampered-statement controls.
-- Not adopted: narrowing the Forge to formal/SAT/C domains (conflicts with the owner's 2026-12-02 breadth goal);
-  Q95's weekly reading is the data that settles it.
+- Scope (narrow to formal/SAT/C vs broad): neither adopted. Correction from the owner: his goal is not a broad library
+  either; scope is whatever the evidence says beats the problem across the most dimensions. Filed P42: score every
+  problem kind by headroom, evaluability, contamination, our record and cost, with grow/prune rules fixed before scoring.

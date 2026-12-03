@@ -35266,7 +35266,7 @@
     "audit/periodic/indicators.py",
     "audit/periodic/test_indicators.py"
    ],
-   "next": "Add to indicators.py: non-blank code lines added in worker/, router/, fabric/, agent/, .github/ vs runner/, tasks/, counter/, probe/, record/, store/, experiments/ over 7 days, next to progress_7d's measured-result count. Baseline 2026-12-03 (a62303d, non-blank incl. tests): ops 14,015 + 5,094 workflow lines vs core 9,297. Rule, proposed and to be fixed in the item before the first reading: if ops lines grew and measured results were 0 in the same week, the next week takes no new ops items (follow-up fixes only). Group with Q90/P10, which write the same files.",
+   "next": "Add to indicators.py: non-blank code lines added in worker/, router/, fabric/, agent/, .github/ vs runner/, tasks/, counter/, probe/, record/, store/, experiments/ over 7 days, next to progress_7d's measured-result count. Baseline 2026-12-03 (a62303d, non-blank incl. tests): ops 14,015 + 5,094 workflow lines vs core 9,297. Rule, proposed and to be fixed in the item before the first reading: if ops lines grew and measured results were 0 in the same week, the next week takes no new ops items (follow-up fixes only). Feeds P42 (where to aim). Group with Q90/P10, which write the same files.",
    "refs": [
     "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
     "AGENTS.md 'Progress, not activity'",
@@ -35314,6 +35314,45 @@
      "at": "2026-12-03T11:42:48Z",
      "worker": "chat-claude-2026-12-03",
      "result": "filed from verified outside review",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "id": "P42",
+   "title": "Where to aim, decided by evidence: rank problem kinds by measured-result headroom per unit of free compute, with grow and prune rules fixed before scoring",
+   "kind": "decision",
+   "severity": "minor",
+   "status": "open",
+   "origin": "review",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "informs": [
+    "P3",
+    "P11",
+    "Q95"
+   ],
+   "touches": [
+    "store/",
+    "audit/notes/2026-12-03/aim-scores.md"
+   ],
+   "next": "Owner 2026-12-03: scope is not his wish (neither 'broad library' nor an outside reviewer's 'narrow to formal/SAT/C'); it is whatever the evidence says beats the problem across as many dimensions as possible. Step 1 (fix before any scoring, write here): the score per problem kind = (a) headroom: published best-known result and its source, and whether a verifiable frontier remains; (b) evaluability: an exact or verifier checker exists, cost per item on free CPU or a named free accelerator; (c) contamination: a held-out or freshly made split exists; (d) our record: count of measured results that beat the best-known bar (P5d-style), from store/; (e) cost to add a task card. Step 2: score the 60 seeded kinds (store seeds) plus Metamath, Lean, SAT, C kernels, SWE-rebench; (a) and (c) by research cards on free models (quotes checked by script), (b), (d), (e) by script. Step 3, rule fixed now as a proposal to settle in step 1: grow the top kinds by expected measured results per free-compute hour; a kind with no result beating its bar after a fixed number of plans is pruned to watch status (wake on new outside evidence, as backlog.py wake). Re-score monthly.",
+   "refs": [
+    "owner chat 2026-12-03",
+    "claude/forge-library-2026-12-02.md (seeds, grow/prune on evidence)",
+    "outside review (Gemini) relayed 2026-12-03: narrow-scope proposal, not adopted or rejected, scored here",
+    "AGENTS.md 'Progress, not activity'"
+   ],
+   "filed_at": "2026-12-03T11:46:09Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:46:09Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed: owner asked that scope follow evidence, not preference",
      "outcome": "filed",
      "from": null,
      "to": "open"
