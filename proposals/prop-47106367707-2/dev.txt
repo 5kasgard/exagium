@@ -1,0 +1,9 @@
+FAILED: prop-47106367707-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 188, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    rng.normal(0, 0.01, linear.shape, out=linear)
+  File "numpy/random/_generator.pyx", line 1195, in numpy.random._generator.Generator.normal
+TypeError: normal() got an unexpected keyword argument 'out'
+

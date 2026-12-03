@@ -1,0 +1,12 @@
+FAILED: prop-47106367707-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 170, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    loss, grads = loss_and_grad(xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 88, in loss_and_grad
+    loss = -np.log(probs[np.arange(B), y_idx] + 1e-12).mean()
+                   ~~~~~^^^^^^^^^^^^^^^^^^^^^
+IndexError: arrays used as indices must be of integer (or boolean) type
+
