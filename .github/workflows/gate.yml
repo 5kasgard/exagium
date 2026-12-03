@@ -8,7 +8,7 @@ on:
     inputs:
       task:
         type: choice
-        options: [optdigits, text, adult]
+        options: [optdigits, text, adult, drift]   # drift: K144, the labelled-feedback mode on its test split
         default: text
       cands:
         description: candidate names under runner/candidates/, space-separated, fixed in the plan
@@ -41,7 +41,7 @@ jobs:
           SPLIT: ${{ inputs.split }}
           PLAN: ${{ inputs.plan }}
         run: |
-          [[ "$TASK" =~ ^(optdigits|text|adult)$ ]] || { echo "::error::bad task"; exit 1; }
+          [[ "$TASK" =~ ^(optdigits|text|adult|drift)$ ]] || { echo "::error::bad task"; exit 1; }
           [[ "$CANDS" =~ ^[a-z0-9][a-z0-9-]{0,40}( [a-z0-9][a-z0-9-]{0,40}){0,9}$ ]] || { echo "::error::bad cands"; exit 1; }
           [[ "$SPLIT" =~ ^(dev|test)$ ]] || { echo "::error::bad split"; exit 1; }
           if [ "$SPLIT" = test ]; then [[ "$PLAN" =~ ^[0-9]{1,6}$ ]] || { echo "::error::test needs a plan number"; exit 1; }
