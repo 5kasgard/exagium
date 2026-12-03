@@ -1941,3 +1941,42 @@ class RerankArmFaultIsolation(unittest.TestCase):
             rows = {r["id"]: r for r in summary["items"]}
             self.assertEqual(rows["BAD"].get("error"), "item failed: boom")
             self.assertIn("cite", rows["GOOD"])
+
+
+class IndicatorsLines(unittest.TestCase):
+    """K151: added code lines per area from a git log patch."""
+
+    diff = """diff --git a/worker/a.py b/worker/a.py
+--- a/worker/a.py
++++ b/worker/a.py
+@@ -1 +1,3 @@
+ old
++one
++
++two
+diff --git a/counter/b.py b/counter/b.py
+--- a/counter/b.py
++++ b/counter/b.py
+@@ -1 +1,2 @@
+ old
++three
+diff --git a/.github/workflows/x.yml b/.github/workflows/x.yml
+--- a/.github/workflows/x.yml
++++ b/.github/workflows/x.yml
+@@ -1 +1,2 @@
+ old
++four
+diff --git a/other/c.py b/other/c.py
+--- a/other/c.py
++++ b/other/c.py
+@@ -1 +1,2 @@
+ old
++five
+"""
+
+    def test_non_blank_added_lines_per_group(self):
+        import indicators as I
+        per_path = I.parse_added(self.diff)
+        self.assertEqual(per_path, {"worker/a.py": 2, "counter/b.py": 1,
+                                    ".github/workflows/x.yml": 1, "other/c.py": 1})
+        self.assertEqual(I.group_counts(per_path), {"ops": 3, "core": 1})
