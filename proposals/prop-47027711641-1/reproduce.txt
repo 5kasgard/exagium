@@ -1,0 +1,14 @@
+FAILED: prop-47027711641-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 181, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    acc, params = train_model(Xtr, ytr, Xval, yval, d, C, H1, H2, lr)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 124, in train_model
+    train_step(Xtr[idx], ytr[idx], params, state, lr, L2, t)
+  File "/w/train.py", line 56, in train_step
+    mE, mb1, mW2, mb2, mW3, mb3 = state[0]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 6)
+

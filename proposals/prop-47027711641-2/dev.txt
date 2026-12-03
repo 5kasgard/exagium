@@ -1,0 +1,9 @@
+FAILED: prop-47027711641-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    field_vec[f] = np.einsum('bi,igkc->bgkc', z[:, inds], V[inds])
+    ~~~~~~~~~^^^
+ValueError: could not broadcast input array from shape (64,14,4,2) into shape (14,4,2)
+
