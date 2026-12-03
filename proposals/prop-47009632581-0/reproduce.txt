@@ -1,0 +1,9 @@
+FAILED: prop-47009632581-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 68, in <module>
+    main()
+  File "/w/train.py", line 56, in main
+    W_raw = (W_std / std).astype(np.float32)          # (d, C)
+             ~~~~~~^~~~~
+ValueError: operands could not be broadcast together with shapes (64,10) (64,) 
+

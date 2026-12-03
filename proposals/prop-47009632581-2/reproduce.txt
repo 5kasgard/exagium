@@ -1,0 +1,11 @@
+FAILED: prop-47009632581-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 184, in <module>
+    main()
+  File "/w/train.py", line 166, in main
+    _, _, val_acc = train_model(X_tr, y_tr, X_val, y_val, feature_types, E, cand_rng)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 125, in train_model
+    p -= LR * m_hat / (np.sqrt(v_hat) + 1e-8)
+ValueError: non-broadcastable output operand with shape (2,) doesn't match the broadcast shape (1,2)
+
