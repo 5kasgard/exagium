@@ -34615,17 +34615,17 @@
    "id": "R118",
    "title": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a refe",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K144",
    "generated_at": "2026-12-03T00:57:50Z",
    "research": {
-    "question": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a reference batch baseline, and what factors explain systematic gaps between online learners and baselines?",
+    "question": "Under concept drift with per-item label feedback, does online logistic regression match a batch-retrained logistic regression baseline in test accuracy on a fixed split?",
     "queries": [
-     "online logistic regression per-item label feedback concept drift test accuracy",
-     "online learning versus batch baseline fixed test split concept drift",
-     "warm start evaluation online classifier test set leakage",
-     "standard error accuracy comparison online batch classifiers drift benchmark"
+     "online versus batch logistic regression concept drift",
+     "prequential evaluation online classifier batch baseline comparison",
+     "standard error test accuracy classifier comparison drift",
+     "incremental learning fixed test set accuracy drift benchmark"
     ]
    },
    "touches": [
@@ -34671,13 +34671,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T01:15:40Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources touch online-versus-batch retraining and benchmark variance but do not address the compound question of a one-standard-error match and the factors behind systematic gaps, so a narrower question on the core comparison is needed."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "c5c29ae04142e008",
-   "work_types_at": "2026-12-03T00:58:02Z"
+   "work_types_at": "2026-12-03T00:58:02Z",
+   "research_history": [
+    {
+     "question": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a reference batch baseline, and what factors explain systematic gaps between online learners and baselines?",
+     "queries": [
+      "online logistic regression per-item label feedback concept drift test accuracy",
+      "online learning versus batch baseline fixed test split concept drift",
+      "warm start evaluation online classifier test set leakage",
+      "standard error accuracy comparison online batch classifiers drift benchmark"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
