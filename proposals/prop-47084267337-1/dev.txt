@@ -1,0 +1,9 @@
+FAILED: prop-47084267337-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    header = struct.pack("<5i", MAGIC, d, E, H1, H2, C)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 5 items for packing (got 6)
+
