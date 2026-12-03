@@ -1,0 +1,122 @@
+{
+ "kind": "plan",
+ "body": {
+  "by": "claude-shift-2026-12-03-0840z",
+  "claim": "Under the labelled-feedback mode with a look-ahead cut at every item (runner/CONTRACT.md design B, C = N; K143), the honest reference online-logreg (K99) scored on the drift task's sealed test split (n = 2000) is within 1 SE (0.011) of K89's 0.915, and the look-ahead check flags it at none of the 2,000 cuts. This is K101's criterion (3), fixed in runner/CONTRACT.md before any run.",
+  "test": "gate.yml (task=drift, added for K144 on branch claude/k144-gate-drift), cands 'majority label-linear online-logreg', split=test, plan = this entry, 3 rounds: runner/run.py evaluate builds the task, reproduces every candidate's training twice in the jail, refuses unless this entry freezes every digest it computes and the ledger verifies, then scores. Dev dry run of the same path, no plan: gate.yml run 47069675480 (online-logreg 0.945, flagged at none of 2,000 cuts; label-linear 0.520; majority 0.518).",
+  "decision_rule": "From the gate's test-drift.json: m = candidates['online-logreg'].mean, flagged = candidates['online-logreg'].lookahead.flagged_at, invalid = candidates['online-logreg'].invalid.\n0. Invalid run (no verdict): the gate exits non-zero, or online-logreg is missing, or training does not reproduce.\n1. If invalid is true or flagged is not null: fails (the honest reference must never be flagged).\n2. Holds if |m - 0.915| <= 0.011: the mode is the runner's way to score online families; P3 adds online candidates beside the baselines.\n3. Fails otherwise: the mode is kept (criteria 1 and 2 were met in K143), the gap is investigated as a runner/candidate mismatch, and no online result is claimed until it is explained.\nAlso reported, not decided: the baselines' test means, Ir/item and ns/item for each candidate.",
+  "baseline": "majority (the drift card's floor) and label-linear (its static baseline); K89's 0.915 (experiment.yml run 45907417078, a prequential stream through dev then test) is the reference value the rule compares against.",
+  "inputs": [
+   {
+    "name": "runner/run.py",
+    "sha256": "9669b380ff9f32ca0478f080ae4bdcafb1136bcc0dac8f17359e0de4575890f1"
+   },
+   {
+    "name": "runner/records.py",
+    "sha256": "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44"
+   },
+   {
+    "name": "runner/jail.py",
+    "sha256": "1955c0855fc16b77c0561cf2989622a6a0202460fe33bab6950327e977ab137e"
+   },
+   {
+    "name": "runner/limits.c",
+    "sha256": "472297daa0bba2c80f0b5947388849eed416968a4bd162e13a71d27800cd5dcd"
+   },
+   {
+    "name": "runner/checkers/label.py",
+    "sha256": "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f"
+   },
+   {
+    "name": "tasks/drift/card.json",
+    "sha256": "ed64ed6724962cfcaa7826a6904859ac3a13ee1425754da929e09abdc21cf633"
+   },
+   {
+    "name": "loop/loop.py",
+    "sha256": "645ce80f12a553b391ea58e3bfd03596a2749c75169bec88f193502ee4544e36"
+   },
+   {
+    "name": "loop/timer.c",
+    "sha256": "baf40fdab8ff70b23a15106e676aba3c3aab4a13f70b6d819a69439f56ea9753"
+   },
+   {
+    "name": "loop/confine.c",
+    "sha256": "0b38041e5b16718f95ed289b6c415a4a09d68f6b134707e76c4815067a7b3dd2"
+   },
+   {
+    "name": "loop/seccomp_filter.h",
+    "sha256": "339b5da4af90efc8c5d3c3f913e3d7f90ce06e7dc16b3a51b48eeb4e20ef8582"
+   },
+   {
+    "name": "counter/count.py",
+    "sha256": "539857dd04d4a3849a27342b5bfac105a5579de793067fff380c4bcb8275ad09"
+   },
+   {
+    "name": "record/record.py",
+    "sha256": "b5090555475480fc56369d661cef48479fad64b9308e56a60727fb0c51a2899e"
+   },
+   {
+    "name": "built/drift/dev.in",
+    "sha256": "7d2272ba77fde15a01a48332b3e47f12af6e94972d01fdcbbf174fc047383c29"
+   },
+   {
+    "name": "built/drift/dev.key",
+    "sha256": "f0c2c4efa5802dc56e04b5cd6fe5d6b9e84fb380975f8ddd4de9ac1068d18e02"
+   },
+   {
+    "name": "built/drift/test.in",
+    "sha256": "d45555c69e578dbc1370e0934ea1d59128d64e8f42a1d0d1c63bed23b5225ca3"
+   },
+   {
+    "name": "built/drift/test.key",
+    "sha256": "06234758f3b9c02963557b6b34b433a43c1edbbcc47eb85d1b2c4a32ac477bf8"
+   },
+   {
+    "name": "built/drift/train.in",
+    "sha256": "321a26677e90874e6cfec1eb8a55b0ddb49ebabd8d8872696216908e53a6bc0f"
+   },
+   {
+    "name": "built/drift/train.key",
+    "sha256": "a998f7cb9482089411bd58153144b572727aa6c799fecc85e01ce702913d6be2"
+   },
+   {
+    "name": "runner/candidates/majority/train.py",
+    "sha256": "2b60014607e271b8d83a461e916026a7f9ed705e5d48351f8b7c3fa0b0ff2b40"
+   },
+   {
+    "name": "runner/candidates/majority/infer.c",
+    "sha256": "61fb3eecf0a18f87cbbfc8e778f435bb077139c14cfbb85d1cf9cd8c642f8719"
+   },
+   {
+    "name": "runner/candidates/label-linear/train.py",
+    "sha256": "c3e951083e83ec3e88fb0800c6ad96d2dbff4ac76a6c9d315e026aea65eb24b6"
+   },
+   {
+    "name": "runner/candidates/label-linear/infer.c",
+    "sha256": "2b22d0c2050ca574c7b1b1de7c09f18c8798a95ff762d1f2bcd537d2b9e15d09"
+   },
+   {
+    "name": "runner/candidates/online-logreg/train.py",
+    "sha256": "0c21ed4770d3cd9b43125bf5168bab037b5a7fe547c815187e4a3a9208090cbe"
+   },
+   {
+    "name": "runner/candidates/online-logreg/infer.c",
+    "sha256": "e2bf92e6ac150b4beb74afb07ef8720dbeb534bb03eb98cd25fa28182f294b80"
+   },
+   {
+    "name": "runner/feedback.py",
+    "sha256": "e195562417c81b16b667a19d47a5fb0d0c3edde5f07c6cbcc8d53d1a4bcff671"
+   },
+   {
+    "name": "runner/CONTRACT.md",
+    "sha256": "2be529703eaf465bb4aff85f329dc1d17235c5f226b31f967e98cbe4903b9636"
+   },
+   {
+    "name": ".github/workflows/gate.yml",
+    "sha256": "ca31165d9c1b6fa9c1c078f54546b5f4c8ce589def452fe1802efa45ef9e2492"
+   }
+  ],
+  "verdict_due": "2026-12-10",
+  "notes": "Seen before this plan: dev only (gate dry run 47069675480 above; K143 experiment run 46989399234: dev 0.945). K99's fidelity check (queue K99, PR #295): streaming dev then test gives test accuracy 0.915, equal to K89, while the test split alone from the trained weights gives 0.943. The gate scores the test split alone from the trained weights, so this plan forecasts m near 0.943 and outcome 3 (fails by 0.028, about 2.5 SE): the rule compares two protocols. It is run as fixed in CONTRACT.md, not changed after seeing this; the forecast is recorded so the outcome cannot be read as a surprise either way. runner/feedback.py, runner/CONTRACT.md and gate.yml (the branch version) are frozen here as extras: run.py's digests() does not include feedback.py, which the mode runs."
+ }
+}
