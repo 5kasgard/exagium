@@ -34853,7 +34853,7 @@
    "id": "K148",
    "title": "Ledger the confirm step's model calls in the shared daily ledger (smaller split of K82)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-03T08:43:59Z",
@@ -34882,7 +34882,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-03T08:44:01Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.874; controls 0.995/0.003"
+    }
+   ]
   }
  ],
  "batches": [
