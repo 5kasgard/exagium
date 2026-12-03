@@ -35736,7 +35736,7 @@
    "id": "R121",
    "title": "How do published online feedback systems enforce binary-only label-flip rules tied to alternate keys and stop iterative look-ahead reruns before exceeding a fix",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K150",
    "generated_at": "2026-12-03T12:31:53Z",
@@ -35763,7 +35763,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-03T12:31:55Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.482; controls 0.990/0.001"
+    }
+   ]
   },
   {
    "id": "R122",
