@@ -35031,7 +35031,7 @@
    "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
    "kind": "fix",
    "severity": "minor",
-   "status": "parked",
+   "status": "waiting on the owner",
    "needs": "free",
    "cost": 0,
    "value": "medium",
@@ -35129,6 +35129,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-03T22:45:54Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "owner-only: guard-merge: PR #354 (worker PR #353's diff: digests() freezes runner/feedback.py; runner tests 26 OK, unit green). digests() is the plan-freeze gate for test-split runs; the Haiku tier parked #353 only because it read K144 as pending (K144 decided 2026-12-03, ledger entry 10), and this session's merge call was refused by its permission layer (self-authored PR), so a person merges.",
+     "outcome": "decide_owner",
+     "from": "parked",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
