@@ -33,8 +33,17 @@
  "openrouter_paid": {
   "calls": 1,
   "neurons": 0.0,
-  "reserved": 0,
-  "runs": [],
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "worker-46999723254": 3
+  },
+  "pending_usd": {
+   "worker-46999723254": 0.024
+  },
+  "reserved": 3,
+  "runs": [
+   "worker-46999723254"
+  ],
   "tokens": 20213,
   "usd": 0.008361
  }
