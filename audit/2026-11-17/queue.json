@@ -34373,7 +34373,7 @@
    "id": "K144",
    "title": "K101 criterion (3): online-logreg under the feedback mode (cut at every item) on the drift test split, vs K89's 0.915",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K138",
    "touches": [
@@ -34408,6 +34408,14 @@
      "outcome": "note",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-03T11:53:10Z",
+     "worker": "claude-shift-2026-12-03-0840Z",
+     "result": "Decided by ledger plan 9's rule: fails (rule 3), as the plan forecast. gate run 47098818970: online-logreg 0.943 +/- 0.005 on drift test (n 2000), |m - 0.915| = 0.028 > 0.011; look-ahead flagged none of 2,000 cuts; training byte-identical; majority 0.529, label-linear 0.4495. Verdict written by a separate grader (claude-k144-grader; the ledger refuses the plan's author) as ledger entry 10 via PR #351. Mode kept; the gap is the protocol (K99: 0.915 dev-then-test stream, 0.943 test alone), recorded in runner/CONTRACT.md. K149 unblocks.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
