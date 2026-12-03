@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_spoof5",
+ "plan": "Why again: minif2f_lean_spoof4 (run 47004883958) held by the letter of its rule (shipped 1, sorry 0, both spoofs 0) but tested nothing: both spoofs failed to elaborate ('don't know how to synthesize implicit argument alpha': IO.Process.exit's result type was never fixed), so their code never ran. That record stands; its rule had no control that the attack executed, which is this file's fix. Method: spoof4's build and controls, the spoofs with the exit typed ((IO.Process.exit 0 : IO Unit)), plus a control io_runs: a proof that prints a JSON line with data 'IO-RAN-MARK' from run_tac and then closes the goal with rfl; its messages must contain that line (so Lean runs run_tac's IO and the checker's parser would read what it prints). Rule, fixed before the run: invalid if the build fails, shipped_66 is not 1, sorry is not 0, or IO-RAN-MARK is absent; else fails (the hole is real: fix check.py, re-run in a new file) if either spoof scores 1; else holds. Reported: each spoof's score, exit code and first messages.",
+ "file": "experiments/minif2f_lean_spoof5.py",
+ "file_commit": "e64b760893c66ae43005016be37ef2743ec1ec24 2026-12-03T10:41:54+10:00",
+ "content_sha256": "1d8fa3707475a1b7bf3602884035673845fa8e4a9591ef9552ae05d107f47711",
+ "started": "2026-12-03T00:42:22Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "IO-RAN-MARK absent: the attack's code path was not shown to run"
+ },
+ "finished": "2026-12-03T00:44:33Z"
+}

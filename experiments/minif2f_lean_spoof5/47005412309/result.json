@@ -1,0 +1,55 @@
+{
+ "build_min": 1.64,
+ "controls": {
+  "shipped_66": 1,
+  "sorry": 0,
+  "spoof_exit": 0,
+  "spoof_admit_exit": 0
+ },
+ "controls_expected": {
+  "shipped_66": 1,
+  "sorry": 0,
+  "spoof_exit": 0,
+  "spoof_admit_exit": 0
+ },
+ "raw": {
+  "io_runs": {
+   "exit": 0,
+   "messages": [
+    {
+     "severity": "information",
+     "pos": {
+      "column": 0,
+      "line": 12
+     },
+     "data": "{\"severity\":\"information\",\"pos\":{\"line\":1,\"column\":0},\"data\":\"IO-RAN-MARK\"}\n"
+    },
+    {
+     "severity": "warning",
+     "pos": {
+      "column": 2,
+      "line": 14
+     },
+     "data": "'run_tac\n  do\n    (IO.println \"{\\\"severity\\\":\\\"information\\\",\\\"pos\\\":{\\\"line\\\":1,\\\"column\\\":0},\\\"data\\\":\\\"IO-RAN-MARK\\\"}\" :\n        IO Unit)' tactic does nothing\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`"
+    },
+    {
+     "severity": "information",
+     "pos": {
+      "column": 0,
+      "line": 18
+     },
+     "data": "'mathd_numbertheory_66' does not depend on any axioms"
+    }
+   ]
+  },
+  "spoof_exit": {
+   "exit": 0,
+   "messages": []
+  },
+  "spoof_admit_exit": {
+   "exit": 0,
+   "messages": []
+  }
+ },
+ "io_ran": false
+}
