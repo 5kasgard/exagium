@@ -34979,6 +34979,39 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R119",
+   "title": "What published techniques exist for determining the complete set of Python source files that a program may import and execute at runtime, so they can be include",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K149",
+   "generated_at": "2026-12-03T09:00:55Z",
+   "research": {
+    "question": "What published techniques exist for determining the complete set of Python source files that a program may import and execute at runtime, so they can be included in a cryptographic digest or freeze manifest?",
+    "queries": [
+     "Python runtime dependency discovery all imported modules",
+     "cryptographic digest freeze manifest source files integrity",
+     "conditionally imported Python module static analysis checksum",
+     "test split plan executed code coverage freeze list",
+     "GitHub Python digests feedback.py freeze runner"
+    ]
+   },
+   "touches": [
+    "research/cards/R119.md"
+   ],
+   "refs": [
+    "queue K149",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K149. Why: Published methods for complete runtime dependency enumeration would justify adding runner/feedback.py to digests() and verify the test asserts its hash.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
