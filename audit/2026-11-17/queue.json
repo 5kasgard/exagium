@@ -35828,18 +35828,18 @@
    "id": "R123",
    "title": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q96",
    "generated_at": "2026-12-03T12:43:13Z",
    "research": {
-    "question": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
+    "question": "Which published studies measure installation or first-run failures and friction for Python packages that have no third-party dependencies?",
     "queries": [
-     "zero-dependency Python package pyproject.toml CI best practices",
-     "time to first successful run Python CLI clean environment",
-     "python3 -I isolated mode reproducible CI execution",
-     "README-driven installation fresh container Python project",
-     "optdigits end-to-end benchmark runtime Python"
+     "Python packaging installation failures empirical study",
+     "pyproject.toml build backend PEP 517 specification",
+     "reproducibility of Python scripts across environments",
+     "time to first run software installation measurement",
+     "zero dependency Python package reproducibility"
     ]
    },
    "touches": [
@@ -35885,13 +35885,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T15:24:18Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job read no sources and the hits were mostly off-topic, so the question needs narrowing to what published empirical work can actually answer rather than engineering checklists."
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "ee683d39ce440e38",
-   "work_types_at": "2026-12-03T12:43:31Z"
+   "work_types_at": "2026-12-03T12:43:31Z",
+   "research_history": [
+    {
+     "question": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
+     "queries": [
+      "zero-dependency Python package pyproject.toml CI best practices",
+      "time to first successful run Python CLI clean environment",
+      "python3 -I isolated mode reproducible CI execution",
+      "README-driven installation fresh container Python project",
+      "optdigits end-to-end benchmark runtime Python"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
