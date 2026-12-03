@@ -35477,7 +35477,7 @@
    "id": "K151",
    "title": "Count non-blank added code lines per group over 7 days (pure function, new worker/indicators.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q95",
    "generated_at": "2026-12-03T11:46:37Z",
@@ -35514,13 +35514,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.911; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-03T11:47:56Z",
+     "worker": "worker-47099332285",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "40cd43942b3ab8d9",
-   "work_types_at": "2026-12-03T11:46:53Z"
+   "work_types_at": "2026-12-03T11:46:53Z",
+   "claimed_by": "worker-47099332285",
+   "claimed_at": "2026-12-03T11:47:56Z",
+   "lease_until": "2026-12-03T13:47:56Z"
   }
  ],
  "batches": [
