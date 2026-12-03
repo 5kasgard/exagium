@@ -32856,7 +32856,7 @@
    "id": "K137",
    "title": "Run experiment minif2f_closure (K135)",
    "kind": "test",
-   "status": "open",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32885,6 +32885,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.776; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-03T08:46:02Z",
+     "worker": "claude-shift-2026-12-03-0840Z",
+     "result": "Follows its code item K136, parked 2026-12-03T01:15Z by the tier after two free-worker runs with no accepted edit (run 46992428830). Parent K135's own next step defers this behind the Lean task (GPT-f proved about 2-5 of 243 on Metamath, arXiv 2109.00110; Lean tidy 16.8%), now P34 -> K147. Reopen with K136 when K135 is split again after K147. Was an orphan (backlog.py, this shift).",
+     "outcome": "park",
+     "from": "open",
+     "to": "parked"
     }
    ],
    "work_types": {
