@@ -35358,6 +35358,39 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R120",
+   "title": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "Q95",
+   "generated_at": "2026-12-03T11:46:14Z",
+   "research": {
+    "question": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes, and are there published rules for pausing new operational work when code grows while measured results stay zero?",
+    "queries": [
+     "weekly code churn lines added versus measured delivery outcomes",
+     "non-blank lines of code added software engineering metric",
+     "pause new operational work when measured results are zero",
+     "operational code versus core code volume indicator research",
+     "code volume grows without outcomes developer productivity metric"
+    ]
+   },
+   "touches": [
+    "research/cards/R120.md"
+   ],
+   "refs": [
+    "queue Q95",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for Q95. Why: It grounds the proposed ops-versus-core line-count comparison and zero-results gating rule in established software-engineering measurement literature before implementing indicators.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
   }
  ],
  "batches": [
