@@ -516,22 +516,27 @@ jobs:
             else echo "propose: $st/$co on ${sha:0:9}: nothing to restart"; fi
           fi
       - name: wait 10 minutes, then start the worker unless paused or already started
+        # 2026-12-03 run 47047916546: this step normally takes 10.1 min (60 runs) but one gh call hung until the 40-min job
+        # timeout cancelled the job; a cancelled job skips the failure() restart below, so the worker sat idle 06:55Z-08:43Z
+        # (the cron did not fire). A step timeout fails the step instead, and every gh call is capped at 60 s.
+        timeout-minutes: 14
         run: |
           if [ "${{ steps.gen.outputs.accepted }}" -gt 0 ] 2>/dev/null || [ "${{ steps.split.outputs.accepted }}" -gt 0 ] 2>/dev/null; then echo "new items accepted: starting the worker now"; else sleep 600; fi
-          if gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1; then echo "paused"; exit 0; fi
-          busy=$(gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
+          if timeout 60 gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1; then echo "paused"; exit 0; fi
+          busy=$(timeout 60 gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
           if [ "$busy" -gt 0 ]; then echo "a worker run is already queued or running ($busy)"; exit 0; fi
-          gh workflow run worker.yml -R "$R" --ref main && echo "idle re-poll: worker started"
+          timeout 60 gh workflow run worker.yml -R "$R" --ref main && echo "idle re-poll: worker started"
       - name: a changed fact fails this run (after the worker restart, so work continues); the Claude shift sees it in its health check
         if: steps.facts.outputs.rc == '2'
         run: |
           echo "::error::a registered fact changed: see the facts step and worker-runs facts/status.json (queue P30)"; exit 1
       - name: if any step above failed, start the worker anyway (an idle crash stopped the loop overnight 2026-11-20/21)
-        if: ${{ failure() }}
+        if: ${{ failure() || cancelled() }}
+        timeout-minutes: 8
         run: |
           sleep 300
-          gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1 && { echo paused; exit 0; }
-          gh workflow run worker.yml -R "$R" --ref main && echo "worker started after an idle failure"
+          timeout 60 gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1 && { echo paused; exit 0; }
+          timeout 60 gh workflow run worker.yml -R "$R" --ref main && echo "worker started after an idle failure"
 
   chain:
     # Queue Q57: GitHub's free scheduler delayed or dropped the hourly cron (0 of ~8 fired on 2026-11-18/19), so a run that
