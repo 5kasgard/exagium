@@ -393,5 +393,43 @@ class GraphTruth(unittest.TestCase):
         self.assertEqual(self.g.rule({"answers": {}, "control_failures": []})["verdict"], "invalid")
 
 
+class GraphGrade(unittest.TestCase):
+    """experiments/graph_grade.py: the ast resolver, the seeded queue, F1 and the rule (P35 step 2)."""
+    def test_resolver_follows_sys_path(self):
+        import graph_grade as G
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "worker")); os.makedirs(os.path.join(d, "router"))
+            w = lambda p, t: open(os.path.join(d, p), "w").write(t)
+            w("router/engines.py", "x = 1\n")
+            w("worker/transitions.py", "y = 2\n")
+            w("worker/job.py", "import os, sys\nHERE = os.path.dirname(__file__)\n"
+                               "sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'router'))\n"
+                               "import transitions, engines, json\nfrom . import nothing\n")
+            w("worker/broken.py", "def (:\n")
+            u = []
+            e = G.import_edges(d, u)
+        self.assertEqual(e, {("worker/job.py", "worker/transitions.py"), ("worker/job.py", "router/engines.py")})
+        self.assertEqual(u, [])   # json is not a repo file; nothing local left unresolved
+
+    def test_f1_and_seeded(self):
+        import graph_grade as G, graph_truth as GT
+        self.assertEqual(G.f1({1, 2}, {2, 3}), 0.5)
+        self.assertEqual(G.f1(set(), set()), 1.0)
+        q = {"items": [dict(id="A", status="open", blocked_by=[], needs="free", touches=[])]}
+        a = GT.answer(G.seeded(q), [])
+        self.assertEqual((a["Q5"], sorted(a["Q7"]), a["Q6"]), (["ZZ2"], ["ZZ3", "ZZ4"], ["ZZ2->ZZ9 (blocked_by)"]))
+
+    def test_rule(self):
+        import graph_grade as G
+        a = lambda n: {f"Q{i}": ("right" if i <= n else "not covered") for i in range(1, 11)}
+        b = lambda n, f: dict({f"B{i}": ("right" if i <= n else "not covered") for i in (1, 2, 3)}, B4_f1=f)
+        r = {"truth_controls": [], "v0": {"A": a(8), "B": b(0, 0.0), "seconds": 1}, "view": {"A": a(0), "B": b(0, 0.0), "seconds": 0.1},
+             "graphify": {"A": a(1), "B": b(3, 0.97), "seconds": 60}}
+        self.assertEqual(G.rule(r)["verdict"], "holds")
+        r["graphify"]["A"] = a(9)
+        self.assertEqual(G.rule(r)["verdict"], "fails")
+        self.assertEqual(G.rule({"error": "install failed: x"})["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
