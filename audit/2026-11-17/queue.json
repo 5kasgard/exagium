@@ -35028,6 +35028,49 @@
      "result": "decision model p=0.213; controls 0.978/0.003"
     }
    ]
+  },
+  {
+   "id": "P41",
+   "title": "n8n (free self-hosted Community) and n8n Labs' Nod as mechanisms for some Forge parts: what each should and should not do, alternatives, and whether the debt is worth it",
+   "kind": "decision",
+   "severity": "none",
+   "status": "parked",
+   "parked_reason": "deferred-until: any of (a) an approval gate for agent actions is filed or built, (b) P7c (browser tier) is unblocked, (c) P33 (key broker) or P36 (OS layer) reaches a design decision, (d) the owner's main-agent work needs Telegram or WhatsApp reach. Owner 2026-12-03: park it, but keep it in the system; the missing external-secrets store in the Community edition alone makes him reconsider.",
+   "origin": "new",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null,
+   "informs": [
+    "P36",
+    "P33",
+    "P7c"
+   ],
+   "touches": [
+    "audit/notes/2026-12-03/n8n-nod-fit.md"
+   ],
+   "next": "When woken, run the system's own evaluation (no paid tier of n8n is in scope). Steps, cheapest first, rules in the note: (0) key gate: list the keys each candidate job would need; if any needs a provider key, a broad GitHub token or the ledger app, n8n is out for that job (Community has no external secrets; keys sit in n8n's own encrypted DB). (1) T1 demand count (no calls): queued jobs that are approvals, browser work, frequently changed glue or outside apps, marked built / owner's Composio covers it / not built. (2) T2 hosting on a basic Cloudflare Container + Neon, 7 days, within $10/month (computed $7.24-9.21 always-on). (3) T3 n8n vs a Worker on one job, preferably the approval gate. (4) T4 Nod as the owner's agent on a server install with its default connection service off. Alternatives to weigh in each step: Cloudflare Workflows waitForApproval, Cloudflare Browser Rendering, E2B, copying Nod's approval and saved-steps designs into forge-agent (Apache 2.0).",
+   "refs": [
+    "audit/notes/2026-12-03/n8n-nod-fit.md",
+    "audit/notes/2026-11-25/forge-os.md (n8n out of scope for now as the OS: Git sync paid, licence)",
+    "audit/fabric/owner-requirements.md:35",
+    "owner chat 2026-12-03 (claude.ai, Forge project)",
+    "https://docs.n8n.io/deploy/host-n8n/community-edition-features/",
+    "https://github.com/n8n-io/nod",
+    "https://nod.n8n.io/docs/connect/mcp-api-cli/"
+   ],
+   "filed_at": "2026-12-03T11:13:03Z",
+   "runs": [
+    {
+     "at": "2026-12-03T11:13:03Z",
+     "worker": "chat-claude-2026-12-03",
+     "result": "filed and parked at the owner's request with wake conditions; report checked by an independent agent (8 findings fixed)",
+     "outcome": "filed",
+     "from": null,
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
