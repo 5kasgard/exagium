@@ -1,5 +1,5 @@
 """Are miniF2F's Metamath statements well-formed against a pinned set.mm? (queue K123, step 1)"""
-import concurrent.futures as cf, hashlib, json, os, subprocess, tempfile, urllib.request
+import concurrent.futures as cf, hashlib, json, os, re, subprocess, tempfile, urllib.request
 
 UPSTREAMS = {"openai": ("https://github.com/openai/miniF2F", "4e433ff5cadff23f9911a2bb5bbab2d351ce5554"),
              "facebookresearch": ("https://github.com/facebookresearch/miniF2F", "e4f113090ad82d64f8ce064d2f55b613a9b6bded")}
@@ -26,6 +26,30 @@ PLAN = ("Question: K123's first proof task would use miniF2F's Metamath statemen
         "fork). Fails otherwise: Metamath miniF2F is dropped as K123's source and another verifier-scored source is "
         "chosen. Invalid if a control fails, or the data or verifier cannot be fetched or built. 200 of 244 (82%) is "
         "chosen so each split keeps at least 200 items, enough to tell candidates 5 points apart (SE at most 0.035).")
+
+
+LEAN = ("https://raw.githubusercontent.com/google-deepmind/miniF2F",
+        "f0a20e14c1eeccd859d51bb4c2b3ee487889c303")
+LEAN_SPLITS = {"dev": ("MiniF2F/Valid.lean", 256), "test": ("MiniF2F/Test.lean", 244)}
+
+
+def _lean_ids(name):
+    with urllib.request.urlopen(f"{LEAN[0]}/{LEAN[1]}/{LEAN_SPLITS[name][0]}", timeout=300) as r:
+        text = r.read().decode()
+    return re.findall(r"^\s*theorem\s+(\S+)", text, re.M)
+
+
+def load_split(name):
+    """Theorem ids of miniF2F's Lean dev (Valid.lean, 256) or test (Test.lean, 244) split."""
+    if name not in LEAN_SPLITS:
+        raise ValueError(f"unknown split {name!r}")
+    ids = {n: _lean_ids(n) for n in LEAN_SPLITS}
+    for n, (_, want) in LEAN_SPLITS.items():
+        if len(ids[n]) != want:
+            raise ValueError(f"{n} split has {len(ids[n])} statements, expected {want}")
+    if set(ids["dev"]) & set(ids["test"]):
+        raise ValueError("dev and test statements overlap")
+    return ids[name]
 
 
 def unescape(text):

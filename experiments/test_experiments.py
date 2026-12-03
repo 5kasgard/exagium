@@ -363,6 +363,21 @@ class Contract(unittest.TestCase):
         del missing["copy_flagged_all"]
         self.assertEqual(m.rule(missing)["verdict"], "invalid")
 
+    def test_minif2f_load_split(self):
+        import minif2f_statements as M
+        from unittest import mock
+        ids = {"dev": [f"d{i}" for i in range(256)], "test": [f"t{i}" for i in range(244)]}
+        with mock.patch.object(M, "_lean_ids", side_effect=lambda n: ids[n]):
+            self.assertEqual(len(M.load_split("test")), 244)
+            self.assertEqual(len(M.load_split("dev")), 256)
+            self.assertFalse(set(M.load_split("dev")) & set(M.load_split("test")))
+            ids["test"][0] = "d0"
+            with self.assertRaises(ValueError):
+                M.load_split("test")
+            ids["test"] = ["t0"]
+            with self.assertRaises(ValueError):
+                M.load_split("test")
+
     def test_runner_verdicts(self):
         with tempfile.TemporaryDirectory() as d:
             for name, body, want, rc in (
