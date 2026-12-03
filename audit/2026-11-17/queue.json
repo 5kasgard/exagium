@@ -35398,6 +35398,42 @@
      "result": "decision model p=0.938; controls 0.985/0.003"
     }
    ]
+  },
+  {
+   "id": "K151",
+   "title": "Count non-blank added code lines per group over 7 days (pure function, new worker/indicators.py)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q95",
+   "generated_at": "2026-12-03T11:46:37Z",
+   "code": {
+    "files": [
+     "worker/indicators.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/digest.py"
+    ],
+    "new": [
+     "worker/indicators.py"
+    ]
+   },
+   "touches": [
+    "worker/indicators.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/indicators.py (under 80 lines) with GROUPS = {'ops': ['worker/', 'router/', 'fabric/', 'agent/', '.github/'], 'core': ['runner/', 'tasks/', 'counter/', 'probe/', 'record/', 'store/', 'experiments/']} and a pure function parse_added(diff_text) that takes `git log -p --since=7.days` output and returns {path: count of non-blank lines starting with '+' (not '+++')}, plus group_counts(per_path) that sums per GROUPS prefix (paths matching neither are ignored, workflow files under .github/ count as ops). Add a class IndicatorsLines to worker/test_worker.py that feeds a small hand-written diff and asserts the per-group totals: a blank '+' line is not counted, '+++ b/x' headers are not counted, a path under .github/workflows/ lands in ops. Do not wire it to progress_7d yet; progress_7d's location is not in the listed files.",
+   "refs": [
+    "queue Q95",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
   }
  ],
  "batches": [
