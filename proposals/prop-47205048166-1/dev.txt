@@ -1,0 +1,19 @@
+FAILED: prop-47205048166-1 on text: train.py exited 1:
+Train 19200, Tune 4800
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    score, v, w, bias = train_one_config(Xtr, ytr, Xval, yval, d, C, k, lr, l2, rng_grid)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 124, in train_one_config
+    loss, dv, dw, dbias = loss_and_grad(v, w, bias, Xb, yb, l2)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in loss_and_grad
+    logits, inter, sum_vec, Vx = forward(v, w, bias, X)
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 45, in forward
+    Vx = v[np.arange(d), X]  # advanced indexing: (d, B, k) -> transpose
+         ~^^^^^^^^^^^^^^^^^
+IndexError: index 108 is out of bounds for axis 1 with size 65
+
