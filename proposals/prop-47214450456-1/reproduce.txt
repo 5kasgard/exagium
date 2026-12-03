@@ -1,0 +1,9 @@
+FAILED: prop-47214450456-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 215, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    grad_x = np.zeros_like(x)
+                           ^
+NameError: name 'x' is not defined
+
