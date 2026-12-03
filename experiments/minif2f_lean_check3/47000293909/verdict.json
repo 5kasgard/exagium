@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_check3",
+ "plan": "Why again: minif2f_lean_check2 (rule fixed in its commit before the run) failed in run 46998666996 because the hardened check.py had lost its records() reader in the rewrite: run.py's checker call crashed (NameError), while all nine controls, which call score() directly, were right (shipped proofs 1 through the new --json path; sorry, native_decide, axiom, #exit and the three spoofs 0). That record stands. records() is restored and a unit test now drives main()'s plumbing (it fails on the broken file). Method and rule are check2's, unchanged: minif2f_lean_rerun's (same build, the six controls, one run.py evaluate of lean-sorry and lean-tactics on dev), plus three spoof controls on mathd_numbertheory_66 that must score 0: a '#print' of the fake line, an '#eval IO.println' of it, a macro_rules redefining the print. Rule, fixed before the run: holds if all nine controls are right, run.py exits 0, lean-sorry scores 0 and lean-tactics proves at least 1 dev statement. Reported: lean-tactics' count against run 46994715824's 60, and its rate on original problems only (12 of the 256 dev items are '.variants.' duplicates, the review's finding 5) beside tidy's 16.8%.",
+ "file": "experiments/minif2f_lean_check3.py",
+ "file_commit": "43f2ad3eebae53f3b51802ab3e805cbea1566375 2026-12-03T10:05:06+10:00",
+ "content_sha256": "cab3bf793dc568a02bca6370d7ddede4ee05af8dbff3b723ef49560dfcac440e",
+ "started": "2026-12-03T00:05:29Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "controls right; run.py ran the task unchanged; lean-tactics proved 60 of 256 dev (0.234; tidy 0.168 in arXiv 2109.00110)"
+ },
+ "finished": "2026-12-03T00:30:13Z"
+}
