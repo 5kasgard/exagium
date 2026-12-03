@@ -1,0 +1,11 @@
+FAILED: prop-47011286297-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 106, in main
+    train_step(X_tr[idx], y_tr[idx], emb, W1, b1, W2, b2, lr, l2)
+  File "/w/train.py", line 39, in train_step
+    x_emb = emb[X]                     # (n, d, E)
+            ~~~^^^
+IndexError: index 25 is out of bounds for axis 0 with size 14
+
