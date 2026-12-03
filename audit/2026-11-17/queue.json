@@ -34597,7 +34597,7 @@
    "id": "R118",
    "title": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a refe",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K144",
    "generated_at": "2026-12-03T00:57:50Z",
@@ -34623,7 +34623,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-03T00:57:52Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.605; controls 0.981/0.003"
+    }
+   ]
   }
  ],
  "batches": [
