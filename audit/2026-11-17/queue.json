@@ -34984,7 +34984,7 @@
    "id": "R119",
    "title": "What published techniques exist for determining the complete set of Python source files that a program may import and execute at runtime, so they can be include",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K149",
    "generated_at": "2026-12-03T09:00:55Z",
@@ -35011,7 +35011,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-03T09:00:57Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.213; controls 0.978/0.003"
+    }
+   ]
   }
  ],
  "batches": [
