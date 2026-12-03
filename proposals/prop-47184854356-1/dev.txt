@@ -1,0 +1,9 @@
+FAILED: prop-47184854356-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 203, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    grad_logits[np.arange(B), y_batch] -= 1.0
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 255 is out of bounds for axis 1 with size 65
+
