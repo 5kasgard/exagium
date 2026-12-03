@@ -34657,7 +34657,7 @@
    "id": "R118",
    "title": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a refe",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K144",
    "generated_at": "2026-12-03T00:57:50Z",
@@ -34719,6 +34719,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources touch online-versus-batch retraining and benchmark variance but do not address the compound question of a one-standard-error match and the factors behind systematic gaps, so a narrower question on the core comparison is needed."
+    },
+    {
+     "at": "2026-12-03T01:16:41Z",
+     "worker": "worker-47010164961",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -34736,7 +34744,10 @@
       "standard error accuracy comparison online batch classifiers drift benchmark"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-47010164961",
+   "claimed_at": "2026-12-03T01:16:41Z",
+   "lease_until": "2026-12-03T03:16:41Z"
   }
  ],
  "batches": [
