@@ -19739,7 +19739,9 @@
    "needs": "subscription usage",
    "cost": 0,
    "value": "high",
-   "blocked_by": [],
+   "blocked_by": [
+    "K147"
+   ],
    "touches": [
     "tasks/minif2f_lean/",
     "tasks/build.py",
@@ -19747,7 +19749,7 @@
     "runner/candidates/lean-tactics/",
     "experiments/minif2f_lean_*.py"
    ],
-   "next": "2026-12-03 update: run 47000293909 (minif2f_lean_check3, rule fixed before the run) holds under the hardened checker: lean-tactics proves 60 of 256 dev (0.234 +- 0.027; originals 58 of 244, 0.238); the spoof controls (fake print line, #eval, macro) all score 0. Run 46998666996 failed on a checker fault (records() lost in the rewrite); fixed with a plumbing test; the record stands. PR #337 merged (squash 35aec91c; branch claude/p34-lean-task kept, since PLANs cite its commits). Next, the item's own rule: a free model's proofs must check on a held-out set within the runner's caps -- a free-model prover candidate on dev, then minif2f_lean in runner.yml. 2026-12-03 (chat-claude-2026-12-02-library): unblocked from P33 by data. It was deferred behind P33 only because the blind review (45385736919) called the Lean toolchain's CI cost unknown; K127 measured it (run 46843018314: cold setup 1.73 min, 500 of 500 statements elaborate), and P33 is a key-broker change with no technical link to a task domain. First step built, PR #337: tasks/minif2f_lean (google-deepmind/miniF2F f0a20e1, 256 dev, 244 test), check.py (Lean must exit clean, only the standard axioms), candidates lean-sorry (floor) and lean-tactics (a fixed tactic portfolio). Runs: 46992575751 fails on a harness fault (lean-tactics run without its baseline; controls and floor held); 46994715824 holds: lean-tactics proved 60 of 256 dev (0.234 +- 0.027; tidy 16.8% in arXiv 2109.00110). Independent review then found a checker hole a future candidate could use (a printed fake axioms line); fixed (--json positions, command words refused) and re-run with spoof controls (minif2f_lean_check2). Owner 2026-11-24 (hypothesis). Check published results first (P7 rule): miniF2F-style suites, Lean version pinning on CI, kernel check time per proof. Rule to fix before running: the domain is kept if a free model's proofs check on at least one held-out statement set within the runner's caps. Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): DEFER from both (reasons: unknown Lean toolchain cost on CI; no demonstrated need). Applied: deferred behind P33. The owner's scope includes theorem provers, so the need half is overruled; the cost half stands. First step when started is their cheapest test: one trivial Lean proof checked on CI inside the task contract, with toolchain install time and check time recorded.",
+   "next": "2026-12-03 later: before model proofs count, the checker was attacked (owner-side review, this chat). minif2f_lean_spoof4 (run 47004883958) held by its rule's letter but tested nothing: the spoofs did not elaborate. minif2f_lean_spoof5 (run 47005412309) is invalid by its own rule (its IO marker was matched as raw stdout, but Lean captures a tactic's IO.println into a message at the tactic's line); its data: run_tac IO does run during elaboration; a proof that exits 0 before the print leaves no message and scores 0. Untested bypass: writing to fd 1 directly. Decided by prior art, not by more spoofs: compile in a sandbox to an olean, then SafeVerify-style kernel replay and statement match in a separate process (arXiv 2608.11941; GasStationManager/SafeVerify; Mistral's fork) -- K147. Model proofs wait on K147. Free provers found: Leanstral 1.5 (Mistral free API; 100% miniF2F claimed by Mistral; deprecated since 2026-09-29, retirement date not given) needs MISTRAL_API_KEY, which the Forge does not have (router call log: 'secret not set' in all 32 probes) -- an owner-only credential; keyed general models (NVIDIA NIM, Groq gpt-oss) and CPU-run 8B provers (Goedel-Prover-V2-8B, Kimina-Prover-Distill-8B; no serverless providers on HF) are the free alternatives. 2026-12-03 update: run 47000293909 (minif2f_lean_check3, rule fixed before the run) holds under the hardened checker: lean-tactics proves 60 of 256 dev (0.234 +- 0.027; originals 58 of 244, 0.238); the spoof controls (fake print line, #eval, macro) all score 0. Run 46998666996 failed on a checker fault (records() lost in the rewrite); fixed with a plumbing test; the record stands. PR #337 merged (squash 35aec91c; branch claude/p34-lean-task kept, since PLANs cite its commits). Next, the item's own rule: a free model's proofs must check on a held-out set within the runner's caps -- a free-model prover candidate on dev, then minif2f_lean in runner.yml. 2026-12-03 (chat-claude-2026-12-02-library): unblocked from P33 by data. It was deferred behind P33 only because the blind review (45385736919) called the Lean toolchain's CI cost unknown; K127 measured it (run 46843018314: cold setup 1.73 min, 500 of 500 statements elaborate), and P33 is a key-broker change with no technical link to a task domain. First step built, PR #337: tasks/minif2f_lean (google-deepmind/miniF2F f0a20e1, 256 dev, 244 test), check.py (Lean must exit clean, only the standard axioms), candidates lean-sorry (floor) and lean-tactics (a fixed tactic portfolio). Runs: 46992575751 fails on a harness fault (lean-tactics run without its baseline; controls and floor held); 46994715824 holds: lean-tactics proved 60 of 256 dev (0.234 +- 0.027; tidy 16.8% in arXiv 2109.00110). Independent review then found a checker hole a future candidate could use (a printed fake axioms line); fixed (--json positions, command words refused) and re-run with spoof controls (minif2f_lean_check2). Owner 2026-11-24 (hypothesis). Check published results first (P7 rule): miniF2F-style suites, Lean version pinning on CI, kernel check time per proof. Rule to fix before running: the domain is kept if a free model's proofs check on at least one held-out statement set within the runner's caps. Blind review 45385736919 (groq gpt-oss-120b; nvidia nemotron-3-ultra; replies on router-runs reviews/45385736919): DEFER from both (reasons: unknown Lean toolchain cost on CI; no demonstrated need). Applied: deferred behind P33. The owner's scope includes theorem provers, so the need half is overruled; the cost half stands. First step when started is their cheapest test: one trivial Lean proof checked on CI inside the task contract, with toolchain install time and check time recorded.",
    "refs": [
     "claude/HANDOFF-chat-2026-11-24-queue-closeout.md"
    ],
@@ -34482,6 +34484,33 @@
    },
    "work_types_key": "31cfc9593512b443",
    "work_types_at": "2026-12-02T23:58:31Z"
+  },
+  {
+   "id": "K147",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "value": "high",
+   "batch": "B1",
+   "blocked_by": [],
+   "severity": "major",
+   "needs": "free",
+   "cost": 0,
+   "filed_at": "2026-12-03T00:00:00Z",
+   "title": "Lean checker: compile the proof to an olean in the jail, then kernel-replay and match the statement in a separate process (SafeVerify), before any model-written proof is scored",
+   "touches": [
+    "tasks/minif2f_lean/check.py",
+    "tasks/minif2f_lean/lean_source.py",
+    "tasks/build.py",
+    "experiments/minif2f_lean_safeverify.py"
+   ],
+   "refs": [
+    "queue P34; runs 47004883958, 47005412309",
+    "arXiv 2608.11941 (compile container + scorer container + SafeVerify)",
+    "reservoir.lean-lang.org/@GasStationManager/SafeVerify; @mistralai/SafeVerify",
+    "Lean Zulip 2026-01-04: a SafeVerify-passing exploit via implemented_by (already refused by check.py's word list)"
+   ],
+   "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter."
   }
  ],
  "batches": [

@@ -141,3 +141,12 @@ question; K124 narrowed to it. Nemotron 3 Ultra (NVIDIA): 503 overloaded, no cal
 1. K127 next: a Lean proof task beside tasks/minif2f (checker = elaboration with no sorry, no new axioms).
 2. K135 (Metamath prover; expect about 0-2% from prior art).
 3. K126 (framework lane: bubblewrap; candidate form).
+
+
+## Round 6 (2026-12-03)
+- **P34 merged** (PR #337, squash 35aec91c; branch kept because PLANs cite its commits): Lean 4 task `tasks/minif2f_lean`; lean-tactics proves 60 of 256 dev (0.234 +- 0.027; originals 58/244) under the hardened checker, run 47000293909 holds. README row added.
+- **Checker attacked before model proofs count.** spoof4 (run 47004883958, PR #339): held by the rule's letter but its spoofs never elaborated -- a test that tested nothing; lesson: every attack test needs a control that the attack ran. spoof5 (run 47005412309, PR #340): invalid by its own rule (marker matched as raw stdout, but Lean captures a tactic's IO.println into a message). Data: run_tac IO runs during elaboration; exit 0 before the print leaves no message (scores 0). fd-1 write not tested.
+- **Decision by prior art:** sandboxed olean compile + SafeVerify replay/statement match in a separate process (arXiv 2608.11941; SafeVerify). Filed K147 (follow-up, B1); P34 now blocked by K147.
+- **Free provers (data):** Leanstral 1.5 is free on Mistral's API (deprecated 2026-09-29) but the Forge has no MISTRAL_API_KEY (router log: secret not set, 32/32) -- owner-only credential, optional. Alternatives on keys we hold: NVIDIA NIM / Groq general models; CPU-run 8B provers (Goedel-Prover-V2-8B, Kimina-Prover-Distill-8B; no HF serverless providers).
+- Open line, in order: K147 -> free-model prover candidate on dev (P34 keep rule) -> minif2f_lean in runner.yml; K135; K126; K127 next arms.
+- Spend: free CI only; no paid calls.
