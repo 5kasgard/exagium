@@ -35777,7 +35777,7 @@
    "id": "R122",
    "title": "What does published work report about sys.path.insert density, cross-folder imports, guard-path and jail bind-mount edits, and venv site-packages/.pth visibilit",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "Q94",
    "generated_at": "2026-12-03T12:31:53Z",
@@ -35804,7 +35804,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-03T12:31:57Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.380; controls 0.990/0.001"
+    }
+   ]
   }
  ],
  "batches": [
