@@ -35813,6 +35813,39 @@
      "result": "decision model p=0.380; controls 0.990/0.001"
     }
    ]
+  },
+  {
+   "id": "R123",
+   "title": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "Q96",
+   "generated_at": "2026-12-03T12:43:13Z",
+   "research": {
+    "question": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
+    "queries": [
+     "zero-dependency Python package pyproject.toml CI best practices",
+     "time to first successful run Python CLI clean environment",
+     "python3 -I isolated mode reproducible CI execution",
+     "README-driven installation fresh container Python project",
+     "optdigits end-to-end benchmark runtime Python"
+    ]
+   },
+   "touches": [
+    "research/cards/R123.md"
+   ],
+   "refs": [
+    "queue Q96",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for Q96. Why: The findings will define the minimal installable layout, isolated invocation method, and CI timing target needed for the fresh-container optdigits run and owner-merge guard policy.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
