@@ -34511,6 +34511,39 @@
     "Lean Zulip 2026-01-04: a SafeVerify-passing exploit via implemented_by (already refused by check.py's word list)"
    ],
    "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter."
+  },
+  {
+   "id": "R117",
+   "title": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundnes",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K147",
+   "generated_at": "2026-12-03T00:51:59Z",
+   "research": {
+    "question": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundness against untrusted model-generated proofs before scoring?",
+    "queries": [
+     "Lean 4 olean separate process kernel replay verification",
+     "sandboxed proof checker interactive theorem prover olean jail",
+     "trusted computing base Lean 4 independent kernel verification",
+     "adversarial Lean 4 proofs sorry axiom native_decide detection",
+     "reproducible Lean 4 olean compilation lake env lean toolchain"
+    ]
+   },
+   "touches": [
+    "research/cards/R117.md"
+   ],
+   "refs": [
+    "queue K147",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K147. Why: It surfaces prior work on isolated proof replay and untrusted proof artifacts so the SafeVerify pinning and phase-gated check.py design can follow established soundness and sandboxing practices.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
   }
  ],
  "batches": [
