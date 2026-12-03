@@ -35023,7 +35023,7 @@
    "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "needs": "free",
    "cost": 0,
    "value": "medium",
@@ -35061,13 +35061,24 @@
      "outcome": "filed",
      "from": null,
      "to": "open"
+    },
+    {
+     "at": "2026-12-03T12:13:22Z",
+     "worker": "worker-47103432171",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "4c3f05acad7a3a00",
-   "work_types_at": "2026-12-03T09:01:16Z"
+   "work_types_at": "2026-12-03T09:01:16Z",
+   "claimed_by": "worker-47103432171",
+   "claimed_at": "2026-12-03T12:13:22Z",
+   "lease_until": "2026-12-03T14:13:22Z"
   },
   {
    "id": "R119",
