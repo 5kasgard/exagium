@@ -1,0 +1,11 @@
+FAILED: prop-47151100955-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 239, in <module>
+    main()
+  File "/w/train.py", line 216, in main
+    acc = train_loop(E, W1, b1, W2, b2, X_tr, y_tr, X_val, y_val, TUNE_EPOCHS)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 207, in train_loop
+    E -= LR * dE.sum(axis=0)
+ValueError: operands could not be broadcast together with shapes (16,256,16) (16,16) (16,256,16) 
+
