@@ -1,0 +1,8 @@
+FAILED: prop-47013507136-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 90, in main
+    np.add.at(demb[j], xb[:, j], dh1)
+ValueError: array is not broadcastable to correct shape
+
