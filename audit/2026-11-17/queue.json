@@ -35031,7 +35031,7 @@
    "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "needs": "free",
    "cost": 0,
    "value": "medium",
@@ -35106,16 +35106,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/353",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47104664768",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47104664768",
+     "at": "2026-12-03T12:24:30Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "019c35eaed075583",
-   "work_types_at": "2026-12-03T12:20:59Z",
-   "claimed_by": "worker-47104664768",
-   "claimed_at": "2026-12-03T12:20:49Z",
-   "lease_until": "2026-12-03T14:20:49Z"
+   "work_types_at": "2026-12-03T12:20:59Z"
   },
   {
    "id": "R119",
