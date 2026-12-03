@@ -9,10 +9,10 @@ Run 2026-12-03 about 06:45Z. The truth was recomputed at 5982231 and was identic
 | 3 writes in store/ | P11 P25 | exact, 4 | exact |
 | 4 uncarried high findings | Z1-F003 Z1-F004 Z1-F012 | exact, 1 (saved view) | exact |
 | 5 before P21; informs P21 | none; 9 items | exact (9 of 9), 1 | **wrong**: 4 of the 9 found, plus R22, which does not inform P21 |
-| total | | 5 exact; 8 tool calls (harness count), 62 s whole run | 3 exact; about 12 tool calls (self-reported 11 plus 1 denied awk call) |
+| total | | 5 exact; 8 tool calls (harness count), 62 s whole run | 3 exact; 18 tool calls (harness count), 101 s whole run (self-reported about 12) |
 
 ## Verdict by the rule: holds
-The web was more accurate (5 against 3) and used fewer actions (8 against about 12). The forecast (5 to 10 actions) held.
+The web was more accurate (5 against 3) and used fewer actions (8 against 18, by the harness's count). The forecast (5 to 10 actions) held.
 
 ## What it shows, and what it doesn't
 - **Saved views pay off:** the two questions with a view took 1 action each, against 15 and 8 in round 1.
