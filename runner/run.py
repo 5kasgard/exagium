@@ -68,7 +68,7 @@ def cand(name):
 
 def digests(t, cands):
     tools = [os.path.abspath(__file__), os.path.join(HERE, "records.py"), os.path.join(HERE, "jail.py"),
-             os.path.join(HERE, "limits.c"), t["checker"], t["card_path"],
+             os.path.join(HERE, "limits.c"), os.path.join(HERE, "feedback.py"), t["checker"], t["card_path"],
              os.path.join(REPO, "loop", "loop.py"), L.TIMER, L.CONFINE, L.SECCOMP, L.COUNT, L.RECORD]
     out = [{"name": rel(p), "sha256": sha_file(p)} for p in tools]
     out += [{"name": f"built/{t['name']}/{f}", "sha256": h} for f, h in sorted(t["card"]["data"].items())]
