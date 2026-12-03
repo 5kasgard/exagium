@@ -35844,7 +35844,7 @@
    "id": "R123",
    "title": "What packaging and CI practices minimize the elapsed time from a clean machine to a successful first `python3 -I -m` run of a zero-dependency Python task?",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "Q96",
    "generated_at": "2026-12-03T12:43:13Z",
@@ -35930,6 +35930,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T17:16:58Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: What published empirical studies measure installation failure rates for Python packages on PyPI, including build or setup failures?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
