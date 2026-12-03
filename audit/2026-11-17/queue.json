@@ -34592,6 +34592,38 @@
    },
    "work_types_key": "ff8a984195614984",
    "work_types_at": "2026-12-03T00:52:25Z"
+  },
+  {
+   "id": "R118",
+   "title": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a refe",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K144",
+   "generated_at": "2026-12-03T00:57:50Z",
+   "research": {
+    "question": "When online logistic regression receives a label after every item on a fixed test split under concept drift, is its accuracy within one standard error of a reference batch baseline, and what factors explain systematic gaps between online learners and baselines?",
+    "queries": [
+     "online logistic regression per-item label feedback concept drift test accuracy",
+     "online learning versus batch baseline fixed test split concept drift",
+     "warm start evaluation online classifier test set leakage",
+     "standard error accuracy comparison online batch classifiers drift benchmark"
+    ]
+   },
+   "touches": [
+    "research/cards/R118.md"
+   ],
+   "refs": [
+    "queue K144",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K144. Why: The answer determines whether the labelled-feedback mode can be adopted as the runner’s standard for scoring online families or whether a runner/candidate gap must be investigated first and no online ",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
