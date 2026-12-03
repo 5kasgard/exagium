@@ -1,0 +1,28 @@
+FAILED: prop-47118873689-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 297, in <module>
+    main()
+  File "/w/train.py", line 267, in main
+    rf.fit(X_train, y_train)
+  File "/w/train.py", line 239, in fit
+    tree.fit(X_boot, y_boot)
+  File "/w/train.py", line 204, in fit
+    build_tree(X, y, self.max_depth, self.min_samples_split,
+  File "/w/train.py", line 85, in build_tree
+    build_tree(X, y, max_depth, min_samples_split, n_features, rng, node.left)
+  File "/w/train.py", line 85, in build_tree
+    build_tree(X, y, max_depth, min_samples_split, n_features, rng, node.left)
+  File "/w/train.py", line 85, in build_tree
+    build_tree(X, y, max_depth, min_samples_split, n_features, rng, node.left)
+  [Previous line repeated 4 more times]
+  File "/w/train.py", line 86, in build_tree
+    build_tree(X, y, max_depth, min_samples_split, n_features, rng, node.right)
+  File "/w/train.py", line 85, in build_tree
+    build_tree(X, y, max_depth, min_samples_split, n_features, rng, node.left)
+  File "/w/train.py", line 86, in build_tree
+    build_tree(X, y, max_depth, min_samples_split, n_features, rng, node.right)
+  File "/w/train.py", line 49, in build_tree
+    node.class_label = int(np.bincount(y[idx]).argmax())
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: attempt to get argmax of an empty sequence
+
