@@ -36038,7 +36038,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36083,11 +36083,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "failed: no draft (prepare or draft job did not finish)",
+     "where": "",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47222397771",
+     "edits": 0,
+     "why": [],
+     "worker": "worker-47222397771",
+     "at": "2026-12-03T22:56:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-47222397771",
-   "claimed_at": "2026-12-03T22:55:57Z",
-   "lease_until": "2026-12-04T00:55:57Z"
+   ]
   }
  ],
  "batches": [
