@@ -35489,7 +35489,7 @@
    "id": "K151",
    "title": "Count non-blank added code lines per group over 7 days (pure function, new worker/indicators.py)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q95",
    "generated_at": "2026-12-03T11:46:37Z",
@@ -35534,16 +35534,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/350",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47099332285",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47099332285",
+     "at": "2026-12-03T11:50:06Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "40cd43942b3ab8d9",
-   "work_types_at": "2026-12-03T11:46:53Z",
-   "claimed_by": "worker-47099332285",
-   "claimed_at": "2026-12-03T11:47:56Z",
-   "lease_until": "2026-12-03T13:47:56Z"
+   "work_types_at": "2026-12-03T11:46:53Z"
   },
   {
    "id": "P43",
