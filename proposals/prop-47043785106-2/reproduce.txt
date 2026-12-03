@@ -1,0 +1,9 @@
+FAILED: prop-47043785106-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 169, in <module>
+    main()
+  File "/w/train.py", line 125, in main
+    diff = (S[idx] - contrib) * h  # (batch, K)
+            ~^^^^^
+IndexError: index 20479 is out of bounds for axis 0 with size 64
+
