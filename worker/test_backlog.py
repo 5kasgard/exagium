@@ -49,6 +49,59 @@ class Lanes(unittest.TestCase):
         self.assertIsNone(L["B"]["age_days"])
 
 
+class Wake(unittest.TestCase):
+    """Deferred items (owner 2026-12-03: parking must not become forgetting)."""
+    import datetime as _dt
+    NOW = _dt.datetime(2026, 12, 10, tzinfo=_dt.timezone.utc)
+    PARK = [{"at": "2026-12-03T00:00:00Z", "outcome": "filed", "from": None, "to": "parked", "result": "deferred"}]
+
+    def d(self, i, **k):
+        return item(i, "parked", parked_reason="deferred-until: x", runs=self.PARK, **k)
+
+    def test_unwatched_deferred_items_are_orphans(self):
+        q = {"items": [self.d("A"), self.d("B", wake=[{"nope": 1}]), self.d("C", wake=[{"item": "ZZ", "status": ["done"]}]),
+                       self.d("D", wake=[{"filed": "("}]), self.d("E", wake=[{"after": "soon"}]),
+                       self.d("F", wake=[{"item": "G", "status": ["finished"]}]), item("G", "open")]}
+        L = B.lanes(q, self.NOW)
+        self.assertEqual([L[k]["lane"] for k in "ABCDEF"], ["orphan"] * 6)
+
+    def test_plain_parked_items_are_unchanged(self):
+        L = B.lanes({"items": [item("A", "parked", parked_reason="piece-superseded: by B",
+                                    runs=[{"at": "2026-12-01T00:00:00Z", "outcome": "park", "result": "superseded"}])]}, self.NOW)
+        self.assertEqual(L["A"]["lane"], "parked")
+
+    def test_item_status_wakes(self):
+        w = [{"item": "G", "status": ["open", "done"]}]
+        L = B.lanes({"items": [self.d("A", wake=w), item("G", "blocked", blocked_by=["H"]), item("H", "open")]}, self.NOW)
+        self.assertEqual((L["A"]["lane"], L["A"]["stale"]), ("parked", False))
+        L = B.lanes({"items": [self.d("A", wake=w), item("G", "done")]}, self.NOW)
+        self.assertEqual((L["A"]["lane"], L["A"]["stale"]), ("wake", True))
+        self.assertIn("G is done", L["A"]["why"])
+
+    def test_filed_wakes_only_on_items_filed_after_parking(self):
+        w = [{"filed": "approval gate"}]
+        old = item("O", "open", title="An approval gate for agents", filed_at="2026-12-01T00:00:00Z")
+        L = B.lanes({"items": [self.d("A", wake=w), old]}, self.NOW)
+        self.assertEqual(L["A"]["lane"], "parked")     # filed before A was parked: not news
+        new = item("N", "open", title="Build an APPROVAL GATE in forge-agent", filed_at="2026-12-05T00:00:00Z")
+        L = B.lanes({"items": [self.d("A", wake=w), old, new]}, self.NOW)
+        self.assertEqual((L["A"]["lane"], L["A"]["why"]), ("wake", "N filed matching /approval gate/"))
+        undated = item("U", "parked", parked_reason="deferred-until: x", filed_at=None, wake=w)
+        self.assertEqual(B.lanes({"items": [undated, new]}, self.NOW)["U"]["lane"], "orphan")   # no park date: cannot judge
+
+    def test_review_date_is_the_backstop(self):
+        L = B.lanes({"items": [self.d("A", wake=[{"after": "2026-12-31"}])]}, self.NOW)
+        self.assertEqual(L["A"]["lane"], "parked")
+        L = B.lanes({"items": [self.d("A", wake=[{"after": "2026-12-09"}])]}, self.NOW)
+        self.assertEqual(L["A"]["lane"], "wake")
+
+    def test_report_flags_wake_and_exits_nonzero(self):
+        q = {"items": [self.d("A", wake=[{"after": "2026-12-09"}])]}
+        text, L, orphans, stale = B.report(q, self.NOW)
+        self.assertEqual(stale, ["A"])
+        self.assertTrue(any(l.lstrip().startswith("WAKE") for l in text.splitlines()))
+
+
 class RunItems(unittest.TestCase):
     def test_run_items_say_what_they_touch(self):
         """K71 was born with touches []; render.py refused opening it and the splitter crashed on every run (2026-11-25)."""
