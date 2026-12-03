@@ -36046,7 +36046,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36132,13 +36132,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: failed: no draft (prepare or draft job did not finish)"
+    },
+    {
+     "at": "2026-12-03T23:32:42Z",
+     "worker": "worker-47228251303",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.98
    },
    "work_types_key": "173f3a621b0cb36a",
-   "work_types_at": "2026-12-03T23:09:24Z"
+   "work_types_at": "2026-12-03T23:09:24Z",
+   "claimed_by": "worker-47228251303",
+   "claimed_at": "2026-12-03T23:32:42Z",
+   "lease_until": "2026-12-04T01:32:42Z"
   }
  ],
  "batches": [
