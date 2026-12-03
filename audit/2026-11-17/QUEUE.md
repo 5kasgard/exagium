@@ -107,40 +107,34 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26a | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
-| P26a | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26a | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
 | P26b | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26b | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26b | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26b | B3 | K135 | B1 | experiments/proof_search.py |
-| P26b | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26b | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
-| P26c | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26c | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
 | P26d | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26d | B3 | Q84 | - | facts/register.json |
 | P26d | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26d | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26d | B3 | K135 | B1 | experiments/proof_search.py |
-| P26d | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26d | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
-| P26e | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26e | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | Q85 | - | worker/research_job.py |
 | P26g | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
-| P26g | B3 | K136 | B1 | experiments/minif2f_closure.py, experiments/test_experiments.py |
 | P26g | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
@@ -175,8 +169,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P39 | - | P40 | - | audit/fabric/capabilities-2026-11-25.md, audit/fabric/providers-models-2026-11-25.json |
 | Q88 | None | Q92 | None | audit/findings/register.jsonl |
 | Q89 | None | K144 | B3 | ledger/entries |
-| K136 | B1 | K145 | B3 | experiments/test_experiments.py |
-| K136 | B1 | K146 | B3 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -293,11 +285,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q25 | B1 |  | minor | high | test | No held-out task set: model, harness and pool all chosen on the same 3 record.py tasks | Held-out tasks come with the mixed suite (P3). Ruled by data 2026-11-18: still holds for model routing only: no routing claim without a held-out task set (E E-04); not needed for Actions measurement jobs. (blocked by P3) | E E-04 |
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 
-## Escalated (a check failed; the next tier takes it) (3)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K136 | B1 | 1 | minor | high | fix | Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run) | Create experiments/minif2f_closure.py (under 80 changed lines with its test). Reuse, do not copy: import experiments/minif2f_task.py's build-and-check path (B.build_minif2f into a temp dir, S.statements(cache)['valid'] for the dev statements, and minif2f_task.check(built, proofs) to verify) and experiments/minif2f_train.py's train theorems; fetch nothing else. For each dev statement, find train theorems whose conclusion unifies with the statement's conclusion under one substitution and whose hypotheses map to the statement's own $e hypotheses; build the one-step proof (the statement's hypothesis labels in the theorem's hypothesis order, then the theorem's label); take the first candidate per statement. 'proved' counts ONLY the statements whose proof minif2f_task.check accepts (the verifier decides, not the unifier). run() returns {'dev': n, 'with_candidate': k, 'proved': m} or {'error': ...}. rule(result): invalid if 'error' in result or dev == 0; holds if proved >= 1; else fails. Test in experiments/test_experiments.py: rule() is invalid on {} and on an error, fails on proved 0, holds on proved 1. Prior art (K135): GPT-f proved about 2-5 of 243 valid on Metamath, so 'fails' is the likely outcome and is a result, not a defect. | queue K135; worker/split.py |
 | K145 | B3 |  | minor | high | fix | Expose the 244-statement test split next to dev, with a disjointness check | Add a loader function (e.g. load_split(name) with name 'dev' or 'test') that returns the statement list for that split, using the split membership already in the miniF2F source at commit f0a20e1. Make it raise if the dev and test lists share any statement id, and make it raise if a split's length is not 256 (dev) or 244 (test). Test in experiments/test_experiments.py: load 'test' returns 244 items, 'dev' returns 256, and the two id sets are disjoint. Do not change the existing dev-only callers. | queue P34; worker/split.py |
 | K146 | B3 |  | minor | high | fix | Pre-registered held-out experiment: lean-tactics on the test split, rule fixed in code before the run | Write a new experiment module (under 80 lines) with PLAN text stating: the fixed lean-tactics portfolio is run once on the 244 test statements, each proof is checked by the Lean kernel with exit code 0 and only the standard axioms, and the domain is kept if at least one proof checks. run() loads the 'test' split via load_split from minif2f_statements.py, applies the fixed portfolio, and returns a JSON-able dict with counts checked, attempted, and the per-statement check results. rule(result) returns {"verdict": "holds" if checked >= 1, "fails" if checked == 0 over a complete run, "invalid" if the run is missing statements or any statement errored with a harness fault}, with a 'why' string. Test in experiments/test_experiments.py: rule() returns 'invalid' for a result with fewer than 244 entries, 'fails' for 244 entries all unchecked, and 'holds' when one entry is checked. | queue P34; worker/split.py |
 
@@ -309,10 +300,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q83 | B3 |  | major | high | fix | bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it) | 2026-11-25 (owner: decide by data): the fix is known (bench-4's meter pattern, or upload a scrubbed summary only); the Claude tier writes the PR. Only its merge is the owner's (owner-only: guard-merge: a workflow file). Workflow edits cannot land through the bot token (403). Copy bench-4's pattern: meter the key outside the agent container and delete the meter file before upload, or stop uploading events.jsonl/stderr.txt from bench, bench3 and bench5 (upload a scrubbed summary instead). bench.yml is disabled today, so this is latent until any bench is re-enabled: fix before re-enabling. | audit/findings/register.jsonl Z1-F010 |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Parked (112)
+## Parked (113)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K136 | B1 | 1 | minor | high | fix | Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run) | Create experiments/minif2f_closure.py (under 80 changed lines with its test). Reuse, do not copy: import experiments/minif2f_task.py's build-and-check path (B.build_minif2f into a temp dir, S.statements(cache)['valid'] for the dev statements, and minif2f_task.check(built, proofs) to verify) and experiments/minif2f_train.py's train theorems; fetch nothing else. For each dev statement, find train theorems whose conclusion unifies with the statement's conclusion under one substitution and whose hypotheses map to the statement's own $e hypotheses; build the one-step proof (the statement's hypothesis labels in the theorem's hypothesis order, then the theorem's label); take the first candidate per statement. 'proved' counts ONLY the statements whose proof minif2f_task.check accepts (the verifier decides, not the unifier). run() returns {'dev': n, 'with_candidate': k, 'proved': m} or {'error': ...}. rule(result): invalid if 'error' in result or dev == 0; holds if proved >= 1; else fails. Test in experiments/test_experiments.py: rule() is invalid on {} and on an error, fails on proved 0, holds on proved 1. Prior art (K135): GPT-f proved about 2-5 of 243 valid on Metamath, so 'fails' is the likely outcome and is a result, not a defect. | queue K135; worker/split.py |
 | K106 | None | 1 | minor | medium | fix | Measure queue.json churn from git history (experiment queue_churn) | Create experiments/queue_churn.py with PLAN: over the pilot branch's git history, count commits that touch queue.json per ISO week, the bytes of queue.json per commit, and the bytes moved per claim (size of each claim commit's queue.json). run() reads these with `git log --follow --format` and `git show --stat` style calls on queue.json, and sets lost_races and retries_seconds to null, with a note that they live only in worker run logs (queue_ops TRIES), not in git. rule(result) returns 'invalid' with why 'lost-race and retry counts are not in git history' whenever those fields are null; otherwise 'holds' when lost races plus retries exceed 5% of worker runs in any week (shard), else 'fails' (keep the file). Add a test in experiments/test_experiments.py that feeds rule() a synthetic result with null lost_races and asserts verdict 'invalid', and one with lost_races over 5% of runs asserting 'holds'. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q87; worker/split.py |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
 | K104 | None |  | minor | high | fix | Q86 step 1: decide each no-run parked item from its record, undecidable stays 'unknown' | Create worker/parked_no_runs.py (under 80 lines) with decide(item) that returns 'resplit', 'park', 'reject', or 'unknown' for a parked item with no parking run, using only fields on the item record (its history, its split_tried, its notes). Fixed rule: if no record evidence matches a reason, return 'unknown' and leave the item parked. Add a unittest in worker/test_backlog.py with one fixture per outcome, including an item with no evidence that must return 'unknown'. Do not change backlog.py's output. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/parked_no_runs.py, worker/test_backlog.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q86; worker/split.py |

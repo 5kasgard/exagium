@@ -32676,7 +32676,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -32828,6 +32828,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T01:15:44Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
