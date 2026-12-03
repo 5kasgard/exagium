@@ -34416,7 +34416,7 @@
    "id": "K146",
    "title": "Pre-registered held-out experiment: lean-tactics on the test split, rule fixed in code before the run",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-02T23:58:21Z",
@@ -34462,6 +34462,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/46999723254",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/46999723254",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added module exceeds 80 lines and introduces subprocess calls, which were not requested"
+     ],
+     "worker": "worker-46999723254",
+     "at": "2026-12-03T00:05:42Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -34469,10 +34484,7 @@
     "experiment": 0.727
    },
    "work_types_key": "31cfc9593512b443",
-   "work_types_at": "2026-12-02T23:58:31Z",
-   "claimed_by": "worker-46999723254",
-   "claimed_at": "2026-12-03T00:01:23Z",
-   "lease_until": "2026-12-03T02:01:23Z"
+   "work_types_at": "2026-12-02T23:58:31Z"
   }
  ],
  "batches": [
