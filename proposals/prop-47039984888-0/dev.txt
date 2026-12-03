@@ -1,0 +1,9 @@
+FAILED: prop-47039984888-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    grad_conv_W = grad_conv_W.reshape(F, 1, KH, KW) + L2 * conv_W
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 81 into shape (8,1,3,3)
+
