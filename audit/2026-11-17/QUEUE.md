@@ -56,7 +56,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7d | B7 | P26g | B3 | worker/research_job.py |
 | P7d | B7 | Q67 | B3 | worker/research_job.py |
 | P7d | B7 | Q85 | - | worker/research_job.py |
-| P11 | B9 | P42 | - | store |
 | P14 | B10 | Q65 | B3 | loop/results/machines-* |
 | P14 | B10 | Q66 | B3 | .github/workflows/machines.yml |
 | P14 | B10 | Q69 | B3 | loop/results/machines-* |
@@ -105,7 +104,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7f | B7 | P26g | B3 | worker/research_job.py |
 | P7f | B7 | Q67 | B3 | worker/research_job.py |
 | P7f | B7 | Q85 | - | worker/research_job.py |
-| P25 | B9 | P42 | - | store/gnomon-trial |
 | P26a | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26a | B3 | Q85 | - | worker/research_job.py |
 | P26a | B3 | K126 | B1 | experiments/lane_framework.py |
