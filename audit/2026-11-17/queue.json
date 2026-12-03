@@ -34528,18 +34528,18 @@
    "id": "R117",
    "title": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundnes",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K147",
    "generated_at": "2026-12-03T00:51:59Z",
    "research": {
-    "question": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundness against untrusted model-generated proofs before scoring?",
+    "question": "Which published papers describe re-checking Lean 4 declarations by replaying an environment through an independent kernel or checker?",
     "queries": [
-     "Lean 4 olean separate process kernel replay verification",
-     "sandboxed proof checker interactive theorem prover olean jail",
-     "trusted computing base Lean 4 independent kernel verification",
-     "adversarial Lean 4 proofs sorry axiom native_decide detection",
-     "reproducible Lean 4 olean compilation lake env lean toolchain"
+     "Lean 4 independent kernel replay checker",
+     "lean4checker environment replay declarations",
+     "Lean4Lean typechecker verification",
+     "SafeVerify Lean 4 proof submission checking",
+     "Lean 4 proof checking untrusted submissions"
     ]
    },
    "touches": [
@@ -34585,13 +34585,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-03T01:15:35Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources were mostly applied case reports and pipeline descriptions that never addressed sandboxed separate-process olean replay, so a narrower question about published independent-checker replay work may find relevant literature."
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "ff8a984195614984",
-   "work_types_at": "2026-12-03T00:52:25Z"
+   "work_types_at": "2026-12-03T00:52:25Z",
+   "research_history": [
+    {
+     "question": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundness against untrusted model-generated proofs before scoring?",
+     "queries": [
+      "Lean 4 olean separate process kernel replay verification",
+      "sandboxed proof checker interactive theorem prover olean jail",
+      "trusted computing base Lean 4 independent kernel verification",
+      "adversarial Lean 4 proofs sorry axiom native_decide detection",
+      "reproducible Lean 4 olean compilation lake env lean toolchain"
+     ]
+    }
+   ]
   },
   {
    "id": "R118",
