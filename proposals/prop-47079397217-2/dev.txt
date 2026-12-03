@@ -1,0 +1,12 @@
+FAILED: prop-47079397217-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 224, in <module>
+    main()
+  File "/w/train.py", line 145, in main
+    params, acc = train_fm(X_tr, y_tr, X_val, y_val, K, lr, epochs, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 69, in train_fm
+    v_col = V[j*256:(j+1)*256].reshape(256, K)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 256 into shape (256,4)
+
