@@ -35394,12 +35394,14 @@
    "needs": "free",
    "cost": 0,
    "value": "high",
-   "blocked_by": [],
+   "blocked_by": [
+    "K153"
+   ],
    "touches": [
     "audit/periodic/indicators.py",
     "audit/periodic/test_indicators.py"
    ],
-   "next": "Add to indicators.py: non-blank code lines added in worker/, router/, fabric/, agent/, .github/ vs runner/, tasks/, counter/, probe/, record/, store/, experiments/ over 7 days, next to progress_7d's measured-result count. Baseline 2026-12-03 (a62303d, non-blank incl. tests): ops 14,015 + 5,094 workflow lines vs core 9,297. Rule, proposed and to be fixed in the item before the first reading: if ops lines grew and measured results were 0 in the same week, the next week takes no new ops items (follow-up fixes only). Exemption (outside review 2026-12-03, accepted): items testing a P43 simplification hypothesis (H1, H3-H6) are not blocked, and the rule counts net lines (added minus removed) over the hypothesis' whole test window, so a migration that adds lines before it removes more is judged on its end state, not its first week; otherwise the control loop would block its own simplification tests. Feeds P42 (where to aim). Group with Q90/P10, which write the same files.",
+   "next": "RULE FIXED 2026-12-03 (Claude shift, before any graded reading): each weekly reading covers the 7 days ending at the reading. ops_net = lines added minus removed (git log --numstat --no-merges, files ending .py .c .h .sh .js .ts .yml .yaml .toml) under worker/ router/ fabric/ agent/ .github/; core_net the same under runner/ tasks/ counter/ probe/ record/ store/ experiments/; results = progress_7d closed_by_class['result']. Fires if ops_net > 0 and results == 0: the next 7 days take no new items touching ops paths except kind 'fix' follow-ups and P43 hypothesis tests (H1, H3-H6), and a P43 hypothesis is judged on net lines over its whole test window. BASELINE READING (checks the definitions; not graded): window 2026-11-26T22:00Z..2026-12-03T22:00Z, main e7a7a1491: ops +799/-85 net +714; core +5,015/-147 net +4,868; results 7 of 79 closures (progress_7d, queue at pilot 38cdfd182); rule does not fire. Trap found: in a shallow clone the boundary commit counts as the whole tree (first try read core +1.33M); the reading must refuse a window that reaches the shallow boundary. NEXT: K153 wires this into audit/periodic/indicators.py so the weekly whole-audit issue reports it; when it lands, check one issue shows the reading and close Q95. Earlier: Add to indicators.py: non-blank code lines added in worker/, router/, fabric/, agent/, .github/ vs runner/, tasks/, counter/, probe/, record/, store/, experiments/ over 7 days, next to progress_7d's measured-result count. Baseline 2026-12-03 (a62303d, non-blank incl. tests): ops 14,015 + 5,094 workflow lines vs core 9,297. Rule, proposed and to be fixed in the item before the first reading: if ops lines grew and measured results were 0 in the same week, the next week takes no new ops items (follow-up fixes only). Exemption (outside review 2026-12-03, accepted): items testing a P43 simplification hypothesis (H1, H3-H6) are not blocked, and the rule counts net lines (added minus removed) over the hypothesis' whole test window, so a migration that adds lines before it removes more is judged on its end state, not its first week; otherwise the control loop would block its own simplification tests. Feeds P42 (where to aim). Group with Q90/P10, which write the same files.",
    "refs": [
     "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
     "AGENTS.md 'Progress, not activity'",
@@ -35414,6 +35416,14 @@
      "result": "filed from verified outside review",
      "outcome": "filed",
      "from": null,
+     "to": "open"
+    },
+    {
+     "at": "2026-12-03T23:10:00Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "rule fixed, baseline reading taken by script, wiring split to K153",
+     "outcome": "note",
+     "from": "open",
      "to": "open"
     }
    ],
@@ -36021,6 +36031,50 @@
      "outcome": "filed",
      "from": null,
      "to": "waiting on the owner"
+    }
+   ]
+  },
+  {
+   "id": "K153",
+   "kind": "build",
+   "severity": "minor",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8",
+   "split_from": "Q95",
+   "filed_at": "2026-12-03T23:10:00Z",
+   "touches": [
+    "audit/periodic/indicators.py",
+    "audit/periodic/test_indicators.py"
+   ],
+   "refs": [
+    "queue Q95 (rule fixed 2026-12-03)",
+    "worker/indicators.py GROUPS (K151, main e7a7a1491)",
+    "audit/periodic/indicators.py churn() (numstat pattern)"
+   ],
+   "code": {
+    "files": [
+     "audit/periodic/indicators.py"
+    ],
+    "test": "audit/periodic/test_indicators.py",
+    "context": [
+     "worker/indicators.py"
+    ]
+   },
+   "title": "Weekly indicator: ops vs core net code lines next to measured results (Q95's rule), in audit/periodic/indicators.py",
+   "next": "In audit/periodic/indicators.py add OPS = ('worker/','router/','fabric/','agent/','.github/'), CORE = ('runner/','tasks/','counter/','probe/','record/','store/','experiments/') and CODE_EXT = ('.py','.c','.h','.sh','.js','.ts','.yml','.yaml','.toml'), and def ops_core(repo, days=7): run git log --since={days}.days --no-merges --no-renames --numstat --format= (use the module's git() helper as churn() does), sum added and removed per group for paths ending in CODE_EXT (other paths ignored), and return {'ops': {'added','removed','net'}, 'core': {...}}. If `git rev-parse --is-shallow-repository` prints true, return {'error': 'shallow clone'} instead (a shallow boundary commit counts as the whole tree). In main(), add 'ops_core_7d': ops_core(repo) to the report next to progress_7d, and 'ops_gate': True when ops_core_7d['ops']['net'] > 0 and progress_7d['closed_by_class'].get('result', 0) == 0, else False. Test in audit/periodic/test_indicators.py: a temp git repo with one commit adding 3 lines to worker/a.py and 2 to runner/b.py and 5 to notes.md, then one removing 1 line of worker/a.py: ops_core returns ops added 3 removed 1 net 2, core added 2 net 2, and notes.md is not counted. Do not import worker/indicators.py (a module of the same name: importing both by bare name collides).",
+   "runs": [
+    {
+     "at": "2026-12-03T23:10:00Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "filed: worker-sized wiring of Q95",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
     }
    ]
   }
