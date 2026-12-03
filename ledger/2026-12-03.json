@@ -213,7 +213,8 @@
    "worker-47010164961": "819a3566e653910b040f24a177a737f939bc012140eee954c5d3417e0db8fd21",
    "worker-47010452825": "3cd98161986976ec2a600f571995eac9c3df9b86cf192f30aff51d1517cc60c2",
    "worker-47069250822": "2d485c30983b3f7af837c7497c51f0b65f0849d454b2e891801d2e37365e6160",
-   "worker-47099309660": "53e21809a7ab8fb91374c038b02364dd6a5bebc56915058438326dd711c8b84b"
+   "worker-47099309660": "53e21809a7ab8fb91374c038b02364dd6a5bebc56915058438326dd711c8b84b",
+   "worker-47099332285": "ff571ab69a032d4bf63a219f252e23374fff6c13cf5f895aa7d458adeb33a358"
   }
  },
  "anthropic": {
@@ -306,12 +307,10 @@
   "tokens": 19116
  },
  "groq": {
-  "calls": 8,
+  "calls": 10,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-47099332285": 1
-  },
+  "pending_calls": {},
   "reserved": 6,
   "runs": [
    "worker-46999723254",
@@ -321,16 +320,15 @@
    "worker-47099309660",
    "worker-47099332285"
   ],
-  "tokens": 21620
+  "tokens": 27204
  },
  "nvidia": {
-  "calls": 115,
+  "calls": 116,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-47091627147": 3,
-   "worker-47099249134": 1,
-   "worker-47099332285": 2
+   "worker-47099249134": 1
   },
   "reserved": 131,
   "runs": [
@@ -384,7 +382,7 @@
    "worker-47099309660",
    "worker-47099332285"
   ],
-  "tokens": 1470575
+  "tokens": 1482278
  },
  "openrouter": {
   "calls": 47,
@@ -563,16 +561,14 @@
   "tokens": 36490
  },
  "openrouter_paid": {
-  "calls": 10,
+  "calls": 11,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-47099249134": 3,
-   "worker-47099332285": 3
+   "worker-47099249134": 3
   },
   "pending_usd": {
-   "worker-47099249134": 0.024,
-   "worker-47099332285": 0.024
+   "worker-47099249134": 0.024
   },
   "reserved": 33,
   "runs": [
@@ -588,7 +584,7 @@
    "worker-47099309660",
    "worker-47099332285"
   ],
-  "tokens": 198236,
-  "usd": 0.063605
+  "tokens": 213085,
+  "usd": 0.067969
  }
 }
