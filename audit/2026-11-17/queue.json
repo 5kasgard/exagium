@@ -35731,6 +35731,72 @@
    },
    "work_types_key": "4fe8d36be1ddcc5e",
    "work_types_at": "2026-12-03T11:51:40Z"
+  },
+  {
+   "id": "R121",
+   "title": "How do published online feedback systems enforce binary-only label-flip rules tied to alternate keys and stop iterative look-ahead reruns before exceeding a fix",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K150",
+   "generated_at": "2026-12-03T12:31:53Z",
+   "research": {
+    "question": "How do published online feedback systems enforce binary-only label-flip rules tied to alternate keys and stop iterative look-ahead reruns before exceeding a fixed time budget?",
+    "queries": [
+     "binary label flip alternate key online feedback system",
+     "look ahead rerun time budget early stopping",
+     "projected cost per item abort threshold iterative process",
+     "refuse task missing labeling rule non-binary label",
+     "one byte binary label transformation constraint"
+    ]
+   },
+   "touches": [
+    "research/cards/R121.md"
+   ],
+   "refs": [
+    "queue K150",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K150. Why: Published approaches to key-gated label validation and budget-aware rerun termination would directly inform the card-rule refusal and 60-minute look-ahead cap in K150.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R122",
+   "title": "What does published work report about sys.path.insert density, cross-folder imports, guard-path and jail bind-mount edits, and venv site-packages/.pth visibilit",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "Q94",
+   "generated_at": "2026-12-03T12:31:53Z",
+   "research": {
+    "question": "What does published work report about sys.path.insert density, cross-folder imports, guard-path and jail bind-mount edits, and venv site-packages/.pth visibility under python3 -I when consolidating a multi-folder Python repo into a single installable package?",
+    "queries": [
+     "sys.path.insert multi-folder Python repository consolidation package migration",
+     "python3 -I isolated mode venv site-packages .pth file visibility",
+     "bind mount jail Python venv site-packages access",
+     "setuptools package_dir mapping versus moving folders refactoring cost",
+     "cross-directory imports Python package consolidation best practices"
+    ]
+   },
+   "touches": [
+    "research/cards/R122.md"
+   ],
+   "refs": [
+    "queue Q94",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for Q94. Why: The team needs published baselines for path-injection frequency, isolation behavior, and packaging layout trade-offs to size the edit surface before any code moves.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
