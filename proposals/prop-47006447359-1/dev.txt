@@ -1,0 +1,6 @@
+FAILED: prop-47006447359-1 on text: train.py exited 1:
+  File "/w/train.py", line 68
+    e = emb[Xb, np.arange(256)[:, None]?]  # Can't vectorize easily with fancy indexing across d
+                                       ^
+SyntaxError: invalid syntax
+
