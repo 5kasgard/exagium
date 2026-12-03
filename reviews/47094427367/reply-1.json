@@ -1,0 +1,33 @@
+{
+ "t": "2026-12-03T11:17:33Z",
+ "engine": "openrouter",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "ok": true,
+ "status": 200,
+ "latency_s": 157.65,
+ "usage": {
+  "prompt_tokens": 3446,
+  "completion_tokens": 14401,
+  "total_tokens": 17847,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 13524,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": "1. **`KeyError` when a wake `item` condition names an existing item that lacks a `status` field**\n   - **Location:** `wake_state`, `\"item\"` branch \u2014 `if other[\"status\"] in want:`\n   - **Failing input:**\n     ```json\n     {\"items\": [\n       {\"id\":\"A\",\"status\":\"parked\",\"parked_reason\":\"deferred-until: x\",\n        \"runs\":[{\"at\":\"2026-12-03T00:00:00Z\",\"to\":\"parked\"}],\n        \"wake\":[{\"item\":\"G\",\"status\":[\"done\"]}]},\n       {\"id\":\"G\"}\n     ]}\n     ```\n     `by.get(\"G\")` returns `{\"id\":\"G\"}`, passes the validation checks, then `other[\"status\"]` raises `KeyError: 'status'` instead of treating the item as unwatched / orphan.\n   - **Fix:** use `.get()` and treat a missing status as not-yet-met:\n     ```python\n     ostatus = other.get(\"status\")\n     if ostatus is None or ostatus not in want:\n         pending.append(f\"{c['item']} in {'/'.join(want)}\")\n     else:\n         return \"due\", f\"{c['item']} is {ostatus}\"\n     ```\n\n2. **Crash on offset-naive vs offset-aware datetime comparison**\n   - **Location:** `wake_state`, `\"after\"` branch \u2014 `d = ts(...)` then `if now >= d:` (the same class of bug exists in the `\"filed\"` branch at `t > since_park`).\n   - **Failing input:**\n     ```json\n     {\"id\":\"A\",\"status\":\"parked\",\"parked_reason\":\"deferred-until: x\",\n      \"runs\":[{\"at\":\"2026-12-03T00:00:00Z\",\"to\":\"parked\"}],\n      \"wake\":[{\"after\":\"2026-12-09T00:00:00\"}]}\n     ```\n     with `now = 2026-12-10T00:00:00+00:00`. Because the string contains `T`, no `+00:00` is appended; if `ts` returns a naive datetime, `now >= d` raises `TypeError` (cannot compare offset-aware and offset-naive datetimes). In `\"filed\"`, `t` and `since_park` can disagree on offset awareness the same way.\n   - **Fix:** coerce parsed datetimes to aware UTC before comparing:\n     ```python\n     raw = str(c[\"after\"])\n     if \"T\" not in raw:\n         raw += \"T00:00:00+00:00\"\n     d = ts(raw)\n     if d is not None and d.tzinfo is None:\n         d = d.replace(tzinfo=dt.timezone.utc)\n     if d is None:\n         return \"unwatched\", f\"bad wake date {c['after']!r}\"\n     ```\n     Apply the same normalization to `since_park` (from `parked_at`) and to each `t` before `t > since_park`.\n\n3. **Test asserts an exit code that `report` can never produce**\n   - **Location:** `test_report_flags_wake_and_exits_nonzero` \u2014 its name/claim (\u201cexits nonzero\u201d) and the implied expectation.\n   - **Why it does not test what it claims:** `B.report` only returns `(text, L, orphans, stale)`; it never calls `sys.exit`, so no exit code can be observed from this test. The `stale == [\"A\"]` and `\"WAKE\"` assertions test reporting, not exiting.\n   - **Fix:** drop the exit-code claim from this test, or test the caller/scheduled session that translates a non-empty `stale`/`wake` result into exit code 1.",
+ "error": null
+}
