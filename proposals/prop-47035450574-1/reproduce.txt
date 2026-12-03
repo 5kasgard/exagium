@@ -1,0 +1,8 @@
+FAILED: prop-47035450574-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 190, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    grad_conv_w[:, start + p * EMB_DIM * w : start + (p + 1) * EMB_DIM * w] += grad_conv_out[:, p, :].T @ window
+ValueError: operands could not be broadcast together with shapes (64,0) (64,96) (64,0) 
+
