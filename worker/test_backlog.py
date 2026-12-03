@@ -95,11 +95,26 @@ class Wake(unittest.TestCase):
         L = B.lanes({"items": [self.d("A", wake=[{"after": "2026-12-09"}])]}, self.NOW)
         self.assertEqual(L["A"]["lane"], "wake")
 
-    def test_report_flags_wake_and_exits_nonzero(self):
+    def test_report_flags_wake_and_main_exits_nonzero(self):
+        import json, tempfile
         q = {"items": [self.d("A", wake=[{"after": "2026-12-09"}])]}
         text, L, orphans, stale = B.report(q, self.NOW)
         self.assertEqual(stale, ["A"])
         self.assertTrue(any(l.lstrip().startswith("WAKE") for l in text.splitlines()))
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:   # main() uses the real clock: a past date
+            json.dump({"items": [self.d("A", wake=[{"after": "2026-01-01"}])]}, f)
+        try:
+            self.assertEqual(B.main([f.name]), 1)
+        finally:
+            os.unlink(f.name)
+
+    def test_zoneless_times_do_not_crash(self):
+        """Review 47094427367 (nemotron): an 'after' or filed time with no zone raised TypeError against aware times."""
+        q = {"items": [self.d("A", wake=[{"after": "2026-12-09T00:00:00"}]),
+                       self.d("B", wake=[{"filed": "gate"}]),
+                       item("N", "open", title="gate", filed_at="2026-12-05T00:00:00")]}
+        L = B.lanes(q, self.NOW)
+        self.assertEqual((L["A"]["lane"], L["B"]["lane"]), ("wake", "wake"))
 
 
 class RunItems(unittest.TestCase):

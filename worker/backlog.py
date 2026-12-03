@@ -41,10 +41,13 @@ HOLD = re.compile(r"owner[^.]{0,40}(add to the queue only|do not start until|no 
 
 
 def ts(s):
+    """An aware UTC datetime, or None. A time with no zone is read as UTC (review 47094427367: comparing it with an
+    aware time raised TypeError)."""
     try:
-        return dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        t = dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
     except ValueError:
         return None
+    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
 
 
 def since(i):
@@ -84,7 +87,7 @@ def wake_state(i, by, items, now):
             other, want = by.get(c["item"]), c.get("status")
             if other is None or not isinstance(want, list) or not want or not set(want) <= set(T.STATES):
                 return "unwatched", f"wake condition names a missing item or bad statuses: {c!r}"
-            if other["status"] in want:
+            if other.get("status") in want:
                 return "due", f"{c['item']} is {other['status']}"
             pending.append(f"{c['item']} in {'/'.join(want)}")
         elif "filed" in c:
