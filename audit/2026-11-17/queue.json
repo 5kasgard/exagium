@@ -34355,7 +34355,7 @@
    "id": "K145",
    "title": "Expose the 244-statement test split next to dev, with a disjointness check",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-02T23:58:21Z",
@@ -34420,13 +34420,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-03T01:16:10Z",
+     "worker": "worker-47010094368",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "73b85cb6e3c74b56",
-   "work_types_at": "2026-12-02T23:58:31Z"
+   "work_types_at": "2026-12-02T23:58:31Z",
+   "claimed_by": "worker-47010094368",
+   "claimed_at": "2026-12-03T01:16:10Z",
+   "lease_until": "2026-12-03T03:16:10Z"
   },
   {
    "id": "K146",
