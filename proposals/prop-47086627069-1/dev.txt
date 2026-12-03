@@ -1,0 +1,21 @@
+FAILED: prop-47086627069-1 on text: train.py exited 1:
+Tuning {'D': 16, 'H': 32, 'buckets': 131072}
+Traceback (most recent call last):
+  File "/w/train.py", line 188, in <module>
+    main()
+  File "/w/train.py", line 161, in main
+    params = train_model(X_train, y_train, cfg, TUNE_EPOCHS, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 103, in train_model
+    buckets_list = build_batch(X, idx, num_buckets, MAX_NGRAM)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 51, in build_batch
+    batch_buckets = [ngram_buckets(X[i], max_ngram, num_buckets) for i in idx]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 44, in ngram_buckets
+    h = fnv1a_64(seq[i:i+n])
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in fnv1a_64
+    h ^= b
+OverflowError: Python int too large to convert to C long
+
