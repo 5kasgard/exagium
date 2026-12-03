@@ -19771,10 +19771,13 @@
     }
    ],
    "work_types": {
-    "experiment": 0.831
+    "sandbox_or_workflow": 0.542,
+    "build": 0.323,
+    "code_change": 0.24,
+    "owner_action": 0.224
    },
-   "work_types_key": "d69624a329895c85",
-   "work_types_at": "2026-12-03T00:40:45Z"
+   "work_types_key": "b6790bf329fb2230",
+   "work_types_at": "2026-12-03T00:52:25Z"
   },
   {
    "id": "P35",
@@ -34511,7 +34514,15 @@
     "Lean Zulip 2026-01-04: a SafeVerify-passing exploit via implemented_by (already refused by check.py's word list)"
    ],
    "next": "Pin SafeVerify to a commit built against the task's Lean 4.27 toolchain; check.py: phase 1 `lake env lean -o sub.olean` inside the runner's jail (no network; writes only its own temp dir), output ignored; phase 2 safe_verify target.olean sub.olean in a fresh process, target compiled from the statement with sorry. Experiment rule fixed before the run: shipped proofs 1; sorry, native_decide, axiom, #exit and spoofs (fd-1 write + exit 0; run_tac admit) 0; lean-tactics' 60/256 dev reproduced within +-2 (same proofs, stricter check). Keep the word list as a first filter.",
-   "split_tried": "2026-12-03T00:52:18Z"
+   "split_tried": "2026-12-03T00:52:18Z",
+   "work_types": {
+    "code_change": 0.886,
+    "build": 0.735,
+    "experiment": 0.554,
+    "sandbox_or_workflow": 0.204
+   },
+   "work_types_key": "d2740afbe063c5b7",
+   "work_types_at": "2026-12-03T00:52:25Z"
   },
   {
    "id": "R117",
@@ -34552,7 +34563,12 @@
      "outcome": "accept",
      "result": "decision model p=0.778; controls 0.980/0.003"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.994
+   },
+   "work_types_key": "ff8a984195614984",
+   "work_types_at": "2026-12-03T00:52:25Z"
   }
  ],
  "batches": [
