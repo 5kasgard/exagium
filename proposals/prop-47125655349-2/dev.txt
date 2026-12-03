@@ -1,0 +1,9 @@
+FAILED: prop-47125655349-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    v *= 0.999; v += 0.001 * g * g
+                ^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (256,2,4) (256,2) (256,2,4) 
+
