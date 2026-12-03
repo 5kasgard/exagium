@@ -1,0 +1,12 @@
+FAILED: prop-47081849828-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 183, in <module>
+    main()
+  File "/w/train.py", line 172, in main
+    params = train_model(train_X, train_y, tune_X, tune_y, d, C, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in train_model
+    params = init_params(d, C, D, H, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not callable
+
