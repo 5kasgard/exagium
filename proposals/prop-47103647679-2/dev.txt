@@ -1,0 +1,15 @@
+FAILED: prop-47103647679-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 169, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    gw0, gW, gE = compute_grad(xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 69, in compute_grad
+    logits = fm_forward(xb, w0, W_lin, Emb, d, K)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 31, in fm_forward
+    lin = w0 + np.sum(W_lin[x_idx, np.arange(d)], axis=1)  # W_lin shape (d,256)
+                      ~~~~~^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 25 is out of bounds for axis 0 with size 14
+
