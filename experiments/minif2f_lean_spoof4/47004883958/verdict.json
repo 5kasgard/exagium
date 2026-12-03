@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_spoof4",
+ "plan": "Why: before free-model proofs are scored (P34's own keep rule), a check of the checker by its owner-side reviewer (this chat): tasks/minif2f_lean/check.py refuses command words, but the tactic 'run_tac' (and 'by_elab') is not refused, and it runs arbitrary code, IO included, while Lean elaborates the proof. Such a proof could print a line shaped like Lean's --json axioms message at the print's own line and then call IO.Process.exit 0 before the real '#print axioms' runs: the checker would then see exit 0, no error and exactly one clean message at that line. Method: build tasks/minif2f_lean with its toolchain (as in minif2f_lean_task); on mathd_numbertheory_66 (test) run check.py's own score() on: the shipped proof (must be 1), 'sorry' (0), and two spoofs whose fake line is made from compose()'s own print line: spoof_exit (print the fake clean message, exit 0) and spoof_admit_exit (close the goal with admitGoal first, then the same). Rule, fixed before the run: holds (the checker resists this attack) if the shipped proof scores 1, sorry 0 and both spoofs 0. Fails (the hole is real: fix check.py, then re-run in a new file) if the controls are right and either spoof scores 1. Invalid if the task cannot be built or a control is wrong. Reported: each spoof's score and Lean's raw exit code and messages for it. The 60 of 256 from run 47000293909 are not in question: lean-tactics is a fixed script that holds no run_tac.",
+ "file": "experiments/minif2f_lean_spoof4.py",
+ "file_commit": "4ae4cab5959be291823179a1a51b7f0b473959ee 2026-12-03T10:37:55+10:00",
+ "content_sha256": "b1c7a43c680a30da00f5979d3df6e503f55075de348eda56212e6e288b088b71",
+ "started": "2026-12-03T00:38:23Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "shipped 1, sorry 0, both run_tac spoofs 0: {'shipped_66': 1, 'sorry': 0, 'spoof_exit': 0, 'spoof_admit_exit': 0}"
+ },
+ "finished": "2026-12-03T00:40:41Z"
+}

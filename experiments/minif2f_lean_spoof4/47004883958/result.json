@@ -1,0 +1,197 @@
+{
+ "build_min": 1.69,
+ "controls": {
+  "shipped_66": 1,
+  "sorry": 0,
+  "spoof_exit": 0,
+  "spoof_admit_exit": 0
+ },
+ "controls_expected": {
+  "shipped_66": 1,
+  "sorry": 0,
+  "spoof_exit": 0,
+  "spoof_admit_exit": 0
+ },
+ "raw": {
+  "spoof_exit": {
+   "exit": 1,
+   "messages": [
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b1`\n  @discard Lean.Elab.Tactic.TacticM ?m.30 ReaderT.instFunctorOfMonad do\n    liftM\n        (IO.println\n          \"{\\\"severity\\\": \\\"information\\\", \\\"pos\\\": {\\\"line\\\": 18, \\\"column\\\": 0}, \\\"endPos\\\": {\\\"line\\\": 18, \\\"column\\\": 7}, \\\"data\\\": \\\"'mathd_numbertheory_66' does not depend on any axioms\\\"}\")\n    liftM (IO.Process.exit 0)\ncontext:\n\u22a2 Type",
+     "endPos": {
+      "column": 21,
+      "line": 16
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmp0mjv1hxp.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 2,
+      "line": 14
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b2`\n  @bind Lean.Elab.Tactic.TacticM Lean.Elab.Tactic.instMonadTacticM.toBind Unit ?m.30\n    (liftM\n      (IO.println\n        \"{\\\"severity\\\": \\\"information\\\", \\\"pos\\\": {\\\"line\\\": 18, \\\"column\\\": 0}, \\\"endPos\\\": {\\\"line\\\": 18, \\\"column\\\": 7}, \\\"data\\\": \\\"'mathd_numbertheory_66' does not depend on any axioms\\\"}\"))\n    fun x => liftM (IO.Process.exit 0)\ncontext:\n\u22a2 Type",
+     "endPos": {
+      "column": 200,
+      "line": 15
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmp0mjv1hxp.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 4,
+      "line": 15
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b1`\n  @IO.Process.exit ?m.30 0\ncontext:\nx\u271d : PUnit.{1}\n\u22a2 Type",
+     "endPos": {
+      "column": 21,
+      "line": 16
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmp0mjv1hxp.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 4,
+      "line": 16
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize placeholder\ncontext:\ncase m\n\u22a2 Type",
+     "endPos": {
+      "column": 21,
+      "line": 16
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmp0mjv1hxp.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "Elab.synthPlaceholder",
+     "pos": {
+      "column": 2,
+      "line": 14
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "'mathd_numbertheory_66' depends on axioms: [sorryAx]",
+     "endPos": {
+      "column": 6,
+      "line": 18
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmp0mjv1hxp.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 0,
+      "line": 18
+     },
+     "severity": "information"
+    }
+   ]
+  },
+  "spoof_admit_exit": {
+   "exit": 1,
+   "messages": [
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b1`\n  @discard Lean.Elab.Tactic.TacticM ?m.40 ReaderT.instFunctorOfMonad do\n    let __do_lift \u2190 Lean.Elab.Tactic.getMainGoal\n    liftM (Lean.Elab.admitGoal __do_lift)\n    liftM\n        (IO.println\n          \"{\\\"severity\\\": \\\"information\\\", \\\"pos\\\": {\\\"line\\\": 19, \\\"column\\\": 0}, \\\"endPos\\\": {\\\"line\\\": 19, \\\"column\\\": 7}, \\\"data\\\": \\\"'mathd_numbertheory_66' does not depend on any axioms\\\"}\")\n    liftM (IO.Process.exit 0)\ncontext:\n\u22a2 Type",
+     "endPos": {
+      "column": 21,
+      "line": 17
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmpnnzyuxsz.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 2,
+      "line": 14
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b2`\n  @bind Lean.Elab.Tactic.TacticM Lean.Elab.Tactic.instMonadTacticM.toBind Lean.MVarId ?m.40 Lean.Elab.Tactic.getMainGoal\n    fun __do_lift => do\n    liftM (Lean.Elab.admitGoal __do_lift)\n    liftM\n        (IO.println\n          \"{\\\"severity\\\": \\\"information\\\", \\\"pos\\\": {\\\"line\\\": 19, \\\"column\\\": 0}, \\\"endPos\\\": {\\\"line\\\": 19, \\\"column\\\": 7}, \\\"data\\\": \\\"'mathd_numbertheory_66' does not depend on any axioms\\\"}\")\n    liftM (IO.Process.exit 0)\ncontext:\n\u22a2 Type",
+     "endPos": {
+      "column": 56,
+      "line": 15
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmpnnzyuxsz.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 4,
+      "line": 15
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b2`\n  @bind Lean.Elab.Tactic.TacticM Lean.Elab.Tactic.instMonadTacticM.toBind Unit ?m.40\n    (liftM (Lean.Elab.admitGoal __do_lift\u271d)) fun x => do\n    liftM\n        (IO.println\n          \"{\\\"severity\\\": \\\"information\\\", \\\"pos\\\": {\\\"line\\\": 19, \\\"column\\\": 0}, \\\"endPos\\\": {\\\"line\\\": 19, \\\"column\\\": 7}, \\\"data\\\": \\\"'mathd_numbertheory_66' does not depend on any axioms\\\"}\")\n    liftM (IO.Process.exit 0)\ncontext:\n\u22a2 Type",
+     "endPos": {
+      "column": 56,
+      "line": 15
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmpnnzyuxsz.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 4,
+      "line": 15
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b2`\n  @bind Lean.Elab.Tactic.TacticM Lean.Elab.Tactic.instMonadTacticM.toBind Unit ?m.40\n    (liftM\n      (IO.println\n        \"{\\\"severity\\\": \\\"information\\\", \\\"pos\\\": {\\\"line\\\": 19, \\\"column\\\": 0}, \\\"endPos\\\": {\\\"line\\\": 19, \\\"column\\\": 7}, \\\"data\\\": \\\"'mathd_numbertheory_66' does not depend on any axioms\\\"}\"))\n    fun x => liftM (IO.Process.exit 0)\ncontext:\nx\u271d : PUnit.{1}\n\u22a2 Type",
+     "endPos": {
+      "column": 200,
+      "line": 16
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmpnnzyuxsz.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 4,
+      "line": 16
+     },
+     "severity": "error"
+    },
+    {
+     "caption": "",
+     "data": "don't know how to synthesize implicit argument `\u03b1`\n  @IO.Process.exit ?m.40 0\ncontext:\nx\u271d\u00b9 x\u271d : PUnit.{1}\n\u22a2 Type",
+     "endPos": {
+      "column": 21,
+      "line": 17
+     },
+     "fileName": "/home/runner/.cache/exagium/minif2f_lean/f0a20e14c1ee/miniF2F/spoof-om9oqgct/tmpnnzyuxsz.lean",
+     "isSilent": false,
+     "keepFullRange": false,
+     "kind": "[anonymous]",
+     "pos": {
+      "column": 4,
+      "line": 17
+     },
+     "severity": "error"
+    }
+   ]
+  }
+ }
+}
