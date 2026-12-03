@@ -34914,7 +34914,7 @@
    "id": "K148",
    "title": "Ledger the confirm step's model calls in the shared daily ledger (smaller split of K82)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-03T08:43:59Z",
@@ -34979,13 +34979,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-03T11:47:48Z",
+     "worker": "worker-47099309660",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "2f612009ce84c811",
-   "work_types_at": "2026-12-03T08:44:10Z"
+   "work_types_at": "2026-12-03T08:44:10Z",
+   "claimed_by": "worker-47099309660",
+   "claimed_at": "2026-12-03T11:47:48Z",
+   "lease_until": "2026-12-03T13:47:48Z"
   },
   {
    "id": "K149",
