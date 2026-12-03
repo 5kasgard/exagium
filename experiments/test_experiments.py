@@ -457,5 +457,16 @@ class GraphGrade(unittest.TestCase):
         self.assertEqual(G.rule({"error": "install failed: x"})["verdict"], "invalid")
 
 
+class Minif2fHeldout(unittest.TestCase):
+    def test_rule(self):
+        import minif2f_heldout as H
+        base = {"results": [{"name": f"s{i}", "checked": False, "error": None} for i in range(244)]}
+        self.assertEqual(H.rule(base)["verdict"], "fails")
+        self.assertEqual(H.rule({"results": []})["verdict"], "invalid")
+        base["results"][0]["checked"] = True
+        self.assertEqual(H.rule(base)["verdict"], "holds")
+        base["results"][1]["error"] = "harness fault"
+        self.assertEqual(H.rule(base)["verdict"], "invalid")
+
 if __name__ == "__main__":
     unittest.main()
