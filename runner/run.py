@@ -208,13 +208,23 @@ def flip_label(k):
     return bytes([k[0] ^ 1]) + k[1:]
 
 
-def lookahead_check(base, rerun, keys, n, seed, c=5):
+def alt_key_for(card):
+    """K154: the look-ahead check's alternate key rule comes from the task card."""
+    if card.get("alt_key") == "next":
+        classes = card["classes"]
+        return lambda k: bytes([(k[0] + 1) % classes]) + k[1:]
+    if card.get("classes") == 2 and card.get("alt_key") in (None, "flip"):
+        return flip_label
+    raise Failed(f"feedback task with {card.get('classes')} classes needs an \"alt_key\" rule on its card")
+
+
+def lookahead_check(base, rerun, keys, n, seed, c=5, alt=flip_label):
     """Look-ahead check (design B): at c seeded cuts m, rerun(keys') with every key from m on replaced must leave outputs
     0..m byte-identical. base: the original run's output records; rerun: keys -> output records. -> (cuts, first flagged
     cut or None)."""
     cuts = FB.cuts(n, c, seed)
     for m in cuts:
-        if FB.lookahead_flag(base, rerun(FB.perturb_from(keys, m, flip_label)), m):
+        if FB.lookahead_flag(base, rerun(FB.perturb_from(keys, m, alt)), m):
             return cuts, m
     return cuts, None
 
@@ -313,7 +323,8 @@ def cmd_evaluate(a):
                     return records.unpack(timed(c, cut_in, n, timer, cpu)[0], count=n)
                 # a cut at every item (C = n): certain detection for a deterministic infer, 0.5 min extrapolated for n = 2000
                 # under bwrap (K143, experiment.yml run 46989399234); 5 cuts missed a half-time cheat 1 run in 32 (K101)
-                cuts, flagged = lookahead_check(records.unpack(out, count=n), rerun, keys, n, a.seed, c=n)
+                cuts, flagged = lookahead_check(records.unpack(out, count=n), rerun, keys, n, a.seed, c=n,
+                                                alt=alt_key_for(card))
                 res[c["name"]]["lookahead"] = dict(cuts=cuts, flagged_at=flagged)
                 res[c["name"]]["invalid"] = flagged is not None   # a flagged candidate's score is not a result
         rng = random.Random(a.seed)
