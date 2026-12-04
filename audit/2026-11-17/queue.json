@@ -37148,7 +37148,7 @@
    "id": "R129",
    "title": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualifica",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K156",
    "generated_at": "2026-12-04T21:42:46Z",
@@ -37181,13 +37181,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.836; controls 0.989/0.002"
+    },
+    {
+     "at": "2026-12-04T21:43:22Z",
+     "worker": "worker-47431299744",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "bf9a14922c172da5",
-   "work_types_at": "2026-12-04T21:43:07Z"
+   "work_types_at": "2026-12-04T21:43:07Z",
+   "claimed_by": "worker-47431299744",
+   "claimed_at": "2026-12-04T21:43:22Z",
+   "lease_until": "2026-12-04T23:43:22Z"
   },
   {
    "id": "R130",
