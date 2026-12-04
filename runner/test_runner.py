@@ -320,6 +320,16 @@ class FeedbackMode(unittest.TestCase):
         self.assertEqual(R.flip_label(b"\x00ab"), b"\x01ab")
         self.assertEqual(R.flip_label(b"\x01"), b"\x00")
 
+    def test_alt_key_for_binary_defaults_to_flip(self):
+        self.assertIs(R.alt_key_for({"classes": 2}), R.flip_label)
+
+    def test_alt_key_for_next_advances_the_label_modulo_classes(self):
+        self.assertEqual(R.alt_key_for({"classes": 3, "alt_key": "next"})(b"\x02ab"), b"\x00ab")
+
+    def test_alt_key_for_rejects_a_non_binary_card_without_a_rule(self):
+        with self.assertRaises(R.Failed):
+            R.alt_key_for({"classes": 3})
+
 
 class DigestsFreezeFeedback(unittest.TestCase):
     """K149: a test-split plan must freeze runner/feedback.py, which cmd_evaluate imports and runs."""
