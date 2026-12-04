@@ -35988,18 +35988,18 @@
    "id": "R127",
    "title": "On PDEBench or comparable PDE surrogate benchmarks, what are the best published normalized errors per equation, and which tasks fit training and inference on a 2-core CPU within an hour?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
    "research": {
-    "question": "On PDEBench or comparable PDE surrogate benchmarks, what are the best published normalized errors per equation, and which tasks fit training and inference on a 2-core CPU within an hour?",
+    "question": "What normalized RMSE values does the PDEBench paper report for FNO and U-Net on the 1D Burgers and 1D advection tasks?",
     "queries": [
-     "PDEBench benchmark results normalized RMSE",
-     "Fourier neural operator PDEBench baseline errors",
-     "neural PDE surrogate benchmark CPU training cost",
-     "PDEArena benchmark results",
-     "1D Burgers advection surrogate model benchmark error"
+     "PDEBench 1D Burgers normalized RMSE FNO",
+     "PDEBench advection task U-Net nRMSE table",
+     "PDEBench original paper full text results",
+     "FNO U-Net PDEBench leaderboard 1D",
+     "PDEBench Burgers advection baseline errors"
     ]
    },
    "touches": [
@@ -36038,13 +36038,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T09:40:45Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The search returned general benchmark papers without the per-equation error tables, and the CPU-within-an-hour feasibility part is a local measurement rather than something published work can answer, so the question needs narrowing to the reported PDEBench 1D error values."
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "3f9995649ee69850",
-   "work_types_at": "2026-12-04T09:14:25Z"
+   "work_types_at": "2026-12-04T09:14:25Z",
+   "research_history": [
+    {
+     "question": "On PDEBench or comparable PDE surrogate benchmarks, what are the best published normalized errors per equation, and which tasks fit training and inference on a 2-core CPU within an hour?",
+     "queries": [
+      "PDEBench benchmark results normalized RMSE",
+      "Fourier neural operator PDEBench baseline errors",
+      "neural PDE surrogate benchmark CPU training cost",
+      "PDEArena benchmark results",
+      "1D Burgers advection surrogate model benchmark error"
+     ]
+    }
+   ]
   },
   {
    "id": "R120",
