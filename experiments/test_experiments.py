@@ -445,6 +445,13 @@ class GraphGrade(unittest.TestCase):
         a = GT.answer(G.seeded(q), [])
         self.assertEqual((a["Q5"], sorted(a["Q7"]), a["Q6"]), (["ZZ2"], ["ZZ3", "ZZ4"], ["ZZ2->ZZ9 (blocked_by)"]))
 
+    def test_code_triples(self):
+        import graph_grade as G
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "a.py"), "w").write("import b\n")
+            open(os.path.join(d, "b.py"), "w").write("")
+            self.assertEqual(G.code_triples(d), [("a.py", "imports", "b.py")])
+
     def test_rule(self):
         import graph_grade as G
         a = lambda n: {f"Q{i}": ("right" if i <= n else "not covered") for i in range(1, 11)}
