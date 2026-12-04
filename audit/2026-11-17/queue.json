@@ -35413,7 +35413,7 @@
   {
    "kind": "fix",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -35459,11 +35459,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/365",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47442061662",
+     "edits": 5,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47442061662",
+     "at": "2026-12-04T22:59:40Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-47442061662",
-   "claimed_at": "2026-12-04T22:53:19Z",
-   "lease_until": "2026-12-05T00:53:19Z"
+   ]
   },
   {
    "id": "Q93",
