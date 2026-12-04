@@ -35277,14 +35277,14 @@
    "title": "Runner feedback mode: two edges before any non-binary or slow online-* task (alt key on the task card; budget check for cuts at every item)",
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "blocked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
    "value": "medium",
    "blocked_by": [
-    "K144",
-    "K149"
+    "K154",
+    "K155"
    ],
    "touches": [
     "runner/run.py",
@@ -35305,6 +35305,14 @@
      "outcome": "filed",
      "from": null,
      "to": "open"
+    },
+    {
+     "at": "2026-12-04T08:44:38Z",
+     "worker": "claude-shift-2026-12-04-0840Z",
+     "result": "Split into worker-sized code items K154 (alt key from the card) and K155 (budget stop); K144 and K149 are done (ledger entry 10; PR #354), so the run.py freeze no longer holds. The splitter found nothing worker-sized because K150 carried no code field. Close K150 when both are done.",
+     "outcome": "decide_blocked",
+     "from": "open",
+     "to": "blocked"
     }
    ],
    "work_types": {
@@ -35315,6 +35323,77 @@
    "work_types_key": "d5a4552fb660ed7d",
    "work_types_at": "2026-12-03T11:46:53Z",
    "split_tried": "2026-12-04T05:59:27Z"
+  },
+  {
+   "kind": "fix",
+   "severity": "minor",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "split_from": "K150",
+   "filed_at": "2026-12-04T09:05:00Z",
+   "touches": [
+    "runner/run.py",
+    "runner/test_runner.py"
+   ],
+   "code": {
+    "files": [
+     "runner/run.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/feedback.py",
+     "tasks/drift/card.json"
+    ]
+   },
+   "id": "K154",
+   "blocked_by": [],
+   "title": "Runner feedback mode: the look-ahead check's alternate key comes from the task card (refuse a non-binary feedback task with no rule)",
+   "refs": [
+    "queue K150 part (1)",
+    "runner/run.py flip_label (:206), lookahead_check (:211-219), call at :316",
+    "tasks/drift/card.json ('classes': 2)"
+   ],
+   "next": "In runner/run.py add a pure function alt_key_for(card) that returns the key-perturbing function for the look-ahead check: if card.get('alt_key') == 'next', return a function mapping k to bytes([(k[0] + 1) % card['classes']]) + k[1:]; elif card.get('classes') == 2 (and no 'alt_key', or 'alt_key' == 'flip'), return flip_label; otherwise raise Failed(f\"feedback task with {card.get('classes')} classes needs an \\\"alt_key\\\" rule on its card\"). Give lookahead_check a keyword parameter alt=flip_label and use it in place of flip_label inside it (default keeps every existing caller unchanged). At the call in the feedback branch (the line `cuts, flagged = lookahead_check(..., c=n)`), pass alt=alt_key_for(card). Tests: add methods to class FeedbackMode in runner/test_runner.py: alt_key_for({'classes': 2}) is R.flip_label; alt_key_for({'classes': 3, 'alt_key': 'next'})(b'\\x02ab') == b'\\x00ab'; alt_key_for({'classes': 3}) raises R.Failed. No other file changed."
+  },
+  {
+   "kind": "fix",
+   "severity": "minor",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "split_from": "K150",
+   "filed_at": "2026-12-04T09:05:00Z",
+   "touches": [
+    "runner/run.py",
+    "runner/test_runner.py"
+   ],
+   "code": {
+    "files": [
+     "runner/run.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/feedback.py",
+     "tasks/drift/card.json"
+    ]
+   },
+   "id": "K155",
+   "blocked_by": [
+    "K154"
+   ],
+   "title": "Runner feedback mode: stop the look-ahead check when its cuts would run past the job budget",
+   "refs": [
+    "queue K150 part (2)",
+    "runner/run.py lookahead_check (:211-219), call at :316 (c = n)",
+    "K143: 0.5 min extrapolated for n = 2000 under bwrap (experiment.yml run 46989399234)",
+    "tests.yml/gate.yml timeout 60 min"
+   ],
+   "next": "In runner/run.py add `import time` to the imports if absent, a constant LOOKAHEAD_BUDGET_S = 3000 (50 min, under the 60-min job timeout of tests.yml and gate.yml) and two keyword parameters to lookahead_check: budget_s=None and clock=time.monotonic. Time the first rerun inside the loop over cuts with clock(); if budget_s is not None and that time x len(cuts) > budget_s, raise Failed('invalid: look-ahead check exceeds budget') before the second rerun. Pass budget_s=LOOKAHEAD_BUDGET_S at the feedback-branch call. Tests in class FeedbackMode (runner/test_runner.py): with a fake clock that advances 10.0 per call, N = 10 items, c = 10 and budget_s = 50, lookahead_check raises R.Failed whose message contains 'exceeds budget'; with budget_s=None the existing honest stub is not flagged (as test_honest_never_flagged_cheats_always_flagged). No other file changed."
   },
   {
    "id": "Q93",
