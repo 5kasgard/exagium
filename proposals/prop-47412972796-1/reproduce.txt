@@ -1,0 +1,11 @@
+FAILED: prop-47412972796-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 227, in <module>
+    main()
+  File "/w/train.py", line 207, in main
+    grads = model.backward(cache, dlogits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 128, in backward
+    dW_conv[fs_idx] += dconv[:, i, :].T @ window
+ValueError: operands could not be broadcast together with shapes (64,32,3) (64,96) (64,32,3) 
+
