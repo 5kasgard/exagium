@@ -36062,7 +36062,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "parked",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36197,6 +36197,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-04T05:51:52Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "Resized to worker/indicators.py: the parked cause was a refused path (audit/ in code_job REFUSE), not item size; the 4 failures were in prepare, before any draft.",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
