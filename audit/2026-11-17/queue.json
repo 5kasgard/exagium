@@ -35999,7 +35999,7 @@
    "id": "R127",
    "title": "On PDEBench or comparable PDE surrogate benchmarks, what are the best published normalized errors per equation, and which tasks fit training and inference on a 2-core CPU within an hour?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
@@ -36055,6 +36055,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The search returned general benchmark papers without the per-equation error tables, and the CPU-within-an-hour feasibility part is a local measurement rather than something published work can answer, so the question needs narrowing to the reported PDEBench 1D error values."
+    },
+    {
+     "at": "2026-12-04T09:41:40Z",
+     "worker": "worker-47308850854",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -36073,7 +36081,10 @@
       "1D Burgers advection surrogate model benchmark error"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-47308850854",
+   "claimed_at": "2026-12-04T09:41:40Z",
+   "lease_until": "2026-12-04T11:41:40Z"
   },
   {
    "id": "R120",
