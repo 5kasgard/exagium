@@ -1,0 +1,12 @@
+FAILED: prop-47433403167-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    logits, caches, _ = forward(X_batch)
+                        ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in forward
+    x_emb = embed[X_batch[:, t_step]]  # (B, E)
+            ~~~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: index 117 is out of bounds for axis 0 with size 65
+
