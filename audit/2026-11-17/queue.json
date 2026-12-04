@@ -37061,7 +37061,7 @@
    "id": "K158",
    "title": "Code triples from graph_grade.import_edges",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T21:39:08Z",
@@ -37125,13 +37125,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #360 not merged: model verdict: reject; model: code_triples does not deduplicate: it sorts the output of import_edges directly, so duplicate edges would appear in the result even though the item requires no duplicates, and the test does not cover this case."
+    },
+    {
+     "at": "2026-12-04T21:43:17Z",
+     "worker": "worker-47431303438",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "731c0329c3959b92",
-   "work_types_at": "2026-12-04T21:43:07Z"
+   "work_types_at": "2026-12-04T21:43:07Z",
+   "claimed_by": "worker-47431303438",
+   "claimed_at": "2026-12-04T21:43:17Z",
+   "lease_until": "2026-12-04T23:43:17Z"
   },
   {
    "id": "R129",
