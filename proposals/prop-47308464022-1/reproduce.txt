@@ -1,0 +1,9 @@
+FAILED: prop-47308464022-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    np.add.at(grad_emb, buckets, probs[i:i+1])  # shape (1,D) broadcasts
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: array is not broadcastable to correct shape
+
