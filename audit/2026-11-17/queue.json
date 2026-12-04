@@ -36062,7 +36062,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36213,6 +36213,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/356",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47277469174",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47277469174",
+     "at": "2026-12-04T05:58:23Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -36220,10 +36235,7 @@
     "analysis": 0.346
    },
    "work_types_key": "afec5e4d5c868eb7",
-   "work_types_at": "2026-12-03T23:54:14Z",
-   "claimed_by": "worker-47277469174",
-   "claimed_at": "2026-12-04T05:56:17Z",
-   "lease_until": "2026-12-04T07:56:17Z"
+   "work_types_at": "2026-12-03T23:54:14Z"
   }
  ],
  "batches": [
