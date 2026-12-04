@@ -37522,6 +37522,40 @@
      "to": "escalated"
     }
    ]
+  },
+  {
+   "id": "K161",
+   "title": "Table arm: add informs and touches columns to the table renderer",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P21",
+   "generated_at": "2026-12-04T23:13:13Z",
+   "code": {
+    "files": [
+     "experiments/graph_truth.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_grade.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "experiments/graph_truth.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In the table renderer in graph_truth.py, add an 'informs' column and a 'touches' column to the table each item row is written with, filled from the item's informs and touches fields (empty list when absent), so the table arm can answer questions about those links. Add a test in experiments/test_experiments.py that renders a one-item fixture with informs=['P21'] and touches=['worker/tier.py'] and checks both values appear in the matching columns. Test: python3 -m unittest experiments/test_experiments.py passes.",
+   "refs": [
+    "queue P21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
