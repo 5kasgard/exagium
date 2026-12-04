@@ -35389,7 +35389,12 @@
      "from": "review",
      "to": "review"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.991
+   },
+   "work_types_key": "bc9ac40f4d7e8381",
+   "work_types_at": "2026-12-04T09:14:25Z"
   },
   {
    "kind": "fix",
@@ -35426,7 +35431,12 @@
     "K143: 0.5 min extrapolated for n = 2000 under bwrap (experiment.yml run 46989399234)",
     "tests.yml/gate.yml timeout 60 min"
    ],
-   "next": "In runner/run.py add `import time` to the imports if absent, a constant LOOKAHEAD_BUDGET_S = 3000 (50 min, under the 60-min job timeout of tests.yml and gate.yml) and two keyword parameters to lookahead_check: budget_s=None and clock=time.monotonic. Time the first rerun inside the loop over cuts with clock(); if budget_s is not None and that time x len(cuts) > budget_s, raise Failed('invalid: look-ahead check exceeds budget') before the second rerun. Pass budget_s=LOOKAHEAD_BUDGET_S at the feedback-branch call. Tests in class FeedbackMode (runner/test_runner.py): with a fake clock that advances 10.0 per call, N = 10 items, c = 10 and budget_s = 50, lookahead_check raises R.Failed whose message contains 'exceeds budget'; with budget_s=None the existing honest stub is not flagged (as test_honest_never_flagged_cheats_always_flagged). No other file changed."
+   "next": "In runner/run.py add `import time` to the imports if absent, a constant LOOKAHEAD_BUDGET_S = 3000 (50 min, under the 60-min job timeout of tests.yml and gate.yml) and two keyword parameters to lookahead_check: budget_s=None and clock=time.monotonic. Time the first rerun inside the loop over cuts with clock(); if budget_s is not None and that time x len(cuts) > budget_s, raise Failed('invalid: look-ahead check exceeds budget') before the second rerun. Pass budget_s=LOOKAHEAD_BUDGET_S at the feedback-branch call. Tests in class FeedbackMode (runner/test_runner.py): with a fake clock that advances 10.0 per call, N = 10 items, c = 10 and budget_s = 50, lookahead_check raises R.Failed whose message contains 'exceeds budget'; with budget_s=None the existing honest stub is not flagged (as test_honest_never_flagged_cheats_always_flagged). No other file changed.",
+   "work_types": {
+    "code_change": 0.995
+   },
+   "work_types_key": "1b1e34da5e1062c3",
+   "work_types_at": "2026-12-04T09:14:25Z"
   },
   {
    "id": "Q93",
@@ -35880,7 +35890,12 @@
       "model predictive control benchmark suite CPU"
      ]
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.993
+   },
+   "work_types_key": "1ce7281d2cbc86b0",
+   "work_types_at": "2026-12-04T09:14:25Z"
   },
   {
    "id": "R126",
@@ -35937,7 +35952,12 @@
      "from": "in progress",
      "to": "escalated"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.995
+   },
+   "work_types_key": "9c0e465f299bca00",
+   "work_types_at": "2026-12-04T09:14:25Z"
   },
   {
    "id": "R127",
@@ -35994,7 +36014,12 @@
      "from": "in progress",
      "to": "escalated"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.994
+   },
+   "work_types_key": "3f9995649ee69850",
+   "work_types_at": "2026-12-04T09:14:25Z"
   },
   {
    "id": "R120",
@@ -36746,7 +36771,12 @@
      "outcome": "accept",
      "result": "decision model p=0.920; controls 0.982/0.003"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.991
+   },
+   "work_types_key": "66691fab6aa1aaa6",
+   "work_types_at": "2026-12-04T09:14:25Z"
   }
  ],
  "batches": [
