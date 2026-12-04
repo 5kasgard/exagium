@@ -35380,6 +35380,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-04T08:58:47Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #358 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model: The diff adds alt_key_for with the specified three branches, threads an alt=flip_label keyword through lookahead_check with the default preserving existing callers, passes alt=alt_key_for(card) at the feedback call site, and adds the three requested tests, with no network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ]
   },
