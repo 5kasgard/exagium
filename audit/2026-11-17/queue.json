@@ -37061,7 +37061,7 @@
    "id": "K158",
    "title": "Code triples from graph_grade.import_edges",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T21:39:08Z",
@@ -37133,16 +37133,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/361",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47431303438",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47431303438",
+     "at": "2026-12-04T21:45:08Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "731c0329c3959b92",
-   "work_types_at": "2026-12-04T21:43:07Z",
-   "claimed_by": "worker-47431303438",
-   "claimed_at": "2026-12-04T21:43:17Z",
-   "lease_until": "2026-12-04T23:43:17Z"
+   "work_types_at": "2026-12-04T21:43:07Z"
   },
   {
    "id": "R129",
