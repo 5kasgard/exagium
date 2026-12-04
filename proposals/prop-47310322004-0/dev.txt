@@ -1,0 +1,15 @@
+FAILED: prop-47310322004-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 121, in main
+    params = train_model(Z_train, y_train, H, rng, epochs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 64, in train_model
+    g = sg(z @ W1 + b1)
+        ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in sg
+    P[np.arange(len(y)), y] -= 1.0
+    ~^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 64 is out of bounds for axis 0 with size 64
+
