@@ -36063,7 +36063,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36229,6 +36229,15 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-04T08:43:04Z",
+     "worker": "claude-shift-2026-12-04-0840Z",
+     "result": "PR #356 read and merged (main 3b3d1fa83): net_by_group matches the spec (GROUPS reused, binary and non-code skipped); test_worker 159 OK on the PR merged with main; not a guard path.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done",
+     "where": "https://github.com/5kasgard/exagium/pull/356"
     }
    ],
    "work_types": {
