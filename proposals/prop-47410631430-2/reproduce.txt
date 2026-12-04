@@ -1,0 +1,9 @@
+FAILED: prop-47410631430-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 253, in <module>
+    main()
+  File "/w/train.py", line 146, in main
+    lin_scores = bias + np.sum(linear[:, xb.T], axis=1).T  # (b, C)
+                               ~~~~~~^^^^^^^^^
+IndexError: index 36 is out of bounds for axis 1 with size 14
+

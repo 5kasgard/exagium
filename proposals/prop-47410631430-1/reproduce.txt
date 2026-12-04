@@ -1,0 +1,15 @@
+FAILED: prop-47410631430-1 on text: train.py exited 1:
+Precomputing hashes for 24000 examples...
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 53, in main
+    all_hashes = [compute_hashes(X[i], MAX_N, D) for i in range(N)]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in compute_hashes
+    hashes.append(fnv1a_hash(context[start:start+n], mod))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 26, in fnv1a_hash
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
