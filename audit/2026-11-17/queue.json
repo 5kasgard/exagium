@@ -37044,7 +37044,7 @@
    "id": "K158",
    "title": "Code triples from graph_grade.import_edges",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T21:39:08Z",
@@ -37072,7 +37072,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-04T21:39:10Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.716; controls 0.995/0.003"
+    }
+   ]
   }
  ],
  "batches": [
