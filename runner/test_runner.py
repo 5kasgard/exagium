@@ -321,5 +321,20 @@ class FeedbackMode(unittest.TestCase):
         self.assertEqual(R.flip_label(b"\x01"), b"\x00")
 
 
+class DigestsFreezeFeedback(unittest.TestCase):
+    """K149: a test-split plan must freeze runner/feedback.py, which cmd_evaluate imports and runs."""
+    def test_feedback_is_digested(self):
+        import run as R
+        with tempfile.TemporaryDirectory() as d:
+            for f in R.CODE:
+                open(os.path.join(d, f), "wb").close()
+            t = {"name": "t", "checker": __file__, "card_path": __file__, "card": {"data": {}}}
+            out = R.digests(t, [{"dir": d}])
+        want = os.path.join(R.HERE, "feedback.py")
+        got = [x for x in out if x["name"] == "runner/feedback.py"]
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["sha256"], R.sha_file(want))
+
+
 if __name__ == "__main__":
     unittest.main()
