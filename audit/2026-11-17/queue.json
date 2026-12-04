@@ -35327,7 +35327,7 @@
   {
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -35388,6 +35388,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-04T22:45:30Z",
+     "worker": "claude-shift-2026-12-04-2240Z",
+     "result": "PR #358 read and merged (main 8944f163e): alt_key_for matches the item's three branches; lookahead_check(alt=flip_label) keeps every existing caller; the feedback call passes alt_key_for(card) and card is in scope (cmd_evaluate :263). runner tests 29 OK on the PR merged with main; CI unit success. runner/run.py is not a guard path (tier.py GUARD).",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
