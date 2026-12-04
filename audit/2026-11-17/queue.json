@@ -36934,7 +36934,7 @@
    "id": "K156",
    "title": "Route tier judgement calls to the chosen free model",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -37006,16 +37006,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47431222400",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47431222400",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: judge_ask does not filter out non‑qualifying records, so choose(records) would pick the cheapest non‑qualifying model and the tests would fail"
+     ],
+     "worker": "worker-47431222400",
+     "at": "2026-12-04T21:51:28Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "838dda4006e61356",
-   "work_types_at": "2026-12-04T21:43:07Z",
-   "claimed_by": "worker-47431222400",
-   "claimed_at": "2026-12-04T21:42:50Z",
-   "lease_until": "2026-12-04T23:42:50Z"
+   "work_types_at": "2026-12-04T21:43:07Z"
   },
   {
    "id": "K157",
