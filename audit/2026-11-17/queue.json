@@ -37349,7 +37349,7 @@
    "id": "K159",
    "title": "Parse strace -f output into a syscall set",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-04T22:30:10Z",
@@ -37417,16 +37417,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47443028776",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47443028776",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The test imports strace_set as a top‑level module, but the file is placed in runner/strace_set.py , so the import will fail."
+     ],
+     "worker": "worker-47443028776",
+     "at": "2026-12-04T23:04:26Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "0a15ffc14d0ae367",
-   "work_types_at": "2026-12-04T22:30:17Z",
-   "claimed_by": "worker-47443028776",
-   "claimed_at": "2026-12-04T23:00:18Z",
-   "lease_until": "2026-12-05T01:00:18Z"
+   "work_types_at": "2026-12-04T22:30:17Z"
   },
   {
    "id": "K160",
