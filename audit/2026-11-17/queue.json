@@ -37278,7 +37278,7 @@
    "id": "K159",
    "title": "Parse strace -f output into a syscall set",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-04T22:30:10Z",
@@ -37308,7 +37308,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-04T22:30:12Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.987; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
