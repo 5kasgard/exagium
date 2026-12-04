@@ -36706,6 +36706,39 @@
    },
    "work_types_key": "4265998b09422f3d",
    "work_types_at": "2026-12-04T05:59:34Z"
+  },
+  {
+   "id": "R128",
+   "title": "Which published techniques enforce a per-iteration time budget on look-ahead or speculative reruns in automated feedback/test systems, and how do they estimate ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K155",
+   "generated_at": "2026-12-04T09:14:12Z",
+   "research": {
+    "question": "Which published techniques enforce a per-iteration time budget on look-ahead or speculative reruns in automated feedback/test systems, and how do they estimate whether continuing would exceed a fixed job timeout?",
+    "queries": [
+     "time budget look-ahead speculative rerun test feedback system",
+     "iterative deepening time budget pruning search algorithm",
+     "estimate remaining cost abort before exceeding job timeout CI",
+     "monotonic clock enforce execution budget speculative checks",
+     "adaptive look-ahead cost budget automated testing"
+    ]
+   },
+   "touches": [
+    "research/cards/R128.md"
+   ],
+   "refs": [
+    "queue K155",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K155. Why: Published results on budgeted look-ahead and cost estimation will validate whether raising Failed before the second rerun is a sound, standard way to keep runner feedback under the 60-minute job timeo",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
