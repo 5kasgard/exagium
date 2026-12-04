@@ -1,0 +1,12 @@
+FAILED: prop-47278839185-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 135, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    logits, cache = forward(Xb)
+                    ^^^^^^^^^^^
+  File "/w/train.py", line 58, in forward
+    e = emb[Xb]                       # numpy advanced indexing
+        ~~~^^^^
+IndexError: index 51 is out of bounds for axis 0 with size 14
+

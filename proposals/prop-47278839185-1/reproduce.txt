@@ -1,0 +1,17 @@
+FAILED: prop-47278839185-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    train_epoch(X_train, y_train, W, lr_candidate, L2, BATCH, rng)
+  File "/w/train.py", line 78, in train_epoch
+    feat_indices = compute_feature_indices(context, hash_size)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in compute_feature_indices
+    idx = hash32((0, pos, b)) & (hash_size - 1)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 26, in hash32
+    h ^= x + 0x9e3779b9 + ((h << 6) & 0xffffffff) + (h >> 2)
+         ~~^~~~~~~~~~~~
+OverflowError: Python integer 2654435769 out of bounds for uint8
+
