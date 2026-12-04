@@ -1,0 +1,9 @@
+FAILED: prop-47254167121-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 184, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    h_suf = np.maximum(suf_emb @ W1_suf + b1_suf, 0)          # (B, LMAX, H)
+                       ~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with remapped shapes [original->remapped]: (64,8,32)->(64,newaxis,newaxis) (8,32,64)->(8,newaxis,newaxis)  and requested shape (8,64)
+
