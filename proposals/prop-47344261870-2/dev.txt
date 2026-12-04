@@ -1,0 +1,12 @@
+FAILED: prop-47344261870-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 203, in <module>
+    main()
+  File "/w/train.py", line 166, in main
+    Z_tr = encode_batch(X_tr, encoders, offsets, D)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 53, in encode_batch
+    _, enc, _, _ = rest
+    ^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 4, got 3)
+
