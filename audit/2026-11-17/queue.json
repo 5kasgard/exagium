@@ -35669,7 +35669,7 @@
    "id": "R124",
    "title": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
    "kind": "test",
-   "status": "in progress",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
@@ -35733,6 +35733,19 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "merged",
+     "where": "https://github.com/5kasgard/exagium/pull/359",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47302205166",
+     "edits": 1,
+     "why": [],
+     "worker": "worker-47302205166",
+     "at": "2026-12-04T09:04:50Z",
+     "lost_lease": false,
+     "outcome": "merged",
+     "from": "in progress",
+     "to": "done"
     }
    ],
    "research_history": [
@@ -35746,10 +35759,7 @@
       "small model theorem prover miniF2F compute budget"
      ]
     }
-   ],
-   "claimed_by": "worker-47302205166",
-   "claimed_at": "2026-12-04T08:58:44Z",
-   "lease_until": "2026-12-04T10:58:44Z"
+   ]
   },
   {
    "id": "R125",
