@@ -36976,7 +36976,7 @@
    "id": "K157",
    "title": "Pure sampler for the daily overturn check",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -37002,7 +37002,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-04T21:28:48Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.292; controls 0.998/0.002"
+    }
+   ]
   }
  ],
  "batches": [
