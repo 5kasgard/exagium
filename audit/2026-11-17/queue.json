@@ -35755,7 +35755,7 @@
    "id": "R125",
    "title": "Which closed-loop control benchmarks run in a deterministic CPU simulator in under a minute per episode, and what are the best published returns or tracking errors on them, with sources?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
@@ -35811,6 +35811,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources describe benchmark suites but report no best returns or tracking errors, and the original question bundles too many unanswerable parts (deterministic CPU timing, tokamak, MPC suites), so a narrower CartPole/Pendulum question is one published work can answer."
+    },
+    {
+     "at": "2026-12-04T08:59:10Z",
+     "worker": "worker-47302269854",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "research_history": [
@@ -35824,7 +35832,10 @@
       "model predictive control benchmark suite CPU"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-47302269854",
+   "claimed_at": "2026-12-04T08:59:10Z",
+   "lease_until": "2026-12-04T10:59:10Z"
   },
   {
    "id": "R126",
