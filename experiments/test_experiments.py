@@ -418,6 +418,16 @@ class GraphTruth(unittest.TestCase):
         self.assertEqual(self.g.rule({"answers": a, "control_failures": [], "pilot_commit": "0" * 40, "items": 9, "findings": 4})["verdict"], "holds")
         self.assertEqual(self.g.rule({"answers": {}, "control_failures": []})["verdict"], "invalid")
 
+    def test_table_informs_and_touches(self):
+        items = [dict(id="X", status="open", blocked_by=[], needs="free",
+                      informs=["P21"], touches=["worker/tier.py"])]
+        lines = self.g.table(items).splitlines()
+        header = [c.strip() for c in lines[0].split("|")]
+        row = [c.strip() for c in lines[1].split("|")]
+        cells = dict(zip(header, row))
+        self.assertEqual(cells["informs"], "P21")
+        self.assertEqual(cells["touches"], "worker/tier.py")
+
 
 class GraphGrade(unittest.TestCase):
     """experiments/graph_grade.py: the ast resolver, the seeded queue, F1 and the rule (P35 step 2)."""

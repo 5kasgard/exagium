@@ -127,6 +127,20 @@ def controls(q, a):
     return bad
 
 
+def table(items):
+    """Plain-text table of queue items: one row per item, with informs and touches columns (empty when absent)."""
+    cols = ("id", "status", "blocked_by", "needs", "informs", "touches")
+    rows = [list(cols)]
+    for i in items:
+        rows.append([i.get("id", ""), i.get("status", ""), ", ".join(i.get("blocked_by") or []),
+                     i.get("needs") or "", ", ".join(i.get("informs") or []), ", ".join(i.get("touches") or [])])
+    widths = [max(len(str(r[c])) for r in rows) for c in range(len(cols))]
+    return "\n".join(" | ".join(str(r[c]).ljust(widths[c]) for c in range(len(cols))).rstrip() for r in rows)
+
+
+render_table = table
+
+
 def load(rev=BRANCH):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     show = lambda p: subprocess.run(["git", "show", f"{rev}:{p}"], capture_output=True, text=True, cwd=root, check=True).stdout
