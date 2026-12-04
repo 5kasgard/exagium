@@ -35474,6 +35474,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-04T23:00:36Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #365 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model: The diff adds only the requested import, constant, keyword parameters, first-rerun timing and budget check, passes the budget at the feedback-branch call, and adds the requested fake-clock test, with no network, secrets, deletion, subprocess or eval changes.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ]
   },
