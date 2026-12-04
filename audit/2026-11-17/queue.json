@@ -36934,7 +36934,7 @@
    "id": "K156",
    "title": "Route tier judgement calls to the chosen free model",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -36969,13 +36969,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.772; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-04T21:29:21Z",
+     "worker": "worker-47429039206",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "867adf1fb7885492",
-   "work_types_at": "2026-12-04T21:28:55Z"
+   "work_types_at": "2026-12-04T21:28:55Z",
+   "claimed_by": "worker-47429039206",
+   "claimed_at": "2026-12-04T21:29:21Z",
+   "lease_until": "2026-12-04T23:29:21Z"
   },
   {
    "id": "K157",
