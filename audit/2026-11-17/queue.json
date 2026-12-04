@@ -35031,7 +35031,7 @@
    "title": "runner/run.py digests(): freeze runner/feedback.py too, so a test-split plan covers the labelled-feedback code it runs",
    "kind": "fix",
    "severity": "minor",
-   "status": "waiting on the owner",
+   "status": "done",
    "needs": "free",
    "cost": 0,
    "value": "medium",
@@ -35137,6 +35137,14 @@
      "outcome": "decide_owner",
      "from": "parked",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-04T05:51:12Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "PR #354 merged by the owner (main 2a97c9f92): digests() freezes runner/feedback.py. K150 unblocks.",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
