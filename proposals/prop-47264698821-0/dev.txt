@@ -1,0 +1,9 @@
+FAILED: prop-47264698821-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 76, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    T[j] = enc[j] @ W1  # (256, C)
+           ~~~~~~~^~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 1088 is different from 17)
+
