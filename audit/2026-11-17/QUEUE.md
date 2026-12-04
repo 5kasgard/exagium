@@ -109,40 +109,34 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26a | B3 | K158 | B9 | experiments/graph_grade.py, experiments/test_experiments.py |
 | P26b | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26b | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26b | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26b | B3 | K135 | B1 | experiments/proof_search.py |
 | P26b | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26b | B3 | K158 | B9 | experiments/graph_grade.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26c | B3 | K158 | B9 | experiments/graph_grade.py, experiments/test_experiments.py |
 | P26d | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26d | B3 | Q84 | - | facts/register.json |
 | P26d | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26d | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26d | B3 | K135 | B1 | experiments/proof_search.py |
 | P26d | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26d | B3 | K158 | B9 | experiments/graph_grade.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26e | B3 | K158 | B9 | experiments/graph_grade.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | Q85 | - | worker/research_job.py |
 | P26g | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26g | B3 | K158 | B9 | experiments/graph_grade.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -320,12 +314,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q94) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K158 | B9 |  | minor | high | fix | Code triples from graph_grade.import_edges | Add code_triples(root) to experiments/graph_grade.py. It calls import_edges(root, ...) and returns a sorted list of (source_file, 'imports', target_file) triples, one per resolved repo-file edge, with no duplicates. In experiments/test_experiments.py, add a test that builds a temp folder with a.py importing b.py and checks that code_triples returns exactly [('a.py', 'imports', 'b.py')]. Existing tests must still pass. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P21; worker/split.py |
-
 ## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
@@ -485,7 +473,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (288)
+## Done (289)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -528,6 +516,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | K143 | B3 |  | minor | high | test | Run experiment feedback_cut_cost (K138 step 0: B-exhaustive cost vs design A) | Runs experiments/feedback_cut_cost.py once PR #331 lands on main; its own rule decides (holds: B-exhaustive adopted, K138's design A not built; fails: build A as K138 says; invalid: fix the set-up named in the result and rerun). | queue K138; PR #331; experiments/README.md |
 | K144 | B3 |  | minor | high | test | K101 criterion (3): online-logreg under the feedback mode (cut at every item) on the drift test split, vs K89's 0.915 | Waiting on PR #347 (owner-only: guard-merge, gate.yml accepts drift) and PR #346 (plan, ledger entry 9). Then dispatch gate.yml task=drift cands 'majority label-linear online-logreg' split=test plan=9, grade by the plan's decision rule from test-drift.json, write the verdict entry via ledger/inbox. Do not change any frozen file (run.py, records.py, jail.py, feedback.py, the three candidates, tasks/drift/card.json) before the run. Rule fixed before the run (runner/CONTRACT.md, K101 (3)): the honest reference online-logreg, scored under the labelled-feedback mode with C = N cuts (PR #334) on tasks/drift's test split (n = 2000), is within 0.011 (1 SE) of K89's 0.915: holds -> the mode is the runner's way to score online families (P3 adds online candidates beside the baselines); fails -> keep the mode, investigate the runner/candidate gap first (K99's note: 0.943 from a warm start on the test split alone) and claim no online result. Also reported: flagged (must be none), Ir/item and wall, and the baselines' test scores. Path, as P5d did (ledger entry 5 = plan, entry 8 = result): write the plan entry freezing runner, drift card, built data and the candidates (online-logreg plus the drift card's baselines and floor), then the test-split run, then the result entry. | queue K138; queue K101; queue K89; runner/CONTRACT.md; ledger/entries/000005.json |
 | K151 | B8 |  | minor | high | fix | Count non-blank added code lines per group over 7 days (pure function, new worker/indicators.py) | Create worker/indicators.py (under 80 lines) with GROUPS = {'ops': ['worker/', 'router/', 'fabric/', 'agent/', '.github/'], 'core': ['runner/', 'tasks/', 'counter/', 'probe/', 'record/', 'store/', 'experiments/']} and a pure function parse_added(diff_text) that takes `git log -p --since=7.days` output and returns {path: count of non-blank lines starting with '+' (not '+++')}, plus group_counts(per_path) that sums per GROUPS prefix (paths matching neither are ignored, workflow files under .github/ count as ops). Add a class IndicatorsLines to worker/test_worker.py that feeds a small hand-written diff and asserts the per-group totals: a blank '+' line is not counted, '+++ b/x' headers are not counted, a path under .github/workflows/ lands in ops. Do not wire it to progress_7d yet; progress_7d's location is not in the listed files. | queue Q95; worker/split.py |
+| K158 | B9 |  | minor | high | fix | Code triples from graph_grade.import_edges | Add code_triples(root) to experiments/graph_grade.py. It calls import_edges(root, ...) and returns a sorted list of (source_file, 'imports', target_file) triples, one per resolved repo-file edge, with no duplicates. In experiments/test_experiments.py, add a test that builds a temp folder with a.py importing b.py and checks that code_triples returns exactly [('a.py', 'imports', 'b.py')]. Existing tests must still pass. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P21; worker/split.py |
 | K16 | B1 |  | minor | high | fix | Wider k grid for kNN and tree candidates | In runner/candidates/label-knn/train.py widen the k grid beyond its current upper edge of 15 (for example to 1, 3, 5, 9, 15, 25, 41, 61) so the best k selected on the tuning split is no longer pinned at the grid edge on text and adult. Keep selection on the tuning split only. In runner/test_runner.py add a test that the grid contains values above 15 and that the selected k is taken from the tuning split, not the test split. | queue P3; worker/split.py |
 | K32 | B3 |  | minor | high | fix | Encode the valid-rate keep/switch rule as one pure function | Add a pure function valid_rate_verdict(valid, n) that returns 'keep' or 'switch' using exactly the thresholds written in PLAN.md's keep/switch rule (quote the rule in its docstring, with no other inputs and no I/O). Test: valid_rate_verdict(11, 20) == 'keep' (the first 20 proposals, KEEP unchanged), valid_rate_verdict(16, 26) == 'keep' (the current board), and a case below the switch threshold returns 'switch'. Do not wire it into the batch chain yet. | queue P5; worker/split.py |
 | K53 | B3 |  | minor | high | fix | Parse a 429 reply into a pool reset time (pure function, new module) | Create worker/exhaust.py (under 80 lines, stdlib only) with reset_time(status, headers, now) that takes an HTTP status, a dict of lower-cased response headers, and `now` as epoch seconds (int or float, never a datetime). Return None unless status is 429. Otherwise return now + the first valid number from the retry-after header (seconds), or now + 60 if absent or not a number. Add a class Exhaust to test_worker.py that checks: 429 with retry-after '30' at now=1000 gives 1030; 429 with no header gives 1060; 200 gives None; a non-numeric retry-after gives 1060. The test must not subtract a datetime from a float. PREVIOUS ATTEMPT REJECTED: reviewer: reject: The test imports the module with import exhaust which will not find worker/exhaust.py without adjusting the import path, causing the test to fail.. Do the whole item, with a test. | queue P8; worker/split.py |

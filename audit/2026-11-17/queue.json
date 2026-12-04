@@ -37081,7 +37081,7 @@
    "id": "K158",
    "title": "Code triples from graph_grade.import_edges",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T21:39:08Z",
@@ -37168,6 +37168,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-04T22:45:32Z",
+     "worker": "claude-shift-2026-12-04-2240Z",
+     "result": "PR #361 read and merged (main c85a2e747): code_triples sorts import_edges' output; import_edges returns a set (graph_grade.py edges = set()), so the result has no duplicates, which was the tier's reason to reject #360. experiments tests 36 OK merged with main; CI unit success.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
