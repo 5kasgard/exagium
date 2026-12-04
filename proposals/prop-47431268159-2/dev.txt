@@ -1,0 +1,15 @@
+FAILED: prop-47431268159-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 166, in main
+    w_lin, V, W2, bias = train_fm(Z_train, y_train, C, k, lr, l2, epochs, batch, cfg_rng)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 116, in train_fm
+    dw_lin, dV, dW2, dbias = backward(z, dlogits, sum_emb, sum_emb_sq, inter, V, W2, l2)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 87, in backward
+    dw_lin = Z.T @ dlogits + l2 * w_lin
+                                  ^^^^^
+NameError: name 'w_lin' is not defined. Did you mean: 'dw_lin'?
+
