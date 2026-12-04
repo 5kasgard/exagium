@@ -41,3 +41,13 @@ product result (the Q95 reading is an ops indicator, recorded in the queue).
 
 ## Spend
 No paid API. Free: GitHub Actions CI for PRs #354/#355. Claude: this shift.
+
+## Addendum 2026-12-04 05:51Z (woken by the owner's merges)
+- PR #354 (main 2a97c9f92) and #355 (main 1d7eb169e) merged by the owner: **K149 and K152 decide_done**; K150 unblocked
+  (now in the splitter lane).
+- **My sizing error, fixed at the cause:** K153 pointed the code job at audit/periodic/indicators.py, which
+  worker/code_job.py REFUSE excludes (`^audit/`); 4 worker runs failed in prepare ("code item refused", e.g. run
+  47231263035), the tier parked it for a resplit, and Q95 became an orphan. K153 now asks for a pure numstat parser in
+  worker/indicators.py (both paths pass code_job.allowed(); no-cost check) and is open and ready; wiring the weekly report
+  in audit/ stays with Q95 for the Claude tier.
+- Lanes: parked 121, claude 68, blocked 21, owner-only 6, splitter 1, worker 1; orphans 0; stale 50. 7-day flow 100 / 69.
