@@ -1,0 +1,14 @@
+FAILED: prop-47274808580-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 207, in <module>
+    main()
+  File "/w/train.py", line 190, in main
+    train_split(m, X_train, y_train, cfg["epochs_tune"], rng)
+  File "/w/train.py", line 169, in train_split
+    grads = model.loss_grad(logits, y[idx], cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 126, in loss_grad
+    np.add.at(gemb, X[:, t], dx_emb)
+                    ^
+NameError: name 'X' is not defined
+
