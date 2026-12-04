@@ -1,0 +1,11 @@
+FAILED: prop-47397755402-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 235, in <module>
+    main()
+  File "/w/train.py", line 210, in main
+    grads = model.backward(Xb, yb, grad_logits, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 134, in backward
+    np.add.at(grad_E, X.ravel(), grad_emb.ravel())
+ValueError: array is not broadcastable to correct shape
+
