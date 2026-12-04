@@ -35661,18 +35661,18 @@
    "id": "R124",
    "title": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
    "research": {
-    "question": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
+    "question": "What pass@k rates did the leading published Lean 4 provers report on the miniF2F test split, and what sampling budget (k, number of samples) was used for each?",
     "queries": [
-     "miniF2F test Lean 4 state of the art pass rate",
-     "DeepSeek-Prover miniF2F results",
-     "Kimina-Prover miniF2F pass@32",
-     "miniF2F unsolved problems remaining",
-     "small model theorem prover miniF2F compute budget"
+     "miniF2F test pass@32 Lean 4",
+     "Goedel-Prover-V2 miniF2F pass rate",
+     "DeepSeek-Prover-V2 miniF2F sampling budget",
+     "Kimina-Prover miniF2F results",
+     "HunyuanProver miniF2F pass@16"
     ]
    },
    "touches": [
@@ -35711,6 +35711,24 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T08:58:29Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources cover the right topic, but the reader's claims were dropped for number and quote mismatches, and the original question also asks for an unsolved-problem share that published papers are unlikely to report directly, so a narrower pass-rate-and-budget question should be retried."
+    }
+   ],
+   "research_history": [
+    {
+     "question": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
+     "queries": [
+      "miniF2F test Lean 4 state of the art pass rate",
+      "DeepSeek-Prover miniF2F results",
+      "Kimina-Prover miniF2F pass@32",
+      "miniF2F unsolved problems remaining",
+      "small model theorem prover miniF2F compute budget"
+     ]
     }
    ]
   },
