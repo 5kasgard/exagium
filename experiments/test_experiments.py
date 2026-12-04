@@ -456,6 +456,13 @@ class GraphGrade(unittest.TestCase):
         self.assertEqual(G.rule(r)["verdict"], "fails")
         self.assertEqual(G.rule({"error": "install failed: x"})["verdict"], "invalid")
 
+    def test_code_triples(self):
+        import graph_grade as G
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "a.py"), "w").write("import b\n")
+            open(os.path.join(d, "b.py"), "w").write("x = 1\n")
+            self.assertEqual(G.code_triples(d), [("a.py", "imports", "b.py")])
+
 
 if __name__ == "__main__":
     unittest.main()

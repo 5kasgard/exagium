@@ -120,6 +120,11 @@ def import_edges(root, unresolved=None, use_sys_path=True):
     return edges
 
 
+def code_triples(root):
+    """Sorted (source_file, 'imports', target_file) triples for resolved repo-file import edges."""
+    return sorted((src, "imports", dst) for src, dst in import_edges(root))
+
+
 def set_b(edges):
     imp = lambda f: sorted(a for a, b in edges if b == f)
     out = lambda f: sorted(b for a, b in edges if a == f)
