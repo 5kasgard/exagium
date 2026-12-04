@@ -37039,6 +37039,40 @@
      "result": "decision model p=0.292; controls 0.998/0.002"
     }
    ]
+  },
+  {
+   "id": "K158",
+   "title": "Code triples from graph_grade.import_edges",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P21",
+   "generated_at": "2026-12-04T21:39:08Z",
+   "code": {
+    "files": [
+     "experiments/graph_grade.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "experiments/graph_grade.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Add code_triples(root) to experiments/graph_grade.py. It calls import_edges(root, ...) and returns a sorted list of (source_file, 'imports', target_file) triples, one per resolved repo-file edge, with no duplicates. In experiments/test_experiments.py, add a test that builds a temp folder with a.py importing b.py and checks that code_triples returns exactly [('a.py', 'imports', 'b.py')]. Existing tests must still pass.",
+   "refs": [
+    "queue P21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
