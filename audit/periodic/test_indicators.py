@@ -96,3 +96,35 @@ class Progress(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Gravity(unittest.TestCase):
+    """Q95: the gravity reading from a real git history, worker/indicators.py loaded by path."""
+    def repo(self):
+        d = tempfile.mkdtemp()
+        subprocess.run(["git", "init", "-q", d], check=True)
+        os.makedirs(os.path.join(d, "worker"))
+        here = os.path.dirname(os.path.abspath(__file__))
+        src = os.path.join(here, "..", "..", "worker", "indicators.py")
+        open(os.path.join(d, "worker", "indicators.py"), "w").write(open(src).read())
+        os.makedirs(os.path.join(d, "runner"))
+        open(os.path.join(d, "runner", "r.py"), "w").write("a\nb\n")
+        open(os.path.join(d, "notes.md"), "w").write("x\n")
+        subprocess.run(["git", "-C", d, "add", "-A"], check=True)
+        subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c"], check=True)
+        return d, sum(1 for _ in open(src))
+
+    def test_reading_and_rule(self):
+        d, w = self.repo()
+        g = I.gravity(d, {"closed_by_class": {"result": 0, "code": 3}})
+        self.assertEqual(g["ops"], {"added": w, "removed": 0, "net": w})
+        self.assertEqual(g["core"], {"added": 2, "removed": 0, "net": 2})
+        self.assertTrue(g["fires"])
+        self.assertFalse(I.gravity(d, {"closed_by_class": {"result": 1}})["fires"])
+        self.assertIsNone(I.gravity(d, None)["fires"])
+
+    def test_refuses_a_shallow_clone(self):
+        d, _ = self.repo()
+        s = tempfile.mkdtemp()
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + d, s], check=True)
+        self.assertIn("error", I.gravity(s, {"closed_by_class": {"result": 0}}))

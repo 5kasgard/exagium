@@ -306,6 +306,24 @@ def churn(repo, days=7):
     return {k: dict(v) for k, v in sorted(out.items(), key=lambda kv: -kv[1]["code"])}
 
 
+def gravity(repo, progress, days=7):
+    """Q95's meta-work gravity rule (fixed 2026-12-03, before any graded reading): net code lines (added minus removed,
+    --no-merges) under the ops paths vs the core paths over the window, from worker/indicators.py net_by_group (K153),
+    and result closures from progress. Fires if ops_net > 0 and results == 0. Refuses a shallow clone: there the
+    boundary commit counts as the whole tree (a first reading read core +1.33M)."""
+    if git(repo, "rev-parse", "--is-shallow-repository").strip() == "true":
+        return {"error": "shallow clone: the window may reach the shallow boundary"}
+    import importlib.util   # loaded by path: worker/indicators.py shares this module's name
+    spec = importlib.util.spec_from_file_location("worker_indicators", os.path.join(repo, "worker", "indicators.py"))
+    W = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(W)
+    net = W.net_by_group(git(repo, "log", f"--since={days}.days", "--no-merges", "--numstat", "--format="))
+    results = ((progress or {}).get("closed_by_class") or {}).get("result")
+    ops, core = net["ops"]["net"], net["core"]["net"]
+    return {"window_days": days, "ops": net["ops"], "core": net["core"], "results": results,
+            "fires": None if results is None else (ops > 0 and results == 0)}
+
+
 def delta(new, old):
     """Changes against a previous report, for the scalar indicators."""
     if not old:
@@ -320,7 +338,10 @@ def delta(new, old):
                       "connectors_used": (r.get("connectors") or {}).get("used"),
                       "closed_7d": (r.get("progress_7d") or {}).get("closed"),
                       "result_share": (r.get("progress_7d") or {}).get("result_share"),
-                      "attempts_per_closure": (r.get("progress_7d") or {}).get("attempts_per_closure")}
+                      "attempts_per_closure": (r.get("progress_7d") or {}).get("attempts_per_closure"),
+                      "ops_net_7d": ((r.get("gravity_7d") or {}).get("ops") or {}).get("net"),
+                      "core_net_7d": ((r.get("gravity_7d") or {}).get("core") or {}).get("net"),
+                      "gravity_fires": (r.get("gravity_7d") or {}).get("fires")}
     a, b = pick(old), pick(new)
     return {k: {"was": a.get(k), "now": b[k]} for k in b if a.get(k) != b[k]}
 
@@ -344,6 +365,7 @@ def main(argv=None):
          "stale_branches": stale_branches(repo), "claims_without_evidence": claims_without_evidence(repo),
          "churn_7d": churn(repo), "flow_7d": flow(load(a.queue), a.queue_git), "progress_7d": progress(load(a.queue)),
          "connectors": connectors(repo)}
+    r["gravity_7d"] = gravity(repo, r["progress_7d"])
     r["change"] = delta(r, load(a.previous))
     if a.out:
         with open(a.out, "x") as fh:
