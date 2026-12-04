@@ -17,7 +17,7 @@ limits and seccomp filter, its trusted timer and its counter call pattern.
     verifies, and each candidate's training reproduces byte for byte here.
 Exit codes: 0 done; 1 a check failed (see the message); 3 failure.
 """
-import argparse, base64, hashlib, json, math, os, random, shutil, statistics, subprocess, sys, tempfile
+import argparse, base64, hashlib, json, math, os, random, shutil, statistics, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -32,6 +32,7 @@ TASKS = os.path.join(REPO, "tasks")
 CANDS = os.path.join(HERE, "candidates")
 CODE = ("train.py", "infer.c")
 Failed = L.Failed
+LOOKAHEAD_BUDGET_S = 3000  # 50 min, under the 60-min job timeout of tests.yml and gate.yml
 
 
 def sha_file(p):
@@ -218,14 +219,22 @@ def alt_key_for(card):
     raise Failed(f"feedback task with {card.get('classes')} classes needs an \"alt_key\" rule on its card")
 
 
-def lookahead_check(base, rerun, keys, n, seed, c=5, alt=flip_label):
+def lookahead_check(base, rerun, keys, n, seed, c=5, alt=flip_label, budget_s=None, clock=time.monotonic):
     """Look-ahead check (design B): at c seeded cuts m, rerun(keys') with every key from m on replaced must leave outputs
     0..m byte-identical. base: the original run's output records; rerun: keys -> output records. -> (cuts, first flagged
     cut or None)."""
     cuts = FB.cuts(n, c, seed)
+    first = True
     for m in cuts:
-        if FB.lookahead_flag(base, rerun(FB.perturb_from(keys, m, alt)), m):
+        start = clock()
+        out = rerun(FB.perturb_from(keys, m, alt))
+        elapsed = clock() - start
+        if FB.lookahead_flag(base, out, m):
             return cuts, m
+        if first:
+            first = False
+            if budget_s is not None and elapsed * len(cuts) > budget_s:
+                raise Failed('invalid: look-ahead check exceeds budget')
     return cuts, None
 
 
@@ -324,7 +333,7 @@ def cmd_evaluate(a):
                 # a cut at every item (C = n): certain detection for a deterministic infer, 0.5 min extrapolated for n = 2000
                 # under bwrap (K143, experiment.yml run 46989399234); 5 cuts missed a half-time cheat 1 run in 32 (K101)
                 cuts, flagged = lookahead_check(records.unpack(out, count=n), rerun, keys, n, a.seed, c=n,
-                                                alt=alt_key_for(card))
+                                                alt=alt_key_for(card), budget_s=LOOKAHEAD_BUDGET_S)
                 res[c["name"]]["lookahead"] = dict(cuts=cuts, flagged_at=flagged)
                 res[c["name"]]["invalid"] = flagged is not None   # a flagged candidate's score is not a result
         rng = random.Random(a.seed)
