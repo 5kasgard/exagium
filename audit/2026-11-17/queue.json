@@ -37273,6 +37273,42 @@
      "result": "decision model p=0.416; controls 0.989/0.002"
     }
    ]
+  },
+  {
+   "id": "K159",
+   "title": "Parse strace -f output into a syscall set",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q61",
+   "generated_at": "2026-12-04T22:30:10Z",
+   "code": {
+    "files": [
+     "runner/strace_set.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/run.py"
+    ],
+    "new": [
+     "runner/strace_set.py"
+    ]
+   },
+   "touches": [
+    "runner/strace_set.py",
+    "runner/test_runner.py"
+   ],
+   "next": "Create runner/strace_set.py (under 80 lines, standard library only) with syscalls(text) returning the sorted set of syscall names from strace -f output. It must handle the '[pid N] name(...' prefix, lines with '<unfinished ...>' and '<... name resumed>' (count the name once, from the first line), and skip '+++ exited +++', '--- SIGCHLD' and other non-call lines. Add a test class in runner/test_runner.py that feeds a short fixed strace sample (a multi-pid run with one unfinished and resumed call) and asserts the exact sorted set. The test shows the parser is right.",
+   "refs": [
+    "queue Q61",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
