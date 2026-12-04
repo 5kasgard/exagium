@@ -36013,7 +36013,7 @@
    "id": "K152",
    "kind": "fix",
    "severity": "minor",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "follow-up",
    "needs": "the owner",
    "cost": 0,
@@ -36040,6 +36040,14 @@
      "outcome": "filed",
      "from": null,
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-04T05:51:16Z",
+     "worker": "claude-shift-2026-12-03-2240Z",
+     "result": "PR #355 merged by the owner (main 1d7eb169e). Hypothesis check is passive: any later tier 'no verdict' now logs the reply head; a recurrence within the next 10 judged code PRs files a follow-up with that cause.",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
