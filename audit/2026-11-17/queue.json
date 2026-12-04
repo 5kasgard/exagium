@@ -37121,6 +37121,70 @@
    },
    "work_types_key": "4f704b0594604cc1",
    "work_types_at": "2026-12-04T21:39:17Z"
+  },
+  {
+   "id": "R129",
+   "title": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualifica",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K156",
+   "generated_at": "2026-12-04T21:42:46Z",
+   "research": {
+    "question": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualification threshold?",
+    "queries": [
+     "LLM router qualify candidate model cheapest acceptable judgement task",
+     "OpenRouter free model selection routing strategy",
+     "LLM fallback behavior no qualifying model available",
+     "cost-aware routing large language models free tier"
+    ]
+   },
+   "touches": [
+    "research/cards/R129.md"
+   ],
+   "refs": [
+    "queue K156",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K156. Why: Published routing and fallback practices will inform how judge_ask selects the cheapest qualifying free model and escalates items unchanged when no model qualifies.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R130",
+   "title": "What are the established static-analysis techniques for resolving Python import statements to concrete file paths and emitting deduplicated import-edge triples ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K158",
+   "generated_at": "2026-12-04T21:42:46Z",
+   "research": {
+    "question": "What are the established static-analysis techniques for resolving Python import statements to concrete file paths and emitting deduplicated import-edge triples for code dependency graphs?",
+    "queries": [
+     "Python static analysis resolve import statement to file path",
+     "extract import edges source target triple code dependency graph",
+     "deduplicate resolved import edges Python abstract syntax tree",
+     "empirical comparison Python import resolution static versus dynamic analysis"
+    ]
+   },
+   "touches": [
+    "research/cards/R130.md"
+   ],
+   "refs": [
+    "queue K158",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K158. Why: This question surfaces published methods for statically resolving imports and producing clean edge triples, directly informing the implementation and test of code_triples.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
