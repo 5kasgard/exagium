@@ -1,0 +1,12 @@
+FAILED: prop-47437779339-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    w, V = train_fm(Xtr, train_y, C, k, rng, epochs, BATCH, LR, L2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in train_fm
+    gw = xb.T @ g + l2 * w  # (d,C) -> (C,d)
+         ~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,10) (10,64) 
+
