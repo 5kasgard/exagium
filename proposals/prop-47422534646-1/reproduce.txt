@@ -1,0 +1,11 @@
+FAILED: prop-47422534646-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 44, in main
+    h = fnv1a_32(X[i, start:start+L])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 16, in fnv1a_32
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
