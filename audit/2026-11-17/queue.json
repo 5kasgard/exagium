@@ -37531,7 +37531,7 @@
    "id": "K161",
    "title": "Table arm: add informs and touches columns to the table renderer",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T23:13:13Z",
@@ -37566,13 +37566,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.982; controls 0.993/0.003"
+    },
+    {
+     "at": "2026-12-04T23:13:55Z",
+     "worker": "worker-47444976677",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "ff571722f3c2fff6",
-   "work_types_at": "2026-12-04T23:13:24Z"
+   "work_types_at": "2026-12-04T23:13:24Z",
+   "claimed_by": "worker-47444976677",
+   "claimed_at": "2026-12-04T23:13:55Z",
+   "lease_until": "2026-12-05T01:13:55Z"
   }
  ],
  "batches": [
