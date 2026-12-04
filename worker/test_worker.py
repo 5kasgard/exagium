@@ -1997,3 +1997,14 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(per_path, {"worker/a.py": 2, "counter/b.py": 1,
                                     ".github/workflows/x.yml": 1, "other/c.py": 1})
         self.assertEqual(I.group_counts(per_path), {"ops": 3, "core": 1})
+
+    def test_net_lines_per_group(self):
+        import indicators as I
+        numstat = ("3\t1\tworker/a.py\n"
+                   "2\t0\trunner/b.py\n"
+                   "5\t0\tnotes.md\n"
+                   "-\t-\tworker/img.png\n"
+                   "4\t0\t.github/workflows/x.yml\n")
+        self.assertEqual(I.net_by_group(numstat),
+                         {"ops": {"added": 7, "removed": 1, "net": 6},
+                          "core": {"added": 2, "removed": 0, "net": 2}})
