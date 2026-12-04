@@ -36942,7 +36942,7 @@
    "id": "K156",
    "title": "Route tier judgement calls to the chosen free model",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -37029,6 +37029,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T22:45:35Z",
+     "worker": "claude-shift-2026-12-04-2240Z",
+     "result": "Not cuttable as written. (1) Precondition missing: choose(records) needs grading records {controls_right, controls_total, agree, total, cost_usd, latency_s}; none is committed. P31's qualifying runs (review.yml 44637766024, 44637782137, 44638858995, 44638875784) left no artifacts and their logs carry no cost/latency fields, so any records file now would hold invented numbers. (2) Spec regression: 'no qualifying model -> escalate without calling any model' would stop the tier's current claude-haiku-5-5 decisions entirely while no records exist; the fallback must be the current ask. (3) worker/tier.py is a guard path: any PR is owner-only guard-merge. Re-cut after: a records file written by a grading run (P31: rerun the 35-item set through review.yml with a records.json output), then judge_ask with fallback to the current ask.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
