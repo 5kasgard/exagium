@@ -36934,7 +36934,7 @@
    "id": "K156",
    "title": "Route tier judgement calls to the chosen free model",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -36962,7 +36962,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-04T21:28:47Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.772; controls 0.998/0.002"
+    }
+   ]
   },
   {
    "id": "K157",
