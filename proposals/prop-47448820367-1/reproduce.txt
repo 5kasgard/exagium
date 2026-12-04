@@ -1,0 +1,15 @@
+FAILED: prop-47448820367-1 on text: train.py exited 1:
+D=1024: extracting features...
+Traceback (most recent call last):
+  File "/w/train.py", line 175, in <module>
+    main()
+  File "/w/train.py", line 136, in main
+    Xtr_feat = extract_features(X_train, D)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 47, in extract_features
+    bucket = hash_ngram(ctx[start:start+n], n, D)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in hash_ngram
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
