@@ -1,0 +1,9 @@
+FAILED: prop-47296978905-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    np.add.at(grad_E_byte, Xb.ravel(), g_emb.ravel())     # (256, D)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: array is not broadcastable to correct shape
+

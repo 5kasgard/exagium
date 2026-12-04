@@ -1,0 +1,6 @@
+FAILED: prop-47296978905-2 on adult: train.py exited 1:
+  File "/w/train.py", line 130
+    logits_va, _, _ = forward_va = (lambda p: (lambda X: (p[0] + np.sum(p[1][:, np.arange(d), X.T], axis=2).T + 0.5 * np.sum((np.sum(p[2][np.arange(d), X.T], axis=1))**2 - np.sum(p[2][np.arange(d), X.T]**2, axis=1), axis=1)[:, None])(X_va))(params)
+                                   ^
+SyntaxError: '(' was never closed
+
