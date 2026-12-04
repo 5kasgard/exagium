@@ -36934,7 +36934,7 @@
    "id": "K156",
    "title": "Route tier judgement calls to the chosen free model",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -36977,16 +36977,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47429039206",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47429039206",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: judge_ask returns None but the code still calls the default ask for review/escalated items, violating the requirement to escalate unchanged without any model call"
+     ],
+     "worker": "worker-47429039206",
+     "at": "2026-12-04T21:37:59Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "867adf1fb7885492",
-   "work_types_at": "2026-12-04T21:28:55Z",
-   "claimed_by": "worker-47429039206",
-   "claimed_at": "2026-12-04T21:29:21Z",
-   "lease_until": "2026-12-04T23:29:21Z"
+   "work_types_at": "2026-12-04T21:28:55Z"
   },
   {
    "id": "K157",
