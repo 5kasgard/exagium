@@ -37341,7 +37341,7 @@
    "id": "K159",
    "title": "Parse strace -f output into a syscall set",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-04T22:30:10Z",
@@ -37401,13 +37401,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-04T23:00:18Z",
+     "worker": "worker-47443028776",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "0a15ffc14d0ae367",
-   "work_types_at": "2026-12-04T22:30:17Z"
+   "work_types_at": "2026-12-04T22:30:17Z",
+   "claimed_by": "worker-47443028776",
+   "claimed_at": "2026-12-04T23:00:18Z",
+   "lease_until": "2026-12-05T01:00:18Z"
   },
   {
    "id": "K160",
