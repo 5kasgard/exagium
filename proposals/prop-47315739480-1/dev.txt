@@ -1,0 +1,16 @@
+FAILED: prop-47315739480-1 on text: train.py exited 1:
+Tuning on validation split...
+Traceback (most recent call last):
+  File "/w/train.py", line 193, in <module>
+    main()
+  File "/w/train.py", line 171, in main
+    params = train_loop(X_train, y_train, d, E, H, C, lr, EPOCHS_TUNE, BATCH, L2, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 125, in train_loop
+    logits, h_pre, h, emb_vec = forward(Xb, params, d, E, H, C)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 68, in forward
+    emb_vec = emb[np.arange(d), X.T].transpose(1, 0, 2).reshape(N, d * E)
+              ~~~^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+
