@@ -1,0 +1,12 @@
+FAILED: prop-47445398774-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 227, in <module>
+    main()
+  File "/w/train.py", line 223, in main
+    weights = pack_weights(card, enc_full, params, H_final, C)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 100, in pack_weights
+    out += params[2].astype("<f4").tobytes() + params[3].astype("<f4>").tobytes()
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: data type '<f4>' not understood
+
