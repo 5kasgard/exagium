@@ -35909,18 +35909,17 @@
    "id": "R126",
    "title": "On the OpenML-CC18 or TabArena tabular classification benchmarks, which methods hold the best published scores as of 2026, and how large is the gap between them and a tuned gradient-boosted-tree baseline?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
    "research": {
-    "question": "On the OpenML-CC18 or TabArena tabular classification benchmarks, which methods hold the best published scores as of 2026, and how large is the gap between them and a tuned gradient-boosted-tree baseline?",
+    "question": "On the TabArena benchmark, what rank or Elo gap does TabPFN-2.5 have over the best tuned gradient-boosted tree baseline in the published results?",
     "queries": [
-     "TabArena benchmark leaderboard results",
-     "OpenML-CC18 benchmark best method",
-     "TabPFN v2 versus gradient boosting benchmark",
-     "tabular deep learning versus XGBoost benchmark 2025",
-     "tabular foundation model benchmark gap tuned GBDT"
+     "TabArena leaderboard Elo TabPFN-2.5",
+     "TabArena tuned ensemble GBDT results",
+     "TabPFN-2.5 TabArena normalized score",
+     "TabArena living benchmark results table"
     ]
    },
    "touches": [
@@ -35959,13 +35958,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T09:40:38Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources are on topic, but the claims failed because the quoted wording did not match the abstracts verbatim, and the original multi-part question is too broad to answer from them, so a narrower TabArena-specific question with fresh queries should let the verbatim evidence be found."
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "9c0e465f299bca00",
-   "work_types_at": "2026-12-04T09:14:25Z"
+   "work_types_at": "2026-12-04T09:14:25Z",
+   "research_history": [
+    {
+     "question": "On the OpenML-CC18 or TabArena tabular classification benchmarks, which methods hold the best published scores as of 2026, and how large is the gap between them and a tuned gradient-boosted-tree baseline?",
+     "queries": [
+      "TabArena benchmark leaderboard results",
+      "OpenML-CC18 benchmark best method",
+      "TabPFN v2 versus gradient boosting benchmark",
+      "tabular deep learning versus XGBoost benchmark 2025",
+      "tabular foundation model benchmark gap tuned GBDT"
+     ]
+    }
+   ]
   },
   {
    "id": "R127",
