@@ -36046,7 +36046,7 @@
    "id": "K153",
    "kind": "build",
    "severity": "minor",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -36175,6 +36175,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T02:39:48Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: failed: no draft (prepare or draft job did not finish)",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
