@@ -169,6 +169,7 @@
    "tier-47276261028": "548c0f572940789e989f5e71053995e16ed6e41024509473952400ad09332e9e",
    "worker-47277469174": "c0be8d52b615c5e55f890fca707058b3893542d667ed32951516f3ed5e9a0f80",
    "worker-47301530973": "009bb7c79110362b082589bdcd1c598f6b7bb2073f37ba18f2b71a93bd31a9ac",
+   "worker-47301604007": "da326c02796c9dee33dca4f6d39b5eec0128f197bfee1ad4c8dd823e8555487e",
    "worker-47301607795": "8f8c9bc4f5922a36acd361656e0c32d3c4c7e0463e1dda84486d9ff84a8a312f"
   }
  },
@@ -234,21 +235,17 @@
   "usd": 0.005212
  },
  "cloudflare": {
-  "calls": 1,
-  "neurons": 141.53573608398438,
+  "calls": 2,
+  "neurons": 379.680419921875,
   "neurons_reserved": 1200,
-  "pending": {
-   "worker-47301604007": 600
-  },
-  "pending_calls": {
-   "worker-47301604007": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 2,
   "runs": [
    "worker-47301604007",
    "worker-47301607795"
   ],
-  "tokens": 3862
+  "tokens": 9502
  },
  "groq": {
   "calls": 2,
@@ -267,8 +264,7 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-47301950457": 3,
-   "worker-47301604007": 1
+   "propose-47301950457": 3
   },
   "reserved": 75,
   "runs": [
@@ -303,12 +299,10 @@
   "tokens": 894025
  },
  "openrouter": {
-  "calls": 6,
+  "calls": 9,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-47301604007": 4
-  },
+  "pending_calls": {},
   "reserved": 431,
   "runs": [
    "gen-47233061672",
@@ -461,12 +455,8 @@
   "calls": 3,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-47301604007": 3
-  },
-  "pending_usd": {
-   "worker-47301604007": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 12,
   "runs": [
    "worker-47277469174",
