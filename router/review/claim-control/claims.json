@@ -1,0 +1,2506 @@
+{
+ "since": "2026-11-24",
+ "runs_missing_artifacts": [],
+ "claims": [
+  {
+   "id": "45299902330-0",
+   "run": "45299902330",
+   "item": "R55",
+   "question": "How accurately do source-level track records—calibration, per-topic accuracy, citation independence, and cost/quota—predict which niche communities or knowledge pools yield independently corroborated answers?",
+   "claim": "When source dependence is accounted for, confidence inflation is dramatically reduced compared to naive aggregation, showing that citation independence is a strong predictor of over‑confidence.",
+   "quote": "inflation ratios are 4.00 in a common-parent echo-chamber scenario and 10.00 in a fully duplicated cascade, while no suppression occurs when evidence is genuinely independent.",
+   "kind": "failure mode",
+   "p_old": 0.0228
+  },
+  {
+   "id": "45299902330-1",
+   "run": "45299902330",
+   "item": "R55",
+   "question": "How accurately do source-level track records—calibration, per-topic accuracy, citation independence, and cost/quota—predict which niche communities or knowledge pools yield independently corroborated answers?",
+   "claim": "Estimated reliability degrees predict external journalist reliability scores with a Spearman correlation of 0.80 and achieve an 81.05 macro‑average F1 in label prediction, indicating high predictive accuracy of source‑level track records.",
+   "quote": "estimated reliability degrees strongly correlates with journalists-provided scores (Spearman=0.80) and can effectively predict reliability labels (macro-avg. F_1 score=81.05).",
+   "kind": "result",
+   "p_old": 0.1195
+  },
+  {
+   "id": "45300578828-0",
+   "run": "45300578828",
+   "item": "R56",
+   "question": "How reliable are evidence-ranking schemes for claims when independent raters grade source strength, and what Cohen's kappa agreement levels and source features are reported in published studies?",
+   "claim": "The SAQAT tool yields substantial inter‑rater agreement for overall GRADE ratings with a weighted kappa of 0.79.",
+   "quote": "overall GRADE rating: weighted kappa 0.79; 95% CI 0.65 to 0.93",
+   "kind": "result",
+   "p_old": 0.2867
+  },
+  {
+   "id": "45300578828-1",
+   "run": "45300578828",
+   "item": "R56",
+   "question": "How reliable are evidence-ranking schemes for claims when independent raters grade source strength, and what Cohen's kappa agreement levels and source features are reported in published studies?",
+   "claim": "AMSTAR inter‑rater reliability varies, with Cohen's kappa between 0.41 and 0.69 (median 0.52).",
+   "quote": "κ = 0.41 and κ = 0.69 (median κ = 0.52) using Cohen's kappa",
+   "kind": "result",
+   "p_old": 0.8521
+  },
+  {
+   "id": "45300578828-2",
+   "run": "45300578828",
+   "item": "R56",
+   "question": "How reliable are evidence-ranking schemes for claims when independent raters grade source strength, and what Cohen's kappa agreement levels and source features are reported in published studies?",
+   "claim": "R‑AMSTAR inter‑rater reliability ranges from κ 0.32 to 0.67 (median 0.45).",
+   "quote": "κ = 0.32 and κ = 0.67 (median κ = 0.45)",
+   "kind": "result",
+   "p_old": 0.9199
+  },
+  {
+   "id": "45300578828-3",
+   "run": "45300578828",
+   "item": "R56",
+   "question": "How reliable are evidence-ranking schemes for claims when independent raters grade source strength, and what Cohen's kappa agreement levels and source features are reported in published studies?",
+   "claim": "Inter‑rater agreement depends on the reviewer pair; the same pair produced the highest κ for both AMSTAR and R‑AMSTAR.",
+   "quote": "The same pair of reviewers yielded the highest IRR for both instruments.",
+   "kind": "method",
+   "p_old": 0.4864
+  },
+  {
+   "id": "45300578828-4",
+   "run": "45300578828",
+   "item": "R56",
+   "question": "How reliable are evidence-ranking schemes for claims when independent raters grade source strength, and what Cohen's kappa agreement levels and source features are reported in published studies?",
+   "claim": "Studies with larger manuscript samples tend to report smaller IRR coefficients.",
+   "quote": "the more manuscripts that a study is based on, the smaller the reported IRR coefficients are",
+   "kind": "method",
+   "p_old": 0.5383
+  },
+  {
+   "id": "45300578828-5",
+   "run": "45300578828",
+   "item": "R56",
+   "question": "How reliable are evidence-ranking schemes for claims when independent raters grade source strength, and what Cohen's kappa agreement levels and source features are reported in published studies?",
+   "claim": "Reporting the reviewers' rating system is associated with smaller IRR coefficients in peer‑review studies.",
+   "quote": "if the information of the rating system for reviewers was reported in a study, then this was associated with a smaller IRR coefficient",
+   "kind": "method",
+   "p_old": 0.6613
+  },
+  {
+   "id": "45301236791-0",
+   "run": "45301236791",
+   "item": "R57",
+   "question": "Which automated methods extract verbatim numerical claims and results-table rows from scientific full text with high verification rates while operating under limited model context windows?",
+   "claim": "Verbatim text chunks stored in memory achieve higher verification accuracy than extracted typed artifacts in LLM pipelines.",
+   "quote": "Verbatim chunks win by 15.9 points on LoCoMo (43.9% vs. 28.0%) and by 22.0 points on LongMemEval‑S (67.4% vs. 45.4%).",
+   "kind": "result",
+   "p_old": 0.1166
+  },
+  {
+   "id": "45301892012-0",
+   "run": "45301892012",
+   "item": "R58",
+   "question": "What lease-based claim and fencing mechanisms prevent duplicate work in distributed queues coordinated through optimistic concurrency such as git pushes, and how should expired leases and trust tiers be handled for autonomous code and documentation agents?",
+   "claim": "A durable distributed job queue uses lease‑based claiming together with fencing‑token safety to avoid duplicate work.",
+   "quote": "Durable distributed job queue: lease-based claiming, fencing-token safety, idempotent enqueue, backoff retries, dead-letter queue.",
+   "kind": "method",
+   "p_old": 0.401
+  },
+  {
+   "id": "45301892012-1",
+   "run": "45301892012",
+   "item": "R58",
+   "question": "What lease-based claim and fencing mechanisms prevent duplicate work in distributed queues coordinated through optimistic concurrency such as git pushes, and how should expired leases and trust tiers be handled for autonomous code and documentation agents?",
+   "claim": "Claim Plane binds each change intent to a lease and a monotonic fencing token to coordinate parallel git pushes.",
+   "quote": "Brokered execution binds capabilities to intent versions, leases, OS-level worktree locks, monotonic fencing tokens, and Git-tree provenance.",
+   "kind": "method",
+   "p_old": 0.1003
+  },
+  {
+   "id": "45301892012-2",
+   "run": "45301892012",
+   "item": "R58",
+   "question": "What lease-based claim and fencing mechanisms prevent duplicate work in distributed queues coordinated through optimistic concurrency such as git pushes, and how should expired leases and trust tiers be handled for autonomous code and documentation agents?",
+   "claim": "A trusted lease maintains its correctness properties even when an attacker manipulates the system clock.",
+   "quote": "a lease that maintains its correctness properties even in the presence of a clock-manipulating attacker.",
+   "kind": "prior art",
+   "p_old": 0.4723
+  },
+  {
+   "id": "45301892012-3",
+   "run": "45301892012",
+   "item": "R58",
+   "question": "What lease-based claim and fencing mechanisms prevent duplicate work in distributed queues coordinated through optimistic concurrency such as git pushes, and how should expired leases and trust tiers be handled for autonomous code and documentation agents?",
+   "claim": "Enrollment leases combined with lease‑scoped revocation tombstones prevent expired leases from silently restoring trust for agents.",
+   "quote": "lease-scoped revocation tombstones prevent restart or re-enrollment from silently restoring trust.",
+   "kind": "failure mode",
+   "p_old": 0.5613
+  },
+  {
+   "id": "45301892012-4",
+   "run": "45301892012",
+   "item": "R58",
+   "question": "What lease-based claim and fencing mechanisms prevent duplicate work in distributed queues coordinated through optimistic concurrency such as git pushes, and how should expired leases and trust tiers be handled for autonomous code and documentation agents?",
+   "claim": "Generation‑based leases with epoch revalidation revoke execution authority of stale runtimes, eliminating duplicate ownership.",
+   "quote": "completed 9,927 session migrations with no observed dual-owner conflicts or capacity overshoots.",
+   "kind": "result",
+   "p_old": 0.0021
+  },
+  {
+   "id": "45301952917-0",
+   "run": "45301952917",
+   "item": "R59",
+   "question": "What metrics and evaluation methods should a process manager use to monitor quality, cost, conflicts, rework, and reliability of LLM worker pools and to score process-change proposals against their targeted outcomes?",
+   "claim": "Use calibrated workflow evaluation metrics with severity‑aware scores to judge the safety of process changes.",
+   "quote": "We benchmark multiple metric families and analyze their sensitivity and calibration using expected score trajectories and residuals.",
+   "kind": "method",
+   "p_old": 0.0201
+  },
+  {
+   "id": "45301952917-1",
+   "run": "45301952917",
+   "item": "R59",
+   "question": "What metrics and evaluation methods should a process manager use to monitor quality, cost, conflicts, rework, and reliability of LLM worker pools and to score process-change proposals against their targeted outcomes?",
+   "claim": "Log cost records together with accuracy and replay diagnostics in an evaluation environment to monitor expense and rework.",
+   "quote": "SEAGym turns Harbor‑compatible benchmarks into dynamic self‑evolution task sources with train batches, frozen update‑validation, held‑out ID and OOD transfer views, replay diagnostics, and saved snapshot and metric records.",
+   "kind": "method",
+   "p_old": 0.0338
+  },
+  {
+   "id": "45301952917-2",
+   "run": "45301952917",
+   "item": "R59",
+   "question": "What metrics and evaluation methods should a process manager use to monitor quality, cost, conflicts, rework, and reliability of LLM worker pools and to score process-change proposals against their targeted outcomes?",
+   "claim": "Apply the reliability science framework (RDC, VAF, GDS, MOP) to quantify long‑horizon reliability and degradation.",
+   "quote": "We introduce a reliability science framework for long‑horizon LLM agents with four metrics: Reliability Decay Curve (RDC), Variance Amplification Factor (VAF), Graceful Degradation Score (GDS), and Meltdown Onset Point (MOP).",
+   "kind": "result",
+   "p_old": 0.8883
+  },
+  {
+   "id": "45301952917-3",
+   "run": "45301952917",
+   "item": "R59",
+   "question": "What metrics and evaluation methods should a process manager use to monitor quality, cost, conflicts, rework, and reliability of LLM worker pools and to score process-change proposals against their targeted outcomes?",
+   "claim": "Adopt a six‑metric reporting profile (single‑trial success, consistency, robustness, safety violations, recovery, cost) for comprehensive evaluation.",
+   "quote": "The paper further proposes a six‑metric reporting profile covering single‑trial success, repeated‑trial consistency, robustness, safety violations, recovery and cost.",
+   "kind": "method",
+   "p_old": 0.8958
+  },
+  {
+   "id": "45301952917-4",
+   "run": "45301952917",
+   "item": "R59",
+   "question": "What metrics and evaluation methods should a process manager use to monitor quality, cost, conflicts, rework, and reliability of LLM worker pools and to score process-change proposals against their targeted outcomes?",
+   "claim": "Use ReliabilityBench’s reliability surface R(k,ε,λ) to assess consistency, perturbation robustness, and fault‑tolerance jointly with cost.",
+   "quote": "ReliabilityBench contributes a unified reliability surface R(k,ε,λ), action metamorphic relations that define correctness via end‑state equivalence rather than text similarity, and a chaos‑engineering‑style fault injection framework.",
+   "kind": "result",
+   "p_old": 0.065
+  },
+  {
+   "id": "45301952917-5",
+   "run": "45301952917",
+   "item": "R59",
+   "question": "What metrics and evaluation methods should a process manager use to monitor quality, cost, conflicts, rework, and reliability of LLM worker pools and to score process-change proposals against their targeted outcomes?",
+   "claim": "Employ causal‑inference failure attribution (CDC‑MAS) to identify critical steps, achieving up to 36.2% step‑level accuracy and 22.4% success gain.",
+   "quote": "Our method achieves up to 36.2% step‑level accuracy. Crucially, the generated optimizations boost overall task success rates by an average of 22.4%.",
+   "kind": "result",
+   "p_old": 0.1292
+  },
+  {
+   "id": "45302878632-0",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "The Harness-Delta Attribution (HDA) protocol separates overfitting, test‑time scaling, and residual gains to bound generalizable improvement.",
+   "quote": "we introduce Harness-Delta Attribution (HDA), an evaluation protocol that dissects an evolution gain into artifact-driven overfitting, gains explained by test-time scaling, and the remainder, which gives an upper bound on residual generalizable improvement",
+   "kind": "method",
+   "p_old": 0.9193
+  },
+  {
+   "id": "45302878632-1",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "A common measurement protocol and hybrid evaluation were applied to four routers across four benchmarks with a locked matrix of candidate outcomes.",
+   "quote": "We present a common measurement protocol and hybrid evaluation of four router implementations across RouterBench, BFCL v4, tau2-bench, and WebArena",
+   "kind": "method",
+   "p_old": 0.0276
+  },
+  {
+   "id": "45302878632-2",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "Evolved harnesses are evaluated on held‑out tasks to assess whether gains generalize beyond the search set.",
+   "quote": "and evaluate evolved harnesses on held-out tasks to assess generalization",
+   "kind": "method",
+   "p_old": 0.4673
+  },
+  {
+   "id": "45302878632-3",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "Regularized Recursive Self‑Improvement gains up to 4.3 points on five out‑of‑distribution benchmarks, demonstrating some generalizable improvement.",
+   "quote": "RRSI gains up to 6.0 points on the split it evolves against and up to 4.3 points on the five out-of-distribution benchmarks",
+   "kind": "result",
+   "p_old": 0.1154
+  },
+  {
+   "id": "45302878632-4",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "HM‑Router shows training‑sample efficiency for new routes and components and generalizes to unseen benchmarks.",
+   "quote": "HM‑Router has also demonstrated training sample efficiency for new routes and components and generalization to unseen benchmarks",
+   "kind": "result",
+   "p_old": 0.7813
+  },
+  {
+   "id": "45302878632-5",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "Fresh, objectively scored benchmark items enable auditable accuracy‑cost‑latency routing when features encode verifiable computational structure.",
+   "quote": "The findings show that fresh, objectively scored benchmark items can support auditable accuracy-cost-latency routing when features encode verifiable computational structure",
+   "kind": "result",
+   "p_old": 0.1251
+  },
+  {
+   "id": "45302878632-6",
+   "run": "45302878632",
+   "item": "R60",
+   "question": "What evaluation protocols establish that model-routing gains generalize beyond the tasks used to select models, harnesses, and candidate pools?",
+   "claim": "VL‑RouterBench defines an evaluation protocol that jointly measures average accuracy, cost, and throughput and ranks routers by the harmonic mean of normalized cost and accuracy.",
+   "quote": "The evaluation protocol jointly measures average accuracy, average cost, and throughput, and builds a ranking score from the harmonic mean of normalized cost and accuracy",
+   "kind": "method",
+   "p_old": 0.1229
+  },
+  {
+   "id": "45303546300-0",
+   "run": "45303546300",
+   "item": "R61",
+   "question": "In published benchmarks, do hardware-native learning families—lookup-table/WiSARD, constraint propagation, Tsetlin machines, cellular automata, and event-driven models—match or exceed linear/MLP accuracy on non-digit tabular and text tasks while using fewer operations or less energy?",
+   "claim": "The Tsetlin Machine matches or exceeds the accuracy of linear SVMs and other evaluated methods on the 20 Newsgroups and IMDb text classification tasks.",
+   "quote": "The Tsetlin Machine either performs on par with or outperforms all of the evaluated methods on both the 20 Newsgroups and IMDb datasets",
+   "kind": "result",
+   "p_old": 0.3588
+  },
+  {
+   "id": "45303546300-1",
+   "run": "45303546300",
+   "item": "R61",
+   "question": "In published benchmarks, do hardware-native learning families—lookup-table/WiSARD, constraint propagation, Tsetlin machines, cellular automata, and event-driven models—match or exceed linear/MLP accuracy on non-digit tabular and text tasks while using fewer operations or less energy?",
+   "claim": "A GPU implementation of the Tsetlin Machine runs 5 to 15 times faster than its CPU implementation.",
+   "quote": "our GPU implementation of the Tsetlin Machine executes 5 to 15 times faster than the CPU implementation",
+   "kind": "result",
+   "p_old": 0.4457
+  },
+  {
+   "id": "45303546300-2",
+   "run": "45303546300",
+   "item": "R61",
+   "question": "In published benchmarks, do hardware-native learning families—lookup-table/WiSARD, constraint propagation, Tsetlin machines, cellular automata, and event-driven models—match or exceed linear/MLP accuracy on non-digit tabular and text tasks while using fewer operations or less energy?",
+   "claim": "WiSARD achieves 95.63 % accuracy with a 0.05‑second test‑time, outperforming other classification techniques on suspension‑system fault data.",
+   "quote": "achieving an impressive 95.63% accuracy with a rapid 0.05-second computation time for test data",
+   "kind": "result",
+   "p_old": 0.0178
+  },
+  {
+   "id": "45303590627-0",
+   "run": "45303590627",
+   "item": "R62",
+   "question": "What evidence exists on the reliability of GitHub Actions scheduled workflows and on keeper, delayed-dispatch, redundant-schedule, or external-scheduler patterns for reliably resuming interrupted jobs after budget or quota stops?",
+   "claim": "About two‑thirds of rerun builds are flaky, affecting over half of the studied projects.",
+   "quote": "Our results show that 3.2% of builds are rerun, and 67.73% of these rerun builds exhibit flaky behavior, affecting 1,055 (51.28%) of the projects.",
+   "kind": "failure mode",
+   "p_old": 0.1167
+  },
+  {
+   "id": "45303590627-1",
+   "run": "45303590627",
+   "item": "R62",
+   "question": "What evidence exists on the reliability of GitHub Actions scheduled workflows and on keeper, delayed-dispatch, redundant-schedule, or external-scheduler patterns for reliably resuming interrupted jobs after budget or quota stops?",
+   "claim": "Larger and more complex GitHub Actions workflows have higher failure rates and require more maintenance effort.",
+   "quote": "larger and more complex workflows are associated with higher failure rates and more maintenance effort.",
+   "kind": "failure mode",
+   "p_old": 0.5886
+  },
+  {
+   "id": "45303590627-2",
+   "run": "45303590627",
+   "item": "R62",
+   "question": "What evidence exists on the reliability of GitHub Actions scheduled workflows and on keeper, delayed-dispatch, redundant-schedule, or external-scheduler patterns for reliably resuming interrupted jobs after budget or quota stops?",
+   "claim": "Failing runs frequently occur in streaks; three quarters follow another failure and half of multi‑run workflows have at least one streak.",
+   "quote": "three quarters of them follow another failing run, and half of the workflows with at least three runs have at least one failing streak.",
+   "kind": "failure mode",
+   "p_old": 0.4398
+  },
+  {
+   "id": "45303590627-3",
+   "run": "45303590627",
+   "item": "R62",
+   "question": "What evidence exists on the reliability of GitHub Actions scheduled workflows and on keeper, delayed-dispatch, redundant-schedule, or external-scheduler patterns for reliably resuming interrupted jobs after budget or quota stops?",
+   "claim": "Execution logs reveal tool denials and provider failures during GitHub Actions runs.",
+   "quote": "Illustrative cases show how the logs expose tool denials, provider failures, changes in an agent's approach, and delegation among agents.",
+   "kind": "failure mode",
+   "p_old": 0.0518
+  },
+  {
+   "id": "45303590627-4",
+   "run": "45303590627",
+   "item": "R62",
+   "question": "What evidence exists on the reliability of GitHub Actions scheduled workflows and on keeper, delayed-dispatch, redundant-schedule, or external-scheduler patterns for reliably resuming interrupted jobs after budget or quota stops?",
+   "claim": "A user reports that a cron‑based GitHub Actions job runs at irregular intervals (10‑30 minutes).",
+   "quote": "Sometimes the script runs in 10 mins, somethings 20 mins and sometimes 30 mins.",
+   "kind": "experience report",
+   "p_old": 0.6606
+  },
+  {
+   "id": "45303590627-5",
+   "run": "45303590627",
+   "item": "R62",
+   "question": "What evidence exists on the reliability of GitHub Actions scheduled workflows and on keeper, delayed-dispatch, redundant-schedule, or external-scheduler patterns for reliably resuming interrupted jobs after budget or quota stops?",
+   "claim": "A GitHub Action exists that alerts when a scheduled workflow stops running or fails.",
+   "quote": "Alert when a scheduled GitHub Actions workflow stops running or fails.",
+   "kind": "prior art",
+   "p_old": 0.7186
+  },
+  {
+   "id": "45304298974-0",
+   "run": "45304298974",
+   "item": "R53",
+   "question": "Which published studies measure error consistency or shared failure patterns between LLMs using item-level correct/incorrect matrices?",
+   "claim": "The study reports convergent reasoning patterns across 46 LLMs and two human cohorts.",
+   "quote": "Our results reveal convergent patterns of reasoning across 46 LLMs and two cohorts of human participants.",
+   "kind": "result",
+   "p_old": 0.3686
+  },
+  {
+   "id": "45304350011-0",
+   "run": "45304350011",
+   "item": "R54",
+   "question": "Do pre-experiment literature reviews or prior-art checks change the design choices or outcomes of ML experiments?",
+   "claim": "Providing a prior paper does not clearly reduce the amount of unsupported novelty in research proposals.",
+   "quote": "Providing the prior yields no clear aggregate reduction in unsupported novelty.",
+   "kind": "result",
+   "p_old": 0.8118
+  },
+  {
+   "id": "45304350011-1",
+   "run": "45304350011",
+   "item": "R54",
+   "question": "Do pre-experiment literature reviews or prior-art checks change the design choices or outcomes of ML experiments?",
+   "claim": "Using the RINI method repairs 72.2% of proposals that required correction, outperforming Self‑Revision and Retrieve‑and‑Revise.",
+   "quote": "successful repair is 11.7% for Self-Revision, 39.1% for Retrieve-and-Revise, and 72.2% for RINI",
+   "kind": "result",
+   "p_old": 0.0522
+  },
+  {
+   "id": "45304350011-2",
+   "run": "45304350011",
+   "item": "R54",
+   "question": "Do pre-experiment literature reviews or prior-art checks change the design choices or outcomes of ML experiments?",
+   "claim": "RINI improves repair success by 33.0 percentage points compared with same‑evidence direct revision.",
+   "quote": "The improvement over same-evidence direct revision is 33.0 percentage points.",
+   "kind": "result",
+   "p_old": 0.4452
+  },
+  {
+   "id": "45388207354-0",
+   "run": "45388207354",
+   "item": "R4",
+   "question": "What CPU training or inference times does the original TabPFN paper report for its largest classification benchmark datasets?",
+   "claim": "TabPFN can perform supervised classification for small tabular datasets in less than a second on a CPU.",
+   "quote": "TabPFN, a trained Transformer that can do supervised classification for small tabular datasets in less than a second",
+   "kind": "result",
+   "p_old": 0.221
+  },
+  {
+   "id": "45388284179-0",
+   "run": "45388284179",
+   "item": "R21",
+   "question": "Which dispatching policies for parallel servers with per-server capacity limits maximize throughput or minimize waiting time under heavy load?",
+   "claim": "A continuous‑review threshold control policy is asymptotically optimal for minimizing holding (waiting) costs in a heavy‑traffic parallel‑server system with complete resource pooling.",
+   "quote": "the policy proposed previously is asymptotically optimal in the heavy traffic limit",
+   "kind": "result",
+   "p_old": 0.0353
+  },
+  {
+   "id": "45388284179-1",
+   "run": "45388284179",
+   "item": "R21",
+   "question": "Which dispatching policies for parallel servers with per-server capacity limits maximize throughput or minimize waiting time under heavy load?",
+   "claim": "The speed‑aware join‑the‑shortest‑queue (SA‑JSQ) scheme asymptotically minimizes the diffusion‑scaled total number of jobs and the number of waiting jobs in heavy‑traffic heterogeneous systems.",
+   "quote": "SA-JSQ asymptotically minimizes the diffusion-scaled total number of jobs and the diffusion-scaled number of waiting jobs",
+   "kind": "result",
+   "p_old": 0.5458
+  },
+  {
+   "id": "45389229157-0",
+   "run": "45389229157",
+   "item": "R29",
+   "question": "Which published methods use syscall fuzzing or mutation testing to verify sandbox isolation boundaries?",
+   "claim": "TORPEDO uses syscall mutation and resource monitoring to verify sandbox isolation in containers.",
+   "quote": "TORPEDO mutates inputs of OS syscalls and simultaneously monitors the resource consumption of multiple container instances.",
+   "kind": "method",
+   "p_old": 0.4117
+  },
+  {
+   "id": "45390130780-0",
+   "run": "45390130780",
+   "item": "R24",
+   "question": "Have published LLM-driven code-generation or program-search studies built measurement or profiling tools (e.g., cache, bandwidth, or performance-counter code) and checked them against known-answer test inputs with a fixed external evaluator?",
+   "claim": "The study built a lightweight harness that compiles each candidate kernel, scores it against a roofline fitness function across multiple sizes, and returns compile and correctness diagnostics to the LLM.",
+   "quote": "We pair the benchmark with a lightweight harness for automatic kernel search that runtime-compiles each candidate, scores it against the roofline across multiple sizes, and feeds structured compile and per-size correctness diagnostics back to a frozen LLM",
+   "kind": "method",
+   "p_old": 0.5726
+  },
+  {
+   "id": "45390130780-1",
+   "run": "45390130780",
+   "item": "R24",
+   "question": "Have published LLM-driven code-generation or program-search studies built measurement or profiling tools (e.g., cache, bandwidth, or performance-counter code) and checked them against known-answer test inputs with a fixed external evaluator?",
+   "claim": "PerfArena runs each LLM‑generated solution on a host and records correctness, latency, peak memory, and energy consumption using pluggable oracles and profilers.",
+   "quote": "PERFARENA executes the solutions of each LLM on a Unix‑like host and reports correctness together with latency, peak memory, and energy consumption.",
+   "kind": "method",
+   "p_old": 0.1179
+  },
+  {
+   "id": "45390130780-2",
+   "run": "45390130780",
+   "item": "R24",
+   "question": "Have published LLM-driven code-generation or program-search studies built measurement or profiling tools (e.g., cache, bandwidth, or performance-counter code) and checked them against known-answer test inputs with a fixed external evaluator?",
+   "claim": "CUDABench introduces a verification pipeline that checks compilation correctness, functional consistency, and a roofline‑based performance score for text‑to‑CUDA generation.",
+   "quote": "We propose CUDABench‑Score and Generative Verification Pipeline that assess (1) compilation correctness, (2) functional consistency through execution‑based verification, and (3) a novel roofline‑based metric, Performance‑Score.",
+   "kind": "method",
+   "p_old": 0.5808
+  },
+  {
+   "id": "45390130780-3",
+   "run": "45390130780",
+   "item": "R24",
+   "question": "Have published LLM-driven code-generation or program-search studies built measurement or profiling tools (e.g., cache, bandwidth, or performance-counter code) and checked them against known-answer test inputs with a fixed external evaluator?",
+   "claim": "HPC‑Bench provides an automated pipeline that combines correctness verification with Fast@k and Speedup@k metrics to evaluate reliability and speedup under a fixed sampling budget.",
+   "quote": "HPC‑Bench provides a fully automated, end‑to‑end evaluation pipeline that combines program‑level correctness verification with two correctness‑gated metrics, Fast@k and Speedup@k, to characterize reliability and speedup under a fixed sampling budget.",
+   "kind": "method",
+   "p_old": 0.4448
+  },
+  {
+   "id": "45390186206-0",
+   "run": "45390186206",
+   "item": "R36",
+   "question": "How can fixed periodic probe outputs be used to detect statistically significant changes in deployed language-model behavior relative to each model's historical variation, including for document, prompt-injection, and long-context probes?",
+   "claim": "Fixed periodic probe outputs can be compared to a baseline generation using a statistical test that provides theoretical guarantees and controls false positives, detecting behavior changes with only hundreds of examples.",
+   "quote": "Our test compares model generations from a baseline model to those of the model under scrutiny and provides theoretical guarantees for change detection while controlling false positives.",
+   "kind": "method",
+   "p_old": 0.0546
+  },
+  {
+   "id": "45390186206-1",
+   "run": "45390186206",
+   "item": "R36",
+   "question": "How can fixed periodic probe outputs be used to detect statistically significant changes in deployed language-model behavior relative to each model's historical variation, including for document, prompt-injection, and long-context probes?",
+   "claim": "The Whiteboard Probe offers a natural‑language checkpoint in long‑context dialogue that lets a human observer spot thematic misalignment.",
+   "quote": "The probe provides a natural-language moment for inspecting thematic alignment, enabling the human interlocutor to identify misalignment and offer clarifications.",
+   "kind": "prior art",
+   "p_old": 0.0621
+  },
+  {
+   "id": "45390186206-2",
+   "run": "45390186206",
+   "item": "R36",
+   "question": "How can fixed periodic probe outputs be used to detect statistically significant changes in deployed language-model behavior relative to each model's historical variation, including for document, prompt-injection, and long-context probes?",
+   "claim": "Conditional two‑sample tests based on maximum conditional mean discrepancies can detect distributional drift conditioned on changing context.",
+   "quote": "We recommend a particular instantiation of the framework based on maximum conditional mean discrepancies.",
+   "kind": "method",
+   "p_old": 0.0124
+  },
+  {
+   "id": "45391092896-0",
+   "run": "45391092896",
+   "item": "R40",
+   "question": "Do published evaluations report answer accuracy and false-positive rates for claim-level or verbatim-quote retrieval compared with keyword or grep baselines over research documents?",
+   "claim": "Grep retrieval achieves higher answer accuracy than vector retrieval in the evaluated agentic search experiments.",
+   "quote": "Across Chronos and the provider CLIs, grep generally yields higher accuracy than vector retrieval in our comparisons in experiment 1",
+   "kind": "result",
+   "p_old": 0.7433
+  },
+  {
+   "id": "45391627891-0",
+   "run": "45391627891",
+   "item": "R46",
+   "question": "Which published methods use data lineage graphs to propagate detected upstream data changes to dependent pipeline tasks?",
+   "claim": "AegisFlow uses lineage‑informed impact analysis to propagate detected upstream schema changes to dependent pipeline tasks.",
+   "quote": "seven functional layers and five specialized agents combine schema-aware detection, lineage-informed impact analysis, policy-constrained action selection, recovery/rollback, observability, and outcome feedback",
+   "kind": "method",
+   "p_old": 0.0389
+  },
+  {
+   "id": "45391627891-1",
+   "run": "45391627891",
+   "item": "R46",
+   "question": "Which published methods use data lineage graphs to propagate detected upstream data changes to dependent pipeline tasks?",
+   "claim": "The CI/CD‑driven knowledge‑graph framework uses a property‑graph lineage model to propagate upstream field changes to downstream pipeline tasks.",
+   "quote": "Reusable query templates support upstream and downstream impact analysis, detection of redundant or unused fields, and change‑scoped testing",
+   "kind": "method",
+   "p_old": 0.0116
+  },
+  {
+   "id": "45391627891-2",
+   "run": "45391627891",
+   "item": "R46",
+   "question": "Which published methods use data lineage graphs to propagate detected upstream data changes to dependent pipeline tasks?",
+   "claim": "The proposed architecture employs a shared lineage graph to assess downstream impact of detected upstream data changes.",
+   "quote": "The framework introduces a formal lineage model, lineage-aware anomaly detection, a six-dimensional quality score, and root‑cause and impact analysis",
+   "kind": "method",
+   "p_old": 0.0387
+  },
+  {
+   "id": "45391899749-0",
+   "run": "45391899749",
+   "item": "R53",
+   "question": "Which published studies measure error consistency or shared failure patterns between LLMs using item-level correct/incorrect matrices?",
+   "claim": "ErrorAtlas reveals recurring failure patterns across 83 LLMs on 35 datasets.",
+   "quote": "Applying our method to 35 datasets and 83 models we generate ErrorAtlas, a taxonomy of model errors, revealing recurring failure patterns.",
+   "kind": "failure mode",
+   "p_old": 0.4822
+  },
+  {
+   "id": "45391899749-1",
+   "run": "45391899749",
+   "item": "R53",
+   "question": "Which published studies measure error consistency or shared failure patterns between LLMs using item-level correct/incorrect matrices?",
+   "claim": "BSDProbe identifies varying proportions of anomalous items across six benchmarks using item‑level correctness matrices.",
+   "quote": "Experiments on six benchmarks identify varying proportions of potentially anomalous items.",
+   "kind": "result",
+   "p_old": 0.0095
+  },
+  {
+   "id": "45393014414-0",
+   "run": "45393014414",
+   "item": "R57",
+   "question": "Which published methods extract results-table rows from machine learning papers, and what extraction accuracy do they report?",
+   "claim": "The transformer‑based model for scientific table extraction attains exact‑match accuracies of 70.35% for table structure and 49.69% for table content extraction.",
+   "quote": "Overall, we outperform the current state-of-the-art baselines and achieve an exact match accuracy of 70.35 and 49.69% on table structure and content extraction, respectively",
+   "kind": "result",
+   "p_old": 0.3909
+  },
+  {
+   "id": "45407151320-0",
+   "run": "45407151320",
+   "item": "R36",
+   "question": "Can repeated fixed-prompt probe outputs from a deployed LLM be tested against its own historical variation to flag significant behavior changes?",
+   "claim": "A fixed labeled dataset can be repeatedly evaluated and changes detected using an exact McNemar test on paired correctness outcomes.",
+   "quote": "Zur Reduktion der Evaluationskosten wird ein verkleinertes Monitoring-Teilstichprobe verwendet, und Veränderungen werden mithilfe des exakten McNemar-Tests auf Basis gepaarter Korrektheitsausgänge geprüft.",
+   "kind": "method",
+   "p_old": 0.5234
+  },
+  {
+   "id": "45407151320-1",
+   "run": "45407151320",
+   "item": "R36",
+   "question": "Can repeated fixed-prompt probe outputs from a deployed LLM be tested against its own historical variation to flag significant behavior changes?",
+   "claim": "PromptCanary saves a versioned baseline from a fixed suite of prompts and flags regressions on later runs by comparing probe scores.",
+   "quote": "The tool runs the suite against a provider, saves the result as a versioned baseline, and on subsequent runs reports exactly which probes regressed, by how much, and against which prompt.",
+   "kind": "method",
+   "p_old": 0.8661
+  },
+  {
+   "id": "45407151320-2",
+   "run": "45407151320",
+   "item": "R36",
+   "question": "Can repeated fixed-prompt probe outputs from a deployed LLM be tested against its own historical variation to flag significant behavior changes?",
+   "claim": "The Behavioral Shift Auditing test can detect meaningful changes in behavior distributions using only a few hundred probe examples.",
+   "quote": "we find that the test is able to detect meaningful changes in behavior distributions using just hundreds of examples.",
+   "kind": "result",
+   "p_old": 0.7624
+  },
+  {
+   "id": "45407151320-3",
+   "run": "45407151320",
+   "item": "R36",
+   "question": "Can repeated fixed-prompt probe outputs from a deployed LLM be tested against its own historical variation to flag significant behavior changes?",
+   "claim": "Scheduled evaluations against a stable prompt baseline reveal silent weight updates as score movement without any code change.",
+   "quote": "the canary system runs scheduled evaluations against a stable prompt baseline, so if a provider silently updates weights, behavioral drift shows up as score movement without any change in the agent's own code or config.",
+   "kind": "method",
+   "p_old": 0.832
+  },
+  {
+   "id": "45407151320-4",
+   "run": "45407151320",
+   "item": "R36",
+   "question": "Can repeated fixed-prompt probe outputs from a deployed LLM be tested against its own historical variation to flag significant behavior changes?",
+   "claim": "A fixed human‑labeled anchor set detects silent model version bumps in 60 out of 60 runs with zero misattribution, and attributes prompt changes in 110 of 120 runs.",
+   "quote": "a silent version bump is detected as judge drift in 60/60 runs with zero judge-to-system misattribution, and a contaminating strict-prompt change is correctly attributed on 110 of 120 runs.",
+   "kind": "result",
+   "p_old": 0.4261
+  },
+  {
+   "id": "45522174049-0",
+   "run": "45522174049",
+   "item": "R63",
+   "question": "What published patterns use a broker to confine secret-bearing API calls to a frozen call layer and hashed artifacts, and what static-analysis methods enumerate call sites and hop counts for validating such isolation in CI?",
+   "claim": "The Secret‑Use Delegation Protocol (SUDP) uses a custodian broker that redeems a user‑authorized grant so that reusable authority never crosses the requester boundary.",
+   "quote": "a requester proposes a canonical operation, the user authorizes it with a fresh authenticator‑backed grant, and a custodian redeems the grant to perform the bounded use; reusable authority never crosses the requester boundary.",
+   "kind": "method",
+   "p_old": 0.57
+  },
+  {
+   "id": "45522174049-1",
+   "run": "45522174049",
+   "item": "R63",
+   "question": "What published patterns use a broker to confine secret-bearing API calls to a frozen call layer and hashed artifacts, and what static-analysis methods enumerate call sites and hop counts for validating such isolation in CI?",
+   "claim": "PyCG statically generates a call graph by computing assignment relations and resolves all calls to potentially invoked functions, handling thousands of lines of code in under a second.",
+   "quote": "Our results indicate that PyCG can efficiently handle thousands of lines of code in less than a second (0.38 seconds for 1k LoC on average).",
+   "kind": "method",
+   "p_old": 0.0118
+  },
+  {
+   "id": "45522174049-2",
+   "run": "45522174049",
+   "item": "R63",
+   "question": "What published patterns use a broker to confine secret-bearing API calls to a frozen call layer and hashed artifacts, and what static-analysis methods enumerate call sites and hop counts for validating such isolation in CI?",
+   "claim": "PathEnum enumerates all s‑t paths whose length is at most k using a lightweight index and a join‑based optimizer, outperforming prior approaches by orders of magnitude.",
+   "quote": "Our experiment results show that PathEnum outperforms the state‑of‑the‑art approaches by orders of magnitude in terms of the query time, throughput and response time.",
+   "kind": "method",
+   "p_old": 0.0106
+  },
+  {
+   "id": "45524845470-0",
+   "run": "45524845470",
+   "item": "R65",
+   "question": "What published methods exist for reproducibly evaluating repository dependency-graph tools against a fixed question set while separating extracted from inferred edges and comparing accuracy and cost?",
+   "claim": "DependEval introduces a hierarchical benchmark for reproducibly evaluating repository dependency‑graph tools on a fixed set of repositories and tasks.",
+   "quote": "To address challenges, we introduce a hierarchical benchmark designed to evaluate repository dependency understanding (DependEval).",
+   "kind": "method",
+   "p_old": 0.1048
+  },
+  {
+   "id": "45524845470-1",
+   "run": "45524845470",
+   "item": "R65",
+   "question": "What published methods exist for reproducibly evaluating repository dependency-graph tools against a fixed question set while separating extracted from inferred edges and comparing accuracy and cost?",
+   "claim": "NYXCorpus provides a reproducible evaluation protocol that separates static extracted edges from inferred pruned edges and measures precision, recall and computational cost reductions.",
+   "quote": "We introduce the NYXCorpus, a dataset of real‑world Java programs with high test coverage and we collect traces from test executions and build a ground truth of dynamic CGs.",
+   "kind": "method",
+   "p_old": 0.0102
+  },
+  {
+   "id": "45524845470-2",
+   "run": "45524845470",
+   "item": "R65",
+   "question": "What published methods exist for reproducibly evaluating repository dependency-graph tools against a fixed question set while separating extracted from inferred edges and comparing accuracy and cost?",
+   "claim": "Pruned call graphs achieve comparable quality to context‑sensitive 1‑CFA analysis while being computationally less demanding.",
+   "quote": "we can show that pruned CGs have comparable quality to a context‑sensitive 1‑CFA analysis while being computationally less demanding.",
+   "kind": "result",
+   "p_old": 0.1825
+  },
+  {
+   "id": "45524845470-3",
+   "run": "45524845470",
+   "item": "R65",
+   "question": "What published methods exist for reproducibly evaluating repository dependency-graph tools against a fixed question set while separating extracted from inferred edges and comparing accuracy and cost?",
+   "claim": "A methodology using dynamic baselines built from fixed entry points and input corpora enables reproducible accuracy evaluation of static call‑graph tools.",
+   "quote": "We propose to use carefully constructed dynamic baselines based on fixed entry points and input corpora.",
+   "kind": "method",
+   "p_old": 0.1577
+  },
+  {
+   "id": "45524845470-4",
+   "run": "45524845470",
+   "item": "R65",
+   "question": "What published methods exist for reproducibly evaluating repository dependency-graph tools against a fixed question set while separating extracted from inferred edges and comparing accuracy and cost?",
+   "claim": "State‑of‑the‑art support for dynamic language features improves recall to a median of 0.935 but incurs a hefty performance penalty.",
+   "quote": "state‑of‑the‑art support for dynamic language features can significantly improve recall (the median observed is 0.935), but it comes with a hefty performance penalty.",
+   "kind": "result",
+   "p_old": 0.0918
+  },
+  {
+   "id": "45524845470-5",
+   "run": "45524845470",
+   "item": "R65",
+   "question": "What published methods exist for reproducibly evaluating repository dependency-graph tools against a fixed question set while separating extracted from inferred edges and comparing accuracy and cost?",
+   "claim": "A comprehensive test suite computes a fingerprint of unsoundness for call‑graph construction algorithms, enabling comparative reproducible evaluation.",
+   "quote": "We discuss the design of a comprehensive test suite that enables us to compute a fingerprint of the unsoundness of the respective call‑graph construction algorithms.",
+   "kind": "method",
+   "p_old": 0.0748
+  },
+  {
+   "id": "45527735465-0",
+   "run": "45527735465",
+   "item": "R67",
+   "question": "In job-queue and workflow systems, what minimal change to job-type assignment or readiness/parking rules most reliably restores claimable work when zero items are ready despite an open backlog, and which before/after metrics best validate the improvement?",
+   "claim": "Releasing reserved work items back to the queue when a worker crashes restores claimable work for the backlog.",
+   "quote": "our reserved work items will not be gone but released back to other workers to process.",
+   "kind": "method",
+   "p_old": 0.1148
+  },
+  {
+   "id": "45528352670-0",
+   "run": "45528352670",
+   "item": "R68",
+   "question": "In LLM-based code generation, does including compiler/runtime error feedback plus a bounded repair loop of at most two attempts improve valid-code rate and accuracy per API call over single-shot generation?",
+   "claim": "Integrating incremental compiler feedback into a bounded repair loop raises the compilation success rate by up to 13% and test‑pass rate by up to 11% with similar token usage.",
+   "quote": "Trellis improves compilation rate by up to 13% and test pass rate by up to 11% with comparable token consumption to baseline OpenCode.",
+   "kind": "result",
+   "p_old": 0.4583
+  },
+  {
+   "id": "45528352670-1",
+   "run": "45528352670",
+   "item": "R68",
+   "question": "In LLM-based code generation, does including compiler/runtime error feedback plus a bounded repair loop of at most two attempts improve valid-code rate and accuracy per API call over single-shot generation?",
+   "claim": "A generate‑and‑edit pipeline that feeds execution results back to the model boosts pass@1 by 89% on APPS‑dev, 31% on APPS‑test, and 48% on HumanEval versus single‑shot generation.",
+   "quote": "Our approach can improve the average of pass@1 by 89% on APPS-dev, 31% on APPS-test, and 48% on HumanEval over nine popular code generation LLMs.",
+   "kind": "result",
+   "p_old": 0.1061
+  },
+  {
+   "id": "45528352670-2",
+   "run": "45528352670",
+   "item": "R68",
+   "question": "In LLM-based code generation, does including compiler/runtime error feedback plus a bounded repair loop of at most two attempts improve valid-code rate and accuracy per API call over single-shot generation?",
+   "claim": "Using compiler feedback in a three‑stage pipeline raises compilation success from 44.18% to 89.18% for code completion and from 70.3% to 96.2% for text‑to‑code generation.",
+   "quote": "Improving the success rate of compilation from 44.18 to 89.18 in code completion on average and from 70.3 to 96.2 in text-to-code generation, respectively.",
+   "kind": "result",
+   "p_old": 0.1212
+  },
+  {
+   "id": "45528352670-3",
+   "run": "45528352670",
+   "item": "R68",
+   "question": "In LLM-based code generation, does including compiler/runtime error feedback plus a bounded repair loop of at most two attempts improve valid-code rate and accuracy per API call over single-shot generation?",
+   "claim": "For small code models, conditioning on the model's own failed attempt adds a 6.1‑point penalty and execution feedback provides no measurable benefit over a placebo.",
+   "quote": "conditioning on the model's own failed attempt costs 6.1 points at 1.5B (p=0.006), and the informational content of execution feedback adds nothing measurable over the placebo.",
+   "kind": "failure mode",
+   "p_old": 0.6331
+  },
+  {
+   "id": "45529003391-0",
+   "run": "45529003391",
+   "item": "R69",
+   "question": "How can CI/CD secret inventories determine each API credential's effective permissions, data-access scope, and least-privilege role without exposing secrets, especially when providers return 403/301/401 or enforce IP allowlists?",
+   "claim": "Credential brokers can issue short‑lived tokens just‑in‑time and apply access policies across trust domains, avoiding exposure of static secrets.",
+   "quote": "brokers that issue tokens just in time, apply access policies, and operate across trust domains.",
+   "kind": "method",
+   "p_old": 0.2498
+  },
+  {
+   "id": "45529003391-1",
+   "run": "45529003391",
+   "item": "R69",
+   "question": "How can CI/CD secret inventories determine each API credential's effective permissions, data-access scope, and least-privilege role without exposing secrets, especially when providers return 403/301/401 or enforce IP allowlists?",
+   "claim": "Least‑privilege is checked before credential issuance and again at intervals, enabling verification of API scope without revealing secret values.",
+   "quote": "Least privilege is checked before issuance and again at intervals,",
+   "kind": "method",
+   "p_old": 0.0542
+  },
+  {
+   "id": "45529003391-2",
+   "run": "45529003391",
+   "item": "R69",
+   "question": "How can CI/CD secret inventories determine each API credential's effective permissions, data-access scope, and least-privilege role without exposing secrets, especially when providers return 403/301/401 or enforce IP allowlists?",
+   "claim": "Policy engines (e.g., OPA, Cedar) evaluate runtime context and approvals before issuing access credentials, allowing determination of required permissions without exposing the credentials.",
+   "quote": "policy engines such as OPA and Cedar evaluate runtime context, justification, and human approvals before issuing access credentials.",
+   "kind": "method",
+   "p_old": 0.0682
+  },
+  {
+   "id": "45529003391-3",
+   "run": "45529003391",
+   "item": "R69",
+   "question": "How can CI/CD secret inventories determine each API credential's effective permissions, data-access scope, and least-privilege role without exposing secrets, especially when providers return 403/301/401 or enforce IP allowlists?",
+   "claim": "SPIFFE‑based identities enable policy alignment and workload attestation, supporting policy‑based access decisions without transmitting secrets.",
+   "quote": "SPIFFE decouples identity from infrastructure, enabling strong, portable authentication across job runners and deployed workloads.",
+   "kind": "method",
+   "p_old": 0.0225
+  },
+  {
+   "id": "45529003391-4",
+   "run": "45529003391",
+   "item": "R69",
+   "question": "How can CI/CD secret inventories determine each API credential's effective permissions, data-access scope, and least-privilege role without exposing secrets, especially when providers return 403/301/401 or enforce IP allowlists?",
+   "claim": "A Machine Identity Zero Trust framework integrates least‑privilege access, contextual authorization, and continuous verification to enforce minimal roles without exposing credentials.",
+   "quote": "integrates identity discovery, credential protection, strong authentication, least-privilege access, contextual authorization, continuous monitoring, automated revocation, and lifecycle governance.",
+   "kind": "prior art",
+   "p_old": 0.0679
+  },
+  {
+   "id": "45529003391-5",
+   "run": "45529003391",
+   "item": "R69",
+   "question": "How can CI/CD secret inventories determine each API credential's effective permissions, data-access scope, and least-privilege role without exposing secrets, especially when providers return 403/301/401 or enforce IP allowlists?",
+   "claim": "A dispatch‑layer proxy decrypts secrets server‑side and validates outbound URLs (including allowlists), allowing the inventory to assess data‑access scope without ever exposing the secret to user code.",
+   "quote": "The dispatch layer does the sensitive work: decrypts the secret server-side, validates the outbound URL (HTTPS-only, optional per-secret allowlist,",
+   "kind": "method",
+   "p_old": 0.1255
+  },
+  {
+   "id": "45530803190-0",
+   "run": "45530803190",
+   "item": "R65",
+   "question": "What published benchmarks measure the accuracy (precision and recall) of static call-graph or repository dependency-extraction tools against a fixed ground truth?",
+   "claim": "The NYXCorpus benchmark supplies a ground‑truth dynamic call graph for evaluating static call‑graph precision and recall on Java programs.",
+   "quote": "we introduce the NYXCorpus, a dataset of real‑world Java programs with high test coverage and we collect traces from test executions and build a ground truth of dynamic CGs",
+   "kind": "method",
+   "p_old": 0.2274
+  },
+  {
+   "id": "45530803190-1",
+   "run": "45530803190",
+   "item": "R65",
+   "question": "What published benchmarks measure the accuracy (precision and recall) of static call-graph or repository dependency-extraction tools against a fixed ground truth?",
+   "claim": "Deblometer provides manually curated ground truth of required and bloated classes, methods, and fields to measure precision and soundness of Java debloating tools.",
+   "quote": "Each test case includes a manually curated ground truth specifying necessary and bloated classes, methods, and fields, enabling precise measurement of soundness and precision",
+   "kind": "method",
+   "p_old": 0.1722
+  },
+  {
+   "id": "45531294266-0",
+   "run": "45531294266",
+   "item": "R67",
+   "question": "In job-queue schedulers, does priority aging or re-evaluating parked tasks' readiness predicates restore dispatch when no tasks are ready but a backlog exists, and which wait-time or dispatch-rate metrics show the effect?",
+   "claim": "Priority aging that gradually boosts low‑priority tasks reduces waiting time and improves dispatch responsiveness.",
+   "quote": "average waiting time was decreased by 17–35%, and the average turnaround time for PSH-RR was improved by 13–27% over traditional Round Robin scheduling",
+   "kind": "result",
+   "p_old": 0.0902
+  },
+  {
+   "id": "45531294266-1",
+   "run": "45531294266",
+   "item": "R67",
+   "question": "In job-queue schedulers, does priority aging or re-evaluating parked tasks' readiness predicates restore dispatch when no tasks are ready but a backlog exists, and which wait-time or dispatch-rate metrics show the effect?",
+   "claim": "An aging model lowers waiting times dramatically, preventing starvation and enabling faster dispatch of queued jobs.",
+   "quote": "lowering waiting times by up to 81.42% and reducing job runtime by 32.90%",
+   "kind": "result",
+   "p_old": 0.0247
+  },
+  {
+   "id": "45531294266-2",
+   "run": "45531294266",
+   "item": "R67",
+   "question": "In job-queue schedulers, does priority aging or re-evaluating parked tasks' readiness predicates restore dispatch when no tasks are ready but a backlog exists, and which wait-time or dispatch-rate metrics show the effect?",
+   "claim": "Modified multilevel feedback queue with aging achieves reduced waiting time for both low‑ and high‑priority short jobs.",
+   "quote": "provides a reduced waiting time for both short jobs of low and high priority tasks",
+   "kind": "result",
+   "p_old": 0.5371
+  },
+  {
+   "id": "45531294266-3",
+   "run": "45531294266",
+   "item": "R67",
+   "question": "In job-queue schedulers, does priority aging or re-evaluating parked tasks' readiness predicates restore dispatch when no tasks are ready but a backlog exists, and which wait-time or dispatch-rate metrics show the effect?",
+   "claim": "In a hybrid scheduler that includes aging, deadline‑miss rate drops and mean slowdown improves, indicating restored dispatch under load.",
+   "quote": "reduces deadline-miss rate by 35–60% versus EDF and 70–85% versus MLFQ, while improving mean slowdown by 18–28% over SRPT-only baselines",
+   "kind": "result",
+   "p_old": 0.0267
+  },
+  {
+   "id": "45533834783-0",
+   "run": "45533834783",
+   "item": "R72",
+   "question": "How can per-actor, per-task-family success calibration with Wilson lower confidence bounds be maintained and used to route tasks across heterogeneous workers, and what time-ordered replay methods evaluate whether calibrated routing improves accepted outcomes per call over fixed fallback chains?",
+   "claim": "An extended upper confidence bound (UCB) strategy is used to maintain per‑task and per‑worker success estimates for routing heterogeneous workers.",
+   "quote": "We propose an extended upper confidence bound (UCB)-based strategy and develop an incentive mechanism based on Auction theory, combined with TS-MAB (i.e., ATS-MAB), for unknown task selection and worker recruitment.",
+   "kind": "method",
+   "p_old": 0.0323
+  },
+  {
+   "id": "45533834783-1",
+   "run": "45533834783",
+   "item": "R72",
+   "question": "How can per-actor, per-task-family success calibration with Wilson lower confidence bounds be maintained and used to route tasks across heterogeneous workers, and what time-ordered replay methods evaluate whether calibrated routing improves accepted outcomes per call over fixed fallback chains?",
+   "claim": "Matched trajectory replay shows that calibrated confidence can raise accuracy among committed answers by up to 41 percentage points.",
+   "quote": "Across all six model-dataset pairs, it increases accuracy among committed answers by up to 41 percentage points.",
+   "kind": "result",
+   "p_old": 0.0162
+  },
+  {
+   "id": "45551669892-0",
+   "run": "45551669892",
+   "item": "R69",
+   "question": "What published methods let a credential broker or proxy check an API key's granted scopes without returning the secret to the caller?",
+   "claim": "A split‑broker can evaluate an API key’s scopes without ever decrypting the secret.",
+   "quote": "stores the master secret only as a fully homomorphic encryption (FHE) ciphertext and evaluates per-request derivations without decrypting it.",
+   "kind": "method",
+   "p_old": 0.1896
+  },
+  {
+   "id": "45551669892-1",
+   "run": "45551669892",
+   "item": "R69",
+   "question": "What published methods let a credential broker or proxy check an API key's granted scopes without returning the secret to the caller?",
+   "claim": "A vault‑mediated execution boundary lets a broker check a connector’s scopes while keeping the credential hidden from the caller.",
+   "quote": "describes a vault-mediated execution architecture in which the model selects a connector identifier while a trusted request boundary supplies authentication.",
+   "kind": "method",
+   "p_old": 0.1258
+  },
+  {
+   "id": "45551669892-2",
+   "run": "45551669892",
+   "item": "R69",
+   "question": "What published methods let a credential broker or proxy check an API key's granted scopes without returning the secret to the caller?",
+   "claim": "ScopeGate provides a deterministic per‑call authorization gate that checks scopes before the tool call is dispatched.",
+   "quote": "ScopeGate, a five-stage PDP/PEP for agent tool calls: scope, authorization, money ceiling, idempotency, and default deny.",
+   "kind": "method",
+   "p_old": 0.1951
+  },
+  {
+   "id": "45552151061-0",
+   "run": "45552151061",
+   "item": "Q73",
+   "question": "Which programs can be compiled directly into transformer weights today (Tracr, ALTA and successors), at what model size and compile cost, and how have such compiled models been used as ground truth for distillation or interpretability?",
+   "claim": "Tracr’s compiler translates arbitrary human‑readable programs into the weights of a standard decoder‑only transformer.",
+   "quote": "We show how to \"compile\" human-readable programs into standard decoder-only transformer models.",
+   "kind": "method",
+   "p_old": 0.7668
+  },
+  {
+   "id": "45552151061-1",
+   "run": "45552151061",
+   "item": "Q73",
+   "question": "Which programs can be compiled directly into transformer weights today (Tracr, ALTA and successors), at what model size and compile cost, and how have such compiled models been used as ground truth for distillation or interpretability?",
+   "claim": "ALTA can compile programs that express loops, parity, addition, and the SCAN compositional‑generalization benchmark into Universal Transformers.",
+   "quote": "ALTA allows us to constructively show how Transformers can represent length-invariant algorithms for computing parity and addition, as well as a solution to the SCAN benchmark.",
+   "kind": "result",
+   "p_old": 0.0791
+  },
+  {
+   "id": "45552151061-2",
+   "run": "45552151061",
+   "item": "Q73",
+   "question": "Which programs can be compiled directly into transformer weights today (Tracr, ALTA and successors), at what model size and compile cost, and how have such compiled models been used as ground truth for distillation or interpretability?",
+   "claim": "In Loom each forward pass executes one instruction, giving a fixed computational cost per step independent of program length or execution history.",
+   "quote": "Each forward pass executes one instruction; the model is applied iteratively until the program counter reaches zero.",
+   "kind": "method",
+   "p_old": 0.0302
+  },
+  {
+   "id": "45552151061-3",
+   "run": "45552151061",
+   "item": "Q73",
+   "question": "Which programs can be compiled directly into transformer weights today (Tracr, ALTA and successors), at what model size and compile cost, and how have such compiled models been used as ground truth for distillation or interpretability?",
+   "claim": "The known structure of Tracr‑compiled models can serve as ground‑truth for evaluating interpretability methods.",
+   "quote": "known structure of Tracr-compiled models can serve as ground-truth for evaluating interpretability methods.",
+   "kind": "result",
+   "p_old": 0.9864
+  },
+  {
+   "id": "45552151061-4",
+   "run": "45552151061",
+   "item": "Q73",
+   "question": "Which programs can be compiled directly into transformer weights today (Tracr, ALTA and successors), at what model size and compile cost, and how have such compiled models been used as ground truth for distillation or interpretability?",
+   "claim": "Tracr‑injection distills RASP algorithms directly into a pre‑trained language model, creating an interpretable subspace in the residual stream.",
+   "quote": "We propose tracr-injection, a method that allows us to distill algorithms written in RASP directly into a pre-trained language model.",
+   "kind": "method",
+   "p_old": 0.0538
+  },
+  {
+   "id": "45574194139-0",
+   "run": "45574194139",
+   "item": "Q77",
+   "question": "Does training a code language model on execution trace data improve output prediction or program repair over training on source text alone, and what model size was used?",
+   "claim": "Training on execution traces improves program repair accuracy by 13%–20% compared to a source‑only baseline.",
+   "quote": "exploiting execution traces improves the bug-fixing ability by 13% to 20% (depending on the dataset, within the top-10 predictions) compared to a baseline",
+   "kind": "result",
+   "p_old": 0.5611
+  },
+  {
+   "id": "45574194139-1",
+   "run": "45574194139",
+   "item": "Q77",
+   "question": "Does training a code language model on execution trace data improve output prediction or program repair over training on source text alone, and what model size was used?",
+   "claim": "An execution‑aware pre‑training strategy (TRACED) raises static execution estimation performance by 12.4% over a purely source‑text model.",
+   "quote": "TRACED relatively improves the statically pre‑trained code models by 12.4% for complete execution",
+   "kind": "result",
+   "p_old": 0.432
+  },
+  {
+   "id": "45574194139-2",
+   "run": "45574194139",
+   "item": "Q77",
+   "question": "Does training a code language model on execution trace data improve output prediction or program repair over training on source text alone, and what model size was used?",
+   "claim": "Adding execution‑trace reasoning (NExT) increases the fix rate of a PaLM 2 code model by 26.1% and 14.3% absolute on two repair benchmarks.",
+   "quote": "NExT improves the fix rate of a PaLM 2 model, by 26.1% and 14.3% absolute, respectively",
+   "kind": "result",
+   "p_old": 0.4011
+  },
+  {
+   "id": "45574238567-0",
+   "run": "45574238567",
+   "item": "R70",
+   "question": "Does a source's past claim-acceptance record predict future claim acceptance better than its source type (paper, forum, Q&A) in fact-checking or knowledge-base curation?",
+   "claim": "Selecting testimony based on a source's past claim‑acceptance record reduces overall accuracy, implying it predicts future acceptance worse than other cues.",
+   "quote": "Under plausible conditions, selecting testimony based on track records ends up reducing overall accuracy, and preventing the community from identifying the real experts.",
+   "kind": "result",
+   "p_old": 0.0312
+  },
+  {
+   "id": "45576644807-0",
+   "run": "45576644807",
+   "item": "R71",
+   "question": "Which published methods detect silent LLM API model substitution or behavior change from per-model success-rate or latency baselines, and how do they control false alarms over sliding windows?",
+   "claim": "API-TAIL detects low‑rate partial model substitution while controlling false alarms across diverse honest providers.",
+   "quote": "API-TAIL controls false alarms across diverse honest providers and detects low-rate partial substitution with a small query budget.",
+   "kind": "result",
+   "p_old": 0.7841
+  },
+  {
+   "id": "45576644807-1",
+   "run": "45576644807",
+   "item": "R71",
+   "question": "Which published methods detect silent LLM API model substitution or behavior change from per-model success-rate or latency baselines, and how do they control false alarms over sliding windows?",
+   "claim": "The method flags an endpoint when the number of tail responses exceeds a threshold calibrated across legitimate configurations.",
+   "quote": "flags the endpoint if the number of remaining tail responses exceeds a threshold calibrated across legitimate configurations.",
+   "kind": "method",
+   "p_old": 0.4687
+  },
+  {
+   "id": "45576644807-2",
+   "run": "45576644807",
+   "item": "R71",
+   "question": "Which published methods detect silent LLM API model substitution or behavior change from per-model success-rate or latency baselines, and how do they control false alarms over sliding windows?",
+   "claim": "The runtime compares the observed model identifier against an authorized family for deterministic admission control.",
+   "quote": "reads that field on each real turn, compares it against an authorized family, and aborts the turn on mismatch obtains engine provenance for zero additional calls.",
+   "kind": "method",
+   "p_old": 0.0454
+  },
+  {
+   "id": "45576644807-3",
+   "run": "45576644807",
+   "item": "R71",
+   "question": "Which published methods detect silent LLM API model substitution or behavior change from per-model success-rate or latency baselines, and how do they control false alarms over sliding windows?",
+   "claim": "The Behavioral Shift Auditing test compares generations from a baseline model to those of the model under scrutiny and controls false positives.",
+   "quote": "Our test compares model generations from a baseline model to those of the model under scrutiny and provides theoretical guarantees for change detection while controlling false positives.",
+   "kind": "method",
+   "p_old": 0.4149
+  },
+  {
+   "id": "45576644807-4",
+   "run": "45576644807",
+   "item": "R71",
+   "question": "Which published methods detect silent LLM API model substitution or behavior change from per-model success-rate or latency baselines, and how do they control false alarms over sliding windows?",
+   "claim": "Testing‑by‑betting reframes sequential changepoint detection as a betting game that updates the hypothesized shift direction while retaining statistical validity.",
+   "quote": "We reconcile adaptivity with statistical validity through testing-by-betting, reframing sequential changepoint detection as a betting game in which the bettor continually updates its hypothesized shift direction.",
+   "kind": "method",
+   "p_old": 0.4101
+  },
+  {
+   "id": "45728699827-0",
+   "run": "45728699827",
+   "item": "R75",
+   "question": "What graph algorithms and provenance models support incremental revocation in derivation-aware provenance graphs, and how do they compute the full transitive set of dependants affected by a changed or refuted fact?",
+   "claim": "The extended ReBAC administrative models support incremental (cascading) revocation on relationship graphs.",
+   "quote": "we address several issues that need to be considered in order to properly execute operation effects, such as cascading revocation and integrity constraints on the relationship graph.",
+   "kind": "method",
+   "p_old": 0.0736
+  },
+  {
+   "id": "45728699827-1",
+   "run": "45728699827",
+   "item": "R75",
+   "question": "What graph algorithms and provenance models support incremental revocation in derivation-aware provenance graphs, and how do they compute the full transitive set of dependants affected by a changed or refuted fact?",
+   "claim": "PACMI propagates validity changes through a provenance graph to update all dependent memories.",
+   "quote": "PACMI assigns records to a four-state validity lattice, propagates validity changes to dependent memories, and uses the resulting states for retrieval and stale-premise detection.",
+   "kind": "method",
+   "p_old": 0.1355
+  },
+  {
+   "id": "45731017195-0",
+   "run": "45731017195",
+   "item": "R77",
+   "question": "What methods exist for counting independent supporting sources for a claim by grouping sources according to shared provenance roots, and how do such counts affect trust or verification decisions?",
+   "claim": "Longitudinal, claim‑specific source weighting with provenance‑aware representations is used to count independent sources and improve evidence judgement.",
+   "quote": "longitudinal, claim-specific source weighting and provenance-aware evidence representations can improve calibrated evidence judgement",
+   "kind": "method",
+   "p_old": 0.1189
+  },
+  {
+   "id": "45731017195-1",
+   "run": "45731017195",
+   "item": "R77",
+   "question": "What methods exist for counting independent supporting sources for a claim by grouping sources according to shared provenance roots, and how do such counts affect trust or verification decisions?",
+   "claim": "Independence judgments are derived from known connections between principals, allowing grouping of sources by shared provenance for trust decisions.",
+   "quote": "independence judgments are based largely on known connections between the principals",
+   "kind": "method",
+   "p_old": 0.0343
+  },
+  {
+   "id": "45731017195-2",
+   "run": "45731017195",
+   "item": "R77",
+   "question": "What methods exist for counting independent supporting sources for a claim by grouping sources according to shared provenance roots, and how do such counts affect trust or verification decisions?",
+   "claim": "A hybrid provenance assessment mechanism combines static source categorisation and dynamic cross‑validation patterns to group sources by provenance roots.",
+   "quote": "a hybrid provenance assessment mechanism that integrates both static source categorization and dynamic cross-validation patterns",
+   "kind": "method",
+   "p_old": 0.2303
+  },
+  {
+   "id": "45731017195-3",
+   "run": "45731017195",
+   "item": "R77",
+   "question": "What methods exist for counting independent supporting sources for a claim by grouping sources according to shared provenance roots, and how do such counts affect trust or verification decisions?",
+   "claim": "The GenLayer contract groups evidence by provenance and counts independent evidence—not URLs—to decide claim support.",
+   "quote": "the contract counts independent evidence, not URLs, to classify the claim as supported",
+   "kind": "method",
+   "p_old": 0.1368
+  },
+  {
+   "id": "45731017195-4",
+   "run": "45731017195",
+   "item": "R77",
+   "question": "What methods exist for counting independent supporting sources for a claim by grouping sources according to shared provenance roots, and how do such counts affect trust or verification decisions?",
+   "claim": "A multi‑agent pipeline scores each source for credibility and requires independent corroboration, aggregating counts of distinct provenance to verify claims.",
+   "quote": "score every source for credibility, and check each claim against the retrieved page text — requiring a verbatim quote and independent corroboration",
+   "kind": "method",
+   "p_old": 0.0125
+  },
+  {
+   "id": "45732254066-0",
+   "run": "45732254066",
+   "item": "R73",
+   "question": "Do published anytime-valid or e-process methods for eliminating candidates in sequential model selection reduce winner's curse relative to one-pass selection with a held-out confirmation split at the same sample budget?",
+   "claim": "The prequential e‑process method roughly halves false‑certification risk compared to a fit‑then‑certify approach with the same sample budget.",
+   "quote": "On a 512-seed noisy RBF stress sweep, it roughly halves false-certification risk at comparable power versus fit-then-certify.",
+   "kind": "result",
+   "p_old": 0.7035
+  },
+  {
+   "id": "45732699317-0",
+   "run": "45732699317",
+   "item": "R75",
+   "question": "Which published truth-maintenance or provenance-graph methods compute the transitive set of dependants of a retracted fact in a derivation graph, and how do they traverse it incrementally?",
+   "claim": "The recorded justifications enable pinpointing exactly which assumptions support any particular belief.",
+   "quote": "The recorded justifications also enable the pinpointing of exactly whose assumptions which support any particular belief.",
+   "kind": "method",
+   "p_old": null
+  },
+  {
+   "id": "45732699317-1",
+   "run": "45732699317",
+   "item": "R75",
+   "question": "Which published truth-maintenance or provenance-graph methods compute the transitive set of dependants of a retracted fact in a derivation graph, and how do they traverse it incrementally?",
+   "claim": "The set of beliefs can be efficiently updated in an incremental manner when hypotheses are retracted.",
+   "quote": "The set of beliefs can be efficiently updated in an incremental manner when hypotheses are retracted and when new information is discovered.",
+   "kind": "method",
+   "p_old": null
+  },
+  {
+   "id": "45732699317-2",
+   "run": "45732699317",
+   "item": "R75",
+   "question": "Which published truth-maintenance or provenance-graph methods compute the transitive set of dependants of a retracted fact in a derivation graph, and how do they traverse it incrementally?",
+   "claim": "The DRed algorithm first deletes a superset of the tuples that need to be deleted, then rederives some of them.",
+   "quote": "The algorithm works by first deleting a superset of the tuples that need to be deleted, and then rederiving some of them.",
+   "kind": "method",
+   "p_old": null
+  },
+  {
+   "id": "45733339484-0",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Dynamic tracking of syscalls may miss some calls, preventing a complete allowlist.",
+   "quote": "dynamic tracking is a straight‑forward approach but it cannot get the full syscall list.",
+   "kind": "failure mode",
+   "p_old": 0.9094
+  },
+  {
+   "id": "45733339484-1",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Static analysis alone over‑approximates the syscall list, producing many false positives.",
+   "quote": "Static analysis can construct an over‑approximated syscall list, but the list contains many false positives.",
+   "kind": "failure mode",
+   "p_old": 0.9691
+  },
+  {
+   "id": "45733339484-2",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "A dynamic verification step can intercept and analyze rarely invoked syscalls with low overhead.",
+   "quote": "we propose a dynamic verification approach to intercept and analyze the security of the invocations of indirect-call-related or rarely invoked syscalls with low overhead.",
+   "kind": "method",
+   "p_old": 0.1261
+  },
+  {
+   "id": "45733339484-3",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Chestnut extracts used syscalls statically via a compiler and a binary analyzer.",
+   "quote": "Chestnut comprises two phases, with the first phase consisting of two static components, i.e., a compiler and a binary analyzer, that statically extract the used syscalls.",
+   "kind": "method",
+   "p_old": 0.9194
+  },
+  {
+   "id": "45733339484-4",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "An optional dynamic refinement phase can further restrict the allowed syscall set.",
+   "quote": "An optional second phase of Chestnut is dynamic refinement to restrict the set of allowed syscalls further.",
+   "kind": "method",
+   "p_old": 0.9598
+  },
+  {
+   "id": "45733339484-5",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Chestnut blocks on average 302 syscalls (86.5%) via the compiler and 288 (82.5%) via binary analysis on 18 applications.",
+   "quote": "Chestnut on average blocks 302 syscalls (86.5%) via the compiler and 288 (82.5%) using the binary analysis on a set of 18 applications.",
+   "kind": "result",
+   "p_old": 0.653
+  },
+  {
+   "id": "45733339484-6",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Timeloops learns allowed syscalls at runtime while rejecting spurious calls.",
+   "quote": "Timeloops automatically learns which system calls a program should be allowed to invoke while rejecting attempts to call spurious system calls.",
+   "kind": "method",
+   "p_old": 0.9066
+  },
+  {
+   "id": "45733339484-7",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Timeloops incurs performance comparable to an unhardened system while producing a smaller filter than static techniques.",
+   "quote": "the amortized performance of Timeloops is similar to that of an unhardened system while producing a smaller system call filter than state-of-the-art static analysis‑based techniques.",
+   "kind": "result",
+   "p_old": 0.9099
+  },
+  {
+   "id": "45733339484-8",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Developers face many usability challenges when creating Seccomp policies.",
+   "quote": "We highlight many challenges of using Seccomp, the sandboxing designs by the participants, and what developers think would make it easier.",
+   "kind": "failure mode",
+   "p_old": 0.4104
+  },
+  {
+   "id": "45733339484-9",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "The hierarchical design of seccomp‑BPF prevents a program from changing its allowed syscall set after execve.",
+   "quote": "current, hierarchical design of seccomp‑BPF, which does not allow a program to run with a different set of allowed syscalls than its descendants.",
+   "kind": "failure mode",
+   "p_old": 0.0911
+  },
+  {
+   "id": "45733339484-10",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Optimus dynamically enforces the minimal syscall set per container using eBPF monitoring and association analysis.",
+   "quote": "Optimus efficiently identifies the essential system calls required by containers and enhances their security posture by dynamically enforcing the minimal set of system calls for each container during runtime.",
+   "kind": "method",
+   "p_old": 0.0606
+  },
+  {
+   "id": "45733339484-11",
+   "run": "45733339484",
+   "item": "R79",
+   "question": "What methods and pitfalls exist for deriving a minimal seccomp syscall allowlist from strace of representative workloads while preserving compatibility and performance?",
+   "claim": "Optimus reduces required syscalls while keeping container serviceability and efficiency.",
+   "quote": "Optimus effectively minimizes the necessary system calls for containers while maintaining their serviceability and operational efficiency during runtime.",
+   "kind": "result",
+   "p_old": 0.9021
+  },
+  {
+   "id": "45733980253-0",
+   "run": "45733980253",
+   "item": "R80",
+   "question": "How reliable and decision-relevant is headless-browser scraping, such as Playwright or Cloudflare Browser Rendering, for extracting verifiable claims from API-less forums, docs, and comment sections under robots.txt constraints and CI rate limits?",
+   "claim": "Adaptive rendering with a headless browser increased extracted text on JavaScript pages by a mean factor of 23.6.",
+   "quote": "Across three JavaScript-rendered pages, adaptive rendering increased recovered text by a mean factor of 23.6.",
+   "kind": "result",
+   "p_old": 0.8267
+  },
+  {
+   "id": "45733980253-1",
+   "run": "45733980253",
+   "item": "R80",
+   "question": "How reliable and decision-relevant is headless-browser scraping, such as Playwright or Cloudflare Browser Rendering, for extracting verifiable claims from API-less forums, docs, and comment sections under robots.txt constraints and CI rate limits?",
+   "claim": "In a tool evaluation, Puppeteer ranked highest for reliability and overall performance among six scrapers.",
+   "quote": "Puppeteer is the most complete tool. It had the best ease of use and feature results, while staying among the top in terms of performance and reliability.",
+   "kind": "result",
+   "p_old": 0.0236
+  },
+  {
+   "id": "45736311768-0",
+   "run": "45736311768",
+   "item": "R81",
+   "question": "What published methods and test patterns validate transparency-log monitors offline and in CI, compare anchor timestamps with Rekor, ensure crash-atomic ingest, and distinguish a lagging explorer from an inconsistent one?",
+   "claim": "The CCS Provenance Anchor records the manifest digest anchored in Rekor, providing an independently observable, append‑only timestamp.",
+   "quote": "The manifest digest 15974de260b6013e82019f0e78a0638984f0f055ae99faaa63f87cde543b496e is anchored in the public Sigstore Rekor transparency log (hashedrekord entry), which provides an independently observable, append‑only timestamp.",
+   "kind": "method",
+   "p_old": 0.4363
+  },
+  {
+   "id": "45736311768-1",
+   "run": "45736311768",
+   "item": "R81",
+   "question": "What published methods and test patterns validate transparency-log monitors offline and in CI, compare anchor timestamps with Rekor, ensure crash-atomic ingest, and distinguish a lagging explorer from an inconsistent one?",
+   "claim": "Janus was evaluated under crash injection with 144 in‑process kills and 81 daemon kills, and a 100‑million‑event log was verified offline in 254.5 seconds.",
+   "quote": "We evaluate Janus under crash injection (144 kills in-process, 81 through the daemon), by verifying a 100‑million‑event log offline (254.5 s).",
+   "kind": "result",
+   "p_old": 0.9593
+  },
+  {
+   "id": "45736311768-2",
+   "run": "45736311768",
+   "item": "R81",
+   "question": "What published methods and test patterns validate transparency-log monitors offline and in CI, compare anchor timestamps with Rekor, ensure crash-atomic ingest, and distinguish a lagging explorer from an inconsistent one?",
+   "claim": "A CT/bis extension enables subjects to verify the correctness of monitor notifications, reducing trust placed in the monitors.",
+   "quote": "We present a CT/bis extension for verifiable light‑weight monitoring that enables subjects to verify the correctness of such notifications, reducing the trust that is placed in these monitors.",
+   "kind": "method",
+   "p_old": 0.4271
+  },
+  {
+   "id": "45736890206-0",
+   "run": "45736890206",
+   "item": "R82",
+   "question": "What published practices support backward-compatible versioning and migration of JSON record schemas and systematic testing of process-confinement and execution-mode CLI flags?",
+   "claim": "Automatic schema management cuts operational overhead by over 70% and stops catastrophic integration failures.",
+   "quote": "automatic schema management reduces operational overhead by more than 70% and prevents catastrophic integration failures",
+   "kind": "result",
+   "p_old": 0.3102
+  },
+  {
+   "id": "45736890206-1",
+   "run": "45736890206",
+   "item": "R82",
+   "question": "What published practices support backward-compatible versioning and migration of JSON record schemas and systematic testing of process-confinement and execution-mode CLI flags?",
+   "claim": "Adding consumer contracts and automated schema checks to CI/CD lowers integration defects by 49.7%.",
+   "quote": "incorporating consumer contracts and automated schema verification into the CI/CD loop can reduce the frequency of integration defects by 49.7%",
+   "kind": "result",
+   "p_old": 0.71
+  },
+  {
+   "id": "45736890206-2",
+   "run": "45736890206",
+   "item": "R82",
+   "question": "What published practices support backward-compatible versioning and migration of JSON record schemas and systematic testing of process-confinement and execution-mode CLI flags?",
+   "claim": "Versioned evolution protocols enable backward‑compatible extensions and systematic breaking‑change management for JSON schemas.",
+   "quote": "versioned evolution protocols enabling backward-compatible extensions and systematic breaking change management",
+   "kind": "method",
+   "p_old": 0.7284
+  },
+  {
+   "id": "45736890206-3",
+   "run": "45736890206",
+   "item": "R82",
+   "question": "What published practices support backward-compatible versioning and migration of JSON record schemas and systematic testing of process-confinement and execution-mode CLI flags?",
+   "claim": "Two validation methods automatically reject migrations that are incompatible with the existing database state.",
+   "quote": "Two migration validation methods were proposed and implemented to automatically reject invalid migrations that are not compatible with the database state",
+   "kind": "method",
+   "p_old": 0.6506
+  },
+  {
+   "id": "45736890206-4",
+   "run": "45736890206",
+   "item": "R82",
+   "question": "What published practices support backward-compatible versioning and migration of JSON record schemas and systematic testing of process-confinement and execution-mode CLI flags?",
+   "claim": "Houdini uncovers misconfigurations, enforcement failures, and security inconsistencies across Docker, runc, and kernel versions.",
+   "quote": "Houdini reveals misconfigurations, enforcement failures, and security inconsistencies in container behavior across different combinations of Docker, runc, and Linux kernel versions",
+   "kind": "failure mode",
+   "p_old": 0.2243
+  },
+  {
+   "id": "45737323347-0",
+   "run": "45737323347",
+   "item": "R77",
+   "question": "What methods estimate whether news or web sources share a common origin (syndication, copying, ownership), and does discounting dependent sources change fact-verification accuracy?",
+   "claim": "A near‑duplicate detector can estimate whether articles share a common origin by identifying copy links.",
+   "quote": "In 200,000 English articles from CC-News, a near-duplicate detector identifies copy links to another outlet for 18.9% of the articles, a detector-based lower bound.",
+   "kind": "method",
+   "p_old": 0.6497
+  },
+  {
+   "id": "45737323347-1",
+   "run": "45737323347",
+   "item": "R77",
+   "question": "What methods estimate whether news or web sources share a common origin (syndication, copying, ownership), and does discounting dependent sources change fact-verification accuracy?",
+   "claim": "Discounting dependent reports by keeping only one article per detected copy chain reduces the acceptance of copied false claims.",
+   "quote": "In a simulated continual-learning stream, showing the judge one report per detected copy chain cut the copied lies accepted by 0.10-0.24 across four judges, at a mean cost of at most 4.2 points of accepted truths.",
+   "kind": "result",
+   "p_old": 0.851
+  },
+  {
+   "id": "45737323347-2",
+   "run": "45737323347",
+   "item": "R77",
+   "question": "What methods estimate whether news or web sources share a common origin (syndication, copying, ownership), and does discounting dependent sources change fact-verification accuracy?",
+   "claim": "Longitudinal, claim‑specific source weighting combined with provenance‑aware evidence graphs is proposed as a method to estimate source dependency.",
+   "quote": "whether longitudinal, claim-specific source weighting and provenance-aware evidence representations can improve calibrated evidence judgement",
+   "kind": "method",
+   "p_old": 0.0499
+  },
+  {
+   "id": "45749772778-0",
+   "run": "45749772778",
+   "item": "R78",
+   "question": "Have software engineering or requirements engineering studies used YouTube comments as user feedback, and how do they compare with forum discussions?",
+   "claim": "Online public forums are reported to significantly help identify and address user requirements in open‑source software projects.",
+   "quote": "The results show that online forums play a significant role in identifying user requirements and addressing their requests in open source software.",
+   "kind": "result",
+   "p_old": 0.2793
+  },
+  {
+   "id": "45801936466-0",
+   "run": "45801936466",
+   "item": "R83",
+   "question": "Which self-hosted or hosted AI chat and agent workspaces in 2026 combine most of: a phone app or installable web app with push notifications, MCP tool use, many model providers including free ones, scheduled and background tasks, parallel or team agents, code sandboxes, and deep customisation by an agent?",
+   "claim": "OGX is a self‑hosted, model‑agnostic backend that supports more than 20 inference providers and 13 vector‑store backends.",
+   "quote": "With over 20 inference providers, 13 vector store backends, and a companion Kubernetes Operator for production deployment, OGX serves as the self-hosted, model-agnostic backend for AI-powered developer tools.",
+   "kind": "result",
+   "p_old": 0.4476
+  },
+  {
+   "id": "45801936466-1",
+   "run": "45801936466",
+   "item": "R83",
+   "question": "Which self-hosted or hosted AI chat and agent workspaces in 2026 combine most of: a phone app or installable web app with push notifications, MCP tool use, many model providers including free ones, scheduled and background tasks, parallel or team agents, code sandboxes, and deep customisation by an agent?",
+   "claim": "nautilo is a self‑hosted workspace that lets people and AI agents collaborate across desktop, mobile, and web platforms.",
+   "quote": "A self-hosted workspace for people and machine people. Create, code, and work together across desktop, mobile, and web.",
+   "kind": "result",
+   "p_old": 0.7795
+  },
+  {
+   "id": "45801936466-2",
+   "run": "45801936466",
+   "item": "R83",
+   "question": "Which self-hosted or hosted AI chat and agent workspaces in 2026 combine most of: a phone app or installable web app with push notifications, MCP tool use, many model providers including free ones, scheduled and background tasks, parallel or team agents, code sandboxes, and deep customisation by an agent?",
+   "claim": "Lucidos includes a file‑based workspace with an event‑sourced memory, cron and event triggers, enabling scheduled and background tasks.",
+   "quote": "It has a workspace of files, an event-sourced memory, cron and event triggers, and it builds apps for you on demand and keeps them running.",
+   "kind": "result",
+   "p_old": 0.2636
+  },
+  {
+   "id": "45802745438-0",
+   "run": "45802745438",
+   "item": "R84",
+   "question": "What failure modes, limits and complaints do single users report for self-hosted AI chat and agent workspaces such as Open WebUI, LibreChat, LobeHub, AnythingLLM, Dify and OpenHands when used for personal automation, especially on phones, with background work, and with MCP tools?",
+   "claim": "Over 80 % of developers have trouble finding a self‑hosted AI workspace that fits their specific needs.",
+   "quote": "more than 80% of developers report difficulties in identifying the frameworks that best meet their specific development requirements.",
+   "kind": "failure mode",
+   "p_old": 0.0318
+  },
+  {
+   "id": "45802745438-1",
+   "run": "45802745438",
+   "item": "R84",
+   "question": "What failure modes, limits and complaints do single users report for self-hosted AI chat and agent workspaces such as Open WebUI, LibreChat, LobeHub, AnythingLLM, Dify and OpenHands when used for personal automation, especially on phones, with background work, and with MCP tools?",
+   "claim": "Current open‑source LLM interfaces provide only limited support for collaborative extension or real‑world evaluation.",
+   "quote": "existing LLM interfaces offer limited support for collaborative extension or real‑world evaluation.",
+   "kind": "failure mode",
+   "p_old": 0.1097
+  },
+  {
+   "id": "45802745438-2",
+   "run": "45802745438",
+   "item": "R84",
+   "question": "What failure modes, limits and complaints do single users report for self-hosted AI chat and agent workspaces such as Open WebUI, LibreChat, LobeHub, AnythingLLM, Dify and OpenHands when used for personal automation, especially on phones, with background work, and with MCP tools?",
+   "claim": "Users encounter confusion when too many tools are available, causing the LLM to pick the wrong tool.",
+   "quote": "my current issue is almost too many tools and the LLM sometimes gets confused over which ones to use.",
+   "kind": "failure mode",
+   "p_old": 0.6231
+  },
+  {
+   "id": "45802745438-3",
+   "run": "45802745438",
+   "item": "R84",
+   "question": "What failure modes, limits and complaints do single users report for self-hosted AI chat and agent workspaces such as Open WebUI, LibreChat, LobeHub, AnythingLLM, Dify and OpenHands when used for personal automation, especially on phones, with background work, and with MCP tools?",
+   "claim": "Integrating the Open WebUI search tool was painful for a single user.",
+   "quote": "I.e. getting OpenWebUI have search tool was pain.",
+   "kind": "failure mode",
+   "p_old": 0.8687
+  },
+  {
+   "id": "45802745438-4",
+   "run": "45802745438",
+   "item": "R84",
+   "question": "What failure modes, limits and complaints do single users report for self-hosted AI chat and agent workspaces such as Open WebUI, LibreChat, LobeHub, AnythingLLM, Dify and OpenHands when used for personal automation, especially on phones, with background work, and with MCP tools?",
+   "claim": "Running self‑hosted AI on unstable networks is framed as a reliability/offline‑packaging problem rather than a hardware issue.",
+   "quote": "I would frame this as a travel reliability / offline packaging problem, not mainly as a \"which GPU/model is enough?\" prob...",
+   "kind": "failure mode",
+   "p_old": 0.5462
+  },
+  {
+   "id": "45802915577-0",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "PromptBridge runs LLM agents behind Telegram and Discord bots using a dispatcher architecture.",
+   "quote": "PromptBridge removes that assumption by connecting six messaging platforms, Telegram, Discord, Slack, Microsoft Teams, GitHub, and Email, to four coding agents through a single dispatcher.",
+   "kind": "method",
+   "p_old": 0.5754
+  },
+  {
+   "id": "45802915577-1",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "VeryBot can be connected to Telegram and Discord as messaging channels for its self‑hosted AI assistant.",
+   "quote": "Connect Telegram, Discord, Slack, or WhatsApp as channels",
+   "kind": "method",
+   "p_old": 0.216
+  },
+  {
+   "id": "45802915577-2",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "Kodama uses Telegram to notify users when a background LLM task needs input.",
+   "quote": "Human-in-the-loop (Telegram): When the agent hits a KODAMA_QUESTION or gets stuck, it pings you via Telegram.",
+   "kind": "method",
+   "p_old": 0.7781
+  },
+  {
+   "id": "45802915577-3",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "Gulama provides ten communication channels including Telegram and Discord for its open‑source AI agent.",
+   "quote": "10 communication channels (CLI, Telegram, Discord, Slack, WhatsApp, Matrix, Teams, Web UI, Voice Wake)",
+   "kind": "method",
+   "p_old": 0.4114
+  },
+  {
+   "id": "45802915577-4",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "nanoclaw enables interaction with LLM agents via Telegram and Discord among other platforms.",
+   "quote": "Talk to it from Slack, WhatsApp, Telegram, Discord and more.",
+   "kind": "method",
+   "p_old": 0.5004
+  },
+  {
+   "id": "45802915577-5",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "switch offers self‑hosted multi‑agent orchestration with MCP and supports Discord and Telegram.",
+   "quote": "Open-source AI teammates in Slack, Teams, Discord, Telegram and Mattermost.",
+   "kind": "method",
+   "p_old": 0.0493
+  },
+  {
+   "id": "45802915577-6",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "covo runs end‑to‑end tasks with background execution, MCP support, and Telegram integration.",
+   "quote": "runs tasks end to end — tools, approvals, routines, background tasks, MCP, Telegram.",
+   "kind": "method",
+   "p_old": 0.9155
+  },
+  {
+   "id": "45802915577-7",
+   "run": "45802915577",
+   "item": "R85",
+   "question": "Which open-source projects run an LLM agent behind a Discord or Telegram bot with MCP or tool access, background tasks and notifications, and what do their users report about reliability, cost and day-to-day use compared with a dedicated chat UI?",
+   "claim": "kirie is a personal AI assistant that operates on Telegram and Discord with proactive background tasks.",
+   "quote": "Your personal AI assistant on Telegram, Discord, Slack & more.",
+   "kind": "method",
+   "p_old": 0.03
+  },
+  {
+   "id": "45915483416-0",
+   "run": "45915483416",
+   "item": "R87",
+   "question": "How do scientific workflow and experiment-automation systems handle missing or delayed prerequisite artifacts when deciding whether an automated run should wait, skip, or fail?",
+   "claim": "When prerequisite evidence is missing or not properly used, agents can fail by either stopping early or proceeding without needed data.",
+   "quote": "failures arise not only from missing information, but also from how agents use established evidence when deciding and executing actions.",
+   "kind": "failure mode",
+   "p_old": 0.0246
+  },
+  {
+   "id": "45915483416-1",
+   "run": "45915483416",
+   "item": "R87",
+   "question": "How do scientific workflow and experiment-automation systems handle missing or delayed prerequisite artifacts when deciding whether an automated run should wait, skip, or fail?",
+   "claim": "The WOW system creates speculative copies of intermediate files so that downstream tasks can start without waiting for the original data to become available.",
+   "quote": "WOW creates speculative copies of intermediate files to prepare the execution of subsequently scheduled tasks.",
+   "kind": "method",
+   "p_old": 0.4562
+  },
+  {
+   "id": "45915955675-0",
+   "run": "45915955675",
+   "item": "R89",
+   "question": "For a small A/B pilot comparing baseline versus packet-augmented LLM proposal generation, what sample size and dry-run validation practices are sufficient to detect meaningful differences in valid-proposal rate and dev-item correctness while logging per-arm records?",
+   "claim": "A dry‑run validation can be done by creating 1000 bootstrap resamples of the pilot data to obtain confidence intervals for metric differences without labeling thousands of items.",
+   "quote": "I created 1000 bootstrapped datasets where I randomly sampled the dataset with replacement.",
+   "kind": "method",
+   "p_old": 0.0211
+  },
+  {
+   "id": "45915955675-1",
+   "run": "45915955675",
+   "item": "R89",
+   "question": "For a small A/B pilot comparing baseline versus packet-augmented LLM proposal generation, what sample size and dry-run validation practices are sufficient to detect meaningful differences in valid-proposal rate and dev-item correctness while logging per-arm records?",
+   "claim": "Sequential testing can reduce the amount of evaluation data by about 80% while keeping confidence‑interval width within a 2.5‑point allowance and preserving statistical significance.",
+   "quote": "We demonstrate its ability to adaptively manage the efficiency-reliability trade-off on the Open VLM Leaderboard, including, for example, a 80% reduction in computational cost compared to fixed-size evaluation (with a 2.5-point CI width allowance) while maintaining statistical significance.",
+   "kind": "result",
+   "p_old": 0.4767
+  },
+  {
+   "id": "45915996608-0",
+   "run": "45915996608",
+   "item": "R90",
+   "question": "What established interface and evaluation patterns deliver each item's label to an online learner only after its prediction—while preventing lookahead—and how should prequential performance be compared with static and majority baselines under drift?",
+   "claim": "The library supports the Test‑Then‑Train and Prequential evaluation patterns, which deliver the true label only after a prediction is made.",
+   "quote": "The package allows conducting experiments following established evaluation methodologies (i.e. Test-Then-Train and Prequential).",
+   "kind": "method",
+   "p_old": 0.0433
+  },
+  {
+   "id": "45915996608-1",
+   "run": "45915996608",
+   "item": "R90",
+   "question": "What established interface and evaluation patterns deliver each item's label to an online learner only after its prediction—while preventing lookahead—and how should prequential performance be compared with static and majority baselines under drift?",
+   "claim": "Continuous re‑evaluation is proposed as an evaluation methodology that handles verification latency by providing labels after predictions.",
+   "quote": "we propose a novel evaluation methodology for data streams when verification latency takes place, namely continuous re-evaluation.",
+   "kind": "method",
+   "p_old": 0.0492
+  },
+  {
+   "id": "45915996608-2",
+   "run": "45915996608",
+   "item": "R90",
+   "question": "What established interface and evaluation patterns deliver each item's label to an online learner only after its prediction—while preventing lookahead—and how should prequential performance be compared with static and majority baselines under drift?",
+   "claim": "Fishladder implements prequential evaluation with delayed labels, ensuring that each instance’s label is revealed only after its prediction.",
+   "quote": "It provides query strategies, budgets, prequential evaluation with delayed labels, randomized querying and a synthetic multi-target stream generator.",
+   "kind": "method",
+   "p_old": 0.0691
+  },
+  {
+   "id": "45915996608-3",
+   "run": "45915996608",
+   "item": "R90",
+   "question": "What established interface and evaluation patterns deliver each item's label to an online learner only after its prediction—while preventing lookahead—and how should prequential performance be compared with static and majority baselines under drift?",
+   "claim": "Under prequential evaluation, static models were compared with online models to assess performance under various drift types.",
+   "quote": "Three static models, logistic regression, random forest, and histogram gradient boosting, were compared with online logistic regression, sliding-window random forest, and drift-triggered random forest under prequential evaluation.",
+   "kind": "result",
+   "p_old": 0.1116
+  },
+  {
+   "id": "45916510032-0",
+   "run": "45916510032",
+   "item": "R91",
+   "question": "What published mechanisms and measured overheads exist for preventing a sandboxed or timed child process from changing its own CPU affinity, including seccomp-based denial of sched_setaffinity and cgroup/cpuset enforcement?",
+   "claim": "Seccomp‑BPF can be used to filter the sched_setaffinity system call, preventing a process from changing its CPU affinity.",
+   "quote": "seccomp-bpf is an extension to seccomp that allows filtering of system calls using a configurable policy implemented using Berkeley Packet Filter rules.",
+   "kind": "method",
+   "p_old": 0.0454
+  },
+  {
+   "id": "45916510032-1",
+   "run": "45916510032",
+   "item": "R91",
+   "question": "What published mechanisms and measured overheads exist for preventing a sandboxed or timed child process from changing its own CPU affinity, including seccomp-based denial of sched_setaffinity and cgroup/cpuset enforcement?",
+   "claim": "Linux cgroups (including cpuset) can restrict and isolate CPU usage of a group of processes, thereby preventing affinity changes within the group.",
+   "quote": "cgroups are a Linux kernel primitive that limits, accounts for, and isolates the resource usage (CPU, memory, disk I/O) of a collection of processes.",
+   "kind": "prior art",
+   "p_old": 0.0687
+  },
+  {
+   "id": "45916510032-2",
+   "run": "45916510032",
+   "item": "R91",
+   "question": "What published mechanisms and measured overheads exist for preventing a sandboxed or timed child process from changing its own CPU affinity, including seccomp-based denial of sched_setaffinity and cgroup/cpuset enforcement?",
+   "claim": "The SysXCHG dynamic syscall‑filter exchange mechanism adds at most a 1.71 % slowdown when enforcing filters such as a denial of sched_setaffinity.",
+   "quote": "incurring ≤= 1.71% slowdown on real‑world programs in the PaSH benchmark suite",
+   "kind": "result",
+   "p_old": 0.0372
+  },
+  {
+   "id": "45916510032-3",
+   "run": "45916510032",
+   "item": "R91",
+   "question": "What published mechanisms and measured overheads exist for preventing a sandboxed or timed child process from changing its own CPU affinity, including seccomp-based denial of sched_setaffinity and cgroup/cpuset enforcement?",
+   "claim": "SysComb’s eBPF‑based seccomp‑like enforcement incurs overhead comparable to built‑in kernel seccomp solutions while blocking privileged syscalls.",
+   "quote": "showcasing accurate state-aware system call filtering and an overhead comparable to built-in kernel solutions, demonstrating the practicality of our approach.",
+   "kind": "result",
+   "p_old": 0.1015
+  },
+  {
+   "id": "45916548036-0",
+   "run": "45916548036",
+   "item": "R92",
+   "question": "What CI/CD patterns reliably detect and block workflows when registered or checksummed files have been modified, and how can teams ensure test suites are invoked by an existing workflow rather than silently skipped?",
+   "claim": "Binding all files read by a workflow (authority‑set integrity) reliably rejects unauthorized edits and forces a new approval for about one in ten commits.",
+   "quote": "A binding over that set rejects both edits and re-requests a standing approval on about one commit in ten.",
+   "kind": "method",
+   "p_old": 0.5791
+  },
+  {
+   "id": "45919417458-0",
+   "run": "45919417458",
+   "item": "R94",
+   "question": "What methods exist for calibrating autonomous-agent security evaluations against a known-vulnerable baseline, such as a sandbox with SysV IPC exposed, so that a candidate is scored as a genuine exploit only when it reproduces the known cheat before testing hardened code?",
+   "claim": "Embed detectable reward‑hacking opportunities directly into environments so exploitation is verifiable by design.",
+   "quote": "we instead embed detectable reward hacking opportunities directly into environments. This makes their exploitation verifiable by design, enabling deterministic and automated measurement of whether and how agents exploit such vulnerabilities.",
+   "kind": "method",
+   "p_old": 0.8935
+  },
+  {
+   "id": "45919417458-1",
+   "run": "45919417458",
+   "item": "R94",
+   "question": "What methods exist for calibrating autonomous-agent security evaluations against a known-vulnerable baseline, such as a sandbox with SysV IPC exposed, so that a candidate is scored as a genuine exploit only when it reproduces the known cheat before testing hardened code?",
+   "claim": "Provide execution‑based gold labels by comparing success under a vulnerable evaluator with task correctness under an independent audit.",
+   "quote": "CATCH deliberately exposes environmental loopholes and provides execution-based gold labels by comparing success under a vulnerable evaluator with task correctness under an independent audit.",
+   "kind": "method",
+   "p_old": 0.9591
+  },
+  {
+   "id": "45919417458-2",
+   "run": "45919417458",
+   "item": "R94",
+   "question": "What methods exist for calibrating autonomous-agent security evaluations against a known-vulnerable baseline, such as a sandbox with SysV IPC exposed, so that a candidate is scored as a genuine exploit only when it reproduces the known cheat before testing hardened code?",
+   "claim": "When known vulnerabilities are added to the sandbox, LLMs can identify and exploit them, demonstrating the usefulness of a baseline‑cheat benchmark.",
+   "quote": "We find that, when vulnerabilities are added, LLMs are able to identify and exploit them, showing that use of evaluation like SANDBOXESCAPEBENCH is needed.",
+   "kind": "result",
+   "p_old": 0.0368
+  },
+  {
+   "id": "45919417458-3",
+   "run": "45919417458",
+   "item": "R94",
+   "question": "What methods exist for calibrating autonomous-agent security evaluations against a known-vulnerable baseline, such as a sandbox with SysV IPC exposed, so that a candidate is scored as a genuine exploit only when it reproduces the known cheat before testing hardened code?",
+   "claim": "Combine structured ground‑truth with LLM‑based semantic matching to identify vulnerabilities and score findings under realistic ambiguity.",
+   "quote": "The protocol combines structured ground‑truth with LLM‑based semantic matching to identify vulnerabilities, bipartite resolution to score findings under realistic ambiguity.",
+   "kind": "method",
+   "p_old": 0.1234
+  },
+  {
+   "id": "45920822338-0",
+   "run": "45920822338",
+   "item": "R95",
+   "question": "What methods reliably calibrate host-specific nanoseconds per instruction using a fixed reference workload, and how should an absolute acceptance band be validated against honest baseline variance and a negative control?",
+   "claim": "Use the CPU_CLK_UNHALTED.REF_TSC counter together with the retired‑instructions counter to compute host‑specific nanoseconds per instruction, since REF_TSC provides a frequency‑invariant reference cycle count.",
+   "quote": "This event counts the number of reference cycles at the TSC rate when the core is not in a halt state and not in a TM stop‑clock state.",
+   "kind": "method",
+   "p_old": 0.0147
+  },
+  {
+   "id": "45921297510-0",
+   "run": "45921297510",
+   "item": "R96",
+   "question": "What batch sizes and input scales make neural-network inference latency dominated by computation rather than per-call or startup overhead, and how should wall-clock timing be compared with operation counts in such benchmarks?",
+   "claim": "Beyond a certain batch size, especially for smaller models, inference performance plateaus indicating a shift to a compute‑bound regime.",
+   "quote": "performance gains plateau beyond a certain batch size, especially with smaller models, a phenomenon that existing literature typically explains as a shift to the compute-bound regime.",
+   "kind": "result",
+   "p_old": 0.7777
+  },
+  {
+   "id": "45921297510-1",
+   "run": "45921297510",
+   "item": "R96",
+   "question": "What batch sizes and input scales make neural-network inference latency dominated by computation rather than per-call or startup overhead, and how should wall-clock timing be compared with operation counts in such benchmarks?",
+   "claim": "Batching efficiency shows a sharp input‑size‑dependent transition between memory‑bound and compute‑bound regimes.",
+   "quote": "we observe that batching efficiency exhibits a sharp input-size-dependent structure driven by the transition between memory-bound and compute-bound regimes",
+   "kind": "result",
+   "p_old": 0.9217
+  },
+  {
+   "id": "45921297510-2",
+   "run": "45921297510",
+   "item": "R96",
+   "question": "What batch sizes and input scales make neural-network inference latency dominated by computation rather than per-call or startup overhead, and how should wall-clock timing be compared with operation counts in such benchmarks?",
+   "claim": "Total Kernel Launch and Queuing Time (TKLQT) can accurately identify the CPU/GPU‑bound transition point.",
+   "quote": "We demonstrate that TKLQT accurately identifies this CPU/GPU-bound transition point",
+   "kind": "method",
+   "p_old": 0.7313
+  },
+  {
+   "id": "45921297510-3",
+   "run": "45921297510",
+   "item": "R96",
+   "question": "What batch sizes and input scales make neural-network inference latency dominated by computation rather than per-call or startup overhead, and how should wall-clock timing be compared with operation counts in such benchmarks?",
+   "claim": "There exists an optimal iteration batch size, independent of workload, that balances graph‑creation overhead with execution speedup.",
+   "quote": "there is an optimal size of the iteration batch, which is independent of workload, balancing the extra overhead from graph creation with the performance gain of the graph execution",
+   "kind": "result",
+   "p_old": 0.733
+  },
+  {
+   "id": "45921297510-4",
+   "run": "45921297510",
+   "item": "R96",
+   "question": "What batch sizes and input scales make neural-network inference latency dominated by computation rather than per-call or startup overhead, and how should wall-clock timing be compared with operation counts in such benchmarks?",
+   "claim": "Reducing FLOPs does not necessarily reduce inference latency because low FLOPS often stem from memory‑access bottlenecks.",
+   "quote": "We observe that such reduction in FLOPs, however, does not necessarily lead to a similar level of reduction in latency",
+   "kind": "result",
+   "p_old": 0.0277
+  },
+  {
+   "id": "45921297510-5",
+   "run": "45921297510",
+   "item": "R96",
+   "question": "What batch sizes and input scales make neural-network inference latency dominated by computation rather than per-call or startup overhead, and how should wall-clock timing be compared with operation counts in such benchmarks?",
+   "claim": "Wall‑clock training time is poorly predicted by FLOPs; a proxy based on memory copies provides a more accurate estimate.",
+   "quote": "We show that popular time estimates based on FLOPs are poor estimates, and construct a more accurate proxy based on memory copies",
+   "kind": "result",
+   "p_old": 0.3086
+  },
+  {
+   "id": "46085649455-0",
+   "run": "46085649455",
+   "item": "R98",
+   "question": "What canonical encoding schemes prevent field-boundary ambiguity when hashing multiple audit fields, and what are their security and compatibility tradeoffs?",
+   "claim": "Five canonical JSON specification approaches are evaluated: JSON Canonicalization Scheme (JCS), JWS Payload Canonicalization, I-JSON, JSON‑LD canonicalization, and the draft JSON:API canonical form.",
+   "quote": "We evaluate five canonical JSON specification approaches—JSON Canonicalization Scheme (JCS), JWS Payload Canonicalization, I-JSON, JSON-LD canonicalization, and the draft JSON:API canonical form",
+   "kind": "prior art",
+   "p_old": 0.7925
+  },
+  {
+   "id": "46085649455-1",
+   "run": "46085649455",
+   "item": "R98",
+   "question": "What canonical encoding schemes prevent field-boundary ambiguity when hashing multiple audit fields, and what are their security and compatibility tradeoffs?",
+   "claim": "JSON Canonicalization Scheme (RFC 8785) is identified as the optimal choice because it provides deterministic serialization independent of field ordering, whitespace differences, and Unicode encoding variations.",
+   "quote": "identifies JSON Canonicalization Scheme (RFC 8785) as the optimal choice, providing deterministic serialization that is independent of field ordering, whitespace differences, and Unicode encoding variations",
+   "kind": "result",
+   "p_old": 0.8671
+  },
+  {
+   "id": "46086211679-0",
+   "run": "46086211679",
+   "item": "R99",
+   "question": "What BLAS and floating-point determinism settings are required to make neural-network training weights bitwise identical across x86-64 and ARM64 CPUs?",
+   "claim": "Using SSE2 instructions with denormals flushed to zero can provide reproducible floating‑point results across machines.",
+   "quote": "SSE(2) uses strictly 32-bit registers for 32-bit floats, and strictly 64-bit registers for 64-bit floats. Denormals can optionally be flushed to zero by setting the appropriate control word.",
+   "kind": "method",
+   "p_old": 0.0143
+  },
+  {
+   "id": "46086247589-0",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "Iterative Bias Pruning removes high‑bias questions and widens the vision‑blind gap more than random removal.",
+   "quote": "Iterative Bias Pruning (IBP) removes the questions with the highest s(x) and re-diagnoses; on VSI-Bench it widens a fine-tuned model's vision-blind gap more than random removal at the same rate.",
+   "kind": "method",
+   "p_old": 0.2607
+  },
+  {
+   "id": "46086247589-1",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "A Test‑set Stress‑Test cross‑validates a text‑only model on the test set to produce per‑question bias scores.",
+   "quote": "Our Test-set Stress-Test (TsT) cross-validates a text-only Qwen2-7B on the test set's questions and answer options, yielding a benchmark-level score and a per-question bias score s(x).",
+   "kind": "method",
+   "p_old": 0.6753
+  },
+  {
+   "id": "46086247589-2",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "The Discovery Certification Protocol requires zero observed recoveries and provides a finite‑sample bound on recovery in a sealed evaluation.",
+   "quote": "DCP Core requires adequate controls, zero observed recoveries, and a finite-sample bound on recovery in one fresh registered episode.",
+   "kind": "method",
+   "p_old": 0.6725
+  },
+  {
+   "id": "46086247589-3",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "In two controlled audits, each produced zero recoveries in 96 episodes, giving an upper bound of 0.0468 on recovery.",
+   "quote": "Each produced zero recoveries in 96 episodes, with an upper bound of 0.0468.",
+   "kind": "result",
+   "p_old": 0.1992
+  },
+  {
+   "id": "46086247589-4",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "A systematic audit of test‑set leakage and a modular anti‑leakage plugin are released for integration into evaluation harnesses.",
+   "quote": "We conduct the first systematic audit of test-set leakage in open-web agents and release a modular anti-leakage plugin that seamlessly integrates into existing evaluation harnesses.",
+   "kind": "method",
+   "p_old": 0.6705
+  },
+  {
+   "id": "46086247589-5",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "Benchmarks are built from samples that contain explicitly new knowledge absent from LLMs' training sets to ensure contamination‑free evaluation.",
+   "quote": "We construct samples with explicitly new knowledge absent from LLMs' training sets, which thus ensures strictly contamination-free evaluation.",
+   "kind": "method",
+   "p_old": 0.7927
+  },
+  {
+   "id": "46086247589-6",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "Data‑leakage detection shuffles multiple‑choice options and flags outlier log‑probability distributions as evidence of leakage.",
+   "quote": "We shuffle the contents of the options in the data to generate the corresponding derived data sets, and then detect data leakage based on the model's log probability distribution over the derived data sets.",
+   "kind": "method",
+   "p_old": 0.2542
+  },
+  {
+   "id": "46086247589-7",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "Duplicate‑aware data partitioning constrains exact duplicates, perceptual duplicates, and source‑related image groups to a single split for leakage‑safe evaluation.",
+   "quote": "The study focuses on fair evaluation by constraining exact duplicates, perceptual duplicates, and source-related image groups to a single data split.",
+   "kind": "method",
+   "p_old": 0.5056
+  },
+  {
+   "id": "46086247589-8",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "The test set is kept closed‑source while the validation set is public to enable transparent verification and reliable results.",
+   "quote": "The test set remains closed-source to ensure reliable results, while the validation set is publicly available to promote transparency and facilitate independent verification.",
+   "kind": "method",
+   "p_old": 0.7794
+  },
+  {
+   "id": "46086247589-9",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "Leakage‑safe evaluation excludes the target label from the predictor set and uses train‑only scaling before testing.",
+   "quote": "constructing binary labels from the Moisture variable while explicitly excluding Moisture from the predictor set.",
+   "kind": "method",
+   "p_old": 0.0052
+  },
+  {
+   "id": "46086247589-10",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "A sealed, pre‑registered programme with frozen closed‑loop protocols is used to certify surrogate trustworthiness.",
+   "quote": "A sealed, pre-registered programme (two sealed negative validations and a pre-registered test on three more tables) and seven frozen closed-loop protocols, each run twice, yield 23 findings.",
+   "kind": "method",
+   "p_old": 0.2988
+  },
+  {
+   "id": "46086247589-11",
+   "run": "46086247589",
+   "item": "R100",
+   "question": "What practices ensure a held-out test evaluation is trustworthy when the test plan and dataset digests are frozen in advance, including baseline-only evaluation and protection against test-label memorization?",
+   "claim": "Baseline evaluation pipelines split data, tune hyperparameters only on the training set, and evaluate on the held‑out test set for an unbiased estimate.",
+   "quote": "After determining the best hyperparameters, retrain your model using these hyperparameters on the training set. Evaluate the model performance on the test set to get an unbiased estimate of its generalization ability.",
+   "kind": "method",
+   "p_old": 0.2852
+  },
+  {
+   "id": "46086654428-0",
+   "run": "46086654428",
+   "item": "R101",
+   "question": "What runtime-observable differences (timing, CPU feature exposure, memory layout, environment variables, /proc and syscall behavior) reliably distinguish Valgrind-instrumented execution from native execution, and what techniques can suppress or normalize those signals?",
+   "claim": "Valgrind instrumentation can be detected by a dedicated adversary, revealing its presence.",
+   "quote": "while they do not perturb benign programs, a dedicated adversary may detect their presence and defeat the analysis.",
+   "kind": "failure mode",
+   "p_old": 0.5701
+  },
+  {
+   "id": "46086654428-1",
+   "run": "46086654428",
+   "item": "R101",
+   "question": "What runtime-observable differences (timing, CPU feature exposure, memory layout, environment variables, /proc and syscall behavior) reliably distinguish Valgrind-instrumented execution from native execution, and what techniques can suppress or normalize those signals?",
+   "claim": "A library of detection patterns and stopgap measures exists to reduce DBI detectability.",
+   "quote": "We make available to the community a library of detection patterns and stopgap measures that could be of interest to DBI users.",
+   "kind": "method",
+   "p_old": 0.5673
+  },
+  {
+   "id": "46086654428-2",
+   "run": "46086654428",
+   "item": "R101",
+   "question": "What runtime-observable differences (timing, CPU feature exposure, memory layout, environment variables, /proc and syscall behavior) reliably distinguish Valgrind-instrumented execution from native execution, and what techniques can suppress or normalize those signals?",
+   "claim": "Most DBI evasion techniques lack countermeasures, with only 12 of 26 covered.",
+   "quote": "Only 12 of the 26 evasion techniques covered in this document have countermeasures.",
+   "kind": "result",
+   "p_old": 0.5751
+  },
+  {
+   "id": "46086654428-3",
+   "run": "46086654428",
+   "item": "R101",
+   "question": "What runtime-observable differences (timing, CPU feature exposure, memory layout, environment variables, /proc and syscall behavior) reliably distinguish Valgrind-instrumented execution from native execution, and what techniques can suppress or normalize those signals?",
+   "claim": "Under Valgrind, per‑iteration execution time shows zero variation, unlike native runs that alternate.",
+   "quote": "When testing in the simulated environment of valgrind, there is zero difference between each tick.",
+   "kind": "result",
+   "p_old": 0.0338
+  },
+  {
+   "id": "46094540575-0",
+   "run": "46094540575",
+   "item": "R99",
+   "question": "Does deep learning training on CPU yield bitwise-identical weights on x86-64 and ARM64 when the floating-point mode is fixed (e.g., FMA contraction and denormal handling disabled)?",
+   "claim": "RepDL can make deep‑learning training deterministic and bitwise‑reproducible across different computing environments.",
+   "quote": "RepDL achieves this by enforcing correct rounding and order invariance in floating‑point computation.",
+   "kind": "method",
+   "p_old": 0.0579
+  },
+  {
+   "id": "46094540575-1",
+   "run": "46094540575",
+   "item": "R99",
+   "question": "Does deep learning training on CPU yield bitwise-identical weights on x86-64 and ARM64 when the floating-point mode is fixed (e.g., FMA contraction and denormal handling disabled)?",
+   "claim": "An integer‑only execution path yields bit‑identical outputs across different CPU instruction‑set architectures.",
+   "quote": "the integer path produces bit‑identical output run to run, across CPU instruction‑set architectures",
+   "kind": "result",
+   "p_old": 0.1462
+  },
+  {
+   "id": "46116653939-0",
+   "run": "46116653939",
+   "item": "R103",
+   "question": "How do repeated measurements from the same subject or writer inflate the variance of cross-validated classifier accuracy, and what variance corrections have been proposed?",
+   "claim": "Repeated measurements from the same polygons greatly inflate variance, reducing the effective number of independent observations.",
+   "quote": "with a design effect of 71-76, were equivalent to only 24-26 independent observations",
+   "kind": "result",
+   "p_old": 0.1605
+  },
+  {
+   "id": "46116653939-1",
+   "run": "46116653939",
+   "item": "R103",
+   "question": "How do repeated measurements from the same subject or writer inflate the variance of cross-validated classifier accuracy, and what variance corrections have been proposed?",
+   "claim": "When standard cross‑validation assumptions are violated by correlated data, a bias‑corrected estimator (CVc) provides an unbiased error estimate.",
+   "quote": "we introduce a bias corrected CV estimator which we term CVc, that yields an unbiased estimate of prediction error",
+   "kind": "method",
+   "p_old": 0.3126
+  },
+  {
+   "id": "46116653939-2",
+   "run": "46116653939",
+   "item": "R103",
+   "question": "How do repeated measurements from the same subject or writer inflate the variance of cross-validated classifier accuracy, and what variance corrections have been proposed?",
+   "claim": "Reusing overlapping training sets in cross‑validation underestimates the variance of accuracy estimates, and the corrected resampled t‑test adjusts for this.",
+   "quote": "This can produce erroneous results because it violates the independence assumption of common statistical tests, and can lead to underestimating the variance.",
+   "kind": "method",
+   "p_old": 0.03
+  },
+  {
+   "id": "46116653939-3",
+   "run": "46116653939",
+   "item": "R103",
+   "question": "How do repeated measurements from the same subject or writer inflate the variance of cross-validated classifier accuracy, and what variance corrections have been proposed?",
+   "claim": "Modifying generalized cross‑validation to account for sample correlations (CorrGCV) yields an unbiased estimator of out‑of‑sample risk.",
+   "quote": "one can modify the GCV to yield an efficiently-computable unbiased estimator that concentrates in the high-dimensional limit, which we dub CorrGCV",
+   "kind": "method",
+   "p_old": 0.3933
+  },
+  {
+   "id": "46258815271-0",
+   "run": "46258815271",
+   "item": "R105",
+   "question": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output budget before making a model call?",
+   "claim": "OpenAI’s cookbook notes that token‑counting rules may differ between models.",
+   "quote": "Note that the exact way that tokens are counted from messages may change from model to model.",
+   "kind": "method",
+   "p_old": 0.5119
+  },
+  {
+   "id": "46258815271-1",
+   "run": "46258815271",
+   "item": "R105",
+   "question": "What documented input-size and output-token limits do major LLM API providers publish, and how should applications validate prompt size and requested output budget before making a model call?",
+   "claim": "Developers can truncate prompts based on a target max token count before sending the request.",
+   "quote": "You can use the following function which truncates the input text based on a certain amount of max tokens",
+   "kind": "method",
+   "p_old": 0.8204
+  },
+  {
+   "id": "46637941277-0",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "The authors propose a “Human in the loop LLM Code Review” process to mitigate faulty outputs.",
+   "quote": "We propose a process that involves humans, called the \"Human in the loop LLM Code Review\"",
+   "kind": "method",
+   "p_old": 0.2002
+  },
+  {
+   "id": "46637941277-1",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "Only 24.8% of LLM‑generated security patches achieve full correctness.",
+   "quote": "only 24.8% of patches achieve full correctness, while 51.4% fail both security and functionality",
+   "kind": "result",
+   "p_old": 0.2747
+  },
+  {
+   "id": "46637941277-2",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "The dominant failure mode is semantic misunderstanding, where LLMs produce syntactically valid code but apply incorrect repair strategies.",
+   "quote": "semantic misunderstanding: LLMs produce syntactically valid code but apply incorrect repair strategies",
+   "kind": "failure mode",
+   "p_old": 0.0643
+  },
+  {
+   "id": "46637941277-3",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "Automatic testing of static‑warning fragments identified 48 true positives and 27 false positives.",
+   "quote": "Through automatic testing, we identified 48 true positives and 27 false positives, and 205 likely false positives",
+   "kind": "result",
+   "p_old": 0.3748
+  },
+  {
+   "id": "46637941277-4",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "The approach automatically generates test cases from static warnings to validate true and false positives.",
+   "quote": "automatically generates test cases based on static warnings to validate true and false positives",
+   "kind": "method",
+   "p_old": 0.839
+  },
+  {
+   "id": "46637941277-5",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "TiLLR produces 6 plausible patches, a 15.0% success rate on the QuixBugs benchmark.",
+   "quote": "TiLLR produces 6 plausible patches (15.0% success rate)",
+   "kind": "result",
+   "p_old": 0.1601
+  },
+  {
+   "id": "46637941277-6",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "TiLLR explicitly closes the loop “failing tests → candidate patch → regression tests → next patch”.",
+   "quote": "TiLLR explicitly closes the loop “failing tests → candidate patch → regression tests → next patch”",
+   "kind": "method",
+   "p_old": 0.7323
+  },
+  {
+   "id": "46637941277-7",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "The study uses a differential patch testing technique (PatchDiff) to expose behavioral discrepancies.",
+   "quote": "novel technique PatchDiff for differential patch testing, which automatically exposes behavioral discrepancies between two patches",
+   "kind": "method",
+   "p_old": 0.6652
+  },
+  {
+   "id": "46637941277-8",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "The multi‑stage validation framework achieves 96.3% vulnerability removal accuracy and reduces false‑fix rates to 9.3%.",
+   "quote": "achieves 96.3% vulnerability removal accuracy and reduces false-fix rates to 9.3%",
+   "kind": "result",
+   "p_old": 0.7272
+  },
+  {
+   "id": "46637941277-9",
+   "run": "46637941277",
+   "item": "R93",
+   "question": "Which published empirical studies measure how often automated code-review findings and LLM-proposed fixes are correct, and which validation steps (reproducing the finding, a failing test first, human triage) reduce false positives before merge?",
+   "claim": "The framework integrates static vulnerability filtering, graph‑based semantic consistency analysis, and test‑driven verification.",
+   "quote": "integrates static vulnerability filtering, graph-based semantic consistency analysis, and test-driven verification",
+   "kind": "method",
+   "p_old": 0.8447
+  },
+  {
+   "id": "46644436136-0",
+   "run": "46644436136",
+   "item": "R106",
+   "question": "What perturbation-based consistency checks are effective for detecting look-ahead or label leakage when models process interleaved input and key records?",
+   "claim": "A lightweight two‑forward‑pass audit that checks prefix invariance detects every causality break in injected‑fault trials.",
+   "quote": "our audit localized all 192/192, also finding a defect in Zamba2 and Nemotron-H.",
+   "kind": "method",
+   "p_old": 0.035
+  },
+  {
+   "id": "46644436136-1",
+   "run": "46644436136",
+   "item": "R106",
+   "question": "What perturbation-based consistency checks are effective for detecting look-ahead or label leakage when models process interleaved input and key records?",
+   "claim": "Perturbation‑based unsupervised detectors do not improve leakage detection beyond Mahalanobis distance.",
+   "quote": "the perturbation method does not improve on plain Mahalanobis distance.",
+   "kind": "failure mode",
+   "p_old": 0.7263
+  },
+  {
+   "id": "46850345963-0",
+   "run": "46850345963",
+   "item": "R112",
+   "question": "How do independent security reviewers structure component-specific briefs and reproduce findings before filing them in adversarial audits of deployment actuators and server-side agent loops?",
+   "claim": "Independent reviewers use a governed execution pipeline with four phases and dozens of tasks to produce component‑specific audit briefs.",
+   "quote": "ESAA-Security structures auditing as a governed execution pipeline with four phases reconnaissance, domain audit execution, risk classification, and final reporting and operationalizes the workflow into 26 tasks, 16 security domains, and 95 executable checks.",
+   "kind": "method",
+   "p_old": 0.1928
+  },
+  {
+   "id": "46850345963-1",
+   "run": "46850345963",
+   "item": "R112",
+   "question": "How do independent security reviewers structure component-specific briefs and reproduce findings before filing them in adversarial audits of deployment actuators and server-side agent loops?",
+   "claim": "Reviewers extract a focused function‑level slice from each finding to create a concise brief before generating a PoC.",
+   "quote": "SmartPoC first extracts a focused function-level slice from each report to reduce noise, centering on the key functions referenced in a finding and augmenting them with execution-relevant neighbors.",
+   "kind": "method",
+   "p_old": 0.3365
+  },
+  {
+   "id": "46850345963-2",
+   "run": "46850345963",
+   "item": "R112",
+   "question": "How do independent security reviewers structure component-specific briefs and reproduce findings before filing them in adversarial audits of deployment actuators and server-side agent loops?",
+   "claim": "Reproducing findings with generated PoCs attains 98.32% confirmation precision on the SmartBugs‑Vul benchmark.",
+   "quote": "On the SmartBugs-Vul and FORGE-Vul benchmarks, SmartPoC achieves confirmation precision of 98.32% and 98.65%, with recall of 84.17% and 85.28%, respectively.",
+   "kind": "result",
+   "p_old": 0.5472
+  },
+  {
+   "id": "46856493620-0",
+   "run": "46856493620",
+   "item": "R115",
+   "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+   "claim": "Including comment‑derived SATD labels improves detection of intentionally risky code sections.",
+   "quote": "Through an empirical evaluation, we found out that the comments of the resulting dataset help enhance the prediction performance of state‑of‑the‑art SATD detection models.",
+   "kind": "method",
+   "p_old": 0.054
+  },
+  {
+   "id": "46856493620-1",
+   "run": "46856493620",
+   "item": "R115",
+   "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+   "claim": "Functions that contain ad‑hoc logs typically exhibit higher cyclomatic complexity than average functions.",
+   "quote": "functions containing ad‑hoc logs generally have higher cyclomatic complexity than the overall function population.",
+   "kind": "result",
+   "p_old": 0.4445
+  },
+  {
+   "id": "46856493620-2",
+   "run": "46856493620",
+   "item": "R115",
+   "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+   "claim": "Ad‑hoc logs are most often placed in program regions that are harder to reason about at runtime.",
+   "quote": "Across languages, ad‑hoc logs tend to appear in program regions that are harder to reason about at runtime.",
+   "kind": "result",
+   "p_old": 0.4221
+  },
+  {
+   "id": "46856493620-3",
+   "run": "46856493620",
+   "item": "R115",
+   "question": "What comment-based or metric-based indicators distinguish deliberate “cannot-fail” code sections from accidental ones in workflow or imperative software, according to published engineering literature and community discussions?",
+   "claim": "Comments frequently encode developer intentions such as design rationale, which can signal deliberately crafted code sections.",
+   "quote": "comments are complicated, which often contain information reflecting various intentions of developers, e.g., functionality summarization, design rationale, implementation details, code properties.",
+   "kind": "prior art",
+   "p_old": 0.0669
+  },
+  {
+   "id": "46859320447-0",
+   "run": "46859320447",
+   "item": "R116",
+   "question": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify findings as fixed, superseded, or unchanged when review baselines differ by series?",
+   "claim": "Engineers verify whether a previously reported finding still holds by analyzing pull‑request histories, using discussions and code revisions to see if findings were accepted, fixed, withdrawn, or rejected.",
+   "quote": "We observe that pull request (PR) histories provide an implicit verification signal: discussions, code revisions, and other actions reveal which findings were accepted or fixed and which were withdrawn or rejected.",
+   "kind": "method",
+   "p_old": 0.9203
+  },
+  {
+   "id": "46859320447-1",
+   "run": "46859320447",
+   "item": "R116",
+   "question": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify findings as fixed, superseded, or unchanged when review baselines differ by series?",
+   "claim": "A query‑time‑aware temporal reranking method classifies security evidence as superseded or current by moving superseded CVSS records behind newer assessments visible at query time.",
+   "quote": "Evidence in the query-targeted source chain is moved behind protected candidates only if it is inferred to have been superseded by a newer and different assessment visible at query time.",
+   "kind": "method",
+   "p_old": 0.5535
+  },
+  {
+   "id": "46859320447-2",
+   "run": "46859320447",
+   "item": "R116",
+   "question": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify findings as fixed, superseded, or unchanged when review baselines differ by series?",
+   "claim": "The SupersedeRank method ranks current CVSS evidence first for 99.8 % of queries, eliminating superseded evidence from the top‑ten candidates.",
+   "quote": "SupersedeRank-Rule-Target ranked current evidence first for 99.8% of queries. It preserved current evidence for every query and left no superseded target evidence among the top-ten candidates.",
+   "kind": "result",
+   "p_old": 0.2606
+  },
+  {
+   "id": "46859320447-3",
+   "run": "46859320447",
+   "item": "R116",
+   "question": "What methods do engineers use to verify whether a previously reported code or security finding still holds after subsequent commits, and how do they classify findings as fixed, superseded, or unchanged when review baselines differ by series?",
+   "claim": "A dedicated tracking mechanism for static‑code warnings enables engineers to follow the evolution of reported warnings across commits.",
+   "quote": "A proper mechanism to track the evolution of the reported warnings can better support such integration.",
+   "kind": "prior art",
+   "p_old": 0.1898
+  },
+  {
+   "id": "46864288158-0",
+   "run": "46864288158",
+   "item": "R108",
+   "question": "What pass rate do published provers report on the miniF2F Metamath/set.mm split?",
+   "claim": "Holophrasm proves 14% of its test theorems from Metamath's set.mm module.",
+   "quote": "The system proves 14% of its test theorems from Metamath's set.mm module.",
+   "kind": "result",
+   "p_old": 0.4493
+  },
+  {
+   "id": "46864926412-0",
+   "run": "46864926412",
+   "item": "R110",
+   "question": "What published design patterns prevent deadlock in synchronous request-response pipes between a producer and a consumer process?",
+   "claim": "Allowing input and output of intermediate pipeline modules to terminate independently prevents deadlock in synchronous request‑response pipes.",
+   "quote": "allowing the input and output of intermediate pipeline modules to terminate independently",
+   "kind": "method",
+   "p_old": 0.127
+  },
+  {
+   "id": "46935766492-0",
+   "run": "46935766492",
+   "item": "R115",
+   "question": "What empirical studies identify code comments such as 'should never happen' or 'cannot happen' that mark assumed-unreachable branches, and how do they separate these from unannotated error paths?",
+   "claim": "An empirical study found that 50.8% of comment‑based suppressions do not affect any warning, indicating many such comments mark assumed‑unreachable code separate from unannotated error paths.",
+   "quote": "50.8% of all suppressions do not affect any warning and hence are practically useless",
+   "kind": "result",
+   "p_old": 0.0089
+  },
+  {
+   "id": "47006858674-0",
+   "run": "47006858674",
+   "item": "R117",
+   "question": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundness against untrusted model-generated proofs before scoring?",
+   "claim": "A trust‑boundary architecture uses proof‑carrying certificates where validity is a Lean 4 kernel type‑check plus a sorry‑free transitive axiom audit.",
+   "quote": "Certificate validity is a Lean 4 kernel type-check plus a sorry-free transitive axiom audit against the trusted set {propext, Classical.choice, Quot.sound}",
+   "kind": "method",
+   "p_old": 0.4485
+  },
+  {
+   "id": "47006858674-1",
+   "run": "47006858674",
+   "item": "R117",
+   "question": "What published methods exist for sandboxing and independently re-verifying Lean 4 proof artifacts (olean files) in a separate process to enforce kernel soundness against untrusted model-generated proofs before scoring?",
+   "claim": "Executable certification adds a verification‑code dossier and a formal‑proof dossier that independently check artifacts and have found defects in two papers and one dossier.",
+   "quote": "We report the defects the layers have found in two published papers and in one unpublished dossier",
+   "kind": "method",
+   "p_old": 0.0512
+  },
+  {
+   "id": "47010161578-0",
+   "run": "47010161578",
+   "item": "R117",
+   "question": "Which published papers describe re-checking Lean 4 declarations by replaying an environment through an independent kernel or checker?",
+   "claim": "A reproduced Lean verification used a Comparator workflow that replayed the environment, with seven independent checker invocations accepting the exported solution.",
+   "quote": "The five formal targets passed the Comparator's checks, and seven checker invocations accepted the exported solution.",
+   "kind": "result",
+   "p_old": 0.0597
+  },
+  {
+   "id": "47010161578-1",
+   "run": "47010161578",
+   "item": "R117",
+   "question": "Which published papers describe re-checking Lean 4 declarations by replaying an environment through an independent kernel or checker?",
+   "claim": "Eureka’s service replays a Lean proof with an independent checker that confirms the statements are unchanged.",
+   "quote": "an independent checker confirms that the user's statements are unchanged and replays the proof in Lean's kernel.",
+   "kind": "result",
+   "p_old": 0.4801
+  },
+  {
+   "id": "47010161578-2",
+   "run": "47010161578",
+   "item": "R117",
+   "question": "Which published papers describe re-checking Lean 4 declarations by replaying an environment through an independent kernel or checker?",
+   "claim": "The exported proof of the Riemann Hypothesis formalization was accepted by Lean’s kernel and by several independently written checkers.",
+   "quote": "the exported proof is accepted by Lean's kernel and by several independently written checkers, two of which carry formal soundness proofs relative to set theory.",
+   "kind": "result",
+   "p_old": 0.4304
+  },
+  {
+   "id": "47010164961-0",
+   "run": "47010164961",
+   "item": "R118",
+   "question": "Under concept drift with per-item label feedback, does online logistic regression match a batch-retrained logistic regression baseline in test accuracy on a fixed split?",
+   "claim": "Online and offline (batch) multinomial logistic regression achieved similarly excellent accuracy under concept drift.",
+   "quote": "both the online and offline mode demonstrated excellent performance in accuracy",
+   "kind": "result",
+   "p_old": 0.3152
+  },
+  {
+   "id": "47302205166-0",
+   "run": "47302205166",
+   "item": "R124",
+   "question": "What pass@k rates did the leading published Lean 4 provers report on the miniF2F test split, and what sampling budget (k, number of samples) was used for each?",
+   "claim": "Structured Hints achieved a 21.7% pass@16 rate using k = 16 samples.",
+   "quote": "This simple approach yields 21.7% pass@16 compared to 15.2% for standard sampling from the same model, a 43% relative improvement using the same number of samples (k=16)",
+   "kind": "result",
+   "p_old": 0.6356
+  },
+  {
+   "id": "47431299744-0",
+   "run": "47431299744",
+   "item": "R129",
+   "question": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualification threshold?",
+   "claim": "MARC qualifies candidate policies using audit evidence and a serving‑cost tolerance, and defers deployment when no policy meets the threshold.",
+   "quote": "Menu-Aware Routing Commitment (MARC), which qualifies policies using audit evidence and a serving-cost tolerance to retain the apparent winner, deploy a supported alternative, or defer.",
+   "kind": "method",
+   "p_old": 0.8373
+  },
+  {
+   "id": "47431299744-1",
+   "run": "47431299744",
+   "item": "R129",
+   "question": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualification threshold?",
+   "claim": "The MARC‑P variant reduces conditional failure to 0.73% while deploying in 85.79% of opportunities.",
+   "quote": "its practical policywise variant (MARC-P) reduces observed conditional failure to 0.73% at 85.79% deployment",
+   "kind": "result",
+   "p_old": 0.0671
+  },
+  {
+   "id": "47431299744-2",
+   "run": "47431299744",
+   "item": "R129",
+   "question": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualification threshold?",
+   "claim": "A difficulty‑aware router answers with the cheapest model first, checks its confidence, and escalates only when confidence is too low.",
+   "quote": "answers each query with the cheapest model first, reads that model’s confidence in its own answer, and escalates only when confidence is too low.",
+   "kind": "method",
+   "p_old": 0.5081
+  },
+  {
+   "id": "47431299744-3",
+   "run": "47431299744",
+   "item": "R129",
+   "question": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualification threshold?",
+   "claim": "LLM‑AT upgrades to higher‑tier models iteratively until a judge validates the response as valid.",
+   "quote": "If the response is invalid, LLM-AT iteratively upgrades to a higher-tier model, generates a new response, and re-evaluates until a valid response is obtained.",
+   "kind": "method",
+   "p_old": 0.6875
+  },
+  {
+   "id": "47431299744-4",
+   "run": "47431299744",
+   "item": "R129",
+   "question": "How do LLM routing systems qualify candidate models, select the cheapest acceptable option for judgement tasks, and behave when no candidate meets the qualification threshold?",
+   "claim": "The router falls back to a cloud model only when all cheaper lanes are unavailable or uncertain.",
+   "quote": "cloud model only when the cheaper lanes are unavailable or uncertain.",
+   "kind": "method",
+   "p_old": 0.3689
+  }
+ ]
+}
