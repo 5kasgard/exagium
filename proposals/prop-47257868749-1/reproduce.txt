@@ -1,0 +1,8 @@
+FAILED: prop-47257868749-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 134, in main
+    dWz += x_emb.T @ dz
+ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (3,) + inhomogeneous part.
+
