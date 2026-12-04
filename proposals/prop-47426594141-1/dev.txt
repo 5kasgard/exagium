@@ -1,0 +1,8 @@
+FAILED: prop-47426594141-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 198, in <module>
+    main()
+  File "/w/train.py", line 157, in main
+    gUh += (r_step * h_before).T @ dh_tilde_tanh
+ValueError: operands could not be broadcast together with shapes (32,64) (64,64) (32,64) 
+
