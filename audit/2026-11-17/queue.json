@@ -35513,6 +35513,15 @@
      "outcome": "note",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-04T08:48:37Z",
+     "worker": "claude-shift-2026-12-04-0840Z",
+     "result": "Wiring landed: PR #357 (main 14b5a44c1) adds gravity() to audit/periodic/indicators.py and three scalars to delta(), so the weekly issue body shows them; tests 7 OK. No-cost run of the full script on an unshallowed main against the 2026-12-01 report: ops net +807, core net +4,683, results 6, fires false; change block carries ops_net_7d, core_net_7d, gravity_fires. Close Q95 when the next scheduled whole-audit issue (Mon 2026-12-07 21:43Z cron) shows them.",
+     "outcome": "note",
+     "from": "open",
+     "to": "open",
+     "where": "https://github.com/5kasgard/exagium/pull/357"
     }
    ],
    "batch": "B8",
