@@ -1,0 +1,9 @@
+FAILED: prop-47334585572-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    grad_fm = sum_v * grad_scores[:, :, None]     # [m, K, C]
+              ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,4,2) (64,2,1) 
+

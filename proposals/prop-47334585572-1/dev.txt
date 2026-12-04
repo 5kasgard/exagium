@@ -1,0 +1,9 @@
+FAILED: prop-47334585572-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 103, in <module>
+    main()
+  File "/w/train.py", line 56, in main
+    e = emb[:, xb, :].transpose(1, 0, 2).reshape(bs, d * EMB_DIM)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
