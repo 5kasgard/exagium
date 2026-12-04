@@ -1,0 +1,9 @@
+FAILED: prop-47435758697-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 275, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    y = np.array([byte_to_class[rec[0]] for rec in y_bytes], dtype=np.int64)
+                  ~~~~~~~~~~~~~^^^^^^^^
+KeyError: 53
+
