@@ -36934,7 +36934,7 @@
    "id": "K156",
    "title": "Route tier judgement calls to the chosen free model",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -36952,7 +36952,7 @@
     "worker/tier.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/tier.py, add a function judge_ask(records) that takes the model from choose(records) (K76, the best model that passed qualifies_pair) and returns an ask(prompt) callable which calls router.engines.call(engine, model, prompt, system, max_tokens, allow_paid=False, reasoning=...) on the OpenRouter free engine. Use it in run() for items in 'review' and 'escalated' in place of the Claude ask. If no model qualifies, fall back to escalating the item unchanged. Test in worker/test_worker.py: with fake records where one model passes qualifies_pair and is cheapest, judge_ask picks it; with no qualifying records, it returns None and run() escalates without calling any model.",
+   "next": "In worker/tier.py, add a function judge_ask(records) that takes the model from choose(records) (K76, the best model that passed qualifies_pair) and returns an ask(prompt) callable which calls router.engines.call(engine, model, prompt, system, max_tokens, allow_paid=False, reasoning=...) on the OpenRouter free engine. Use it in run() for items in 'review' and 'escalated' in place of the Claude ask. If no model qualifies, fall back to escalating the item unchanged. Test in worker/test_worker.py: with fake records where one model passes qualifies_pair and is cheapest, judge_ask picks it; with no qualifying records, it returns None and run() escalates without calling any model. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P31",
     "worker/split.py"
@@ -36992,6 +36992,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T21:42:24Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
