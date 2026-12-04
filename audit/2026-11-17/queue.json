@@ -36929,6 +36929,72 @@
    },
    "work_types_key": "66691fab6aa1aaa6",
    "work_types_at": "2026-12-04T09:14:25Z"
+  },
+  {
+   "id": "K156",
+   "title": "Route tier judgement calls to the chosen free model",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P31",
+   "generated_at": "2026-12-04T21:28:45Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/engines.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py, add a function judge_ask(records) that takes the model from choose(records) (K76, the best model that passed qualifies_pair) and returns an ask(prompt) callable which calls router.engines.call(engine, model, prompt, system, max_tokens, allow_paid=False, reasoning=...) on the OpenRouter free engine. Use it in run() for items in 'review' and 'escalated' in place of the Claude ask. If no model qualifies, fall back to escalating the item unchanged. Test in worker/test_worker.py: with fake records where one model passes qualifies_pair and is cheapest, judge_ask picks it; with no qualifying records, it returns None and run() escalates without calling any model.",
+   "refs": [
+    "queue P31",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K157",
+   "title": "Pure sampler for the daily overturn check",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P31",
+   "generated_at": "2026-12-04T21:28:45Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Add sample_settled(decisions, n, seed) to worker/tier.py: from the tier-settled, non-escalated decisions of the day, return a random sample of up to n using random.Random(seed), with the seed fixed by the date so reruns reproduce the same sample. Exclude escalated decisions. Test in worker/test_worker.py: the sample has no escalated decision, has min(n, len) items, and is identical for the same seed and different for a different seed.",
+   "refs": [
+    "queue P31",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
