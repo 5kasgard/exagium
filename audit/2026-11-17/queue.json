@@ -35661,7 +35661,7 @@
    "id": "R124",
    "title": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
@@ -35696,11 +35696,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47301604007",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47301604007",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-47301604007",
+     "at": "2026-12-04T08:58:12Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-47301604007",
-   "claimed_at": "2026-12-04T08:54:31Z",
-   "lease_until": "2026-12-04T10:54:31Z"
+   ]
   },
   {
    "id": "R125",
