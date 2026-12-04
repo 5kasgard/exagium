@@ -1,0 +1,9 @@
+FAILED: prop-47304253527-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 213, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    x = emb[Xb.reshape(-1)].reshape(BATCH, d, E)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 32768 into shape (128,16,32)
+
