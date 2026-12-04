@@ -35755,7 +35755,7 @@
    "id": "R125",
    "title": "Which closed-loop control benchmarks run in a deterministic CPU simulator in under a minute per episode, and what are the best published returns or tracking errors on them, with sources?",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P42",
    "filed_at": "2026-12-04T09:30:00Z",
@@ -35819,6 +35819,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47302269854",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47302269854",
+     "edits": 0,
+     "why": [
+      "relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-47302269854",
+     "at": "2026-12-04T09:03:14Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "research_history": [
@@ -35832,10 +35847,7 @@
       "model predictive control benchmark suite CPU"
      ]
     }
-   ],
-   "claimed_by": "worker-47302269854",
-   "claimed_at": "2026-12-04T08:59:10Z",
-   "lease_until": "2026-12-04T10:59:10Z"
+   ]
   },
   {
    "id": "R126",
