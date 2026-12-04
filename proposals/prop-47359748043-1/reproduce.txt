@@ -1,0 +1,9 @@
+FAILED: prop-47359748043-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 149, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    loss = -np.log(probs[np.arange(bsz), yy] + 1e-12).mean()
+                   ~~~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: index 255 is out of bounds for axis 1 with size 65
+
