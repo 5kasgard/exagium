@@ -37177,7 +37177,7 @@
    "id": "R130",
    "title": "What are the established static-analysis techniques for resolving Python import statements to concrete file paths and emitting deduplicated import-edge triples ",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K158",
    "generated_at": "2026-12-04T21:42:46Z",
@@ -37203,7 +37203,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-04T21:42:53Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.416; controls 0.989/0.002"
+    }
+   ]
   }
  ],
  "batches": [
