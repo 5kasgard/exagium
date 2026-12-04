@@ -35602,6 +35602,14 @@
      "outcome": "filed",
      "from": null,
      "to": "open"
+    },
+    {
+     "at": "2026-12-04T08:47:56Z",
+     "worker": "claude-shift-2026-12-04-0840Z",
+     "result": "Step 1 rule fixed before any scoring (gates G1 evaluability, G2 free compute, G3 contamination; score E = h x p / (c_card + c_plan); grow top 3, prune after 5 plans) in audit/notes/2026-12-03/aim-scores.md. G1 applied by checker type to 68 kinds (60 seeds + 8 named): 45 pass, 23 fail (controls: all 7 carded kinds pass). Headroom research for one representative per hypothesis filed as R124-R127 (worker lane). Next for Claude: G2 needs a named dataset per survivor; p and c_card by script.",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
     }
    ],
    "work_types": {
