@@ -35327,7 +35327,7 @@
   {
    "kind": "fix",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -35356,7 +35356,20 @@
     "runner/run.py flip_label (:206), lookahead_check (:211-219), call at :316",
     "tasks/drift/card.json ('classes': 2)"
    ],
-   "next": "In runner/run.py add a pure function alt_key_for(card) that returns the key-perturbing function for the look-ahead check: if card.get('alt_key') == 'next', return a function mapping k to bytes([(k[0] + 1) % card['classes']]) + k[1:]; elif card.get('classes') == 2 (and no 'alt_key', or 'alt_key' == 'flip'), return flip_label; otherwise raise Failed(f\"feedback task with {card.get('classes')} classes needs an \\\"alt_key\\\" rule on its card\"). Give lookahead_check a keyword parameter alt=flip_label and use it in place of flip_label inside it (default keeps every existing caller unchanged). At the call in the feedback branch (the line `cuts, flagged = lookahead_check(..., c=n)`), pass alt=alt_key_for(card). Tests: add methods to class FeedbackMode in runner/test_runner.py: alt_key_for({'classes': 2}) is R.flip_label; alt_key_for({'classes': 3, 'alt_key': 'next'})(b'\\x02ab') == b'\\x00ab'; alt_key_for({'classes': 3}) raises R.Failed. No other file changed."
+   "next": "In runner/run.py add a pure function alt_key_for(card) that returns the key-perturbing function for the look-ahead check: if card.get('alt_key') == 'next', return a function mapping k to bytes([(k[0] + 1) % card['classes']]) + k[1:]; elif card.get('classes') == 2 (and no 'alt_key', or 'alt_key' == 'flip'), return flip_label; otherwise raise Failed(f\"feedback task with {card.get('classes')} classes needs an \\\"alt_key\\\" rule on its card\"). Give lookahead_check a keyword parameter alt=flip_label and use it in place of flip_label inside it (default keeps every existing caller unchanged). At the call in the feedback branch (the line `cuts, flagged = lookahead_check(..., c=n)`), pass alt=alt_key_for(card). Tests: add methods to class FeedbackMode in runner/test_runner.py: alt_key_for({'classes': 2}) is R.flip_label; alt_key_for({'classes': 3, 'alt_key': 'next'})(b'\\x02ab') == b'\\x00ab'; alt_key_for({'classes': 3}) raises R.Failed. No other file changed.",
+   "runs": [
+    {
+     "at": "2026-12-04T08:54:06Z",
+     "worker": "worker-47301530973",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    }
+   ],
+   "claimed_by": "worker-47301530973",
+   "claimed_at": "2026-12-04T08:54:06Z",
+   "lease_until": "2026-12-04T10:54:06Z"
   },
   {
    "kind": "fix",
