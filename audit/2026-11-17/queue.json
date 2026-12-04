@@ -35616,6 +35616,134 @@
    "split_tried": "2026-12-03T13:10:39Z"
   },
   {
+   "id": "R124",
+   "title": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "P42",
+   "filed_at": "2026-12-04T09:30:00Z",
+   "research": {
+    "question": "What are the highest published pass rates on the miniF2F test split for Lean 4 provers as of 2026, with their compute budgets, and what share of the 244 test statements remains unproved by any published system?",
+    "queries": [
+     "miniF2F test Lean 4 state of the art pass rate",
+     "DeepSeek-Prover miniF2F results",
+     "Kimina-Prover miniF2F pass@32",
+     "miniF2F unsolved problems remaining",
+     "small model theorem prover miniF2F compute budget"
+    ]
+   },
+   "touches": [
+    "research/cards/R124.md"
+   ],
+   "refs": [
+    "queue P42 (step 1 rule fixed 2026-12-04)",
+    "audit/notes/2026-12-03/aim-scores.md"
+   ],
+   "next": "Worker job (research): literature card for P42's headroom term h (formal proofs (H-narrow)): a published best-known result with its source and whether a verifiable gap remains. A card with no surviving claims sets h = 0.5 for this kind (rule in aim-scores.md).",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
+  },
+  {
+   "id": "R125",
+   "title": "Which closed-loop control benchmarks run in a deterministic CPU simulator in under a minute per episode, and what are the best published returns or tracking errors on them, with sources?",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "P42",
+   "filed_at": "2026-12-04T09:30:00Z",
+   "research": {
+    "question": "Which closed-loop control benchmarks run in a deterministic CPU simulator in under a minute per episode, and what are the best published returns or tracking errors on them, with sources?",
+    "queries": [
+     "classic control benchmark deterministic simulator best returns",
+     "safe-control-gym benchmark results",
+     "gymnasium pendulum cartpole state of the art controller",
+     "tokamak plasma control simulator benchmark",
+     "model predictive control benchmark suite CPU"
+    ]
+   },
+   "touches": [
+    "research/cards/R125.md"
+   ],
+   "refs": [
+    "queue P42 (step 1 rule fixed 2026-12-04)",
+    "audit/notes/2026-12-03/aim-scores.md"
+   ],
+   "next": "Worker job (research): literature card for P42's headroom term h (closed-loop control (H-fusion)): a published best-known result with its source and whether a verifiable gap remains. A card with no surviving claims sets h = 0.5 for this kind (rule in aim-scores.md).",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
+  },
+  {
+   "id": "R126",
+   "title": "On the OpenML-CC18 or TabArena tabular classification benchmarks, which methods hold the best published scores as of 2026, and how large is the gap between them and a tuned gradient-boosted-tree baseline?",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "P42",
+   "filed_at": "2026-12-04T09:30:00Z",
+   "research": {
+    "question": "On the OpenML-CC18 or TabArena tabular classification benchmarks, which methods hold the best published scores as of 2026, and how large is the gap between them and a tuned gradient-boosted-tree baseline?",
+    "queries": [
+     "TabArena benchmark leaderboard results",
+     "OpenML-CC18 benchmark best method",
+     "TabPFN v2 versus gradient boosting benchmark",
+     "tabular deep learning versus XGBoost benchmark 2025",
+     "tabular foundation model benchmark gap tuned GBDT"
+    ]
+   },
+   "touches": [
+    "research/cards/R126.md"
+   ],
+   "refs": [
+    "queue P42 (step 1 rule fixed 2026-12-04)",
+    "audit/notes/2026-12-03/aim-scores.md"
+   ],
+   "next": "Worker job (research): literature card for P42's headroom term h (tabular learning (H-broad)): a published best-known result with its source and whether a verifiable gap remains. A card with no surviving claims sets h = 0.5 for this kind (rule in aim-scores.md).",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
+  },
+  {
+   "id": "R127",
+   "title": "On PDEBench or comparable PDE surrogate benchmarks, what are the best published normalized errors per equation, and which tasks fit training and inference on a 2-core CPU within an hour?",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "P42",
+   "filed_at": "2026-12-04T09:30:00Z",
+   "research": {
+    "question": "On PDEBench or comparable PDE surrogate benchmarks, what are the best published normalized errors per equation, and which tasks fit training and inference on a 2-core CPU within an hour?",
+    "queries": [
+     "PDEBench benchmark results normalized RMSE",
+     "Fourier neural operator PDEBench baseline errors",
+     "neural PDE surrogate benchmark CPU training cost",
+     "PDEArena benchmark results",
+     "1D Burgers advection surrogate model benchmark error"
+    ]
+   },
+   "touches": [
+    "research/cards/R127.md"
+   ],
+   "refs": [
+    "queue P42 (step 1 rule fixed 2026-12-04)",
+    "audit/notes/2026-12-03/aim-scores.md"
+   ],
+   "next": "Worker job (research): literature card for P42's headroom term h (PDE/ODE surrogates (H-fusion)): a published best-known result with its source and whether a verifiable gap remains. A card with no surviving claims sets h = 0.5 for this kind (rule in aim-scores.md).",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": []
+  },
+  {
    "id": "R120",
    "title": "What does published software-engineering research say about using weekly non-blank lines of code added as a leading indicator against measured delivery outcomes",
    "kind": "test",
