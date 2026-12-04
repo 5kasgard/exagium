@@ -36849,7 +36849,7 @@
    "id": "R128",
    "title": "Which published techniques enforce a per-iteration time budget on look-ahead or speculative reruns in automated feedback/test systems, and how do they estimate ",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K155",
    "generated_at": "2026-12-04T09:14:12Z",
@@ -36930,6 +36930,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-04T22:45:38Z",
+     "worker": "claude-shift-2026-12-04-2240Z",
+     "result": "Both attempts failed at the relevance filter's known-answer controls (answering 0.25 and 0.22 < REL_KEEP 0.3; runs 47304679659, 47306919345), not at the literature: no null result can be recorded. The card's purpose is moot: K155 is fully specified (LOOKAHEAD_BUDGET_S 3000, raise before the second rerun) and its own test decides it. Hypothesis, recorded for Q85's replay (n=2, not a finding): REL_CONTROL_YES ('an empirical study ... we measure it and report the answer') fits measurement questions, and both control failures in 7 days (R111, R128) were enumerative 'which/what X do sources report' questions.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
