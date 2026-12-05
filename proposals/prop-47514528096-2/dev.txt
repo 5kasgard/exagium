@@ -1,0 +1,12 @@
+FAILED: prop-47514528096-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 101, in main
+    params = train_loop(X_tr, y_tr, d, D, C, rng, lr, EPOCHS_TUNE, BATCH, L2)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 45, in train_loop
+    e = emb[np.arange(d), xb.T].transpose(1, 0, 2)  # (batch, d, D)
+        ~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) 
+
