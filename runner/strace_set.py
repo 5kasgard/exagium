@@ -16,3 +16,11 @@ def syscalls(text):
         if m:
             names.add(m.group(1))
     return sorted(names)
+
+
+def allowlist(texts):
+    """Return the sorted union of syscall names over several strace -f outputs."""
+    names = set()
+    for text in texts:
+        names.update(syscalls(text))
+    return sorted(names)

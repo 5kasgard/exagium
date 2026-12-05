@@ -374,5 +374,26 @@ class StraceSyscalls(unittest.TestCase):
         self.assertEqual(syscalls(sample), ["close", "openat", "read", "write"])
 
 
+class StraceAllowlist(unittest.TestCase):
+    """K176: the union of several strace -f syscall sets."""
+    def test_two_outputs_overlap(self):
+        from strace_set import allowlist
+        a = ('[pid  100] openat(AT_FDCWD, "/tmp/x", O_RDONLY) = 3\n'
+             '[pid  100] read(3, "a", 1) = 1\n')
+        b = ('[pid  100] read(3, "a", 1) = 1\n'
+             '[pid  101] close(4) = 0\n')
+        self.assertEqual(allowlist([a, b]), ["close", "openat", "read"])
+
+    def test_empty_list(self):
+        from strace_set import allowlist
+        self.assertEqual(allowlist([]), [])
+
+    def test_unfinished_and_resumed_names(self):
+        from strace_set import allowlist
+        a = ('[pid  100] read(3, "a", 1 <unfinished ...>\n'
+             '[pid  100] <... read resumed> "a", 1) = 1\n')
+        self.assertEqual(allowlist([a]), ["read"])
+
+
 if __name__ == "__main__":
     unittest.main()
