@@ -380,6 +380,13 @@ def whole_in(q, a):
     return False
 
 
+def extra_words(claim, quote):
+    """K160: lower-cased words of 4+ letters or digits in the claim that are not in its quote (Q85: unfaithful claims,
+    which say more than their quote, are the main loss; this records the measure so a gate can be fixed from data)."""
+    w = lambda t: set(re.findall(r"[a-z0-9]{4,}", str(t).lower()))
+    return sorted(w(claim) - w(quote))
+
+
 def verified(claims, sources):
     """Script check: the quote occurs verbatim (whitespace-normalised) in the source's abstract, and every number in
     the claim occurs in the quote. Returns (kept, dropped with reasons)."""
@@ -401,6 +408,7 @@ def verified(claims, sources):
         # F024 (review 2026-11-22): '0.5' is a substring of '10.5' - a claim number must sit on number edges in the quote
         if any(not whole_in(n, norm(str(c["quote"]))) for n in nums):
             dropped.append((c, "a number in the claim is not in the quote")); continue
+        c["extra_words"] = extra_words(c["claim"], c["quote"])   # recorded only: nothing is dropped or reordered by it
         kept.append(c)
     return kept, dropped
 
