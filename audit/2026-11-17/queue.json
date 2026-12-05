@@ -38739,6 +38739,80 @@
      "to": "review"
     }
    ]
+  },
+  {
+   "id": "K172",
+   "title": "Add script that collects syscall sets from strace outputs into an allowlist file",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q61",
+   "generated_at": "2026-12-05T08:53:15Z",
+   "code": {
+    "files": [
+     "runner/allowlist.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/strace_set.py",
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "runner/allowlist.py"
+    ]
+   },
+   "touches": [
+    "runner/allowlist.py",
+    "runner/test_runner.py"
+   ],
+   "next": "Create runner/allowlist.py (under 80 lines) with main(argv): it takes a directory of *.strace files (one per candidate or P5 proposal run, train and infer), calls allowlist() from runner/strace_set.py on their contents, and writes the sorted names one per line to the path given as the second argument, exiting 1 if the directory has no files. Add a test in runner/test_runner.py class AllowlistScript that writes two small .strace fixtures to a temp dir, runs main, and checks the output file lists the expected union and that an empty directory exits 1. Run python3 -m unittest runner/test_runner.py and confirm it passes.",
+   "refs": [
+    "queue Q61",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K173",
+   "title": "Arm64 retrain experiment with its pass rule written before running",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q75",
+   "generated_at": "2026-12-05T08:53:15Z",
+   "code": {
+    "files": [
+     "experiments/arm64_repro.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/q55.py",
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/arm64_repro.py"
+    ]
+   },
+   "touches": [
+    "experiments/arm64_repro.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/arm64_repro.py with PLAN (retrain every runner candidate twice on this host, compare each weights file's sha256 with the x86 weights digests recorded by Q55; the rule holds only if every file matches in both reps) and run() returning {candidate: [sha_rep1, sha_rep2, x86_sha]} for each candidate. rule(result) returns 'invalid' if any candidate is missing an x86 digest or a rep, 'holds' if all digests match across reps and x86, otherwise 'fails' with the mismatched names in why. Add tests to experiments/test_experiments.py that feed rule() a matching result (holds), one mismatched result (fails), and one with a missing digest (invalid), without running training.",
+   "refs": [
+    "queue Q75",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
