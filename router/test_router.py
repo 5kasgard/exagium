@@ -468,5 +468,42 @@ class CompatCallSchema(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class ClaimControlProbe(unittest.TestCase):
+    """ITEM K174: the pure grouping and adopt-rule helpers of router/review/claim-control/probe.py."""
+
+    def setUp(self):
+        import importlib.util, os
+        p = os.path.join(os.path.dirname(__file__), "review", "claim-control", "probe.py")
+        spec = importlib.util.spec_from_file_location("claim_control_probe", p)
+        self.probe = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.probe)
+
+    def test_group_by_run_keeps_order_and_splits_runs(self):
+        grouped = self.probe.group_by_run([
+            {"run": "r1", "claim": "a", "question": "q1"},
+            {"run": "r1", "claim": "b", "question": "q1"},
+            {"run": "r2", "claim": "c", "question": "q2"},
+        ])
+        self.assertEqual(sorted(grouped), ["r1", "r2"])
+        self.assertEqual([len(v) for v in grouped.values()], [2, 1])
+
+    def test_one_failed_control_on_one_request_makes_adopt_false_and_names_it(self):
+        ok, failed = self.probe.adopt_rule([
+            {"run_id": "r1", "controls": {"keep": True, "drop": True}},
+            {"run_id": "r2", "controls": {"keep": True, "drop": False}},
+        ])
+        self.assertFalse(ok)
+        self.assertIn("r2:drop", failed)
+        self.assertNotIn("r1:keep", failed)
+
+    def test_adopt_true_only_when_both_controls_hold_everywhere(self):
+        ok, failed = self.probe.adopt_rule([
+            {"run_id": "r1", "controls": {"keep": True, "drop": True}},
+            {"run_id": "r2", "controls": {"keep": True, "drop": True}},
+        ])
+        self.assertTrue(ok)
+        self.assertEqual(failed, [])
+
+
 if __name__ == "__main__":
     unittest.main()
