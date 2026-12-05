@@ -1,0 +1,11 @@
+FAILED: prop-47512736692-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 161, in <module>
+    main()
+  File "/w/train.py", line 138, in main
+    params = train_model(X_train, y_train, d, C, cfg["k"], cfg["lr"], cfg["l2"], TUNE_EPOCHS, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 75, in train_model
+    lin += linear[j, xb[:, j], :]
+ValueError: non-broadcastable output operand with shape (2,) doesn't match the broadcast shape (64,2)
+
