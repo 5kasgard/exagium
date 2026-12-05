@@ -38497,7 +38497,7 @@
    "id": "K170",
    "title": "Probe the Kaggle key the owner added (keys-probe.yml step, datasets list only)",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "Q84",
    "filed_at": "2026-12-05T08:28:13Z",
@@ -38540,6 +38540,14 @@
      "worker": "claude-chat-2026-12-05",
      "outcome": "note",
      "result": "Owner merged PR #373 (2026-12-05 08:30Z). keys-probe dispatched on main: run 47499507138, KAGGLE_API_KEY status 200, 0.14 s, no rate-limit headers. Not yet proof the key is valid: the list may answer anonymously; K171 adds a wrong-key control."
+    },
+    {
+     "at": "2026-12-05T08:32:43Z",
+     "worker": "claude-chat-2026-12-05",
+     "result": "Owner merged PR #373; keys-probe run 47499507138: KAGGLE_API_KEY 200. Validity proof continues in K171.",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
