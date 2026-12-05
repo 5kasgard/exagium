@@ -37845,7 +37845,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37914,6 +37914,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T08:47:01Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "PR #369 used the wrong decide_claims API (real: decide_claims(q, kept, calls) -> {keep: indices}), fixed control texts that answer no question, claims.json instead of the 90 sampled ids, and a package import that fails as a script; next rewritten with the exact spec. PR closed.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
