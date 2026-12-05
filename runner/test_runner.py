@@ -374,5 +374,27 @@ class StraceSyscalls(unittest.TestCase):
         self.assertEqual(syscalls(sample), ["close", "openat", "read", "write"])
 
 
+class AllowlistScript(unittest.TestCase):
+    """K172: runner/allowlist.py unions *.strace syscalls and exits 1 for an empty directory."""
+    def test_union_and_empty(self):
+        import os
+        import tempfile
+        from allowlist import main
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "a.strace"), "w").write(
+                '[pid  1] openat(AT_FDCWD, "/x", O_RDONLY) = 3\n'
+                '[pid  1] read(3, "a", 1) = 1\n')
+            open(os.path.join(d, "b.strace"), "w").write(
+                '[pid  2] write(1, "x", 1) = 1\n'
+                '[pid  2] read(4, "b", 1) = 1\n')
+            out = os.path.join(d, "allow.txt")
+            self.assertEqual(main([d, out]), 0)
+            self.assertEqual(open(out).read().splitlines(), ["openat", "read", "write"])
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "allow.txt")
+            self.assertEqual(main([d, out]), 1)
+            self.assertFalse(os.path.exists(out))
+
+
 if __name__ == "__main__":
     unittest.main()
