@@ -330,6 +330,17 @@ class FeedbackMode(unittest.TestCase):
         with self.assertRaises(R.Failed):
             R.alt_key_for({"classes": 3})
 
+    def test_lookahead_budget_stops_early(self):
+        class Clock:
+            def __init__(self):
+                self.t = 0.0
+            def __call__(self):
+                self.t += 10.0
+                return self.t
+        with self.assertRaisesRegex(R.Failed, "exceeds budget"):
+            R.lookahead_check([bytes([0])] * 10, lambda k: [bytes([0])] * 10,
+                              [bytes([0])] * 10, 10, 1, c=10, budget_s=50, clock=Clock())
+
 
 class DigestsFreezeFeedback(unittest.TestCase):
     """K149: a test-split plan must freeze runner/feedback.py, which cmd_evaluate imports and runs."""
