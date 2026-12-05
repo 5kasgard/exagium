@@ -37472,7 +37472,7 @@
    "id": "K160",
    "title": "Research claims: measure how far each claim strays from its quote (extra words), recorded per claim, no gate yet",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "split_from": "Q85",
    "filed_at": "2026-12-04T22:56:16Z",
@@ -37583,16 +37583,27 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "failed: no draft (prepare or draft job did not finish)",
+     "where": "",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47467037180",
+     "edits": 0,
+     "why": [],
+     "worker": "worker-47467037180",
+     "at": "2026-12-05T02:22:21Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "9d8b4ce33d5aef90",
-   "work_types_at": "2026-12-04T23:13:24Z",
-   "claimed_by": "worker-47467037180",
-   "claimed_at": "2026-12-05T02:21:39Z",
-   "lease_until": "2026-12-05T04:21:39Z"
+   "work_types_at": "2026-12-04T23:13:24Z"
   },
   {
    "id": "K161",
