@@ -37940,6 +37940,40 @@
    },
    "work_types_key": "beedc4ced6463615",
    "work_types_at": "2026-12-05T02:56:58Z"
+  },
+  {
+   "id": "K165",
+   "title": "P28 pilot: raise the default agent cap to 160 calls and 4200 s wall",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P28",
+   "generated_at": "2026-12-05T03:45:02Z",
+   "code": {
+    "files": [
+     "router/bench6/pilot/agent_attempt.py"
+    ],
+    "test": "router/bench6/pilot/test_agent.py",
+    "context": [
+     "router/bench6/pilot/envcheck.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "router/bench6/pilot/agent_attempt.py",
+    "router/bench6/pilot/test_agent.py"
+   ],
+   "next": "In agent_attempt.py, find the constants that set the agent's call cap (currently 80 calls) and wall-clock limit (currently 2100 s), and change them to 160 calls and 4200 s, leaving the model, harness, seal and grader unchanged. If any test in router/bench6/pilot/test_agent.py asserts the old values, update it to the new ones. Done when `python3 -m unittest router/bench6/pilot/test_agent.py router/bench6/pilot/test_envcheck.py` passes and grepping agent_attempt.py finds no remaining 80-call or 2100 s default. The 8-task cap-80 run with baidu/ernie-5.5-flash-preview:free is a model run dispatched after the allowance reset, not a code change, so it is not a sub-item here.",
+   "refs": [
+    "queue P28",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
