@@ -37732,7 +37732,7 @@
    "id": "K162",
    "title": "Table arm: add informs and touches columns to the existing table renderer",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37758,7 +37758,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-05T02:56:45Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.988; controls 0.996/0.002"
+    }
+   ]
   },
   {
    "id": "K163",
