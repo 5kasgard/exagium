@@ -38290,7 +38290,7 @@
    "id": "R131",
    "title": "Which domain-level signals and metrics are most commonly used to evaluate source credibility in web information retrieval and misinformation detection?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K168",
    "generated_at": "2026-12-05T05:20:10Z",
@@ -38316,7 +38316,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T05:20:13Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.344; controls 0.990/0.002"
+    }
+   ]
   }
  ],
  "batches": [
