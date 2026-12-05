@@ -38011,6 +38011,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T03:48:08Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #370 not merged: files a person merges, or not the item's own: router/bench6/pilot/agent_attempt.py, router/bench6/pilot/test_agent.py; model: The diff changes only the run() defaults from cap 80 and wall 2100 to 160 and 4200, adds a test asserting those defaults, and introduces no network, secrets, deletion, subprocess, or eval; the remaining-80/2100 grep and test run are not shown in the diff and remain unverified.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
