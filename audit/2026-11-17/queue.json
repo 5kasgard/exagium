@@ -37348,7 +37348,7 @@
    "id": "K159",
    "title": "Parse strace -f output into a syscall set",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-04T22:30:10Z",
@@ -37468,6 +37468,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T08:46:53Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "PR #368 merged (main 21ef2c399): stdlib parser handles pid prefix, unfinished/resumed, exit/signal lines; runner tests OK.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
