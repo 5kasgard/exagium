@@ -38149,7 +38149,7 @@
    "id": "K167",
    "title": "Experiment: does domain credibility beat source kind for kept claims?",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38186,6 +38186,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.677; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-05T05:17:11Z",
+     "worker": "worker-47483010687",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -38194,7 +38202,10 @@
     "code_change": 0.675
    },
    "work_types_key": "01f1ed0125cdea82",
-   "work_types_at": "2026-12-05T05:16:15Z"
+   "work_types_at": "2026-12-05T05:16:15Z",
+   "claimed_by": "worker-47483010687",
+   "claimed_at": "2026-12-05T05:17:11Z",
+   "lease_until": "2026-12-05T07:17:11Z"
   },
   {
    "id": "K168",
