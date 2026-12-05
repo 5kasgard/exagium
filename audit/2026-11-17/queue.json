@@ -39044,7 +39044,7 @@
    "id": "K175",
    "title": "Q85 step C: add the claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39072,7 +39072,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T15:13:39Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.813; controls 0.998/0.002"
+    }
+   ]
   },
   {
    "id": "K176",
