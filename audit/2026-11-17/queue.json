@@ -35282,7 +35282,7 @@
    "title": "Runner feedback mode: two edges before any non-binary or slow online-* task (alt key on the task card; budget check for cuts at every item)",
    "kind": "fix",
    "severity": "minor",
-   "status": "blocked",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35318,6 +35318,14 @@
      "outcome": "decide_blocked",
      "from": "open",
      "to": "blocked"
+    },
+    {
+     "at": "2026-12-05T08:47:23Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "Both edges are on main: K154 (alt key from the card, PR #358) and K155 (look-ahead budget stop, PR #365). Closed by the Claude tier as the 12-04 08:40Z shift recorded.",
+     "outcome": "decide_done",
+     "from": "blocked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -35412,7 +35420,7 @@
   {
    "kind": "fix",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -35481,6 +35489,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T08:47:23Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "PR #365 merged (main 18e2b5d85): diff matches the spec; runner tests OK on main after merge; CI unit green.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
