@@ -143,6 +143,22 @@ def run():
             "answers": a, "control_failures": controls(q, a)}
 
 
+def render_table(items):
+    """Render queue items as a markdown table: one row per item, with informs and touches cells."""
+    cols = ("id", "status", "blocked_by", "informs", "touches", "needs")
+    def cell(item, col):
+        v = item.get(col, [] if col in ("blocked_by", "informs", "touches") else "")
+        if isinstance(v, (list, tuple)):
+            return ", ".join(str(x) for x in v)
+        return "" if v is None else str(v)
+    lines = ["| " + " | ".join(cols) + " |", "| " + " | ".join("---" for _ in cols) + " |"]
+    lines += ["| " + " | ".join(cell(i, c) for c in cols) + " |" for i in items]
+    return "\n".join(lines)
+
+
+table = render_table
+
+
 def rule(r):
     missing = [k for k in QUESTIONS if k not in r.get("answers", {})]
     if missing or r.get("control_failures"):
