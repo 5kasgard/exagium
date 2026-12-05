@@ -27,7 +27,10 @@ PROBES = {
                          "opencode.ai/docs (Console): the list is public; measured 2026-11-25: no key 200, a bad key 401, so 200 means the key is valid"),
     "UPSTASH_API_KEY": ("https://api.upstash.com/v2/redis/databases", "basic-upstash",
                         "upstash.com/docs/devops/developer-api/authentication: HTTP Basic EMAIL:API_KEY; list only"),
+    "KAGGLE_API_KEY": ("https://www.kaggle.com/api/v1/datasets/list?page=1", "basic-kaggle",
+                       "unverified: Kaggle public API v1 as the kaggle client calls it (HTTP Basic USERNAME:KEY); list only"),
 }
+BASIC_USER = {"basic-upstash": "UPSTASH_EMAIL", "basic-kaggle": "KAGGLE_USERNAME"}   # the user half of HTTP Basic
 NOT_PROBED = {}
 KEEP = ("ratelimit", "rate-limit", "remaining", "retry-after", "x-ratelimit")
 
@@ -60,12 +63,12 @@ def probe(name, key):
         headers["x-api-key"] = key
     elif how == "x-api-key-e2b":
         headers["X-API-Key"] = key
-    elif how == "basic-upstash":
-        email = os.environ.get("UPSTASH_EMAIL", "")
-        if not email:
-            return {"key": name, "url": url, "status": None, "skipped": "UPSTASH_EMAIL not set", "source": src}
+    elif how in BASIC_USER:
+        user = os.environ.get(BASIC_USER[how], "")
+        if not user:
+            return {"key": name, "url": url.split("?")[0], "status": None, "skipped": f"{BASIC_USER[how]} not set", "source": src}
         import base64
-        headers["Authorization"] = "Basic " + base64.b64encode(f"{email}:{key}".encode()).decode()
+        headers["Authorization"] = "Basic " + base64.b64encode(f"{user}:{key}".encode()).decode()
     else:
         url = url.format(k=urllib.parse.quote(key, safe=""))
     shown = url.split("?")[0]
