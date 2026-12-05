@@ -37460,6 +37460,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T02:54:04Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #368 not merged: files a person merges, or not the item's own: runner/strace_set.py, runner/test_runner.py; model: The new 18-line stdlib-only parser handles the pid prefix, unfinished and resumed calls, and exit/signal lines as specified, the added test asserts the exact sorted set that the sample produces, and nothing else in the diff changes.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
