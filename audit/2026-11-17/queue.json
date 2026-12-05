@@ -39082,7 +39082,7 @@
    "id": "K175",
    "title": "Q85 step C: add the claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39169,6 +39169,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T20:27:01Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #383 not merged: files a person merges, or not the item's own: router/decisions_checker_probe.py, router/test_router.py; model verdict: reject; model: The item asks the checker to run probe.py's adopt rule, but the diff reimplements a copy of it inside decisions_checker_probe.py instead of calling probe.py, so equivalence is asserted in a docstring and not enforced; the test also adds an os.unlink file deletion the item did not request.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
