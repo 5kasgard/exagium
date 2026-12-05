@@ -24,3 +24,12 @@ def allowlist(texts):
     for text in texts:
         names.update(syscalls(text))
     return sorted(names)
+
+
+def allowlist_from_files(paths):
+    """Return the sorted union of syscall names in strace -f output files."""
+    texts = []
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            texts.append(f.read())
+    return allowlist(texts)
