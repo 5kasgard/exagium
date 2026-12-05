@@ -1,0 +1,12 @@
+FAILED: prop-47458089706-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 184, in <module>
+    main()
+  File "/w/train.py", line 163, in main
+    b, lin, lat = train_fm(X_train, y_train, C, k, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 118, in train_fm
+    g = grad_scores[:, c] * xb * (VX[:, f:f+1] - latent[c, :, f:f+1] * xb)
+        ~~~~~~~~~~~~~~~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (53,) (53,64) 
+
