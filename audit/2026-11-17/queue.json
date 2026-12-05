@@ -38492,6 +38492,42 @@
    },
    "work_types_key": "1582a9b04c9490e2",
    "work_types_at": "2026-12-05T06:07:26Z"
+  },
+  {
+   "id": "K170",
+   "title": "Probe the Kaggle key the owner added (keys-probe.yml step, datasets list only)",
+   "kind": "fix",
+   "status": "review",
+   "origin": "follow-up",
+   "split_from": "Q84",
+   "filed_at": "2026-12-05T08:28:13Z",
+   "needs": "the owner",
+   "cost": 0,
+   "value": "medium",
+   "severity": "minor",
+   "blocked_by": [],
+   "touches": [
+    "router/keys_probe.py",
+    "router/test_keys_probe.py",
+    ".github/workflows/keys-probe.yml"
+   ],
+   "refs": [
+    "queue Q84",
+    "queue P40",
+    "PR #373"
+   ],
+   "next": "Owner merges PR #373 (keys-probe.yml is a guard path). Then dispatch keys-probe on main (no cost) and record KAGGLE_API_KEY's status line in P40's capability register; if 200, file the first use (Kaggle datasets as task sources for P42's G2 step: a named dataset per surviving problem kind).",
+   "runs": [
+    {
+     "at": "2026-12-05T08:28:13Z",
+     "worker": "claude-chat-2026-12-05",
+     "outcome": "pr",
+     "from": "open",
+     "to": "review",
+     "where": "https://github.com/5kasgard/exagium/pull/373",
+     "result": "owner added KAGGLE_API_KEY and KAGGLE_USERNAME as repo secrets; PR #373: probe + workflow step; router/test_keys_probe.py and tests/test_workflows.py OK locally"
+    }
+   ]
   }
  ],
  "batches": [
