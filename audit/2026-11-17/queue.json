@@ -37772,7 +37772,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37803,7 +37803,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T02:56:47Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.785; controls 0.996/0.002"
+    }
+   ]
   },
   {
    "id": "K164",
