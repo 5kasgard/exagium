@@ -39258,7 +39258,7 @@
    "id": "K177",
    "title": "Write the allowlist file from a directory of strace outputs",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39332,6 +39332,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47551972550",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47551972550",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added test imports allowlist as a top‑level module, which will fail because allowlist.py is in the runner package; it should use a relative or full package import."
+     ],
+     "worker": "worker-47551972550",
+     "at": "2026-12-05T18:16:36Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -39339,10 +39354,7 @@
     "analysis": 0.31
    },
    "work_types_key": "4415713f17d78f6d",
-   "work_types_at": "2026-12-05T15:13:50Z",
-   "claimed_by": "worker-47551972550",
-   "claimed_at": "2026-12-05T18:09:24Z",
-   "lease_until": "2026-12-05T20:09:24Z"
+   "work_types_at": "2026-12-05T15:13:50Z"
   },
   {
    "id": "R132",
