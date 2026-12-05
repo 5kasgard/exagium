@@ -37817,7 +37817,7 @@
    "id": "K164",
    "title": "Q85c: add the review:claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37845,7 +37845,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T02:56:50Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.959; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
