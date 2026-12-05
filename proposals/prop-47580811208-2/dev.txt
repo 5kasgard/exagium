@@ -1,0 +1,9 @@
+FAILED: prop-47580811208-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 166, in <module>
+    main()
+  File "/w/train.py", line 124, in main
+    term2 = (X_batch ** 2).T @ (grad[:, None] * v) # (F, K)
+                                ~~~~~~~~~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (64,1) (108,8) 
+

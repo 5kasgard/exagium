@@ -1,0 +1,12 @@
+FAILED: prop-47580811208-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 127, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    scores = np.einsum('dbd,d->db', k, query)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: dimensions in operand 0 for collapsing index 'd' don't match (16 != 48)
+
