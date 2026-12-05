@@ -1768,6 +1768,13 @@ class TierVerdictParse(unittest.TestCase):
                 self.assertEqual(T.code_verdict(ctx, lambda p, r=reply: r)[0], want)
 
 
+class ExtraWords(unittest.TestCase):
+    """K160: words a claim adds beyond its quote are recorded on each script-kept claim."""
+    def test_extra_words(self):
+        self.assertEqual(R.extra_words("Model X scores 82% on all tasks", "Model X scores 82% on task A"), ["tasks"])
+        self.assertEqual(R.extra_words("Same words here", "Same words here"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
 
