@@ -1,0 +1,12 @@
+FAILED: prop-47541951322-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    grads = rnn_backward(dlogits, yb, params, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in rnn_backward
+    dembed[x[:, t]] += dtanh @ W_xh.T
+           ^
+NameError: name 'x' is not defined. Did you mean: 'xs'?
+
