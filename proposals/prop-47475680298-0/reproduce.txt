@@ -1,0 +1,12 @@
+FAILED: prop-47475680298-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 115, in main
+    cents = kmeans_per_class(X_tr, y_tr, C, K, rng)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 39, in kmeans_per_class
+    dist2 = np.min(np.sum((Xc[:, None] - cents[c, idx])**2, axis=2), axis=1)
+                                         ~~~~~^^^^^^^^
+IndexError: index 107 is out of bounds for axis 1 with size 2
+

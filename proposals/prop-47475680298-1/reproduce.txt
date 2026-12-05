@@ -1,0 +1,12 @@
+FAILED: prop-47475680298-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    grads = loss_and_grad(logits, y_batch, h, x)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in loss_and_grad
+    idx = X_idx[:, pos]  # (batch,)
+          ^^^^^
+NameError: name 'X_idx' is not defined
+
