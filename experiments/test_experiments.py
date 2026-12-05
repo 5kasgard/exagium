@@ -464,5 +464,16 @@ class GraphGrade(unittest.TestCase):
             self.assertEqual(G.code_triples(d), [("a.py", "imports", "b.py")])
 
 
+class Arm64ReproRule(unittest.TestCase):
+    def test_rule(self):
+        import arm64_repro as A
+        h = "a" * 64
+        self.assertEqual(A.rule({"label-linear": [h, h, h], "label-mlp16": [h, h, h]})["verdict"], "holds")
+        r = A.rule({"label-linear": [h, "b" * 64, h], "label-mlp16": [h, h, h]})
+        self.assertEqual(r["verdict"], "fails")
+        self.assertIn("label-linear", r["why"])
+        self.assertEqual(A.rule({"label-linear": [h, h, None]})["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
