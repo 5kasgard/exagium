@@ -39629,6 +39629,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T22:58:07Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #385 not merged: files a person merges, or not the item's own: runner/strace_set.py, runner/test_runner.py; model: The diff adds only allowlist_from_files, which reads each file as UTF-8, delegates to allowlist, and returns its sorted result, plus a test matching the spec; it adds no network, secrets, deletion, subprocess, or eval, though the test's use of tempfile and os assumes those are already imported at the top of test_runner.py, which the hunk does not show.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
