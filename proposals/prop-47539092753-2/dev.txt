@@ -1,0 +1,15 @@
+FAILED: prop-47539092753-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    W, V, b = train_fm(X_tr, y_tr, C, d, K, lr, epochs, L2, batch, rng)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 80, in train_fm
+    scores = compute_scores(xb, W, V, b)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 54, in compute_scores
+    Vf = V[c, np.arange(d), X, f]   # (n, d)
+         ~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 4 is out of bounds for axis 3 with size 4
+
