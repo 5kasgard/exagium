@@ -395,5 +395,34 @@ class StraceAllowlist(unittest.TestCase):
         self.assertEqual(allowlist([a]), ["read"])
 
 
+class StraceWriteAllowlist(unittest.TestCase):
+    """K179: write the union of several strace outputs as a syscall allowlist file."""
+    def test_writes_sorted_union(self):
+        from strace_set import write_allowlist
+        a = ('[pid  100] openat(AT_FDCWD, "/tmp/x", O_RDONLY) = 3\n'
+             '[pid  100] read(3, "a", 1) = 1\n')
+        b = ('[pid  100] read(3, "a", 1) = 1\n'
+             '[pid  101] close(4) = 0\n')
+        with tempfile.TemporaryDirectory() as d:
+            pa = os.path.join(d, "a.strace")
+            pb = os.path.join(d, "b.strace")
+            out = os.path.join(d, "allow.txt")
+            open(pa, "w").write(a)
+            open(pb, "w").write(b)
+            write_allowlist([pa, pb], out)
+            with open(out) as f:
+                lines = f.read().splitlines()
+        self.assertEqual(lines, ["close", "openat", "read"])
+
+    def test_empty_writes_empty_file(self):
+        from strace_set import write_allowlist
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "empty.strace")
+            out = os.path.join(d, "allow.txt")
+            open(p, "w").close()
+            write_allowlist([p], out)
+            self.assertEqual(open(out).read(), "")
+
+
 if __name__ == "__main__":
     unittest.main()
