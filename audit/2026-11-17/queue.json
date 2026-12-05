@@ -22767,7 +22767,8 @@
      "outcome": "note",
      "result": "Threshold half done by its rule (main cd138c8a8, router/review/claim-control/RESULT.md, PR #363): 250 claims frozen from 74 runs; 90 sampled + 6 controls blind-labelled (Haiku agent, controls 6/6). Precision vs labels: t=0.5 0.774, 0.4 0.718, 0.3 0.698; none >= 0.85, so keep 0.5. Hypothesis (decider miscalibrated) not supported: 46 of 51 drop labels are unfaithful claims (claim says more than its quote). Cause moved upstream: K160. Left here: the controls half (two known-answer controls in decide_claims, replayed through decisions-probe.yml review:claim-control before adoption)."
     }
-   ]
+   ],
+   "split_tried": "2026-12-05T22:51:58Z"
   },
   {
    "id": "K74",
