@@ -38826,7 +38826,7 @@
    "id": "K173",
    "title": "Arm64 retrain experiment with its pass rule written before running",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38887,6 +38887,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T11:52:58Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #377 merged; model: The diff adds only the requested retrain-and-compare experiment and rule() with its three verdicts, plus the requested tests, with no network, secrets, deletion, subprocess, or eval; the dynamic import of runner/q55.py is needed to call its train() for the retraining the item asks for.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
