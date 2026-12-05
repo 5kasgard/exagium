@@ -12,6 +12,12 @@ class Agent(unittest.TestCase):
         self.assertLess(w.index("apply -R"), w.index("rm -rf /tmp/fw"))
         self.assertNotIn("/w/", E.HELPER.replace('"/w/', '"/tmp/fw/'))
 
+    def test_default_agent_limits(self):
+        import inspect
+        p = inspect.signature(A.run).parameters
+        self.assertEqual(p["cap"].default, "160")
+        self.assertEqual(p["wall"].default, "4200")
+
     def test_task_text_says_only_where(self):
         self.assertEqual(A.TASK_TAIL.strip(), "The repository is in /workspace.")
 

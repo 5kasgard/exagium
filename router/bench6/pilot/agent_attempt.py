@@ -75,7 +75,7 @@ def git_diff(name, base):
     return p.returncode, p.stdout
 
 
-def run(cands, stmts, iid, agent, outdir, hdir, gw, port, seal_sh, model="", cap="80", wall="2100", maxit="1000"):
+def run(cands, stmts, iid, agent, outdir, hdir, gw, port, seal_sh, model="", cap="160", wall="4200", maxit="1000"):
     c = next(x for x in json.load(open(cands))["candidates"] if x["instance_id"] == iid)
     text = json.load(open(stmts))["statements"][iid]["text"]
     os.makedirs(outdir, exist_ok=True)
