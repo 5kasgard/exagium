@@ -1,0 +1,11 @@
+FAILED: prop-47574223642-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    train_loop(X_train, y_train, emb, W1, b1, W2, b2, lr, EPOCHS_SEARCH, rng, X_val, y_val)
+  File "/w/train.py", line 92, in train_loop
+    grads[0] += L2 * W1
+    ~~~~~^^^
+TypeError: 'tuple' object does not support item assignment
+
