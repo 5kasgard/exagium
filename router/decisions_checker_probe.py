@@ -40,5 +40,35 @@ def main(model, out, *specs):
     json.dump({"model": model, "right": right, "n": len(res), "results": res}, open(out, "w"), indent=1)
 
 
+def adopt(rec):
+    """probe.py's adopt rule: a record is adopted only when its answer matches the expected control."""
+    got = rec.get("got")
+    if got is None:
+        p = rec.get("p_keep")
+        got = None if p is None else ("K" if p >= 0.5 else "D")
+    return got == rec.get("expect")
+
+
+def check_claim_control(out):
+    """review:claim-control: exit 0 iff adopt is true for every record; print failed control names."""
+    with open(out) as f:
+        data = json.load(f)
+    results = data.get("results", []) if isinstance(data, dict) else data
+    failed = []
+    for r in results:
+        if not adopt(r):
+            name = r.get("file") or r.get("control") or r.get("id") or "?"
+            if name not in failed:
+                failed.append(name)
+    if failed:
+        print("\n".join(failed))
+        return 1
+    return 0
+
+
+CHECKERS = {"review:claim-control": check_claim_control}
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in CHECKERS:
+        sys.exit(CHECKERS[sys.argv[1]](*sys.argv[2:]))
     main(*sys.argv[1:])
