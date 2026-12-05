@@ -37879,7 +37879,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37985,13 +37985,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-05T11:53:18Z",
+     "worker": "worker-47516733289",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "e0d491d30e355227",
-   "work_types_at": "2026-12-05T08:53:27Z"
+   "work_types_at": "2026-12-05T08:53:27Z",
+   "claimed_by": "worker-47516733289",
+   "claimed_at": "2026-12-05T11:53:18Z",
+   "lease_until": "2026-12-05T13:53:18Z"
   },
   {
    "id": "K164",
