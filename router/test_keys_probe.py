@@ -61,6 +61,25 @@ class T(unittest.TestCase):
     def test_redirects_are_refused(self):
         self.assertIsNone(K.NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://x"))
 
+    def test_wrong_key_control(self):
+        def has_wrong(req):
+            if K.WRONG_KEY in req.full_url:
+                return True
+            auth = req.get_header("Authorization") or ""
+            if auth.startswith("Basic "):
+                import base64
+                return K.WRONG_KEY in base64.b64decode(auth.split(" ", 1)[1]).decode()
+            return K.WRONG_KEY in auth
+        env = {"SCALEWAY_API_KEY": KEY, "OPENALEX_API_KEY": KEY, "UPSTASH_API_KEY": KEY, "UPSTASH_EMAIL": "a@b.c"}
+        for name in ("SCALEWAY_API_KEY", "OPENALEX_API_KEY", "UPSTASH_API_KEY"):
+            r = self.run_main(name, env, lambda req, timeout: Resp(401 if has_wrong(req) else 200))
+            self.assertEqual((r["status"], r["control_status"]), (200, 401), name)
+            self.assertTrue(r["key_proven"], name)
+            self.assertNotEqual(K.WRONG_KEY, KEY)
+            self.assertNotIn(K.WRONG_KEY, json.dumps(r), name)
+        r = self.run_main("SCALEWAY_API_KEY", env, lambda req, timeout: Resp(200))
+        self.assertEqual((r["control_status"], r["key_proven"]), (200, False))
+
     def test_workflow_steps_match_the_probes(self):
         wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "keys-probe.yml")).read()
         steps = set(re.findall(r"python3 -I router/keys_probe.py (\w+)", wf))

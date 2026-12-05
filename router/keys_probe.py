@@ -32,6 +32,7 @@ PROBES = {
 }
 BASIC_USER = {"basic-upstash": "UPSTASH_EMAIL", "basic-kaggle": "KAGGLE_USERNAME"}   # the user half of HTTP Basic
 NOT_PROBED = {}
+WRONG_KEY = "exagium-wrong-key"
 KEEP = ("ratelimit", "rate-limit", "remaining", "retry-after", "x-ratelimit")
 
 
@@ -82,9 +83,34 @@ def probe(name, key):
         status, h = e.code, e.headers
     except Exception as e:   # network, TLS, DNS: recorded, not raised
         return {"key": name, "url": shown, "status": None, "error": type(e).__name__, "source": src}
+    control_status = None
+    if status == 200:
+        wrong_url, wrong_headers = url, dict(headers)
+        if how == "bearer":
+            wrong_headers["Authorization"] = "Bearer " + WRONG_KEY
+        elif how == "x-api-key":
+            wrong_headers["x-api-key"] = WRONG_KEY
+        elif how == "x-api-key-e2b":
+            wrong_headers["X-API-Key"] = WRONG_KEY
+        elif how in BASIC_USER:
+            user = os.environ.get(BASIC_USER[how], "")
+            wrong_headers["Authorization"] = "Basic " + base64.b64encode(f"{user}:{WRONG_KEY}".encode()).decode()
+        else:
+            wrong_url = url.replace(urllib.parse.quote(key, safe=""), urllib.parse.quote(WRONG_KEY, safe=""))
+        try:
+            with OPENER.open(urllib.request.Request(wrong_url, headers=wrong_headers), timeout=20) as r:
+                control_status = r.status
+        except urllib.error.HTTPError as e:
+            control_status = e.code
+        except Exception:   # network, TLS, DNS: recorded, not raised
+            control_status = None
     limits = {k.lower(): clean(v, key) for k, v in (h or {}).items() if any(s in k.lower() for s in KEEP)}
-    return {"key": name, "url": shown, "status": status, "ok": 200 <= status < 300, "limits": limits,
-            "latency_s": round(time.time() - t0, 2), "source": src}
+    out = {"key": name, "url": shown, "status": status, "ok": 200 <= status < 300, "limits": limits,
+           "latency_s": round(time.time() - t0, 2), "source": src, "key_proven": False}
+    if status == 200:
+        out["control_status"] = control_status
+        out["key_proven"] = control_status in (401, 403)
+    return out
 
 
 def main(name):
