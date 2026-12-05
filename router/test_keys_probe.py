@@ -33,6 +33,7 @@ class T(unittest.TestCase):
     def test_missing_and_unprobed(self):
         self.assertEqual(self.run_main("SCALEWAY_API_KEY", {})["skipped"], "secret not set")
         self.assertEqual(self.run_main("UPSTASH_API_KEY", {"UPSTASH_API_KEY": KEY})["skipped"], "UPSTASH_EMAIL not set")
+        self.assertEqual(self.run_main("KAGGLE_API_KEY", {"KAGGLE_API_KEY": KEY})["skipped"], "KAGGLE_USERNAME not set")
 
     def test_every_path_hides_the_key(self):
         seen = []
@@ -46,7 +47,7 @@ class T(unittest.TestCase):
         def crash(req, timeout):
             raise ValueError("boom " + req.full_url)
         for name in K.PROBES:
-            env = {name: KEY, "UPSTASH_EMAIL": "a@b.c"}
+            env = {name: KEY, "UPSTASH_EMAIL": "a@b.c", "KAGGLE_USERNAME": "u"}
             r = self.run_main(name, env, ok)
             self.assertEqual(r["status"], 200)
             self.assertEqual(r["limits"]["x-ratelimit-remaining"], "9")
@@ -67,6 +68,7 @@ class T(unittest.TestCase):
         for k in steps:   # each secret appears once, in its own step's env
             self.assertEqual(wf.count("secrets." + k), 1, k)
         self.assertEqual(wf.count("secrets.UPSTASH_EMAIL"), 1)
+        self.assertEqual(wf.count("secrets.KAGGLE_USERNAME"), 1)
 
 
 if __name__ == "__main__":
