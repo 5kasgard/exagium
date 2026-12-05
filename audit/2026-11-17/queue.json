@@ -38035,7 +38035,7 @@
    "id": "K165",
    "title": "P28 pilot: raise the default agent cap to 160 calls and 4200 s wall",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P28",
    "generated_at": "2026-12-05T03:45:02Z",
@@ -38101,6 +38101,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T08:46:58Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "No change needed: bench6-env.yml passes cap and wall positionally from its dispatch inputs (defaults 80/2100, lines 18-25, 108), so run()'s defaults never apply. The cap-160 run is a dispatch with cap=160 wall=4200 (job timeout 110 min). PR #370 closed unmerged.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
