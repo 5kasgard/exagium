@@ -37879,7 +37879,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -38008,6 +38008,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T15:03:07Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #379 not merged: files a person merges, or not the item's own: router/review/claim-control/probe.py, worker/test_worker.py; model verdict: reject; model: The diff changes worker/test_worker.py by adding a ProbeControls test class, which the item did not ask for, so it violates the rule to change nothing else, even though probe.py itself appears to match the spec.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
