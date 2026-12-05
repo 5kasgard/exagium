@@ -1,0 +1,9 @@
+FAILED: prop-47524966540-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 73, in main
+    logits = h @ W_out.T + b_out            # (B, C)
+             ~~^~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 65 is different from 32)
+
