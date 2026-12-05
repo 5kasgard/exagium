@@ -1,0 +1,13 @@
+FAILED: prop-47472213452-2 on adult: train.py exited 1:
+Trying K=4 lr=0.001 epochs=20 L2=0.0001
+Traceback (most recent call last):
+  File "/w/train.py", line 291, in <module>
+    main()
+  File "/w/train.py", line 216, in main
+    acc, model = train_eval(X_train, y_train, X_tune, y_tune, types, ordinal_idx, means, stds, K, lr, epochs, L2)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 87, in train_eval
+    linear_sum += W_lin[lo + cats]
+                        ~~~^~~~~~
+OverflowError: Python integer 258 out of bounds for uint8
+

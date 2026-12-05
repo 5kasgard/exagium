@@ -1,0 +1,9 @@
+FAILED: prop-47472213452-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 222, in <module>
+    main()
+  File "/w/train.py", line 179, in main
+    y_idx = np.array([BYTE_TO_IDX[y[0]] for y in y_bytes], dtype=np.int32)  # (N,)
+                      ~~~~~~~~~~~^^^^^^
+KeyError: 53
+
