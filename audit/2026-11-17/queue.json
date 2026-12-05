@@ -39213,7 +39213,7 @@
    "id": "K177",
    "title": "Write the allowlist file from a directory of strace outputs",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39258,6 +39258,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47535446070",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47535446070",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The implementation calls strace_set.syscalls instead of the required strace_set.allowlist, violating the item specification."
+     ],
+     "worker": "worker-47535446070",
+     "at": "2026-12-05T15:24:11Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -39265,10 +39280,7 @@
     "analysis": 0.31
    },
    "work_types_key": "4415713f17d78f6d",
-   "work_types_at": "2026-12-05T15:13:50Z",
-   "claimed_by": "worker-47535446070",
-   "claimed_at": "2026-12-05T15:18:51Z",
-   "lease_until": "2026-12-05T17:18:51Z"
+   "work_types_at": "2026-12-05T15:13:50Z"
   },
   {
    "id": "R132",
