@@ -37861,6 +37861,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T03:48:01Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #369 not merged: 132 changed lines (over 80); files a person merges, or not the item's own: router/review/claim-control/probe.py, worker/test_worker.py; model: The diff adds only probe.py (70 lines) and one unit test that does what the item asks: it groups claims by run, calls decide_claims once per run with both controls, writes one JSON line per run, prints a summary, and withholds adoption when a control fails. It adds no network, subprocess, eval, or file deletion, though the claim schema it reads is not verified against freeze.py's actual o; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
