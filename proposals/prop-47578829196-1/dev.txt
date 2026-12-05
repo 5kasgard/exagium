@@ -1,0 +1,14 @@
+FAILED: prop-47578829196-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 121, in main
+    acc, params = train_eval(X_tr, y_tr, X_val, y_val, C, d, hp, rng_config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 89, in train_eval
+    grads = backward(Xb, yb, logits, hidden, concat, W1, W2)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 80, in backward
+    np.add.at(gemb[j], idx, gj)
+ValueError: array is not broadcastable to correct shape
+
