@@ -37727,6 +37727,109 @@
    },
    "work_types_key": "1f06ccce7596a426",
    "work_types_at": "2026-12-05T02:23:29Z"
+  },
+  {
+   "id": "K162",
+   "title": "Table arm: add informs and touches columns to the existing table renderer",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P21",
+   "generated_at": "2026-12-05T02:56:42Z",
+   "code": {
+    "files": [
+     "experiments/graph_grade.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "experiments/graph_grade.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Do not add a new render function. In the existing table renderer used by the table arm, add an 'informs' column and a 'touches' column to the row format, filled from each item's informs and touches lists (empty when absent). Add a test in test_experiments.py that renders one fixture item with informs ['P21'] and touches ['worker/tier.py'] and checks both values appear in their columns. The table arm's misses on the informs and touches questions should drop in the next run.",
+   "refs": [
+    "queue P21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K163",
+   "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q85",
+   "generated_at": "2026-12-05T02:56:42Z",
+   "code": {
+    "files": [
+     "router/review/claim-control/probe.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/review/claim-control/freeze.py",
+     "worker/research_job.py"
+    ],
+    "new": [
+     "router/review/claim-control/probe.py"
+    ]
+   },
+   "touches": [
+    "router/review/claim-control/probe.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create probe.py (under 80 lines) with a main(qpath, out) that loads the frozen 90 sampled claims from freeze.py's output, groups them by run_id, and calls decide_claims once per run with the two controls included. For each request it records whether ctl-k1 was kept and ctl-d2 was dropped, writes one JSON line per request with the run id and the results, and prints a summary. Adopt the controls only if both hold on every request; otherwise the output lists which requests and which control failed. Test: a unit test in worker/test_worker.py feeds a fake decide_claims where one request drops ctl-k1 and checks that the summary names that run and that the verdict is not adopted.",
+   "refs": [
+    "queue Q85",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K164",
+   "title": "Q85c: add the review:claim-control checker to the decisions probe",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q85",
+   "generated_at": "2026-12-05T02:56:42Z",
+   "code": {
+    "files": [
+     "router/decisions_checker_probe.py",
+     "router/decisions_probe.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "router/decisions_checker_probe.py",
+    "router/decisions_probe.py",
+    "router/test_router.py"
+   ],
+   "next": "Register a checker named review:claim-control in router/decisions_checker_probe.py that runs router/review/claim-control/probe.py over the 90 frozen claims and exits nonzero when any control fails on any request, so that the decisions-probe.yml workflow can be dispatched with checker review:claim-control. Dispatching the workflow is a manual step, not a code change. Test: in router/test_router.py, the checker reports a failure when the probe output contains a failed control and passes when all controls hold.",
+   "refs": [
+    "queue Q85",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
