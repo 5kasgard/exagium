@@ -303,6 +303,17 @@ class Contract(unittest.TestCase):
         self.assertEqual(claim_roots.rule({"claims": 10, "shared_root_claims": 1})["verdict"], "fails")
         self.assertEqual(claim_roots.rule({"claims": 0, "shared_root_claims": 0})["verdict"], "invalid")
 
+    def test_arm64_weights_rule(self):
+        import arm64_weights as A
+        one = lambda **kw: {"c": {"arm64_sha256": ["aa", "aa"], "x86_sha256": "aa",
+                                  "match_x86": True, "match_pair": True, **kw}}
+        r = A.rule({"machine": "aarch64", "candidates": one()})
+        self.assertEqual(r["verdict"], "holds"); self.assertTrue(r["why"])
+        r = A.rule({"machine": "aarch64", "candidates": one(x86_sha256="bb", match_x86=False)})
+        self.assertEqual(r["verdict"], "fails"); self.assertTrue(r["why"])
+        r = A.rule({"machine": "x86_64", "candidates": one()})
+        self.assertEqual(r["verdict"], "invalid"); self.assertTrue(r["why"])
+
     def test_packet_pilot_no_pilot(self):
         import packet_pilot
         self.assertEqual(packet_pilot.rule({"status": "no_pilot"})["verdict"], "invalid")
