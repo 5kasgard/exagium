@@ -38394,7 +38394,7 @@
    "id": "K169",
    "title": "Experiment: arm64 retrain reproduces the x86 weight bytes (rule fixed before running)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T06:04:05Z",
@@ -38461,6 +38461,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #372 not merged: model verdict: reject; model: The item says to use run.py's train(), but the diff reimplements training with a comment saying 'no jail', which runs candidate code without the isolation run.py applies. That is an unrequested change in execution behavior, and the verdict logic and test are otherw"
+    },
+    {
+     "at": "2026-12-05T06:39:30Z",
+     "worker": "worker-47490031263",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -38468,7 +38476,10 @@
     "code_change": 0.349
    },
    "work_types_key": "1582a9b04c9490e2",
-   "work_types_at": "2026-12-05T06:07:26Z"
+   "work_types_at": "2026-12-05T06:07:26Z",
+   "claimed_by": "worker-47490031263",
+   "claimed_at": "2026-12-05T06:39:30Z",
+   "lease_until": "2026-12-05T08:39:30Z"
   }
  ],
  "batches": [
