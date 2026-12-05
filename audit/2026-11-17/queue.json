@@ -38999,7 +38999,7 @@
    "id": "K174",
    "title": "Q85 step B: write the replay probe for the claim controls",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39045,6 +39045,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/380",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47534995980",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47534995980",
+     "at": "2026-12-05T15:17:51Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -39053,10 +39068,7 @@
     "experiment": 0.319
    },
    "work_types_key": "5e542185fd52f487",
-   "work_types_at": "2026-12-05T15:13:50Z",
-   "claimed_by": "worker-47534995980",
-   "claimed_at": "2026-12-05T15:14:15Z",
-   "lease_until": "2026-12-05T17:14:15Z"
+   "work_types_at": "2026-12-05T15:13:50Z"
   },
   {
    "id": "K175",
