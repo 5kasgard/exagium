@@ -1,0 +1,12 @@
+FAILED: prop-47498491423-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 292, in <module>
+    main()
+  File "/w/train.py", line 274, in main
+    loss, grads = loss_and_grad(params, idx_batch, y_batch)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 127, in loss_and_grad
+    grads['out_w'] += last.T @ dlogits + 2 * L2 * params['out_w']
+                      ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (32,16,65) (32,65) 
+

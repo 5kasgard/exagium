@@ -1,0 +1,9 @@
+FAILED: prop-47498491423-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 213, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    g_V[feat_idx] += np.dot(grad * x, lat) / len(batch_idx) - np.dot(grad * x * x, V[feat_idx]) / len(batch_idx)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: shapes (256,) and (4,) not aligned: 256 (dim 0) != 4 (dim 0)
+
