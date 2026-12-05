@@ -39614,7 +39614,7 @@
    "id": "K179",
    "title": "Add write_allowlist(paths, out_path) to runner/strace_set.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T22:52:00Z",
@@ -39640,7 +39640,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T22:52:06Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.980; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
