@@ -10955,7 +10955,7 @@
    "id": "Q76",
    "title": "Run one full test-split plan through the runner end to end (the gate has never fired)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -10978,7 +10978,17 @@
    },
    "work_types_key": "081e64778fd70fd3",
    "work_types_at": "2026-11-21T05:15:32Z",
-   "split_tried": "2026-11-29T07:32:48Z"
+   "split_tried": "2026-11-29T07:32:48Z",
+   "runs": [
+    {
+     "at": "2026-12-05T08:50:19Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "Solved by data: the test gate has fired once for real. Ledger plan 9 (frozen input sha256s incl. runner/run.py, records.py) -> gate run 47098818970 (task=drift, split=test, n=2000, success 2026-12-03) -> verdict entry 10 (outcome fail, by a separate grader, K144). A baseline-only plan is not needed for the chain to be exercised.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "id": "Q77",
@@ -37504,7 +37514,7 @@
    "id": "K160",
    "title": "Research claims: measure how far each claim strays from its quote (extra words), recorded per claim, no gate yet",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "Q85",
    "filed_at": "2026-12-04T22:56:16Z",
@@ -37637,6 +37647,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-05T08:50:19Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "Done by the Claude tier: PR #375 merged (main 8560c82d7); research_job.extra_words recorded on every script-kept claim (read.json script_kept_all); worker tests OK, CI unit green. Worker attempts had failed with no draft (research_job.py, 718 lines), not item size.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
