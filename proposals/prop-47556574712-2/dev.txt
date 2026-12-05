@@ -1,0 +1,8 @@
+FAILED: prop-47556574712-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 82, in main
+    g_lin[j, v, c] += np.bincount(v, weights=grad_logits[:, c], minlength=256)
+ValueError: operands could not be broadcast together with shapes (64,) (256,) (64,) 
+
