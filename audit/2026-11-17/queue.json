@@ -37732,7 +37732,7 @@
    "id": "K162",
    "title": "Table arm: add informs and touches columns to the existing table renderer",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37817,6 +37817,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T05:19:53Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
