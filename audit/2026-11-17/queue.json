@@ -37788,7 +37788,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37826,6 +37826,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.785; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-05T02:57:48Z",
+     "worker": "worker-47470514388",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -37834,7 +37842,10 @@
     "experiment": 0.252
    },
    "work_types_key": "c89d6b25301faa11",
-   "work_types_at": "2026-12-05T02:56:58Z"
+   "work_types_at": "2026-12-05T02:56:58Z",
+   "claimed_by": "worker-47470514388",
+   "claimed_at": "2026-12-05T02:57:48Z",
+   "lease_until": "2026-12-05T04:57:48Z"
   },
   {
    "id": "K164",
