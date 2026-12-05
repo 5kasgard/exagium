@@ -39573,7 +39573,7 @@
    "id": "K178",
    "title": "Add allowlist_from_files(paths) to runner/strace_set.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T22:52:00Z",
@@ -39606,13 +39606,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.958; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-05T22:52:37Z",
+     "worker": "worker-47579308126",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "6419e29ccfeba230",
-   "work_types_at": "2026-12-05T22:52:15Z"
+   "work_types_at": "2026-12-05T22:52:15Z",
+   "claimed_by": "worker-47579308126",
+   "claimed_at": "2026-12-05T22:52:37Z",
+   "lease_until": "2026-12-06T00:52:37Z"
   },
   {
    "id": "K179",
