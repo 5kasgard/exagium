@@ -1,0 +1,11 @@
+FAILED: prop-47487128321-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 244, in <module>
+    main()
+  File "/w/train.py", line 191, in main
+    adam_update(params, grads, m, v, t, LR)
+  File "/w/train.py", line 152, in adam_update
+    m[i] *= 0.9; m[i] += 0.1 * g
+                         ~~~~^~~
+TypeError: can't multiply sequence by non-int of type 'float'
+
