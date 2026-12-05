@@ -39082,7 +39082,7 @@
    "id": "K175",
    "title": "Q85 step C: add the claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39146,6 +39146,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #382 not merged: files a person merges, or not the item's own: router/decisions_checker_probe.py, router/test_router.py; model verdict: reject; model: The diff adds an unrequested `--check` command-line entry point and re-implements the adopt rule locally instead of calling probe.py's, so it does more than the "
+    },
+    {
+     "at": "2026-12-05T18:08:58Z",
+     "worker": "worker-47551933037",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -39153,7 +39161,10 @@
     "analysis": 0.214
    },
    "work_types_key": "a5a3e35c13e3b416",
-   "work_types_at": "2026-12-05T15:13:50Z"
+   "work_types_at": "2026-12-05T15:13:50Z",
+   "claimed_by": "worker-47551933037",
+   "claimed_at": "2026-12-05T18:08:58Z",
+   "lease_until": "2026-12-05T20:08:58Z"
   },
   {
    "id": "K176",
