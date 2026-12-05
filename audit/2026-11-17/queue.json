@@ -38342,7 +38342,7 @@
    "id": "K169",
    "title": "Experiment: arm64 retrain reproduces the x86 weight bytes (rule fixed before running)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T06:04:05Z",
@@ -38388,6 +38388,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/372",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47487014218",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47487014218",
+     "at": "2026-12-05T06:06:23Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -38395,10 +38410,7 @@
     "code_change": 0.329
    },
    "work_types_key": "ff6dcb194dbea446",
-   "work_types_at": "2026-12-05T06:04:13Z",
-   "claimed_by": "worker-47487014218",
-   "claimed_at": "2026-12-05T06:04:38Z",
-   "lease_until": "2026-12-05T08:04:38Z"
+   "work_types_at": "2026-12-05T06:04:13Z"
   }
  ],
  "batches": [
