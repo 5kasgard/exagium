@@ -38337,6 +38337,43 @@
      "result": "decision model p=0.344; controls 0.990/0.002"
     }
    ]
+  },
+  {
+   "id": "K169",
+   "title": "Experiment: arm64 retrain reproduces the x86 weight bytes (rule fixed before running)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q75",
+   "generated_at": "2026-12-05T06:04:05Z",
+   "code": {
+    "files": [
+     "experiments/arm64_weights.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/q55.py",
+     "runner/run.py"
+    ],
+    "new": [
+     "experiments/arm64_weights.py"
+    ]
+   },
+   "touches": [
+    "experiments/arm64_weights.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/arm64_weights.py with a module-level PLAN string: on an arm64 host, retrain every candidate under runner/candidates/ twice (using run.py's train() via q55.py's pattern), record each run's weights sha256, and compare them with the x86 reference sha256 values from the Q55 results. run() returns a JSON-able dict with platform.machine(), the per-candidate sha256 pairs and the match flags. rule(result) returns {\"verdict\": \"invalid\", \"why\": ...} when the host is not aarch64/arm64 or a candidate has no x86 reference, \"fails\" when any weights file differs from its x86 bytes or the two arm64 runs disagree, and \"holds\" only when every weights file matches the x86 bytes. Add a test in experiments/test_experiments.py that feeds rule() a fabricated result for each of the three verdicts and checks the returned verdict and that 'why' is non-empty.",
+   "refs": [
+    "queue Q75",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
