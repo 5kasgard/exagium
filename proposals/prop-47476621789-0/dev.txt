@@ -1,0 +1,9 @@
+FAILED: prop-47476621789-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 123, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    header = struct.pack("<4i", magic, d, H1, H2, C)  # wait, 5 ints? magic, d, H1, H2, C = 5 ints
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 4 items for packing (got 5)
+

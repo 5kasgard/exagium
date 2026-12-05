@@ -1,0 +1,12 @@
+FAILED: prop-47476621789-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 235, in <module>
+    main()
+  File "/w/train.py", line 211, in main
+    val_acc, compact = train_fm(X, y, card, k, lr, L2, BATCH, MAX_EPOCHS, SEED)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 147, in train_fm
+    g_embed_ord[j] = g_emb.sum(axis=0)
+    ~~~~~~~~~~~^^^
+ValueError: could not broadcast input array from shape (2,2) into shape (2,)
+
