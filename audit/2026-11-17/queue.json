@@ -37449,7 +37449,7 @@
    "id": "K160",
    "title": "Research claims: measure how far each claim strays from its quote (extra words), recorded per claim, no gate yet",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "Q85",
    "filed_at": "2026-12-04T22:56:16Z",
@@ -37475,7 +37475,7 @@
     "queue Q85",
     "router/review/claim-control/RESULT.md (46 of 51 drop labels unfaithful)"
    ],
-   "next": "In worker/research_job.py add a pure function extra_words(claim, quote) returning the sorted list of lower-cased words of 4+ letters or digits ([a-z0-9]{4,}) in claim that are not in quote. Where the script quote check builds the kept claims (the list later written as read.json script_kept_all), add to each kept claim dict the field 'extra_words': extra_words(claim['claim'], claim['quote']). Do not drop or reorder any claim. Test in worker/test_worker.py: extra_words('Model X scores 82% on all tasks', 'Model X scores 82% on task A') == ['tasks']; an identical claim and quote gives []. Why: Q85's labelled check found unfaithful extraction is the main loss; this records the measure on every future run so a gate threshold can be fixed from data (exploratory AUC 0.79 on 90 labelled claims).",
+   "next": "In worker/research_job.py add a pure function extra_words(claim, quote) returning the sorted list of lower-cased words of 4+ letters or digits ([a-z0-9]{4,}) in claim that are not in quote. Where the script quote check builds the kept claims (the list later written as read.json script_kept_all), add to each kept claim dict the field 'extra_words': extra_words(claim['claim'], claim['quote']). Do not drop or reorder any claim. Test in worker/test_worker.py: extra_words('Model X scores 82% on all tasks', 'Model X scores 82% on task A') == ['tasks']; an identical claim and quote gives []. Why: Q85's labelled check found unfaithful extraction is the main loss; this records the measure on every future run so a gate threshold can be fixed from data (exploratory AUC 0.79 on 90 labelled claims). PREVIOUS ATTEMPT REJECTED: failed: no draft (prepare or draft job did not finish). Do the whole item, with a test.",
    "runs": [
     {
      "at": "2026-12-04T22:56:16Z",
@@ -37525,6 +37525,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T02:01:42Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: failed: no draft (prepare or draft job did not finish)"
     }
    ],
    "work_types": {
