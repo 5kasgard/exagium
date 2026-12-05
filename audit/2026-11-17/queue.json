@@ -39265,7 +39265,7 @@
    "id": "K177",
    "title": "Write the allowlist file from a directory of strace outputs",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39354,6 +39354,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T20:27:03Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
