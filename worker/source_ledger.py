@@ -31,13 +31,11 @@ def record(ledger, url, kept, offered):
 
 
 def score(ledger, domain, prior_kept=1, prior_offered=2):
-    """Return (kept, offered) for a domain, including a fixed prior.
-    Unseen domain returns the prior (neutral score = prior_kept / prior_offered).
-    """
+    """Return (kept + prior_kept) / (offered + prior_offered) for a domain: an unseen domain scores the neutral prior
+    (0.5 by default). A ratio, so callers can rank domains (K167 compares it by AUC)."""
     domain = domain.lower()
     if domain.startswith("www."):
         domain = domain[4:]
     entry = ledger.get(domain)
-    if entry is None:
-        return prior_kept, prior_offered
-    return entry["kept"] + prior_kept, entry["offered"] + prior_offered
+    entry = entry or {"kept": 0, "offered": 0}
+    return (entry["kept"] + prior_kept) / (entry["offered"] + prior_offered)

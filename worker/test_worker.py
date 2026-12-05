@@ -1968,24 +1968,22 @@ class SourceLedgerTest(unittest.TestCase):
         ledger = {}
         SL.record(ledger, "https://www.nature.com/articles/123", 1, 1)
         SL.record(ledger, "https://nature.com/articles/456", 2, 3)
-        self.assertEqual(SL.score(ledger, "nature.com"), (4, 6))  # 1+2+1 prior, 1+3+2 prior
-        self.assertEqual(SL.score(ledger, "www.nature.com"), (4, 6))
+        self.assertEqual(SL.score(ledger, "nature.com"), 4 / 6)  # (1+2+1 prior) / (1+3+2 prior)
+        self.assertEqual(SL.score(ledger, "www.nature.com"), 4 / 6)
 
     def test_unseen_domain_returns_prior(self):
         import worker.source_ledger as SL
         ledger = {}
-        self.assertEqual(SL.score(ledger, "unknown.org"), (1, 2))  # default prior
-        self.assertEqual(SL.score(ledger, "unknown.org", 2, 4), (2, 4))  # custom prior
+        self.assertEqual(SL.score(ledger, "unknown.org"), 0.5)  # default prior 1/2
+        self.assertEqual(SL.score(ledger, "unknown.org", 2, 5), 0.4)  # custom prior
 
     def test_score_ranks_3_of_4_above_0_of_4(self):
         import worker.source_ledger as SL
         ledger = {}
         SL.record(ledger, "https://good.example/a", 3, 4)
         SL.record(ledger, "https://bad.example/b", 0, 4)
-        good_kept, good_offered = SL.score(ledger, "good.example")
-        bad_kept, bad_offered = SL.score(ledger, "bad.example")
-        # good: (3+1)/(4+2) = 4/6 ≈ 0.667; bad: (0+1)/(4+2) = 1/6 ≈ 0.167
-        self.assertGreater(good_kept / good_offered, bad_kept / bad_offered)
+        # good: (3+1)/(4+2) = 0.667; bad: (0+1)/(4+2) = 0.167
+        self.assertGreater(SL.score(ledger, "good.example"), SL.score(ledger, "bad.example"))
 
 
 class IndicatorsLines(unittest.TestCase):
