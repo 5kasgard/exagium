@@ -39569,6 +39569,70 @@
      "result": "decision model p=0.304; controls 0.988/0.002"
     }
    ]
+  },
+  {
+   "id": "K178",
+   "title": "Add allowlist_from_files(paths) to runner/strace_set.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q61",
+   "generated_at": "2026-12-05T22:52:00Z",
+   "code": {
+    "files": [
+     "runner/strace_set.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "runner/strace_set.py",
+    "runner/test_runner.py"
+   ],
+   "next": "In runner/strace_set.py add allowlist_from_files(paths): read each path as UTF-8 text, pass the texts to allowlist(), and return its sorted union. Add a StraceAllowlist test in runner/test_runner.py that writes two temp files with strace -f lines (one with an unfinished/resumed pair), calls allowlist_from_files on them, and asserts the result equals the sorted union of the two syscall sets.",
+   "refs": [
+    "queue Q61",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K179",
+   "title": "Add write_allowlist(paths, out_path) to runner/strace_set.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q61",
+   "generated_at": "2026-12-05T22:52:00Z",
+   "code": {
+    "files": [
+     "runner/strace_set.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "runner/strace_set.py",
+    "runner/test_runner.py"
+   ],
+   "next": "In runner/strace_set.py add write_allowlist(paths, out_path): call allowlist_from_files(paths) and write the names to out_path, one per line with a trailing newline (an empty set writes an empty file). Add a test in runner/test_runner.py that writes two temp strace outputs, calls write_allowlist, reads the file back, and asserts its lines equal the sorted union of the syscall names.",
+   "refs": [
+    "queue Q61",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
