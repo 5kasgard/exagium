@@ -38710,7 +38710,7 @@
    "id": "K171",
    "title": "Key probes: a wrong-key control call, so a 200 proves the key (not an endpoint that answers anyone)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "K170",
    "filed_at": "2026-12-05T08:32:41Z",
@@ -38772,6 +38772,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T22:46:17Z",
+     "worker": "claude-shift-2026-12-05-2240Z",
+     "result": "PR #374 read and merged by the Claude tier (main cff3353c3): wrong-key control only after a 200; key_proven iff control 401/403; unrecognised 'how' falls back conservatively (same URL -> 200 -> not proven). keys_probe tests OK; unit green.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
