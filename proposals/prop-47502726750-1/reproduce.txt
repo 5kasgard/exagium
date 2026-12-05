@@ -1,0 +1,9 @@
+FAILED: prop-47502726750-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 227, in <module>
+    main()
+  File "/w/train.py", line 178, in main
+    demb[x_batch[idx[j], step]] += dx[j]
+         ~~~~~~~^^^^^^^^^^^^^^
+IndexError: index 17497 is out of bounds for axis 0 with size 64
+
