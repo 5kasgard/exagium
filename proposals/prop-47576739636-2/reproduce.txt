@@ -1,0 +1,9 @@
+FAILED: prop-47576739636-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 123, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    lin_idx = (np.arange(d) * 256 + xb.T).T  # (B, d)
+               ~~~~~~~~~~~~~~~~~~~^~~~~~
+ValueError: operands could not be broadcast together with shapes (14,) (14,64) 
+

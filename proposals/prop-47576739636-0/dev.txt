@@ -1,0 +1,9 @@
+FAILED: prop-47576739636-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 160, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    zV = z @ V.transpose(1, 2, 0)  # (B, K, C) -> transpose to (B, C, K)
+         ~~^~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 4 is different from 64)
+
