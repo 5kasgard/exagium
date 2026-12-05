@@ -39060,6 +39060,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T18:08:20Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #380 not merged: 88 changed lines (over 80); files a person merges, or not the item's own: router/review/claim-control/probe.py, router/test_router.py; model: The diff adds probe.py (51 lines) with main(qpath, out), grouping, control replay, per-request JSON records, and an adopt flag that requires both controls on every request, plus a test covering a single failed control; it adds no subprocess, eval, deletion, or new network access beyond the existing decide_claims call, though the grouping key 'run' should be checked against freeze.py's out; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
