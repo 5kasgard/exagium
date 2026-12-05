@@ -39211,6 +39211,71 @@
    },
    "work_types_key": "4415713f17d78f6d",
    "work_types_at": "2026-12-05T15:13:50Z"
+  },
+  {
+   "id": "R132",
+   "title": "How do published claim-control or output-validation checkers implement an adopt rule over written output, register under a fixed name, exit 0 only when every co",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K175",
+   "generated_at": "2026-12-05T15:15:32Z",
+   "research": {
+    "question": "How do published claim-control or output-validation checkers implement an adopt rule over written output, register under a fixed name, exit 0 only when every control passes, and print the names of failed controls?",
+    "queries": [
+     "adopt rule claim control checker written output",
+     "named checker exit code failed controls print names",
+     "decision probe adopt reject output validation GitHub",
+     "claim-validation guardrail checker register by name Stack Exchange"
+    ]
+   },
+   "touches": [
+    "research/cards/R132.md"
+   ],
+   "refs": [
+    "queue K175",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K175. Why: Established patterns for adopt-rule checkers and exit-code-based failure reporting will guide the checker implementation and the router test assertions.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R133",
+   "title": "What methods do existing tools use to parse strace output and generate sorted syscall allowlists?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K177",
+   "generated_at": "2026-12-05T15:15:32Z",
+   "research": {
+    "question": "What methods do existing tools use to parse strace output and generate sorted syscall allowlists?",
+    "queries": [
+     "strace parse unique syscalls allowlist",
+     "extract system calls from strace trace files",
+     "seccomp syscall allowlist generation from strace",
+     "github strace syscall parser python",
+     "strace output format syscall extraction"
+    ]
+   },
+   "touches": [
+    "research/cards/R133.md"
+   ],
+   "refs": [
+    "queue K177",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K177. Why: Understanding established strace parsing and allowlist formats ensures runner/allowlist.py correctly extracts syscalls and writes sorted JSON output.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
