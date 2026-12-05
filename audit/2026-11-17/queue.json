@@ -38113,7 +38113,7 @@
    "id": "K166",
    "title": "Add a per-source-domain survival ledger (kept/offered by domain)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38181,6 +38181,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T08:46:56Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "PR #371 merged (main 6c8a11214) after a Claude-tier fix: score() now returns the smoothed ratio (kept+1)/(offered+2), not a tuple, so K167 can rank by it; worker tests OK, CI unit green.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
