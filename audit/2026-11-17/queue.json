@@ -39286,17 +39286,17 @@
    "id": "R132",
    "title": "How do published claim-control or output-validation checkers implement an adopt rule over written output, register under a fixed name, exit 0 only when every co",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K175",
    "generated_at": "2026-12-05T15:15:32Z",
    "research": {
-    "question": "How do published claim-control or output-validation checkers implement an adopt rule over written output, register under a fixed name, exit 0 only when every control passes, and print the names of failed controls?",
+    "question": "What published frameworks validate LLM-generated research claims with named, rule-based checks that each report pass or fail?",
     "queries": [
-     "adopt rule claim control checker written output",
-     "named checker exit code failed controls print names",
-     "decision probe adopt reject output validation GitHub",
-     "claim-validation guardrail checker register by name Stack Exchange"
+     "claim verification pipeline rule-based checks",
+     "LLM output validation named validators pass fail",
+     "guardrail framework claim-level verification evaluation",
+     "hallucination detection checks research summaries"
     ]
    },
    "touches": [
@@ -39342,13 +39342,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T18:08:09Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources cover output-only review limits and hearsay-washing detection but not how checkers are implemented, so a narrower question about published validation frameworks with named pass/fail checks can be searched."
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "d94d19050c94e912",
-   "work_types_at": "2026-12-05T15:15:49Z"
+   "work_types_at": "2026-12-05T15:15:49Z",
+   "research_history": [
+    {
+     "question": "How do published claim-control or output-validation checkers implement an adopt rule over written output, register under a fixed name, exit 0 only when every control passes, and print the names of failed controls?",
+     "queries": [
+      "adopt rule claim control checker written output",
+      "named checker exit code failed controls print names",
+      "decision probe adopt reject output validation GitHub",
+      "claim-validation guardrail checker register by name Stack Exchange"
+     ]
+    }
+   ]
   },
   {
    "id": "R133",
