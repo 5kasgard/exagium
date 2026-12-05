@@ -1,0 +1,12 @@
+FAILED: prop-47465801394-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 222, in <module>
+    main()
+  File "/w/train.py", line 194, in main
+    logits, cache = fwd_batch(xb, params, train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 115, in fwd_batch
+    tok_emb = params['tok_emb'][x_bytes]  # (B, 16, D)
+              ~~~~~~~~~~~~~~~~~^^^^^^^^^
+IndexError: index 101 is out of bounds for axis 0 with size 65
+
