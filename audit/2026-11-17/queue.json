@@ -38497,7 +38497,7 @@
    "id": "K170",
    "title": "Probe the Kaggle key the owner added (keys-probe.yml step, datasets list only)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "follow-up",
    "split_from": "Q84",
    "filed_at": "2026-12-05T08:28:13Z",
@@ -38526,6 +38526,14 @@
      "to": "review",
      "where": "https://github.com/5kasgard/exagium/pull/373",
      "result": "owner added KAGGLE_API_KEY and KAGGLE_USERNAME as repo secrets; PR #373: probe + workflow step; router/test_keys_probe.py and tests/test_workflows.py OK locally"
+    },
+    {
+     "at": "2026-12-05T08:28:15Z",
+     "worker": "claude-chat-2026-12-05",
+     "result": "owner-only: guard-merge: merge PR #373 (adds the Kaggle step to .github/workflows/keys-probe.yml); then keys-probe is dispatched on main at no cost",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   }
