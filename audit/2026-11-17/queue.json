@@ -38149,6 +38149,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T05:19:52Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #371 not merged: files a person merges, or not the item's own: worker/source_ledger.py, worker/test_worker.py; model: The diff adds only the requested pure domain-keyed ledger functions (urllib.parse only, no network, secrets, file deletion, subprocess or eval), leaves tether.py untouched, and the three requested tests match the spec and their asserted values are arithmetically correct.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
