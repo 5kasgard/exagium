@@ -1,0 +1,12 @@
+FAILED: prop-47579730771-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    w0, w, v = train_fm(X_tr, y_tr, k, lr, epochs, rng_local)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 75, in train_fm
+    g_v[j, vals, u] = np.bincount(vals, weights=grad * sum_v_[:, u], minlength=256) / BATCH
+    ~~~^^^^^^^^^^^^
+ValueError: shape mismatch: value array of shape (256,) could not be broadcast to indexing result of shape (64,)
+
