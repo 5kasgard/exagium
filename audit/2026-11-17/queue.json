@@ -38776,7 +38776,7 @@
    "id": "K172",
    "title": "Add script that collects syscall sets from strace outputs into an allowlist file",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38874,16 +38874,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47518419696",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47518419696",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The script imports the wrong module path (strace_set instead of runner.strace_set) and the test imports the script incorrectly, causing import errors and failing the required behavior."
+     ],
+     "worker": "worker-47518419696",
+     "at": "2026-12-05T12:16:56Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "ae3b167e2440aff1",
-   "work_types_at": "2026-12-05T08:53:27Z",
-   "claimed_by": "worker-47518419696",
-   "claimed_at": "2026-12-05T12:12:58Z",
-   "lease_until": "2026-12-05T14:12:58Z"
+   "work_types_at": "2026-12-05T08:53:27Z"
   },
   {
    "id": "K173",
