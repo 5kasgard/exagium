@@ -1,0 +1,9 @@
+FAILED: prop-47510585234-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    grad_conv_w[f, :, k] = x[:, k:k+out_len, :].transpose(0,2,1) @ grad_conv_out[:, :, f]
+                                    ^^^^^^^
+NameError: name 'out_len' is not defined
+
