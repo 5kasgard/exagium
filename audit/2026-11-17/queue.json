@@ -37348,7 +37348,7 @@
    "id": "K159",
    "title": "Parse strace -f output into a syscall set",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-04T22:30:10Z",
@@ -37437,13 +37437,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-05T02:02:05Z",
+     "worker": "worker-47465022350",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "0a15ffc14d0ae367",
-   "work_types_at": "2026-12-04T22:30:17Z"
+   "work_types_at": "2026-12-04T22:30:17Z",
+   "claimed_by": "worker-47465022350",
+   "claimed_at": "2026-12-05T02:02:05Z",
+   "lease_until": "2026-12-05T04:02:05Z"
   },
   {
    "id": "K160",
