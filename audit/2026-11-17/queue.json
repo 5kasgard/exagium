@@ -38747,7 +38747,7 @@
    "id": "K172",
    "title": "Add script that collects syscall sets from strace outputs into an allowlist file",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38785,13 +38785,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.943; controls 0.998/0.001"
+    },
+    {
+     "at": "2026-12-05T08:53:51Z",
+     "worker": "worker-47501398780",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "ae3b167e2440aff1",
-   "work_types_at": "2026-12-05T08:53:27Z"
+   "work_types_at": "2026-12-05T08:53:27Z",
+   "claimed_by": "worker-47501398780",
+   "claimed_at": "2026-12-05T08:53:51Z",
+   "lease_until": "2026-12-05T10:53:51Z"
   },
   {
    "id": "K173",
