@@ -1,0 +1,9 @@
+FAILED: prop-47575595815-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 199, in <module>
+    main()
+  File "/w/train.py", line 105, in main
+    patches = np.lib.stride_tricks.sliding_window_view(xp, (K, D), axis=(1,2))  # (bs, 16, 1, K, D)
+                                                            ^
+NameError: name 'K' is not defined. Did you mean: 'k'?
+
