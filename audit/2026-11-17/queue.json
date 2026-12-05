@@ -39201,7 +39201,7 @@
    "id": "K177",
    "title": "Write the allowlist file from a directory of strace outputs",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39238,6 +39238,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.946; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-05T15:18:51Z",
+     "worker": "worker-47535446070",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -39245,7 +39253,10 @@
     "analysis": 0.31
    },
    "work_types_key": "4415713f17d78f6d",
-   "work_types_at": "2026-12-05T15:13:50Z"
+   "work_types_at": "2026-12-05T15:13:50Z",
+   "claimed_by": "worker-47535446070",
+   "claimed_at": "2026-12-05T15:18:51Z",
+   "lease_until": "2026-12-05T17:18:51Z"
   },
   {
    "id": "R132",
