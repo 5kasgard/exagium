@@ -38396,7 +38396,7 @@
    "id": "K168",
    "title": "Run experiment source_domain_credibility (P26a)",
    "kind": "test",
-   "status": "open",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38425,6 +38425,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.677; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-05T08:51:34Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "Parked with K167 (its only blocker): the experiment module cannot read research artifacts in experiment.yml's run job, so there is nothing to run. Wakes when K167 is re-cut.",
+     "outcome": "park",
+     "from": "open",
+     "to": "parked"
     }
    ],
    "work_types": {
