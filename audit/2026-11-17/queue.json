@@ -38084,6 +38084,106 @@
    },
    "work_types_key": "3c3c05103d5721fd",
    "work_types_at": "2026-12-05T03:45:13Z"
+  },
+  {
+   "id": "K166",
+   "title": "Add a per-source-domain survival ledger (kept/offered by domain)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26a",
+   "generated_at": "2026-12-05T05:15:59Z",
+   "code": {
+    "files": [
+     "worker/source_ledger.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/research_job.py"
+    ],
+    "new": [
+     "worker/source_ledger.py"
+    ]
+   },
+   "touches": [
+    "worker/source_ledger.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/source_ledger.py (under 80 lines) with pure functions: record(ledger, url, kept, offered) that keys counts by the source domain of the URL (lowercased host, leading 'www.' stripped), and score(ledger, domain) that returns kept/offered with a fixed prior so an unseen domain scores neutral. Keep it separate from SourceLedger in tether.py (that one keys on a proposer, not a domain). Add a class SourceLedgerTest to worker/test_worker.py showing that (a) 'www.nature.com' and 'nature.com' count under one domain, (b) an unseen domain returns the prior, (c) 3 kept of 4 offered on one domain scores above a domain with 0 of 4 kept.",
+   "refs": [
+    "queue P26a",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K167",
+   "title": "Experiment: does domain credibility beat source kind for kept claims?",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26a",
+   "generated_at": "2026-12-05T05:15:59Z",
+   "code": {
+    "files": [
+     "experiments/source_domain_credibility.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/research_job.py"
+    ],
+    "new": [
+     "experiments/source_domain_credibility.py"
+    ]
+   },
+   "touches": [
+    "experiments/source_domain_credibility.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/source_domain_credibility.py with PLAN text: from the research runs in the worker-runs artifacts, score each source domain by kept/offered claims (worker/source_ledger.py score) using only runs dated before a fixed cut date; predict whether each claim after the cut is kept; compare AUC of the domain score against AUC of source kind alone (paper/forum/Q&A). Pass rule, fixed before running: the domain score must beat kind by at least 0.05 AUC. run() returns {auc_kind, auc_domain, n_claims, n_domains} (or {'missing': true} if no run artifacts are readable); rule(result) returns 'invalid' when missing or n_claims is under 50, 'holds' when auc_domain - auc_kind >= 0.05, else 'fails' with the numbers as why. Add to experiments/test_experiments.py: rule({'missing': True}) is 'invalid', and rule with auc_domain 0.70 vs auc_kind 0.62 on 200 claims is 'fails' (difference under 0.05).",
+   "refs": [
+    "queue P26a",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K168",
+   "title": "Run experiment source_domain_credibility (P26a)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26a",
+   "generated_at": "2026-12-05T05:15:59Z",
+   "experiment": {
+    "name": "source_domain_credibility"
+   },
+   "touches": [
+    "router-runs:experiments/source_domain_credibility/"
+   ],
+   "next": "Runs experiments/source_domain_credibility.py once K167 lands; its own rule decides.",
+   "refs": [
+    "queue K167",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K167"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
