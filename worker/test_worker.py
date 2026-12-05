@@ -2041,3 +2041,31 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(I.net_by_group(numstat),
                          {"ops": {"added": 7, "removed": 1, "net": 6},
                           "core": {"added": 2, "removed": 0, "net": 2}})
+
+
+class ProbeControls(unittest.TestCase):
+    """K163: probe names the control that failed."""
+
+    def test_keep_control_dropped_names_run(self):
+        import tempfile, json, os, io, sys, unittest.mock
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, os.path.join(repo, "router", "review", "claim-control"))
+        import probe
+        claims = {"claims": [
+            {"id": "a", "run": "r1", "question": "Q?", "claim": "A.", "quote": "A."},
+            {"id": "b", "run": "r2", "question": "Q?", "claim": "B.", "quote": "B."}]}
+
+        def fake(q, kept, calls):
+            keep = list(range(len(kept) - 1))
+            if kept[0]["claim"] == "B.":
+                keep.remove(len(kept) - 2)
+            return {"keep": keep, "p_keep": []}
+
+        with tempfile.TemporaryDirectory() as d:
+            cp, sp, op = [os.path.join(d, n) for n in ("c.json", "s.json", "o.jsonl")]
+            json.dump(claims, open(cp, "w")); json.dump({"order": ["a", "b"]}, open(sp, "w"))
+            buf = io.StringIO()
+            with unittest.mock.patch.object(probe.research_job, "decide_claims", side_effect=fake), \
+                    unittest.mock.patch("sys.stdout", buf):
+                self.assertEqual(probe.main(cp, sp, op), 0)
+        self.assertIn("r2: failed keep control", buf.getvalue())
