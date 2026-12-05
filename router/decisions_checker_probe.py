@@ -8,6 +8,45 @@ URL = "https://openrouter.ai/api/alpha/decisions"
 Q = ("Keep claim {i}? Keep only if its quote supports it, the claim says exactly what the quote says and no more (no added "
      "interpretation, comparison or conclusion), and it directly answers the QUESTION, not merely the same field.")
 
+CHECKERS = {}
+
+
+def checker(name):
+    """Register a checker by name."""
+    def deco(fn):
+        CHECKERS[name] = fn
+        return fn
+    return deco
+
+
+def _control_name(rec):
+    return (rec.get("name") or rec.get("control") or rec.get("id")
+            or f"{rec.get('file', '?')}:{rec.get('claim', '?')}")
+
+
+def adopt(rec):
+    """probe.py's adopt rule: keep a written request only when its observed answer matches expectation."""
+    if "adopt" in rec:
+        return bool(rec["adopt"])
+    return rec.get("got") is not None and rec.get("got") == rec.get("expect")
+
+
+@checker("review:claim-control")
+def check_claim_control(path):
+    with open(path) as f:
+        data = json.load(f)
+    results = data.get("results", []) if isinstance(data, dict) else data
+    failed = [r for r in results if not adopt(r)]
+    for rec in failed:
+        print(_control_name(rec))
+    return 0 if results and not failed else 1
+
+
+def run_checker(name, path):
+    if name not in CHECKERS:
+        raise SystemExit(f"unknown checker: {name}")
+    return CHECKERS[name](path)
+
 
 def main(model, out, *specs):
     key = os.environ["OPENROUTER_API_KEY"]
@@ -41,4 +80,8 @@ def main(model, out, *specs):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 4 and sys.argv[1] == "--check":
+        sys.exit(run_checker(sys.argv[2], sys.argv[3]))
+    if len(sys.argv) == 3 and sys.argv[1] in CHECKERS:
+        sys.exit(run_checker(sys.argv[1], sys.argv[2]))
     main(*sys.argv[1:])

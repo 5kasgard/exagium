@@ -468,5 +468,37 @@ class CompatCallSchema(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class ClaimControlChecker(unittest.TestCase):
+    """ITEM K175: review:claim-control adopts only when every written request matches expectation."""
+
+    def _run(self, records):
+        import json, os, tempfile
+        from contextlib import redirect_stdout
+        from io import StringIO
+        try:
+            import decisions_checker_probe as decisions
+        except ImportError:
+            from router import decisions_checker_probe as decisions
+
+        fd, path = tempfile.mkstemp(suffix=".json")
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump({"results": records}, f)
+            out = StringIO()
+            with redirect_stdout(out):
+                code = decisions.run_checker("review:claim-control", path)
+            return code, out.getvalue()
+        finally:
+            os.unlink(path)
+
+    def test_passing_and_failing_records(self):
+        code, text = self._run([{"file": "ok.md", "claim": 0, "expect": "K", "got": "K"}])
+        self.assertEqual((code, text), (0, ""))
+
+        code, text = self._run([{"file": "bad.md", "claim": 2, "expect": "K", "got": "D"}])
+        self.assertEqual(code, 1)
+        self.assertIn("bad.md:2", text)
+
+
 if __name__ == "__main__":
     unittest.main()
