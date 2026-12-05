@@ -1,0 +1,9 @@
+FAILED: prop-47560019178-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 80, in <module>
+    main()
+  File "/w/train.py", line 51, in main
+    scores = log_prior + np.sum(log_lik[np.arange(C)[:, None, None], np.arange(d)[None, :, None], X_tune.T[None, :, :]], axis=1)
+             ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (10,) (10,574) 
+
