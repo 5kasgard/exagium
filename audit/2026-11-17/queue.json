@@ -39215,6 +39215,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T18:08:35Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #381 not merged: files a person merges, or not the item's own: runner/strace_set.py, runner/test_runner.py; model: The diff adds only allowlist(texts), which returns the sorted union of syscalls() over the inputs, plus the three requested StraceAllowlist tests, with no network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
