@@ -1,0 +1,15 @@
+FAILED: prop-47571578812-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 195, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    params = train_split(X_train, y_train, H, lr, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 120, in train_split
+    logits, hs = forward_batch(Xb, E, W_hh, b_h, W_hy, b_y)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in forward_batch
+    h = np.tanh(E[X_batch[:, t]] + h @ W_hh.T + b_h, dtype=np.float32)
+                ~^^^^^^^^^^^^^^^
+IndexError: index 99 is out of bounds for axis 0 with size 65
+
