@@ -37851,7 +37851,7 @@
    "id": "K164",
    "title": "Q85c: add the review:claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37894,16 +37894,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47470516619",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47470516619",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The change introduces references to os without importing it, causing import errors and breaking existing behavior."
+     ],
+     "worker": "worker-47470516619",
+     "at": "2026-12-05T03:00:14Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "beedc4ced6463615",
-   "work_types_at": "2026-12-05T02:56:58Z",
-   "claimed_by": "worker-47470516619",
-   "claimed_at": "2026-12-05T02:57:52Z",
-   "lease_until": "2026-12-05T04:57:52Z"
+   "work_types_at": "2026-12-05T02:56:58Z"
   }
  ],
  "batches": [
