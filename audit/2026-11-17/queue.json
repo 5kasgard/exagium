@@ -38089,7 +38089,7 @@
    "id": "K166",
    "title": "Add a per-source-domain survival ledger (kept/offered by domain)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38134,16 +38134,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/371",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47482969113",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47482969113",
+     "at": "2026-12-05T05:19:03Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "4e8676d197f9965b",
-   "work_types_at": "2026-12-05T05:16:15Z",
-   "claimed_by": "worker-47482969113",
-   "claimed_at": "2026-12-05T05:16:44Z",
-   "lease_until": "2026-12-05T07:16:44Z"
+   "work_types_at": "2026-12-05T05:16:15Z"
   },
   {
    "id": "K167",
