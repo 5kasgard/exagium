@@ -38691,6 +38691,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T08:48:37Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #374 not merged: files a person merges, or not the item's own: router/keys_probe.py, router/test_keys_probe.py; model: The diff adds the requested wrong-key control call only after a 200, sets key_proven strictly per the 401/403 rule, leaves the workflow untouched, and adds no unrequested network access, secrets, deletion, subprocess, or eval; the one unverified point is that base64 and urllib.parse must already be imported in keys_probe.py, which the diff does not show.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ]
   }
