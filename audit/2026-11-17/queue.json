@@ -39358,7 +39358,7 @@
    "id": "R132",
    "title": "How do published claim-control or output-validation checkers implement an adopt rule over written output, register under a fixed name, exit 0 only when every co",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K175",
    "generated_at": "2026-12-05T15:15:32Z",
@@ -39443,6 +39443,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T20:26:49Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which published LLM output validation frameworks define named, rule-based checks that each return a pass or fail result?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
