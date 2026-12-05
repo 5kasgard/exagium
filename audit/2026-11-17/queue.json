@@ -37732,7 +37732,7 @@
    "id": "K162",
    "title": "Table arm: add informs and touches columns to the existing table renderer",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37802,16 +37802,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47475244425",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47475244425",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: Added a new render_table function instead of modifying the existing table renderer as required"
+     ],
+     "worker": "worker-47475244425",
+     "at": "2026-12-05T03:53:00Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "b1858f3d262d8fe4",
-   "work_types_at": "2026-12-05T03:48:14Z",
-   "claimed_by": "worker-47475244425",
-   "claimed_at": "2026-12-05T03:48:35Z",
-   "lease_until": "2026-12-05T05:48:35Z"
+   "work_types_at": "2026-12-05T03:48:14Z"
   },
   {
    "id": "K163",
