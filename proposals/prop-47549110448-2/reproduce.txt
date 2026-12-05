@@ -1,0 +1,12 @@
+FAILED: prop-47549110448-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 257, in <module>
+    main()
+  File "/w/train.py", line 166, in main
+    acc, params = train_eval(X_tr, y_tr, X_va, y_va, types, H, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in train_eval
+    x = (xb[:, j].astype(np.float32) - means[j]) / stds[j]
+                                       ~~~~~^^^
+IndexError: list index out of range
+
