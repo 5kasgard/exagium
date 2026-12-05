@@ -468,5 +468,30 @@ class CompatCallSchema(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class ClaimControlProbe(unittest.TestCase):
+    """K163/K174: router/review/claim-control/probe.py replays decide_claims with two controls per run (Q85)."""
+    def test_one_failed_control_names_its_run(self):
+        import importlib.util, io, contextlib, tempfile
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "review", "claim-control")
+        spec = importlib.util.spec_from_file_location("claim_probe", os.path.join(d, "probe.py"))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        runs = sorted(m.requests(os.path.join(d, "claims.json"), os.path.join(d, "sample.json")))
+        self.assertEqual(sum(len(v) for v in m.requests(os.path.join(d, "claims.json"), os.path.join(d, "sample.json")).values()), 90)
+        def fake(q, kept, calls):   # the real signature; drops the keep control on the first run only
+            n = len(kept) - 2
+            return {"keep": [n] if q != first_q else [], "p_keep": [0.9] * len(kept)}
+        first_q = m.requests(os.path.join(d, "claims.json"), os.path.join(d, "sample.json"))[runs[0]][0]["question"]
+        real, m.research_job.decide_claims = m.research_job.decide_claims, fake
+        try:
+            with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()) as buf:
+                self.assertEqual(m.main(out, pause=0), 0)
+                rows = [json.loads(x) for x in open(os.path.join(out, "requests.jsonl"))]
+        finally:
+            m.research_job.decide_claims = real
+        self.assertIn("adopt: no", buf.getvalue())
+        self.assertIn("failed: run %s control keep" % runs[0], buf.getvalue())
+        self.assertTrue(all(r["drop_ok"] for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()
