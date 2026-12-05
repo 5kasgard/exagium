@@ -38534,6 +38534,12 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-05T08:32:41Z",
+     "worker": "claude-chat-2026-12-05",
+     "outcome": "note",
+     "result": "Owner merged PR #373 (2026-12-05 08:30Z). keys-probe dispatched on main: run 47499507138, KAGGLE_API_KEY status 200, 0.14 s, no rate-limit headers. Not yet proof the key is valid: the list may answer anonymously; K171 adds a wrong-key control."
     }
    ],
    "work_types": {
@@ -38543,6 +38549,44 @@
    },
    "work_types_key": "457ca73590d7c355",
    "work_types_at": "2026-12-05T08:31:57Z"
+  },
+  {
+   "id": "K171",
+   "title": "Key probes: a wrong-key control call, so a 200 proves the key (not an endpoint that answers anyone)",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "K170",
+   "filed_at": "2026-12-05T08:32:41Z",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "severity": "minor",
+   "blocked_by": [],
+   "touches": [
+    "router/keys_probe.py",
+    "router/test_keys_probe.py"
+   ],
+   "code": {
+    "files": [
+     "router/keys_probe.py"
+    ],
+    "test": "router/test_keys_probe.py",
+    "context": []
+   },
+   "refs": [
+    "queue K170",
+    "keys-probe run 47499507138 (KAGGLE_API_KEY 200)"
+   ],
+   "next": "In router/keys_probe.py, after a probe returns status 200, make one more call to the same URL with the key replaced by the fixed string 'exagium-wrong-key' (same header scheme, same user half for HTTP Basic) and add 'control_status' to the output line; set 'key_proven' True only if status is 200 and control_status is 401 or 403, else False. Do not change .github/workflows/keys-probe.yml. Tests in router/test_keys_probe.py: a fake opener returning 200 for the real key and 401 for the wrong key gives key_proven True; 200 for both gives key_proven False; the wrong key never equals the real key in any recorded field. Why: Kaggle's datasets list answered 200 (run 47499507138) but may answer without auth, as OpenCode's list does (2026-11-25).",
+   "runs": [
+    {
+     "at": "2026-12-05T08:32:41Z",
+     "worker": "claude-chat-2026-12-05",
+     "outcome": "filed",
+     "result": "filed from K170's probe result"
+    }
+   ]
   }
  ],
  "batches": [
