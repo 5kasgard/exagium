@@ -1,0 +1,9 @@
+FAILED: prop-47536203398-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 42, in main
+    assert (X >= 0).all() and (y >= 0).all(), "unmapped byte in training data"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unmapped byte in training data
+
