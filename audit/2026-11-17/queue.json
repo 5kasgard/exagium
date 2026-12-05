@@ -38626,7 +38626,7 @@
    "id": "K171",
    "title": "Key probes: a wrong-key control call, so a 200 proves the key (not an endpoint that answers anyone)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "split_from": "K170",
    "filed_at": "2026-12-05T08:32:41Z",
@@ -38665,11 +38665,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/374",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47500444123",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47500444123",
+     "at": "2026-12-05T08:47:43Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-47500444123",
-   "claimed_at": "2026-12-05T08:42:24Z",
-   "lease_until": "2026-12-05T10:42:24Z"
+   ]
   }
  ],
  "batches": [
