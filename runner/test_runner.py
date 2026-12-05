@@ -357,5 +357,22 @@ class DigestsFreezeFeedback(unittest.TestCase):
         self.assertEqual(got[0]["sha256"], R.sha_file(want))
 
 
+class StraceSyscalls(unittest.TestCase):
+    """K159: strace -f output, including unfinished/resumed calls, becomes the sorted syscall set."""
+    def test_syscalls(self):
+        from strace_set import syscalls
+        sample = """\
+[pid  100] openat(AT_FDCWD, "/tmp/x", O_RDONLY) = 3
+[pid  100] read(3, "a", 1 <unfinished ...>
+[pid  101] read(4, "b", 1) = 1
+[pid  100] <... read resumed> "a", 1) = 1
+[pid  101] close(4) = 0
+[pid  100] +++ exited with 0 +++
+[pid  101] --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED} ---
+[pid  101] write(1, "x", 1) = 1
+"""
+        self.assertEqual(syscalls(sample), ["close", "openat", "read", "write"])
+
+
 if __name__ == "__main__":
     unittest.main()
