@@ -37879,7 +37879,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -38016,6 +38016,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-05T22:46:23Z",
+     "worker": "claude-shift-2026-12-05-2240Z",
+     "result": "Done by the Claude tier after three worker drafts failed (#369, #379, #380): PR #384 (main 3a7c2f75e). Probe takes OUT_DIR as decisions-probe.yml calls it. Run 47578717354 started.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
