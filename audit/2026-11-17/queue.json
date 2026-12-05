@@ -37879,7 +37879,7 @@
    "id": "K163",
    "title": "Q85b: write router/review/claim-control/probe.py to replay decide_claims with controls",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37993,16 +37993,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/379",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47516733289",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47516733289",
+     "at": "2026-12-05T11:55:49Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "e0d491d30e355227",
-   "work_types_at": "2026-12-05T08:53:27Z",
-   "claimed_by": "worker-47516733289",
-   "claimed_at": "2026-12-05T11:53:18Z",
-   "lease_until": "2026-12-05T13:53:18Z"
+   "work_types_at": "2026-12-05T08:53:27Z"
   },
   {
    "id": "K164",
