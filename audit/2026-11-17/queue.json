@@ -39246,7 +39246,7 @@
    "id": "K177",
    "title": "Write the allowlist file from a directory of strace outputs",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39312,6 +39312,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-05T18:09:24Z",
+     "worker": "worker-47551972550",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -39319,7 +39327,10 @@
     "analysis": 0.31
    },
    "work_types_key": "4415713f17d78f6d",
-   "work_types_at": "2026-12-05T15:13:50Z"
+   "work_types_at": "2026-12-05T15:13:50Z",
+   "claimed_by": "worker-47551972550",
+   "claimed_at": "2026-12-05T18:09:24Z",
+   "lease_until": "2026-12-05T20:09:24Z"
   },
   {
    "id": "R132",
