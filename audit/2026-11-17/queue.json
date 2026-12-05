@@ -38789,7 +38789,7 @@
    "id": "K173",
    "title": "Arm64 retrain experiment with its pass rule written before running",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38820,7 +38820,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T08:53:19Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.553; controls 0.998/0.001"
+    }
+   ]
   }
  ],
  "batches": [
