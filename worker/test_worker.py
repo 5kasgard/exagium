@@ -1768,6 +1768,68 @@ class TierVerdictParse(unittest.TestCase):
                 self.assertEqual(T.code_verdict(ctx, lambda p, r=reply: r)[0], want)
 
 
+class ProbeControls(unittest.TestCase):
+    """Q85b: probe.py replays decide_claims with controls and reports failures."""
+
+    def test_control_failure_reported(self):
+        import tempfile, json, os, sys, io, contextlib
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "router", "review", "claim-control"))
+        import probe
+        from worker import research_job
+
+        claims_data = {
+            "since": "2026-01-01",
+            "runs_missing_artifacts": [],
+            "claims": [
+                {"id": "run1-0", "run": "run1", "item": "item1", "question": "Q1", "claim": "Claim A", "quote": "Quote A", "kind": "result", "p_old": 0.9},
+                {"id": "run2-0", "run": "run2", "item": "item2", "question": "Q2", "claim": "Claim C", "quote": "Quote C", "kind": "result", "p_old": 0.7},
+            ]
+        }
+
+        def fake_decide(question, claims):
+            decisions = []
+            for c in claims:
+                cid = c.get("id", "")
+                if cid == "ctl-k1":
+                    keep = (question == "Q2")  # drop for run1 (Q1), keep for run2 (Q2)
+                elif cid == "ctl-d2":
+                    keep = False
+                else:
+                    keep = True
+                decisions.append({"id": cid, "keep": keep, "p_keep": 0.9 if keep else 0.1})
+            return decisions
+
+        with tempfile.TemporaryDirectory() as d:
+            qpath = os.path.join(d, "claims.json")
+            out = os.path.join(d, "out.jsonl")
+            json.dump(claims_data, open(qpath, "w"))
+
+            original = research_job.decide_claims
+            research_job.decide_claims = fake_decide
+            try:
+                stdout = io.StringIO()
+                with contextlib.redirect_stdout(stdout):
+                    rc = probe.main(qpath, out)
+                output = stdout.getvalue()
+            finally:
+                research_job.decide_claims = original
+
+            self.assertEqual(rc, 1)
+            self.assertIn("run1", output)
+            self.assertIn("ctl-k1 not kept", output)
+            self.assertIn("Controls adopted: False", output)
+
+            lines = [json.loads(l) for l in open(out).read().strip().splitlines()]
+            self.assertEqual(len(lines), 2)
+            by_run = {r["run"]: r for r in lines}
+            self.assertFalse(by_run["run1"]["ok"])
+            self.assertFalse(by_run["run1"]["ctl_k1_kept"])
+            self.assertTrue(by_run["run1"]["ctl_d2_dropped"])
+            self.assertTrue(by_run["run2"]["ok"])
+            self.assertTrue(by_run["run2"]["ctl_k1_kept"])
+            self.assertTrue(by_run["run2"]["ctl_d2_dropped"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
