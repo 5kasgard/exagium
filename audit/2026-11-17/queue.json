@@ -38217,7 +38217,7 @@
    "id": "K167",
    "title": "Experiment: does domain credibility beat source kind for kept claims?",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38329,6 +38329,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T08:47:03Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "Parked: no data path. experiment.yml's run job has contents: read and no actions token, so run() cannot read research artifacts and would always return missing -> invalid; no committed freeze has per-claim source URLs with the decider's keep. Also the rule spec said strings while experiments return {verdict, why} (the reviewer's reject). Re-cut when a freeze with source URL + keep per claim is committed (freeze.py extension) and K160 lands; Q85 found losses are unfaithful extraction, so expected value is low.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
