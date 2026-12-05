@@ -38994,6 +38994,145 @@
    },
    "work_types_key": "106ce76b0c0f16ef",
    "work_types_at": "2026-12-05T08:53:27Z"
+  },
+  {
+   "id": "K174",
+   "title": "Q85 step B: write the replay probe for the claim controls",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q85",
+   "generated_at": "2026-12-05T15:13:35Z",
+   "code": {
+    "files": [
+     "router/review/claim-control/probe.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/review/claim-control/freeze.py",
+     "worker/research_job.py"
+    ],
+    "new": [
+     "router/review/claim-control/probe.py"
+    ]
+   },
+   "touches": [
+    "router/review/claim-control/probe.py",
+    "router/test_router.py"
+   ],
+   "next": "Create probe.py (under 80 lines) with a main(qpath, out) that loads the 90 frozen sampled claims from freeze.py's output, groups them by run_id, replays decide_claims with the two controls from step A on each group, and writes one JSON record per request with run_id, control results, and an overall adopt flag that is true only if both controls hold on every request. Add a test in router/test_router.py that calls the pure grouping and adopt-rule helper on a small in-memory list and checks that one failed control on one request makes adopt false and is named in the output.",
+   "refs": [
+    "queue Q85",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K175",
+   "title": "Q85 step C: add the claim-control checker to the decisions probe",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q85",
+   "generated_at": "2026-12-05T15:13:35Z",
+   "code": {
+    "files": [
+     "router/decisions_checker_probe.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/decisions_probe.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "router/decisions_checker_probe.py",
+    "router/test_router.py"
+   ],
+   "next": "Register a checker named review:claim-control in decisions_checker_probe.py that runs probe.py's adopt rule over its written output and exits 0 only if adopt is true for every request, printing the names of any failed controls otherwise. Add a test in router/test_router.py that feeds one passing and one failing record through the checker and checks the exit codes and the printed failed-control names.",
+   "refs": [
+    "queue Q85",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K176",
+   "title": "Add a union helper for several strace syscall sets",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q61",
+   "generated_at": "2026-12-05T15:13:35Z",
+   "code": {
+    "files": [
+     "runner/strace_set.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "runner/strace_set.py",
+    "runner/test_runner.py"
+   ],
+   "next": "In runner/strace_set.py add allowlist(texts), which takes a list of strace -f output strings and returns the sorted union of syscalls(text) over them (an empty list gives []). In runner/test_runner.py, add a StraceAllowlist test class: two outputs with overlapping calls give the sorted union with no duplicates; an empty list gives []; an output with only unfinished/resumed lines still contributes its names. Run python3 -m unittest runner/test_runner.py and expect it to pass.",
+   "refs": [
+    "queue Q61",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K177",
+   "title": "Write the allowlist file from a directory of strace outputs",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q61",
+   "generated_at": "2026-12-05T15:13:35Z",
+   "code": {
+    "files": [
+     "runner/allowlist.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/strace_set.py"
+    ],
+    "new": [
+     "runner/allowlist.py"
+    ]
+   },
+   "touches": [
+    "runner/allowlist.py",
+    "runner/test_runner.py"
+   ],
+   "next": "Create runner/allowlist.py (under 80 lines) with main(argv): it takes a directory of *.strace files and an output path, reads each file, calls strace_set.allowlist on the texts, and writes the result as JSON {\"syscalls\": [...]} to the output path. It exits 2 with a message when the directory has no .strace files. In runner/test_runner.py, add a test that writes two small .strace files to a temp directory, runs main on them, and checks the JSON lists the union in sorted order; add another test that an empty directory exits 2. Run python3 -m unittest runner/test_runner.py and expect it to pass.",
+   "refs": [
+    "queue Q61",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
