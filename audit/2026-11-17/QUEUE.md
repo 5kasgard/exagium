@@ -45,7 +45,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7b | B7 | P33 | - | .github/workflows/worker.yml |
 | P7b | B7 | P38 | - | .github/workflows/worker.yml |
 | P7b | B7 | Q85 | - | worker/research_job.py |
-| P7b | B7 | K160 | - | worker/research_job.py |
 | P7c | B7 | P26a | B3 | worker/research_job.py |
 | P7c | B7 | P26g | B3 | worker/research_job.py |
 | P7c | B7 | Q66 | B3 | .github/workflows/worker.yml |
@@ -53,12 +52,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7c | B7 | P33 | - | .github/workflows/worker.yml |
 | P7c | B7 | P38 | - | .github/workflows/worker.yml |
 | P7c | B7 | Q85 | - | worker/research_job.py |
-| P7c | B7 | K160 | - | worker/research_job.py |
 | P7d | B7 | P26a | B3 | worker/research_job.py |
 | P7d | B7 | P26g | B3 | worker/research_job.py |
 | P7d | B7 | Q67 | B3 | worker/research_job.py |
 | P7d | B7 | Q85 | - | worker/research_job.py |
-| P7d | B7 | K160 | - | worker/research_job.py |
 | P14 | B10 | Q65 | B3 | loop/results/machines-* |
 | P14 | B10 | Q66 | B3 | .github/workflows/machines.yml |
 | P14 | B10 | Q69 | B3 | loop/results/machines-* |
@@ -81,12 +78,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20c | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20c | B3 | Q85 | - | worker/research_job.py, worker/test_worker.py |
 | P20c | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
-| P20c | B3 | K160 | - | worker/research_job.py, worker/test_worker.py |
 | P20d | B3 | P33 | - | worker/ledger.py |
 | P20d | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20d | B3 | Q85 | - | worker/research_job.py, worker/test_worker.py |
 | P20d | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
-| P20d | B3 | K160 | - | worker/research_job.py, worker/test_worker.py |
 | P20e | B3 | P33 | - | .github/workflows/worker.yml, router/engines.py, worker/ledger.py |
 | P20e | B3 | P38 | - | .github/workflows/worker.yml |
 | P21 | B9 | Q86 | None | audit/2026-11-17/queue.json |
@@ -108,14 +103,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7f | B7 | P26g | B3 | worker/research_job.py |
 | P7f | B7 | Q67 | B3 | worker/research_job.py |
 | P7f | B7 | Q85 | - | worker/research_job.py |
-| P7f | B7 | K160 | - | worker/research_job.py |
 | P26a | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26a | B3 | Q85 | - | worker/research_job.py |
 | P26a | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26a | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26a | B3 | K160 | - | worker/research_job.py |
 | P26b | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26b | B3 | K126 | B1 | experiments/lane_framework.py |
 | P26b | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -144,7 +137,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | K147 | B1 | experiments/minif2f_lean_safeverify.py |
-| P26g | B3 | K160 | - | worker/research_job.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -156,7 +148,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q67 | B3 | Q85 | - | worker/research_job.py |
 | Q67 | B3 | Q90 | None | audit/periodic/README.md, audit/periodic/indicators.py, audit/periodic/test_indicators.py |
 | Q67 | B3 | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
-| Q67 | B3 | K160 | - | worker/research_job.py |
 | Q70 | B3 | P34 | - | runner/candidates/lean-sorry, runner/candidates/lean-tactics, tasks/build.py, tasks/minif2f_lean |
 | Q70 | B3 | K126 | B1 | runner/CONTRACT.md, runner/run.py |
 | Q70 | B3 | K135 | B1 | runner/candidates/proof-search |
@@ -194,7 +185,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P39 | - | Q94 | - | audit/notes/2026-12-03/packaging-count.md |
 | P39 | - | P42 | - | audit/notes/2026-12-03/aim-scores.md |
 | P39 | - | P43 | B8 | audit/notes/2026-12-03/split-hypotheses.md |
-| Q85 | - | K160 | - | worker/research_job.py, worker/test_worker.py |
 | Q88 | None | Q92 | None | audit/findings/register.jsonl |
 | Q89 | None | Q96 | - | README.md |
 | Q90 | None | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
@@ -328,12 +318,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K155 |  | 1 | minor | medium | fix | Runner feedback mode: stop the look-ahead check when its cuts would run past the job budget | In runner/run.py add `import time` to the imports if absent, a constant LOOKAHEAD_BUDGET_S = 3000 (50 min, under the 60-min job timeout of tests.yml and gate.yml) and two keyword parameters to lookahead_check: budget_s=None and clock=time.monotonic. Time the first rerun inside the loop over cuts with clock(); if budget_s is not None and that time x len(cuts) > budget_s, raise Failed('invalid: look-ahead check exceeds budget') before the second rerun. Pass budget_s=LOOKAHEAD_BUDGET_S at the feedback-branch call. Tests in class FeedbackMode (runner/test_runner.py): with a fake clock that advances 10.0 per call, N = 10 items, c = 10 and budget_s = 50, lookahead_check raises R.Failed whose message contains 'exceeds budget'; with budget_s=None the existing honest stub is not flagged (as test_honest_never_flagged_cheats_always_flagged). No other file changed. | queue K150 part (2); runner/run.py lookahead_check (:211-219), call at :316 (c = n); K143: 0.5 min extrapolated for n = 2000 under bwrap (experiment.yml run 46989399234); tests.yml/gate.yml timeout 60 min |
 | K159 | B3 |  | minor | medium | fix | Parse strace -f output into a syscall set | Create runner/strace_set.py (under 80 lines, standard library only) with syscalls(text) returning the sorted set of syscall names from strace -f output. It must handle the '[pid N] name(...' prefix, lines with '<unfinished ...>' and '<... name resumed>' (count the name once, from the first line), and skip '+++ exited +++', '--- SIGCHLD' and other non-call lines. Add a test class in runner/test_runner.py that feeds a short fixed strace sample (a multi-pid run with one unfinished and resumed call) and asserts the exact sorted set. The test shows the parser is right. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue Q61; worker/split.py |
 
-## Escalated (a check failed; the next tier takes it) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K160 |  |  | minor | high | fix | Research claims: measure how far each claim strays from its quote (extra words), recorded per claim, no gate yet | In worker/research_job.py add a pure function extra_words(claim, quote) returning the sorted list of lower-cased words of 4+ letters or digits ([a-z0-9]{4,}) in claim that are not in quote. Where the script quote check builds the kept claims (the list later written as read.json script_kept_all), add to each kept claim dict the field 'extra_words': extra_words(claim['claim'], claim['quote']). Do not drop or reorder any claim. Test in worker/test_worker.py: extra_words('Model X scores 82% on all tasks', 'Model X scores 82% on task A') == ['tasks']; an identical claim and quote gives []. Why: Q85's labelled check found unfaithful extraction is the main loss; this records the measure on every future run so a gate threshold can be fixed from data (exploratory AUC 0.79 on 90 labelled claims). PREVIOUS ATTEMPT REJECTED: failed: no draft (prepare or draft job did not finish). Do the whole item, with a test. | queue Q85; router/review/claim-control/RESULT.md (46 of 51 drop labels unfaithful) |
-
 ## Needs the owner (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
@@ -342,7 +326,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q83 | B3 |  | major | high | fix | bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it) | 2026-11-25 (owner: decide by data): the fix is known (bench-4's meter pattern, or upload a scrubbed summary only); the Claude tier writes the PR. Only its merge is the owner's (owner-only: guard-merge: a workflow file). Workflow edits cannot land through the bot token (403). Copy bench-4's pattern: meter the key outside the agent container and delete the meter file before upload, or stop uploading events.jsonl/stderr.txt from bench, bench3 and bench5 (upload a scrubbed summary instead). bench.yml is disabled today, so this is latent until any bench is re-enabled: fix before re-enabling. | audit/findings/register.jsonl Z1-F010 |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Parked (126)
+## Parked (127)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -365,6 +349,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K15 | B3 |  | minor | high | fix | A 429 marks the pool exhausted until its window resets | In the budget ledger code in tier.py (the part the Ledger tests cover), when a call to a pool returns HTTP 429, record that pool as exhausted until the end of its window (minute, day or month as the pool's limit states), and make the pool report zero remaining budget until then, so the next job picks another pool or a CPU-only job. Add a test in the Ledger class: after a simulated 429 for a pool, its remaining budget for the window is 0, and it becomes positive again after the window's reset time has passed. PREVIOUS ATTEMPT REJECTED: reviewer: reject: The change only adds tests but does not implement the required 429 exhaustion behavior in the ledger code.. Do the whole item, with a test. | queue P8; worker/split.py |
 | K156 | B3 |  | minor | high | fix | Route tier judgement calls to the chosen free model | In worker/tier.py, add a function judge_ask(records) that takes the model from choose(records) (K76, the best model that passed qualifies_pair) and returns an ask(prompt) callable which calls router.engines.call(engine, model, prompt, system, max_tokens, allow_paid=False, reasoning=...) on the OpenRouter free engine. Use it in run() for items in 'review' and 'escalated' in place of the Claude ask. If no model qualifies, fall back to escalating the item unchanged. Test in worker/test_worker.py: with fake records where one model passes qualifies_pair and is cheapest, judge_ask picks it; with no qualifying records, it returns None and run() escalates without calling any model. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P31; worker/split.py |
 | K157 | B3 |  | minor | high | fix | Pure sampler for the daily overturn check | Add sample_settled(decisions, n, seed) to worker/tier.py: from the tier-settled, non-escalated decisions of the day, return a random sample of up to n using random.Random(seed), with the seed fixed by the date so reruns reproduce the same sample. Exclude escalated decisions. Test in worker/test_worker.py: the sample has no escalated decision, has min(n, len) items, and is identical for the same seed and different for a different seed. | queue P31; worker/split.py |
+| K160 |  |  | minor | high | fix | Research claims: measure how far each claim strays from its quote (extra words), recorded per claim, no gate yet | In worker/research_job.py add a pure function extra_words(claim, quote) returning the sorted list of lower-cased words of 4+ letters or digits ([a-z0-9]{4,}) in claim that are not in quote. Where the script quote check builds the kept claims (the list later written as read.json script_kept_all), add to each kept claim dict the field 'extra_words': extra_words(claim['claim'], claim['quote']). Do not drop or reorder any claim. Test in worker/test_worker.py: extra_words('Model X scores 82% on all tasks', 'Model X scores 82% on task A') == ['tasks']; an identical claim and quote gives []. Why: Q85's labelled check found unfaithful extraction is the main loss; this records the measure on every future run so a gate threshold can be fixed from data (exploratory AUC 0.79 on 90 labelled claims). PREVIOUS ATTEMPT REJECTED: failed: no draft (prepare or draft job did not finish). Do the whole item, with a test. | queue Q85; router/review/claim-control/RESULT.md (46 of 51 drop labels unfaithful) |
 | K161 | B9 |  | minor | high | fix | Table arm: add informs and touches columns to the table renderer | In the table renderer in graph_truth.py, add an 'informs' column and a 'touches' column to the table each item row is written with, filled from the item's informs and touches fields (empty list when absent), so the table arm can answer questions about those links. Add a test in experiments/test_experiments.py that renders a one-item fixture with informs=['P21'] and touches=['worker/tier.py'] and checks both values appear in the matching columns. Test: python3 -m unittest experiments/test_experiments.py passes. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P21; worker/split.py |
 | K17 | B1 |  | minor | high | fix | Add a constraint-propagation family (threshold bits plus unit propagation) to transfer/families.py, with tests | In transfer/families.py, add train_cp(card, X, y, seed), cp_predict(m, X) and cp_bytes(m, d), mirroring the signatures and return conventions of train_lgn, lgn_predict and lgn_bytes. The family binarises each feature with the threshold bits from lgn_bits. For each class it learns a small set of Horn-style clauses over those bits (greedy: add a clause only if it raises training accuracy). Prediction is forward chaining with integer operations only (unit propagation to a fixed point, then the class whose clauses fire). Leave the existing families unchanged. In transfer/test_families.py (new, under 80 lines) add unittest cases: (a) on a toy 2-feature XOR-free AND/OR dataset, cp_predict reproduces the labels that the greedy learner fits; (b) cp_predict returns the same output for a row whether or not the unused feature columns change; (c) cp_bytes returns a positive integer and grows when H grows. The test passes with python3 -m unittest transfer/test_families.py. PREVIOUS ATTEMPT REJECTED: . Do the whole item, with a test. | queue Q54; worker/split.py |
 | K2 | B3 |  | minor | high | fix | P20a-1: Join graded outcomes and call-log costs into one per-attempt table | Add a loader that reads the bench-4 graded outcomes and the metered call logs and returns one record per (task, arm, attempt) with fields: task_id, task size and type, arm (model x pool x harness), accepted (bool, from the grader), tokens in and out, and cost. Records with a missing grade or missing cost are kept and flagged, not dropped. Done when the loader runs on the existing bench-4 data, the record count matches the number of graded attempts, and the test checks that every accepted attempt has a cost value. PREVIOUS ATTEMPT REJECTED: reviewer: reject: The change only adds tests and does not implement the required loader functionality, nor ensures necessary imports, so it does not fulfill the item’s requirements.. Do the whole item, with a test. | queue P20; worker/split.py |
