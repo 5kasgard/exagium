@@ -38177,7 +38177,7 @@
    "id": "K168",
    "title": "Run experiment source_domain_credibility (P26a)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38199,7 +38199,15 @@
    "blocked_by": [
     "K167"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T05:16:06Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.677; controls 0.998/0.002"
+    }
+   ]
   }
  ],
  "batches": [
