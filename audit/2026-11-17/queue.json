@@ -37900,7 +37900,7 @@
    "id": "K164",
    "title": "Q85c: add the review:claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -37964,13 +37964,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-05T03:49:02Z",
+     "worker": "worker-47475289328",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "beedc4ced6463615",
-   "work_types_at": "2026-12-05T02:56:58Z"
+   "work_types_at": "2026-12-05T02:56:58Z",
+   "claimed_by": "worker-47475289328",
+   "claimed_at": "2026-12-05T03:49:02Z",
+   "lease_until": "2026-12-05T05:49:02Z"
   },
   {
    "id": "K165",
