@@ -38808,7 +38808,7 @@
    "id": "K173",
    "title": "Arm64 retrain experiment with its pass rule written before running",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38854,6 +38854,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/377",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47501431051",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47501431051",
+     "at": "2026-12-05T08:56:08Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -38861,10 +38876,7 @@
     "code_change": 0.691
    },
    "work_types_key": "106ce76b0c0f16ef",
-   "work_types_at": "2026-12-05T08:53:27Z",
-   "claimed_by": "worker-47501431051",
-   "claimed_at": "2026-12-05T08:54:20Z",
-   "lease_until": "2026-12-05T10:54:20Z"
+   "work_types_at": "2026-12-05T08:53:27Z"
   }
  ],
  "batches": [
