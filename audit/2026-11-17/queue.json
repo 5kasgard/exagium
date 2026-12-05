@@ -38434,7 +38434,7 @@
    "id": "K169",
    "title": "Experiment: arm64 retrain reproduces the x86 weight bytes (rule fixed before running)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T06:04:05Z",
@@ -38524,6 +38524,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T08:47:06Z",
+     "worker": "claude-shift-2026-12-05",
+     "result": "Parked: cannot run. experiment.yml runs-on ubuntu-24.04 (x86, line 23) and no workflow runs runner/q55.py on arm64, so rule() would always say invalid. Running it needs an ubuntu-24.04-arm job: a workflow change (guard-merge, owner-only). Re-cut under Q75 if an arm64 experiment runner exists.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
