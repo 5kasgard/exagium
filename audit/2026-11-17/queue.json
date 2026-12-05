@@ -39256,7 +39256,7 @@
    "id": "R133",
    "title": "What methods do existing tools use to parse strace output and generate sorted syscall allowlists?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K177",
    "generated_at": "2026-12-05T15:15:32Z",
@@ -39283,7 +39283,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T15:15:36Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.304; controls 0.988/0.002"
+    }
+   ]
   }
  ],
  "batches": [
