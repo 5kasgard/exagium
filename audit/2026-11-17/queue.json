@@ -37617,7 +37617,7 @@
    "id": "K161",
    "title": "Table arm: add informs and touches columns to the table renderer",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T23:13:13Z",
@@ -37704,6 +37704,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T02:54:12Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #367 not merged: model verdict: reject; model: The item asks to add columns to the existing table renderer, but the diff adds a new render_table function and an unrequested `table = render_table` alias, so it neither modifies the existing renderer nor stays within the requested change.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
