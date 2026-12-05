@@ -38089,7 +38089,7 @@
    "id": "K166",
    "title": "Add a per-source-domain survival ledger (kept/offered by domain)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38126,13 +38126,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.928; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-05T05:16:44Z",
+     "worker": "worker-47482969113",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "4e8676d197f9965b",
-   "work_types_at": "2026-12-05T05:16:15Z"
+   "work_types_at": "2026-12-05T05:16:15Z",
+   "claimed_by": "worker-47482969113",
+   "claimed_at": "2026-12-05T05:16:44Z",
+   "lease_until": "2026-12-05T07:16:44Z"
   },
   {
    "id": "K167",
