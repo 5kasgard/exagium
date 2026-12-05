@@ -38089,7 +38089,7 @@
    "id": "K166",
    "title": "Add a per-source-domain survival ledger (kept/offered by domain)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38119,7 +38119,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T05:16:01Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.928; controls 0.998/0.002"
+    }
+   ]
   },
   {
    "id": "K167",
