@@ -39189,7 +39189,7 @@
    "id": "K176",
    "title": "Add a union helper for several strace syscall sets",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39253,6 +39253,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-05T22:46:14Z",
+     "worker": "claude-shift-2026-12-05-2240Z",
+     "result": "PR #381 read and merged by the Claude tier (main 6f328a1e4): allowlist(texts) = sorted union of syscalls(); runner tests OK on the branch; unit green.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
