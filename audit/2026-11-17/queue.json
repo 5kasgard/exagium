@@ -37945,7 +37945,7 @@
    "id": "K165",
    "title": "P28 pilot: raise the default agent cap to 160 calls and 4200 s wall",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P28",
    "generated_at": "2026-12-05T03:45:02Z",
@@ -37973,7 +37973,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T03:45:05Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.900; controls 0.994/0.002"
+    }
+   ]
   }
  ],
  "batches": [
