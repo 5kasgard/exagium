@@ -38999,7 +38999,7 @@
    "id": "K174",
    "title": "Q85 step B: write the replay probe for the claim controls",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39030,7 +39030,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T15:13:37Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.904; controls 0.998/0.002"
+    }
+   ]
   },
   {
    "id": "K175",
