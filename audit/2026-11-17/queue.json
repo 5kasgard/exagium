@@ -37945,7 +37945,7 @@
    "id": "K165",
    "title": "P28 pilot: raise the default agent cap to 160 calls and 4200 s wall",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P28",
    "generated_at": "2026-12-05T03:45:02Z",
@@ -37988,16 +37988,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/370",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47474986620",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47474986620",
+     "at": "2026-12-05T03:47:11Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "3c3c05103d5721fd",
-   "work_types_at": "2026-12-05T03:45:13Z",
-   "claimed_by": "worker-47474986620",
-   "claimed_at": "2026-12-05T03:45:44Z",
-   "lease_until": "2026-12-05T05:45:44Z"
+   "work_types_at": "2026-12-05T03:45:13Z"
   }
  ],
  "batches": [
