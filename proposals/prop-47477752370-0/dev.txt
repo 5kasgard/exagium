@@ -1,0 +1,9 @@
+FAILED: prop-47477752370-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 111, in main
+    grad_conv_w[f, k] = np.dot(dconv[:, :, f], x[:, k:k+POOL_LENGTH]) + L2 * conv_w[f, k]
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: shapes (64,62) and (64,62) not aligned: 62 (dim 1) != 64 (dim 0)
+
