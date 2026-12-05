@@ -37348,7 +37348,7 @@
    "id": "K159",
    "title": "Parse strace -f output into a syscall set",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-04T22:30:10Z",
@@ -37445,16 +37445,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/368",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47465022350",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47465022350",
+     "at": "2026-12-05T02:05:01Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "0a15ffc14d0ae367",
-   "work_types_at": "2026-12-04T22:30:17Z",
-   "claimed_by": "worker-47465022350",
-   "claimed_at": "2026-12-05T02:02:05Z",
-   "lease_until": "2026-12-05T04:02:05Z"
+   "work_types_at": "2026-12-04T22:30:17Z"
   },
   {
    "id": "K160",
