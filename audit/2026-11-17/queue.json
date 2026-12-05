@@ -38342,7 +38342,7 @@
    "id": "K169",
    "title": "Experiment: arm64 retrain reproduces the x86 weight bytes (rule fixed before running)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q75",
    "generated_at": "2026-12-05T06:04:05Z",
@@ -38373,7 +38373,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T06:04:07Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.833; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
