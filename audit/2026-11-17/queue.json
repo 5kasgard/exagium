@@ -38185,7 +38185,7 @@
    "id": "K167",
    "title": "Experiment: does domain credibility beat source kind for kept claims?",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-05T05:15:59Z",
@@ -38230,6 +38230,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47483010687",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47483010687",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added test is incomplete and contradictory, and the rule implementation does not match the specification's expected return format."
+     ],
+     "worker": "worker-47483010687",
+     "at": "2026-12-05T05:23:16Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -38238,10 +38253,7 @@
     "code_change": 0.675
    },
    "work_types_key": "01f1ed0125cdea82",
-   "work_types_at": "2026-12-05T05:16:15Z",
-   "claimed_by": "worker-47483010687",
-   "claimed_at": "2026-12-05T05:17:11Z",
-   "lease_until": "2026-12-05T07:17:11Z"
+   "work_types_at": "2026-12-05T05:16:15Z"
   },
   {
    "id": "K168",
