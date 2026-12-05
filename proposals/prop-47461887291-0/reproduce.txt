@@ -1,0 +1,9 @@
+FAILED: prop-47461887291-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 95, in <module>
+    main()
+  File "/w/train.py", line 62, in main
+    grad_W = x.T @ grad_scores + L2 * W
+             ~~~~~~~~~~~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,10) (10,64) 
+
