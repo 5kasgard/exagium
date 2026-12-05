@@ -39086,7 +39086,7 @@
    "id": "K176",
    "title": "Add a union helper for several strace syscall sets",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39112,7 +39112,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-05T15:13:41Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.965; controls 0.998/0.002"
+    }
+   ]
   },
   {
    "id": "K177",
