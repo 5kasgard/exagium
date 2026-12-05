@@ -38764,7 +38764,7 @@
    "id": "K172",
    "title": "Add script that collects syscall sets from strace outputs into an allowlist file",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38831,13 +38831,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #378 not merged: files a person merges, or not the item's own: runner/allowlist.py, runner/test_runner.py; model verdict: reject; model: The item requires calling allowlist() from runner/strace_set.py, but the diff imports and calls syscalls() and does the union itself, and the diff shows no evidence that the s"
+    },
+    {
+     "at": "2026-12-05T11:53:44Z",
+     "worker": "worker-47516763967",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "ae3b167e2440aff1",
-   "work_types_at": "2026-12-05T08:53:27Z"
+   "work_types_at": "2026-12-05T08:53:27Z",
+   "claimed_by": "worker-47516763967",
+   "claimed_at": "2026-12-05T11:53:44Z",
+   "lease_until": "2026-12-05T13:53:44Z"
   },
   {
    "id": "K173",
