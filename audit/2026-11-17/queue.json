@@ -38784,7 +38784,7 @@
    "id": "K172",
    "title": "Add script that collects syscall sets from strace outputs into an allowlist file",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -38897,6 +38897,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-05T15:03:09Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
