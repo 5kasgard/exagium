@@ -1,0 +1,11 @@
+FAILED: prop-47629400872-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 68, in main
+    h = fnv1a_64(ctx, d - L, L)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 26, in fnv1a_64
+    h ^= arr[i]
+OverflowError: Python int too large to convert to C long
+
