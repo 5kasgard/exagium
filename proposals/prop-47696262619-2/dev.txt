@@ -1,0 +1,9 @@
+FAILED: prop-47696262619-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 166, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    dV = z.T @ (g_exp * s_vec) - (z * z).T @ (g_exp * V) + L2 * V
+                                              ~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (64,1) (108,4) 
+
