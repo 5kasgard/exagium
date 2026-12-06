@@ -1,0 +1,9 @@
+FAILED: prop-47655394826-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    x_emb = emb[xb].reshape(B, d * E)           # (B, d*E)
+            ~~~^^^^
+IndexError: index 111 is out of bounds for axis 0 with size 65
+
