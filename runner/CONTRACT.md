@@ -79,6 +79,16 @@ after it answers. Two designs; the data decides between them, not this file.
   0.945. So the runner uses C = N and **A is not built**. Not covered: a non-deterministic `infer` (the reproducibility
   checks already refuse one whose output changes between runs). Criterion (3), measured (K144, plan fixed first as ledger entry 9; gate run 47098818970; verdict entry 10 by a separate grader): online-logreg on drift's sealed test split scores 0.943 ± 0.005, not flagged at any of 2,000 cuts, so (3) **fails** (0.028 from 0.915, limit 0.011), as the plan forecast. As the rule says, the mode is kept. The gap is the protocol, not the runner: K99 ran the same candidate outside the runner and got 0.915 streaming dev then test, 0.943 on test alone, and the gate scores a split alone from the trained weights. Online results are therefore claimed only under that protocol (`runner/results/2026-12-03-k144/`).
 
+## Framework lane (lane=framework)
+The pure lane (`train.py` + `infer.c`, `lane: "pure"`) remains unchanged. To evaluate Python/ML-framework candidates inside the same jail (`runner/jail.py`: rlimits, seccomp filter, no network) without loosening the pure lane:
+- **Candidate form (`train.py` + `predict.py`, no `infer.c`).** A candidate directory with `train.py` and `predict.py` (and no `infer.c`) runs in the framework lane; having both `infer.c` and `predict.py` or neither is refused.
+  - `train.py`: `python3 -s -P train.py card.json train.in train.key weights.bin` (deterministic, single-process, reproducible byte-for-byte in `reproduce` and under `--split test --plan SEQ`).
+  - `predict.py`: `python3 -s -P predict.py weights.bin in.rec N` writes exactly `N` length-prefixed output records to stdout (`N = 0` writes no bytes).
+- **Read-only framework mount.** The trusted side installs pinned frameworks outside the jail and passes them via `--framework-dir <path>` (repeatable) or `EXAGIUM_FRAMEWORK_DIR`. Each directory is bound read-only into the jail (`/fw`, `/fw1`, ...) and placed on `PYTHONPATH` for both `train.py` and `predict.py`.
+- **Metering.** Valgrind/cachegrind instruction counting is skipped (`instructions: null`, `ir_n: null`, `ir_0: null`, `ir_per_item: null`). Instead, `runner/run.py` measures per-run wall time (`wall_s`, seconds) and peak resident set size (`maxrss_kb`, KiB via `wait4` `ru_maxrss` in an in-jail meter wrapper) under the same item-permutation and `N = 0` checks.
+- **Labelling & comparison rule.** Every candidate result carries `"lane": "framework"` (pure C candidates carry `"lane": "pure"`). Framework-lane candidates are **NEVER** ranked against the pure lane without an explicit stated rule.
+- **Contract invariance.** Task cards (`tasks/*/card.json`) and task checkers (`tasks/*/check.py`, `runner/checkers/label.py`) do **not** change for the framework lane; inputs, outputs, records, and scoring are identical.
+
 ## Open questions, to settle with data, not here
 - Whether one checker call per split is fast enough for slow verifiers (Lean): per-item calls may be needed.
 - Whether a fixed per-task output bound is enough, or proofs and programs need a resource budget per item.
