@@ -1,0 +1,6 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-47614270549-1/infer.c does not compile in the jail:
+/w/infer.c:35:6: error: array index in initializer exceeds array bounds
+   35 |     [-1 ... 255] = -1,
+      |      ^
+/w/infer.c:35:6: note: (near initialization for 'byte_to_idx')
+
