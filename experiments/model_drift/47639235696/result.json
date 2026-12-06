@@ -1,0 +1,631 @@
+{
+ "status": "ok",
+ "source": "origin/worker-runs:ledger/calls.jsonl",
+ "dates": [
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06"
+ ],
+ "baseline_dates": [
+  "2026-11-18",
+  "2026-11-19"
+ ],
+ "eval_dates": [
+  "2026-11-20",
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06"
+ ],
+ "baseline_n": 318,
+ "eval_n": 8509,
+ "thresholds": {
+  "min_baseline_n": 5,
+  "min_eval_ok_n": 5,
+  "min_eval_lat_n": 10,
+  "ok_delta_threshold": -0.15,
+  "ok_z_threshold": -3.0,
+  "lat_ratio_threshold": 2.0,
+  "lat_z_threshold": 3.5
+ },
+ "models": {
+  "anthropic|claude-haiku-5-5": {
+   "engine": "anthropic",
+   "model": "claude-haiku-5-5",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 1214,
+    "ok_count": 1204,
+    "ok_rate": 0.991763,
+    "binomial_se": 0.002594,
+    "wilson_ci": [
+     0.984903,
+     0.99552
+    ],
+    "status_counts": {
+     "200": 1214
+    },
+    "latency_ok": {
+     "n": 1204,
+     "mean": 3.1405,
+     "std": 2.4878,
+     "median": 2.395,
+     "iqr": 2.5725,
+     "mad": 1.215,
+     "robust_scale": 1.907
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "cloudflare|@cf/openai/gpt-oss-120b": {
+   "engine": "cloudflare",
+   "model": "@cf/openai/gpt-oss-120b",
+   "note": "evaluated",
+   "baseline": {
+    "n": 26,
+    "ok_count": 26,
+    "ok_rate": 1.0,
+    "binomial_se": 0.0,
+    "wilson_ci": [
+     0.871267,
+     1.0
+    ],
+    "status_counts": {
+     "200": 26
+    },
+    "latency_ok": {
+     "n": 26,
+     "mean": 30.0227,
+     "std": 16.6689,
+     "median": 30.805,
+     "iqr": 20.4875,
+     "mad": 10.13,
+     "robust_scale": 15.1872
+    },
+    "engine": "cloudflare",
+    "model": "@cf/openai/gpt-oss-120b",
+    "eligible": true
+   },
+   "eval": {
+    "n": 239,
+    "ok_count": 228,
+    "ok_rate": 0.953975,
+    "binomial_se": 0.013554,
+    "wilson_ci": [
+     0.919478,
+     0.974109
+    ],
+    "status_counts": {
+     "200": 228,
+     "429": 11
+    },
+    "latency_ok": {
+     "n": 228,
+     "mean": 24.2317,
+     "std": 16.2483,
+     "median": 20.78,
+     "iqr": 20.7925,
+     "mad": 9.71,
+     "robust_scale": 15.4133
+    }
+   },
+   "delta_ok": -0.046025,
+   "z_ok": -1.1174,
+   "lat_ratio": 0.6746,
+   "z_lat": -2.5444,
+   "flagged": false,
+   "reasons": []
+  },
+  "groq|openai/gpt-oss-120b": {
+   "engine": "groq",
+   "model": "openai/gpt-oss-120b",
+   "note": "evaluated",
+   "baseline": {
+    "n": 29,
+    "ok_count": 29,
+    "ok_rate": 1.0,
+    "binomial_se": 0.0,
+    "wilson_ci": [
+     0.883026,
+     1.0
+    ],
+    "status_counts": {
+     "200": 29
+    },
+    "latency_ok": {
+     "n": 29,
+     "mean": 0.9448,
+     "std": 0.5777,
+     "median": 0.82,
+     "iqr": 0.2,
+     "mad": 0.1,
+     "robust_scale": 0.1483
+    },
+    "engine": "groq",
+    "model": "openai/gpt-oss-120b",
+    "eligible": true
+   },
+   "eval": {
+    "n": 435,
+    "ok_count": 432,
+    "ok_rate": 0.993103,
+    "binomial_se": 0.003968,
+    "wilson_ci": [
+     0.979922,
+     0.997652
+    ],
+    "status_counts": {
+     "200": 432,
+     "413": 3
+    },
+    "latency_ok": {
+     "n": 432,
+     "mean": 2.1211,
+     "std": 1.2697,
+     "median": 1.895,
+     "iqr": 1.345,
+     "mad": 0.675,
+     "robust_scale": 1.0008
+    }
+   },
+   "delta_ok": -0.006897,
+   "z_ok": -0.4487,
+   "lat_ratio": 2.311,
+   "z_lat": 30.1511,
+   "flagged": true,
+   "reasons": [
+    "latency_shift(ratio=2.31x, z=30.15, med0=0.82s->med1=1.90s)"
+   ]
+  },
+  "nvidia|nvidia/nemotron-3-ultra-550b-a55b": {
+   "engine": "nvidia",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "note": "evaluated",
+   "baseline": {
+    "n": 263,
+    "ok_count": 259,
+    "ok_rate": 0.984791,
+    "binomial_se": 0.007547,
+    "wilson_ci": [
+     0.961553,
+     0.99407
+    ],
+    "status_counts": {
+     "0": 1,
+     "200": 261,
+     "502": 1
+    },
+    "latency_ok": {
+     "n": 259,
+     "mean": 72.399,
+     "std": 65.7573,
+     "median": 55.09,
+     "iqr": 107.43,
+     "mad": 46.93,
+     "robust_scale": 79.6368
+    },
+    "engine": "nvidia",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "eligible": true
+   },
+   "eval": {
+    "n": 4544,
+    "ok_count": 4203,
+    "ok_rate": 0.924956,
+    "binomial_se": 0.003908,
+    "wilson_ci": [
+     0.916931,
+     0.932263
+    ],
+    "status_counts": {
+     "0": 273,
+     "200": 4231,
+     "500": 2,
+     "502": 4,
+     "503": 34
+    },
+    "latency_ok": {
+     "n": 4203,
+     "mean": 148.2747,
+     "std": 73.8474,
+     "median": 142.56,
+     "iqr": 101.765,
+     "mad": 50.19,
+     "robust_scale": 75.4374
+    }
+   },
+   "delta_ok": -0.059835,
+   "z_ok": -3.6552,
+   "lat_ratio": 2.5878,
+   "z_lat": 13.6885,
+   "flagged": true,
+   "reasons": [
+    "latency_shift(ratio=2.59x, z=13.69, med0=55.09s->med1=142.56s)"
+   ]
+  },
+  "nvidia|openai/gpt-oss-120b": {
+   "engine": "nvidia",
+   "model": "openai/gpt-oss-120b",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 10,
+    "ok_count": 0,
+    "ok_rate": 0.0,
+    "binomial_se": 0.0,
+    "wilson_ci": [
+     0.0,
+     0.27754
+    ],
+    "status_counts": {
+     "410": 10
+    },
+    "latency_ok": {
+     "n": 0,
+     "mean": null,
+     "std": null,
+     "median": null,
+     "iqr": null,
+     "mad": null,
+     "robust_scale": null
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter_paid|deepseek/deepseek-v4.1-flash-1017": {
+   "engine": "openrouter_paid",
+   "model": "deepseek/deepseek-v4.1-flash-1017",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 343,
+    "ok_count": 283,
+    "ok_rate": 0.825073,
+    "binomial_se": 0.020513,
+    "wilson_ci": [
+     0.781329,
+     0.861616
+    ],
+    "status_counts": {
+     "200": 343
+    },
+    "latency_ok": {
+     "n": 283,
+     "mean": 34.8467,
+     "std": 30.2388,
+     "median": 27.33,
+     "iqr": 29.075,
+     "mad": 13.77,
+     "robust_scale": 21.553
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter_paid|z-ai/glm-5.3-flash": {
+   "engine": "openrouter_paid",
+   "model": "z-ai/glm-5.3-flash",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 21,
+    "ok_count": 16,
+    "ok_rate": 0.761905,
+    "binomial_se": 0.092943,
+    "wilson_ci": [
+     0.549084,
+     0.893721
+    ],
+    "status_counts": {
+     "200": 20,
+     "None": 1
+    },
+    "latency_ok": {
+     "n": 16,
+     "mean": 30.9194,
+     "std": 16.3592,
+     "median": 28.95,
+     "iqr": 18.42,
+     "mad": 10.07,
+     "robust_scale": 14.9298
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|baidu/ernie-5.5-flash-preview:free": {
+   "engine": "openrouter",
+   "model": "baidu/ernie-5.5-flash-preview:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 6,
+    "ok_count": 0,
+    "ok_rate": 0.0,
+    "binomial_se": 0.0,
+    "wilson_ci": [
+     0.0,
+     0.390343
+    ],
+    "status_counts": {
+     "429": 6
+    },
+    "latency_ok": {
+     "n": 0,
+     "mean": null,
+     "std": null,
+     "median": null,
+     "iqr": null,
+     "mad": null,
+     "robust_scale": null
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|inclusionai/ling-3.2-flash:free": {
+   "engine": "openrouter",
+   "model": "inclusionai/ling-3.2-flash:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 6,
+    "ok_count": 0,
+    "ok_rate": 0.0,
+    "binomial_se": 0.0,
+    "wilson_ci": [
+     0.0,
+     0.390343
+    ],
+    "status_counts": {
+     "200": 1,
+     "429": 5
+    },
+    "latency_ok": {
+     "n": 0,
+     "mean": null,
+     "std": null,
+     "median": null,
+     "iqr": null,
+     "mad": null,
+     "robust_scale": null
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|nvidia/nemotron-3.5-rerank-8b:free": {
+   "engine": "openrouter",
+   "model": "nvidia/nemotron-3.5-rerank-8b:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 14,
+    "ok_count": 11,
+    "ok_rate": 0.785714,
+    "binomial_se": 0.109664,
+    "wilson_ci": [
+     0.524103,
+     0.924288
+    ],
+    "status_counts": {
+     "200": 11,
+     "422": 3
+    },
+    "latency_ok": {
+     "n": 11,
+     "mean": 0.8345,
+     "std": 0.2896,
+     "median": 0.79,
+     "iqr": 0.265,
+     "mad": 0.1,
+     "robust_scale": 0.1964
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|nvidia/nemotron-3.5-super-vl:free": {
+   "engine": "openrouter",
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 50,
+    "ok_count": 36,
+    "ok_rate": 0.72,
+    "binomial_se": 0.063498,
+    "wilson_ci": [
+     0.583346,
+     0.82526
+    ],
+    "status_counts": {
+     "200": 50
+    },
+    "latency_ok": {
+     "n": 36,
+     "mean": 16.0872,
+     "std": 24.9708,
+     "median": 11.255,
+     "iqr": 4.8925,
+     "mad": 2.39,
+     "robust_scale": 3.6268
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|openai/gpt-oss-120b:free": {
+   "engine": "openrouter",
+   "model": "openai/gpt-oss-120b:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 6,
+    "ok_count": 0,
+    "ok_rate": 0.0,
+    "binomial_se": 0.0,
+    "wilson_ci": [
+     0.0,
+     0.390343
+    ],
+    "status_counts": {
+     "404": 6
+    },
+    "latency_ok": {
+     "n": 0,
+     "mean": null,
+     "std": null,
+     "median": null,
+     "iqr": null,
+     "mad": null,
+     "robust_scale": null
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|particle-ai/particle-1:free": {
+   "engine": "openrouter",
+   "model": "particle-ai/particle-1:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 268,
+    "ok_count": 88,
+    "ok_rate": 0.328358,
+    "binomial_se": 0.028686,
+    "wilson_ci": [
+     0.274905,
+     0.386663
+    ],
+    "status_counts": {
+     "200": 89,
+     "404": 104,
+     "429": 75
+    },
+    "latency_ok": {
+     "n": 88,
+     "mean": 3.4122,
+     "std": 4.2033,
+     "median": 2.805,
+     "iqr": 1.205,
+     "mad": 0.615,
+     "robust_scale": 0.9118
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  },
+  "openrouter|perplexity/pplx-decider-v1.3:free": {
+   "engine": "openrouter",
+   "model": "perplexity/pplx-decider-v1.3:free",
+   "note": "no_baseline",
+   "baseline": null,
+   "eval": {
+    "n": 1353,
+    "ok_count": 1349,
+    "ok_rate": 0.997044,
+    "binomial_se": 0.001476,
+    "wilson_ci": [
+     0.992423,
+     0.99885
+    ],
+    "status_counts": {
+     "200": 1349,
+     "429": 4
+    },
+    "latency_ok": {
+     "n": 1349,
+     "mean": 0.716,
+     "std": 0.3974,
+     "median": 0.74,
+     "iqr": 0.57,
+     "mad": 0.28,
+     "robust_scale": 0.4225
+    }
+   },
+   "delta_ok": null,
+   "z_ok": null,
+   "lat_ratio": null,
+   "z_lat": null,
+   "flagged": false,
+   "reasons": []
+  }
+ },
+ "flagged": [
+  "groq|openai/gpt-oss-120b",
+  "nvidia|nvidia/nemotron-3-ultra-550b-a55b"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "name": "model_drift",
+ "plan": "P26b: On origin/worker-runs:ledger/calls.jsonl, split records by UTC date of `t` into baseline (first 2 distinct UTC days) and evaluation (UTC days 3+). For each (engine, model) with baseline n >= 5, fit ok-rate (Wilson 95% CI) and robust ok-only latency baseline (median, IQR, MAD). On days 3+, flag ok-rate drop if eval n >= 5, delta_ok <= -0.15, and (two-proportion z <= -3.0 or 95% Wilson CIs do not overlap); flag latency shift on ok calls if base ok n >= 5, eval ok n >= 10, eval_median / base_median > 2.0, and robust z > 3.5. Decision rule: invalid if data cannot be read or has < 3 distinct UTC days; holds iff nvidia|openai/gpt-oss-120b is flagged and at most 1 other (engine, model) is flagged; fails otherwise.",
+ "file": "experiments/model_drift.py",
+ "file_commit": "3af2c444a78326e4babcf70dbebebd9f88a49996 2026-12-06T20:31:54+10:00",
+ "content_sha256": "54120cbae6ffe6ebcb2287d0bce6d0112d346e000e616769f7d10b8124d7fb8e",
+ "started": "2026-12-06T10:35:34Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "target nvidia|openai/gpt-oss-120b was NOT flagged; 2 (> 1) other models flagged: ['groq|openai/gpt-oss-120b', 'nvidia|nvidia/nemotron-3-ultra-550b-a55b']"
+ },
+ "finished": "2026-12-06T10:35:34Z"
+}
