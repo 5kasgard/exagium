@@ -525,8 +525,8 @@ class SafeVerifyChecker(unittest.TestCase):
     def jail(self, behave=None):
         import types
         calls = []
-        def run(cmd, binds, timeout, cwd="/w", seccomp=True):
-            calls.append(dict(cmd=cmd, binds=binds, timeout=timeout, cwd=cwd, seccomp=seccomp))
+        def run(cmd, binds, timeout, cwd="/w", seccomp=True, limits=None):
+            calls.append(dict(cmd=cmd, binds=binds, timeout=timeout, cwd=cwd, seccomp=seccomp, limits=limits))
             box = next(src for src, dst, rw in binds if dst == "/w")
             return (behave or self.model_lean)(box, cmd)
         return types.SimpleNamespace(jail=run, calls=calls)
@@ -665,22 +665,35 @@ class SafeVerifyChecker(unittest.TestCase):
         self.assertTrue(all(src == dst and not rw for src, dst, rw in binds))   # toolchain and oleans read-only, same paths
         self.assertNotIn(self.C.S.PROJECT, [src for src, _, _ in binds])        # the project's .lake state is not mounted
 
+        t2 = dict(t, ld_library_path=f"{self.tmp}/tc/lib")
+        os.makedirs(t2["ld_library_path"], exist_ok=True)
+        _, binds2 = C.phase1_command(t2)
+        self.assertIn((t2["ld_library_path"], t2["ld_library_path"], False), binds2)
+
     def test_phase1_runs_in_the_jail_without_network_and_without_lake(self):
         C, t = self.C, self.tools
         j = self.jail()
         item = tempfile.mkdtemp(dir=self.work)
-        sub = C.phase1(C.compose(self.STMT, "rfl")[0], t, item, j)
+        diag = {}
+        sub = C.phase1(C.compose(self.STMT, "rfl")[0], t, item, j, diag=diag)
         self.assertEqual(sub, os.path.join(item, "sub.olean"))
         (call,) = j.calls
         self.assertEqual(call["cwd"], "/w")
         self.assertIs(call["seccomp"], False)                                     # Lean needs threads; documented gap
         self.assertEqual(call["timeout"], C.ITEM_TIMEOUT)
+        self.assertIsInstance(call["limits"], dict)
+        self.assertGreaterEqual(call["limits"]["as_bytes"], 64 << 30)
+        self.assertEqual(diag["exit"], 0)
         rw = [(src, dst) for src, dst, w in call["binds"] if w]
         self.assertEqual(rw, [(os.path.join(item, "jail"), "/w")])               # /w is the only writable place
         self.assertNotIn("lake", " ".join(call["cmd"]))
         self.assertFalse(os.path.exists(os.path.join(item, "sub.lean")))          # the jail's directory is not the trusted one
         self.assertTrue(os.path.exists(os.path.join(item, "jail", "sub.lean")))
         self.assertEqual(self.rd(os.path.join(item, "jail", "sub.lean")), C.compose(self.STMT, "rfl")[0])
+        diag_fail = {}
+        item2 = tempfile.mkdtemp(dir=self.work)
+        self.assertIsNone(C.phase1("x", t, item2, self.jail(lambda b, c: self.result(134, b"", b"oom")), diag=diag_fail))
+        self.assertEqual(diag_fail, {"exit": 134, "stderr_tail": "oom"})
 
     def test_network_needs_bubblewrap(self):
         import types

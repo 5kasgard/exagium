@@ -27,18 +27,30 @@ sockets) cannot give 'no network', so the checker refuses to run unless bubblewr
 the project and safe_verify come from lean_source.CACHE (tasks/build.py --only minif2f_lean); if they are missing the
 checker fails closed.
 """
-import concurrent.futures as cf, hashlib, json, os, re, shutil, stat, subprocess, sys, tempfile, threading
+import concurrent.futures as cf, hashlib, json, os, re, resource, shutil, stat, subprocess, sys, tempfile, threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lean_source as S  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OLEAN_CAP = 16 * 1024 * 1024   # bytes of sub.olean that may cross back from the jail: loop/timer.c's 16 MiB output cap (K147)
+# K127 run 46842524263 measured 9.5 GiB of Mathlib .olean files (mmap-ed into virtual address space by lean), and
+# CI run 47639247637 showed runner/jail.py's 8 GiB RLIMIT_AS aborted phase-1 lean during import before elaboration.
+# Lean 4's allocator/mmap reserves multi-GiB virtual arenas while physical RAM stays bounded by the runner VM.
+LEAN_LIMITS = dict(as_bytes=64 << 30, fsize=1 << 30, nofile=4096)
 TARGET_TIMEOUT = 120   # seconds: compiling a trusted statement (outside the jail)
 VERIFY_TIMEOUT = 120   # seconds: safe_verify imports Mathlib twice and replays both files
 PASSED = "SafeVerify check passed."   # safe_verify's own last line (Main.lean at the pinned commit), on stderr
 LOCK = threading.RLock()
 STATE = {"jail": None, "ready": False, "tools": None}
+
+
+def _lean_limits():
+    lim = dict(LEAN_LIMITS)
+    _, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    if hard > 0:
+        lim["nofile"] = min(lim["nofile"], hard)
+    return lim
 
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 WORKERS = 4            # GitHub's standard Linux runner has 4 CPUs
@@ -199,8 +211,9 @@ def phase1_command(tools):
     if tools["ld_library_path"]:
         env.append("LD_LIBRARY_PATH=" + tools["ld_library_path"])
     cmd = ["/usr/bin/env", *env, tools["lean"], "-o", "/w/sub.olean", "/w/sub.lean"]
+    ld_dirs = [d for d in (tools["ld_library_path"] or "").split(os.pathsep) if os.path.isabs(d) and os.path.isdir(d)]
     ro = []
-    for p in [tools["sysroot"], *tools["lean_path"]]:
+    for p in [tools["sysroot"], *tools["lean_path"], *ld_dirs]:
         if p not in ro:
             ro.append(p)
     return cmd, [(p, p, False) for p in ro]
@@ -235,7 +248,7 @@ def take_olean(src, dst, cap=OLEAN_CAP):
     return True
 
 
-def phase1(text, tools, item, jail=None):
+def phase1(text, tools, item, jail=None, diag=None):
     """Compile TEXT in the jail; -> path of a trusted copy of sub.olean in ITEM, or None. The jail's stdout, stderr and
     exit code are never used to grant anything (a non-zero exit only refuses: a failed compile has no proof to check)."""
     J = jail or ensure_jail()
@@ -245,9 +258,16 @@ def phase1(text, tools, item, jail=None):
         f.write(text)
     cmd, binds = phase1_command(tools)
     try:
-        r = J.jail(cmd, [(box, "/w", True)] + binds, ITEM_TIMEOUT, cwd="/w", seccomp=False)
+        r = J.jail(cmd, [(box, "/w", True)] + binds, ITEM_TIMEOUT, cwd="/w", seccomp=False, limits=_lean_limits())
     except subprocess.TimeoutExpired:
+        if isinstance(diag, dict):
+            diag["exit"] = "timeout"
+            diag["stderr_tail"] = ""
         return None
+    if isinstance(diag, dict):
+        diag["exit"] = r.returncode
+        err = r.stderr.decode(errors="replace") if isinstance(r.stderr, bytes) else str(r.stderr or "")
+        diag["stderr_tail"] = err[-400:]
     if r.returncode != 0:
         return None
     dst = os.path.join(item, "sub.olean")   # outside the jail's directory

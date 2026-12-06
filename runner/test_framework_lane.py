@@ -161,9 +161,9 @@ class _LocalSandbox:
     def __init__(self):
         self.calls = []
 
-    def jail(self, cmd, binds, timeout, cwd="/w", seccomp=True):
+    def jail(self, cmd, binds, timeout, cwd="/w", seccomp=True, limits=None):
         self.calls.append({"cmd": list(cmd), "binds": list(binds), "seccomp": seccomp,
-                           "pythonpath": L.ENV.get("PYTHONPATH")})
+                           "limits": limits, "pythonpath": L.ENV.get("PYTHONPATH")})
         where = {dst: (src, rw) for src, dst, rw in binds}
 
         def translate(val):

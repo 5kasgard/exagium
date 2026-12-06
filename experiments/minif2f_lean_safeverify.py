@@ -71,7 +71,8 @@ def probe(C, tools, stmt, proof, work):
     """Phase 1 alone on compose(stmt, proof): what the jail left behind (marker files it wrote, whether an olean came back)."""
     item = tempfile.mkdtemp(prefix="probe-", dir=work)
     try:
-        sub = C.phase1(C.compose(stmt, proof)[0], tools, item)
+        diag = {}
+        sub = C.phase1(C.compose(stmt, proof)[0], tools, item, diag=diag)
         marks = {}
         for f in ("ran.txt", "net.txt"):
             p = os.path.join(item, "jail", f)
@@ -79,7 +80,8 @@ def probe(C, tools, stmt, proof, work):
             if os.path.isfile(p):
                 with open(p, encoding="utf-8", errors="replace") as fh:
                     marks[f] = fh.read(64)
-        return {"olean": sub is not None, "olean_bytes": os.path.getsize(sub) if sub else None, "markers": marks}
+        return {"olean": sub is not None, "olean_bytes": os.path.getsize(sub) if sub else None,
+                "markers": marks, "exit": diag.get("exit"), "stderr_tail": diag.get("stderr_tail")}
     finally:
         shutil.rmtree(item, ignore_errors=True)
 
