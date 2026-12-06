@@ -1,0 +1,12 @@
+FAILED: prop-47621651829-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 194, in <module>
+    main()
+  File "/w/train.py", line 140, in main
+    grads = backward(xb, yb, params, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 57, in backward
+    p[np.arange(N), y] -= 1
+    ~^^^^^^^^^^^^^^^^^
+IndexError: index 21 is out of bounds for axis 1 with size 16
+
