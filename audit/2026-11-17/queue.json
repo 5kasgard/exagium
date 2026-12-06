@@ -40164,7 +40164,7 @@
    "id": "K182",
    "title": "P20a-1c: Pure parser of one call-log line into a per-call cost record, with no attempt join",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T10:51:36Z",
@@ -40210,16 +40210,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/398",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47640710954",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47640710954",
+     "at": "2026-12-06T10:53:45Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "2e5c7fb06b99ea41",
-   "work_types_at": "2026-12-06T10:51:47Z",
-   "claimed_by": "worker-47640710954",
-   "claimed_at": "2026-12-06T10:52:12Z",
-   "lease_until": "2026-12-06T12:52:12Z"
+   "work_types_at": "2026-12-06T10:51:47Z"
   },
   {
    "id": "K183",
