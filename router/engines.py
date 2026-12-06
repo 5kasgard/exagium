@@ -16,6 +16,18 @@ def schema_response_format(name, schema):
             "json_schema": {"name": name, "schema": schema, "strict": True}}
 
 
+def fits_context(prompt_chars, max_tokens, context_tokens):
+    """Pure pre-call check: None when the estimated token use fits a declared context limit, else a reason."""
+    if prompt_chars < 0 or max_tokens < 0 or (context_tokens is not None and context_tokens < 0):
+        raise ValueError("prompt_chars, max_tokens and context_tokens must be non-negative")
+    if context_tokens is None:
+        return None
+    estimated = (prompt_chars + 2) // 3 + max_tokens
+    if estimated > context_tokens:
+        return f"estimated {estimated} tokens (prompt {prompt_chars} chars / 3 + max_tokens {max_tokens}) exceeds context limit {context_tokens}"
+    return None
+
+
 TIMEOUT = 180
 # Groq sits behind Cloudflare, which refuses Python's default "Python-urllib/3.x" User-Agent with 403 "error
 # code: 1010" before any key is checked (reproduced 2026-11-18: same URL, named agent -> 401 without a key).

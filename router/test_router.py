@@ -493,5 +493,26 @@ class ClaimControlProbe(unittest.TestCase):
         self.assertTrue(all(r["drop_ok"] for r in rows))
 
 
+class FitsContext(unittest.TestCase):
+    """ITEM K180: pure pre-call check against a declared context limit."""
+
+    def test_under_limit_returns_none(self):
+        self.assertIsNone(engines.fits_context(300, 100, 1000))
+
+    def test_over_limit_reason_names_both_numbers(self):
+        reason = engines.fits_context(3000, 100, 1000)
+        self.assertIn("1100", reason)
+        self.assertIn("1000", reason)
+        self.assertIn("context", reason.lower())
+
+    def test_no_declared_limit_returns_none(self):
+        self.assertIsNone(engines.fits_context(10 ** 9, 10 ** 9, None))
+
+    def test_negative_inputs_raise(self):
+        for args in ((-1, 0, 10), (0, -1, 10), (0, 0, -1)):
+            with self.assertRaises(ValueError):
+                engines.fits_context(*args)
+
+
 if __name__ == "__main__":
     unittest.main()
