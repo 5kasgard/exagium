@@ -1,0 +1,6 @@
+FAILED: prop-47611603797-1 on text: train.py exited 1:
+  File "/w/train.py", line 142
+    dr = dh_tilde[:, None] * (Wh[E:, :].T @ (dh_tilde * (1 - r * r)?))  # WRONG: need proper chain rule
+                                                                   ^
+SyntaxError: invalid syntax
+
