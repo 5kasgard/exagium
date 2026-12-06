@@ -1,0 +1,16 @@
+FAILED: prop-47710722224-1 on text: train.py exited 1:
+Trying config {'E': 32, 'F': 128, 'lr': 0.001, 'epochs': 80, 'batch': 64, 'l2': 1e-05}
+/w/train.py:79: RuntimeWarning: invalid value encountered in log
+  loss = -np.log(probs[np.arange(B), y] + 1e-12).mean()
+Traceback (most recent call last):
+  File "/w/train.py", line 186, in <module>
+    main()
+  File "/w/train.py", line 164, in main
+    model.train_step(X_train[idx], y_train[idx], cfg["lr"], cfg["l2"])
+  File "/w/train.py", line 124, in train_step
+    self.backward(grad_logits, cache, X, y, l2)
+  File "/w/train.py", line 102, in backward
+    grad_Wc[f, :, k] = np.dot(grad_conv[:, :, f].T, pad_seq[:, k:k+L, :])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: shapes (16,64) and (64,16,32) not aligned: 64 (dim 1) != 16 (dim 1)
+
