@@ -39969,7 +39969,7 @@
    "id": "K181",
    "title": "Share one jail setup (cwd, HOME, visible input files) between count() and timed() in run.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-12-06T07:49:30Z",
@@ -40085,16 +40085,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47635500351",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47635500351",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The changes create separate temporary jail directories for count() and timed(), so the recorded cwd, HOME and visible files differ, failing the test that expects them to be identical"
+     ],
+     "worker": "worker-47635500351",
+     "at": "2026-12-06T10:06:03Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "e14c9b200f9057a2",
-   "work_types_at": "2026-12-06T07:49:38Z",
-   "claimed_by": "worker-47635500351",
-   "claimed_at": "2026-12-06T09:53:48Z",
-   "lease_until": "2026-12-06T11:53:48Z"
+   "work_types_at": "2026-12-06T07:49:38Z"
   }
  ],
  "batches": [
