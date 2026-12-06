@@ -39649,7 +39649,7 @@
    "id": "K179",
    "title": "Add write_allowlist(paths, out_path) to runner/strace_set.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T22:52:00Z",
@@ -39734,6 +39734,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T02:19:57Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #387 not merged: files a person merges, or not the item's own: runner/strace_set.py, runner/test_runner.py; model verdict: reject; model: The diff adds allowlist_from_files, which the item presupposes already exists, so it is an unrequested change, and the test uses tempfile and os without any visible import in test_runner.py, so it may fail; when in doubt, reject.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
