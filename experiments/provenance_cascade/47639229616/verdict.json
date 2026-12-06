@@ -1,0 +1,13 @@
+{
+ "name": "provenance_cascade",
+ "plan": "Build ProvenanceGraph on the real repo (facts/register.json + research/cards/*.md) to record real node/edge counts, and run a planted controlled experiment in a temp copy of the real repo (all real facts, cards, and repo files as live decoys) with one changed fact (multi-hop dependants) and one refuted card claim (multi-hop dependants). Rule, fixed before the run: holds iff misses == 0 and extras <= 1 on both planted cases AND the real-repo graph has non-zero facts and cards; fails otherwise; invalid on missing data or error.",
+ "file": "experiments/provenance_cascade.py",
+ "file_commit": "1655567677f727f345a9c50fdccefc605e366382 2026-12-06T20:31:46+10:00",
+ "content_sha256": "6e1237fb80421c25e6ef60ba1b39c5fe18f2d8df4d50573dd67fdbab08d62397",
+ "started": "2026-12-06T10:35:30Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "Both planted cases pass (0 misses, <=1 extra): real_repo=(365 nodes, 314 edges, 21 facts, 76 cards); changed_fact(misses=0, extras=1); refuted_claim(misses=0, extras=0)"
+ },
+ "finished": "2026-12-06T10:35:31Z"
+}

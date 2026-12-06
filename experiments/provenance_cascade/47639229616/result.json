@@ -1,0 +1,157 @@
+{
+ "real_repo": {
+  "nodes": 365,
+  "edges": 314,
+  "facts": 21,
+  "cards": 76,
+  "claims": 156,
+  "urls": 90,
+  "docs": 15,
+  "items": 5,
+  "targets": 2
+ },
+ "planted_repo": {
+  "nodes": 389,
+  "edges": 341,
+  "facts": 22,
+  "cards": 81,
+  "claims": 162,
+  "urls": 95,
+  "docs": 17,
+  "items": 10,
+  "targets": 2
+ },
+ "changed_fact": {
+  "seed": "fact:planted-dataset",
+  "expected": [
+   "card:R900",
+   "card:R901",
+   "claim:R900#1",
+   "doc:router/planted_eval.py",
+   "doc:worker/planted_train.py",
+   "item:P901",
+   "item:P902"
+  ],
+  "flagged": [
+   "card:R900",
+   "card:R901",
+   "claim:R900#1",
+   "doc:experiments/provenance_cascade.py",
+   "doc:router/planted_eval.py",
+   "doc:worker/planted_train.py",
+   "item:P901",
+   "item:P902"
+  ],
+  "misses": [],
+  "extras": [
+   "doc:experiments/provenance_cascade.py"
+  ],
+  "miss_count": 0,
+  "extra_count": 1,
+  "decoy_hits": [],
+  "paths": {
+   "card:R900": [
+    "fact:planted-dataset",
+    "claim:R900#1",
+    "card:R900"
+   ],
+   "card:R901": [
+    "fact:planted-dataset",
+    "claim:R900#1",
+    "card:R900",
+    "card:R901"
+   ],
+   "claim:R900#1": [
+    "fact:planted-dataset",
+    "claim:R900#1"
+   ],
+   "doc:experiments/provenance_cascade.py": [
+    "fact:planted-dataset",
+    "doc:experiments/provenance_cascade.py"
+   ],
+   "doc:router/planted_eval.py": [
+    "fact:planted-dataset",
+    "claim:R900#1",
+    "card:R900",
+    "doc:router/planted_eval.py"
+   ],
+   "doc:worker/planted_train.py": [
+    "fact:planted-dataset",
+    "doc:worker/planted_train.py"
+   ],
+   "item:P901": [
+    "fact:planted-dataset",
+    "item:P901"
+   ],
+   "item:P902": [
+    "fact:planted-dataset",
+    "claim:R900#1",
+    "card:R900",
+    "item:P902"
+   ]
+  }
+ },
+ "refuted_claim": {
+  "seed": "claim:R800#1",
+  "expected": [
+   "card:R800",
+   "card:R801",
+   "card:R802",
+   "claim:R802#1",
+   "item:P801",
+   "item:P802",
+   "item:P803"
+  ],
+  "flagged": [
+   "card:R800",
+   "card:R801",
+   "card:R802",
+   "claim:R802#1",
+   "item:P801",
+   "item:P802",
+   "item:P803"
+  ],
+  "misses": [],
+  "extras": [],
+  "miss_count": 0,
+  "extra_count": 0,
+  "decoy_hits": [],
+  "paths": {
+   "card:R800": [
+    "claim:R800#1",
+    "card:R800"
+   ],
+   "card:R801": [
+    "claim:R800#1",
+    "card:R800",
+    "card:R801"
+   ],
+   "card:R802": [
+    "claim:R800#1",
+    "claim:R802#1",
+    "card:R802"
+   ],
+   "claim:R802#1": [
+    "claim:R800#1",
+    "claim:R802#1"
+   ],
+   "item:P801": [
+    "claim:R800#1",
+    "card:R800",
+    "item:P801"
+   ],
+   "item:P802": [
+    "claim:R800#1",
+    "card:R800",
+    "card:R801",
+    "item:P802"
+   ],
+   "item:P803": [
+    "claim:R800#1",
+    "claim:R802#1",
+    "card:R802",
+    "item:P803"
+   ]
+  }
+ }
+}
