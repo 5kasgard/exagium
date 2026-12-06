@@ -1,0 +1,9 @@
+FAILED: prop-47661498987-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    grad_V = z.T @ A - (z * z).T @ V + L2 * V
+                       ~~~~~~~~~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 108 is different from 64)
+
