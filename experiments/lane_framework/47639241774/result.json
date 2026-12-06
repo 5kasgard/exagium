@@ -1,0 +1,36 @@
+{
+ "jail_mode": "bwrap",
+ "exit": 0,
+ "outer_wall_s": 13.022291421890259,
+ "stderr_tail": "",
+ "probe": {
+  "stages": [
+   "import",
+   "fit",
+   "predict"
+  ],
+  "sklearn_from": "/sk/sklearn/__init__.py",
+  "sklearn": "1.9.1",
+  "dev_accuracy": 0.8344848764010441,
+  "wall_s": 0.6946699619293213,
+  "maxrss_kb": 129724
+ },
+ "rows": 1000,
+ "dev_items": 6513,
+ "label_gbdt_dev": 0.866421004145555,
+ "jail_check": "{'mode': 'bwrap', 'limits': {'as_bytes': 8589934592, 'fsize': 1073741824, 'nofile': 256}, 'seccomp_on_candidates': True, 'compile_jailed': True, 'counter_filtered': True, 'disable_userns': True, 'tmpfs_size': 2147483648}",
+ "runner_e2e": {
+  "ok": true,
+  "exit": 0,
+  "lane": "framework",
+  "instructions": null,
+  "wall_s": 0.6799410875,
+  "maxrss_kb": 130444,
+  "mean": 0.8400122831260556,
+  "lanes": [
+   "framework",
+   "pure"
+  ],
+  "contract_unchanged": true
+ }
+}

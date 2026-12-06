@@ -1,0 +1,13 @@
+{
+ "name": "lane_framework",
+ "plan": "Question (library plan, 'measurement lanes'): the pure lane (numpy train, C infer, counted instructions) stays as it is; can a framework lane run CPU frameworks inside the same bwrap jail and runner/run.py contract? Install scikit-learn==1.9.1 into a folder outside the jail (the trusted install step), bind it read-only, and inside runner/jail.py's jail() in bwrap mode (rlimits, seccomp filter, no network, CPU 120 s) verify both: (a) one script in stages: import sklearn; fit HistGradientBoostingClassifier(random_state=0) on the first 1,000 rows of adult's train split; predict adult's dev split; and (b) a minimal framework candidate (train.py + predict.py) running end-to-end through runner/run.py evaluate --framework-dir on adult without modifying any task card or checker. Rule, fixed before the run: holds if jail_mode is bwrap, all three probe stages finish with exit 0, and the runner end-to-end check passes with lane=framework, wall_s >= 0, maxrss_kb > 0, and instructions=null. Fails otherwise; invalid if adult cannot build, install/setup fails, jail check fails, or jail_mode is not bwrap (host precondition missing). Reported, not judged: dev accuracy against label-gbdt's 0.8664, wall seconds, peak memory.",
+ "file": "experiments/lane_framework.py",
+ "file_commit": "c6248c6ef387307e056b5a9fb989a071e714f550 2026-12-06T20:31:49+10:00",
+ "content_sha256": "141ce4e3cc7c768f889be195ae4d9b283795e87fb8c0451ab79cd3e2beddf4e1",
+ "started": "2026-12-06T10:35:32Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "import, fit and predict finished in the jail (bwrap); dev accuracy 0.8344848764010441"
+ },
+ "finished": "2026-12-06T10:38:13Z"
+}
