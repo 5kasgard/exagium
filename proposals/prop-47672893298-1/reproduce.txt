@@ -1,0 +1,12 @@
+FAILED: prop-47672893298-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 295, in <module>
+    main()
+  File "/w/train.py", line 261, in main
+    loss, grads = loss_and_grad(params, xb, yb, C, L)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 163, in loss_and_grad
+    dffn2_w = h.T @ dx_ffn
+              ~~~~^~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 16 is different from 64)
+
