@@ -40386,7 +40386,7 @@
    "id": "K184",
    "title": "P20a-4: Refuse a call whose prompt exceeds a model's declared context, before any request is sent",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T21:03:32Z",
@@ -40414,7 +40414,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-06T21:03:34Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.957; controls 0.996/0.003"
+    }
+   ]
   }
  ],
  "batches": [
