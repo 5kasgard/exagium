@@ -39969,7 +39969,7 @@
    "id": "K181",
    "title": "Share one jail setup (cwd, HOME, visible input files) between count() and timed() in run.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-12-06T07:49:30Z",
@@ -40025,13 +40025,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-06T08:15:25Z",
+     "worker": "worker-47626892231",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "e14c9b200f9057a2",
-   "work_types_at": "2026-12-06T07:49:38Z"
+   "work_types_at": "2026-12-06T07:49:38Z",
+   "claimed_by": "worker-47626892231",
+   "claimed_at": "2026-12-06T08:15:25Z",
+   "lease_until": "2026-12-06T10:15:25Z"
   }
  ],
  "batches": [
