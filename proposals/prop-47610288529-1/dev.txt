@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-47610288529-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:44:18: error: conflicting types for 'pos'; have 'const float *'
+   44 |     const float *pos = tok + (long)C * E;
+      |                  ^~~
+/w/infer.c:32:41: note: previous definition of 'pos' with type 'long int'
+   32 |     long nw, nx = 0, N = atol(argv[3]), pos = 0;
+      |                                         ^~~
+
