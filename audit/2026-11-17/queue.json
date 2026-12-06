@@ -40211,7 +40211,7 @@
    "id": "K182",
    "title": "P20a-1c: Pure parser of one call-log line into a per-call cost record, with no attempt join",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T10:51:36Z",
@@ -40280,6 +40280,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T20:56:08Z",
+     "worker": "antigravity-wave2-2026-12-06",
+     "result": "Superseded by P20a PR #394 (router/workers/cards.py) and mismatched with K183 ('attempt' vs 'attempt_id'; log_usage writes neither); PR #398 closed",
+     "outcome": "park",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
