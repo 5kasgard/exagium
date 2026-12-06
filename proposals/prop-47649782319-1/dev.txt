@@ -1,0 +1,9 @@
+FAILED: prop-47649782319-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 138, in <module>
+    main()
+  File "/w/train.py", line 98, in main
+    grad_conv_w[f, :, 0] = (emb[:, 0:14].transpose(0,2,1) @ g).sum(axis=0)
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 256 is different from 14)
+
