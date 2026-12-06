@@ -16,19 +16,30 @@ from pathlib import Path
 import re
 import sys
 
-URL_RE = re.compile(r"https?://[^\s\])>\"']+")
+URL_RE = re.compile(r"https?://(?:[^\s\])>\"'()]|\([^\s\])>\"'()]*\))+")
 ITEM_RE = re.compile(r"\b([PRQK]\d+[a-z]?)\b")
 PATH_RE = re.compile(
     r"\b(?:[a-zA-Z0-9_.-]+/)+[a-zA-Z0-9_.-]+\b"
     r"|\b[a-zA-Z0-9_.-]+\.(?:py|yml|yaml|json|md|sh|txt)\b"
 )
 CARD_LINK_RE = re.compile(r"research/cards/([A-Za-z0-9_-]+)\.md\b")
+QUOTE_SPAN_RE = re.compile(r'"[^"]*"|“[^”]*”')
 SKIP_DIRS = {".git", "__pycache__", "runs", ".github", "node_modules", ".pytest_cache"}
 SCAN_EXTS = (".py", ".md", ".json", ".yml", ".yaml")
+REPO_SCAN_EXCLUDE_FILES = {"facts/register.json", "facts/provenance.py"}
 
 
 def _clean_url(url: str) -> str:
     return url.rstrip(".,;:")
+
+
+def _strip_urls(text: str) -> str:
+    return URL_RE.sub(" ", text)
+
+
+def _strip_quotes_and_urls(text: str) -> str:
+    no_quotes = QUOTE_SPAN_RE.sub(" ", text)
+    return URL_RE.sub(" ", no_quotes)
 
 
 def _node_kind(node_id: str) -> str:
@@ -37,13 +48,26 @@ def _node_kind(node_id: str) -> str:
     return "unknown"
 
 
-def _normalize_cited_by(entry: str) -> list[str]:
+def _resolve_repo_path(candidate: str, root_path: Path) -> str | None:
+    p = candidate.strip("./")
+    if not p:
+        return None
+    if (root_path / p).exists():
+        return p
+    if "/" not in p:
+        wf = root_path / ".github" / "workflows" / p
+        if wf.is_file():
+            return f".github/workflows/{p}"
+    return None
+
+
+def _normalize_cited_by(entry: str, root_path: Path) -> list[str]:
     """Normalize a facts/register.json cited_by string into doc:/item:/target: node IDs."""
     targets: list[str] = []
     for m in PATH_RE.finditer(entry):
-        p = m.group(0).strip("./")
-        if p:
-            targets.append(f"doc:{p}")
+        resolved = _resolve_repo_path(m.group(0), root_path)
+        if resolved:
+            targets.append(f"doc:{resolved}")
     for m in ITEM_RE.finditer(entry):
         targets.append(f"item:{m.group(1)}")
     if not targets:
@@ -176,7 +200,7 @@ class ProvenanceGraph:
                     graph.add_edge(unode, fnode, "supports")
                     fact_urls.setdefault(u, []).append(fnode)
                 for entry in f.get("cited_by") or []:
-                    for target in _normalize_cited_by(entry):
+                    for target in _normalize_cited_by(entry, root_path):
                         graph.add_edge(fnode, target, "cited_by")
 
         # 2. Load research/cards/*.md
@@ -192,7 +216,12 @@ class ProvenanceGraph:
             else None
         )
         card_combined = (
-            re.compile(r"(?:research/cards/|card:|\b)(" + "|".join(re.escape(cid) for cid in sorted(known_cards, key=len, reverse=True)) + r")(?:\.md)?\b")
+            re.compile(
+                r"(?:research/cards/|card:|(?:\b(?:card|cites|builds on|depends on|see)\s+))("
+                + "|".join(re.escape(cid) for cid in sorted(known_cards, key=len, reverse=True))
+                + r")(?:\.md)?\b",
+                re.IGNORECASE,
+            )
             if known_cards
             else None
         )
@@ -212,7 +241,7 @@ class ProvenanceGraph:
                 if stripped.startswith("## "):
                     section = stripped[3:].strip().lower()
                     continue
-                if stripped.startswith("# ") or stripped.startswith("Made by the queue worker"):
+                if stripped.startswith("# ") or stripped.startswith("Made by the queue worker") or stripped.startswith(">"):
                     continue
 
                 # Explicit Informs: / Targets: metadata lines
@@ -236,15 +265,15 @@ class ProvenanceGraph:
                         graph.add_edge(unode, clnode, "supports")
                         url_to_claims.setdefault(u, []).append((clnode, card_id))
 
-            body = "\n".join(body_lines)
-            # Cross-card citations in card body
+            clean_body = _strip_quotes_and_urls("\n".join(body_lines))
+            # Cross-card citations in card body (outside quotes & URLs)
             if card_combined is not None:
-                for other_cid in set(card_combined.findall(body)):
+                for other_cid in set(card_combined.findall(clean_body)):
                     if other_cid != card_id and other_cid in known_cards:
                         graph.add_edge(f"card:{other_cid}", cnode, "informs")
-            # Fact citations in card body
+            # Fact citations in card body (outside quotes & URLs)
             if fact_combined is not None:
-                for fid in set(fact_combined.findall(body)):
+                for fid in set(fact_combined.findall(clean_body)):
                     if fid in fact_id_set:
                         graph.add_edge(f"fact:{fid}", cnode, "cited_by_card")
 
@@ -266,9 +295,11 @@ class ProvenanceGraph:
                 for fn in sorted(filenames):
                     if not fn.endswith(SCAN_EXTS):
                         continue
+                    if fn.startswith("test_") or fn.endswith("_test.py"):
+                        continue
                     full_path = Path(dirpath) / fn
                     rel = full_path.relative_to(root_path).as_posix()
-                    if rel == "facts/register.json" or rel.startswith("research/cards/"):
+                    if rel in REPO_SCAN_EXCLUDE_FILES or rel.startswith("research/cards/"):
                         continue
                     try:
                         content = full_path.read_text(encoding="utf-8", errors="ignore")
@@ -280,7 +311,8 @@ class ProvenanceGraph:
                         if cid in known_cards:
                             graph.add_edge(f"card:{cid}", dnode, "informs")
                     if fact_combined is not None:
-                        for fid in set(fact_combined.findall(content)):
+                        content_no_urls = _strip_urls(content)
+                        for fid in set(fact_combined.findall(content_no_urls)):
                             if fid in fact_id_set:
                                 graph.add_edge(f"fact:{fid}", dnode, "cited_in")
 

@@ -1,11 +1,12 @@
 """P26d experiment: derivation-aware provenance graph with revocation/invalidation cascade.
 
 Tests ProvenanceGraph against the real repository and a planted controlled experiment
-with one changed fact and one refuted card claim, each with multi-hop dependants and
-unrelated decoys.
+inside a temporary copy of the real repository (all 21 real facts and 76 real cards
+acting as live decoys), planting one changed fact and one refuted card claim.
 """
 import json
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -14,16 +15,41 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from facts.provenance import ProvenanceGraph  # noqa: E402
+from facts.provenance import ProvenanceGraph, SCAN_EXTS, SKIP_DIRS  # noqa: E402
 
 PLAN = (
     "Build ProvenanceGraph on the real repo (facts/register.json + research/cards/*.md) "
     "to record real node/edge counts, and run a planted controlled experiment in a temp "
-    "copy with one changed fact (multi-hop dependants + decoys) and one refuted card claim "
-    "(multi-hop dependants + decoys). Rule, fixed before the run: holds iff misses == 0 "
-    "and extras <= 1 on both planted cases AND the real-repo graph has non-zero facts and "
-    "cards; fails otherwise; invalid on missing data or error."
+    "copy of the real repo (all real facts, cards, and repo files as live decoys) with "
+    "one changed fact (multi-hop dependants) and one refuted card claim (multi-hop "
+    "dependants). Rule, fixed before the run: holds iff misses == 0 and extras <= 1 on "
+    "both planted cases AND the real-repo graph has non-zero facts and cards; fails "
+    "otherwise; invalid on missing data or error."
 )
+
+
+def _copy_repo_for_experiment(src_root: Path, dst_root: Path) -> None:
+    """Copy real facts, research cards, workflows, and scannable repo files into dst_root."""
+    for dirpath, dirnames, filenames in os.walk(src_root):
+        rel_dir = Path(dirpath).relative_to(src_root)
+        # Keep .github/workflows for path resolution, skip other hidden/heavy dirs
+        if rel_dir == Path("."):
+            dirnames[:] = sorted(
+                d for d in dirnames if d not in (SKIP_DIRS - {".github"})
+            )
+        elif rel_dir == Path(".github"):
+            dirnames[:] = [d for d in dirnames if d == "workflows"]
+        else:
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+
+        out_dir = dst_root / rel_dir
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for fn in filenames:
+            if fn.endswith(SCAN_EXTS) or (rel_dir / fn).as_posix() in {
+                "router/bench4",
+                "router/review/checker-consistency",
+            }:
+                shutil.copy2(Path(dirpath) / fn, out_dir / fn)
 
 
 def _eval_case(graph: ProvenanceGraph, seed: str, expected: set[str], decoys: set[str]) -> dict:
@@ -50,33 +76,29 @@ def run() -> dict:
     real_graph = ProvenanceGraph.from_repo(REPO_ROOT)
     real_summary = real_graph.summary()
 
-    # 2. Planted controlled experiment in an isolated temp copy
+    # 2. Planted controlled experiment in a temp copy of the real repo
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "facts").mkdir()
-        (root / "research" / "cards").mkdir(parents=True)
-        (root / "worker").mkdir()
-        (root / "router").mkdir()
+        _copy_repo_for_experiment(Path(REPO_ROOT), root)
 
-        register = {
-            "facts": [
-                {
-                    "id": "planted-dataset",
-                    "probe": {"kind": "sha256_url", "url": "https://example.org/planted.csv"},
-                    "value": "abc123",
-                    "recheck_days": 1,
-                    "cited_by": ["worker/train.py", "queue P901"],
-                },
-                {
-                    "id": "decoy-fact",
-                    "probe": {"kind": "tls_valid", "host": "decoy.example.org"},
-                    "value": True,
-                    "recheck_days": 1,
-                    "cited_by": ["worker/decoy.py", "queue P999"],
-                },
-            ]
-        }
-        (root / "facts" / "register.json").write_text(json.dumps(register), encoding="utf-8")
+        # Append planted-dataset fact to the copied real facts/register.json
+        reg_path = root / "facts" / "register.json"
+        register = json.loads(reg_path.read_text(encoding="utf-8"))
+        register["facts"].append(
+            {
+                "id": "planted-dataset",
+                "probe": {"kind": "sha256_url", "url": "https://example.org/planted.csv"},
+                "value": "abc123",
+                "recheck_days": 1,
+                "cited_by": ["worker/planted_train.py", "queue P901"],
+            }
+        )
+        reg_path.write_text(json.dumps(register, indent=1), encoding="utf-8")
+
+        (root / "worker" / "planted_train.py").write_text(
+            '"""Planted consumer of planted-dataset."""\n',
+            encoding="utf-8",
+        )
 
         # Card R900 shares the planted-dataset URL and informs P902
         (root / "research" / "cards" / "R900.md").write_text(
@@ -99,7 +121,7 @@ def run() -> dict:
             encoding="utf-8",
         )
         # Repo file referencing research/cards/R900.md
-        (root / "router" / "eval.py").write_text(
+        (root / "router" / "planted_eval.py").write_text(
             '"""Uses research/cards/R900.md for scoring."""\n',
             encoding="utf-8",
         )
@@ -137,32 +159,23 @@ def run() -> dict:
             "[paper: Retracted, 2024; https://example.org/retracted.pdf]\n",
             encoding="utf-8",
         )
-        # Decoy card R999 completely unrelated
-        (root / "research" / "cards" / "R999.md").write_text(
-            "# Literature card R999: Unrelated decoy\n\n"
-            "Made by the queue worker (P7 in P8).\n\n"
-            "Informs: P998\n\n"
-            "## Reported (1)\n"
-            "- **result**: Unrelated claim. — \"quote\" "
-            "[paper: Decoy, 2025; https://example.org/decoy.pdf]\n",
-            encoding="utf-8",
-        )
 
         planted_graph = ProvenanceGraph.from_repo(root)
+        planted_summary = planted_graph.summary()
 
         changed_fact = _eval_case(
             planted_graph,
             seed="fact:planted-dataset",
             expected={
-                "doc:worker/train.py",
+                "doc:worker/planted_train.py",
                 "item:P901",
                 "claim:R900#1",
                 "card:R900",
                 "item:P902",
                 "card:R901",
-                "doc:router/eval.py",
+                "doc:router/planted_eval.py",
             },
-            decoys={"fact:decoy-fact", "doc:worker/decoy.py", "item:P999", "card:R999", "claim:R999#1", "item:P998"},
+            decoys={"fact:uci-adult-data", "fact:or-decider-free", "card:R1", "card:R2", "claim:R800#1"},
         )
 
         refuted_claim = _eval_case(
@@ -177,11 +190,12 @@ def run() -> dict:
                 "card:R802",
                 "item:P803",
             },
-            decoys={"claim:R800#2", "card:R999", "claim:R999#1", "item:P998", "fact:decoy-fact"},
+            decoys={"claim:R800#2", "card:R1", "card:R2", "fact:uci-adult-data", "card:R900"},
         )
 
     return {
         "real_repo": real_summary,
+        "planted_repo": planted_summary,
         "changed_fact": changed_fact,
         "refuted_claim": refuted_claim,
     }

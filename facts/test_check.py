@@ -101,6 +101,8 @@ class Provenance(unittest.TestCase):
             os.makedirs(os.path.join(d, "facts"))
             os.makedirs(os.path.join(d, "research", "cards"))
             os.makedirs(os.path.join(d, "worker"))
+            with open(os.path.join(d, "worker", "job.py"), "w", encoding="utf-8") as fh:
+                fh.write("# job\n")
             reg = {
                 "facts": [
                     {
@@ -179,6 +181,64 @@ class Provenance(unittest.TestCase):
         self.assertEqual(res["affected"], ["card:B", "item:P1"])
         self.assertEqual(res["paths"]["item:P1"], ["card:A", "item:P1"])
         self.assertEqual(res["paths"]["card:B"], ["card:A", "card:B"])
+
+    def test_false_positive_regressions(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "facts"))
+            os.makedirs(os.path.join(d, "research", "cards"))
+            os.makedirs(os.path.join(d, ".github", "workflows"))
+            os.makedirs(os.path.join(d, "worker"))
+            with open(os.path.join(d, ".github", "workflows", "rerank-arm.yml"), "w", encoding="utf-8") as fh:
+                fh.write("name: rerank\n")
+            with open(os.path.join(d, "worker", "ledger.py"), "w", encoding="utf-8") as fh:
+                fh.write("CAPS = {}\n")
+            with open(os.path.join(d, "worker", "test_worker.py"), "w", encoding="utf-8") as fh:
+                fh.write('FACT = "decoy"\n')
+
+            reg = {
+                "facts": [
+                    {
+                        "id": "decoy",
+                        "probe": {"kind": "openrouter_key", "field": "x"},
+                        "value": False,
+                        "cited_by": [
+                            "worker/ledger.py (1,000/day, decides keep/drop live, nvidia/nemotron-3.5-super-vl)",
+                            "rerank-arm.yml reader",
+                        ],
+                    }
+                ]
+            }
+            with open(os.path.join(d, "facts", "register.json"), "w", encoding="utf-8") as fh:
+                json.dump(reg, fh)
+            with open(os.path.join(d, "research", "cards", "R1.md"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "# Literature card R1: Base\n\nMade by the queue worker (P7 in P8).\n\n"
+                    "## Reported (1)\n"
+                    "- **result**: Wiki claim. — \"quote\" [wiki: Foo, 2025; https://en.wikipedia.org/wiki/Foo_(bar)]\n"
+                )
+            with open(os.path.join(d, "research", "cards", "R2.md"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "# Literature card R2: Quotes R1 and URL with decoy\n\nMade by the queue worker (P7 in P8).\n\n"
+                    "> Untrusted R1 mention\n\n"
+                    "## Reported (1)\n"
+                    '- **result**: Result. — "Table R1 shows x." [paper: Decoy, 2025; https://example.org/decoy.pdf]\n'
+                )
+
+            g = provenance.ProvenanceGraph.from_repo(d)
+
+            # Balanced parentheses in Wikipedia URL
+            self.assertIn("url:https://en.wikipedia.org/wiki/Foo_(bar)", g.nodes)
+
+            # No bogus doc:000/day, doc:keep/drop, doc:nvidia/nemotron-3.5-super-vl, test_worker.py, or card:R2
+            f_res = g.invalidate_cascade("fact:decoy")
+            self.assertEqual(
+                f_res["affected"],
+                ["doc:.github/workflows/rerank-arm.yml", "doc:worker/ledger.py"],
+            )
+
+            # Quoted "Table R1" and blockquote "> Untrusted R1" must not link card:R1 -> card:R2
+            r1_res = g.invalidate_cascade("card:R1")
+            self.assertEqual(r1_res["affected"], [])
 
 
 class ProvenanceCascadeRule(unittest.TestCase):
