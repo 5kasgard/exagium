@@ -40300,7 +40300,7 @@
    "id": "K183",
    "title": "P20a-1d: Pure join of graded attempts with parsed call costs, keyed by attempt id",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T10:51:36Z",
@@ -40366,6 +40366,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T20:56:11Z",
+     "worker": "antigravity-wave2-2026-12-06",
+     "result": "Superseded by P20a PR #394 and mismatched key 'attempt_id' vs K182's 'attempt' (0% match rate) + test_workers.py conflict; PR #399 closed",
+     "outcome": "park",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
