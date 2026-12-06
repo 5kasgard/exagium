@@ -106,6 +106,31 @@ def edge_counts(db):
     return dict(db.execute("select rel, count(*) from edges group by 1 order by 2 desc, 1"))
 
 
+def authors(db):
+    n_cards = db.execute("select count(*) from author_cards").fetchone()[0]
+    n_logs = db.execute("select count(*) from contributions").fetchone()[0]
+    rows = db.execute(
+        "select a.id, a.name, a.model, a.provider, a.kind,"
+        " sum(case when e.rel='authored' then 1 else 0 end),"
+        " sum(case when e.rel='verified' then 1 else 0 end),"
+        " sum(case when e.rel='integrated' then 1 else 0 end)"
+        " from author_cards a left join edges e on e.src=a.id"
+        " group by a.id"
+        " order by (sum(case when e.rel in ('authored','verified','integrated') then 1 else 0 end)) desc, a.id"
+    ).fetchall()
+    return {
+        "cards": n_cards,
+        "contributions": n_logs,
+        "by_author": [
+            {"id": i, "name": n, "model": m, "provider": p, "kind": k,
+             "authored": a or 0, "verified": v or 0, "integrated": g or 0}
+            for i, n, m, p, k, a, v, g in rows
+        ],
+    }
+
+
 if __name__ == "__main__":
     db = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else "store/forge.db")
-    print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db), "ledger": ledger(db), "cards": cards(db), "edges": edge_counts(db), "debt": debt(db)}, indent=1))
+    print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db),
+                      "ledger": ledger(db), "cards": cards(db), "authors": authors(db),
+                      "edges": edge_counts(db), "debt": debt(db)}, indent=1))

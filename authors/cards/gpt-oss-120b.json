@@ -1,0 +1,11 @@
+{
+  "id": "author:gpt-oss-120b",
+  "name": "GPT-OSS 120B",
+  "model": "openai/gpt-oss-120b",
+  "provider": "groq,cloudflare",
+  "kind": "llm",
+  "harnesses": ["worker.yml", "review.yml"],
+  "roles": ["drafter", "reader", "reviewer"],
+  "first_seen": "2026-11-18",
+  "source": "README.md:110-112"
+}

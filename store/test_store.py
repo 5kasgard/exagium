@@ -245,7 +245,7 @@ class Ingest(unittest.TestCase):
     def test_rebuild_is_idempotent(self):
         dump = lambda db: {t: sorted(map(repr, db.execute(f"select * from {t}"))) for t in
                            ("node", "edge", "edges", "measure", "ledger_entries", "forecasts", "research_cards",
-                            "skipped")}
+                            "author_cards", "contributions", "skipped")}
         db2 = build.build(self.root, os.path.join(self.root, "forge.db"))  # same path: removed and rewritten
         self.assertEqual(dump(db2), dump(self.db))
         db2.close()
@@ -258,6 +258,97 @@ class Seeds(unittest.TestCase):
         out = seed.build(get=lambda u: raw[u].encode(), today="2026-12-02")
         self.assertEqual([p["id"] for p in out["problems"]], ["hf:robotics", "openml:5"])
         self.assertEqual(len(out["sources"]["openml"]["sha256"]), 64)
+
+
+class Authors(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        r = cls.root = cls.tmp.name
+        write(r, "store/seeds.json", {"problems": []})
+        write(r, "authors/cards/m1.json", {
+            "id": "author:m1", "name": "Model One", "model": "m1", "provider": "p", "kind": "llm",
+            "harnesses": ["h"], "roles": ["author"], "first_seen": "2026-12-06", "source": "s",
+        })
+        write(r, "authors/cards/m2.json", {
+            "id": "author:m2", "name": "Model Two", "model": None, "provider": "p", "kind": "agent-harness",
+            "harnesses": ["h"], "roles": ["verifier"], "first_seen": "2026-12-06", "source": "s",
+        })
+        write(r, "authors/cards/idle.json", {
+            "id": "author:idle", "name": "Idle", "model": "idle", "provider": "p", "kind": "llm",
+            "harnesses": ["h"], "roles": ["coder"], "first_seen": "2026-12-06", "source": "s",
+        })
+        write(r, "authors/cards/bad_id.json", {
+            "id": "author:other", "name": "Bad", "model": "x", "provider": "p", "kind": "llm",
+            "harnesses": ["h"], "roles": ["author"], "first_seen": "2026-12-06", "source": "s",
+        })
+        write(r, "authors/cards/broken.json", "{not json")
+        write(r, "authors/log/2026-12-06-run.json", {
+            "id": "2026-12-06-run",
+            "started_at": "2026-12-06T01:00:00Z",
+            "finished_at": "2026-12-06T02:00:00Z",
+            "harness": "h",
+            "summary": "did x",
+            "participants": [
+                {"author": "author:m1", "role": "author", "targets": ["pr:1", "item:Q1"]},
+                {"author": "author:m2", "role": "verifier", "targets": ["pr:1"]},
+            ],
+            "commits": ["abc"],
+            "files": ["a.py"],
+        })
+        write(r, "authors/log/2026-12-06-unknown.json", {
+            "id": "2026-12-06-unknown",
+            "started_at": "2026-12-06T01:00:00Z",
+            "finished_at": "2026-12-06T02:00:00Z",
+            "harness": "h",
+            "summary": "missing card",
+            "participants": [{"author": "author:ghost", "role": "author", "targets": ["pr:2"]}],
+        })
+        write(r, "authors/log/2026-12-06-wrongname.json", {"id": "2026-12-06-other"})
+        cls.db = build.build(r, os.path.join(r, "forge.db"), ref="nonexistent")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close(); cls.tmp.cleanup()
+
+    def test_author_cards_logs_and_edges(self):
+        self.assertEqual(self.db.execute("select count(*) from author_cards").fetchone()[0], 3)
+        self.assertEqual(self.db.execute("select count(*) from contributions").fetchone()[0], 1)
+        self.assertEqual(
+            self.db.execute("select src, rel, dst, recorded_at from edges where rel in ('authored','verified') order by 1, 3").fetchall(),
+            [("author:m1", "authored", "item:Q1", "2026-12-06T02:00:00Z"),
+             ("author:m1", "authored", "pr:1", "2026-12-06T02:00:00Z"),
+             ("author:m2", "verified", "pr:1", "2026-12-06T02:00:00Z")],
+        )
+        s = query.authors(self.db)
+        self.assertEqual((s["cards"], s["contributions"]), (3, 1))
+
+    def test_author_node_status(self):
+        st = dict(self.db.execute("select id, status from node where axis='author'").fetchall())
+        self.assertEqual(st, {"author:m1": "evaluated", "author:m2": "evaluated", "author:idle": "stubbed"})
+
+    def test_bad_authors_are_debt(self):
+        sk = dict(self.db.execute("select path, reason from skipped where path like 'authors/%'").fetchall())
+        self.assertEqual(sk, {
+            "authors/cards/bad_id.json": "author card id differs from file name",
+            "authors/cards/broken.json": "malformed author card",
+            "authors/log/2026-12-06-unknown.json": "contribution log names unknown author",
+            "authors/log/2026-12-06-wrongname.json": "contribution log id differs from file name",
+        })
+
+    def test_real_repo_authors_ingest_cleanly(self):
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with tempfile.TemporaryDirectory() as d:
+            db = build.build(repo_root, os.path.join(d, "real.db"), ref="nonexistent")
+            try:
+                bad = db.execute("select path, reason from skipped where path like 'authors/%'").fetchall()
+                self.assertEqual(bad, [])
+                neon_edges = db.execute(
+                    "select count(*) from edges where src='author:gemini-neon' and rel='authored'"
+                ).fetchone()[0]
+                self.assertEqual(neon_edges, 15)
+            finally:
+                db.close()
 
 
 if __name__ == "__main__":

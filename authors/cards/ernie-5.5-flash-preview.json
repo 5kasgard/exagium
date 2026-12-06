@@ -1,0 +1,11 @@
+{
+  "id": "author:ernie-5.5-flash-preview",
+  "name": "ERNIE 5.5 Flash Preview",
+  "model": "baidu/ernie-5.5-flash-preview:free",
+  "provider": "openrouter",
+  "kind": "llm",
+  "harnesses": ["LobeHub/forge-act", "OpenHands/bench6"],
+  "roles": ["reviewer", "coder"],
+  "first_seen": "2026-11-28",
+  "source": "issue #264; router/bench6/pilot/results/2026-12-06-ernie.md"
+}

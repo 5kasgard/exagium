@@ -19,10 +19,12 @@ Tables
                                                 forecast sentences found in plan text (no structured field exists),
                                                 joined to the plan's verdict where one exists
   research_cards(id, title, made_by, judged_by_claude, claims, claims_dropped, sources_read, urls, items, file)
-  edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger and card links
-                                                (part evaluates task, verdict grades plan, card informs item ...)
+  author_cards(id, name, model, provider, kind, harnesses, roles, first_seen, source, file)
+  contributions(id, started_at, finished_at, harness, session_ref, summary, participants, commits, files, file)
+  edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger, card, and author links
+                                                (part evaluates task, verdict grades plan, card informs item, author authored/verified/integrated ...)
 Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never scored),
-evaluated (has a measure). Grow and prune rules come later, from measured spread (forge-library doc).
+evaluated (has a measure, or for author nodes has a contribution link). Grow and prune rules come later, from measured spread (forge-library doc).
 """
 import argparse
 import base64
@@ -57,6 +59,10 @@ create table forecasts(plan_seq int, text text, value real, predicted_outcome in
                        verdict_outcome text, actual real, abs_error real);
 create table research_cards(id text primary key, title text, made_by text, judged_by_claude int, claims int,
                             claims_dropped int, sources_read int, urls int, items text, file text);
+create table author_cards(id text primary key, name text, model text, provider text, kind text,
+                          harnesses text, roles text, first_seen text, source text, file text);
+create table contributions(id text primary key, started_at text, finished_at text, harness text,
+                           session_ref text, summary text, participants int, commits int, files int, file text);
 create table edges(src text, rel text, dst text, source text, recorded_at text);
 create index edges_k on edges(rel, src, dst);
 create index item_run on item(run, task, split, idx);
@@ -283,6 +289,86 @@ def ingest_cards(db, repo):
             db.execute("insert into edges values (?,?,?,?,?)", (f"card:{cid}", "informs", f"item:{i}", rel, None))
 
 
+ROLE_REL = {"author": "authored", "verifier": "verified", "integrator": "integrated"}
+
+
+def _nonempty_str(x):
+    return isinstance(x, str) and bool(x.strip())
+
+
+def _str_list(x, nonempty=True):
+    return isinstance(x, list) and (not nonempty or len(x) > 0) and all(_nonempty_str(v) for v in x)
+
+
+def ingest_authors(db, repo):
+    known = set()
+    for f in sorted(glob.glob(os.path.join(repo, "authors/cards/*.json"))):
+        rel = os.path.relpath(f, repo)
+        stem = os.path.basename(f)[:-5]
+        try:
+            c = load(f)
+        except ValueError:
+            db.execute("insert into skipped values (?,?)", (rel, "malformed author card")); continue
+        if not isinstance(c, dict) or not _nonempty_str(c.get("id")):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed author card")); continue
+        cid = c["id"]
+        if cid != f"author:{stem}":
+            db.execute("insert into skipped values (?,?)", (rel, "author card id differs from file name")); continue
+        if not (all(_nonempty_str(c.get(k)) for k in ("name", "provider", "kind", "first_seen", "source"))
+                and "model" in c and (c["model"] is None or _nonempty_str(c["model"]))
+                and _str_list(c.get("harnesses")) and _str_list(c.get("roles"))):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed author card")); continue
+        known.add(cid)
+        node(db, cid, "author", c["kind"], None, rel)
+        db.execute("insert into author_cards values (?,?,?,?,?,?,?,?,?,?)",
+                   (cid, c["name"], c["model"], c["provider"], c["kind"],
+                    ",".join(c["harnesses"]), ",".join(c["roles"]), c["first_seen"], c["source"], rel))
+
+    for f in sorted(glob.glob(os.path.join(repo, "authors/log/*.json"))):
+        rel = os.path.relpath(f, repo)
+        stem = os.path.basename(f)[:-5]
+        try:
+            log = load(f)
+        except ValueError:
+            db.execute("insert into skipped values (?,?)", (rel, "malformed contribution log")); continue
+        if not isinstance(log, dict) or not _nonempty_str(log.get("id")):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed contribution log")); continue
+        lid = log["id"]
+        if lid != stem:
+            db.execute("insert into skipped values (?,?)", (rel, "contribution log id differs from file name")); continue
+        commits = [] if log.get("commits") is None else log.get("commits")
+        files = [] if log.get("files") is None else log.get("files")
+        sref = log.get("session_ref")
+        parts = log.get("participants")
+        if not (all(_nonempty_str(log.get(k)) for k in ("started_at", "finished_at", "harness", "summary"))
+                and (sref is None or _nonempty_str(sref))
+                and _str_list(commits, nonempty=False) and _str_list(files, nonempty=False)
+                and isinstance(parts, list) and len(parts) > 0):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed contribution log")); continue
+        bad_shape = False
+        unknown_author = False
+        for p in parts:
+            if not (isinstance(p, dict) and _nonempty_str(p.get("author"))
+                    and p.get("role") in ROLE_REL and _str_list(p.get("targets"))):
+                bad_shape = True
+                break
+            if p["author"] not in known:
+                unknown_author = True
+                break
+        if bad_shape:
+            db.execute("insert into skipped values (?,?)", (rel, "malformed contribution log")); continue
+        if unknown_author:
+            db.execute("insert into skipped values (?,?)", (rel, "contribution log names unknown author")); continue
+        db.execute("insert into contributions values (?,?,?,?,?,?,?,?,?,?)",
+                   (lid, log["started_at"], log["finished_at"], log["harness"], sref,
+                    log["summary"], len(parts), len(commits), len(files), rel))
+        for p in parts:
+            e_rel = ROLE_REL[p["role"]]
+            for tgt in p["targets"]:
+                db.execute("insert into edges values (?,?,?,?,?)",
+                           (p["author"], e_rel, tgt, rel, log["finished_at"]))
+
+
 def derive_edges(db):
     db.execute("insert into edges select src, rel, dst, source, null from edge")
     db.execute("insert into edges select distinct part, 'evaluates', task, file, null from measure")
@@ -291,6 +377,8 @@ def derive_edges(db):
 def derive_status(db):
     db.execute("update node set status='evaluated' where id in (select part from measure)"
                " or id in (select task from measure)")
+    db.execute("update node set status='evaluated' where axis='author' and id in"
+               " (select src from edges where rel in ('authored', 'verified', 'integrated'))")
     db.execute("update node set status='seeded' where status is null and axis='problem'"
                " and id not in (select dst from edge where rel='instance_of')")
     db.execute("update node set status='stubbed' where status is null")
@@ -308,6 +396,7 @@ def build(repo, out, ref="proposals"):
     ingest_proposals(db, repo, ref)
     ingest_ledger(db, repo)
     ingest_cards(db, repo)
+    ingest_authors(db, repo)
     derive_edges(db)
     derive_status(db)
     db.commit()
@@ -321,5 +410,6 @@ if __name__ == "__main__":
     p.add_argument("--out", default="store/forge.db")
     a = p.parse_args()
     db = build(a.repo, a.out, a.proposals_ref)
-    for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts", "research_cards", "edges"):
+    for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts",
+              "research_cards", "author_cards", "contributions", "edges"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
