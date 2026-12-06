@@ -214,10 +214,12 @@ def ingest_ledger(db, repo):
         if seq in entries:
             db.execute("insert into skipped values (?,?)", (rel, "duplicate ledger seq")); continue
         entries[seq] = (kind, at, body, rel)
+    bad = set()  # verdicts that name no ingested plan: skipped, and kept out of every join below
     for seq, (kind, at, body, rel) in sorted(entries.items()):
         plan = body.get("plan")
         pseq = plan.get("seq") if kind == "verdict" and isinstance(plan, dict) else None
-        if kind == "verdict" and (pseq not in entries or entries[pseq][0] != "plan"):
+        if kind == "verdict" and (not isinstance(pseq, int) or pseq not in entries or entries[pseq][0] != "plan"):
+            bad.add(seq)
             db.execute("insert into skipped values (?,?)", (rel, "verdict names no ingested plan")); continue
         db.execute("insert into ledger_entries values (?,?,?,?,?,?,?,?,?)",
                    (seq, kind, at, body.get("by"), pseq, body.get("outcome"), body.get("verdict_due"),
@@ -227,9 +229,9 @@ def ingest_ledger(db, repo):
             db.execute("insert into edges values (?,?,?,?,?)", (f"plan:{pseq}", "graded_by", f"verdict:{seq}", rel, at))
         elif kind == "orphan":
             m = re.search(r"attested entry (\d+)", str(body.get("reason")))
-            if m and int(m.group(1)) in entries:
+            if m and entries.get(int(m.group(1)), (None,))[0] == "plan":
                 db.execute("insert into edges values (?,?,?,?,?)", (f"orphan:{seq}", "attests", f"plan:{m.group(1)}", rel, at))
-    verdicts = {v[2]["plan"]["seq"]: (s, v) for s, v in entries.items() if v[0] == "verdict"}
+    verdicts = {v[2]["plan"]["seq"]: (s, v) for s, v in entries.items() if v[0] == "verdict" and s not in bad}
     for seq, (kind, at, body, rel) in sorted(entries.items()):
         if kind != "plan":
             continue

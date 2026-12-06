@@ -179,6 +179,8 @@ class Ingest(unittest.TestCase):
         write(r, "ledger/entries/000006.json", plan(6))
         write(r, "ledger/entries/000007.json", "{not json")
         write(r, "ledger/entries/000008.json", verdict(8, 99, "pass"))
+        write(r, "ledger/entries/000010.json", {"seq": 10, "kind": "verdict", "written_at": "2026-12-01T00:00:00Z",
+                                                "body": {"by": "v", "outcome": "pass"}})  # no plan at all
         write(r, "ledger/entries/000009.json", {"seq": 9, "kind": "mystery", "written_at": "z", "body": {}})
         write(r, "research/cards/Q1.md", CARD.format(id="Q1"))
         write(r, "research/cards/R2.md", "no header here\n")
@@ -208,7 +210,8 @@ class Ingest(unittest.TestCase):
         self.assertEqual(dict(self.q("select path, reason from skipped where path like 'ledger/%'")), {
             "ledger/entries/000007.json": "malformed ledger entry",
             "ledger/entries/000008.json": "verdict names no ingested plan",
-            "ledger/entries/000009.json": "unknown ledger kind"})
+            "ledger/entries/000009.json": "unknown ledger kind",
+            "ledger/entries/000010.json": "verdict names no ingested plan"})
 
     def test_research_card_parsed(self):
         self.assertEqual(self.q("select id, title, judged_by_claude, claims, claims_dropped, sources_read, urls, items,"
