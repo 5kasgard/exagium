@@ -15,7 +15,8 @@ Stdlib-only worker capability cards (queue item **P20a**), combining:
   "model": "nvidia/nemotron-3-ultra-550b-a55b",
   "declared": {
     "context_tokens": {"value": null, "source": null},
-    "max_output_tokens": {"value": 16000, "source": "router/slots.py:47,54 (...)"},
+    "max_output_tokens": {"value": null, "source": null},
+    "default_max_tokens": {"value": 16000, "source": "router/slots.py:47,54 (...)"},
     "timeout_s": {"value": 180, "source": "router/engines.py:19 (TIMEOUT = 180)"},
     "daily_calls_cap": {"value": 1000, "source": "worker/ledger.py:25 (...)"},
     "daily_neurons_cap": {"value": null, "source": null},

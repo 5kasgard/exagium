@@ -1,13 +1,16 @@
 """Unit tests for router.workers.cards (P20a)."""
 
+import contextlib
+import io
 import json
-import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from router.workers import cards
 from router.workers.cards import (
     DECLARED_LIMITS,
     build_cards,
@@ -32,9 +35,19 @@ class TestDeclaredLimitsAudit(unittest.TestCase):
 
     def test_p5_nemotron_truncation_evidence_recorded(self):
         nem = DECLARED_LIMITS[("nvidia", "nvidia/nemotron-3-ultra-550b-a55b")]
-        self.assertEqual(nem["max_output_tokens"]["value"], 16000)
+        self.assertIsNone(nem["max_output_tokens"]["value"])
+        self.assertEqual(nem["default_max_tokens"]["value"], 16000)
         self.assertIn("16000", nem["truncation_evidence"]["value"])
         self.assertIn("2026-11-19", nem["truncation_evidence"]["source"])
+
+    def test_caller_default_max_tokens_does_not_block_higher_calls(self):
+        bundle = build_cards()
+        haiku_card = next(
+            c for c in bundle["cards"]
+            if c["pool"] == "anthropic" and c["model"] == "claude-haiku-5-5"
+        )
+        # worker/split.py calls anthropic_call with max_tokens=4000 (> default 2000)
+        self.assertIsNone(check_request(haiku_card, 1000, 4000))
 
 
 class TestWilsonInterval(unittest.TestCase):
@@ -115,12 +128,16 @@ class TestMeasureCalls(unittest.TestCase):
 
 
 class TestBuildCardsAndCheckRequest(unittest.TestCase):
-    def test_build_cards_determinism_and_json_serializable(self):
+    def test_build_cards_determinism_and_pool_cap_inheritance(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "calls.jsonl"
             p.write_text(
-                json.dumps({"engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b",
-                            "ok": True, "status": 200, "latency_s": 1.2, "prompt_chars": 3200}) + "\n",
+                "\n".join([
+                    json.dumps({"engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b",
+                                "ok": True, "status": 200, "latency_s": 1.2, "prompt_chars": 3200}),
+                    json.dumps({"engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free",
+                                "ok": True, "status": 200, "latency_s": 0.4}),
+                ]) + "\n",
                 encoding="utf-8",
             )
             b1 = build_cards([p])
@@ -133,6 +150,12 @@ class TestBuildCardsAndCheckRequest(unittest.TestCase):
         self.assertEqual(nem_card["measured_safe_prompt_chars"], 3200)
         cf_card = next(c for c in b1["cards"] if c["pool"] == "cloudflare")
         self.assertIsNone(cf_card["measured_safe_prompt_chars"])
+        pplx_card = next(
+            c for c in b1["cards"]
+            if c["pool"] == "openrouter" and c["model"] == "perplexity/pplx-decider-v1.3:free"
+        )
+        self.assertEqual(pplx_card["declared"]["daily_calls_cap"]["value"], 500)
+        self.assertIn("worker/ledger.py", pplx_card["declared"]["daily_calls_cap"]["source"])
 
     def test_check_request_fits_and_exceeds(self):
         card = {
@@ -160,6 +183,30 @@ class TestBuildCardsAndCheckRequest(unittest.TestCase):
         self.assertIn("1000", msg_ctx)
         self.assertIn("test:ctx", msg_ctx)
 
+    def test_check_request_uses_k180_fits_context_contract(self):
+        class _FakeEngines:
+            @staticmethod
+            def fits_context(prompt_chars, max_tokens, context_tokens):
+                est = (prompt_chars + 2) // 3 + max_tokens
+                if est > context_tokens:
+                    return f"estimated {est} tokens > context {context_tokens}"
+                return None
+
+        card = {
+            "pool": "test",
+            "model": "m",
+            "declared": {
+                "context_tokens": {"value": 1000, "source": "test:ctx"},
+                "max_output_tokens": {"value": None, "source": None},
+            },
+        }
+        with mock.patch.object(cards, "_engines", _FakeEngines()):
+            self.assertIsNone(check_request(card, 2100, 250))
+            err = check_request(card, 2400, 201)
+            self.assertIsNotNone(err)
+            self.assertIn("1001", err)
+            self.assertIn("test:ctx", err)
+
     def test_check_request_none_limits_and_negative_errors(self):
         card = {
             "pool": "test",
@@ -176,6 +223,13 @@ class TestBuildCardsAndCheckRequest(unittest.TestCase):
             check_request(card, 10, -1)
         with self.assertRaises(ValueError):
             check_request(card, True, 10)
+        bad_ctx_card = {
+            "pool": "test",
+            "model": "m",
+            "declared": {"context_tokens": {"value": -5, "source": "bad"}},
+        }
+        with self.assertRaises(ValueError):
+            check_request(bad_ctx_card, 10, 10)
 
     def test_cli_isolated_json(self):
         repo_root = Path(__file__).resolve().parents[2]
@@ -189,8 +243,6 @@ class TestBuildCardsAndCheckRequest(unittest.TestCase):
         data = json.loads(proc.stdout)
         self.assertIn("cards", data)
         self.assertEqual(data["skipped"], 0)
-        import contextlib
-        import io
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(main(["--json"]), 0)

@@ -26,91 +26,111 @@ def _lim(value: Any, source: str | None) -> dict[str, Any]:
     return {"value": value, "source": source}
 
 
-DECLARED_LIMITS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
-    ("anthropic", "claude-haiku-5-5"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(2000, "router/engines.py:213 (anthropic_call default max_tokens=2000)"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
+_TIMEOUT_LIM = _lim(180, "router/engines.py:19 (TIMEOUT = 180)")
+
+POOL_CAPS: dict[str, dict[str, dict[str, Any]]] = {
+    "anthropic": {
+        "timeout_s": _TIMEOUT_LIM,
         "daily_calls_cap": _lim(200, "worker/ledger.py:28 (CAPS['anthropic']['calls'] = 200)"),
         "daily_neurons_cap": _lim(None, None),
         "rolling_24h_neurons_cap": _lim(None, None),
         "daily_usd_cap": _lim(0.30, "worker/ledger.py:28 (CAPS['anthropic']['usd'] = 0.30)"),
-        "truncation_evidence": _lim(None, None),
     },
-    ("anthropic", "claude-sonnet-5-5"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(2000, "router/engines.py:213 (anthropic_call default max_tokens=2000)"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
-        "daily_calls_cap": _lim(200, "worker/ledger.py:28 (CAPS['anthropic']['calls'] = 200)"),
-        "daily_neurons_cap": _lim(None, None),
-        "rolling_24h_neurons_cap": _lim(None, None),
-        "daily_usd_cap": _lim(0.30, "worker/ledger.py:28 (CAPS['anthropic']['usd'] = 0.30)"),
-        "truncation_evidence": _lim(None, None),
-    },
-    ("cloudflare", "@cf/openai/gpt-oss-120b"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(6000, "router/slots.py:53 (slots.call cloudflare max_tokens=6000)"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
+    "cloudflare": {
+        "timeout_s": _TIMEOUT_LIM,
         "daily_calls_cap": _lim(500, "worker/ledger.py:25 (CAPS['cloudflare']['calls'] = 500)"),
         "daily_neurons_cap": _lim(5000, "worker/ledger.py:25 (CAPS['cloudflare']['neurons'] = 5000, half of 10,000/day)"),
         "rolling_24h_neurons_cap": _lim(9000, "worker/ledger.py:33 (ROLLING_NEURONS = 9000, measured 2026-11-20)"),
         "daily_usd_cap": _lim(None, None),
-        "truncation_evidence": _lim(None, None),
     },
-    ("groq", "openai/gpt-oss-120b"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(16000, "router/slots.py:54 (slots.call compat_call max_tokens=16000)"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
+    "groq": {
+        "timeout_s": _TIMEOUT_LIM,
         "daily_calls_cap": _lim(500, "worker/ledger.py:25 (CAPS['groq']['calls'] = 500, half of 1,000/day)"),
         "daily_neurons_cap": _lim(None, None),
         "rolling_24h_neurons_cap": _lim(None, None),
         "daily_usd_cap": _lim(None, None),
-        "truncation_evidence": _lim(None, None),
     },
-    ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(16000, "router/slots.py:47,54 (NIM reasoning models get max_tokens=16000)"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
+    "nvidia": {
+        "timeout_s": _TIMEOUT_LIM,
         "daily_calls_cap": _lim(1000, "worker/ledger.py:25 (CAPS['nvidia']['calls'] = 1000, owner 2026-11-20)"),
         "daily_neurons_cap": _lim(None, None),
         "rolling_24h_neurons_cap": _lim(None, None),
         "daily_usd_cap": _lim(None, None),
+    },
+    "openrouter": {
+        "timeout_s": _TIMEOUT_LIM,
+        "daily_calls_cap": _lim(500, "worker/ledger.py:26,30-32 (CAPS['openrouter']['calls'] = 500, half of 1,000/day)"),
+        "daily_neurons_cap": _lim(None, None),
+        "rolling_24h_neurons_cap": _lim(None, None),
+        "daily_usd_cap": _lim(None, None),
+    },
+    "openrouter_paid": {
+        "timeout_s": _TIMEOUT_LIM,
+        "daily_calls_cap": _lim(100, "worker/ledger.py:27 (CAPS['openrouter_paid']['calls'] = 100)"),
+        "daily_neurons_cap": _lim(None, None),
+        "rolling_24h_neurons_cap": _lim(None, None),
+        "daily_usd_cap": _lim(0.25, "worker/ledger.py:27 (CAPS['openrouter_paid']['usd'] = 0.25)"),
+    },
+}
+
+
+def _pool_base(pool: str) -> dict[str, dict[str, Any]]:
+    base = {
+        "context_tokens": _lim(None, None),
+        "max_output_tokens": _lim(None, None),
+        "default_max_tokens": _lim(None, None),
+        "timeout_s": _TIMEOUT_LIM,
+        "daily_calls_cap": _lim(None, None),
+        "daily_neurons_cap": _lim(None, None),
+        "rolling_24h_neurons_cap": _lim(None, None),
+        "daily_usd_cap": _lim(None, None),
+        "truncation_evidence": _lim(None, None),
+    }
+    if pool in POOL_CAPS:
+        base.update({k: dict(v) for k, v in POOL_CAPS[pool].items()})
+    return base
+
+
+DECLARED_LIMITS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
+    ("anthropic", "claude-haiku-5-5"): {
+        **_pool_base("anthropic"),
+        "default_max_tokens": _lim(2000, "router/engines.py:213 (anthropic_call default max_tokens=2000)"),
+    },
+    ("anthropic", "claude-sonnet-5-5"): {
+        **_pool_base("anthropic"),
+        "default_max_tokens": _lim(2000, "router/engines.py:213 (anthropic_call default max_tokens=2000)"),
+    },
+    ("cloudflare", "@cf/openai/gpt-oss-120b"): {
+        **_pool_base("cloudflare"),
+        "default_max_tokens": _lim(6000, "router/slots.py:53 (slots.call cloudflare max_tokens=6000)"),
+    },
+    ("groq", "openai/gpt-oss-120b"): {
+        **_pool_base("groq"),
+        "default_max_tokens": _lim(16000, "router/slots.py:54 (slots.call compat_call max_tokens=16000)"),
+    },
+    ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"): {
+        **_pool_base("nvidia"),
+        "default_max_tokens": _lim(16000, "router/slots.py:47,54 (NIM reasoning models get max_tokens=16000)"),
         "truncation_evidence": _lim(
             "cut off (finish_reason='length') at max_tokens=16000; no answer at max_tokens=4000",
             "router/engines.py:175 & router/review/p5-20261119/prompt.md:312 (P5, 2026-11-19); router/slots.py:47 (R1)",
         ),
     },
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(8000, "router/slots.py:53 (slots.call openrouter max_tokens=8000)"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
-        "daily_calls_cap": _lim(500, "worker/ledger.py:26,30-32 (CAPS['openrouter']['calls'] = 500, half of 1,000/day)"),
-        "daily_neurons_cap": _lim(None, None),
-        "rolling_24h_neurons_cap": _lim(None, None),
-        "daily_usd_cap": _lim(None, None),
-        "truncation_evidence": _lim(None, None),
+        **_pool_base("openrouter"),
+        "default_max_tokens": _lim(8000, "router/slots.py:53 (slots.call openrouter max_tokens=8000)"),
     },
     ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(12000, "router/slots.py:50 (slots.call openrouter_paid max_tokens=12000, effort='low')"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
-        "daily_calls_cap": _lim(100, "worker/ledger.py:27 (CAPS['openrouter_paid']['calls'] = 100)"),
-        "daily_neurons_cap": _lim(None, None),
-        "rolling_24h_neurons_cap": _lim(None, None),
-        "daily_usd_cap": _lim(0.25, "worker/ledger.py:27 (CAPS['openrouter_paid']['usd'] = 0.25)"),
+        **_pool_base("openrouter_paid"),
+        "default_max_tokens": _lim(12000, "router/slots.py:50 (slots.call openrouter_paid max_tokens=12000, effort='low')"),
         "truncation_evidence": _lim(
             "spent all 8,000 tokens reasoning on code jobs before effort='low' + max_tokens=12000",
             "router/engines.py:267 & router/slots.py:49 (2026-11-20)",
         ),
     },
     ("openrouter_paid", "z-ai/glm-5.3-flash"): {
-        "context_tokens": _lim(None, None),
-        "max_output_tokens": _lim(12000, "router/slots.py:50 (slots.call openrouter_paid max_tokens=12000, effort='low')"),
-        "timeout_s": _lim(180, "router/engines.py:19 (TIMEOUT = 180)"),
-        "daily_calls_cap": _lim(100, "worker/ledger.py:27 (CAPS['openrouter_paid']['calls'] = 100)"),
-        "daily_neurons_cap": _lim(None, None),
-        "rolling_24h_neurons_cap": _lim(None, None),
-        "daily_usd_cap": _lim(0.25, "worker/ledger.py:27 (CAPS['openrouter_paid']['usd'] = 0.25)"),
+        **_pool_base("openrouter_paid"),
+        "default_max_tokens": _lim(12000, "router/slots.py:50 (slots.call openrouter_paid max_tokens=12000, effort='low')"),
         "truncation_evidence": _lim(
             "spent all 8,000 tokens reasoning on code jobs before effort='low' + max_tokens=12000",
             "router/engines.py:267 & router/slots.py:49 (2026-11-20)",
@@ -285,14 +305,16 @@ def build_cards(
     jsonl_paths: str | os.PathLike[str] | Iterable[str | os.PathLike[str]] = (),
     declared: dict[tuple[str, str], dict[str, dict[str, Any]]] = DECLARED_LIMITS,
 ) -> dict[str, Any]:
-    """Merge declared sourced limits and measured log outcomes into deterministic cards."""
+    """Merge declared sourced limits (inheriting pool caps) and measured outcomes."""
     measured = measure_calls(jsonl_paths) if jsonl_paths else {"by_worker": {}, "skipped": 0}
     by_worker = measured["by_worker"]
     all_keys = sorted(set(declared.keys()) | set(by_worker.keys()))
 
     cards = []
     for pool, model in all_keys:
-        decl = declared.get((pool, model), {})
+        decl = _pool_base(pool)
+        if (pool, model) in declared:
+            decl.update({k: dict(v) for k, v in declared[(pool, model)].items()})
         meas = by_worker.get((pool, model), _empty_measured())
         cards.append(
             {
@@ -307,11 +329,28 @@ def build_cards(
     return {"cards": cards, "skipped": measured["skipped"]}
 
 
-def _fits_context(prompt_chars: int, max_tokens: int, context_tokens: int) -> bool:
+def _check_context_limit(
+    prompt_chars: int,
+    max_tokens: int,
+    context_tokens: int,
+    source: str,
+) -> str | None:
+    if isinstance(context_tokens, bool) or context_tokens < 0:
+        raise ValueError(f"negative context_tokens not allowed: {context_tokens}")
     fn = getattr(_engines, "fits_context", None) if _engines is not None else None
     if callable(fn):
-        return bool(fn(prompt_chars, max_tokens, context_tokens))
-    return (prompt_chars + 2) // 3 + max_tokens <= context_tokens
+        # K180 contract: fits_context returns None when request fits, or reason str when exceeded.
+        reason = fn(prompt_chars, max_tokens, context_tokens)
+        if reason is None:
+            return None
+        return reason if source in reason else f"{reason} (source: {source})"
+    est_tokens = (prompt_chars + 2) // 3 + max_tokens
+    if est_tokens > context_tokens:
+        return (
+            f"estimated {est_tokens} tokens (prompt_chars={prompt_chars}, max_tokens={max_tokens}) "
+            f"exceeds declared context_tokens {context_tokens} (source: {source})"
+        )
+    return None
 
 
 def check_request(card: dict[str, Any], prompt_chars: int, max_tokens: int) -> str | None:
@@ -328,19 +367,18 @@ def check_request(card: dict[str, Any], prompt_chars: int, max_tokens: int) -> s
 
     out_lim = declared.get("max_output_tokens") or {}
     out_val = out_lim.get("value")
-    if out_val is not None and max_tokens > out_val:
-        src = out_lim.get("source") or "unsourced"
-        return f"max_tokens {max_tokens} exceeds declared max_output_tokens {out_val} (source: {src})"
+    if out_val is not None:
+        if isinstance(out_val, bool) or out_val < 0:
+            raise ValueError(f"negative max_output_tokens not allowed: {out_val}")
+        if max_tokens > out_val:
+            src = out_lim.get("source") or "unsourced"
+            return f"max_tokens {max_tokens} exceeds declared max_output_tokens {out_val} (source: {src})"
 
     ctx_lim = declared.get("context_tokens") or {}
     ctx_val = ctx_lim.get("value")
-    if ctx_val is not None and not _fits_context(prompt_chars, max_tokens, ctx_val):
-        est_tokens = (prompt_chars + 2) // 3 + max_tokens
+    if ctx_val is not None:
         src = ctx_lim.get("source") or "unsourced"
-        return (
-            f"estimated {est_tokens} tokens (prompt_chars={prompt_chars}, max_tokens={max_tokens}) "
-            f"exceeds declared context_tokens {ctx_val} (source: {src})"
-        )
+        return _check_context_limit(prompt_chars, max_tokens, ctx_val, src)
 
     return None
 
