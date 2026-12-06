@@ -40237,7 +40237,7 @@
    "id": "K183",
    "title": "P20a-1d: Pure join of graded attempts with parsed call costs, keyed by attempt id",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T10:51:36Z",
@@ -40272,13 +40272,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.953; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-06T10:54:22Z",
+     "worker": "worker-47640890907",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "4dfa0f3f1742e88b",
-   "work_types_at": "2026-12-06T10:51:47Z"
+   "work_types_at": "2026-12-06T10:51:47Z",
+   "claimed_by": "worker-47640890907",
+   "claimed_at": "2026-12-06T10:54:22Z",
+   "lease_until": "2026-12-06T12:54:22Z"
   }
  ],
  "batches": [
