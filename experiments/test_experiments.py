@@ -811,6 +811,8 @@ class SafeVerifyChecker(unittest.TestCase):
 
     def test_phase2_invocation(self):
         C, t = self.C, self.tools
+        self.assertEqual(C.WORKERS, 2)
+        self.assertTrue(hasattr(C.PHASE2_LOCK, "acquire"))
         log = []
         self.assertEqual(self.score("rfl", log=log), 1)
         lean_calls = [c for c in log if c[0][0] == t["lean"]]
