@@ -394,6 +394,23 @@ class StraceAllowlist(unittest.TestCase):
              '[pid  100] <... read resumed> "a", 1) = 1\n')
         self.assertEqual(allowlist([a]), ["read"])
 
+    def test_write_allowlist_union_to_file(self):
+        from strace_set import write_allowlist
+        a = ('[pid  100] openat(AT_FDCWD, "/tmp/x", O_RDONLY) = 3\n'
+             '[pid  100] read(3, "a", 1) = 1\n')
+        b = ('[pid  100] read(3, "a", 1) = 1\n'
+             '[pid  101] close(4) = 0\n')
+        with tempfile.TemporaryDirectory() as d:
+            p1 = os.path.join(d, "a.strace")
+            p2 = os.path.join(d, "b.strace")
+            out = os.path.join(d, "allowed.txt")
+            open(p1, "w").write(a)
+            open(p2, "w").write(b)
+            write_allowlist([p1, p2], out)
+            with open(out) as f:
+                lines = f.read().splitlines()
+        self.assertEqual(lines, ["close", "openat", "read"])
+
 
 if __name__ == "__main__":
     unittest.main()
