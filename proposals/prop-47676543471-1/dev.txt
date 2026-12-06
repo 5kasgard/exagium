@@ -1,0 +1,9 @@
+FAILED: prop-47676543471-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 150, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    y[i] = char_to_idx[chr(y_bytes[i][0])]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+KeyError: '5'
+
