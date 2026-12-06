@@ -39859,7 +39859,7 @@
    "id": "R134",
    "title": "What character-to-token estimation ratios and pre-call context-limit validation patterns are documented in LLM integration guides and open-source routers to pre",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K180",
    "generated_at": "2026-12-06T03:21:58Z",
@@ -39922,6 +39922,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources read were mostly off-topic (economics, financial advice, a vision paper, a context-engineering survey), and the original question bundles a measurable ratio with integration-code validation patterns, so a narrower question about the published ratio is one the literature can answer."
+    },
+    {
+     "at": "2026-12-06T06:22:50Z",
+     "worker": "worker-47617588051",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -39940,7 +39948,10 @@
       "prompt length plus max tokens exceeds context limit error handling"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-47617588051",
+   "claimed_at": "2026-12-06T06:22:50Z",
+   "lease_until": "2026-12-06T08:22:50Z"
   }
  ],
  "batches": [
