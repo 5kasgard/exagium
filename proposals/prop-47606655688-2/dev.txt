@@ -1,0 +1,9 @@
+FAILED: prop-47606655688-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    mapping = cat_maps[j]
+              ~~~~~~~~^^^
+IndexError: list index out of range
+
