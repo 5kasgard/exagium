@@ -39839,6 +39839,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T06:22:23Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #389 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model: The diff adds only fits_context in router/engines.py, computes ceil(prompt_chars/3) + max_tokens via (n+2)//3, returns None or a reason naming both numbers, raises ValueError on negatives, adds tests covering each case, leaves call() untouched, and introduces no network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
