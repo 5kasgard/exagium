@@ -1,0 +1,12 @@
+FAILED: prop-47643866439-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    logits, e, h1, h2 = forward(xb)
+                        ^^^^^^^^^^^
+  File "/w/train.py", line 64, in forward
+    e = embed[:, x_idx.T, :].transpose(1, 0, 2)  # [B, d, D]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
