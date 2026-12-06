@@ -40164,7 +40164,7 @@
    "id": "K182",
    "title": "P20a-1c: Pure parser of one call-log line into a per-call cost record, with no attempt join",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T10:51:36Z",
@@ -40195,7 +40195,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-06T10:51:38Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.961; controls 0.998/0.002"
+    }
+   ]
   },
   {
    "id": "K183",
