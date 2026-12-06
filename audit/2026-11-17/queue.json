@@ -39649,7 +39649,7 @@
    "id": "K179",
    "title": "Add write_allowlist(paths, out_path) to runner/strace_set.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T22:52:00Z",
@@ -39719,16 +39719,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/387",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47596659442",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47596659442",
+     "at": "2026-12-06T02:11:06Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "9dd7f11095110658",
-   "work_types_at": "2026-12-05T22:52:15Z",
-   "claimed_by": "worker-47596659442",
-   "claimed_at": "2026-12-06T02:08:52Z",
-   "lease_until": "2026-12-06T04:08:52Z"
+   "work_types_at": "2026-12-05T22:52:15Z"
   }
  ],
  "batches": [
