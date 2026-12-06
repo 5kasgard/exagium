@@ -1,0 +1,12 @@
+FAILED: prop-47685279339-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 200, in <module>
+    main()
+  File "/w/train.py", line 177, in main
+    acc, init_params = train_eval(X_tr, y_tr, X_va, y_va, E, H, LR, L2, rng_trial)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 55, in train_eval
+    e = emb[xb]  # advanced indexing
+        ~~~^^^^
+IndexError: index 110 is out of bounds for axis 0 with size 16
+
