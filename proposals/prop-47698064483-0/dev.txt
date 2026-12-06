@@ -1,0 +1,9 @@
+FAILED: prop-47698064483-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    term2 = (gz2.T @ (V[:, c, :] * V[:, c, :])) * V[:, c, :]  # d x K? No:
+             ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 64 is different from 51)
+
