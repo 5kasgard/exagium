@@ -53,7 +53,11 @@ def _lean_limits():
     return lim
 
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
-WORKERS = 4            # GitHub's standard Linux runner has 4 CPUs
+# Run 47705084479: WORKERS=4 concurrent safe_verify processes (each importing Mathlib twice and replaying) OOM-killed
+# the 16 GiB ubuntu-24.04 runner VM at 6m02s, whereas phase-1 lean mmaps shared .oleans (run 47000293909). Cap total
+# workers at 2 and serialize phase2 via PHASE2_LOCK so at most 1 safe_verify + 1 lean (~6.5 GiB RSS) run concurrently.
+WORKERS = 2
+PHASE2_LOCK = threading.Lock()
 ITEM_TIMEOUT = 60      # seconds per item: Mathlib import load is seconds (500 statements elaborated in 10.7 s, run 46843018314); Lean heartbeat limits bound each proof
 # A proof is tactics only. Command-level words would let it run commands after the theorem (print a fake axioms line,
 # redefine '#print axioms' with macro_rules, change options): independent review of PR #337, finding 1-2. Refused as
@@ -313,8 +317,9 @@ def safe_verify_ok(returncode, stderr):
 def phase2(target, sub, tools, item):
     """'safe_verify target.olean sub.olean' in a fresh process outside the jail, from the item's directory."""
     try:
-        r = subprocess.run([tools["safe_verify"], "--disallow-partial", target, sub], cwd=item, env=tool_env(tools),
-                           capture_output=True, text=True, errors="replace", timeout=VERIFY_TIMEOUT)
+        with PHASE2_LOCK:
+            r = subprocess.run([tools["safe_verify"], "--disallow-partial", target, sub], cwd=item, env=tool_env(tools),
+                               capture_output=True, text=True, errors="replace", timeout=VERIFY_TIMEOUT)
     except subprocess.TimeoutExpired:
         return 0
     return int(safe_verify_ok(r.returncode, r.stderr))
