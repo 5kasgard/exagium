@@ -1096,5 +1096,92 @@ class Arm64ReproRule(unittest.TestCase):
         self.assertEqual(A.rule({"label-linear": [h, h, None]})["verdict"], "invalid")
 
 
+class TestStagedReplay(unittest.TestCase):
+    def test_synthetic_fixture_online_evalue_passes_while_batch_halving_drops_winners(self):
+        import base64
+        import staged_replay as SR
+
+        n = 160
+        linear = [0] * n
+        # Two Pareto-front winners in the first batch of 16: one accurate+cheaper, one slightly more accurate+pricier.
+        # Plus 14 clearly worse candidates (all 0s -> d = 0, wait: linear=[1]*n gives worse d=-1!).
+        # Use linear = 1 on first 80 items and 0 on last 80 items so bad candidates (all 0) get eliminated at fold 0.
+        linear = [1] * 80 + [0] * 80
+        win_scores = [1] * 160
+        loser_scores = [0] * 160
+
+        def pack_bits(vals):
+            b = bytearray((len(vals) + 7) // 8)
+            for idx, v in enumerate(vals):
+                if v:
+                    b[idx // 8] |= 1 << (idx % 8)
+            return {"n": len(vals), "score_bits": base64.b64encode(bytes(b)).decode("ascii")}
+
+        proposals = []
+        # First batch of 16 contains 2 non-dominated front winners -> batch_halving (keep=0.5 -> 1 survivor after 4 folds) drops one!
+        proposals.append({
+            "name": "prop-1000-0", "task": "optdigits", "valid": True, "beats_linear": True,
+            "mean": 0.99, "se": 0.005, "ir_per_item_with_startup": 500.0, "peritem": pack_bits(win_scores),
+        })
+        proposals.append({
+            "name": "prop-1000-1", "task": "optdigits", "valid": True, "beats_linear": True,
+            "mean": 1.00, "se": 0.005, "ir_per_item_with_startup": 900.0, "peritem": pack_bits(win_scores),
+        })
+        for i in range(2, 104):
+            proposals.append({
+                "name": f"prop-{1000 + i}-0", "task": "optdigits", "valid": False, "beats_linear": False,
+                "mean": 0.0, "se": 0.01, "ir_per_item_with_startup": 100.0, "scores": loser_scores,
+            })
+
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+            json.dump({"linear": {"optdigits": linear}, "proposals": proposals}, tf)
+            fpath = tf.name
+        try:
+            old = os.environ.get("EXAGIUM_STAGED_FIXTURE")
+            os.environ["EXAGIUM_STAGED_FIXTURE"] = fpath
+            try:
+                res = SR.run()
+            finally:
+                if old is None:
+                    os.environ.pop("EXAGIUM_STAGED_FIXTURE", None)
+                else:
+                    os.environ["EXAGIUM_STAGED_FIXTURE"] = old
+        finally:
+            os.unlink(fpath)
+
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(res["total_proposals"], 104)
+        self.assertEqual(res["front_names"], ["prop-1000-0", "prop-1000-1"])
+        bh = res["protocols"]["batch_halving"]
+        oe = res["protocols"]["online_evalue"]
+        self.assertLess(bh["front_recall"], 1.0)     # batch_halving drops one of two front winners in batch 0
+        self.assertEqual(oe["front_recall"], 1.0)    # online_evalue keeps both front winners
+        self.assertEqual(oe["beats_linear_recall"], 1.0)
+        self.assertLessEqual(oe["cost_ratio"], 0.60)
+        v = SR.rule(res)
+        self.assertEqual(v["verdict"], "holds")
+        self.assertIn("online_evalue", v["why"])
+
+    def test_invalid_when_under_100_proposals(self):
+        import staged_replay as SR
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+            json.dump({"linear": {"optdigits": [0, 1] * 8}, "proposals": []}, tf)
+            fpath = tf.name
+        try:
+            old = os.environ.get("EXAGIUM_STAGED_FIXTURE")
+            os.environ["EXAGIUM_STAGED_FIXTURE"] = fpath
+            try:
+                res = SR.run()
+            finally:
+                if old is None:
+                    os.environ.pop("EXAGIUM_STAGED_FIXTURE", None)
+                else:
+                    os.environ["EXAGIUM_STAGED_FIXTURE"] = old
+        finally:
+            os.unlink(fpath)
+        self.assertEqual(res["status"], "invalid")
+        self.assertEqual(SR.rule(res)["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
