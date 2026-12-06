@@ -39969,7 +39969,7 @@
    "id": "K181",
    "title": "Share one jail setup (cwd, HOME, visible input files) between count() and timed() in run.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-12-06T07:49:30Z",
@@ -39985,7 +39985,7 @@
     "runner/run.py",
     "runner/test_runner.py"
    ],
-   "next": "In runner/run.py, add one helper that builds the jail for a single run: a fresh temp directory used as both cwd and HOME, holding only copies of the candidate's input files for that run. Make count() and timed() both call this helper instead of setting cwd, HOME or the input files themselves. Keep their return values unchanged. Test in runner/test_runner.py: stub the jail launcher so it records cwd, HOME and the sorted list of visible files, then run count() and timed() on the same candidate and input and assert the two recorded setups are equal.",
+   "next": "In runner/run.py, add one helper that builds the jail for a single run: a fresh temp directory used as both cwd and HOME, holding only copies of the candidate's input files for that run. Make count() and timed() both call this helper instead of setting cwd, HOME or the input files themselves. Keep their return values unchanged. Test in runner/test_runner.py: stub the jail launcher so it records cwd, HOME and the sorted list of visible files, then run count() and timed() on the same candidate and input and assert the two recorded setups are equal. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q79",
     "worker/split.py"
@@ -40048,6 +40048,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-06T09:27:57Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
