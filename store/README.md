@@ -24,8 +24,13 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   card names a queue item (P-number) today; the id (Q73, R11) is a question id, linked as `card -> informs -> queue:ID`.
   Cards without the header, or whose header id differs from the file name, go to `skipped`.
 - **Edges:** `edges(src, rel, dst, source, recorded_at)` holds every `edge` row plus `part evaluates task` (from measures),
-  `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`. `recorded_at` is the
-  ledger entry's `written_at`, null where the source has no timestamp. Graph views (P21) can read this one table.
+  `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`, and
+  `author authored|verified|integrated target`. `recorded_at` is the ledger entry's `written_at` or contribution's
+  `finished_at`, null where the source has no timestamp. Graph views (P21) can read this one table.
+- **Authors:** `authors/cards/*.json` become `author_cards` (`author:<slug>`, `model` or `null`, `provider`, `kind`,
+  `harnesses`, `roles`, `first_seen`, `source`) and `authors/log/*.json` become `contributions` plus typed
+  `authored`, `verified`, and `integrated` edges. Invalid cards, logs, or references to unknown author cards go to
+  `skipped`.
 - **Not yet:** experiment results (`experiments/`), router benches, per-item scores of proposals (not kept on the proposals
   branch), `derived_from` / `distilled_into` between parts (no lineage metadata is committed to read), calibration over
   forecasts (too few), structured forecast fields in the ledger.

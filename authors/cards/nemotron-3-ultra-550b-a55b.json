@@ -1,0 +1,11 @@
+{
+  "id": "author:nemotron-3-ultra-550b-a55b",
+  "name": "Nemotron 3 Ultra 550B A55B",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "provider": "nvidia",
+  "kind": "llm",
+  "harnesses": ["propose.yml", "worker.yml", "OpenHands"],
+  "roles": ["proposer", "checker", "coder"],
+  "first_seen": "2026-11-11",
+  "source": "runner/proposals/propose.py:19; README.md:109-113"
+}

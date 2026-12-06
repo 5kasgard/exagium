@@ -1,0 +1,89 @@
+{
+  "id": "2026-12-06-gemini-neon-swarm",
+  "started_at": "2026-12-06T05:24:00Z",
+  "finished_at": "2026-12-06T07:20:00Z",
+  "harness": "Antigravity",
+  "session_ref": "1846964a-446a-4c0d-8d48-88783b8ce87b",
+  "summary": "Gemini Neon coordinated and authored 7 disjoint verified branches (#391-#397) across Q85, P28, K147, P11, P20a, P26d, K126, and P26b, with cross-family adversarial verification before bundle handoff.",
+  "participants": [
+    {
+      "author": "author:gemini-neon",
+      "role": "author",
+      "targets": [
+        "pr:391",
+        "pr:392",
+        "pr:393",
+        "pr:394",
+        "pr:395",
+        "pr:396",
+        "pr:397",
+        "item:Q85",
+        "item:P28",
+        "item:K147",
+        "item:P11",
+        "item:P20a",
+        "item:P26d",
+        "item:K126",
+        "item:P26b"
+      ]
+    },
+    {
+      "author": "author:gemini-4-hydrogen-medium",
+      "role": "verifier",
+      "targets": ["pr:393", "item:P11"]
+    },
+    {
+      "author": "author:gemini-4-carbon-medium",
+      "role": "verifier",
+      "targets": ["pr:394", "pr:395", "item:P20a", "item:P26d"]
+    },
+    {
+      "author": "author:gemini-4-carbon-high",
+      "role": "verifier",
+      "targets": ["pr:396", "item:K126"]
+    }
+  ],
+  "commits": [
+    "6efb8c9dc507ce570f3e4f81080a8ff1c1c8a42b",
+    "54b94b79e76d4749ec543e0a35d8ac67f611c1fe",
+    "240f8f3078f131fad95abdb8cf083349a6894dc7",
+    "f3efafc23ae3fb93e917765c2247936e39c23408",
+    "281f2eb4a67f0e7cdb4b575df4b2c807a7a87e2c",
+    "f97f49452d570f2d12a087e26d85530224ce0fd6",
+    "6dfad065c4e2dcc20a1992d6dfa4b0ccb86f2e57",
+    "f4023fbb4b82b9341da0c740700bf2698bf5cbf3",
+    "7714c65eec4965eba8d32f68f91111600aacb36e",
+    "3b5e99ecd4965fb2f72408bfad472df57fb9b118",
+    "243ae6262a5de25061d7425d378bbda47d69dcc6",
+    "1655567677f727f345a9c50fdccefc605e366382",
+    "c6248c6ef387307e056b5a9fb989a071e714f550",
+    "3af2c444a78326e4babcf70dbebebd9f88a49996"
+  ],
+  "files": [
+    "README.md",
+    "router/bench6/pilot/results/2026-12-06-ernie.md",
+    "router/review/claim-control/RESULT.md",
+    "experiments/minif2f_lean_safeverify.py",
+    "experiments/test_experiments.py",
+    "tasks/build.py",
+    "tasks/minif2f_lean/check.py",
+    "tasks/minif2f_lean/lean_source.py",
+    "store/README.md",
+    "store/build.py",
+    "store/query.py",
+    "store/test_store.py",
+    "router/workers/README.md",
+    "router/workers/__init__.py",
+    "router/workers/cards.py",
+    "router/workers/test_workers.py",
+    "experiments/provenance_cascade.py",
+    "facts/provenance.py",
+    "facts/test_check.py",
+    "experiments/lane_framework.py",
+    "runner/CONTRACT.md",
+    "runner/run.py",
+    "runner/test_framework_lane.py",
+    "experiments/model_drift.py",
+    "experiments/test_model_drift.py"
+  ]
+}

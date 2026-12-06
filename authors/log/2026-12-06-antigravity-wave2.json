@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-06-antigravity-wave2",
+  "started_at": "2026-12-06T20:17:37Z",
+  "finished_at": "2026-12-06T20:58:00Z",
+  "harness": "Antigravity",
+  "session_ref": "25304cf9-f513-48a9-9daf-c85962d9434b",
+  "summary": "Added model/agent author cards and store ingestion (P11), closed and parked mismatched worker PRs #398/#399 (K182/K183), fixed K147 Lean phase-1 RLIMIT_AS in bwrap, and built and ran P5e staged-selection replay.",
+  "participants": [
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "author",
+      "targets": [
+        "item:P11",
+        "item:K147",
+        "item:P5e",
+        "item:K182",
+        "item:K183"
+      ]
+    }
+  ],
+  "commits": [],
+  "files": [
+    "authors/README.md",
+    "store/build.py",
+    "store/query.py",
+    "store/README.md",
+    "store/test_store.py",
+    "runner/jail.py",
+    "tasks/minif2f_lean/check.py",
+    "experiments/minif2f_lean_safeverify.py",
+    "experiments/staged_replay.py",
+    "experiments/test_experiments.py",
+    "README.md"
+  ]
+}
