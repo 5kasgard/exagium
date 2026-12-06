@@ -39828,7 +39828,7 @@
    "id": "R134",
    "title": "What character-to-token estimation ratios and pre-call context-limit validation patterns are documented in LLM integration guides and open-source routers to pre",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K180",
    "generated_at": "2026-12-06T03:21:58Z",
@@ -39855,7 +39855,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-06T03:22:00Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.958; controls 0.983/0.003"
+    }
+   ]
   }
  ],
  "batches": [
