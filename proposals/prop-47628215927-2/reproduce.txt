@@ -1,0 +1,10 @@
+FAILED: prop-47628215927-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 126, in main
+    train_fm(X_tr, y_tr, linear_w, emb, bias, rng)
+  File "/w/train.py", line 82, in train_fm
+    np.add.at(grad_emb[c, i, xb[:, i], :], np.arange(len(yb))[:, None], g[:, None] * vj)
+ValueError: array is not broadcastable to correct shape
+
