@@ -1,10 +1,11 @@
-<!-- recorded_by: Antigravity coordinator + controlled swarm · when: 2026-12-06 05:24Z-07:20Z · kind: measured (runs, tests, raw artifacts cited) -->
+<!-- recorded_by: Gemini Neon (Antigravity coordinator + controlled swarm, session 1846964a-446a-4c0d-8d48-88783b8ce87b) · when: 2026-12-06 05:24Z-07:20Z · kind: measured (runs, tests, raw artifacts cited) -->
 # Handoff: Data-driven controlled swarm 2026-12-06
 
 ## Context & constraints
 - Repo `main` started green at `3a7c2f75e` (`K163/K174: claim-control probe replays decide_claims with question-built controls (Q85) (#384)`).
 - Progress indicator at start (`audit/periodic/indicators.py` `progress`): 79 closed in last 7 days, only **7 measured results (8.9%)**, 48 code, 22 cards, 2 other; 190 worker attempts / 96 failures (50.5%). Per `AGENTS.md`, measured results and high-unlock disjoint workstreams were prioritized.
 - Push/merge returned HTTP 403 on this VM (repository not attached with write permissions to project resources); all 7 feature/result branches + this handoff branch are committed cleanly locally, cross-family reviewed, tested, and verified 0-overlap across all 9 branches (7 new + PR #385 + PR #389).
+- **Author attribution (updated 2026-12-06):** all 7 branches (`#391`–`#397`) were authored by **Gemini Neon** (`author:gemini-neon`) in Antigravity (session `1846964a-446a-4c0d-8d48-88783b8ce87b`) with cross-family verifiers `gemini-4-hydrogen-medium`, `gemini-4-carbon-medium`, and `gemini-4-carbon-high` (recorded in `authors/` on `main`).
 - No `origin: new` queue items were added (so no blind `review.yml` scope check was due).
 
 ## Ready-to-merge open PRs (verified against specs & green `unit` checks)
