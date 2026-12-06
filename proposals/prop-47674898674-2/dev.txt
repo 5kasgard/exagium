@@ -1,0 +1,12 @@
+FAILED: prop-47674898674-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    acc, params = train_eval(X_tr, y_tr, X_va, y_va, d, C, cfg, cfg_rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 56, in train_eval
+    emb = E[xb]             # uses advanced indexing, shape (b, d, D)
+          ~^^^^
+IndexError: index 19 is out of bounds for axis 0 with size 14
+
