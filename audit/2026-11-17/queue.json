@@ -40381,6 +40381,40 @@
    },
    "work_types_key": "4dfa0f3f1742e88b",
    "work_types_at": "2026-12-06T10:51:47Z"
+  },
+  {
+   "id": "K184",
+   "title": "P20a-4: Refuse a call whose prompt exceeds a model's declared context, before any request is sent",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-06T21:03:32Z",
+   "code": {
+    "files": [
+     "router/engines.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/workers/cards.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "router/engines.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/engines.py, add a pure helper _context_refusal(engine, model, prompt, system, max_tokens, declared) that takes a dict declared mapping (engine, model) to (context_tokens, source), returns None when the model has no declared limit, and otherwise returns fits_context(len(prompt) + len(system or ''), max_tokens, context_tokens). Call it at the top of call(), before paid_guard and before any request: if it returns a reason, raise Refused(reason). Leave the declared dict empty by default so behaviour is unchanged for every existing caller. Test in router/test_router.py, class ContextRefusal: (1) with no declared limit for the model the helper returns None; (2) with declared (context_tokens=1000, source='test') and a prompt of 5000 chars the helper returns a non-None reason; (3) with a prompt that fits it returns None; (4) call() with that declared limit and an over-context prompt raises Refused and makes no request (patch _send or _post to fail the test if reached). Run python3 -m unittest router/test_router.py and check the existing FitsContext and SpendCaps tests still pass.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
