@@ -1,0 +1,12 @@
+FAILED: prop-47654037465-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 232, in <module>
+    main()
+  File "/w/train.py", line 168, in main
+    grads = backward(grad_logits, pooled, h, out_conv, x_emb, x_pad, X_batch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 139, in backward
+    grad_x_emb = grad_x_pad[:, pad:pad+d, :]  # (B, d, E)
+                               ^^^
+NameError: name 'pad' is not defined
+

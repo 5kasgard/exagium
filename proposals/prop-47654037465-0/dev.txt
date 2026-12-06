@@ -1,0 +1,12 @@
+FAILED: prop-47654037465-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 149, in <module>
+    main()
+  File "/w/train.py", line 145, in main
+    is_leaf, class_label, feature, threshold, left, right = tree_to_arrays(root)
+                                                            ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 95, in tree_to_arrays
+    left = np.array([nodes.index(n.left) if not n.is_leaf else 0 for n in nodes], dtype=np.uint32)
+                     ^^^^^^^^^^^^^^^^^^^
+ValueError: 1 is not in list
+
