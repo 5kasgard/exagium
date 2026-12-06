@@ -1,0 +1,12 @@
+FAILED: prop-47665540445-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 218, in <module>
+    main()
+  File "/w/train.py", line 197, in main
+    grads = model.backward(dlogits, cache, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 139, in backward
+    np.add.at(demb, X[:, t], dx)
+                    ^
+NameError: name 'X' is not defined
+

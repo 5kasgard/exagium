@@ -1,0 +1,9 @@
+FAILED: prop-47665540445-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    diff = zV[:, None, :] - z[:, :, None] * W_fm[1:, None, :]  # (b, k, K)
+                            ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,108,1) (108,1,4) 
+
