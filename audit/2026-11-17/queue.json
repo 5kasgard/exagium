@@ -40209,7 +40209,7 @@
    "id": "K183",
    "title": "P20a-1d: Pure join of graded attempts with parsed call costs, keyed by attempt id",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T10:51:36Z",
@@ -40237,7 +40237,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-06T10:51:40Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.953; controls 0.998/0.002"
+    }
+   ]
   }
  ],
  "batches": [
