@@ -10246,7 +10246,7 @@
    "id": "P26d",
    "title": "Port RabbitHole's provenance graph with revocation (provenance.py) so a changed fact or refuted claim flags what rests on it",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "new",
    "severity": "minor",
    "needs": "free",
@@ -10275,7 +10275,17 @@
    },
    "work_types_key": "dbba8059389d5d89",
    "work_types_at": "2026-11-21T05:03:57Z",
-   "split_tried": "2026-12-05T05:42:10Z"
+   "split_tried": "2026-12-05T05:42:10Z",
+   "runs": [
+    {
+     "at": "2026-12-06T10:47:04Z",
+     "worker": "antigravity-land-2026-12-06",
+     "result": "ProvenanceGraph + cascade experiment merged in PR #395 (1655567677f727f345a9c50fdccefc605e366382); verdict holds (local full-repo + CI experiment.yml run 47639229616, router-runs:experiments/provenance_cascade/47639229616/)",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "id": "P26e",
