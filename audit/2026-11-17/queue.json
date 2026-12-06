@@ -39859,7 +39859,7 @@
    "id": "R134",
    "title": "What character-to-token estimation ratios and pre-call context-limit validation patterns are documented in LLM integration guides and open-source routers to pre",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "generated_from": "K180",
    "generated_at": "2026-12-06T03:21:58Z",
@@ -39930,6 +39930,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/390",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47617588051",
+     "edits": 3,
+     "why": [
+      "claims from text anyone can write (Q&A): merged only by a person"
+     ],
+     "worker": "worker-47617588051",
+     "at": "2026-12-06T06:26:27Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -39948,10 +39963,7 @@
       "prompt length plus max tokens exceeds context limit error handling"
      ]
     }
-   ],
-   "claimed_by": "worker-47617588051",
-   "claimed_at": "2026-12-06T06:22:50Z",
-   "lease_until": "2026-12-06T08:22:50Z"
+   ]
   }
  ],
  "batches": [
