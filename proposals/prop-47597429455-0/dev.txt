@@ -1,0 +1,47 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-47597429455-0/infer.c does not compile in the jail:
+ here
+   57 |     auto read_i32 = [&](int32_t *out) {
+      |          ^~~~~~~~
+/w/infer.c:80:9: error: called object 'read_i32' is not a function or function pointer
+   80 |         read_i32(&n_nodes);
+      |         ^~~~~~~~
+/w/infer.c:57:10: note: declared here
+   57 |     auto read_i32 = [&](int32_t *out) {
+      |          ^~~~~~~~
+/w/infer.c:85:13: error: called object 'read_u8' is not a function or function pointer
+   85 |             read_u8(&is_leaf);
+      |             ^~~~~~~
+/w/infer.c:62:10: note: declared here
+   62 |     auto read_u8 = [&](uint8_t *out) {
+      |          ^~~~~~~
+/w/infer.c:89:21: error: called object 'read_i32' is not a function or function pointer
+   89 |                     read_i32(&trees[t].nodes[i].counts[c]);
+      |                     ^~~~~~~~
+/w/infer.c:57:10: note: declared here
+   57 |     auto read_i32 = [&](int32_t *out) {
+      |          ^~~~~~~~
+/w/infer.c:97:17: error: called object 'read_u8' is not a function or function pointer
+   97 |                 read_u8(&feat);
+      |                 ^~~~~~~
+/w/infer.c:62:10: note: declared here
+   62 |     auto read_u8 = [&](uint8_t *out) {
+      |          ^~~~~~~
+/w/infer.c:98:17: error: called object 'read_u8' is not a function or function pointer
+   98 |                 read_u8(&thresh);
+      |                 ^~~~~~~
+/w/infer.c:62:10: note: declared here
+   62 |     auto read_u8 = [&](uint8_t *out) {
+      |          ^~~~~~~
+/w/infer.c:100:17: error: called object 'read_i32' is not a function or function pointer
+  100 |                 read_i32(&left);
+      |                 ^~~~~~~~
+/w/infer.c:57:10: note: declared here
+   57 |     auto read_i32 = [&](int32_t *out) {
+      |          ^~~~~~~~
+/w/infer.c:101:17: error: called object 'read_i32' is not a function or function pointer
+  101 |                 read_i32(&right);
+      |                 ^~~~~~~~
+/w/infer.c:57:10: note: declared here
+   57 |     auto read_i32 = [&](int32_t *out) {
+      |          ^~~~~~~~
+
