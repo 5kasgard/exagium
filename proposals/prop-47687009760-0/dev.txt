@@ -1,0 +1,9 @@
+FAILED: prop-47687009760-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 103, in main
+    mask = (conv_out[:, i::P, j::P, :] == dpool[:, :, :, None, None, :])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (64,4,4,8) (64,4,4,1,1,8) 
+
