@@ -1,0 +1,11 @@
+FAILED: prop-47602016556-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 236, in <module>
+    main()
+  File "/w/train.py", line 209, in main
+    model.backward(train_X[idx], train_y[idx], cache, lr)
+  File "/w/train.py", line 121, in backward
+    dg1[cache[2][0] <= 0] = 0  # ReLU grad on g1 (need g1 values)
+    ~~~^^^^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 0; size of axis is 128 but size of corresponding boolean axis is 16
+
