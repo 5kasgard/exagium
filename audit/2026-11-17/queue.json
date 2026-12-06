@@ -39823,6 +39823,39 @@
    },
    "work_types_key": "e03346fb97c126ec",
    "work_types_at": "2026-12-06T03:18:30Z"
+  },
+  {
+   "id": "R134",
+   "title": "What character-to-token estimation ratios and pre-call context-limit validation patterns are documented in LLM integration guides and open-source routers to pre",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K180",
+   "generated_at": "2026-12-06T03:21:58Z",
+   "research": {
+    "question": "What character-to-token estimation ratios and pre-call context-limit validation patterns are documented in LLM integration guides and open-source routers to prevent context-window overflow?",
+    "queries": [
+     "LLM prompt character to token estimation heuristic",
+     "pre-call context window validation language model router",
+     "context tokens limit check before LLM API call",
+     "open source LLM router fits context window implementation",
+     "prompt length plus max tokens exceeds context limit error handling"
+    ]
+   },
+   "touches": [
+    "research/cards/R134.md"
+   ],
+   "refs": [
+    "queue K180",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K180. Why: Published heuristics and validation patterns will inform the token estimate, limit check, and error behavior for fits_context.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
