@@ -1,0 +1,9 @@
+FAILED: prop-47692383185-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 216, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    h1 += T1[j, xb[:, j]]  # (B, H1)
+    ^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (128,) doesn't match the broadcast shape (64,128)
+

@@ -1,0 +1,22 @@
+FAILED: prop-47692383185-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 207, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    root = flatten_tree(tree, nodes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 104, in flatten_tree
+    node.left = flatten_tree(node.left, nodes_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 104, in flatten_tree
+    node.left = flatten_tree(node.left, nodes_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 104, in flatten_tree
+    node.left = flatten_tree(node.left, nodes_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 3 more times]
+  File "/w/train.py", line 103, in flatten_tree
+    if node.left is not None:  # internal node
+       ^^^^^^^^^
+AttributeError: 'int' object has no attribute 'left'
+
