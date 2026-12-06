@@ -1,0 +1,13 @@
+{
+ "name": "staged_replay",
+ "plan": "P5e cheapest no-model-call test: replay every proposal on origin/proposals that has both peritem.json and result.json (matched in item count to runner/results/2026-11-20-p5a/dev-{task}.json label-linear) through runner/proposals/staged.py staged_select on centered per-item differences d_i = cand_i - linear_i across 4 folds [n//8, n//4, n//2, n] (lam=0.5, cut=0.1). Compare two protocols: (1) batch_halving in chronological batches of 16 per task (keep=0.5) and (2) online_evalue one proposal at a time (keep=1.0). Decision rule, fixed before the run: invalid if data cannot be read or total_proposals < 100; holds if at least one protocol achieves cost_ratio <= 0.60, front_recall == 1.0 (all Pareto-front valid proposals kept), and beats_linear_recall >= 0.90; fails otherwise.",
+ "file": "experiments/staged_replay.py",
+ "file_commit": "91997fff41d12ffd48d7b70ca853d5681834ae7b 2026-12-07T07:28:03+10:00",
+ "content_sha256": "d1a46e1c9e2ffbfd0301807dae2896732b53493d6c070c095bd83901aa9c537a",
+ "started": "2026-12-06T21:35:52Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "no protocol met cost_ratio <= 0.6, front_recall == 1.0, beats_linear_recall >= 0.9 (n=558): batch_halving: cost_ratio=0.0719, front_recall=0.1111 (1/9), beats_linear_recall=0.1572 (25/159); online_evalue: cost_ratio=0.1232, front_recall=0.5556 (5/9), beats_linear_recall=0.6478 (103/159)"
+ },
+ "finished": "2026-12-06T21:35:53Z"
+}

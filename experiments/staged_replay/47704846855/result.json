@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "source": "origin/proposals:proposals/",
+ "total_proposals": 558,
+ "skipped": 0,
+ "front_names": [
+  "prop-47035450574-0",
+  "prop-47046798213-2",
+  "prop-47065499619-0",
+  "prop-47256362978-1",
+  "prop-47257868749-0",
+  "prop-47294694088-1",
+  "prop-47320829602-1",
+  "prop-47332626088-0",
+  "prop-47347163682-0"
+ ],
+ "protocols": {
+  "batch_halving": {
+   "total_proposals": 558,
+   "full_items": 2090855,
+   "scored_items": 150373,
+   "cost_ratio": 0.071919,
+   "beats_linear_total": 159,
+   "beats_linear_kept": 25,
+   "beats_linear_recall": 0.157233,
+   "front_total": 9,
+   "front_kept": 1,
+   "front_recall": 0.111111,
+   "by_task": {
+    "adult": {
+     "proposals": 155,
+     "kept": 0,
+     "full_items": 1009515,
+     "scored_items": 35145,
+     "cost_ratio": 0.034814,
+     "beats_linear_total": 43,
+     "beats_linear_kept": 0,
+     "beats_linear_recall": 0.0,
+     "front_total": 1,
+     "front_kept": 0,
+     "front_recall": 0.0
+    },
+    "optdigits": {
+     "proposals": 265,
+     "kept": 17,
+     "full_items": 253340,
+     "scored_items": 52000,
+     "cost_ratio": 0.205258,
+     "beats_linear_total": 87,
+     "beats_linear_kept": 17,
+     "beats_linear_recall": 0.195402,
+     "front_total": 5,
+     "front_kept": 0,
+     "front_recall": 0.0
+    },
+    "text": {
+     "proposals": 138,
+     "kept": 8,
+     "full_items": 828000,
+     "scored_items": 63228,
+     "cost_ratio": 0.076362,
+     "beats_linear_total": 29,
+     "beats_linear_kept": 8,
+     "beats_linear_recall": 0.275862,
+     "front_total": 3,
+     "front_kept": 1,
+     "front_recall": 0.333333
+    }
+   }
+  },
+  "online_evalue": {
+   "total_proposals": 558,
+   "full_items": 2090855,
+   "scored_items": 257668,
+   "cost_ratio": 0.123236,
+   "beats_linear_total": 159,
+   "beats_linear_kept": 103,
+   "beats_linear_recall": 0.647799,
+   "front_total": 9,
+   "front_kept": 5,
+   "front_recall": 0.555556,
+   "by_task": {
+    "adult": {
+     "proposals": 155,
+     "kept": 0,
+     "full_items": 1009515,
+     "scored_items": 35145,
+     "cost_ratio": 0.034814,
+     "beats_linear_total": 43,
+     "beats_linear_kept": 0,
+     "beats_linear_recall": 0.0,
+     "front_total": 1,
+     "front_kept": 0,
+     "front_recall": 0.0
+    },
+    "optdigits": {
+     "proposals": 265,
+     "kept": 105,
+     "full_items": 253340,
+     "scored_items": 118045,
+     "cost_ratio": 0.465955,
+     "beats_linear_total": 87,
+     "beats_linear_kept": 87,
+     "beats_linear_recall": 1.0,
+     "front_total": 5,
+     "front_kept": 2,
+     "front_recall": 0.4
+    },
+    "text": {
+     "proposals": 138,
+     "kept": 16,
+     "full_items": 828000,
+     "scored_items": 104478,
+     "cost_ratio": 0.126181,
+     "beats_linear_total": 29,
+     "beats_linear_kept": 16,
+     "beats_linear_recall": 0.551724,
+     "front_total": 3,
+     "front_kept": 3,
+     "front_recall": 1.0
+    }
+   }
+  }
+ }
+}
