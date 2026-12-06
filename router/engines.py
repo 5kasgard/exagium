@@ -3,7 +3,7 @@
 Keys come from the environment (GitHub secrets) and are never printed or logged.
 Every call returns a record: engine, model, ok, status, latency_s, usage, text, error.
 """
-import json, os, re, time, urllib.request, urllib.error
+import json, math, os, re, time, urllib.request, urllib.error
 
 
 def schema_response_format(name, schema):
@@ -14,6 +14,21 @@ def schema_response_format(name, schema):
         raise ValueError("schema must be a dict")
     return {"type": "json_schema",
             "json_schema": {"name": name, "schema": schema, "strict": True}}
+
+
+def fits_context(prompt_chars, max_tokens, context_tokens):
+    """K180: pure pre-call check that an estimated prompt + reply fits a declared context limit.
+    Tokens are estimated as ceil(prompt_chars / 3) plus max_tokens. Returns None if the request fits, or
+    when no limit is declared (context_tokens is None); otherwise a short reason string."""
+    if prompt_chars < 0 or max_tokens < 0:
+        raise ValueError("prompt_chars and max_tokens must be non-negative")
+    if context_tokens is None:
+        return None
+    need = math.ceil(prompt_chars / 3) + max_tokens
+    if need > context_tokens:
+        return (f"estimated {need} tokens "
+                f"({math.ceil(prompt_chars / 3)} prompt + {max_tokens} reply) over context limit {context_tokens}")
+    return None
 
 
 TIMEOUT = 180
