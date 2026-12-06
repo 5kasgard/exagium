@@ -39754,7 +39754,7 @@
    "id": "K180",
    "title": "P20a-3: Pure pre-call check of a prompt against a declared context limit",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T03:18:21Z",
@@ -39795,16 +39795,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/388",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47602584632",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47602584632",
+     "at": "2026-12-06T03:20:49Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "e03346fb97c126ec",
-   "work_types_at": "2026-12-06T03:18:30Z",
-   "claimed_by": "worker-47602584632",
-   "claimed_at": "2026-12-06T03:18:58Z",
-   "lease_until": "2026-12-06T05:18:58Z"
+   "work_types_at": "2026-12-06T03:18:30Z"
   }
  ],
  "batches": [
