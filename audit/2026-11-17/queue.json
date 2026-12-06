@@ -40350,6 +40350,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T11:49:22Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #399 not merged: 122 changed lines (over 80); files a person merges, or not the item's own: router/workers/cards.py, router/workers/test_workers.py; model: The diff adds only the pure join_attempts function and the four requested tests (plus one small empty-input test), with correct None handling for unmatched, all-None, and id-less attempts and no network, secrets, deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
