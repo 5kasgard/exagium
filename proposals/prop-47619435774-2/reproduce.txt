@@ -1,0 +1,9 @@
+FAILED: prop-47619435774-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 181, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    zv = z @ v.transpose(1, 0, 2)         # (B, C, K)  -- z[D] * v[C,D,K] -> sum_D
+         ~~^~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 108)
+
