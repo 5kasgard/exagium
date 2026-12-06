@@ -10177,7 +10177,7 @@
    "id": "P26b",
    "title": "Port RabbitHole's drift monitor (drift.py DriftMonitor) for per-model drift probes (P20f)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "new",
    "severity": "minor",
    "needs": "free",
@@ -10204,7 +10204,17 @@
    },
    "work_types_key": "2ad5db1d2d0e43d8",
    "work_types_at": "2026-11-21T04:53:04Z",
-   "split_tried": "2026-12-05T05:15:56Z"
+   "split_tried": "2026-12-05T05:15:56Z",
+   "runs": [
+    {
+     "at": "2026-12-06T10:47:07Z",
+     "worker": "antigravity-land-2026-12-06",
+     "result": "DriftMonitor merged in PR #397 (3af2c444a78326e4babcf70dbebebd9f88a49996); honest fails verdict (NIM gpt-oss-120b had 0 calls on days 1-2; 2 stable models shifted latency >2x on workload; CI experiment.yml run 47639235696, router-runs:experiments/model_drift/47639235696/); do not adopt days-1-2 baseline for P20f",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "id": "P26c",
