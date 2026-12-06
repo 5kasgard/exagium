@@ -32,9 +32,10 @@ if platform.machine() == "x86_64":
     L.ENV["OPENBLAS_CORETYPE"] = "Haswell"
 
 
-def _limits_args(cpu_s, seccomp):
-    a = ["/run/exagium/limits", "--as", str(LIMITS["as_bytes"]), "--fsize", str(LIMITS["fsize"]),
-         "--nofile", str(LIMITS["nofile"]), "--cpu", str(int(cpu_s))]
+def _limits_args(cpu_s, seccomp, limits=None):
+    lim = limits or LIMITS
+    a = ["/run/exagium/limits", "--as", str(lim["as_bytes"]), "--fsize", str(lim["fsize"]),
+         "--nofile", str(lim["nofile"]), "--cpu", str(int(cpu_s))]
     return a + (["--seccomp"] if seccomp else []) + ["--"]
 
 
@@ -69,15 +70,15 @@ def counter_confine(tool_dst):
     return a
 
 
-def jail(cmd, binds, timeout, cwd="/w", seccomp=True):
+def jail(cmd, binds, timeout, cwd="/w", seccomp=True, limits=None):
     """Like loop.jail, with limits.c in front of cmd. seccomp=False only for trusted programs that fork: the timer,
     and gcc (compile_candidate), whose input is untrusted but which cannot run under the fork-refusing filter."""
     build()
     binds = list(binds) + [(STATE["dir"], "/run/exagium", False)]
-    pre = _limits_args(timeout, seccomp)
+    pre = _limits_args(timeout, seccomp, limits)
     if L.JAIL["mode"] == "confine":
         # confine adds loop's filter itself (unless seccomp=False, for the timer), so limits only sets the rlimits
-        return L.confined(_limits_args(timeout, False) + list(cmd), binds, timeout, cwd, seccomp)
+        return L.confined(_limits_args(timeout, False, limits) + list(cmd), binds, timeout, cwd, seccomp)
     f = _bwrap_flags()
     a = ["bwrap"]
     if f["size"]:
