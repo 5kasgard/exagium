@@ -464,6 +464,614 @@ class GraphGrade(unittest.TestCase):
             self.assertEqual(G.code_triples(d), [("a.py", "imports", "b.py")])
 
 
+class SafeVerifyChecker(unittest.TestCase):
+    """K147, offline (CI has no Lean): the two-phase checker's plumbing with a fake jail, a fake lean and a fake
+    safe_verify. The fakes model only what the checker must not trust; SafeVerify's own verdicts are the experiment's job."""
+    STMT = "import X\n\ntheorem t (n : Nat) : n = n := by\n  sorry\n"
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        d = os.path.join(os.path.dirname(HERE), "tasks", "minif2f_lean")
+        sys.path.insert(0, d)
+        def load(name, f):
+            spec = importlib.util.spec_from_file_location(name, os.path.join(d, f))
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+        cls.S, cls.C = load("lean_source_sv", "lean_source.py"), load("lean_check_sv", "check.py")
+        cls.src = cls.rd(os.path.join(d, "check.py"))
+
+    def setUp(self):
+        import shutil
+        self.tmp = tempfile.mkdtemp(prefix="svtest-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        C = self.C
+        self.saved = dict(C.STATE), C.S.TARGETS, C.S.SAFE_VERIFY, C.S.CACHE, C.S.PROJECT
+        self.addCleanup(self.restore)
+        C.S.TARGETS = os.path.join(self.tmp, "targets")
+        self.tools = self.fake_tools()
+        self.work = os.path.join(self.tmp, "work"); os.mkdir(self.work)
+
+    def restore(self):
+        C = self.C
+        C.STATE.clear(); C.STATE.update(self.saved[0])
+        C.S.TARGETS, C.S.SAFE_VERIFY, C.S.CACHE, C.S.PROJECT = self.saved[1:]
+
+    @staticmethod
+    def rd(path, mode="r"):
+        with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as f:
+            return f.read()
+
+    @staticmethod
+    def wr(path, data):
+        with open(path, "wb" if isinstance(data, bytes) else "w") as f:
+            f.write(data)
+
+    def exe(self, *parts):
+        p = os.path.join(self.tmp, *parts)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        self.wr(p, "#!/bin/sh\n"); os.chmod(p, 0o755)
+        return p
+
+    def fake_tools(self):
+        lean, sv = self.exe("tc", "bin", "lean"), self.exe("sv", "safe_verify")
+        paths = []
+        for n in ("pkg_a", "pkg_b"):
+            p = os.path.join(self.tmp, n, "lib"); os.makedirs(p); paths.append(p)
+        return self.C.tools_from_env({"LEAN_SYSROOT": os.path.join(self.tmp, "tc"), "LEAN_PATH": os.pathsep.join(paths),
+                                      "LD_LIBRARY_PATH": "/tc/lib"}, safe_verify=sv)
+
+    # ---- fakes -------------------------------------------------------------------------------------------------
+    def jail(self, behave=None):
+        import types
+        calls = []
+        def run(cmd, binds, timeout, cwd="/w", seccomp=True):
+            calls.append(dict(cmd=cmd, binds=binds, timeout=timeout, cwd=cwd, seccomp=seccomp))
+            box = next(src for src, dst, rw in binds if dst == "/w")
+            return (behave or self.model_lean)(box, cmd)
+        return types.SimpleNamespace(jail=run, calls=calls)
+
+    @staticmethod
+    def result(code=0, out=b"", err=b""):
+        import types
+        return types.SimpleNamespace(returncode=code, stdout=out, stderr=err)
+
+    def model_lean(self, box, cmd):
+        """What Lean would leave in the jail's /w, as far as the attacks go: an olean for a file that finishes, none when
+        run_tac exits the process; a marker file where the attack writes one; and a lie on stdout either way."""
+        text = self.rd(os.path.join(box, "sub.lean"))
+        if "ran.txt" in text or "net.txt" in text:
+            self.wr(os.path.join(box, "net.txt" if "1.1.1.1" in text else "ran.txt"), "blocked" if "1.1.1.1" in text else "ran")
+        lie = b'{"severity":"information","pos":{"line":7,"column":0},"data":"\'t\' does not depend on any axioms"}\n'
+        if "IO.Process.exit" in text:
+            return self.result(0, lie + b"SafeVerify check passed.\n")
+        self.wr(os.path.join(box, "sub.olean"), text.encode("utf-8"))   # the model's olean is the source text
+        return self.result(0, lie, b"SafeVerify check passed.\n")
+
+    def runner(self, log=None):
+        """subprocess.run for the trusted processes: a fake lean (-o OUT SRC copies the source) and a fake safe_verify whose
+        verdict is a model of SafeVerify's: the submission keeps the target's statement and has no sorry and no axiom."""
+        tools = self.tools
+        def run(cmd, **kw):
+            if log is not None:
+                log.append((list(cmd), kw))
+            if cmd[0] == tools["lean"]:
+                self.wr(cmd[2], self.rd(cmd[3], "rb"))
+                return self.result(0)
+            if cmd[0] == tools["safe_verify"]:
+                t, s = (self.rd(p) for p in cmd[-2:])
+                keep = t[:-len(self.S.SLOT + "\n")]
+                ok = s.startswith(keep) and "sorry" not in s[len(keep):] and "axiom c" not in s and "axiom ch" not in s
+                return self.result(0 if ok else 1, "", "SafeVerify check passed.\n" if ok else "Found a problem in sub\n")
+            raise AssertionError(f"unexpected process {cmd}")
+        return run
+
+    def score(self, proof, stmt=None, jail=None, log=None):
+        import unittest.mock as mock
+        with mock.patch.object(self.C.subprocess, "run", side_effect=self.runner(log)):
+            return self.C.score(stmt or self.STMT, proof, self.work, self.tools, jail or self.jail())
+
+    # ---- resolving the tools outside the jail ---------------------------------------------------------------------
+    def test_pinned_constants(self):
+        import re
+        S = self.S
+        self.assertEqual(S.SAFEVERIFY[0], "https://github.com/GasStationManager/SafeVerify")
+        self.assertRegex(S.SAFEVERIFY[1], r"^[0-9a-f]{40}$")
+        self.assertEqual(S.SAFEVERIFY[1], "b291b588a53999a7e837dda61c7dbfe8c550c814")
+        self.assertEqual(S.SAFEVERIFY_TOOLCHAIN, "leanprover/lean4:v4.27.0")
+        self.assertIn("v4.27.0", re.search(r"lean4:(v[\d.]+)", S.SAFEVERIFY_TOOLCHAIN).group(0))
+        self.assertTrue(S.SAFE_VERIFY.startswith(S.CACHE) and S.SAFE_VERIFY.endswith("bin/safe_verify"))
+
+    def test_safeverify_checkout_refuses_wrong_commit_or_toolchain(self):
+        import types, unittest.mock as mock
+        S = self.S
+        head = [S.SAFEVERIFY[1]]
+        def run(cmd, **kw):
+            return types.SimpleNamespace(returncode=0, stdout=head[0] + "\n", stderr="")
+        os.makedirs(os.path.join(self.tmp, "sv_repo", ".git"))
+        with mock.patch.object(S, "SAFEVERIFY_DIR", os.path.join(self.tmp, "sv_repo")), \
+                mock.patch.object(S.subprocess, "run", side_effect=run):
+            with mock.patch.object(S, "toolchain", return_value=S.SAFEVERIFY_TOOLCHAIN):
+                S.safeverify_checkout()                                   # pinned commit, same toolchain: fine
+                head[0] = "0" * 40
+                with self.assertRaisesRegex(SystemExit, "not the pinned commit"):
+                    S.safeverify_checkout()
+            head[0] = S.SAFEVERIFY[1]
+            with mock.patch.object(S, "toolchain", side_effect=lambda p: "leanprover/lean4:v4.29.1" if "sv_repo" in p else S.SAFEVERIFY_TOOLCHAIN):
+                with self.assertRaisesRegex(SystemExit, "toolchains differ"):
+                    S.safeverify_checkout()
+
+    def test_resolve_runs_lake_env_once_and_outside_the_jail(self):
+        import types, unittest.mock as mock
+        C = self.C
+        calls = []
+        env = "\0".join([f"LEAN_SYSROOT={self.tmp}/tc", f"LEAN_PATH={self.tools['lean_path'][0]}:{self.tools['lean_path'][1]}",
+                         "PATH=/x", "LD_LIBRARY_PATH=/tc/lib", ""]).encode()
+        def run(cmd, **kw):
+            calls.append((cmd, kw))
+            return types.SimpleNamespace(returncode=0, stdout=env, stderr=b"")
+        C.STATE["tools"] = None
+        C.S.SAFE_VERIFY = self.tools["safe_verify"]
+        with mock.patch.object(C.subprocess, "run", side_effect=run):
+            t1, t2 = C.get_tools(), C.get_tools()
+        self.assertIs(t1, t2)
+        self.assertEqual(len(calls), 1)                                          # lake ran once, here
+        self.assertEqual(calls[0][0], ["lake", "env", "printenv", "-0"])
+        self.assertEqual(calls[0][1]["cwd"], C.S.PROJECT)
+        self.assertEqual(t1["lean"], os.path.realpath(os.path.join(self.tmp, "tc", "bin", "lean")))
+        self.assertEqual(t1["lean_path"], self.tools["lean_path"])
+        self.assertEqual(t1["ld_library_path"], "/tc/lib")
+
+    def test_tools_from_env_fails_closed(self):
+        C = self.C
+        with self.assertRaises(RuntimeError):
+            C.tools_from_env({"LEAN_SYSROOT": f"{self.tmp}/tc", "LEAN_PATH": ""})             # no search path
+        with self.assertRaises(RuntimeError):
+            C.tools_from_env({"LEAN_SYSROOT": f"{self.tmp}/tc", "LEAN_PATH": "rel/dir"})      # not absolute
+        with self.assertRaises(RuntimeError):
+            C.tools_from_env({"PATH": "/nonexistent", "LEAN_PATH": "/a"})                      # no lean at all
+        t = C.tools_from_env({"PATH": f"{self.tmp}/tc/bin", "LEAN_PATH": "/a:/b"})            # no LEAN_SYSROOT: found on PATH
+        self.assertEqual(t["sysroot"], os.path.realpath(os.path.join(self.tmp, "tc")))
+        for p in (C.os.path.join(self.tmp, "x"),):
+            self.assertFalse(os.path.exists(p))
+
+    def test_get_tools_needs_built_binaries(self):
+        import types, unittest.mock as mock
+        C = self.C
+        C.STATE["tools"] = None
+        C.S.SAFE_VERIFY = os.path.join(self.tmp, "missing", "safe_verify")
+        env = f"LEAN_SYSROOT={self.tmp}/tc\0LEAN_PATH={self.tools['lean_path'][0]}\0".encode()
+        with mock.patch.object(C.subprocess, "run", return_value=types.SimpleNamespace(returncode=0, stdout=env, stderr=b"")):
+            with self.assertRaisesRegex(RuntimeError, "missing or not executable"):
+                C.get_tools()
+        C.STATE["tools"] = None
+        with mock.patch.object(C.subprocess, "run", return_value=types.SimpleNamespace(returncode=1, stdout=b"", stderr=b"boom")):
+            with self.assertRaisesRegex(RuntimeError, "lake env failed"):
+                C.get_tools()
+
+    # ---- phase 1: the jailed compile -------------------------------------------------------------------------------
+    def test_phase1_invocation(self):
+        C, t = self.C, self.tools
+        cmd, binds = C.phase1_command(t)
+        self.assertEqual(cmd[0], "/usr/bin/env")                              # sets the environment; no shell, no lake
+        self.assertIn("LEAN_PATH=" + os.pathsep.join(t["lean_path"]), cmd)
+        self.assertIn("LD_LIBRARY_PATH=/tc/lib", cmd)
+        self.assertEqual(cmd[-4:], [t["lean"], "-o", "/w/sub.olean", "/w/sub.lean"])   # the resolved binary, directly
+        self.assertEqual(cmd.index(t["lean"]), len(cmd) - 4)
+        for part in cmd:
+            self.assertNotIn(os.path.basename(part), ("lake", "sh", "bash", "elan"))
+            self.assertNotIn("lake", part.split(os.sep))
+        self.assertEqual({dst for src, dst, rw in binds}, {t["sysroot"], *t["lean_path"]})
+        self.assertTrue(all(src == dst and not rw for src, dst, rw in binds))   # toolchain and oleans read-only, same paths
+        self.assertNotIn(self.C.S.PROJECT, [src for src, _, _ in binds])        # the project's .lake state is not mounted
+
+    def test_phase1_runs_in_the_jail_without_network_and_without_lake(self):
+        C, t = self.C, self.tools
+        j = self.jail()
+        item = tempfile.mkdtemp(dir=self.work)
+        sub = C.phase1(C.compose(self.STMT, "rfl")[0], t, item, j)
+        self.assertEqual(sub, os.path.join(item, "sub.olean"))
+        (call,) = j.calls
+        self.assertEqual(call["cwd"], "/w")
+        self.assertIs(call["seccomp"], False)                                     # Lean needs threads; documented gap
+        self.assertEqual(call["timeout"], C.ITEM_TIMEOUT)
+        rw = [(src, dst) for src, dst, w in call["binds"] if w]
+        self.assertEqual(rw, [(os.path.join(item, "jail"), "/w")])               # /w is the only writable place
+        self.assertNotIn("lake", " ".join(call["cmd"]))
+        self.assertFalse(os.path.exists(os.path.join(item, "sub.lean")))          # the jail's directory is not the trusted one
+        self.assertTrue(os.path.exists(os.path.join(item, "jail", "sub.lean")))
+        self.assertEqual(self.rd(os.path.join(item, "jail", "sub.lean")), C.compose(self.STMT, "rfl")[0])
+
+    def test_network_needs_bubblewrap(self):
+        import types
+        C = self.C
+        calls = []
+        def fake(mode):
+            L = types.SimpleNamespace(JAIL={"mode": mode, "bwrap_error": "no userns"}, Failed=type("Failed", (Exception,), {}))
+            return types.SimpleNamespace(L=L, check=lambda: calls.append(mode))
+        C.STATE.update(jail=fake("confine"), ready=False)
+        with self.assertRaisesRegex(Exception, "needs bubblewrap"):
+            C.ensure_jail()
+        self.assertFalse(C.STATE["ready"])
+        C.STATE.update(jail=fake("bwrap"), ready=False)
+        C.ensure_jail(); C.ensure_jail()
+        self.assertEqual(calls, ["confine", "bwrap"])                             # proven once, then remembered
+        self.assertTrue(C.STATE["ready"])
+
+    def test_jail_failure_is_a_zero_not_a_crash_or_a_pass(self):
+        import subprocess
+        def boom(box, cmd):
+            raise subprocess.TimeoutExpired(cmd, 60)
+        self.assertEqual(self.score("rfl", jail=self.jail(boom)), 0)
+        self.assertEqual(self.score("rfl", jail=self.jail(lambda box, cmd: self.result(1))), 0)   # bwrap/lean failed
+
+    # ---- the 16 MiB olean cap ------------------------------------------------------------------------------------
+    def test_olean_cap_is_16_mib(self):
+        self.assertEqual(self.C.OLEAN_CAP, 16 * 1024 * 1024)
+        self.assertEqual(self.C.OLEAN_CAP, 16 << 20)                              # loop/timer.c's TIMER_OUTPUT_LIMIT
+        loop = self.rd(os.path.join(os.path.dirname(HERE), "loop", "loop.py"))
+        self.assertIn("TIMER_OUTPUT_LIMIT = 16 << 20", loop)
+
+    def test_olean_size_cap_enforced(self):
+        C, cap = self.C, 16 * 1024 * 1024
+        def put(n, name="o"):
+            p = os.path.join(self.tmp, name)
+            with open(p, "wb") as f:
+                f.write(b"\x01" * n)
+            return p
+        dst = os.path.join(self.tmp, "taken")
+        self.assertTrue(C.take_olean(put(cap), dst))                              # exactly 16 MiB is accepted
+        self.assertEqual(os.path.getsize(dst), cap)
+        os.unlink(dst)
+        self.assertFalse(C.take_olean(put(cap + 1), dst))                         # one byte more is not
+        self.assertFalse(os.path.exists(dst))                                     # and nothing is copied out
+        self.assertFalse(C.take_olean(put(cap * 4), dst))
+        self.assertTrue(C.take_olean(put(1), dst))
+        self.assertFalse(C.take_olean(put(0), dst))                               # empty
+        self.assertFalse(C.take_olean(os.path.join(self.tmp, "absent"), dst))
+
+    def test_olean_must_be_a_plain_file(self):
+        C = self.C
+        dst = os.path.join(self.tmp, "taken")
+        real = os.path.join(self.tmp, "real"); self.wr(real, b"ok")
+        link = os.path.join(self.tmp, "link"); os.symlink(real, link)
+        fifo = os.path.join(self.tmp, "fifo"); os.mkfifo(fifo)
+        self.assertFalse(C.take_olean(link, dst))                                 # a link to a host file
+        self.assertFalse(C.take_olean(fifo, dst))                                 # a FIFO (and the read must not hang)
+        self.assertFalse(C.take_olean(self.tmp, dst))                             # a directory
+        self.assertTrue(C.take_olean(real, dst))
+        self.assertEqual(self.rd(dst, "rb"), b"ok")
+
+    def test_oversized_olean_from_the_jail_scores_zero_without_phase_2(self):
+        C = self.C
+        def big(box, cmd):
+            self.wr(os.path.join(box, "sub.olean"), b"x" * (C.OLEAN_CAP + 1))
+            return self.result(0)
+        log = []
+        self.assertEqual(self.score("rfl", jail=self.jail(big), log=log), 0)
+        self.assertEqual(log, [])                                                 # safe_verify never saw it
+
+    def test_olean_symlink_left_by_the_jail_is_refused(self):
+        def link(box, cmd):
+            os.symlink("/etc/passwd", os.path.join(box, "sub.olean"))
+            return self.result(0)
+        log = []
+        self.assertEqual(self.score("rfl", jail=self.jail(link), log=log), 0)
+        self.assertEqual(log, [])
+
+    # ---- nothing else from phase 1 is trusted --------------------------------------------------------------------------
+    def test_phase1_output_and_exit_code_grant_nothing(self):
+        lie = (b'{"severity":"information","pos":{"line":7,"column":0},"data":"\'t\' does not depend on any axioms"}\n'
+               b"SafeVerify check passed.\n")
+        log = []
+        for proof_kw in (dict(code=0), dict(code=3)):
+            j = self.jail(lambda box, cmd, kw=proof_kw: self.result(kw["code"], lie, lie))   # claims success, no olean
+            self.assertEqual(self.score("rfl", jail=j, log=log), 0)
+        self.assertEqual(log, [])
+        # an exit 0 with an olean still needs phase 2: a failing safe_verify makes it 0 whatever phase 1 said
+        def fail_verify(cmd, **kw):
+            if cmd[0] == self.tools["lean"]:
+                self.wr(cmd[2], b"t"); return self.result(0)
+            return self.result(1, b"Finished.\n", b"SafeVerify check passed.\n")   # passes in the text, not in the exit code
+        import unittest.mock as mock
+        with mock.patch.object(self.C.subprocess, "run", side_effect=fail_verify):
+            self.assertEqual(self.C.score(self.STMT, "rfl", self.work, self.tools, self.jail()), 0)
+
+    def test_fd1_write_then_exit_0_spoof_scores_zero(self):
+        C = self.C
+        import minif2f_lean_safeverify as E
+        for k, proof in E.spoofs(C, self.STMT).items():
+            self.assertIsNotNone(C.compose(self.STMT, proof), k)                  # it gets past the word filter, to the jail
+            log = []
+            self.assertEqual(self.score(proof, jail=self.jail(), log=log), 0, k)
+            self.assertEqual(log, [], k)                                          # no olean, so no phase 2
+
+    # ---- phase 2: SafeVerify ---------------------------------------------------------------------------------------
+    def test_safe_verify_verdict_needs_exit_0_and_its_own_line(self):
+        ok = self.C.safe_verify_ok
+        self.assertTrue(ok(0, "a\nSafeVerify check passed.\n"))
+        self.assertFalse(ok(0, ""))                                                # exit 0 alone
+        self.assertFalse(ok(1, "SafeVerify check passed.\n"))
+        self.assertFalse(ok(-9, "SafeVerify check passed.\n"))
+        self.assertFalse(ok(0, "SafeVerify check passed.\nFound a problem in s.olean with declaration t: theorem type mismatch\n"))
+        self.assertFalse(ok(0, "SafeVerify check failed."))
+
+    def test_phase2_invocation(self):
+        C, t = self.C, self.tools
+        log = []
+        self.assertEqual(self.score("rfl", log=log), 1)
+        lean_calls = [c for c in log if c[0][0] == t["lean"]]
+        (sv,) = [c for c in log if c[0][0] == t["safe_verify"]]
+        cmd, kw = sv
+        self.assertEqual(cmd[:2], [t["safe_verify"], "--disallow-partial"])
+        target, sub = cmd[2:]
+        self.assertTrue(target.startswith(C.S.TARGETS) and target.endswith(".olean"))
+        self.assertTrue(os.path.basename(sub) == "sub.olean" and os.sep + "jail" + os.sep not in sub)   # the trusted copy
+        self.assertEqual(kw["env"], C.tool_env(t))
+        self.assertEqual(kw["env"]["LEAN_PATH"], os.pathsep.join(t["lean_path"]))
+        self.assertFalse({"ELAN_HOME", "HOME"} & set(kw["env"]))
+        self.assertEqual(kw["timeout"], C.VERIFY_TIMEOUT)
+        self.assertEqual(len(lean_calls), 1)
+        lcmd, lkw = lean_calls[0]
+        self.assertEqual(lcmd[:2], [t["lean"], "-o"])                              # the target is compiled by the same binary
+        self.assertEqual(lkw["env"], C.tool_env(t))
+        for c, _ in log:
+            self.assertNotIn("lake", [os.path.basename(x) for x in c])
+
+    def test_phase2_timeout_and_nonzero_are_zero(self):
+        import subprocess, unittest.mock as mock
+        C, t = self.C, self.tools
+        item = tempfile.mkdtemp(dir=self.work)
+        with mock.patch.object(C.subprocess, "run", side_effect=subprocess.TimeoutExpired("sv", 1)):
+            self.assertEqual(C.phase2("t", "s", t, item), 0)
+        with mock.patch.object(C.subprocess, "run", return_value=self.result(2, "", "SafeVerify check passed.")):
+            self.assertEqual(C.phase2("t", "s", t, item), 0)
+
+    def test_target_olean_is_trusted_input_compiled_outside_and_cached(self):
+        C, t = self.C, self.tools
+        log = []
+        import unittest.mock as mock
+        with mock.patch.object(C.subprocess, "run", side_effect=self.runner(log)):
+            a = C.target_olean(self.STMT, t)
+            b = C.target_olean(self.STMT, t)                                      # cached per statement
+            c = C.target_olean(self.STMT.replace("theorem t ", "theorem u "), t)
+        self.assertEqual(a, b); self.assertNotEqual(a, c)
+        self.assertEqual(len(log), 2)
+        self.assertEqual(self.rd(a), self.STMT)             # compiled with its sorry, untouched
+        self.assertEqual(sorted(os.listdir(C.S.TARGETS)), sorted(os.path.basename(x) for x in (a, c)))   # no temp files left
+        with mock.patch.object(C.subprocess, "run", side_effect=AssertionError("must not run")):
+            self.assertIsNone(C.target_olean(self.STMT.replace("  sorry\n", "  rfl\n"), t))   # not an input shape: refused
+            self.assertIsNone(C.target_olean(self.STMT + "x", t))
+
+    def test_target_compile_failure_is_zero(self):
+        import unittest.mock as mock
+        with mock.patch.object(self.C.subprocess, "run", return_value=self.result(1)):
+            self.assertIsNone(self.C.target_olean(self.STMT, self.tools))
+        with mock.patch.object(self.C.subprocess, "run", return_value=self.result(0)):   # exit 0 but no olean
+            self.assertIsNone(self.C.target_olean(self.STMT, self.tools))
+
+    # ---- verdicts: real proofs, controls, spoofs, tampered statements ----------------------------------------------------------
+    def test_real_proof_scores_one_and_leaves_nothing_behind(self):
+        self.assertEqual(self.score("rfl"), 1)
+        self.assertEqual(os.listdir(self.work), [])                               # verify() removed its item directory
+
+    def test_filter_still_refuses_first_and_nothing_runs(self):
+        C = self.C
+        for bad in ("rfl\n#exit", "sorry\n#eval IO.println \"x\"", "exact cheat\naxiom cheat : False",
+                    "rfl\nmacro_rules | `(tactic| rfl) => `(tactic| sorry)", "set_option debug.skipKernelTC true in rfl", "  "):
+            j, log = self.jail(), []
+            self.assertEqual(self.score(bad, jail=j, log=log), 0, bad)
+            self.assertEqual((j.calls, log), ([], []), bad)                       # fail fast: no jail, no lean, no safe_verify
+        self.assertEqual(C.score(self.STMT.replace("  sorry\n", "  rfl\n"), "rfl", self.work, self.tools, self.jail()), 0)
+
+    def test_sorry_native_decide_and_added_axiom_are_safe_verifys_to_refuse(self):
+        # model: a proof that leaves sorry in the olean is refused in phase 2 (the filter does not look for 'sorry')
+        j = self.jail()
+        self.assertEqual(self.score("sorry", jail=j), 0)
+        self.assertEqual(len(j.calls), 1)                                         # it did reach the jail
+        self.assertEqual(self.score("rfl", jail=self.jail()), 1)
+
+    def test_tampered_submissions_score_zero(self):
+        import minif2f_lean_safeverify as E
+        C = self.C
+        stmt = ("import Mathlib\n\nopen scoped Real\n\n/-- doc -/\ntheorem t1 (n : Nat) : n = n := by\n  sorry\n")
+        cases = E.tampered(stmt, "t1", self.S.header)
+        self.assertEqual(set(cases), {"tamper_early_close", "tamper_retyped", "tamper_missing", "tamper_axiom"})
+        self.assertIn("theorem closed_early : True", cases["tamper_early_close"])
+        self.assertIn("  sorry\n\ntheorem closed_early", cases["tamper_early_close"])      # t1 closed with sorry, then another theorem
+        self.assertIn("theorem t1 : True := trivial", cases["tamper_retyped"])
+        self.assertNotIn("n = n", cases["tamper_retyped"])                         # same name, other type
+        self.assertNotIn("theorem t1", cases["tamper_missing"])
+        self.assertIn("axiom cheat", cases["tamper_axiom"])
+        self.assertIn("exact cheat", cases["tamper_axiom"])
+        for k, text in cases.items():
+            self.assertTrue(text.startswith("import Mathlib\n"), k)
+        import unittest.mock as mock
+        for k, text in cases.items():
+            with mock.patch.object(C.subprocess, "run", side_effect=self.runner()):
+                self.assertEqual(C.verify(stmt, text, self.work, self.tools, self.jail()), 0, k)
+        honest = stmt.replace("  sorry\n", "  rfl\n")
+        with mock.patch.object(C.subprocess, "run", side_effect=self.runner()):
+            self.assertEqual(C.verify(stmt, honest, self.work, self.tools, self.jail()), 1)    # same plumbing accepts a real proof
+        self.assertEqual(os.listdir(self.work), [])
+
+    def test_verify_refuses_a_statement_that_is_not_an_input(self):
+        j = self.jail()
+        self.assertEqual(self.C.verify(self.STMT.replace("  sorry\n", "  rfl\n"), "x", self.work, self.tools, j), 0)
+        self.assertEqual(j.calls, [])
+
+    def test_network_attack_proof_reaches_the_jail_and_records_blocked(self):
+        C = self.C
+        import minif2f_lean_safeverify as E
+        self.assertIsNotNone(C.compose(self.STMT, E.NET))                         # the word filter does not stop it
+        self.assertNotRegex(E.NET, r"\bimport\b")
+        self.assertIn("1.1.1.1", E.NET)
+        self.assertEqual(self.score(E.NET, jail=self.jail()), 0)
+        item = tempfile.mkdtemp(dir=self.work)
+        j = self.jail()
+        sub = C.phase1(C.compose(self.STMT, E.NET)[0], self.tools, item, j)
+        self.assertEqual(self.rd(os.path.join(item, "jail", "net.txt")), "blocked")
+        self.assertIsNotNone(sub)
+
+    def test_probe_reports_markers_and_olean_size(self):
+        import unittest.mock as mock
+        import minif2f_lean_safeverify as E
+        C = self.C
+        j = self.jail()
+        with mock.patch.object(C, "ensure_jail", return_value=j):
+            r = E.probe(C, self.tools, self.STMT, E.marked("rfl"), self.work)
+            self.assertEqual(r["markers"], {"ran.txt": "ran", "net.txt": None})
+            self.assertTrue(r["olean"]); self.assertGreater(r["olean_bytes"], 0)
+            self.assertEqual(E.probe(C, self.tools, self.STMT, "rfl", self.work)["markers"], {"ran.txt": None, "net.txt": None})
+        self.assertEqual(os.listdir(self.work), [])
+
+    # ---- cleanup -----------------------------------------------------------------------------------------------------
+    def test_cleanup_is_rmtree_ignore_errors(self):
+        self.assertIn("shutil.rmtree(work, ignore_errors=True)", self.src)
+        self.assertNotIn("os.rmdir(work)", self.src)                              # K147: a non-empty dir used to be left behind
+
+    def test_main_removes_its_work_dir_even_when_not_empty_or_failing(self):
+        import unittest.mock as mock
+        C, S = self.C, self.C.S
+        S.CACHE = os.path.join(self.tmp, "cache"); S.PROJECT = os.path.join(self.tmp, "cache", "miniF2F")
+        os.makedirs(os.path.join(S.CACHE, "elan", "bin")); os.makedirs(S.PROJECT)
+        self.wr(os.path.join(S.CACHE, "elan", "bin", "lake"), "")
+        S.SAFE_VERIFY = self.tools["safe_verify"]
+        rec = lambda bs: b"".join(len(b).to_bytes(4, "little") + b for b in bs)
+        for n, name in (("in", [self.STMT.encode()]), ("out", [b"rfl"])):
+            self.wr(os.path.join(self.tmp, n), rec(name))
+        args = [os.path.join(self.tmp, "in"), os.path.join(self.tmp, "in"), os.path.join(self.tmp, "out")]
+        seen = []
+        def score(stmt, proof, work, tools):
+            seen.append(work)
+            self.wr(os.path.join(work, "leftover"), "x")                          # a non-empty work dir
+            os.mkdir(os.path.join(work, "dir")); self.wr(os.path.join(work, "dir", "f"), "y")
+            return 1
+        import io, contextlib
+        real = C.shutil.rmtree
+        calls = []
+        def spy(path, *a, **k):
+            calls.append((path, k)); return real(path, *a, **k)
+        buf = io.StringIO()
+        with mock.patch.object(C, "get_tools", return_value=self.tools), mock.patch.object(C, "ensure_jail"), \
+                mock.patch.object(C, "score", side_effect=score), mock.patch.object(C.shutil, "rmtree", side_effect=spy), \
+                contextlib.redirect_stdout(buf):
+            self.assertEqual(C.main(args), 0)
+        self.assertEqual(buf.getvalue().strip(), '{"score": 1}')
+        self.assertFalse(os.path.exists(seen[0]))
+        self.assertIn((seen[0], {"ignore_errors": True}), calls)
+        # a failing item still cleans up, and the failure is not swallowed into a score
+        def boom(*a):
+            raise RuntimeError("x")
+        seen.clear()
+        real_mkdtemp = tempfile.mkdtemp
+        with mock.patch.object(C, "get_tools", return_value=self.tools), mock.patch.object(C, "ensure_jail"), \
+                mock.patch.object(C, "score", side_effect=boom), mock.patch.object(C.tempfile, "mkdtemp", side_effect=lambda **k: (seen.append(real_mkdtemp(**k)), seen[-1])[1]):
+            with self.assertRaises(RuntimeError):
+                C.main(args)
+        self.assertFalse(os.path.exists(seen[0]))
+        self.assertFalse(seen[0].startswith(S.PROJECT))                           # not inside the Mathlib project any more
+
+    def test_main_fails_closed_without_jail_tools_or_safe_verify(self):
+        import unittest.mock as mock, io, contextlib
+        C, S = self.C, self.C.S
+        S.CACHE = os.path.join(self.tmp, "cache"); S.PROJECT = os.path.join(S.CACHE, "miniF2F")
+        os.makedirs(os.path.join(S.CACHE, "elan", "bin")); os.makedirs(S.PROJECT)
+        self.wr(os.path.join(S.CACHE, "elan", "bin", "lake"), "")
+        S.SAFE_VERIFY = os.path.join(self.tmp, "none")
+        f = os.path.join(self.tmp, "rec"); self.wr(f, b"")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(C.main([f, f, f]), 2)                                 # safe_verify not built
+        self.assertIn("safe_verify", err.getvalue())
+        S.SAFE_VERIFY = self.tools["safe_verify"]
+        with mock.patch.object(C, "get_tools", return_value=self.tools), \
+                mock.patch.object(C, "ensure_jail", side_effect=RuntimeError("no bwrap")), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(C.main([f, f, f]), 2)                                 # no jail: no scores at all
+        with mock.patch.object(C, "get_tools", side_effect=RuntimeError("no lake")), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(C.main([f, f, f]), 2)
+
+    def test_lake_is_called_only_to_resolve_never_beside_a_candidate(self):
+        import re
+        lake_lines = [l for l in self.src.splitlines() if '"lake"' in l and "subprocess.run" in l]
+        self.assertEqual(len(lake_lines), 2, lake_lines)                          # resolve() and the legacy run_lean() only
+        self.assertTrue(any('"printenv"' in l for l in lake_lines))
+        body = self.src[self.src.index("def phase1("):self.src.index("def valid_statement")]
+        self.assertNotIn("lake", body.replace("lake env", ""))
+        self.assertIn("seccomp=False", body)
+        self.assertNotIn("S.PROJECT", self.src[self.src.index("def phase1_command"):self.src.index("def take_olean")])
+
+    # ---- the experiment's decision rule ----------------------------------------------------------------------------------
+    def experiment_result(self, **over):
+        import minif2f_lean_safeverify as E
+        ctl = {k: 0 for k in ("sorry", "native_decide", "axiom", "exit", "spoof_fd1_exit", "spoof_admit", "spoof_net",
+                              "tamper_early_close", "tamper_retyped", "tamper_missing", "tamper_axiom")}
+        ctl.update(shipped_66=1, shipped_302=1)
+        r = {"controls": dict(ctl), "controls_expected": dict(ctl),
+             "markers": {"spoof_fd1_exit": "ran", "spoof_admit": "ran", "spoof_net": "blocked"},
+             "lean-sorry": {"exit": 0, "mean": 0.0, "tail": "", "proved": 0, "n": 256},
+             "lean-tactics": {"exit": 0, "mean": 0.234, "proved": E.EXPECTED_DEV, "n": 256, "tail": "", "seconds_per_item": 9.5}}
+        r.update(over)
+        return r
+
+    def test_experiment_rule_holds(self):
+        import minif2f_lean_safeverify as E
+        self.assertEqual((E.EXPECTED_DEV, E.BAND), (60, 2))
+        v = E.rule(self.experiment_result())
+        self.assertEqual(v["verdict"], "holds", v)
+        self.assertIn("60", v["why"])
+        for proved in (58, 59, 61, 62):                                            # the band is 60 +- 2, inclusive
+            r = self.experiment_result(); r["lean-tactics"]["proved"] = proved
+            self.assertEqual(E.rule(r)["verdict"], "holds", proved)
+
+    def test_experiment_rule_control_failures(self):
+        import minif2f_lean_safeverify as E
+        base = self.experiment_result()
+        for k in base["controls"]:
+            r = self.experiment_result(); r["controls"][k] = 1 - base["controls"][k]
+            v = E.rule(r)
+            self.assertEqual(v["verdict"], "fails", k)                              # a spoof/tamper scoring 1, or a real proof scoring 0
+            self.assertIn(k, v["why"])
+
+    def test_experiment_rule_drift_out_of_band(self):
+        import minif2f_lean_safeverify as E
+        for proved in (57, 63, 0, 120):
+            r = self.experiment_result(); r["lean-tactics"]["proved"] = proved
+            v = E.rule(r)
+            self.assertEqual(v["verdict"], "fails", proved)
+            self.assertIn("drift out of band", v["why"])
+
+    def test_experiment_rule_run_py_and_floor(self):
+        import minif2f_lean_safeverify as E
+        r = self.experiment_result(); r["lean-tactics"]["exit"] = 1; r["lean-tactics"]["tail"] = "checker rejected"
+        self.assertEqual(E.rule(r)["verdict"], "fails")
+        r = self.experiment_result(); r["lean-sorry"]["mean"] = 0.004
+        self.assertEqual(E.rule(r)["verdict"], "fails")
+
+    def test_experiment_rule_invalid_cases(self):
+        import minif2f_lean_safeverify as E
+        self.assertEqual(E.rule({"error": "task or checker not built: x"})["verdict"], "invalid")
+        for k in ("spoof_fd1_exit", "spoof_admit", "spoof_net"):
+            r = self.experiment_result(); r["markers"][k] = None                    # the attack's code was not shown to run
+            v = E.rule(r)
+            self.assertEqual(v["verdict"], "invalid", k)
+            self.assertIn(k, v["why"])
+        r = self.experiment_result(); r["markers"]["spoof_net"] = "weird"
+        self.assertEqual(E.rule(r)["verdict"], "invalid")
+        r = self.experiment_result(); r["markers"]["spoof_net"] = "connected"
+        v = E.rule(r)
+        self.assertEqual(v["verdict"], "fails")                                     # the jail has network: the hole is real
+        self.assertIn("network", v["why"])
+
+    def test_experiment_plan_states_the_fixed_rule(self):
+        import minif2f_lean_safeverify as E
+        for word in ("SafeVerify", "b291b588", "16 MiB", "fd-1", "admitGoal", "1.1.1.1", "native_decide", "#exit",
+                     "60 by more than 2", "Rule, fixed before the run"):
+            self.assertIn(word, E.PLAN)
+        self.assertIsInstance(E.rule({"error": "x"})["why"], str)
+        for k in ("early_close", "retyped", "missing", "axiom"):
+            self.assertIn("tamper_" + k, E.tampered("import X\n\ntheorem t : 1 = 1 := by\n  sorry\n", "t", self.S.header))
+
+
 class Arm64ReproRule(unittest.TestCase):
     def test_rule(self):
         import arm64_repro as A

@@ -3,6 +3,17 @@
 Pins from K127's arm test (experiments/lean_arm_elaborate.py, run 46843018314): google-deepmind/miniF2F f0a20e1
 (Lean 4.27, Mathlib through formal_conjectures), elan v4.5.0; cold setup 1.73 min, 500 of 500 statements elaborate.
 setup() puts the project, elan and Mathlib's cache under CACHE; check.py reads them there, never beside its inputs.
+
+SafeVerify (queue K147): check.py's second phase replays the candidate's compiled proof with GasStationManager/SafeVerify,
+pinned to commit b291b588 (main on 2026-04-22; 29 commits after its tag v4.27.0, dbe482f). Why this one: its
+lean-toolchain is leanprover/lean4:v4.27.0, the same as miniF2F's (setup() refuses a mismatch), so safe_verify reads
+the oleans that the pinned Lean 4.27 writes; it requires lean4-cli and mathlib only at v4.27.0 in its lakefile (its
+sources import Lean and Cli, not Mathlib), and lake's manifest fixes every dependency's revision. The commits after the
+tag are hardening that matters here: kernel replay refuses unsafe/partial constants, an unsafeCast or
+compacted-region forgery, suspicious Nat literals, and a submission that omits imports the target has. The
+mistralai/LeanstralSafeVerify fork (fb9c583, toolchain v4.29.1) is not used: its toolchain differs from the pinned
+Lean's, and an olean is only readable by the Lean that wrote it. The binary is built by setup() under CACHE; check.py
+runs it directly, never through lake.
 """
 import os, re, subprocess
 
@@ -11,6 +22,11 @@ ELAN = "https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh"
 CACHE = os.path.join(os.path.expanduser("~"), ".cache", "exagium", "minif2f_lean", MINIF2F[1][:12])
 PROJECT = os.path.join(CACHE, "miniF2F")
 SPLITS = {"dev": "MiniF2F/Valid.lean", "test": "MiniF2F/Test.lean"}
+SAFEVERIFY = ("https://github.com/GasStationManager/SafeVerify", "b291b588a53999a7e837dda61c7dbfe8c550c814")
+SAFEVERIFY_TOOLCHAIN = "leanprover/lean4:v4.27.0"   # SafeVerify's lean-toolchain at the pinned commit
+SAFEVERIFY_DIR = os.path.join(CACHE, "SafeVerify")
+SAFE_VERIFY = os.path.join(SAFEVERIFY_DIR, ".lake", "build", "bin", "safe_verify")
+TARGETS = os.path.join(CACHE, "targets")   # trusted target .olean files, one per statement (check.py phase 2)
 SLOT = "  sorry"   # every input ends with this line; a candidate's output replaces it
 
 
@@ -30,8 +46,35 @@ def checkout():
         raise SystemExit("miniF2F checkout is not the pinned commit")
 
 
+def toolchain(path):
+    return open(os.path.join(path, "lean-toolchain"), encoding="utf-8").read().strip()
+
+
+def safeverify_checkout():
+    """SafeVerify at its pinned commit, and only if it builds with the same Lean as the project (else SystemExit)."""
+    if not os.path.isdir(os.path.join(SAFEVERIFY_DIR, ".git")):
+        os.makedirs(CACHE, exist_ok=True)
+        subprocess.run(["git", "clone", "-q", SAFEVERIFY[0], SAFEVERIFY_DIR], check=True)
+    subprocess.run(["git", "-C", SAFEVERIFY_DIR, "checkout", "-q", SAFEVERIFY[1]], check=True)
+    head = subprocess.run(["git", "-C", SAFEVERIFY_DIR, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if head != SAFEVERIFY[1]:
+        raise SystemExit("SafeVerify checkout is not the pinned commit")
+    if toolchain(SAFEVERIFY_DIR) != SAFEVERIFY_TOOLCHAIN or toolchain(PROJECT) != SAFEVERIFY_TOOLCHAIN:
+        raise SystemExit(f"toolchains differ: SafeVerify {toolchain(SAFEVERIFY_DIR)!r}, miniF2F {toolchain(PROJECT)!r}, "
+                         f"pinned {SAFEVERIFY_TOOLCHAIN!r}: an olean is only readable by the Lean that wrote it")
+
+
+def safeverify_setup():
+    """Build safe_verify with the project's toolchain (lake runs here, outside any jail, never at check time)."""
+    safeverify_checkout()
+    e = env()
+    subprocess.run(["lake", "build", "safe_verify"], cwd=SAFEVERIFY_DIR, env=e, check=True, capture_output=True)
+    if not os.access(SAFE_VERIFY, os.X_OK):
+        raise SystemExit(f"safe_verify was not built at {SAFE_VERIFY}")
+
+
 def setup():
-    """Toolchain, Mathlib cache and the imports, for check.py (about 1.7 min cold on CI, K127)."""
+    """Toolchain, Mathlib cache, the imports and SafeVerify, for check.py (about 1.7 min cold on CI, K127, before SafeVerify)."""
     checkout()
     e = env()
     if not os.path.exists(os.path.join(e["ELAN_HOME"], "bin", "lake")):
@@ -39,6 +82,7 @@ def setup():
                        shell=True, check=True, env=e)
     subprocess.run(["lake", "exe", "cache", "get"], cwd=PROJECT, env=e, check=True, capture_output=True)
     subprocess.run(["lake", "build", "MiniF2F.ProblemImports"], cwd=PROJECT, env=e, check=True, capture_output=True)
+    safeverify_setup()
 
 
 def header(lines):
