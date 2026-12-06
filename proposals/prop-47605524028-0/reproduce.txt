@@ -1,0 +1,9 @@
+FAILED: prop-47605524028-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    grad_conv_w = np.transpose(grad_conv, (1,2,0)) @ col  # (64,F,B) @ (B,64,9) -> (64,F,9)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 64 is different from 51)
+
