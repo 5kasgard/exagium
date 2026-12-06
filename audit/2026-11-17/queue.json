@@ -39754,7 +39754,7 @@
    "id": "K180",
    "title": "P20a-3: Pure pre-call check of a prompt against a declared context limit",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T03:18:21Z",
@@ -39816,13 +39816,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #388 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model verdict: reject; model: The item says to raise ValueError for negative inputs, but fits_context only validates prompt_chars and max_tokens; a negative context_tokens is not rejected and the tests do no"
+    },
+    {
+     "at": "2026-12-06T03:22:36Z",
+     "worker": "worker-47602909025",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "77b9dcef552a6a20",
-   "work_types_at": "2026-12-06T03:22:13Z"
+   "work_types_at": "2026-12-06T03:22:13Z",
+   "claimed_by": "worker-47602909025",
+   "claimed_at": "2026-12-06T03:22:36Z",
+   "lease_until": "2026-12-06T05:22:36Z"
   },
   {
    "id": "R134",
