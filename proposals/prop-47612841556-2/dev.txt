@@ -1,0 +1,14 @@
+FAILED: prop-47612841556-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    logit = forward(X[batch])
+            ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in forward
+    inter = 0.5 * (np.sum(sum_v * sum_v, axis=1) - np.sum(np.sum(embed[i, batch_x[:, i]] ** 2 for i in range(d)), axis=0))
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 2457, in sum
+    raise TypeError(
+TypeError: Calling np.sum(generator) is deprecated. Use np.sum(np.fromiter(generator)) or the python sum builtin instead.
+
