@@ -40444,6 +40444,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T21:07:22Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #400 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model: The diff adds the pure helper, keeps the declared dict empty by default, places the refusal check at the top of call() before paid_guard and any request, and adds only the four requested tests, with no network, secret, deletion, subprocess, or eval changes; the only nits are the 'ITEM K184' label versus P20a-4 and an unused 'source' variable.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
