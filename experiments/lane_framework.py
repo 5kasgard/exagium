@@ -2,6 +2,7 @@
 import hashlib, json, os, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NUMPY = "numpy==2.5.3"             # the version runner.yml pins; label-linear/train.py imports numpy
 SKLEARN = "scikit-learn==1.9.1"   # newest on PyPI, 2026-12-02; numpy and scipy come as its dependencies
 ROWS = 1000                        # the review's "cheaper test": one small fit, not a full benchmark
 GBDT_DEV = ("runner/results/2026-11-20-p5a/dev-adult.json", "label-gbdt")   # reported beside, not judged
@@ -15,8 +16,9 @@ PLAN = ("Question (library plan, 'measurement lanes'): the pure lane (numpy trai
         "(train.py + predict.py) running end-to-end through runner/run.py evaluate --framework-dir on adult without "
         "modifying any task card or checker. Rule, fixed before the run: holds if jail_mode is bwrap, all three probe "
         "stages finish with exit 0, and the runner end-to-end check passes with lane=framework, wall_s >= 0, "
-        "maxrss_kb > 0, and instructions=null. Fails otherwise; invalid if adult cannot build, install fails, or "
-        "jail check fails. Reported, not judged: dev accuracy against label-gbdt's 0.8664, wall seconds, peak memory.")
+        "maxrss_kb > 0, and instructions=null. Fails otherwise; invalid if adult cannot build, install/setup fails, "
+        "jail check fails, or jail_mode is not bwrap (host precondition missing). Reported, not judged: dev accuracy "
+        "against label-gbdt's 0.8664, wall seconds, peak memory.")
 
 PROBE = r'''
 import json, os, resource, sys, time
@@ -60,7 +62,7 @@ def read_records(path):
 
 card = json.load(open(sys.argv[1]))
 d = card["input"]["bytes"]
-X = np.frombuffer(b"".join(read_records(sys.argv[2])), dtype=np.float64 if False else np.uint8).reshape(-1, d).astype(np.float64)
+X = np.frombuffer(b"".join(read_records(sys.argv[2])), dtype=np.uint8).reshape(-1, d).astype(np.float64)
 y = np.array([r[0] for r in read_records(sys.argv[3])], dtype=np.int64)
 m = HistGradientBoostingClassifier(random_state=0, max_iter=20).fit(X[:1000], y[:1000])
 with open(sys.argv[4], "wb") as f:
@@ -134,7 +136,26 @@ def records(b):
     return out
 
 
-def verify_runner_e2e(sk, built_dir):
+def setup():
+    """experiment.yml host set-up: bubblewrap, valgrind, unprivileged userns, and a numpy venv."""
+    for cmd in (["sudo", "apt-get", "-o", "Acquire::Retries=5", "install", "-y", "-qq", "bubblewrap", "valgrind"],
+                ["sudo", "sysctl", "-q", "-w", "kernel.apparmor_restrict_unprivileged_userns=0"]):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode and "apt-get" in cmd:
+            subprocess.run(["sudo", "apt-get", "update", "-qq"], capture_output=True)
+            r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            return None, None, f"{cmd[1]} failed: {r.stderr[-300:]}"
+    venv = tempfile.mkdtemp(prefix="lf-venv-")
+    py = os.path.join(venv, "bin", "python3")
+    for cmd in ([sys.executable, "-m", "venv", venv], [py, "-m", "pip", "install", "-q", NUMPY]):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            return None, venv, f"{' '.join(cmd[:3])} failed: {r.stderr[-300:]}"
+    return py, venv, None
+
+
+def verify_runner_e2e(sk, built_dir, py=None):
     card_path = os.path.join(ROOT, "tasks", "adult", "card.json")
     checker_path = os.path.join(ROOT, "runner", "checkers", "label.py")
     before = (_sha_file(card_path), _sha_file(checker_path))
@@ -146,7 +167,7 @@ def verify_runner_e2e(sk, built_dir):
         with open(os.path.join(cand_dir, "predict.py"), "w") as f:
             f.write(FW_PREDICT_PY)
         out_json = os.path.join(tmp, "out.json")
-        cmd = [sys.executable, os.path.join(ROOT, "runner", "run.py"), "evaluate",
+        cmd = [py or sys.executable, os.path.join(ROOT, "runner", "run.py"), "evaluate",
                "--data", built_dir, "--task", "adult",
                "--cand", "majority", "label-linear", cand_dir,
                "--framework-dir", sk, "--rounds", "2", "--out", out_json]
@@ -170,27 +191,31 @@ def verify_runner_e2e(sk, built_dir):
                 "lanes": res.get("lanes"), "contract_unchanged": unchanged}
 
 
-def run():
+def measure():
+    """Runs under the venv python (jailed train.py and probe need numpy from sys.executable). Prints one JSON line."""
     sk = tempfile.mkdtemp(prefix="lane-sk-")
     built_dir = tempfile.mkdtemp(prefix="lane-built-")
     work = tempfile.mkdtemp(prefix="lane-w-")
     try:
-        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", sk, "--break-system-packages", SKLEARN],
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", sk, SKLEARN],
                            capture_output=True, text=True)
         if r.returncode:
-            return {"error": "install failed: " + r.stderr[-400:]}
+            print(json.dumps({"error": "install failed: " + r.stderr[-400:]}))
+            return
         sys.path.insert(0, sk)
         import numpy as np
         try:
             X, y, DX, dy = build_adult(np, built_dir)
         except Exception as e:   # the trusted side could not build the data: invalid, not a jail result
-            return {"error": f"adult not built: {e}"}
+            print(json.dumps({"error": f"adult not built: {e}"}))
+            return
         sys.path.insert(0, os.path.join(ROOT, "runner"))
         import jail as J
         try:
             check = J.check()
         except Exception as e:
-            return {"error": f"jail check failed: {e}"}
+            print(json.dumps({"error": f"jail check failed: {e}"}))
+            return
         import loop as L
         os.chmod(work, 0o777)
         for name, a in (("X", X), ("y", y), ("DX", DX), ("dy", dy)):
@@ -198,21 +223,40 @@ def run():
         with open(os.path.join(work, "probe.py"), "w") as f:
             f.write(PROBE)
         t = time.time()
-        p = J.jail([sys.executable, "-s", "-P", "/w/probe.py", "/w", "/sk"], [(work, "/w", True), (sk, "/sk", False)], timeout=120)
+        p = J.jail([sys.executable, "-s", "-P", "/w/probe.py", "/w", "/sk"],
+                   [(work, "/w", True), (sk, "/sk", False)], timeout=120)
         probe = {}
         if os.path.exists(os.path.join(work, "probe.json")):
             probe = json.load(open(os.path.join(work, "probe.json")))
-        runner_e2e = verify_runner_e2e(sk, built_dir) if (L.JAIL["mode"] == "bwrap" and p.returncode == 0) else None
+        runner_e2e = verify_runner_e2e(sk, built_dir, py=sys.executable) if (L.JAIL["mode"] == "bwrap" and p.returncode == 0) else None
         with open(os.path.join(ROOT, GBDT_DEV[0])) as f:
             gbdt = json.load(f)["candidates"][GBDT_DEV[1]]["mean"]
-        return {"jail_mode": L.JAIL["mode"], "exit": p.returncode, "outer_wall_s": time.time() - t,
-                "stderr_tail": p.stderr.decode(errors="replace")[-1500:], "probe": probe, "rows": int(len(X)),
-                "dev_items": int(len(DX)), "label_gbdt_dev": gbdt, "jail_check": str(check)[:500],
-                "runner_e2e": runner_e2e}
+        print(json.dumps({
+            "jail_mode": L.JAIL["mode"], "exit": p.returncode, "outer_wall_s": time.time() - t,
+            "stderr_tail": p.stderr.decode(errors="replace")[-1500:], "probe": probe, "rows": int(len(X)),
+            "dev_items": int(len(DX)), "label_gbdt_dev": gbdt, "jail_check": str(check)[:500],
+            "runner_e2e": runner_e2e,
+        }))
     finally:
         shutil.rmtree(sk, ignore_errors=True)
         shutil.rmtree(built_dir, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)
+
+
+def run():
+    py, venv_dir, err = setup()
+    try:
+        if err:
+            return {"error": "setup: " + err}
+        r = subprocess.run([py, "-I", os.path.abspath(__file__), "measure"],
+                           capture_output=True, text=True, cwd=ROOT)
+        try:
+            return json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return {"error": f"measure exited {r.returncode}: {r.stderr[-400:]}"}
+    finally:
+        if venv_dir:
+            shutil.rmtree(venv_dir, ignore_errors=True)
 
 
 def rule(result):
@@ -225,9 +269,14 @@ def rule(result):
         return {"verdict": "fails", "why": f"stopped at {nxt} (exit {result.get('exit')}, jail {result.get('jail_mode')}): "
                                            + result.get("stderr_tail", "")[-300:]}
     if result.get("jail_mode") != "bwrap":
-        return {"verdict": "fails", "why": f"wrong jail mode: expected 'bwrap', got {result.get('jail_mode')!r}"}
-    e2e = result.get("runner_e2e")
-    if e2e is not None and not e2e.get("ok"):
-        return {"verdict": "fails", "why": f"runner framework lane e2e failed: {e2e}"}
+        return {"verdict": "invalid", "why": f"jail mode {result.get('jail_mode')!r}, not bubblewrap (host precondition missing)"}
+    if "runner_e2e" in result:
+        e2e = result["runner_e2e"]
+        if not isinstance(e2e, dict) or not e2e.get("ok"):
+            return {"verdict": "fails", "why": f"runner framework lane e2e failed: {e2e}"}
     return {"verdict": "holds", "why": f"import, fit and predict finished in the jail ({result.get('jail_mode')}); "
                                        f"dev accuracy {result['probe'].get('dev_accuracy')}"}
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["measure"]:
+    measure()

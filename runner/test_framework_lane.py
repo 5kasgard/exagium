@@ -224,18 +224,47 @@ class CandidateDetection(unittest.TestCase):
             with self.assertRaisesRegex(R.Failed, "unexpected files"):
                 R.cand(extra)
 
+            for bad_name in ("/", "..", ".hidden", "/tmp/.hidden", "bad/name!"):
+                with self.assertRaisesRegex(R.Failed, "invalid candidate name"):
+                    R.cand(bad_name)
+
 
 class FrameworkDirAndReadonly(unittest.TestCase):
     def test_resolve_framework_dirs_cli_and_env(self):
         with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
-            self.assertEqual(R.resolve_framework_dirs([d1, d2]), [os.path.abspath(d1), os.path.abspath(d2)])
+            self.assertEqual(R.resolve_framework_dirs([d1, d2]), [os.path.realpath(d1), os.path.realpath(d2)])
+            self.assertEqual(R.resolve_framework_dirs([d1, d1]), [os.path.realpath(d1)])
             with mock.patch.dict(os.environ, {"EXAGIUM_FRAMEWORK_DIR": f"{d1}{os.pathsep}{d2}"}):
-                self.assertEqual(R.resolve_framework_dirs(None), [os.path.abspath(d1), os.path.abspath(d2)])
+                self.assertEqual(R.resolve_framework_dirs(None), [os.path.realpath(d1), os.path.realpath(d2)])
             with self.assertRaisesRegex(R.Failed, "not a directory"):
                 R.resolve_framework_dirs([os.path.join(d1, "missing")])
 
-    def test_jail_bwrap_mounts_framework_dir_readonly(self):
+    def test_resolve_framework_dirs_rejects_system_repo_and_data_overlap(self):
+        with tempfile.TemporaryDirectory() as root:
+            data_dir = os.path.join(root, "built")
+            sub_data = os.path.join(data_dir, "task1")
+            fw = os.path.join(root, "fw")
+            os.makedirs(sub_data)
+            os.makedirs(fw)
+            self.assertEqual(R.resolve_framework_dirs([fw], data_dir=data_dir), [os.path.realpath(fw)])
+            for bad in ("/", "/proc", "/dev"):
+                if os.path.isdir(bad):
+                    with self.assertRaisesRegex(R.Failed, "system path"):
+                        R.resolve_framework_dirs([bad], data_dir=data_dir)
+            for repo_bad in (REPO, os.path.join(REPO, "runner"), os.path.dirname(REPO)):
+                with self.assertRaisesRegex(R.Failed, "overlaps repository"):
+                    R.resolve_framework_dirs([repo_bad], data_dir=data_dir)
+            for data_bad in (data_dir, sub_data, root):
+                with self.assertRaisesRegex(R.Failed, "overlaps --data"):
+                    R.resolve_framework_dirs([data_bad], data_dir=data_dir)
+
+    def test_jail_bwrap_mounts_framework_dir_readonly_and_masks_datasets(self):
         with tempfile.TemporaryDirectory() as fw, tempfile.TemporaryDirectory() as w:
+            ds_dir = os.path.join(fw, "sklearn", "datasets", "data")
+            os.makedirs(ds_dir)
+            open(os.path.join(ds_dir, "digits.csv.gz"), "wb").write(b"leak")
+            open(os.path.join(fw, "optdigits.tra"), "wb").write(b"leak2")
+
             captured = []
             fake_proc = subprocess.CompletedProcess([], 0, b"", b"")
             with mock.patch.object(J, "build"), \
@@ -253,6 +282,10 @@ class FrameworkDirAndReadonly(unittest.TestCase):
             idx = argv.index(fw)
             self.assertEqual(argv[idx - 1], "--ro-bind")
             self.assertEqual(argv[idx + 1], "/fw")
+            # Verify dataset-like files inside /fw are masked with /dev/null after /fw bind
+            pairs = [(argv[i], argv[i + 1], argv[i + 2]) for i in range(len(argv) - 2) if argv[i] == "--ro-bind"]
+            self.assertIn(("--ro-bind", "/dev/null", "/fw/sklearn/datasets/data/digits.csv.gz"), pairs)
+            self.assertIn(("--ro-bind", "/dev/null", "/fw/optdigits.tra"), pairs)
             # Verify PYTHONPATH=/fw was exported inside the jail
             self.assertIn("PYTHONPATH", argv)
             pp_idx = argv.index("PYTHONPATH")
@@ -345,9 +378,34 @@ class FrameworkLaneEndToEnd(unittest.TestCase):
             self.assertTrue(sandbox.calls)
             for call in sandbox.calls:
                 fw_binds = [b for b in call["binds"] if b[1] == "/fw"]
-                self.assertEqual(fw_binds, [(os.path.abspath(fw), "/fw", False)])
+                self.assertEqual(fw_binds, [(os.path.realpath(fw), "/fw", False)])
 
         self.assertEqual((_sha_file(card_adult), _sha_file(checker_label)), before_hashes)
+
+    def test_framework_missing_or_symlink_weights_refused(self):
+        with tempfile.TemporaryDirectory() as root:
+            fw = _make_fake_fw(root)
+            tasks_dir, data_root = _make_synthetic_task(root, name="wtask", baselines=("fw-nowt",), floor="fw-nowt")
+            cands_dir = os.path.join(root, "cands")
+            nowt = os.path.join(cands_dir, "fw-nowt")
+            _write_fw_candidate(nowt)
+            open(os.path.join(nowt, "train.py"), "w").write("import sys\n")  # writes no weights.bin
+
+            sym = os.path.join(cands_dir, "fw-sym")
+            _write_fw_candidate(sym)
+            open(os.path.join(sym, "train.py"), "w").write("import os, sys\nos.symlink('card.json', sys.argv[4])\n")
+
+            sandbox = _LocalSandbox()
+            with mock.patch.object(R, "TASKS", tasks_dir), \
+                    mock.patch.object(R, "CANDS", cands_dir), \
+                    mock.patch.object(R.J, "check", return_value={"mode": "bwrap"}), \
+                    mock.patch.dict(L.JAIL, {"mode": "confine"}), \
+                    mock.patch.object(R.J, "jail", side_effect=sandbox.jail):
+                t = R.task("wtask", data_root)
+                with self.assertRaisesRegex(R.Failed, "wrote no weights.bin"):
+                    R.train(R.cand("fw-nowt"), t, fw_dirs=[fw])
+                with self.assertRaisesRegex(R.Failed, "wrote no weights.bin"):
+                    R.train(R.cand("fw-sym"), t, fw_dirs=[fw])
 
     def test_mixed_pure_and_framework_lanes_not_ranked_together(self):
         with tempfile.TemporaryDirectory() as root:
@@ -405,6 +463,13 @@ class ExperimentRuleTests(unittest.TestCase):
         }
         self.assertEqual(LF.rule(ok)["verdict"], "holds")
 
+        legacy_ok = {
+            "exit": 0,
+            "jail_mode": "bwrap",
+            "probe": {"stages": ["import", "fit", "predict"], "dev_accuracy": 0.85},
+        }
+        self.assertEqual(LF.rule(legacy_ok)["verdict"], "holds")
+
         stage_fail = {
             "exit": 1,
             "jail_mode": "bwrap",
@@ -421,8 +486,11 @@ class ExperimentRuleTests(unittest.TestCase):
             "probe": {"stages": ["import", "fit", "predict"], "dev_accuracy": 0.85},
         }
         r_mode = LF.rule(wrong_mode)
-        self.assertEqual(r_mode["verdict"], "fails")
-        self.assertIn("bwrap", r_mode["why"])
+        self.assertEqual(r_mode["verdict"], "invalid")
+        self.assertIn("bubblewrap", r_mode["why"])
+
+        e2e_none = dict(legacy_ok, runner_e2e=None)
+        self.assertEqual(LF.rule(e2e_none)["verdict"], "fails")
 
         e2e_fail = dict(ok, runner_e2e={"ok": False, "exit": 1})
         self.assertEqual(LF.rule(e2e_fail)["verdict"], "fails")

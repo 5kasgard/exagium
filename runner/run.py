@@ -21,7 +21,7 @@ limits and seccomp filter, its trusted timer and its counter call pattern.
     verifies, and each candidate's training reproduces byte for byte here.
 Exit codes: 0 done; 1 a check failed (see the message); 3 failure.
 """
-import argparse, base64, hashlib, json, math, os, random, shutil, statistics, subprocess, sys, tempfile, time
+import argparse, base64, hashlib, json, math, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -36,6 +36,8 @@ TASKS = os.path.join(REPO, "tasks")
 CANDS = os.path.join(HERE, "candidates")
 CODE = ("train.py", "infer.c")
 FRAMEWORK_CODE = ("train.py", "predict.py")
+CAND_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+FORBIDDEN_FW_ROOTS = ("/", "/proc", "/sys", "/dev")
 Failed = L.Failed
 LOOKAHEAD_BUDGET_S = 3000  # 50 min, under the 60-min job timeout of tests.yml and gate.yml
 
@@ -58,8 +60,6 @@ METER_C = r"""
 #define OUTPUT_LIMIT (16U * 1024U * 1024U)
 
 int main(int argc, char **argv) {
-  int seccomp = argc > 1 && !strcmp(argv[1], "--seccomp");
-  if (seccomp) { argv++; argc--; }
   if (argc < 3) return 120;
   if (prctl(PR_SET_DUMPABLE, 0) != 0) return 121;
   cpu_set_t set; CPU_ZERO(&set); CPU_SET(atoi(argv[1]), &set);
@@ -78,8 +78,8 @@ int main(int argc, char **argv) {
   if (pid < 0) return 125;
   if (pid == 0) {
     if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || getppid() != parent) _exit(126);
-    dup2(devnull, 0); dup2(p[1], 1);
-    if (seccomp && (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) || exagium_seccomp((uint32_t)getpid()))) _exit(125);
+    dup2(devnull, 0); dup2(p[1], 1); dup2(devnull, 2);
+    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) || exagium_seccomp((uint32_t)getpid())) _exit(125);
     execvp(argv[2], argv + 2);
     _exit(127);
   }
@@ -111,17 +111,22 @@ int main(int argc, char **argv) {
   }
   int status;
   struct rusage ru;
-  if (wait4(pid, &status, 0, &ru) != pid) return 127;
+  pid_t wret;
+  while ((wret = wait4(pid, &status, 0, &ru)) < 0 && errno == EINTR) {}
+  if (wret != pid) { free(buf); return 127; }
   close(p[0]);
   clock_gettime(CLOCK_MONOTONIC, &t1);
   long long ns = (long long)(t1.tv_sec - t0.tv_sec) * 1000000000LL + (t1.tv_nsec - t0.tv_nsec);
-  fwrite(buf, 1, len, stdout);
+  if (len && fwrite(buf, 1, len, stdout) != len) { free(buf); return 128; }
   free(buf);
   long long cpu = ((long long)ru.ru_utime.tv_sec + ru.ru_stime.tv_sec) * 1000000000LL
                 + ((long long)ru.ru_utime.tv_usec + ru.ru_stime.tv_usec) * 1000LL;
   long long maxrss_kb = (long long)ru.ru_maxrss;
-  printf("\nexagium-meter %lld %d %lld %lld\n",
-         ns, WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status), cpu, maxrss_kb);
+  if (printf("\nexagium-meter %lld %d %lld %lld\n",
+             ns, WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status), cpu, maxrss_kb) < 0
+      || fflush(stdout) != 0) {
+    return 128;
+  }
   return 0;
 }
 """
@@ -154,6 +159,8 @@ def cand(name):
     else:
         d = os.path.join(CANDS, name)
         cname = name
+    if not CAND_NAME_RE.fullmatch(cname):
+        raise Failed(f"candidate {name!r}: invalid candidate name")
     if not os.path.isdir(d):
         raise Failed(f"candidate {cname}: directory not found ({d})")
     has_infer = os.path.lexists(os.path.join(d, "infer.c"))
@@ -174,22 +181,48 @@ def cand(name):
     return dict(name=cname, dir=d, lane=lane, files=files)
 
 
-def resolve_framework_dirs(raw_dirs=None):
+def _paths_overlap(a, b):
+    return a == b or a.startswith(b + os.sep) or b.startswith(a + os.sep)
+
+
+def resolve_framework_dirs(raw_dirs=None, data_dir=None):
     dirs = list(raw_dirs) if raw_dirs else []
     if not dirs and os.environ.get("EXAGIUM_FRAMEWORK_DIR"):
         dirs = [p for p in os.environ["EXAGIUM_FRAMEWORK_DIR"].split(os.pathsep) if p]
-    out = []
+    repo_real = os.path.realpath(REPO)
+    data_real = os.path.realpath(data_dir) if data_dir else None
+    out, seen = [], set()
     for p in dirs:
-        ap = os.path.abspath(p)
-        if not os.path.isdir(ap):
+        rp = os.path.realpath(p)
+        if not os.path.isdir(rp):
             raise Failed(f"--framework-dir is not a directory: {p}")
-        out.append(ap)
+        if rp in FORBIDDEN_FW_ROOTS or any(rp.startswith(r + os.sep) for r in FORBIDDEN_FW_ROOTS if r != "/"):
+            raise Failed(f"--framework-dir cannot be system path: {p}")
+        if _paths_overlap(rp, repo_real):
+            raise Failed(f"--framework-dir overlaps repository: {p}")
+        if data_real and _paths_overlap(rp, data_real):
+            raise Failed(f"--framework-dir overlaps --data: {p}")
+        if rp not in seen:
+            seen.add(rp)
+            out.append(rp)
     return out
 
 
 def framework_jail_setup(fw_dirs):
-    binds = [(p, "/fw" if i == 0 else f"/fw{i}", False) for i, p in enumerate(fw_dirs)]
-    py_paths = [p for p in fw_dirs] if L.JAIL.get("mode") == "confine" else [dst for _, dst, _ in binds]
+    binds = []
+    mounts = []
+    is_confine = L.JAIL.get("mode") == "confine"
+    for i, p in enumerate(fw_dirs):
+        dst = "/fw" if i == 0 else f"/fw{i}"
+        binds.append((p, dst, False))
+        mounts.append((p, dst))
+        if not is_confine:
+            for dp, _, fn in os.walk(p):
+                for f in fn:
+                    if f.lower().startswith(L.MASK_NAMES):
+                        rel_path = os.path.relpath(os.path.join(dp, f), p).replace(os.sep, "/")
+                        binds.append(("/dev/null", f"{dst}/{rel_path}", False))
+    py_paths = [p for p, _ in mounts] if is_confine else [dst for _, dst in mounts]
     return binds, py_paths
 
 
@@ -239,7 +272,7 @@ def require_plan(seq, t, cands):
 
 
 def train(c, t, fw_dirs=()):
-    """Jailed training; returns the weights' bytes (or None if a framework candidate writes no weights.bin)."""
+    """Jailed training; returns the weights' bytes."""
     is_fw = c.get("lane") == "framework"
     fw_binds, py_paths = framework_jail_setup(fw_dirs) if (is_fw and fw_dirs) else ([], [])
     with tempfile.TemporaryDirectory(prefix="exagium-rtrain-") as sb:
@@ -253,11 +286,7 @@ def train(c, t, fw_dirs=()):
         if r.returncode:
             raise Failed(f"{c['name']} on {t['name']}: train.py exited {r.returncode}:\n{r.stderr.decode(errors='replace')[-2000:]}")
         w = os.path.join(sb, "weights.bin")
-        if os.path.islink(w):
-            raise Failed(f"{c['name']} on {t['name']}: train.py wrote a symlink weights.bin")
-        if not os.path.isfile(w):
-            if is_fw:
-                return None
+        if os.path.islink(w) or not os.path.isfile(w):
             raise Failed(f"{c['name']} on {t['name']}: train.py wrote no weights.bin")
         return open(w, "rb").read()
 
@@ -281,7 +310,7 @@ def predict_timed(c, inp, n, meter, cpu, fw_dirs=()):
         shutil.copy2(meter, os.path.join(w, "meter"))
         shutil.copy2(inp, os.path.join(w, "in.rec"))
         r = _jail_with_pythonpath(
-            ["./meter", "--seccomp", str(cpu), sys.executable, "-s", "-P", "predict.py", "weights.bin", "in.rec", str(n)],
+            ["./meter", str(cpu), sys.executable, "-s", "-P", "predict.py", "weights.bin", "in.rec", str(n)],
             [(w, "/w", False), *fw_binds], 1800, py_paths=py_paths, seccomp=False)
     if r.returncode == 124:
         raise Failed("%s: meter output limit exceeded (%d bytes)" % (c["name"], L.TIMER_OUTPUT_LIMIT))
@@ -440,13 +469,13 @@ def prepare(a):
 
 def cmd_reproduce(a):
     jail = J.check()
-    fw_dirs = resolve_framework_dirs(getattr(a, "framework_dir", None))
+    fw_dirs = resolve_framework_dirs(getattr(a, "framework_dir", None), data_dir=a.data)
     t, cs = prepare(a)
     out = []
     for c in cs:
         w1, w2 = train(c, t, fw_dirs=fw_dirs), train(c, t, fw_dirs=fw_dirs)
         out.append(dict(candidate=c["name"], task=t["name"], lane=c["lane"],
-                        sha256=[hashlib.sha256(w).hexdigest() if w is not None else None for w in (w1, w2)],
+                        sha256=[hashlib.sha256(w).hexdigest() for w in (w1, w2)],
                         identical=w1 == w2, jail=jail))
         print(f"{c['name']:14s} {t['name']:10s} identical={w1 == w2}")
     if a.out:
@@ -457,7 +486,7 @@ def cmd_reproduce(a):
 
 def cmd_evaluate(a):
     jail = J.check()
-    fw_dirs = resolve_framework_dirs(getattr(a, "framework_dir", None))
+    fw_dirs = resolve_framework_dirs(getattr(a, "framework_dir", None), data_dir=a.data)
     t, cs = prepare(a)
     card = t["card"]
     cand_names = {c["name"] for c in cs}
@@ -501,7 +530,7 @@ def cmd_evaluate(a):
                 raise Failed(f"{c['name']}: training does not reproduce byte for byte; the test gate refuses")
             c["weights_path"] = os.path.join(work, f"{c['name']}.weights")
             with open(c["weights_path"], "wb") as wf:
-                wf.write(w if w is not None else b"")
+                wf.write(w)
             if is_fw:
                 out, ns_init, maxrss_init = predict_timed(c, c["inp"], n, meter, cpu, fw_dirs)
                 items = check(t, a.split, out)
@@ -510,8 +539,8 @@ def cmd_evaluate(a):
                     raise Failed(f"{c['name']}: with N = 0 it must write no records (wrote {len(out0)} bytes)")
                 res[c["name"]] = dict(
                     lane="framework",
-                    weights_sha256=(hashlib.sha256(w).hexdigest() if w is not None else None),
-                    weights_bytes=(len(w) if w is not None else 0),
+                    weights_sha256=hashlib.sha256(w).hexdigest(),
+                    weights_bytes=len(w),
                     code={f: sha_file(os.path.join(c["dir"], f)) for f in c["files"]},
                     items=items, output_b64=base64.b64encode(out).decode(),
                     instructions=None, ir_n=None, ir_0=None, ir_per_item=None,
