@@ -39754,7 +39754,7 @@
    "id": "K180",
    "title": "P20a-3: Pure pre-call check of a prompt against a declared context limit",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T03:18:21Z",
@@ -39780,7 +39780,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-06T03:18:23Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.941; controls 0.995/0.003"
+    }
+   ]
   }
  ],
  "batches": [
