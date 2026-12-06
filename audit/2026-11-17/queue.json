@@ -40159,6 +40159,77 @@
    },
    "work_types_key": "6adda15fae87a462",
    "work_types_at": "2026-12-06T10:07:13Z"
+  },
+  {
+   "id": "K182",
+   "title": "P20a-1c: Pure parser of one call-log line into a per-call cost record, with no attempt join",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-06T10:51:36Z",
+   "code": {
+    "files": [
+     "router/analysis/call_cost.py"
+    ],
+    "test": "router/workers/test_workers.py",
+    "context": [
+     "router/engines.py",
+     "router/workers/cards.py"
+    ],
+    "new": [
+     "router/analysis/call_cost.py"
+    ]
+   },
+   "touches": [
+    "router/analysis/call_cost.py",
+    "router/workers/test_workers.py"
+   ],
+   "next": "Create router/analysis/call_cost.py (under 80 lines, standard library only) with parse_call_line(line) that takes one JSON line as written by log_usage in router/engines.py and returns {pool, model, input_tokens, output_tokens, cost, attempt} using the field names log_usage actually writes (cost None when absent, attempt None when the line carries no attempt id). Return None for blank or non-JSON lines instead of raising. Add tests in router/workers/test_workers.py: one real-shaped line parses to the expected dict; a line without cost gives cost None; a blank line and a non-JSON line give None. Run python3 -m unittest router/workers/test_workers.py.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K183",
+   "title": "P20a-1d: Pure join of graded attempts with parsed call costs, keyed by attempt id",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-06T10:51:36Z",
+   "code": {
+    "files": [
+     "router/workers/cards.py"
+    ],
+    "test": "router/workers/test_workers.py",
+    "context": [
+     "router/bench4/measure.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "router/workers/cards.py",
+    "router/workers/test_workers.py"
+   ],
+   "next": "In router/workers/cards.py add join_attempts(graded, costs) where graded is a list of dicts with an 'attempt' key and costs is a list of parse_call_line records; return one dict per graded attempt with its summed cost (None when no call record matches, or when every matched record's cost is None) and the number of matched calls. Attempts with no id are returned with cost None and never matched to another attempt. Add tests in router/workers/test_workers.py: two calls for one attempt are summed, an unmatched attempt gets cost None, a call with no cost does not count as zero cost, and an attempt with no id is not joined. Run python3 -m unittest router/workers/test_workers.py.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
