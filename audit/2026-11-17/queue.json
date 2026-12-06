@@ -39969,7 +39969,7 @@
    "id": "K181",
    "title": "Share one jail setup (cwd, HOME, visible input files) between count() and timed() in run.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-12-06T07:49:30Z",
@@ -40033,16 +40033,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/47626892231",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47626892231",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: fresh_run returns a TemporaryDirectory object but timed() uses it directly as a path, causing type errors and breaking the shared jail setup test"
+     ],
+     "worker": "worker-47626892231",
+     "at": "2026-12-06T08:31:11Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "e14c9b200f9057a2",
-   "work_types_at": "2026-12-06T07:49:38Z",
-   "claimed_by": "worker-47626892231",
-   "claimed_at": "2026-12-06T08:15:25Z",
-   "lease_until": "2026-12-06T10:15:25Z"
+   "work_types_at": "2026-12-06T07:49:38Z"
   }
  ],
  "batches": [
