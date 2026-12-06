@@ -14,5 +14,18 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
 - **Debt is counted, not hidden:** every record not ingested is a row in `skipped` with its reason.
 - **First test (P11):** one query answers "which part wins on which items of which task, at what cost". It does;
   first reading in the README's Progress table (2026-12-02). Any-part-right is a ceiling, not a result.
-- **Not yet:** experiment results (`experiments/`), router benches, research cards, per-item scores of proposals
-  (not kept on the proposals branch), edges between parts (derived-from, distilled-into), plan forecasts.
+- **Ledger (P11 layer 2):** `ledger/entries/*.json` become `ledger_entries` (plans, verdicts, orphans); a verdict's
+  `plan.seq` links it to its plan. `forecasts` holds only forecasts the ledger states in a plan's prose
+  ("forecasts m near X [and outcome N]"; the ledger has no structured forecast field), joined to the verdict's outcome and
+  the `m=` value in its notes. Today that is one forecast (plan 9), so no calibration claim is possible yet. Malformed,
+  unknown-kind and dangling-verdict entries go to `skipped`.
+- **Research cards:** `research/cards/*.md` become `research_cards` (id, title, maker, judged-by-Claude flag, claim count,
+  dropped claims, sources read, distinct URLs, queue items named in the text). Cards carry no date, so none is stored. No
+  card names a queue item (P-number) today; the id (Q73, R11) is a question id, linked as `card -> informs -> queue:ID`.
+  Cards without the header, or whose header id differs from the file name, go to `skipped`.
+- **Edges:** `edges(src, rel, dst, source, recorded_at)` holds every `edge` row plus `part evaluates task` (from measures),
+  `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`. `recorded_at` is the
+  ledger entry's `written_at`, null where the source has no timestamp. Graph views (P21) can read this one table.
+- **Not yet:** experiment results (`experiments/`), router benches, per-item scores of proposals (not kept on the proposals
+  branch), `derived_from` / `distilled_into` between parts (no lineage metadata is committed to read), calibration over
+  forecasts (too few), structured forecast fields in the ledger.
