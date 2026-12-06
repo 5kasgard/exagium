@@ -40386,7 +40386,7 @@
    "id": "K184",
    "title": "P20a-4: Refuse a call whose prompt exceeds a model's declared context, before any request is sent",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T21:03:32Z",
@@ -40429,16 +40429,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/400",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/47701493442",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-47701493442",
+     "at": "2026-12-06T21:06:31Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "a69d56f5cd4d6211",
-   "work_types_at": "2026-12-06T21:03:40Z",
-   "claimed_by": "worker-47701493442",
-   "claimed_at": "2026-12-06T21:04:10Z",
-   "lease_until": "2026-12-06T23:04:10Z"
+   "work_types_at": "2026-12-06T21:03:40Z"
   }
  ],
  "batches": [
