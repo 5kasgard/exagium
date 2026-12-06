@@ -1,0 +1,9 @@
+FAILED: prop-47615251676-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 83, in <module>
+    main()
+  File "/w/train.py", line 53, in main
+    probs[np.arange(bsz), yb] -= 1.0
+    ~~~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
