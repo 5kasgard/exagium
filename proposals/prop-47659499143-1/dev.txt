@@ -1,0 +1,15 @@
+FAILED: prop-47659499143-1 on text: train.py exited 1:
+Trying buckets=262144
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    bidx_train = precompute_buckets(X_train, buckets)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 43, in precompute_buckets
+    h = fnv1a_32(row, 16 - L, L)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 24, in fnv1a_32
+    h ^= arr[i]
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
