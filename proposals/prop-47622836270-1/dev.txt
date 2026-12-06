@@ -1,0 +1,15 @@
+FAILED: prop-47622836270-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 245, in <module>
+    main()
+  File "/w/train.py", line 225, in main
+    acc, _ = train_eval(X_tr, y_tr, X_va, y_va, lr, ep, np.random.default_rng(SEED))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 178, in train_eval
+    grads_gru, dx_emb, _ = gru_backward(dh_out, cache, x_emb, gru_params)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in gru_backward
+    dxh_z = dz @ Wz.T
+                 ^^
+NameError: name 'Wz' is not defined. Did you mean: 'dWz'?
+
