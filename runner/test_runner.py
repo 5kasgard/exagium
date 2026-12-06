@@ -394,6 +394,21 @@ class StraceAllowlist(unittest.TestCase):
              '[pid  100] <... read resumed> "a", 1) = 1\n')
         self.assertEqual(allowlist([a]), ["read"])
 
+    def test_files(self):
+        from strace_set import allowlist_from_files, syscalls
+        a = ('[pid  100] openat(AT_FDCWD, "/tmp/x", O_RDONLY) = 3\n'
+             '[pid  100] read(3, "a", 1 <unfinished ...>\n'
+             '[pid  100] <... read resumed> "a", 1) = 1\n')
+        b = ('[pid  100] read(3, "a", 1) = 1\n'
+             '[pid  101] write(1, "x", 1) = 1\n')
+        with tempfile.TemporaryDirectory() as d:
+            p = [os.path.join(d, n) for n in ("a.txt", "b.txt")]
+            for path, text in zip(p, (a, b)):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+            got = allowlist_from_files(p)
+        self.assertEqual(got, sorted(set(syscalls(a)) | set(syscalls(b))))
+
 
 if __name__ == "__main__":
     unittest.main()
