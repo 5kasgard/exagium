@@ -1,0 +1,12 @@
+FAILED: prop-47603061590-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 250, in <module>
+    main()
+  File "/w/train.py", line 189, in main
+    acc, params = train_split(X_tr, y_tr, X_val, y_val, F)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 123, in train_split
+    xb = (xb - mean) / std
+               ^^^^
+NameError: name 'mean' is not defined
+

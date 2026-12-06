@@ -1,0 +1,9 @@
+FAILED: prop-47603061590-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 189, in <module>
+    main()
+  File "/w/train.py", line 173, in main
+    out = struct.pack("<4i", magic, d, E, H, C)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 4 items for packing (got 5)
+
