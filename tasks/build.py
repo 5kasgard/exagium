@@ -135,8 +135,9 @@ def build_minif2f(out, cache, with_verifier=True):
 def build_minif2f_lean(out, with_toolchain=True):
     """queue P34: miniF2F's Lean 4 statements (google-deepmind/miniF2F f0a20e1), dev = Valid.lean (256), test =
     Test.lean (244), no train items (Mathlib is the knowledge); each input is a self-contained Lean file ending in
-    '  sorry', keys are empty (the checker elaborates). with_toolchain also sets up elan, Mathlib's cache and the
-    imports in tasks/minif2f_lean/lean_source.CACHE for check.py."""
+    '  sorry', keys are empty (the checker elaborates). with_toolchain also sets up elan, Mathlib's cache, the
+    imports and SafeVerify's safe_verify binary (K147: GasStationManager/SafeVerify at its pinned commit, built with the
+    same Lean 4.27 toolchain, refused if its lean-toolchain differs) in tasks/minif2f_lean/lean_source.CACHE for check.py."""
     sys.path.insert(0, os.path.join(HERE, "minif2f_lean"))
     import lean_source as LS
     LS.checkout()
@@ -147,6 +148,8 @@ def build_minif2f_lean(out, with_toolchain=True):
     save(out, "minif2f_lean", splits)
     if with_toolchain:
         LS.setup()
+        if not os.access(LS.SAFE_VERIFY, os.X_OK):   # check.py's phase 2 cannot run without it
+            raise SystemExit(f"safe_verify is not built at {LS.SAFE_VERIFY}")
 
 
 def main():
