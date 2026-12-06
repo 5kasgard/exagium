@@ -134,6 +134,123 @@ class Store(unittest.TestCase):
         self.assertEqual(counts[0], counts[1])
 
 
+def plan(seq, text="", **kw):
+    return {"seq": seq, "kind": "plan", "written_at": f"2026-12-0{seq}T00:00:00Z", "prev": None,
+            "body": {"by": "p", "claim": "c", "verdict_due": "2026-12-20", "notes": text, **kw}}
+
+
+def verdict(seq, pseq, outcome, notes=""):
+    return {"seq": seq, "kind": "verdict", "written_at": f"2026-12-0{seq}T00:00:00Z", "prev": None,
+            "body": {"by": "v", "outcome": outcome, "plan": {"seq": pseq, "sha256": "x"}, "notes": notes}}
+
+
+CARD = """# Literature card {id}: Does X beat Y?
+
+Made by the queue worker (P7 in P8). **Not yet judged by Claude.**
+
+## Reported (2)
+- **result**: a. \u2014 "q" [paper: T, 2023; https://doi.org/10.1/a]
+- **result**: b. \u2014 "q" [paper: U, 2024; https://arxiv.org/abs/1 and https://doi.org/10.1/a]
+
+## Measured (1)
+- **result**: c. \u2014 "q" [paper: V; see P21 for use]
+
+## Open questions (the reader's; not checked)
+- What?
+
+Sources read: 9 (paper 9). Claims dropped by the script check: 3; by the second model: 1.
+"""
+
+
+class Ingest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        r = cls.root = cls.tmp.name
+        write(r, "store/seeds.json", {"problems": []})
+        write(r, "tasks/t/card.json", {"kind": "k", "checker": "label", "baselines": ["majority"]})
+        write(r, "runner/results/a/dev-t.json", result("t", "dev", "1", {"a": ([1, 0], 5)}))
+        write(r, "ledger/entries/000001.json", plan(1))
+        write(r, "ledger/entries/000002.json", plan(2, "Our rule forecasts m near 0.90 and outcome 3 (fails by 0.1)."))
+        write(r, "ledger/entries/000003.json", verdict(3, 2, "fail", "online mean m=0.94 here"))
+        write(r, "ledger/entries/000004.json", verdict(4, 1, "pass"))
+        write(r, "ledger/entries/000005.json", {"seq": 5, "kind": "orphan", "written_at": "2026-12-05T00:00:00Z",
+                                                "prev": None, "body": {"reason": "run attested entry 2 again"}})
+        write(r, "ledger/entries/000006.json", plan(6))
+        write(r, "ledger/entries/000007.json", "{not json")
+        write(r, "ledger/entries/000008.json", verdict(8, 99, "pass"))
+        write(r, "ledger/entries/000010.json", {"seq": 10, "kind": "verdict", "written_at": "2026-12-01T00:00:00Z",
+                                                "body": {"by": "v", "outcome": "pass"}})  # no plan at all
+        write(r, "ledger/entries/000009.json", {"seq": 9, "kind": "mystery", "written_at": "z", "body": {}})
+        write(r, "research/cards/Q1.md", CARD.format(id="Q1"))
+        write(r, "research/cards/R2.md", "no header here\n")
+        write(r, "research/cards/R3.md", CARD.format(id="R9"))
+        cls.db = build.build(r, os.path.join(r, "forge.db"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close(); cls.tmp.cleanup()
+
+    def q(self, sql, *a):
+        return self.db.execute(sql, a).fetchall()
+
+    def test_ledger_entries_and_plan_verdict_link(self):
+        self.assertEqual(self.q("select kind, count(*) from ledger_entries group by 1"),
+                         [("orphan", 1), ("plan", 3), ("verdict", 2)])
+        self.assertEqual(self.q("select p.seq, v.seq, v.outcome from ledger_entries p left join ledger_entries v"
+                                " on v.plan_seq=p.seq where p.kind='plan' order by 1"),
+                         [(1, 4, "pass"), (2, 3, "fail"), (6, None, None)])
+
+    def test_forecast_joined_to_verdict(self):
+        f = self.q("select plan_seq, value, predicted_outcome, verdict_seq, verdict_outcome, actual from forecasts")
+        self.assertEqual(f, [(2, 0.9, 3, 3, "fail", 0.94)])
+        self.assertAlmostEqual(self.q("select abs_error from forecasts")[0][0], 0.04)
+
+    def test_bad_ledger_entries_are_debt(self):
+        self.assertEqual(dict(self.q("select path, reason from skipped where path like 'ledger/%'")), {
+            "ledger/entries/000007.json": "malformed ledger entry",
+            "ledger/entries/000008.json": "verdict names no ingested plan",
+            "ledger/entries/000009.json": "unknown ledger kind",
+            "ledger/entries/000010.json": "verdict names no ingested plan"})
+
+    def test_research_card_parsed(self):
+        self.assertEqual(self.q("select id, title, judged_by_claude, claims, claims_dropped, sources_read, urls, items,"
+                                " made_by from research_cards"),
+                         [("Q1", "Does X beat Y?", 0, 3, 4, 9, 2, "P21", "the queue worker (P7 in P8)")])
+
+    def test_malformed_cards_are_debt(self):
+        self.assertEqual(dict(self.q("select path, reason from skipped where path like 'research/%'")), {
+            "research/cards/R2.md": "research card has no header",
+            "research/cards/R3.md": "research card id differs from file name"})
+
+    def test_typed_edges(self):
+        e = lambda rel: self.q("select src, dst, recorded_at from edges where rel=? order by 1, 2", rel)
+        self.assertEqual(e("grades"), [("verdict:3", "plan:2", "2026-12-03T00:00:00Z"),
+                                       ("verdict:4", "plan:1", "2026-12-04T00:00:00Z")])
+        self.assertEqual(e("graded_by")[0][:2], ("plan:1", "verdict:4"))
+        self.assertEqual(e("attests"), [("orphan:5", "plan:2", "2026-12-05T00:00:00Z")])
+        self.assertEqual(e("evaluates"), [("part:a", "task:t", None)])
+        self.assertEqual(e("baseline_of"), [("part:majority", "task:t", None)])
+        self.assertEqual(self.q("select src, dst from edges where rel='informs' order by 2"),
+                         [("card:Q1", "item:P21"), ("card:Q1", "queue:Q1")])
+        # a two-hop graph query: which parts were evaluated on tasks... and which plans passed
+        self.assertEqual(self.q("select g.dst from edges g join ledger_entries v on 'verdict:'||v.seq=g.src"
+                                " where g.rel='grades' and v.outcome='pass'"), [("plan:1",)])
+
+    def test_query_summaries(self):
+        self.assertEqual(query.ledger(self.db)["entries"], {"orphan": 1, "plan": 3, "verdict": 2})
+        self.assertEqual(query.cards(self.db)["cards"], 1)
+        self.assertEqual(query.edge_counts(self.db)["grades"], 2)
+
+    def test_rebuild_is_idempotent(self):
+        dump = lambda db: {t: sorted(map(repr, db.execute(f"select * from {t}"))) for t in
+                           ("node", "edge", "edges", "measure", "ledger_entries", "forecasts", "research_cards",
+                            "skipped")}
+        db2 = build.build(self.root, os.path.join(self.root, "forge.db"))  # same path: removed and rewritten
+        self.assertEqual(dump(db2), dump(self.db))
+        db2.close()
+
+
 class Seeds(unittest.TestCase):
     def test_parse_both_sources_offline(self):
         raw = {seed.SOURCES["huggingface"]: json.dumps({"pipeline_tag": [{"id": "robotics", "label": "Robotics"}]}),

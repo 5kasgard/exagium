@@ -7,7 +7,8 @@ wins: for each task and split, the latest run that kept per-item scores; per par
 part got it right; with scores between 0 and 1, the mean of each item's best score). Only parts with per-item
 scores take part, and only runs where every part has the same number of items. A gap between oracle and best single says parts fail on different items: that difference
 is the signal P11 exists to keep (owner, 2026-11-19), not proof that a combination would reach the oracle.
-coverage: outside problem kinds with and without a Forge task. debt: records the store did not ingest, by reason.
+ledger: entries by kind, plan -> verdict linkage and forecast vs actual. cards: research cards ingested, judged, claims.
+edges: typed triples counted by relation. coverage: outside problem kinds with and without a Forge task. debt: records the store did not ingest, by reason.
 """
 import json
 import sqlite3
@@ -82,6 +83,29 @@ def debt(db):
     return dict(db.execute("select reason, count(*) from skipped group by 1 order by 2 desc").fetchall())
 
 
+def ledger(db):
+    """Entries by kind, plans with their verdict (None while ungraded), and forecasts beside what happened."""
+    return {"entries": dict(db.execute("select kind, count(*) from ledger_entries group by 1 order by 1")),
+            "plans": [{"plan": s, "verdict": v, "outcome": o, "due": d} for s, v, o, d in db.execute(
+                "select p.seq, v.seq, v.outcome, p.verdict_due from ledger_entries p"
+                " left join ledger_entries v on v.plan_seq=p.seq where p.kind='plan' order by p.seq")],
+            "forecasts": [{"plan": p, "forecast": val, "predicted_outcome": po, "verdict_outcome": vo,
+                           "actual": a, "abs_error": e} for p, val, po, vo, a, e in db.execute(
+                "select plan_seq, value, predicted_outcome, verdict_outcome, actual, abs_error"
+                " from forecasts order by plan_seq")]}
+
+
+def cards(db):
+    n, judged, claims, urls = db.execute("select count(*), coalesce(sum(judged_by_claude),0), coalesce(sum(claims),0),"
+                                         " coalesce(sum(urls),0) from research_cards").fetchone()
+    return {"cards": n, "judged_by_claude": judged, "claims": claims, "source_urls": urls,
+            "naming_a_queue_item": db.execute("select count(*) from research_cards where items is not null").fetchone()[0]}
+
+
+def edge_counts(db):
+    return dict(db.execute("select rel, count(*) from edges group by 1 order by 2 desc, 1"))
+
+
 if __name__ == "__main__":
     db = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else "store/forge.db")
-    print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db), "debt": debt(db)}, indent=1))
+    print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db), "ledger": ledger(db), "cards": cards(db), "edges": edge_counts(db), "debt": debt(db)}, indent=1))

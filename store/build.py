@@ -13,6 +13,14 @@ Tables
   measure(run, part, task, split, n, mean, se, ir_per_item, ns_per_item, lane, file)
   item(run, part, task, split, idx, score)      per-item detail; averages alone hide which items differ
   skipped(path, reason)                         records not ingested: the debt the auditor counts
+  ledger_entries(seq, kind, written_at, by, plan_seq, outcome, verdict_due, claim, file)
+                                                every committed ledger/entries/*.json; verdicts carry plan_seq
+  forecasts(plan_seq, text, value, predicted_outcome, verdict_seq, verdict_outcome, actual, abs_error)
+                                                forecast sentences found in plan text (no structured field exists),
+                                                joined to the plan's verdict where one exists
+  research_cards(id, title, made_by, judged_by_claude, claims, claims_dropped, sources_read, urls, items, file)
+  edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger and card links
+                                                (part evaluates task, verdict grades plan, card informs item ...)
 Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never scored),
 evaluated (has a measure). Grow and prune rules come later, from measured spread (forge-library doc).
 """
@@ -21,6 +29,7 @@ import base64
 import glob
 import json
 import os
+import re
 import sqlite3
 import subprocess
 
@@ -42,6 +51,14 @@ create table measure(run text, part text, task text, split text, n int, mean rea
                      ir_per_item real, ns_per_item real, lane text, file text);
 create table item(run text, part text, task text, split text, idx int, score real);
 create table skipped(path text, reason text);
+create table ledger_entries(seq int primary key, kind text, written_at text, by text, plan_seq int, outcome text,
+                            verdict_due text, claim text, file text);
+create table forecasts(plan_seq int, text text, value real, predicted_outcome int, verdict_seq int,
+                       verdict_outcome text, actual real, abs_error real);
+create table research_cards(id text primary key, title text, made_by text, judged_by_claude int, claims int,
+                            claims_dropped int, sources_read int, urls int, items text, file text);
+create table edges(src text, rel text, dst text, source text, recorded_at text);
+create index edges_k on edges(rel, src, dst);
 create index item_run on item(run, task, split, idx);
 """
 
@@ -173,6 +190,103 @@ def split_batch(raw):
         except ValueError:
             yield {}
 
+KINDS = ("plan", "verdict", "orphan")
+FORECAST = re.compile(r"forecasts?\b[^;]*?\bm near (\d+(?:\.\d+)?)(?:[^;]{0,80}?outcome (\d+))?")
+ACTUAL = re.compile(r"\bm=(\d+(?:\.\d+)?)")
+URL = re.compile(r"https?://[^\s;\])>]+")
+
+
+def ingest_ledger(db, repo):
+    """ledger/entries/*.json: plans, verdicts, orphans. A verdict names its plan by seq; a forecast is only the
+    sentence in a plan's text that says "forecasts m near X" (the ledger has no structured forecast field)."""
+    entries = {}
+    for f in sorted(glob.glob(os.path.join(repo, "ledger/entries/*.json"))):
+        rel = os.path.relpath(f, repo)
+        try:
+            e = load(f)
+            body, seq = e["body"], int(e["seq"])
+            kind, at = e["kind"], e["written_at"]
+            assert isinstance(body, dict)
+        except (ValueError, KeyError, TypeError, AssertionError):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed ledger entry")); continue
+        if kind not in KINDS:
+            db.execute("insert into skipped values (?,?)", (rel, "unknown ledger kind")); continue
+        if seq in entries:
+            db.execute("insert into skipped values (?,?)", (rel, "duplicate ledger seq")); continue
+        entries[seq] = (kind, at, body, rel)
+    bad = set()  # verdicts that name no ingested plan: skipped, and kept out of every join below
+    for seq, (kind, at, body, rel) in sorted(entries.items()):
+        plan = body.get("plan")
+        pseq = plan.get("seq") if kind == "verdict" and isinstance(plan, dict) else None
+        if kind == "verdict" and (not isinstance(pseq, int) or pseq not in entries or entries[pseq][0] != "plan"):
+            bad.add(seq)
+            db.execute("insert into skipped values (?,?)", (rel, "verdict names no ingested plan")); continue
+        db.execute("insert into ledger_entries values (?,?,?,?,?,?,?,?,?)",
+                   (seq, kind, at, body.get("by"), pseq, body.get("outcome"), body.get("verdict_due"),
+                    body.get("claim"), rel))
+        if kind == "verdict":
+            db.execute("insert into edges values (?,?,?,?,?)", (f"verdict:{seq}", "grades", f"plan:{pseq}", rel, at))
+            db.execute("insert into edges values (?,?,?,?,?)", (f"plan:{pseq}", "graded_by", f"verdict:{seq}", rel, at))
+        elif kind == "orphan":
+            m = re.search(r"attested entry (\d+)", str(body.get("reason")))
+            if m and entries.get(int(m.group(1)), (None,))[0] == "plan":
+                db.execute("insert into edges values (?,?,?,?,?)", (f"orphan:{seq}", "attests", f"plan:{m.group(1)}", rel, at))
+    verdicts = {v[2]["plan"]["seq"]: (s, v) for s, v in entries.items() if v[0] == "verdict" and s not in bad}
+    for seq, (kind, at, body, rel) in sorted(entries.items()):
+        if kind != "plan":
+            continue
+        for field in sorted(body):
+            m = FORECAST.search(str(body[field]))
+            if not m:
+                continue
+            vs, v = verdicts.get(seq, (None, None))
+            actual = None
+            if v:
+                a = ACTUAL.search(str(v[2].get("notes")))
+                actual = float(a.group(1)) if a else None
+            val = float(m.group(1))
+            db.execute("insert into forecasts values (?,?,?,?,?,?,?,?)",
+                       (seq, m.group(0).strip(), val, int(m.group(2)) if m.group(2) else None, vs,
+                        v[2].get("outcome") if v else None, actual, None if actual is None else abs(actual - val)))
+            break
+
+
+CARD_HEAD = re.compile(r"# Literature card ([A-Za-z]+\d+): (.+)")
+QITEM = re.compile(r"\bP\d+[a-z]?\b")
+
+
+def ingest_cards(db, repo):
+    for f in sorted(glob.glob(os.path.join(repo, "research/cards/*.md"))):
+        rel = os.path.relpath(f, repo)
+        with open(f, encoding="utf-8") as fh:
+            text = fh.read()
+        m = CARD_HEAD.match(text)
+        if not m:
+            db.execute("insert into skipped values (?,?)", (rel, "research card has no header")); continue
+        cid, title = m.group(1), m.group(2).strip()
+        if cid != os.path.basename(f)[:-3]:
+            db.execute("insert into skipped values (?,?)", (rel, "research card id differs from file name")); continue
+        made = re.search(r"Made by ([^.]+(?:\([^)]*\))?)", text)
+        claims = sum(int(n) for h, n in re.findall(r"^## (.+?) \((\d+)\)\s*$", text, re.M)
+                     if not h.startswith("Open questions"))
+        read = re.search(r"Sources read: (\d+)", text)
+        drop = re.search(r"Claims dropped by the script check: (\d+); by the second model: (\d+)", text)
+        # queue items named in the card, apart from the standard \"Made by the queue worker (P7 in P8)\" line
+        items = sorted(set(QITEM.findall(re.sub(r"Made by[^\n]*", "", text))), key=lambda x: (len(x), x))
+        db.execute("insert into research_cards values (?,?,?,?,?,?,?,?,?,?)",
+                   (cid, title, made.group(1).strip() if made else None,
+                    0 if "Not yet judged by Claude" in text else 1, claims,
+                    sum(int(x) for x in drop.groups()) if drop else None,
+                    int(read.group(1)) if read else None, len(set(URL.findall(text))), ",".join(items) or None, rel))
+        db.execute("insert into edges values (?,?,?,?,?)", (f"card:{cid}", "informs", f"queue:{cid}", rel, None))
+        for i in items:
+            db.execute("insert into edges values (?,?,?,?,?)", (f"card:{cid}", "informs", f"item:{i}", rel, None))
+
+
+def derive_edges(db):
+    db.execute("insert into edges select src, rel, dst, source, null from edge")
+    db.execute("insert into edges select distinct part, 'evaluates', task, file, null from measure")
+
 
 def derive_status(db):
     db.execute("update node set status='evaluated' where id in (select part from measure)"
@@ -192,6 +306,9 @@ def build(repo, out, ref="proposals"):
     ingest_candidates(db, repo)
     ingest_results(db, repo)
     ingest_proposals(db, repo, ref)
+    ingest_ledger(db, repo)
+    ingest_cards(db, repo)
+    derive_edges(db)
     derive_status(db)
     db.commit()
     return db
@@ -204,5 +321,5 @@ if __name__ == "__main__":
     p.add_argument("--out", default="store/forge.db")
     a = p.parse_args()
     db = build(a.repo, a.out, a.proposals_ref)
-    for t in ("node", "edge", "measure", "item", "skipped"):
+    for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts", "research_cards", "edges"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
