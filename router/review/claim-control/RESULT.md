@@ -16,5 +16,18 @@ Rule: PLAN.md (written before the labels). Data: claims.json (250 claims, 74 run
   from the quote separates labelled faithful from unfaithful with AUC 0.79 on these 90 (<=2 extra words passes 15 of 44
   faithful and 2 of 46 unfaithful).
 
-Limits: one labeller (borderline rows it named: n0 n3 n5 n14 n16 n31 n32 n34 n37 n85 n87 n88 n90 n94); 90 of 247 claims;
-the second half of Q85 (controls added to decide_claims, replayed) is not run here and stays a separate step.
+Limits: one labeller (borderline rows it named: n0 n3 n5 n14 n16 n31 n32 n34 n37 n85 n87 n88 n90 n94); 90 of 247 claims.
+The second half of Q85 (K163/K174, run 47578717354, completed 2026-12-05T22:46Z): replaying `research_job.decide_claims` on the 90 sampled frozen claims across 54 unique runs with keep and drop controls appended.
+- Probe results: 54 requests, drop_ok 54/54 (100%), keep_ok 46/54 (85.2%), 8 failed keep_ok, 0 errors.
+- All 8 failed runs have n=1 real claim and keep-control `p_keep` in `[0.3264, 0.4694]`:
+  - run `45304298974`: `[0.2166, 0.453, 0.0027]`
+  - run `45388207354`: `[0.0522, 0.3264, 0.0021]`
+  - run `45391899749`: `[0.0161, 0.4426, 0.0026]`
+  - run `45393014414`: `[0.0823, 0.424, 0.0032]`
+  - run `45522174049`: `[0.1786, 0.3821, 0.0018]`
+  - run `45728699827`: `[0.0848, 0.4694, 0.0017]`
+  - run `46085649455`: `[0.5512, 0.3364, 0.0017]`
+  - run `46864288158`: `[0.0489, 0.4125, 0.0022]`
+- Precision and recall on the 90 claims stayed at t=0.5 (precision 0.774, recall 0.615).
+- Rule: adopt the controls only if they hold on every request; else record which failed. Verdict: **Do not adopt** — controls fail the keep check on 8 of 54 requests (all single-claim requests).
+
