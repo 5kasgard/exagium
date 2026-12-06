@@ -1,0 +1,12 @@
+FAILED: prop-47632172428-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 135, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    loss, grads = loss_and_grad(X[idx], y[idx])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 100, in loss_and_grad
+    d_x_emb = d_x_pad[:, pad:pad+d, :]
+                         ^^^
+NameError: name 'pad' is not defined
+
