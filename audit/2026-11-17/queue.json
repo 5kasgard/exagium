@@ -40225,6 +40225,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-06T10:54:31Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #398 not merged: files a person merges, or not the item's own: router/analysis/call_cost.py, router/workers/test_workers.py; model: The diff adds only the specified stdlib-only parser (about 32 lines) and its tests, with no network, secrets, deletion, subprocess, or eval, and returns None for blank or non-JSON input as asked, though I could not verify the field names against engines.py since it is not in the diff.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
