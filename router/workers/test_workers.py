@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from router.workers import cards
+from router.analysis.call_cost import parse_call_line
 from router.workers.cards import (
     DECLARED_LIMITS,
     build_cards,
@@ -247,6 +248,36 @@ class TestBuildCardsAndCheckRequest(unittest.TestCase):
         with contextlib.redirect_stdout(buf):
             self.assertEqual(main(["--json"]), 0)
         self.assertIn("cards", json.loads(buf.getvalue()))
+
+
+class TestParseCallLine(unittest.TestCase):
+    def test_real_shaped_line_parses_to_expected_dict(self):
+        line = json.dumps({
+            "t": "2026-11-20T00:00:00Z", "engine": "anthropic", "model": "claude-haiku-5-5",
+            "ok": True, "status": 200, "latency_s": 1.0,
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50,
+                      "total_tokens": 150, "cost": 0.00004},
+        })
+        self.assertEqual(parse_call_line(line), {
+            "pool": "anthropic", "model": "claude-haiku-5-5",
+            "input_tokens": 100, "output_tokens": 50,
+            "cost": 0.00004, "attempt": None,
+        })
+
+    def test_line_without_cost_gives_none(self):
+        line = json.dumps({"engine": "groq", "model": "m",
+                           "usage": {"prompt_tokens": 5, "completion_tokens": 1}})
+        rec = parse_call_line(line)
+        self.assertEqual(rec["pool"], "groq")
+        self.assertEqual(rec["input_tokens"], 5)
+        self.assertEqual(rec["output_tokens"], 1)
+        self.assertIsNone(rec["cost"])
+        self.assertIsNone(rec["attempt"])
+
+    def test_blank_and_non_json_lines_give_none(self):
+        self.assertIsNone(parse_call_line(""))
+        self.assertIsNone(parse_call_line("   "))
+        self.assertIsNone(parse_call_line("{not json"))
 
 
 if __name__ == "__main__":
