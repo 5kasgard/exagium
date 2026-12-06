@@ -1,0 +1,18 @@
+FAILED: prop-47590603951-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 115, in main
+    best_epoch, best_params, best_acc = train_loop(emb, W1, b1, W2, b2, X_train, y_train, X_tune, y_tune, rng, MAX_EPOCHS, BATCH, LR, L2)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 83, in train_loop
+    grads = loss_and_grad(emb, W1, b1, W2, b2, xb, yb, l2)[:5]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 44, in loss_and_grad
+    logits, flat, hidden = forward(emb, W1, b1, W2, b2, X)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in forward
+    flat = emb[idx, X.T].transpose(1, 0, 2).reshape(N, d * E)
+           ~~~^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+

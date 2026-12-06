@@ -1,0 +1,14 @@
+FAILED: prop-47590603951-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 194, in <module>
+    main()
+  File "/w/train.py", line 189, in main
+    weights = serialize_tree(final_tree)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 136, in serialize_tree
+    write_node(tree)
+  File "/w/train.py", line 131, in write_node
+    left_idx = len(body) // 13 + 1
+                   ^^^^
+UnboundLocalError: cannot access local variable 'body' where it is not associated with a value
+
