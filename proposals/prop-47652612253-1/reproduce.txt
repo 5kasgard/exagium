@@ -1,0 +1,12 @@
+FAILED: prop-47652612253-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 156, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    params, val_acc = train_split(X_tr, y_tr, X_val, y_val, E, H, lr, EPOCHS_TUNE, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in train_split
+    emb_batch = emb[xb]  # (bs, 16, E)
+                ~~~^^^^
+IndexError: index 121 is out of bounds for axis 0 with size 65
+
