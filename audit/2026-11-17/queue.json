@@ -39749,6 +39749,38 @@
    },
    "work_types_key": "0ba09cf2bd9f50b8",
    "work_types_at": "2026-12-06T02:12:08Z"
+  },
+  {
+   "id": "K180",
+   "title": "P20a-3: Pure pre-call check of a prompt against a declared context limit",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-06T03:18:21Z",
+   "code": {
+    "files": [
+     "router/engines.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "router/engines.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/engines.py, add def fits_context(prompt_chars, max_tokens, context_tokens) that returns None when the request fits and a short reason string when it does not. Estimate tokens as ceil(prompt_chars / 3) plus max_tokens, and return a reason when that sum exceeds context_tokens. If context_tokens is None, return None (no declared limit, no check). Raise ValueError for negative inputs. Add tests in router/test_router.py: a request under the limit returns None; one over returns a reason naming both numbers; context_tokens=None returns None; a negative input raises ValueError. Do not change call() yet.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
