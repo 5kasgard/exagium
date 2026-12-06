@@ -20,6 +20,59 @@ except Exception:  # pragma: no cover - standalone python3 -I execution
     _engines = None
 
 
+def join_attempts(
+    graded: list[dict[str, Any]], costs: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Join graded attempts with parsed call costs by attempt id.
+
+    Args:
+        graded: List of dicts, each having an 'attempt' key whose value is a dict
+                that may contain an 'id' field.
+        costs: List of parse_call_line records, each may have 'attempt_id' and 'cost'.
+
+    Returns:
+        List of dicts, one per graded attempt, each with:
+        - 'attempt': the original attempt dict
+        - 'cost': summed cost of matched calls (None if no matches or all costs None)
+        - 'matched_calls': number of cost records that matched this attempt's id
+        Attempts with no 'id' get cost None and matched_calls 0.
+    """
+    # Build a mapping from attempt_id to list of costs
+    cost_by_id: dict[str, list[float | None]] = {}
+    for c in costs:
+        aid = c.get("attempt_id")
+        if not isinstance(aid, str) or not aid:
+            continue
+        cost = c.get("cost")
+        if cost is not None and not isinstance(cost, (int, float)):
+            continue
+        cost_by_id.setdefault(aid, []).append(cost)
+
+    result = []
+    for g in graded:
+        attempt = g.get("attempt") if isinstance(g, dict) else None
+        if not isinstance(attempt, dict):
+            result.append({"attempt": attempt, "cost": None, "matched_calls": 0})
+            continue
+
+        aid = attempt.get("id")
+        if not isinstance(aid, str) or not aid:
+            result.append({"attempt": attempt, "cost": None, "matched_calls": 0})
+            continue
+
+        matched = cost_by_id.get(aid, [])
+        matched_count = len(matched)
+        # Sum only non-None costs; if all are None or no matches, cost is None
+        non_none = [c for c in matched if c is not None]
+        if non_none:
+            total_cost = sum(non_none)
+        else:
+            total_cost = None
+        result.append({"attempt": attempt, "cost": total_cost, "matched_calls": matched_count})
+
+    return result
+
+
 def _lim(value: Any, source: str | None) -> dict[str, Any]:
     if value is not None and not (isinstance(source, str) and source.strip()):
         raise ValueError("every non-None limit must cite a non-empty source")

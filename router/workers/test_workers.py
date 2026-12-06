@@ -249,5 +249,74 @@ class TestBuildCardsAndCheckRequest(unittest.TestCase):
         self.assertIn("cards", json.loads(buf.getvalue()))
 
 
+class TestJoinAttempts(unittest.TestCase):
+    def test_two_calls_for_one_attempt_summed(self):
+        graded = [
+            {"attempt": {"id": "a1", "other": "data"}},
+            {"attempt": {"id": "a2"}},
+        ]
+        costs = [
+            {"attempt_id": "a1", "cost": 0.01},
+            {"attempt_id": "a1", "cost": 0.02},
+            {"attempt_id": "a2", "cost": 0.05},
+        ]
+        res = cards.join_attempts(graded, costs)
+        self.assertEqual(len(res), 2)
+        self.assertEqual(res[0]["attempt"]["id"], "a1")
+        self.assertEqual(res[0]["cost"], 0.03)
+        self.assertEqual(res[0]["matched_calls"], 2)
+        self.assertEqual(res[1]["attempt"]["id"], "a2")
+        self.assertEqual(res[1]["cost"], 0.05)
+        self.assertEqual(res[1]["matched_calls"], 1)
+
+    def test_unmatched_attempt_gets_cost_none(self):
+        graded = [{"attempt": {"id": "a1"}}, {"attempt": {"id": "a99"}}]
+        costs = [{"attempt_id": "a1", "cost": 0.01}]
+        res = cards.join_attempts(graded, costs)
+        self.assertEqual(res[0]["cost"], 0.01)
+        self.assertEqual(res[0]["matched_calls"], 1)
+        self.assertIsNone(res[1]["cost"])
+        self.assertEqual(res[1]["matched_calls"], 0)
+
+    def test_call_with_no_cost_does_not_count_as_zero(self):
+        graded = [{"attempt": {"id": "a1"}}]
+        costs = [
+            {"attempt_id": "a1", "cost": 0.01},
+            {"attempt_id": "a1", "cost": None},
+            {"attempt_id": "a1", "cost": 0.02},
+        ]
+        res = cards.join_attempts(graded, costs)
+        # Only non-None costs are summed; None costs are ignored, not treated as 0
+        self.assertEqual(res[0]["cost"], 0.03)
+        # matched_calls counts all matched records including those with None cost
+        self.assertEqual(res[0]["matched_calls"], 3)
+
+    def test_attempt_with_no_id_is_not_joined(self):
+        graded = [
+            {"attempt": {"id": "a1"}},
+            {"attempt": {}},  # no id
+            {"attempt": {"id": None}},
+            {"attempt": {"id": ""}},
+        ]
+        costs = [
+            {"attempt_id": "a1", "cost": 0.01},
+            {"attempt_id": "", "cost": 0.02},  # empty string id in costs
+        ]
+        res = cards.join_attempts(graded, costs)
+        self.assertEqual(res[0]["cost"], 0.01)
+        self.assertEqual(res[0]["matched_calls"], 1)
+        # All attempts without a valid id get cost None and matched_calls 0
+        for r in res[1:]:
+            self.assertIsNone(r["cost"])
+            self.assertEqual(r["matched_calls"], 0)
+
+    def test_empty_inputs(self):
+        self.assertEqual(cards.join_attempts([], []), [])
+        self.assertEqual(cards.join_attempts([{"attempt": {"id": "a1"}}], []), [
+            {"attempt": {"id": "a1"}, "cost": None, "matched_calls": 0}
+        ])
+        self.assertEqual(cards.join_attempts([], [{"attempt_id": "a1", "cost": 0.01}]), [])
+
+
 if __name__ == "__main__":
     unittest.main()
