@@ -514,5 +514,28 @@ class FitsContext(unittest.TestCase):
                 engines.fits_context(*args)
 
 
+class ContextRefusal(unittest.TestCase):
+    """ITEM K184: refuse a call whose prompt exceeds a model's declared context, before any request."""
+
+    def test_no_declared_limit_returns_none(self):
+        self.assertIsNone(engines._context_refusal("e", "m", "x" * 5000, None, 10, {}))
+        self.assertIsNone(engines._context_refusal("e", "m", "x", "sys", 10, {("e", "o"): (1000, "test")}))
+
+    def test_declared_over_limit_returns_reason(self):
+        reason = engines._context_refusal("e", "m", "x" * 5000, None, 10, {("e", "m"): (1000, "test")})
+        self.assertIsNotNone(reason)
+
+    def test_declared_fits_returns_none(self):
+        self.assertIsNone(engines._context_refusal("e", "m", "x", None, 10, {("e", "m"): (1000, "test")}))
+
+    def test_call_refuses_before_request(self):
+        sent = []
+        with mock.patch.object(engines, "_DECLARED_CONTEXT", {("openrouter", "m"): (1000, "test")}), \
+                mock.patch.object(engines, "_post", lambda *a, **k: sent.append(1) or (200, {})):
+            with self.assertRaises(engines.Refused):
+                engines.call("openrouter", "m", "x" * 5000)
+        self.assertEqual(sent, [])
+
+
 if __name__ == "__main__":
     unittest.main()

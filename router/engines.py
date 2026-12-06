@@ -28,6 +28,18 @@ def fits_context(prompt_chars, max_tokens, context_tokens):
     return None
 
 
+_DECLARED_CONTEXT = {}   # (engine, model) -> (context_tokens, source); empty until sourced
+
+
+def _context_refusal(engine, model, prompt, system, max_tokens, declared):
+    """ITEM K184: reason when a model's declared context would overflow, else None; nothing is sent."""
+    limit = declared.get((engine, model))
+    if limit is None:
+        return None
+    context_tokens, source = limit
+    return fits_context(len(prompt) + len(system or ""), max_tokens, context_tokens)
+
+
 TIMEOUT = 180
 # Groq sits behind Cloudflare, which refuses Python's default "Python-urllib/3.x" User-Agent with 403 "error
 # code: 1010" before any key is checked (reproduced 2026-11-18: same URL, named agent -> 401 without a key).
@@ -265,6 +277,9 @@ def _two_requests(a, b):
 
 
 def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, reasoning=None):
+    reason = _context_refusal(engine, model, prompt, system, max_tokens, _DECLARED_CONTEXT)
+    if reason:
+        raise Refused(reason)
     if engine in ("nvidia", "groq") and system is None:   # free pools the worker uses; router/pick.py spreads reviews to them (2026-11-20)
         return compat_call(engine, model, prompt, max_tokens=max_tokens)
     paid_guard(engine, len(prompt) + len(system or ""), max_tokens)
