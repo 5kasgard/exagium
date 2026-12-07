@@ -1,0 +1,11 @@
+FAILED: prop-47810918716-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 231, in <module>
+    main()
+  File "/w/train.py", line 198, in main
+    adam_step(params, grads, state, t, lr)
+  File "/w/train.py", line 98, in adam_step
+    m *= 0.9; m += 0.1 * gr
+              ^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (108,) doesn't match the broadcast shape (108,108)
+
