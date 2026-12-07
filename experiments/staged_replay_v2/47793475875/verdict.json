@@ -1,0 +1,13 @@
+{
+ "name": "staged_replay_v2",
+ "plan": "P5e v2 replay after run 47704846855 exposed two defects in fixed lam=0.5 single-baseline selection: (1) fixed lam=0.5 Kelly-overbet on adult where disagreement rate (~0.08) exceeded 2*(p_+ - p_-)/lam (0/43 recalled), and (2) gating candidates strictly cheaper in whole-run Ir/item than label-linear against label-linear rejected valid accuracy-cost Pareto proposals. Replay every proposal on origin/proposals with peritem.json and result.json through runner/proposals/staged.py staged_select(adaptive=True, lam=0.5, c_scale=sqrt(1/3), cut=0.1) using two deterministic lanes: candidates with whole-run Ir/item < label-linear compare against majority floor, while others compare against label-linear. Protocols: batch_martingale (batches of 16, keep=0.5) and online_martingale (keep=1.0). Decision rule, fixed before the run: invalid if data cannot be read or total_proposals < 100; holds iff at least one protocol reaches cost_ratio <= 0.60, front_recall == 1.0, and beats_linear_recall >= 0.90; fails otherwise.",
+ "file": "experiments/staged_replay_v2.py",
+ "file_commit": "c822c31099d0fcf2cbc03f1546129ec8c5780041 2026-12-07T19:47:00+10:00",
+ "content_sha256": "c2d067eb4ed0a8652576f0207640fd84419d7b2a14beb6c04ff739fbcb8352ad",
+ "started": "2026-12-07T09:47:22Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "online_martingale met all thresholds (n=621): batch_martingale: cost_ratio=0.2292, front_recall=0.3333 (3/9), beats_linear_recall=0.0795 (14/176); online_martingale: cost_ratio=0.5508, front_recall=1.0000 (9/9), beats_linear_recall=1.0000 (176/176)"
+ },
+ "finished": "2026-12-07T09:47:23Z"
+}
