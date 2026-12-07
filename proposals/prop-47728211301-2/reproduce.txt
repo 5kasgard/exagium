@@ -1,0 +1,9 @@
+FAILED: prop-47728211301-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grad_lat = z.T @ (g_sum * zv) - (z * z).T @ (g_sum * W_lat) + L2_LAT * W_lat  # (D, K)
+                                                 ~~~~~~^~~~~~~
+ValueError: operands could not be broadcast together with shapes (128,1) (108,8) 
+
