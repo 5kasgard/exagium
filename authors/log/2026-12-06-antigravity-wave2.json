@@ -1,15 +1,22 @@
 {
   "id": "2026-12-06-antigravity-wave2",
   "started_at": "2026-12-06T20:17:37Z",
-  "finished_at": "2026-12-06T20:58:00Z",
+  "finished_at": "2026-12-07T04:55:00Z",
   "harness": "Antigravity",
   "session_ref": "25304cf9-f513-48a9-9daf-c85962d9434b",
-  "summary": "Added model/agent author cards and store ingestion (P11), closed and parked mismatched worker PRs #398/#399 (K182/K183), fixed K147 Lean phase-1 RLIMIT_AS in bwrap, and built and ran P5e staged-selection replay.",
+  "summary": "Added model/agent author cards and store ingestion (P11, #401), closed and parked mismatched worker PRs #398/#399 (K182/K183), built and ran P5e staged_replay (#403, run 47704846855, honest fails on Kelly over-betting), fixed K147 phase-1 RLIMIT_AS (#402), serialized phase2 workers (#404), deduplicated SafeVerify 4x importModules relocation OOM (#405 -> live holds in run 47746452094, unblocking P34), and updated README + pilot queue.",
   "participants": [
     {
       "author": "author:antigravity-plan-exec",
       "role": "author",
       "targets": [
+        "pr:401",
+        "pr:402",
+        "pr:403",
+        "pr:404",
+        "pr:405",
+        "run:47704846855",
+        "run:47746452094",
         "item:P11",
         "item:K147",
         "item:P5e",
@@ -18,15 +25,23 @@
       ]
     }
   ],
-  "commits": [],
+  "commits": [
+    "98bb7058eb1b2a90c0cc75df5ff4446d8d149bcf",
+    "c7945c3e7a9e5c877ca2e096eec34ddfe98c15e6",
+    "91997fff41d12ffd48d7b70ca853d5681834ae7b",
+    "85a8cd9725264376856682145ac60b64284523f9",
+    "1c6a599263d1ad62943ce49cdeb46a4ea54d2106"
+  ],
   "files": [
     "authors/README.md",
+    "authors/log/2026-12-06-antigravity-wave2.json",
     "store/build.py",
     "store/query.py",
     "store/README.md",
     "store/test_store.py",
     "runner/jail.py",
     "tasks/minif2f_lean/check.py",
+    "tasks/minif2f_lean/lean_source.py",
     "experiments/minif2f_lean_safeverify.py",
     "experiments/staged_replay.py",
     "experiments/test_experiments.py",
