@@ -20,7 +20,7 @@ Tables
                                                 joined to the plan's verdict where one exists
   research_cards(id, title, made_by, judged_by_claude, claims, claims_dropped, sources_read, urls, items, file)
   author_cards(id, name, model, provider, kind, harnesses, roles, first_seen, source, file)
-  contributions(id, started_at, finished_at, harness, session_ref, summary, participants, commits, files, file)
+  contributions(id, started_at, finished_at, harness, session_ref, context_segment, via_account, attribution_source, summary, participants, commits, files, file)
   edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger, card, and author links
                                                 (part evaluates task, verdict grades plan, card informs item, author authored/verified/integrated ...)
 Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never scored),
@@ -62,7 +62,8 @@ create table research_cards(id text primary key, title text, made_by text, judge
 create table author_cards(id text primary key, name text, model text, provider text, kind text,
                           harnesses text, roles text, first_seen text, source text, file text);
 create table contributions(id text primary key, started_at text, finished_at text, harness text,
-                           session_ref text, summary text, participants int, commits int, files int, file text);
+                           session_ref text, context_segment text, via_account text, attribution_source text,
+                           summary text, participants int, commits int, files int, file text);
 create table edges(src text, rel text, dst text, source text, recorded_at text);
 create index edges_k on edges(rel, src, dst);
 create index item_run on item(run, task, split, idx);
@@ -290,6 +291,7 @@ def ingest_cards(db, repo):
 
 
 ROLE_REL = {"author": "authored", "verifier": "verified", "integrator": "integrated"}
+ATTRIBUTION_SOURCES = {"runtime-api", "owner-declared", "unexposed-harness"}
 
 
 def _nonempty_str(x):
@@ -339,12 +341,19 @@ def ingest_authors(db, repo):
         commits = [] if log.get("commits") is None else log.get("commits")
         files = [] if log.get("files") is None else log.get("files")
         sref = log.get("session_ref")
+        cseg = log.get("context_segment")
+        via = log.get("via_account")
+        asrc = log.get("attribution_source")
         parts = log.get("participants")
         if not (all(_nonempty_str(log.get(k)) for k in ("started_at", "finished_at", "harness", "summary"))
                 and (sref is None or _nonempty_str(sref))
+                and (cseg is None or _nonempty_str(cseg))
+                and (via is None or _nonempty_str(via))
                 and _str_list(commits, nonempty=False) and _str_list(files, nonempty=False)
                 and isinstance(parts, list) and len(parts) > 0):
             db.execute("insert into skipped values (?,?)", (rel, "malformed contribution log")); continue
+        if asrc is not None and (not isinstance(asrc, str) or asrc not in ATTRIBUTION_SOURCES):
+            db.execute("insert into skipped values (?,?)", (rel, "contribution log has unknown attribution_source")); continue
         bad_shape = False
         unknown_author = False
         for p in parts:
@@ -359,9 +368,9 @@ def ingest_authors(db, repo):
             db.execute("insert into skipped values (?,?)", (rel, "malformed contribution log")); continue
         if unknown_author:
             db.execute("insert into skipped values (?,?)", (rel, "contribution log names unknown author")); continue
-        db.execute("insert into contributions values (?,?,?,?,?,?,?,?,?,?)",
+        db.execute("insert into contributions values (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (lid, log["started_at"], log["finished_at"], log["harness"], sref,
-                    log["summary"], len(parts), len(commits), len(files), rel))
+                    cseg, via, asrc, log["summary"], len(parts), len(commits), len(files), rel))
         for p in parts:
             e_rel = ROLE_REL[p["role"]]
             for tgt in p["targets"]:

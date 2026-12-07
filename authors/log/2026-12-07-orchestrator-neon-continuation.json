@@ -1,0 +1,40 @@
+{
+  "id": "2026-12-07-orchestrator-neon-continuation",
+  "started_at": "2026-12-07T21:52:51Z",
+  "finished_at": "2026-12-07T22:41:00Z",
+  "harness": "Antigravity",
+  "session_ref": "25304cf9-f513-48a9-9daf-c85962d9434b",
+  "context_segment": "post-compaction-continuation-switch",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "owner-declared",
+  "summary": "Continued conversation 25304cf9 after model switch to Orchestrator Neon: recorded PR #411 main unit run 47803953178 in HANDOFF-wave3-2026-12-07.md, pushed handoff to pilot/lgn-20261115 (9c510c7d3), ran final main verification, and added shared-account / context-segment / attribution-source provenance schema and Carbon-vs-Neon cards.",
+  "participants": [
+    {
+      "author": "author:orchestrator-neon",
+      "role": "author",
+      "targets": [
+        "item:P11",
+        "commit:9c510c7d3",
+        "handoff:2026-12-07-wave3"
+      ]
+    }
+  ],
+  "commits": [
+    "9c510c7d39b6344f4a50a7551aa4fcbf7d806d7e"
+  ],
+  "files": [
+    "audit/notes/2026-12-07/HANDOFF-wave3-2026-12-07.md",
+    "authors/README.md",
+    "authors/cards/orchestrator-carbon.json",
+    "authors/cards/orchestrator-neon.json",
+    "authors/log/2026-12-06-gemini-neon-swarm.json",
+    "authors/log/2026-12-06-antigravity-land.json",
+    "authors/log/2026-12-06-antigravity-wave2.json",
+    "authors/log/2026-12-07-antigravity-wave3.json",
+    "authors/log/2026-12-07-orchestrator-neon-continuation.json",
+    "store/build.py",
+    "store/query.py",
+    "store/README.md",
+    "store/test_store.py"
+  ]
+}

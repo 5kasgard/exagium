@@ -4,10 +4,13 @@
   "finished_at": "2026-12-07T04:55:00Z",
   "harness": "Antigravity",
   "session_ref": "25304cf9-f513-48a9-9daf-c85962d9434b",
+  "context_segment": "initial",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "owner-declared",
   "summary": "Added model/agent author cards and store ingestion (P11, #401), closed and parked mismatched worker PRs #398/#399 (K182/K183), built and ran P5e staged_replay (#403, run 47704846855, honest fails on Kelly over-betting), fixed K147 phase-1 RLIMIT_AS (#402), serialized phase2 workers (#404), deduplicated SafeVerify 4x importModules relocation OOM (#405 -> live holds in run 47746452094, unblocking P34), and updated README + pilot queue.",
   "participants": [
     {
-      "author": "author:antigravity-plan-exec",
+      "author": "author:orchestrator-carbon",
       "role": "author",
       "targets": [
         "pr:401",

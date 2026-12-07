@@ -28,8 +28,9 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   `author authored|verified|integrated target`. `recorded_at` is the ledger entry's `written_at` or contribution's
   `finished_at`, null where the source has no timestamp. Graph views (P21) can read this one table.
 - **Authors:** `authors/cards/*.json` become `author_cards` (`author:<slug>`, `model` or `null`, `provider`, `kind`,
-  `harnesses`, `roles`, `first_seen`, `source`) and `authors/log/*.json` become `contributions` plus typed
-  `authored`, `verified`, and `integrated` edges. Invalid cards, logs, or references to unknown author cards go to
+  `harnesses`, `roles`, `first_seen`, `source`) and `authors/log/*.json` become `contributions` (with `session_ref`,
+  `context_segment`, `via_account`, and `attribution_source`) plus typed `authored`, `verified`, and `integrated`
+  edges. Invalid cards, logs, unknown `attribution_source` values, or references to unknown author cards go to
   `skipped`.
 - **Not yet:** experiment results (`experiments/`), router benches, per-item scores of proposals (not kept on the proposals
   branch), `derived_from` / `distilled_into` between parts (no lineage metadata is committed to read), calibration over

@@ -288,6 +288,10 @@ class Authors(unittest.TestCase):
             "started_at": "2026-12-06T01:00:00Z",
             "finished_at": "2026-12-06T02:00:00Z",
             "harness": "h",
+            "session_ref": "sess-1",
+            "context_segment": "initial",
+            "via_account": "owner-github-oauth",
+            "attribution_source": "owner-declared",
             "summary": "did x",
             "participants": [
                 {"author": "author:m1", "role": "author", "targets": ["pr:1", "item:Q1"]},
@@ -295,6 +299,23 @@ class Authors(unittest.TestCase):
             ],
             "commits": ["abc"],
             "files": ["a.py"],
+        })
+        write(r, "authors/log/2026-12-06-plain.json", {
+            "id": "2026-12-06-plain",
+            "started_at": "2026-12-06T03:00:00Z",
+            "finished_at": "2026-12-06T04:00:00Z",
+            "harness": "h",
+            "summary": "legacy log without optional context fields",
+            "participants": [{"author": "author:m1", "role": "integrator", "targets": ["pr:3"]}],
+        })
+        write(r, "authors/log/2026-12-06-badattr.json", {
+            "id": "2026-12-06-badattr",
+            "started_at": "2026-12-06T01:00:00Z",
+            "finished_at": "2026-12-06T02:00:00Z",
+            "harness": "h",
+            "attribution_source": "guessed",
+            "summary": "bad attribution source",
+            "participants": [{"author": "author:m1", "role": "author", "targets": ["pr:4"]}],
         })
         write(r, "authors/log/2026-12-06-unknown.json", {
             "id": "2026-12-06-unknown",
@@ -313,7 +334,15 @@ class Authors(unittest.TestCase):
 
     def test_author_cards_logs_and_edges(self):
         self.assertEqual(self.db.execute("select count(*) from author_cards").fetchone()[0], 3)
-        self.assertEqual(self.db.execute("select count(*) from contributions").fetchone()[0], 1)
+        self.assertEqual(self.db.execute("select count(*) from contributions").fetchone()[0], 2)
+        self.assertEqual(
+            self.db.execute(
+                "select id, session_ref, context_segment, via_account, attribution_source"
+                " from contributions order by id"
+            ).fetchall(),
+            [("2026-12-06-plain", None, None, None, None),
+             ("2026-12-06-run", "sess-1", "initial", "owner-github-oauth", "owner-declared")],
+        )
         self.assertEqual(
             self.db.execute("select src, rel, dst, recorded_at from edges where rel in ('authored','verified') order by 1, 3").fetchall(),
             [("author:m1", "authored", "item:Q1", "2026-12-06T02:00:00Z"),
@@ -321,7 +350,9 @@ class Authors(unittest.TestCase):
              ("author:m2", "verified", "pr:1", "2026-12-06T02:00:00Z")],
         )
         s = query.authors(self.db)
-        self.assertEqual((s["cards"], s["contributions"]), (3, 1))
+        self.assertEqual((s["cards"], s["contributions"], s["sessions"]), (3, 2, 1))
+        self.assertEqual(s["by_via_account"], {"owner-github-oauth": 1, "unspecified": 1})
+        self.assertEqual(s["by_attribution_source"], {"owner-declared": 1, "unspecified": 1})
 
     def test_author_node_status(self):
         st = dict(self.db.execute("select id, status from node where axis='author'").fetchall())
@@ -332,6 +363,7 @@ class Authors(unittest.TestCase):
         self.assertEqual(sk, {
             "authors/cards/bad_id.json": "author card id differs from file name",
             "authors/cards/broken.json": "malformed author card",
+            "authors/log/2026-12-06-badattr.json": "contribution log has unknown attribution_source",
             "authors/log/2026-12-06-unknown.json": "contribution log names unknown author",
             "authors/log/2026-12-06-wrongname.json": "contribution log id differs from file name",
         })
@@ -343,10 +375,21 @@ class Authors(unittest.TestCase):
             try:
                 bad = db.execute("select path, reason from skipped where path like 'authors/%'").fetchall()
                 self.assertEqual(bad, [])
+                self.assertEqual(db.execute("select count(*) from author_cards").fetchone()[0], 12)
+                self.assertEqual(db.execute("select count(*) from contributions").fetchone()[0], 5)
                 neon_edges = db.execute(
                     "select count(*) from edges where src='author:gemini-neon' and rel='authored'"
                 ).fetchone()[0]
                 self.assertEqual(neon_edges, 15)
+                carbon_rels = dict(db.execute(
+                    "select rel, count(*) from edges where src='author:orchestrator-carbon' group by 1"
+                ).fetchall())
+                self.assertGreater(carbon_rels.get("authored", 0), 0)
+                self.assertGreater(carbon_rels.get("integrated", 0), 0)
+                orch_neon_authored = db.execute(
+                    "select count(*) from edges where src='author:orchestrator-neon' and rel='authored'"
+                ).fetchone()[0]
+                self.assertGreater(orch_neon_authored, 0)
             finally:
                 db.close()
 
