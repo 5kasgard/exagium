@@ -1,0 +1,9 @@
+FAILED: prop-47795743001-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    grad_h_prev = (grad_n @ W_ih.T) + (grad_z @ W_iz.T) + (grad_r @ W_ir.T) + (grad_h * z)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,16) (64,32) 
+
