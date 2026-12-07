@@ -34734,7 +34734,7 @@
   {
    "id": "K147",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "high",
    "batch": "B1",
@@ -34773,6 +34773,14 @@
      "outcome": "note",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-07T05:12:41Z",
+     "worker": "chat-antigravity-2026-12-06",
+     "result": "Two-phase jailed Lean 4.27 + SafeVerify (GasStationManager/SafeVerify@b291b588) holds on CI (experiment.yml run 47746452094, router-runs experiments/minif2f_lean_safeverify/47746452094; PRs #392, #402, #404, #405): all 13 controls/spoofs/tampers exact, network blocked in bwrap, shipped_66 olean 46,480 B, lean-sorry 0/256, lean-tactics proved 60/256 dev (0.2344, 9.96 s/item). Unblocks P34.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
