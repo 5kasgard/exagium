@@ -419,5 +419,33 @@ class PerItem(unittest.TestCase):
         self.assertIsNone(peritem.extract({"candidates": {"prop-1-0": {"mean": 0}}}, "prop-1-0"))
         self.assertIsNone(peritem.extract({}, "prop-1-0"))
 
+
+class TestStagedAdaptiveAndStoreContext(unittest.TestCase):
+    """P5e v2 + P5d/P11: predictable variance-stabilized martingale and dev-only store context."""
+
+    def test_adaptive_survives_high_disagreement_ties_that_fixed_lam_drops(self):
+        import staged
+        # Alternating +-1 pairs: net margin >= 0, but fixed lam=0.5 shrinks (1+0.5)*(1-0.5) = 0.75 per pair
+        # and drops below cut=0.1 after 9 pairs (0.75^9 = 0.075), while adaptive keeps e above 0.1.
+        tie_high_var = [1.0, -1.0] * 12 + [1.0] * 8 + [0.0] * 32
+        bad = [-1.0] * 16 + [0.0] * 48
+        folds = [16, 32, 64]
+        fixed = staged.staged_select({"winner": tie_high_var, "bad": bad}, folds, lam=0.5, cut=0.1, keep=1.0, adaptive=False)
+        adapt = staged.staged_select({"winner": tie_high_var, "bad": bad}, folds, lam=0.5, cut=0.1, keep=1.0, adaptive=True)
+        self.assertEqual(fixed["survivors"], [])
+        self.assertEqual(adapt["survivors"], ["winner"])
+        self.assertLess(adapt["scored_items"], 2 * 64)
+
+    def test_propose_prompt_includes_dev_store_complementarity_only(self):
+        import propose
+        ctx = propose.store_context("text")
+        self.assertIn("dev oracle (any-part-right):", ctx)
+        self.assertIn("unique_wins=", ctx)
+        self.assertNotIn("test", ctx.lower())
+        p = propose.prompt("text")
+        self.assertIn("# Complementarity on dev from store/", p)
+        self.assertIn("dev oracle (any-part-right):", p)
+
+
 if __name__ == "__main__":
     unittest.main()

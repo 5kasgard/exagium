@@ -1196,6 +1196,73 @@ class TestStagedReplay(unittest.TestCase):
         self.assertEqual(SR.rule(res)["verdict"], "invalid")
 
 
+class TestStagedReplayV2(unittest.TestCase):
+    """P5e v2: two-lane predictable martingale retains high-disagreement winners and low-Ir Pareto models."""
+
+    def test_v2_recovers_high_disagreement_and_low_cost_pareto_winners(self):
+        import staged_replay_v2 as V2
+        n = 160
+        linear = [1 if i % 5 != 0 else 0 for i in range(n)]      # mean 0.80
+        majority = [1 if i % 2 == 0 else 0 for i in range(n)]    # mean 0.50
+        # Noisy winner above linear: beats linear on i%5==0 (32), loses on 20 earlier items -> mean ~0.875,
+        # high disagreement on fold 0 (0..20) where fixed lam=0.5 fails, plus extra disagreements inside fold 0.
+        noisy_win = list(linear)
+        for idx in (1, 2, 3, 6, 7, 8, 11, 12, 13, 14, 16, 17):
+            noisy_win[idx] = 0
+        for idx in range(0, n, 5):
+            noisy_win[idx] = 1
+        # Cheaper Pareto candidate below linear accuracy (mean ~0.725 < 0.80) but well above majority (0.50), Ir=350 < 740
+        cheap_pareto = [1 if i % 4 != 0 else 0 for i in range(n)]
+        bad_costly = [0] * n
+        bad_cheap = [0] * n
+
+        props = []
+        for idx in range(104):
+            if idx == 0:
+                sc, bl, ir = noisy_win, True, 900.0
+            elif idx == 1:
+                sc, bl, ir = cheap_pareto, False, 350.0
+            elif idx % 2 == 0:
+                sc, bl, ir = bad_costly, False, 1000.0
+            else:
+                sc, bl, ir = bad_cheap, False, 400.0
+            mean = sum(sc) / n
+            props.append({
+                "name": f"prop-200-{idx}",
+                "task": "adult",
+                "valid": True,
+                "beats_linear": bl,
+                "mean": mean,
+                "se": 0.03,
+                "ir_per_item_with_startup": ir,
+                "scores": sc,
+            })
+
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+            json.dump({"linear": {"adult": linear}, "majority": {"adult": majority},
+                       "linear_cost": {"adult": 740.0}, "proposals": props}, tf)
+            fpath = tf.name
+        try:
+            old = os.environ.get("EXAGIUM_STAGED_FIXTURE")
+            os.environ["EXAGIUM_STAGED_FIXTURE"] = fpath
+            try:
+                res = V2.run()
+            finally:
+                if old is None:
+                    os.environ.pop("EXAGIUM_STAGED_FIXTURE", None)
+                else:
+                    os.environ["EXAGIUM_STAGED_FIXTURE"] = old
+        finally:
+            os.unlink(fpath)
+
+        self.assertEqual(res["status"], "ok")
+        om = res["protocols"]["online_martingale"]
+        self.assertEqual(om["front_recall"], 1.0)
+        self.assertEqual(om["beats_linear_recall"], 1.0)
+        self.assertLessEqual(om["cost_ratio"], 0.60)
+        self.assertEqual(V2.rule(res)["verdict"], "holds")
+
+
 _REPO_ROOT = os.path.dirname(HERE)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
