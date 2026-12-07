@@ -109,6 +109,15 @@ def edge_counts(db):
 def authors(db):
     n_cards = db.execute("select count(*) from author_cards").fetchone()[0]
     n_logs = db.execute("select count(*) from contributions").fetchone()[0]
+    sessions = db.execute(
+        "select count(distinct session_ref) from contributions where session_ref is not null"
+    ).fetchone()[0]
+    by_via = dict(db.execute(
+        "select coalesce(via_account, 'unspecified'), count(*) from contributions group by 1 order by 2 desc, 1"
+    ).fetchall())
+    by_attr = dict(db.execute(
+        "select coalesce(attribution_source, 'unspecified'), count(*) from contributions group by 1 order by 2 desc, 1"
+    ).fetchall())
     rows = db.execute(
         "select a.id, a.name, a.model, a.provider, a.kind,"
         " sum(case when e.rel='authored' then 1 else 0 end),"
@@ -121,6 +130,9 @@ def authors(db):
     return {
         "cards": n_cards,
         "contributions": n_logs,
+        "sessions": sessions,
+        "by_via_account": by_via,
+        "by_attribution_source": by_attr,
         "by_author": [
             {"id": i, "name": n, "model": m, "provider": p, "kind": k,
              "authored": a or 0, "verified": v or 0, "integrated": g or 0}
