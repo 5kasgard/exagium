@@ -1,0 +1,15 @@
+FAILED: prop-47780653584-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 155, in main
+    params, tune_acc = train_model(X_train, y_train, X_tune, y_tune, cfg, cfg_rng)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 119, in train_model
+    loss, grads = loss_and_grad(Xb, yb, params, cfg["l2"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 64, in loss_and_grad
+    log_lik = -np.log(probs[np.arange(N), y] + 1e-12)
+                      ~~~~~^^^^^^^^^^^^^^^^^
+IndexError: index 63 is out of bounds for axis 1 with size 63
+

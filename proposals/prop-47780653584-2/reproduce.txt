@@ -1,0 +1,18 @@
+FAILED: prop-47780653584-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 245, in <module>
+    main()
+  File "/w/train.py", line 181, in main
+    val_acc, params = train_model(X_tr, y_tr, X_val, y_val, cat_idx, ord_idx, E, H, C, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 154, in train_model
+    loss, grads = loss_and_grad(params, Xb, yb, cat_idx, ord_idx, E, H, C, D)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in loss_and_grad
+    logits, z, h = forward(params, X, cat_idx, ord_idx, E, H, C, D)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 54, in forward
+    emb[:, i*E:(i+1)*E] = params['emb'][col][X[:, col]]
+                          ~~~~~~~~~~~~~^^^^^
+IndexError: list index out of range
+
