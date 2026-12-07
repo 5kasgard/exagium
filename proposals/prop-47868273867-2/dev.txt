@@ -1,0 +1,6 @@
+FAILED: prop-47868273867-2 on adult: train.py exited 1:
+  File "/w/train.py", line 100
+    grad_V = z.T @ g_zv + (z2 * 2 * V[None, :, :]).transpose(1, 0, 2).reshape(d_enc, K) * g_zv2.sum(axis=0)?  # Wrong
+                                                                                                           ^
+SyntaxError: invalid syntax
+
