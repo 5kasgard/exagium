@@ -1,0 +1,9 @@
+FAILED: prop-47838110122-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 175, in <module>
+    main()
+  File "/w/train.py", line 171, in main
+    out += struct.pack("<BBBBiii", 0, node[1], node[2], node[3], node[4], node[5], 0.0, 0.0)  # last two floats ignored
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 7 items for packing (got 8)
+
