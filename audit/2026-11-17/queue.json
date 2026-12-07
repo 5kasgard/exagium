@@ -32172,7 +32172,7 @@
   {
    "id": "K126",
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "value": "medium",
    "batch": "B1",
@@ -32208,6 +32208,14 @@
      "outcome": "note",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-07T10:49:29Z",
+     "worker": "chat-antigravity-2026-12-07",
+     "result": "lane=framework holds in bwrap CI run 47639241774 (PR #396, main c6248c6ef) and runner/test_framework_lane.py wired into tests.yml via experiments/test_experiments.py in PR #407 (main ae6844351, unit run 47789630203)",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "split_tried": "2026-12-02T06:43:49Z",
