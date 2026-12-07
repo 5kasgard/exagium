@@ -1,0 +1,9 @@
+FAILED: prop-47749205390-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 183, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    grad_r = (h_prev * grad_h_tilde * (1 - h_tilde * h_tilde)) @ Wh[:, H:].T  # wait, need to split
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 0 is different from 32)
+

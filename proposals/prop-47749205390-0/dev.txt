@@ -1,0 +1,14 @@
+FAILED: prop-47749205390-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 262, in <module>
+    main()
+  File "/w/train.py", line 196, in main
+    grads = backward(dlogits, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 177, in backward
+    dh1, dconv2_w, dconv2_b = conv_backward(da2, h1, conv2_w)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in conv_backward
+    dx[:, :, h_start:h_end:stride, w_start:w_end:stride] += dcols[:, :, :, :, kh, kw]
+ValueError: operands could not be broadcast together with shapes (64,4,8,8) (64,8,8,4) (64,4,8,8) 
+

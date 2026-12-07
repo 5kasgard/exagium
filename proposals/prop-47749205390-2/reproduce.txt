@@ -1,0 +1,12 @@
+FAILED: prop-47749205390-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 187, in <module>
+    main()
+  File "/w/train.py", line 169, in main
+    acc = accuracy(tune_X, tune_y, types, C, bucket, T, b, cross_emb, crosses)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 143, in accuracy
+    h = (X[i, i1] * 257 + X[i, i2]) % bucket_size
+         ~~~~~~~~~^~~~~
+OverflowError: Python integer 257 out of bounds for uint8
+
