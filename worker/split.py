@@ -25,7 +25,7 @@ MODEL = "claude-haiku-5-5"
 MAX_PARENTS = 6   # items asked per run (about $0.0007 each); an item judged not worker-sized is skipped for RETRY_DAYS
 RETRY_DAYS = 7
 MAX_SUB = 3
-DIRS = ("worker", "router", "runner", "facts", "transfer", "experiments")
+DIRS = ("worker", "router", "runner", "tasks", "store", "facts", "transfer", "experiments")
 
 PROMPT = """Split one queue item into at most 3 small code changes, each doable by one model call that edits 1 or 2
 files (existing, or at most one new file of under 80 lines in an existing folder: the merge gate takes 80 changed lines) and keeps the tests passing. Only steps that move the item's NEXT STEP forward. If no part of the item can
@@ -172,7 +172,7 @@ def candidates(q):
     out = [i for i in q["items"] if i.get("status") == "open" and splittable(i) and not Q.job_type(i)
            and not i.get("experiment") and i["id"] not in busy and i.get("needs") != "the owner" and not recently_tried(i)
            and all(by.get(b, {}).get("status") == "done" for b in i.get("blocked_by", []))]
-    return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), i["id"]))
+    return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), G.area_rank(i), i["id"]))
 
 
 def gate_fn(calls):

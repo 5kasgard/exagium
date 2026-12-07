@@ -418,6 +418,11 @@ class Generate(unittest.TestCase):
                        {"id": "R9", "status": "open", "kind": "test", "research": {"question": "q"}},
                        {"id": "R10", "status": "proposed", "generated_from": "P1"}]}
         self.assertEqual([i["id"] for i in G.candidates(q)], ["P2"])
+        q2 = {"items": [{"id": "A1", "status": "open", "kind": "build", "value": "high", "touches": ["worker/x.py"]},
+                        {"id": "Z9", "status": "open", "kind": "build", "value": "high", "touches": ["runner/x.py"]},
+                        {"id": "B2", "status": "open", "kind": "build", "value": "high", "touches": ["runner/y.py"], "blocked_by": ["P9"]},
+                        {"id": "P9", "status": "open", "kind": "doc"}]}
+        self.assertEqual([i["id"] for i in G.candidates(q2)], ["Z9", "A1"])
 
     def test_transitions(self):
         import transitions as TR
@@ -846,6 +851,10 @@ class Split(unittest.TestCase):
                        {"id": "P3", "status": "open", "kind": "build", "research": {"question": "q"}},
                        {"id": "K2", "status": "proposed", "split_from": "P4"}, {"id": "P4", "status": "open", "kind": "fix"}]}
         self.assertEqual([i["id"] for i in SP.candidates(q)], ["P1"])
+        q2 = {"items": [{"id": "A1", "status": "open", "kind": "build", "value": "high", "touches": ["worker/x.py"]},
+                        {"id": "Z2", "status": "open", "kind": "build", "value": "high", "touches": ["store/x.py"]},
+                        {"id": "Z3", "status": "open", "kind": "build", "value": "high", "touches": ["tasks/y.py"]}]}
+        self.assertEqual([i["id"] for i in SP.candidates(q2)], ["Z2", "Z3", "A1"])
 
 
 class GeminiReview20261120(unittest.TestCase):
