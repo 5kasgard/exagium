@@ -108,11 +108,26 @@ def context(item_path, repo, out):
     json.dump({"item": item, "files": src, "test": test,
                "prompt": PROMPT.format(id=item["id"], title=item["title"], next=item["next"][:2000], test=test,
                                        files="\n\n".join(f"--- {p} ---\n{s}" for p, s in src.items() if p != test),
-                                       test_src=tsrc[-12000:],
+                                       test_src=slice_test_src(tsrc),
                                        context="\n\n".join(f"--- {p} (read only) ---\n{s}" for p, s in ctx_src.items()) or "(none)",
                                        index=related(repo, item, set(files) | set(ctx)))},
               open(os.path.join(out, "bundle.json"), "w"), indent=1)
     return 0
+
+
+TEST_HEAD_CHARS = 3500  # 2026-12-07 7d audit: 71-121 KB test suites lost top imports/helpers under tail-only [-12000:] (24 test failures, 11 no-edit runs)
+TEST_TAIL_CHARS = 9500  # 2026-12-07 7d audit: keeps recent tail classes while bounding test prompt slice to <= 13,064 chars
+
+
+def slice_test_src(tsrc, head=TEST_HEAD_CHARS, tail=TEST_TAIL_CHARS):
+    if len(tsrc) <= head + tail:
+        return tsrc
+    nl_head = tsrc.rfind("\n", 0, head)
+    h = tsrc[:nl_head + 1] if nl_head != -1 else tsrc[:head]
+    nl_tail = tsrc.find("\n", len(tsrc) - tail)
+    t = tsrc[nl_tail + 1:] if nl_tail != -1 else tsrc[-tail:]
+    omitted = len(tsrc) - len(h) - len(t)
+    return f"{h}# ... ({omitted} chars omitted; top imports/helpers and bottom classes shown) ...\n{t}"
 
 
 def related(repo, item, skip, k=5):
@@ -290,7 +305,7 @@ def draft(out):
             only_test = bool(e) and {x["path"] for x in e} <= {b.get("test")} and any(p != b.get("test") for p in b["files"])
             no_test = bool(e) and b.get("test") in b["files"] and b.get("test") not in {x["path"] for x in e} \
                 and not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
-            return e, w, n, (w if not e else []) + [
+            return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
                 f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
                 [f"the edits change only the test file {b.get('test')}; the item needs the change itself in "
