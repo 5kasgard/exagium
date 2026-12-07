@@ -1,0 +1,8 @@
+FAILED: prop-47870850420-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    g_token[Xb[:, j]] += gh
+ValueError: operands could not be broadcast together with shapes (64,64) (64,128) (64,64) 
+
