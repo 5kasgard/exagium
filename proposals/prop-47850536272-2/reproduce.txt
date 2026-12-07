@@ -1,0 +1,9 @@
+FAILED: prop-47850536272-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 94, in main
+    Z[:, z_idx:z_idx + EMBED_DIM] = embeddings[cat_pos][cat_idx]
+                                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
