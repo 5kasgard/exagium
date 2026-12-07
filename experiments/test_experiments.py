@@ -601,6 +601,17 @@ class SafeVerifyChecker(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "toolchains differ"):
                     S.safeverify_checkout()
 
+    def test_safeverify_dedup_patch_is_exact_and_idempotent(self):
+        S = self.S
+        fixture = f"-- before\n{S._SV_OLD_REPLAY}\n-- mid\n{S._SV_OLD_MAIN}\n-- after\n"
+        patched = S.dedup_safeverify_imports(fixture)
+        self.assertIn("if targetImports == submissionImports then", patched)
+        self.assertIn("(baseEnv? : Option Environment := none)", patched)
+        self.assertNotIn("checkImportSuperset", patched)
+        self.assertEqual(S.dedup_safeverify_imports(patched), patched)
+        with self.assertRaises(SystemExit):
+            S.dedup_safeverify_imports("unexpected Main.lean content")
+
     def test_resolve_runs_lake_env_once_and_outside_the_jail(self):
         import types, unittest.mock as mock
         C = self.C

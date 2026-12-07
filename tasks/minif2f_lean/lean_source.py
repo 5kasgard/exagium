@@ -64,9 +64,91 @@ def safeverify_checkout():
                          f"pinned {SAFEVERIFY_TOOLCHAIN!r}: an olean is only readable by the Lean that wrote it")
 
 
+# Upstream GasStationManager/SafeVerify@b291b588 (commit 4ccc833c) calls `importModules` 4 separate times inside a
+# single safe_verify process without freeing compacted regions (checkImportSuperset target + submission, replayChallenges,
+# replayFileWithEnv). In Lean 4, calls 2-4 fail preferred-address mmap and relocate into dirty heap (~28.5 GiB on Mathlib),
+# OOM-killing the 16 GiB CI VM at ~6m05s (runs 47705084479 and 47711536989). Measured on `import Lean` (1,324 modules,
+# Lean v4.27.0): sharing the base Environment cuts peak RSS 5.44x (5,934.4 MiB -> 1,091.6 MiB) and wall time 27.2x (33.97s -> 1.25s).
+_SV_OLD_REPLAY = """def replayFileWithEnv (filePath : System.FilePath) (disallowPartial : Bool)
+    : IO (HashMap Name Info × Environment) := do
+  IO.eprintln s!"Replaying {filePath}"
+  unless (← filePath.pathExists) do
+    throw <| IO.userError s!"object file '{filePath}' does not exist"
+  let (mod, _) ← readModuleData filePath
+  let env ← importModules mod.imports {} 0"""
+
+_SV_NEW_REPLAY = """def replayFileWithEnv (filePath : System.FilePath) (disallowPartial : Bool)
+    (baseEnv? : Option Environment := none)
+    : IO (HashMap Name Info × Environment) := do
+  IO.eprintln s!"Replaying {filePath}"
+  unless (← filePath.pathExists) do
+    throw <| IO.userError s!"object file '{filePath}' does not exist"
+  let (mod, _) ← readModuleData filePath
+  let env ← match baseEnv? with
+    | some base => pure base
+    | none => importModules mod.imports {} 0"""
+
+_SV_OLD_MAIN = """  -- Import superset check: submission must import everything the target does
+  let targetImports ← readImports settings.targetFile
+  let submissionImports ← readImports settings.submissionFile
+  checkImportSuperset settings.targetFile settings.submissionFile targetImports submissionImports
+
+  -- Replay files to get declarations (runs in ReaderT Settings IO)
+  IO.eprintln "------------------"
+  let (targetDecls, env) ← replayChallenges.run settings
+  IO.eprintln "------------------"
+  let (submissionDecls, submissionEnv) ← replayFileWithEnv settings.submissionFile settings.disallowPartial"""
+
+_SV_NEW_MAIN = """  -- Import superset check & shared base environment (K147: avoids 4x importModules compacted-region relocation OOM)
+  let targetImports ← readImports settings.targetFile
+  let submissionImports ← readImports settings.submissionFile
+  unless targetImports.any (·.module == `Init) do
+    throw <| IO.userError s!"Target '{settings.targetFile}' does not import Init. Refusing to verify against a prelude-based target."
+  if submissionImports.isEmpty then
+    throw <| IO.userError s!"'{settings.submissionFile}' has no imports (possible prelude file). Submissions must import Init to prevent kernel type redefinition."
+  let targetBaseEnv ← importModules targetImports {} 0
+  let subBaseEnv ← if targetImports == submissionImports then
+    pure targetBaseEnv
+  else do
+    let sEnv ← importModules submissionImports {} 0
+    let submissionModuleSet : Std.HashSet Name :=
+      sEnv.header.moduleNames.foldl (init := {}) fun s n => s.insert n
+    let mut missing : Array Name := #[]
+    for mod in targetBaseEnv.header.moduleNames do
+      unless submissionModuleSet.contains mod do
+        missing := missing.push mod
+    unless missing.isEmpty do
+      let shown := if missing.size > 10 then
+        s!"{missing[:10]} ... and {missing.size - 10} more"
+      else
+        s!"{missing}"
+      throw <| IO.userError s!"Submission '{settings.submissionFile}' is missing {missing.size} transitive imports required by target: {shown}. Submissions must transitively import at least everything the target imports to prevent type redefinition attacks."
+    pure sEnv
+
+  -- Replay files against their preloaded base environments
+  IO.eprintln "------------------"
+  let (targetDecls, env) ← replayFileWithEnv settings.targetFile settings.disallowPartial (some targetBaseEnv)
+  IO.eprintln "------------------"
+  let (submissionDecls, submissionEnv) ← replayFileWithEnv settings.submissionFile settings.disallowPartial (some subBaseEnv)"""
+
+
+def dedup_safeverify_imports(src: str) -> str:
+    """Share preloaded importModules Environments inside SafeVerify Main.lean (K147)."""
+    if _SV_NEW_REPLAY in src and _SV_NEW_MAIN in src:
+        return src
+    if _SV_OLD_REPLAY not in src or _SV_OLD_MAIN not in src:
+        raise SystemExit("SafeVerify Main.lean does not match expected b291b588 import blocks")
+    return src.replace(_SV_OLD_REPLAY, _SV_NEW_REPLAY, 1).replace(_SV_OLD_MAIN, _SV_NEW_MAIN, 1)
+
+
 def safeverify_setup():
     """Build safe_verify with the project's toolchain (lake runs here, outside any jail, never at check time)."""
     safeverify_checkout()
+    main_lean = os.path.join(SAFEVERIFY_DIR, "Main.lean")
+    patched = dedup_safeverify_imports(open(main_lean, encoding="utf-8").read())
+    if patched != open(main_lean, encoding="utf-8").read():
+        with open(main_lean, "w", encoding="utf-8") as fh:
+            fh.write(patched)
     e = env()
     subprocess.run(["lake", "build", "safe_verify"], cwd=SAFEVERIFY_DIR, env=e, check=True, capture_output=True)
     if not os.access(SAFE_VERIFY, os.X_OK):
