@@ -1,0 +1,9 @@
+FAILED: prop-47881547717-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 156, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    grad_x_emb[:, pos:pos+K, :] += g * conv_w[f][None, :, :]  # (B,K,E) += (B,1,1)*(E,K) -> broadcasting
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (64,3,16) (64,16,3) (64,3,16) 
+
