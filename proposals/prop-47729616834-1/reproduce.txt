@@ -1,0 +1,9 @@
+FAILED: prop-47729616834-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    hdr = struct.pack("<5i", MAGIC, d, MAX_ORDER, BUCKETS, C, HIDDEN)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 5 items for packing (got 6)
+

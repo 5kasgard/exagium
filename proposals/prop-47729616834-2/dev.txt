@@ -1,0 +1,11 @@
+FAILED: prop-47729616834-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 246, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    save_weights(sys.argv[4], card, types, ordinal_params, enc_info, forest, C)
+  File "/w/train.py", line 243, in save_weights
+    f.write(struct.pack("<Biffii", 0, node[1], node[2], node[3], node[4]))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 6 items for packing (got 5)
+
