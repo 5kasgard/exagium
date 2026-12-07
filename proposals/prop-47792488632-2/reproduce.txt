@@ -1,0 +1,8 @@
+FAILED: prop-47792488632-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 96, in <module>
+    main()
+  File "/w/train.py", line 70, in main
+    np.add.at(grad_emb[j], idx_j, grad_logits)
+IndexError: index 260 is out of bounds for axis 0 with size 256
+
