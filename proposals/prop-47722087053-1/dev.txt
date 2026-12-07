@@ -1,0 +1,12 @@
+FAILED: prop-47722087053-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 185, in <module>
+    main()
+  File "/w/train.py", line 145, in main
+    grads = loss_and_grad(logits, yb, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 132, in loss_and_grad
+    np.add.at(dW_emb, X_batch, demb)
+                      ^^^^^^^
+NameError: name 'X_batch' is not defined. Did you mean: 'y_batch'?
+
