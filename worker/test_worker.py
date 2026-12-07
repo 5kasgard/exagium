@@ -1459,6 +1459,49 @@ class OnlyTestEdits(unittest.TestCase):
         self.assertEqual(len(r["proposal"]["edits"]), 2)
 
 
+class CodeJobPromptAndPartialRepair(unittest.TestCase):
+    def test_slice_test_src_keeps_top_imports_and_bottom_classes(self):
+        import code_job as C
+        short = "import unittest\nclass A(unittest.TestCase): pass\n"
+        self.assertEqual(C.slice_test_src(short), short)
+        head = "import unittest\nHELPER = 1\n" + ("# h line\n" * 600)
+        mid = "# middle filler\n" * 2000
+        tail = ("# t line\n" * 1000) + "class TailTest(unittest.TestCase):\n    pass\n"
+        sliced = C.slice_test_src(head + mid + tail)
+        self.assertTrue(sliced.startswith("import unittest\nHELPER = 1\n"))
+        self.assertIn("class TailTest(unittest.TestCase):", sliced)
+        self.assertIn("chars omitted; top imports/helpers and bottom classes shown", sliced)
+        for line in sliced.splitlines():
+            self.assertTrue(line.startswith(("#", "import ", "HELPER", "class ", "    ")), f"mid-line split: {line!r}")
+        self.assertLessEqual(len(sliced), C.TEST_HEAD_CHARS + C.TEST_TAIL_CHARS + 120)
+
+    def test_partial_edit_warnings_kept_for_repair(self):
+        import code_job as C, slots
+        from unittest import mock
+        partial = (
+            "<<<<<<< SEARCH t/test_a.py\n# t\n=======\n# t2\n>>>>>>> REPLACE\n"
+            "<<<<<<< SEARCH a.py\nmissing line\n=======\nx = 2\n>>>>>>> REPLACE\nNOTE: n"
+        )
+        repaired = (
+            "<<<<<<< SEARCH t/test_a.py\n# t\n=======\n# t2\n>>>>>>> REPLACE\n"
+            "<<<<<<< SEARCH a.py\nx = 1\n=======\nx = 2\n>>>>>>> REPLACE\nNOTE: n"
+        )
+        replies = iter([partial, repaired])
+        def fake_run(slot, prompt, ask, parse):
+            if slot == "coder":
+                t = next(replies)
+                return parse(t), {"text": t}, [{"pool": "p"}]
+            return {"verdict": "approve", "reason": "ok"}, {"text": ""}, []
+        with tempfile.TemporaryDirectory() as d:
+            json.dump({"item": {"id": "K2", "title": "t", "next": "n"}, "files": {"a.py": "x = 1\n", "t/test_a.py": "# t\n"},
+                       "test": "t/test_a.py", "prompt": "P"}, open(os.path.join(d, "bundle.json"), "w"))
+            with mock.patch.object(slots, "run", fake_run), mock.patch.object(C, "arm", lambda i: "one"):
+                C.draft(d)
+            r = json.load(open(os.path.join(d, "draft.json")))
+        self.assertTrue(any("a.py:" in m and "0" in m for m in r["repair"]["before"]), r["repair"]["before"])
+        self.assertEqual(len(r["proposal"]["edits"]), 2)
+
+
 
 class Resplit(unittest.TestCase):
     def test_failed_code_items_park_for_a_smaller_split(self):
