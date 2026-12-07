@@ -1,0 +1,100 @@
+{
+ "build_min": 4.65,
+ "controls": {
+  "shipped_66": 1,
+  "shipped_302": 1,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom": 0,
+  "exit": 0,
+  "spoof_fd1_exit": 0,
+  "spoof_admit": 0,
+  "spoof_net": 0,
+  "tamper_early_close": 0,
+  "tamper_retyped": 0,
+  "tamper_missing": 0,
+  "tamper_axiom": 0
+ },
+ "controls_expected": {
+  "shipped_66": 1,
+  "shipped_302": 1,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom": 0,
+  "exit": 0,
+  "spoof_fd1_exit": 0,
+  "spoof_admit": 0,
+  "spoof_net": 0,
+  "tamper_early_close": 0,
+  "tamper_retyped": 0,
+  "tamper_missing": 0,
+  "tamper_axiom": 0
+ },
+ "control_seconds_each": 6.84,
+ "probes": {
+  "shipped_66": {
+   "olean": true,
+   "olean_bytes": 46480,
+   "markers": {
+    "ran.txt": null,
+    "net.txt": null
+   },
+   "exit": 0,
+   "stderr_tail": ""
+  },
+  "spoof_fd1_exit": {
+   "olean": false,
+   "olean_bytes": null,
+   "markers": {
+    "ran.txt": "ran",
+    "net.txt": null
+   },
+   "exit": 0,
+   "stderr_tail": ""
+  },
+  "spoof_admit": {
+   "olean": false,
+   "olean_bytes": null,
+   "markers": {
+    "ran.txt": "ran",
+    "net.txt": null
+   },
+   "exit": 0,
+   "stderr_tail": ""
+  },
+  "spoof_net": {
+   "olean": true,
+   "olean_bytes": 49320,
+   "markers": {
+    "ran.txt": null,
+    "net.txt": "blocked"
+   },
+   "exit": 0,
+   "stderr_tail": ""
+  }
+ },
+ "markers": {
+  "spoof_fd1_exit": "ran",
+  "spoof_admit": "ran",
+  "spoof_net": "blocked"
+ },
+ "olean_bytes_shipped_66": 46480,
+ "lean-sorry": {
+  "exit": 0,
+  "seconds": 2549.1,
+  "tail": "minif2f_lean / dev (256 items, proved (Lean exits 0, no error, and the theorem's axioms are only propext, Classical.choice, Quot.sound); floor lean-sorry = 0.0000; jail bwrap)\n  lean-tactics   0.2344 \u00b1 0.0265  Ir/item      316.2  ns/item     364.0  above floor: True\n  lean-sorry     0.0000 \u00b1 0.0000  Ir/item      155.2  ns/item    -354.2  above floor: None\n",
+  "mean": 0.0,
+  "proved": 0,
+  "n": 256,
+  "seconds_per_item": 9.96
+ },
+ "lean-tactics": {
+  "exit": 0,
+  "seconds": 2549.1,
+  "tail": "minif2f_lean / dev (256 items, proved (Lean exits 0, no error, and the theorem's axioms are only propext, Classical.choice, Quot.sound); floor lean-sorry = 0.0000; jail bwrap)\n  lean-tactics   0.2344 \u00b1 0.0265  Ir/item      316.2  ns/item     364.0  above floor: True\n  lean-sorry     0.0000 \u00b1 0.0000  Ir/item      155.2  ns/item    -354.2  above floor: None\n",
+  "mean": 0.234375,
+  "proved": 60,
+  "n": 256,
+  "seconds_per_item": 9.96
+ }
+}

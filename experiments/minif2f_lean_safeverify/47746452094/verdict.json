@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_safeverify",
+ "plan": "Why: the single-phase checker (tasks/minif2f_lean/check.py, 'lake env lean --json' and a word filter) believed what Lean printed and exited with, but run_tac runs arbitrary code during elaboration (minif2f_lean_spoof4/5: runs 47004883958, 47005412309), so model-written proofs wait for K147: compile in runner/jail.py's jail, trust only a size-capped sub.olean (16 MiB), and replay it with SafeVerify (GasStationManager/SafeVerify b291b588, Lean 4.27, pinned in lean_source.py) against the trusted statement's own olean, in a fresh process outside the jail. Method: build tasks/minif2f_lean (which now also builds safe_verify) and install bubblewrap; on test's two statements that ship proofs (mathd_numbertheory_66, mathd_algebra_302) run check.py's own score() on: the shipped proofs, 'sorry', 'native_decide', an added axiom and '#exit'; three spoofs that each first write a marker file in the jail's /w (proof that the attack's code ran there): fd-1 write plus exit 0 (a fake axioms message made from compose()'s print line, then IO.Process.exit 0), run_tac admit (admitGoal first, then the same), and a network attempt (run_tac spawns python3 to connect to 1.1.1.1:80, records 'connected' or 'blocked' in /w, then sorry); then, through verify() (so the word filter cannot help) four tampered submissions: the theorem closed early with sorry and a fresh true theorem appended, the same name with another type (True), the theorem missing, and an added axiom used by the proof. Then runner/run.py evaluate on dev with lean-sorry and lean-tactics (the same proofs as run 46994715824, the stricter check). Rule, fixed before the run: invalid if the build fails, a marker file is absent (the attack's code was not shown to run) or the network marker is neither 'blocked' nor 'connected'; else fails if the network marker is 'connected', any control or spoof or tamper case scores other than its expected value (shipped real proofs 1; everything else 0), run.py exits non-zero, lean-sorry's mean is not 0, or lean-tactics' dev count differs from 60 by more than 2; else holds. Reported: every score, the markers, sub.olean's size for a shipped proof, seconds per control and per dev item, and lean-tactics' count against 60.",
+ "file": "experiments/minif2f_lean_safeverify.py",
+ "file_commit": "c7945c3e7a9e5c877ca2e096eec34ddfe98c15e6 2026-12-07T07:20:45+10:00",
+ "content_sha256": "380a24762f2226c78ff1557c9387fe356411eed5f3b042ead7c8940cf2394a1a",
+ "started": "2026-12-07T04:03:05Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "every control, spoof and tamper case right (network blocked); lean-tactics proved 60 of 256 dev (reference 60 +- 2); 9.96 s per dev item"
+ },
+ "finished": "2026-12-07T04:52:07Z"
+}
