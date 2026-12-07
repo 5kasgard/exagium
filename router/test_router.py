@@ -514,5 +514,61 @@ class FitsContext(unittest.TestCase):
                 engines.fits_context(*args)
 
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
+from router.workers import cards as worker_cards  # noqa: E402
+from router.workers.test_workers import (  # noqa: E402
+    TestBuildCardsAndCheckRequest,
+    TestDeclaredLimitsAudit,
+    TestMeasureCalls,
+    TestWilsonInterval,
+)
+
+
+class WorkerCardPreCallGuard(unittest.TestCase):
+    """P20a/K180: router/engines.py enforces router/workers/cards.DECLARED_LIMITS before network or paid_slot."""
+
+    def test_declared_limits_enforced_before_network_and_paid_slot(self):
+        import slots, urllib.request
+        sent = []
+        def fake_open(req, timeout=None):
+            sent.append(req.full_url)
+            raise AssertionError("network must not be reached when worker_guard refuses")
+        lim = {
+            "context_tokens": {"value": 100, "source": "test declared ctx"},
+            "max_output_tokens": {"value": 50, "source": "test declared max_out"},
+        }
+        with mock.patch.object(urllib.request, "urlopen", fake_open), \
+                mock.patch.dict(worker_cards.DECLARED_LIMITS, {
+                    ("nvidia", "m-ctx"): lim,
+                    ("anthropic", "claude-haiku-5-5"): lim,
+                    ("openrouter_paid", "z-ai/glm-5.3-flash"): lim,
+                }), \
+                mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k", "OPENROUTER_API_KEY": "k",
+                                             "CLAUDE_API_KEY": "k", "ROUTER_PAID_CALLS": "anthropic:1,openrouter_paid:1"}), \
+                mock.patch.object(engines, "_PAID_USED", {}):
+            with self.assertRaisesRegex(engines.Refused, "test declared max_out"):
+                engines.compat_call("nvidia", "m-ctx", "hi", max_tokens=51)
+            with self.assertRaisesRegex(engines.Refused, "test declared ctx"):
+                engines.anthropic_call("claude-haiku-5-5", "x" * 300, max_tokens=10)
+            with self.assertRaisesRegex(engines.Refused, "test declared max_out"):
+                engines.call("openrouter", "z-ai/glm-5.3-flash", "hi", max_tokens=51, allow_paid=True)
+            # Refusals happened BEFORE paid_slot was consumed
+            self.assertEqual(engines._PAID_USED, {})
+            # slots.run catches engines.Refused on the first filler and falls back cleanly to the second
+            with mock.patch.dict(slots.SLOTS, {"drafter": [("nvidia", "m-ctx"), ("nvidia", "m-ok")]}), \
+                    mock.patch.object(engines, "_post") as p_mock:
+                def fake_compat(pool, model, prompt, max_tokens=0):
+                    if model == "m-ctx":
+                        engines.worker_guard(pool, model, len(prompt), 51)
+                    return {"ok": True, "status": 200, "text": '{"ok": true}'}
+                got, _, tries = slots.run("drafter", "hi", lambda p, m, pr: fake_compat(p, m, pr), lambda t: json.loads(t))
+                self.assertEqual(got, {"ok": True})
+                self.assertEqual([tr["ok"] for tr in tries], [False, True])
+                self.assertIn("test declared max_out", tries[0]["error"])
+        self.assertEqual(sent, [])
+
+
 if __name__ == "__main__":
     unittest.main()

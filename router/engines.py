@@ -134,6 +134,35 @@ def paid_guard(engine, prompt_chars, max_tokens):
         raise Refused(f"{engine}: daily cap of {cap['calls_per_day']} calls reached (UTC day)")
 
 
+_WORKER_CARDS = None
+
+
+def _worker_cards():
+    """Load router/workers/cards.py on first use without circular import issues."""
+    global _WORKER_CARDS
+    if _WORKER_CARDS is None:
+        import importlib.util, sys
+        mod = sys.modules.get("router.workers.cards")
+        if mod is None:
+            repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if repo not in sys.path:
+                sys.path.append(repo)
+            from router.workers import cards as mod  # noqa: WPS433
+        _WORKER_CARDS = mod
+    return _WORKER_CARDS
+
+
+def worker_guard(pool, model, prompt_chars, max_tokens):
+    """Queue P20a/K180: fail fast before network or paid_slot if declared context or output limits are exceeded."""
+    cards = _worker_cards()
+    decl = cards.DECLARED_LIMITS.get((pool, model))
+    if decl is None:
+        return
+    reason = cards.check_request({"declared": decl}, prompt_chars, max_tokens)
+    if reason is not None:
+        raise Refused(f"{pool}:{model}: {reason}")
+
+
 def log_usage(rec):
     """Queue Q22: one JSON line per call (no prompt, no reply text) when ROUTER_USAGE_LOG is set."""
     log = os.environ.get("ROUTER_USAGE_LOG")
@@ -173,6 +202,7 @@ def compat_models(name):
 
 def compat_call(name, model, prompt, max_tokens=64, schema=None):
     paid_guard(name, len(prompt), max_tokens)
+    worker_guard(name, model, len(prompt), max_tokens)
     t0 = time.time()
     body = {"model": model, "max_tokens": max_tokens,
             "messages": [{"role": "user", "content": prompt}]}
@@ -226,6 +256,7 @@ def anthropic_call(model, prompt, max_tokens=2000, system=None):
     """One Messages API call. Only models with a known price are allowed, so every call's cost can be recorded."""
     if model not in CLAUDE_PRICES:
         raise ValueError(f"no price recorded for {model}: add it to CLAUDE_PRICES with its source first")
+    worker_guard("anthropic", model, len(prompt) + len(system or ""), max_tokens)
     t0 = time.time()
     if not paid_slot("anthropic"):
         return {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "engine": "anthropic", "model": model, "ok": False,
@@ -268,6 +299,8 @@ def call(engine, model, prompt, system=None, max_tokens=2000, allow_paid=False, 
     if engine in ("nvidia", "groq") and system is None:   # free pools the worker uses; router/pick.py spreads reviews to them (2026-11-20)
         return compat_call(engine, model, prompt, max_tokens=max_tokens)
     paid_guard(engine, len(prompt) + len(system or ""), max_tokens)
+    pool_key = "openrouter_paid" if (engine == "openrouter" and not model.endswith(":free") and allow_paid) else engine
+    worker_guard(pool_key, model, len(prompt) + len(system or ""), max_tokens)
     t0 = time.time()
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     text, usage = None, None
