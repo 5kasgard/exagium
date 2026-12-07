@@ -306,10 +306,14 @@ def churn(repo, days=7):
     return {k: dict(v) for k, v in sorted(out.items(), key=lambda kv: -kv[1]["code"])}
 
 
+MIN_RESULT_SHARE = 0.20  # 2026-12-06 baseline: 48.3% ops net vs 0.082 result_share (1 result closure masked ops drift)
+
+
 def gravity(repo, progress, days=7):
     """Q95's meta-work gravity rule (fixed 2026-12-03, before any graded reading): net code lines (added minus removed,
     --no-merges) under the ops paths vs the core paths over the window, from worker/indicators.py net_by_group (K153),
-    and result closures from progress. Fires if ops_net > 0 and results == 0. Refuses a shallow clone: there the
+    and result closures from progress. Fires if ops_net > 0 and results == 0. drift_fires closes the 1-result
+    loophole when ops_net > max(0, core_net) and result_share < MIN_RESULT_SHARE. Refuses a shallow clone: there the
     boundary commit counts as the whole tree (a first reading read core +1.33M)."""
     if git(repo, "rev-parse", "--is-shallow-repository").strip() == "true":
         return {"error": "shallow clone: the window may reach the shallow boundary"}
@@ -318,10 +322,25 @@ def gravity(repo, progress, days=7):
     W = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(W)
     net = W.net_by_group(git(repo, "log", f"--since={days}.days", "--no-merges", "--numstat", "--format="))
-    results = ((progress or {}).get("closed_by_class") or {}).get("result")
+    by_class = (progress or {}).get("closed_by_class") or {}
+    closed = (progress or {}).get("closed")
+    if closed is None and by_class:
+        closed = sum(by_class.values())
+    results = by_class.get("result")
+    if results is None and closed is not None:
+        results = 0
+    share = (progress or {}).get("result_share")
+    if share is None and results is not None and closed:
+        share = round(results / closed, 3)
     ops, core = net["ops"]["net"], net["core"]["net"]
+    ops_outgrows_core = ops > 0 and ops > core
+    fires = None if results is None else (ops > 0 and results == 0)
+    drift_fires = None if results is None else (
+        ops_outgrows_core and (results == 0 or (share is not None and share < MIN_RESULT_SHARE))
+    )
     return {"window_days": days, "ops": net["ops"], "core": net["core"], "results": results,
-            "fires": None if results is None else (ops > 0 and results == 0)}
+            "closed": closed, "result_share": share, "ops_outgrows_core": ops_outgrows_core,
+            "fires": fires, "drift_fires": drift_fires}
 
 
 def delta(new, old):
@@ -341,7 +360,8 @@ def delta(new, old):
                       "attempts_per_closure": (r.get("progress_7d") or {}).get("attempts_per_closure"),
                       "ops_net_7d": ((r.get("gravity_7d") or {}).get("ops") or {}).get("net"),
                       "core_net_7d": ((r.get("gravity_7d") or {}).get("core") or {}).get("net"),
-                      "gravity_fires": (r.get("gravity_7d") or {}).get("fires")}
+                      "gravity_fires": (r.get("gravity_7d") or {}).get("fires"),
+                      "gravity_drift_fires": (r.get("gravity_7d") or {}).get("drift_fires")}
     a, b = pick(old), pick(new)
     return {k: {"was": a.get(k), "now": b[k]} for k in b if a.get(k) != b[k]}
 

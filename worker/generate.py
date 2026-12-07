@@ -19,10 +19,21 @@ queue_ops' compare-and-push and render.py's transition check.
 import datetime as dt, json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+import importlib.util
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
 import transitions as T
+_WI_SPEC = importlib.util.spec_from_file_location("_worker_indicators", os.path.join(HERE, "indicators.py"))
+_WI = importlib.util.module_from_spec(_WI_SPEC)
+_WI_SPEC.loader.exec_module(_WI)
+CORE_PREFIXES = tuple(_WI.GROUPS["core"])
+
+
+def area_rank(item):
+    """0 when any touched path is under GROUPS['core'], else 1 (prioritizes core AI items while preserving non-core id order)."""
+    touches = item.get("touches") or []
+    return 0 if any(any(str(t).startswith(p) for p in CORE_PREFIXES) for t in touches) else 1
 
 PROPOSER = "nvidia/nemotron-3.5-super-vl:free"  # P31: 5/5 controls, 29/30 twice on the known-answer grading set.
 # Was particle-ai/particle-1:free (P31: 30/30 twice) until OpenRouter delisted its free variant: facts check run
@@ -79,10 +90,12 @@ def check(d):
 
 
 def candidates(q):
+    by = {i["id"]: i for i in q["items"]}
     used = {i.get("generated_from") for i in q["items"] if i.get("generated_from")}
     out = [i for i in q["items"] if i.get("status") == "open" and i.get("kind") in KINDS and not i.get("research")
-           and i["id"] not in used and i.get("needs") != "the owner" and not recently_tried(i)]
-    return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), i["id"]))
+           and i["id"] not in used and i.get("needs") != "the owner" and not recently_tried(i)
+           and all(by.get(b, {}).get("status") == "done" for b in i.get("blocked_by", []))]
+    return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), area_rank(i), i["id"]))
 
 
 def is_literature(i):

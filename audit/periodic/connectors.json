@@ -6,11 +6,11 @@
   "meters (instructions, native ns, large-N cost)": {"evidence": ["loop/results/scale-2026-11-18/xeon-2.30-15rounds.json"]},
   "cross-task comparison": {"evidence": ["transfer/results/2026-11-18"]},
   "free worker (claim, draft, check, land)": {"evidence": ["worker/RESULTS-release-test-1.md"]},
-  "results recorded in the ledger": {"evidence": [], "note": "the ledger holds plans and verdicts only (4 entries); no result yet"},
-  "free proposer (a part not designed by Claude)": {"evidence": [], "note": "queue P5"},
-  "knowledge store and spec cards": {"evidence": [], "note": "queue P11"},
+  "results recorded in the ledger": {"evidence": ["ledger/entries/000008.json", "runner/results/2026-12-02-p5d/test-text.json", "ledger/entries/000010.json"]},
+  "free proposer (a part not designed by Claude)": {"evidence": ["runner/candidates/label-ngram/train.py", "runner/results/2026-12-02-p5d/test-text.json"]},
+  "knowledge store and spec cards": {"evidence": ["store/build.py", "store/query.py", "router/workers/cards.py", "authors/cards/gemini-neon.json"]},
   "composition (cascades, ensembles, routing)": {"evidence": [], "note": "queue P12"},
   "distillation": {"evidence": [], "note": "queue P19"},
-  "outside results as baselines": {"evidence": [], "note": "queue P3 (tuned GBM and others), P16"}
+  "outside results as baselines": {"evidence": ["runner/results/2026-11-19-p3-step1", "runner/candidates/label-kn/train.py", "runner/results/2026-12-02-p5d/test-text.json"]}
  }
 }
