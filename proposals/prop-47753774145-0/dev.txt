@@ -1,0 +1,9 @@
+FAILED: prop-47753774145-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 174, in main
+    assert len(out) == expected, f"size mismatch {len(out)} vs {expected}"
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: size mismatch 21332 vs 21292
+
