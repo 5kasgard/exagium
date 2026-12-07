@@ -64,10 +64,90 @@ def goal(task):
             "lower cost per item.")
 
 
+def store_context(task):
+    """Queue P5d/P11: concise dev-only complementarity summary from store/ (never reads test splits)."""
+    import glob, importlib.util, sqlite3
+    try:
+        db_path = os.path.join(ROOT, "store", "forge.db")
+        if os.path.isfile(db_path):
+            db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+            close_db = True
+            sq_path = os.path.join(ROOT, "store", "query.py")
+            spec = importlib.util.spec_from_file_location("_propose_store_query", sq_path)
+            SQ = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(SQ)
+        else:
+            dev_files = sorted(
+                glob.glob(os.path.join(ROOT, "runner", "results", "*", "dev-*.json"))
+                + glob.glob(os.path.join(ROOT, "runner", "results", "*", "*", "dev-*.json"))
+            )
+            if not dev_files:
+                return ""
+            sb_path = os.path.join(ROOT, "store", "build.py")
+            sq_path = os.path.join(ROOT, "store", "query.py")
+            if not (os.path.isfile(sb_path) and os.path.isfile(sq_path)):
+                return ""
+            spec_b = importlib.util.spec_from_file_location("_propose_store_build", sb_path)
+            SB = importlib.util.module_from_spec(spec_b)
+            spec_b.loader.exec_module(SB)
+            spec_q = importlib.util.spec_from_file_location("_propose_store_query", sq_path)
+            SQ = importlib.util.module_from_spec(spec_q)
+            spec_q.loader.exec_module(SQ)
+            db = sqlite3.connect(":memory:")
+            close_db = True
+            db.executescript(SB.SCHEMA)
+            for f in dev_files:
+                try:
+                    r = json.load(open(f, encoding="utf-8"))
+                except Exception:
+                    continue
+                if not (isinstance(r, dict) and isinstance(r.get("candidates"), dict)):
+                    continue
+                if r.get("task") != task or r.get("split") != "dev":
+                    continue
+                run = str(r.get("run_id") or os.path.relpath(f, ROOT))
+                for part, c in r["candidates"].items():
+                    if not isinstance(c, dict) or "mean" not in c:
+                        continue
+                    items = c.get("items") or []
+                    db.execute(
+                        "insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
+                        (run, "part:" + part, "task:" + task, "dev", len(items), c["mean"],
+                         c.get("se"), c.get("ir_per_item"), c.get("ns_per_item"), SB.LANE, os.path.relpath(f, ROOT)),
+                    )
+                    db.executemany(
+                        "insert into item values (?,?,?,?,?,?)",
+                        ((run, "part:" + part, "task:" + task, "dev", idx, it.get("score"))
+                         for idx, it in enumerate(items)),
+                    )
+        try:
+            w = SQ.wins(db).get(f"task:{task} dev")
+        finally:
+            if close_db:
+                db.close()
+        if not w or not w.get("parts"):
+            return ""
+        lines = [
+            f"dev oracle (any-part-right): {w['oracle']:.4f} vs best single "
+            f"{w['best_single'].removeprefix('part:')} {w['parts'][0]['mean']:.4f} "
+            f"(gap +{w['oracle_gap']:.4f}; complementary failures exist)"
+        ]
+        for p in w["parts"][:6]:
+            ir = f"{p['ir_per_item']:.0f}" if p.get("ir_per_item") is not None else "n/a"
+            lines.append(
+                f"- {p['part'].removeprefix('part:')}: mean={p['mean']:.4f}, Ir/item={ir}, unique_wins={p['only_it_right']}"
+            )
+        return "\n".join(lines)
+    except Exception:
+        return ""
+
+
 def prompt(task):
     contract = open(os.path.join(ROOT, "runner", "CONTRACT.md")).read()
     card = open(os.path.join(ROOT, "tasks", task, "card.json")).read()
     ex = os.path.join(ROOT, "runner", "candidates", EXAMPLE)
+    comp = store_context(task)
+    comp_block = f"\n# Complementarity on dev from store/ (parts fail on different items)\n{comp}\n" if comp else ""
     return f"""You write a new candidate model for a public research repository that measures small machine-learning
 models on accuracy and CPU cost. Your code is compiled and run in a sandbox with no network; it is judged on a held-back
 dev split by a fixed checker.
@@ -103,7 +183,7 @@ Rules that the checks enforce:
 
 # Current dev results on this task (accuracy, instructions per item, ns per item)
 {scores(task)}
-
+{comp_block}
 # Your answer
 {goal(task)} Answer with exactly three fenced blocks, in this order and nothing else:
 ```hypothesis
