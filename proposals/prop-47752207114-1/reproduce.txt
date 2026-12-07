@@ -1,0 +1,12 @@
+FAILED: prop-47752207114-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 273, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    expert_feats_tr = [one_hot_last_k(X_tr, k) for k in EXPERT_ORDERS]
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 38, in one_hot_last_k
+    feat[np.arange(n), i * 256 + col] = 1.0
+                       ~~~~~~~~^~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
