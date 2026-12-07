@@ -1,0 +1,11 @@
+FAILED: prop-47872459794-1 on text: train.py exited 1:
+/w/train.py:88: RuntimeWarning: overflow encountered in scalar add
+  mlp_in[i, j*C + X_tune[i,j]] = 1.0
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    mlp_in[i, j*C + X_tune[i,j]] = 1.0
+              ~~~~^~~~~~~~~~~~~
+OverflowError: Python integer 260 out of bounds for uint8
+
