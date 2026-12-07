@@ -1,0 +1,9 @@
+FAILED: prop-47723622448-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    a = Zb @ V                               # (b, C, f)
+        ~~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 108)
+
