@@ -1,0 +1,9 @@
+FAILED: prop-47747290130-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 59, in main
+    Z_pair[:, col] = Z_ord[:, i] * Z_ord[:, k]
+    ~~~~~~^^^^^^^^
+ValueError: could not broadcast input array from shape (2867,256) into shape (2867,)
+

@@ -1,0 +1,12 @@
+FAILED: prop-47747290130-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    acc, params = train_eval(X_tr, y_tr, X_val, y_val, E, H, TUNE_EPOCHS, SEED)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 54, in train_eval
+    xb, yb = X_tr[idx], y[idx]
+                        ^
+NameError: name 'y' is not defined. Did you mean: 'yb'?
+
