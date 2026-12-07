@@ -1196,5 +1196,17 @@ class TestStagedReplay(unittest.TestCase):
         self.assertEqual(SR.rule(res)["verdict"], "invalid")
 
 
+_REPO_ROOT = os.path.dirname(HERE)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from experiments.test_model_drift import TestDriftMonitor, TestRuleAndReplay  # noqa: E402
+from runner.test_framework_lane import (  # noqa: E402
+    CandidateDetection,
+    ExperimentRuleTests,
+    FrameworkDirAndReadonly,
+    FrameworkLaneEndToEnd,
+)
+
+
 if __name__ == "__main__":
     unittest.main()
