@@ -26,8 +26,8 @@ def decide(honest_ns_per_ir, ctl_ns_per_ir, band):
     if lo > hi:
         raise ValueError("band low end above high end")
     honest = list(honest_ns_per_ir)
-    if not honest:   # all() over an empty list is True: an empty list must never enforce
-        return "report"
+    if not honest:
+        return "report"  # K194: all() over an empty list is True; an empty honest list must never enforce.
     if all(_inside(x, band) for x in honest) and ctl_ns_per_ir is not None and not _inside(ctl_ns_per_ir, band):
         return "enforce"
     return "report"
