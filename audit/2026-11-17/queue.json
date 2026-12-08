@@ -41574,7 +41574,7 @@
    "id": "R140",
    "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K189",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41616,16 +41616,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48185584846",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48185584846",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-48185584846",
+     "at": "2026-12-08T23:23:44Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "e76499d8c9b96dda",
-   "work_types_at": "2026-12-08T23:17:47Z",
-   "claimed_by": "worker-48185584846",
-   "claimed_at": "2026-12-08T23:20:05Z",
-   "lease_until": "2026-12-09T01:20:05Z"
+   "work_types_at": "2026-12-08T23:17:47Z"
   }
  ],
  "batches": [
