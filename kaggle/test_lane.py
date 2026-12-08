@@ -1,0 +1,133 @@
+"""Known-answer tests for kaggle/lane.py (no network, no Kaggle account; the kaggle CLI is stubbed)."""
+import base64, json, os, subprocess, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import lane as K  # noqa: E402
+
+PUSH_OK = "Kernel version 3 successfully pushed.  Please check progress at https://www.kaggle.com/code/u/forge-hello"
+
+
+def done(stdout="", rc=0, stderr=""):
+    return subprocess.CompletedProcess([], rc, stdout, stderr)
+
+
+class Status(unittest.TestCase):
+    def test_enum_names_map_exactly(self):   # kaggle 2.2.5: '<id> has status "KernelWorkerStatus.<NAME>"'
+        s = lambda n: f'u/forge-x has status "KernelWorkerStatus.{n}"'
+        self.assertEqual(K.state(s("COMPLETE")), K.DONE)
+        for n in ("ERROR", "CANCEL_REQUESTED", "CANCEL_ACKNOWLEDGED"):
+            self.assertEqual(K.state(s(n)), K.FAILED)
+        for n in ("QUEUED", "RUNNING", "NEW_SCRIPT"):
+            self.assertEqual(K.state(s(n)), K.WAITING)
+        self.assertEqual(K.state('u/forge-x has status "complete"'), K.UNKNOWN)   # lower case is not the enum
+
+    def test_kernel_id_and_api_errors_do_not_decide(self):   # review of PR #420, finding 1
+        self.assertEqual(K.state('alice/forge-complete-x has status "KernelWorkerStatus.RUNNING"'), K.WAITING)
+        for noise in ("503 Server Error: Service Unavailable", "ConnectionError: reset", "429 Client Error", ""):
+            self.assertEqual(K.state(noise), K.UNKNOWN)
+
+    def test_push_success_needs_the_success_line(self):   # 2.2.5 prints 'Kernel push error' and exits 0
+        self.assertTrue(K.pushed(PUSH_OK))
+        self.assertFalse(K.pushed("Kernel push error: Notebook not found"))
+        self.assertFalse(K.pushed(""))
+
+
+class Build(unittest.TestCase):
+    def test_slug_rejects_unsafe_job_names(self):
+        self.assertEqual(K.slug("prover_timing"), "forge-prover-timing")
+        for bad in ("../x", "A", "a b", "", "x" * 50):
+            with self.assertRaises(SystemExit):
+                K.slug(bad)
+
+    def test_build_embeds_input_and_writes_gpu_metadata(self):
+        with tempfile.TemporaryDirectory() as d:
+            inp = Path(d, "in.json")
+            inp.write_text(json.dumps({"statements": [["t1", "theorem t1 : True := by\n  sorry\n"]], "max_new_tokens": 16}))
+            meta = K.build("prover_timing", os.path.join(d, "k"), "someone", "NvidiaTeslaT4", str(inp))
+            code = Path(d, "k", "script.py").read_text()
+            self.assertNotIn(K.PLACEHOLDER, code)
+            self.assertIn(base64.b64encode(inp.read_bytes()).decode(), code)
+            compile(code, "script.py", "exec")
+            self.assertEqual(json.loads(Path(d, "k", "kernel-metadata.json").read_text()), meta)
+            self.assertEqual(meta["id"], "someone/forge-prover-timing")
+            self.assertTrue(meta["is_private"] and meta["enable_gpu"] and meta["enable_internet"])
+            self.assertEqual(meta["machine_shape"], "NvidiaTeslaT4")
+
+    def test_accelerator_none_is_a_cpu_kernel(self):
+        with tempfile.TemporaryDirectory() as d:
+            meta = K.build("hello", os.path.join(d, "k"), "u", "none")
+            self.assertFalse(meta["enable_gpu"])
+            self.assertNotIn("machine_shape", meta)
+
+    def test_build_refuses_input_that_is_not_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "in.json").write_text("not json")
+            with self.assertRaises(ValueError):
+                K.build("prover_timing", os.path.join(d, "k"), "u", "NvidiaTeslaT4", os.path.join(d, "in.json"))
+
+
+class Main(unittest.TestCase):
+    def run_main(self, replies, extra=()):
+        """Run lane.main with the kaggle CLI replaced by `replies`: {'push': r, 'status': [r, ...], 'output': r}."""
+        calls, statuses = [], list(replies.get("status", []))
+
+        def fake(*args, timeout=120):
+            calls.append(args[1])
+            if args[1] == "status":
+                return statuses.pop(0) if statuses else done("still nothing")
+            if args[1] == "output":
+                for name in replies.get("files", []):
+                    Path(args[args.index("-p") + 1], name).write_text("{}")
+                return replies.get("output", done())
+            return replies["push"]
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u", "KAGGLE_KEY": "k"}), \
+                mock.patch.object(K, "kaggle", fake), mock.patch.object(K.time, "sleep", lambda s: None):
+            rc = K.main(["hello", d, "--accelerator", "none", *extra])
+            rec = json.loads(Path(d, "run.json").read_text())
+        return rc, rec, calls
+
+    def test_push_error_stops_without_polling(self):   # review finding 2: it used to poll for 150 minutes
+        rc, rec, calls = self.run_main({"push": done("Kernel push error: bad metadata")})
+        self.assertEqual((rc, rec["state"], calls), (2, "push_failed", ["push"]))
+
+    def test_complete_with_output_is_success(self):
+        rc, rec, _ = self.run_main({"push": done(PUSH_OK), "status": [
+            done('u/forge-hello has status "KernelWorkerStatus.RUNNING"'),
+            done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')], "files": ["hello.json"]})
+        self.assertEqual((rc, rec["state"], rec["output_files"]), (0, "complete", ["hello.json"]))
+
+    def test_complete_without_output_is_a_failure(self):   # review finding 8
+        rc, rec, _ = self.run_main({"push": done(PUSH_OK),
+                                    "status": [done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')]})
+        self.assertEqual((rc, rec["state"]), (2, "complete"))
+
+    def test_api_blip_keeps_polling_then_completes(self):
+        rc, rec, _ = self.run_main({"push": done(PUSH_OK), "status": [
+            done("", 1, "503 Server Error"), done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')],
+            "files": ["hello.json"]})
+        self.assertEqual(rc, 0)
+
+    def test_unreadable_status_gives_up_after_the_limit(self):
+        rc, rec, calls = self.run_main({"push": done(PUSH_OK), "status": []})   # every poll unparseable
+        self.assertEqual((rc, rec["state"], calls.count("status")), (3, "gave_up_unknown", K.MAX_UNKNOWN))
+
+    def test_hung_cli_call_is_a_result_not_a_crash(self):   # review finding 8: TimeoutExpired
+        with mock.patch.object(K.subprocess, "run", side_effect=subprocess.TimeoutExpired("kaggle", 1)):
+            r = K.kaggle("kernels", "status", "u/x", timeout=1)
+        self.assertEqual(r.returncode, 124)
+
+    def test_dry_run_spends_nothing_and_needs_no_key(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {}, clear=True):
+            calls = []
+            with mock.patch.object(K, "kaggle", lambda *a, **k: calls.append(a)):
+                self.assertEqual(K.main(["hello", d, "--accelerator", "none", "--dry"]), 0)
+            self.assertEqual(calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
