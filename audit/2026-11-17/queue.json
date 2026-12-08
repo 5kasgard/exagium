@@ -1594,10 +1594,10 @@
     }
    ],
    "work_types": {
-    "build": 0.314
+    "build": 0.27
    },
-   "work_types_key": "3040ce6ecd2ae208",
-   "work_types_at": "2026-12-02T08:54:42Z",
+   "work_types_key": "d04d449a4f3335db",
+   "work_types_at": "2026-12-08T23:07:09Z",
    "split_tried": "2026-12-02T08:54:31Z"
   },
   {
@@ -40732,10 +40732,10 @@
     }
    ],
    "work_types": {
-    "code_change": 0.991
+    "code_change": 0.996
    },
-   "work_types_key": "58e27eef463f238b",
-   "work_types_at": "2026-12-08T22:06:09Z",
+   "work_types_key": "a320ded864cebf9b",
+   "work_types_at": "2026-12-08T23:07:09Z",
    "claimed_by": "worker-48182186490",
    "claimed_at": "2026-12-08T23:03:52Z",
    "lease_until": "2026-12-09T01:03:52Z"
@@ -41117,7 +41117,13 @@
    "next": "Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged.",
    "batch": "B3",
    "filed_at": "2026-12-08T22:40:41Z",
-   "split_tried": "2026-12-08T23:06:53Z"
+   "split_tried": "2026-12-08T23:06:53Z",
+   "work_types": {
+    "sandbox_or_workflow": 0.967,
+    "code_change": 0.582
+   },
+   "work_types_key": "394d5ec675ce07b8",
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "K190",
@@ -41141,7 +41147,13 @@
    ],
    "next": "Found 2026-12-08: keys-probe run 47499507138 recorded KAGGLE_API_KEY status 200 on /api/v1/datasets/list, which kaggle 2.2.5 serves logged out, and the record carries no control_status, so the key was never proven; the first real use (kaggle.yml run 48179564134) was refused. Fix: probe a call that needs auth (e.g. the account's own kernels list) and mark ok only when key_proven (wrong-key control 401/403). Then audit every other probed key the same way: list the entries whose records lack key_proven. Test with a stub server that answers 200 to anyone (must not be ok).",
    "filed_at": "2026-12-08T22:46:55Z",
-   "split_tried": "2026-12-08T23:06:53Z"
+   "split_tried": "2026-12-08T23:06:53Z",
+   "work_types": {
+    "code_change": 0.981,
+    "experiment": 0.386
+   },
+   "work_types_key": "6071291e796325d6",
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "K191",
@@ -41163,7 +41175,13 @@
    ],
    "next": "Hypotheses: H1 the reviewer sees only the diff (worker/code_job.py REVIEW prompt), not that test files put their own directory on sys.path, so it predicts bare-module imports fail (6 of 8 refuted rejects are that claim); H2 reviewer noise that no prompt line fixes. Cheapest separating test (free compute, no code_job change): write experiments/k191_reviewer_context.py that rebuilds the REVIEW prompt for (a) the 8 refuted rejects, (b) the 11 rejects whose tests failed (controls that must stay rejected), (c) 10 drafts approved and merged since 12-01, from each run's draft artifact; send each to the same free reviewer model 3 times, with the current prompt and with one added line: 'Test files insert their own directory into sys.path, so a sibling module is imported by its bare name.' Decision rule, fixed before the run: adopt the line (a guard-path PR, owner-only: guard-merge) if majority rejects in (a) fall by at least 5 of 8 while (b) loses at most 1 reject and (c) gains at most 1 reject; otherwise record that the line does not help and test instead, the same way, landing a passed-test draft as a PR for the Claude tier when the only reject reason is a predicted test or import failure.",
    "batch": "B3",
-   "filed_at": "2026-12-08T22:52:00Z"
+   "filed_at": "2026-12-08T22:52:00Z",
+   "work_types": {
+    "experiment": 0.874,
+    "analysis": 0.584
+   },
+   "work_types_key": "6976e78bec1206ca",
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "K192",
@@ -41187,7 +41205,13 @@
    ],
    "next": "Create tasks/anomaly.py (under 40 lines, numpy only, like tasks/drift.py) with generate(seed, n, length=64, rate=0.1) returning (X, y): X uint8 array shape (n, length), each row a window of a noisy sinusoid with period, phase and amplitude drawn per row from numpy.random.default_rng(seed); y uint8, 1 for exactly round(rate*n) rows chosen by the same rng, each given one injected anomaly at a random position: a spike (one sample +-4 sd), a level shift (rest of the window +3 sd) or a frequency change (rest of the window at double the period), chosen at random; quantize as drift.py does ((x+4)/8*255, clipped). Add class AnomalyGenerator to tasks/test_drift.py (tests.yml already runs that file; a new test file would need a workflow change): (1) same seed gives identical X and y, different seeds differ; (2) shape (n, length) and dtype uint8; (3) y.sum() == round(rate*n) for n=1000; (4) a row with y=0 regenerated with the anomaly switched off is unchanged (pure function of seed). Run python3 -m unittest tasks/test_drift.py. Wiring into tasks/build.py with a card, and the experiment that the task clears the majority baseline by a margin (outside review 2026-11-19, finding 2), are later items.",
    "filed_at": "2026-12-08T23:00:00Z",
-   "split_tried": "2026-12-08T23:06:53Z"
+   "split_tried": "2026-12-08T23:06:53Z",
+   "work_types": {
+    "code_change": 0.969,
+    "data": 0.837
+   },
+   "work_types_key": "12b77e6a0e32c286",
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "R137",
@@ -41227,7 +41251,12 @@
      "outcome": "accept",
      "result": "decision model p=0.944; controls 0.993/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.996
+   },
+   "work_types_key": "ebb08565a594609b",
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "R138",
@@ -41268,7 +41297,12 @@
      "outcome": "accept",
      "result": "decision model p=0.630; controls 0.993/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.997
+   },
+   "work_types_key": "ce677b8aa1347da7",
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "K193",
@@ -41311,7 +41345,12 @@
      "outcome": "accept",
      "result": "decision model p=0.607; controls 0.996/0.003"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.996
+   },
+   "work_types_key": "a67676d3952db66f",
+   "work_types_at": "2026-12-08T23:07:09Z"
   }
  ],
  "batches": [
