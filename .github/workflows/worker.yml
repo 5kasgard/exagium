@@ -508,11 +508,14 @@ jobs:
           # restarted it once the cause was fixed: it failed on a red main at 2026-12-01 11:47Z (run 46639892081) and sat 11 h
           # after main was green again. Restart it once per new main commit: a crash on the same commit cannot loop.
           if [ ! -f runner/proposals/PAUSE ]; then
-            last=$(gh api "repos/$R/actions/workflows/propose.yml/runs?per_page=5" -q '[.workflow_runs[] | select(.display_title == "propose")] | .[0] | [.status, .conclusion, .head_sha] | @tsv' 2>/dev/null)
-            st=$(echo "$last" | cut -f1); co=$(echo "$last" | cut -f2); sha=$(echo "$last" | cut -f3)
+            last=$(gh api "repos/$R/actions/workflows/propose.yml/runs?per_page=5" -q '[.workflow_runs[] | select(.display_title == "propose")] | .[0] | [.status, .conclusion, .head_sha, ((now - (.created_at|fromdateiso8601))|floor)] | @tsv' 2>/dev/null)
+            st=$(echo "$last" | cut -f1); co=$(echo "$last" | cut -f2); sha=$(echo "$last" | cut -f3); age=$(echo "$last" | cut -f4)
             head=$(gh api "repos/$R/commits/main" -q .sha 2>/dev/null)
             if [ "$st" = completed ] && [ "$co" = failure ] && [ -n "$head" ] && [ "$sha" != "$head" ]; then
               gh workflow run propose.yml -R "$R" --ref main && echo "propose: last run failed on ${sha:0:9}, main is now ${head:0:9}: restarted"
+            elif { [ "$st" = queued ] || [ "$st" = pending ] || [ "$st" = waiting ] || [ "$st" = requested ]; } && [ "${age:-0}" -ge 1800 ] 2>/dev/null; then
+              # a run stuck before the queue never starts and never fails (2026-12-07 19:20Z run 47900089528, no jobs)
+              gh workflow run propose.yml -R "$R" --ref main && echo "propose: newest run $st for ${age}s (stuck): restarted"
             else echo "propose: $st/$co on ${sha:0:9}: nothing to restart"; fi
           fi
       - name: wait 10 minutes, then start the worker unless paused or already started
@@ -523,7 +526,8 @@ jobs:
         run: |
           if [ "${{ steps.gen.outputs.accepted }}" -gt 0 ] 2>/dev/null || [ "${{ steps.split.outputs.accepted }}" -gt 0 ] 2>/dev/null; then echo "new items accepted: starting the worker now"; else sleep 600; fi
           if timeout 60 gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1; then echo "paused"; exit 0; fi
-          busy=$(timeout 60 gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
+          busy=$(timeout 60 gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(((.status=="queued" or .status=="pending" or .status=="waiting") and (now - (.created_at|fromdateiso8601)) < 1800) or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
+          # queued/pending/waiting older than 30 min are stuck runs, not busy ones (2026-12-07 ghost 47900111792; see chain)
           if [ "$busy" -gt 0 ]; then echo "a worker run is already queued or running ($busy)"; exit 0; fi
           timeout 60 gh workflow run worker.yml -R "$R" --ref main && echo "idle re-poll: worker started"
       - name: a changed fact fails this run (after the worker restart, so work continues); the Claude shift sees it in its health check
@@ -538,7 +542,7 @@ jobs:
           timeout 60 gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1 && { echo paused; exit 0; }
           # the wait step may already have started one (a changed fact fails the job after it): 2026-12-03 08:44Z and
           # 08:49Z were two chains from one idle run
-          busy=$(timeout 60 gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(.status=="queued" or .status=="pending" or .status=="waiting" or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
+          busy=$(timeout 60 gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=10" -q '[.workflow_runs[] | select(((.status=="queued" or .status=="pending" or .status=="waiting") and (now - (.created_at|fromdateiso8601)) < 1800) or (.status=="in_progress" and .id != ${{ github.run_id }}))] | length')
           if [ "$busy" -gt 0 ] 2>/dev/null; then echo "a worker run is already queued or running ($busy)"; exit 0; fi
           timeout 60 gh workflow run worker.yml -R "$R" --ref main && echo "worker started after an idle failure"
 
@@ -576,8 +580,10 @@ jobs:
       - name: start the next run if the guards allow
         run: |
           if gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1; then echo "paused: not chaining"; exit 0; fi
+          # a run queued over 30 min counts as stuck, not waiting: 2026-12-07 19:20Z run 47900111792 sat queued with no jobs
+          # (GitHub refuses cancel and delete), and every guard read it as busy, so nothing chained for over 24 h
           waiting=$(gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=50" \
-            -q '[.workflow_runs[] | select(.status=="queued" or .status=="waiting" or .status=="pending" or .status=="requested")] | length')
+            -q '[.workflow_runs[] | select((.status=="queued" or .status=="waiting" or .status=="pending" or .status=="requested") and (now - (.created_at|fromdateiso8601)) < 1800)] | length')
           if [ "$waiting" -gt 0 ]; then echo "a worker run is already waiting ($waiting): not chaining"; exit 0; fi
           today=$(date -u +%F)
           # --paginate: one page held at most 100, so the 200 cap could never fire (GLM F002)
