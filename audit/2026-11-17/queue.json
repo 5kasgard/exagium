@@ -41695,6 +41695,42 @@
    },
    "work_types_key": "e76499d8c9b96dda",
    "work_types_at": "2026-12-08T23:17:47Z"
+  },
+  {
+   "id": "K194",
+   "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q71",
+   "generated_at": "2026-12-08T23:32:36Z",
+   "code": {
+    "files": [
+     "runner/band.py"
+    ],
+    "test": "runner/test_band.py",
+    "context": [
+     "runner/candidates/majority/train.py"
+    ],
+    "new": [
+     "runner/test_band.py"
+    ]
+   },
+   "touches": [
+    "runner/band.py",
+    "runner/test_band.py"
+   ],
+   "next": "In runner/band.py, make decide(honest_ns_per_ir, ctl_ns_per_ir, band) return 'report' when honest_ns_per_ir is empty, before the all() check, so a vacuous all() over an empty list can never yield 'enforce'. Keep every other branch unchanged. In the new runner/test_band.py (unittest, stdlib only), add tests: empty honest list with control outside band returns 'report'; all honest inside and control outside returns 'enforce'; one honest outside returns 'report'; control inside returns 'report'. Run python3 -m unittest runner/test_band.py and confirm the existing runner/test_runner.py still passes.",
+   "refs": [
+    "queue Q71",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
