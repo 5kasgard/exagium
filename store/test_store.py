@@ -1,4 +1,5 @@
 """Known-answer tests for the store (queue P11). A fixture repo is built in a temp dir; no network."""
+import glob
 import json
 import os
 import subprocess
@@ -375,8 +376,13 @@ class Authors(unittest.TestCase):
             try:
                 bad = db.execute("select path, reason from skipped where path like 'authors/%'").fetchall()
                 self.assertEqual(bad, [])
-                self.assertEqual(db.execute("select count(*) from author_cards").fetchone()[0], 12)
-                self.assertEqual(db.execute("select count(*) from contributions").fetchone()[0], 5)
+                # every card and log file in the repo is ingested; counted from disk, since each closeout adds a log
+                # (a pinned 5 failed CI on the first closeout after it, PR #425)
+                n_cards = len(glob.glob(os.path.join(repo_root, "authors", "cards", "*.json")))
+                n_logs = len(glob.glob(os.path.join(repo_root, "authors", "log", "*.json")))
+                self.assertGreaterEqual(n_logs, 5)
+                self.assertEqual(db.execute("select count(*) from author_cards").fetchone()[0], n_cards)
+                self.assertEqual(db.execute("select count(*) from contributions").fetchone()[0], n_logs)
                 neon_edges = db.execute(
                     "select count(*) from edges where src='author:gemini-neon' and rel='authored'"
                 ).fetchone()[0]
