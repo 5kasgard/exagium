@@ -168,6 +168,8 @@ def log_usage(rec):
     log = os.environ.get("ROUTER_USAGE_LOG")
     if log:
         keep = {k: rec.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}
+        if "attempt_id" in rec:   # K193: keep the caller's attempt id when it has one
+            keep["attempt_id"] = rec["attempt_id"]
         with open(log, "a") as f:
             f.write(json.dumps(keep, sort_keys=True) + "\n")
     return rec

@@ -514,6 +514,37 @@ class FitsContext(unittest.TestCase):
                 engines.fits_context(*args)
 
 
+class AttemptIdLogged(unittest.TestCase):
+    """ITEM K193: log_usage records the caller's attempt id when it has one."""
+
+    def _log_one(self, rec_extra):
+        import tempfile
+        rec = {"t": "2026-01-01T00:00:00Z", "engine": "e", "model": "m",
+               "ok": True, "status": 200, "latency_s": 0.1, "usage": {},
+               "text": "reply", "error": None}
+        rec.update(rec_extra)
+        with tempfile.TemporaryDirectory() as d:
+            log = os.path.join(d, "usage.jsonl")
+            with mock.patch.dict(os.environ, {"ROUTER_USAGE_LOG": log}):
+                engines.log_usage(rec)
+            with open(log) as f:
+                return json.loads(f.readline())
+
+    def test_attempt_id_copied_when_present(self):
+        self.assertEqual(self._log_one({"attempt_id": "a1"})["attempt_id"], "a1")
+
+    def test_no_attempt_id_key_absent(self):
+        row = self._log_one({})
+        self.assertNotIn("attempt_id", row)
+
+    def test_line_has_no_prompt_or_reply_text(self):
+        for extra in ({"attempt_id": "a1"}, {}):
+            row = self._log_one(extra)
+            self.assertNotIn("text", row)
+            self.assertNotIn("prompt", row)
+            self.assertNotIn("reply", json.dumps(row))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
