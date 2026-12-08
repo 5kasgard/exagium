@@ -1,0 +1,89 @@
+# The Forge's GPU lane (owner 2026-12-08): run one kaggle/jobs/<job>/script.py on Kaggle's free GPUs (T4 x2 by
+# default; floating weekly quota, about 30 h) and save what it writes to router-runs/kaggle/<job>/<run id>/.
+# The run job holds the Kaggle key and writes nothing to the repo; the record job writes and holds no key.
+# dry=1 builds and compiles the kernel without pushing it (AGENTS.md: a new path runs once at no cost first).
+name: kaggle
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "kaggle/jobs/<job>"
+        required: true
+      dry:
+        description: "1 = build only, no push, no quota"
+        default: "1"
+      accelerator:
+        description: "Kaggle machine_shape (NvidiaTeslaT4 = T4 x2)"
+        default: "NvidiaTeslaT4"
+permissions: {}
+concurrency:
+  group: kaggle-${{ github.event.inputs.job }}   # one kernel slug per job: a second push would replace a running one
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175   # GitHub's job cap is 360 min; run.py polls at most 9000 s (150 min) plus push and download
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: push the job to Kaggle and wait for its output
+        env:
+          JOB: ${{ github.event.inputs.job }}
+          DRY: ${{ github.event.inputs.dry }}
+          ACC: ${{ github.event.inputs.accelerator }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_API_KEY }}   # the repo secret's name; the kaggle CLI reads KAGGLE_KEY
+        run: |
+          case "$JOB" in *[!a-z0-9_]*|"") echo "bad job"; exit 1 ;; esac
+          case "$ACC" in *[!A-Za-z0-9]*|"") echo "bad accelerator"; exit 1 ;; esac
+          if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE"; exit 0; fi
+          mkdir -p out
+          in=""
+          if [ -f "kaggle/jobs/$JOB/prepare.py" ]; then python3 -I "kaggle/jobs/$JOB/prepare.py" out/input.json; in="--input out/input.json"; fi
+          if [ "$DRY" = 1 ]; then python3 -I kaggle/run.py "$JOB" out $in --accelerator "$ACC" --dry; exit $?; fi
+          python3 -m pip install -q --user kaggle==2.2.5 six==1.17.0   # 2.2.5 imports six without declaring it (clean venv, 2026-12-08)
+          rc=0; python3 -I kaggle/run.py "$JOB" out $in --accelerator "$ACC" || rc=$?
+          echo "run.py exit $rc"; cat out/run.json 2>/dev/null; cat out/output/timing.json 2>/dev/null | head -c 4000
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with:
+          name: kaggle
+          path: out/
+  record:
+    needs: run
+    if: always() && github.event.inputs.dry != '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # router-runs only; no job code runs here
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0  # zizmor: ignore[artipacked] pushes results with the checkout token; no artifact uploaded
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        continue-on-error: true
+        with:
+          name: kaggle
+          path: out
+      - name: save the output to router-runs
+        env:
+          JOB: ${{ github.event.inputs.job }}
+        run: |
+          case "$JOB" in *[!a-z0-9_]*|"") echo "bad job"; exit 1 ;; esac
+          test -s out/run.json || { echo "no run.json: nothing to save"; exit 1; }
+          git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
+          git fetch -q origin router-runs && git worktree add -q --detach "$RUNNER_TEMP/rr" FETCH_HEAD
+          d="$RUNNER_TEMP/rr/kaggle/$JOB/$GITHUB_RUN_ID"; mkdir -p "$d"
+          cp out/run.json "$d/"; [ -f out/input.json ] && cp out/input.json "$d/"
+          for f in out/output/*.json out/output/*.log; do
+            [ -f "$f" ] || continue
+            [ "$(stat -c %s "$f")" -le 2000000 ] || { echo "$f exceeds 2 MB: skipped"; continue; }
+            cp "$f" "$d/"
+          done
+          for i in 1 2 3; do
+            if (cd "$RUNNER_TEMP/rr" && git add kaggle && git commit -qm "kaggle $JOB (run $GITHUB_RUN_ID)" && git push -q origin HEAD:router-runs); then exit 0; fi
+            (cd "$RUNNER_TEMP/rr" && git fetch -q origin router-runs && git rebase -q FETCH_HEAD) || true
+          done
+          echo "could not save to router-runs"; exit 1
