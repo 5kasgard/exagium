@@ -3,6 +3,7 @@ import datetime as dt, json, os, sys, unittest, unittest.mock, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import digest  # noqa: E402
+import grade_sample as GS  # noqa: E402
 import research_job as R  # noqa: E402
 import doc_job as D  # noqa: E402
 import queue_ops as Q  # noqa: E402
@@ -11,6 +12,27 @@ import tier as TierModule  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
+
+
+class GradeSampleChecks(unittest.TestCase):
+    def test_kappa_identical_is_one(self):
+        self.assertEqual(GS.cohen_kappa(["a", "b", "c", "a"], ["a", "b", "c", "a"]), 1.0)
+
+    def test_kappa_chance_level_is_zero(self):
+        self.assertEqual(GS.cohen_kappa(["a", "a", "b", "b"], ["a", "b", "a", "b"]), 0.0)
+
+    def test_blind_sheet_has_no_grade_key(self):
+        sheet = GS.blind_sample([{"id": "1", "text": "t", "grade": "measured"}], 1, 7)
+        self.assertTrue(sheet)
+        self.assertFalse(any("grade" in k.lower() for c in sheet for k in c))
+
+    def test_same_seed_same_sample(self):
+        claims = [{"id": str(i), "text": "t", "grade": "opinion"} for i in range(10)]
+        self.assertEqual(GS.blind_sample(claims, 3, 42), GS.blind_sample(claims, 3, 42))
+
+    def test_k_larger_than_pool_raises(self):
+        with self.assertRaises(ValueError):
+            GS.blind_sample([{"id": "1", "text": "t"}], 2, 1)
 
 
 class LedgerRecordIdempotency(unittest.TestCase):
