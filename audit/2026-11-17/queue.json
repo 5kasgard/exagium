@@ -40848,6 +40848,38 @@
    },
    "work_types_key": "dd26efef8ca0b86d",
    "work_types_at": "2026-12-08T22:32:17Z"
+  },
+  {
+   "id": "R136",
+   "title": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K188",
+   "generated_at": "2026-12-08T22:38:28Z",
+   "research": {
+    "question": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger without manual edits, while accurately tracking skipped items?",
+    "queries": [
+     "idempotent ingestion per-item outputs immutable ledger store rebuild",
+     "exactly-once processing event sourcing deterministic rebuild no manual edits",
+     "known-answer test fixture store ingestion skipped items report",
+     "write-ahead log idempotent store rebuild results only"
+    ]
+   },
+   "touches": [
+    "research/cards/R136.md"
+   ],
+   "refs": [
+    "queue K188",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K188. Why: These sources will surface established ingestion, idempotency, and deterministic rebuild patterns that directly inform how to write build.py and its known-answer test without ad-hoc changes.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
