@@ -40772,7 +40772,7 @@
    "id": "K187",
    "title": "Make store/build.py report its skipped inputs by source",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40816,16 +40816,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/422",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48178137595",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48178137595",
+     "at": "2026-12-08T22:44:59Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "61da6b00bb874add",
-   "work_types_at": "2026-12-08T22:32:17Z",
-   "claimed_by": "worker-48178137595",
-   "claimed_at": "2026-12-08T22:36:32Z",
-   "lease_until": "2026-12-09T00:36:32Z"
+   "work_types_at": "2026-12-08T22:32:17Z"
   },
   {
    "id": "K188",
