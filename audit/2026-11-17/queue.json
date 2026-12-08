@@ -2186,7 +2186,7 @@
    },
    "work_types_key": "e5a024e7a29c90ec",
    "work_types_at": "2026-11-21T04:05:46Z",
-   "split_tried": "2026-12-01T12:15:45Z",
+   "split_tried": "2026-12-08T23:06:53Z",
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
@@ -41116,7 +41116,8 @@
    ],
    "next": "Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged.",
    "batch": "B3",
-   "filed_at": "2026-12-08T22:40:41Z"
+   "filed_at": "2026-12-08T22:40:41Z",
+   "split_tried": "2026-12-08T23:06:53Z"
   },
   {
    "id": "K190",
@@ -41139,7 +41140,8 @@
     "keys-probe run 47499507138 (Kaggle 200, no control)"
    ],
    "next": "Found 2026-12-08: keys-probe run 47499507138 recorded KAGGLE_API_KEY status 200 on /api/v1/datasets/list, which kaggle 2.2.5 serves logged out, and the record carries no control_status, so the key was never proven; the first real use (kaggle.yml run 48179564134) was refused. Fix: probe a call that needs auth (e.g. the account's own kernels list) and mark ok only when key_proven (wrong-key control 401/403). Then audit every other probed key the same way: list the entries whose records lack key_proven. Test with a stub server that answers 200 to anyone (must not be ok).",
-   "filed_at": "2026-12-08T22:46:55Z"
+   "filed_at": "2026-12-08T22:46:55Z",
+   "split_tried": "2026-12-08T23:06:53Z"
   },
   {
    "id": "K191",
@@ -41184,7 +41186,8 @@
     "queue P3 (families still missing: time-series anomaly, next-char, rule learning, small control, audio KWS); tasks/drift.py (K87) is the pattern"
    ],
    "next": "Create tasks/anomaly.py (under 40 lines, numpy only, like tasks/drift.py) with generate(seed, n, length=64, rate=0.1) returning (X, y): X uint8 array shape (n, length), each row a window of a noisy sinusoid with period, phase and amplitude drawn per row from numpy.random.default_rng(seed); y uint8, 1 for exactly round(rate*n) rows chosen by the same rng, each given one injected anomaly at a random position: a spike (one sample +-4 sd), a level shift (rest of the window +3 sd) or a frequency change (rest of the window at double the period), chosen at random; quantize as drift.py does ((x+4)/8*255, clipped). Add class AnomalyGenerator to tasks/test_drift.py (tests.yml already runs that file; a new test file would need a workflow change): (1) same seed gives identical X and y, different seeds differ; (2) shape (n, length) and dtype uint8; (3) y.sum() == round(rate*n) for n=1000; (4) a row with y=0 regenerated with the anomaly switched off is unchanged (pure function of seed). Run python3 -m unittest tasks/test_drift.py. Wiring into tasks/build.py with a card, and the experiment that the task clears the majority baseline by a margin (outside review 2026-11-19, finding 2), are later items.",
-   "filed_at": "2026-12-08T23:00:00Z"
+   "filed_at": "2026-12-08T23:00:00Z",
+   "split_tried": "2026-12-08T23:06:53Z"
   },
   {
    "id": "R137",
