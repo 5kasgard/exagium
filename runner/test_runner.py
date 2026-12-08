@@ -410,5 +410,29 @@ class StraceAllowlist(unittest.TestCase):
         self.assertEqual(got, sorted(set(syscalls(a)) | set(syscalls(b))))
 
 
+class BandRule(unittest.TestCase):
+    """K186: the enforce-or-report decision for the time band."""
+    def setUp(self):
+        import band
+        self.b = band
+
+    def test_calibrate(self):
+        self.assertEqual(self.b.calibrate(1000, 250.0), 0.25)
+        with self.assertRaises(ValueError):
+            self.b.calibrate(0, 1.0)
+
+    def test_honest_outside_reports(self):
+        self.assertEqual(self.b.decide([0.3, 9.0], 50.0, (0.1, 1.0)), "report")
+
+    def test_empty_honest_reports(self):
+        self.assertEqual(self.b.decide([], 50.0, (0.1, 1.0)), "report")
+
+    def test_control_inside_reports(self):
+        self.assertEqual(self.b.decide([0.3, 0.5], 0.4, (0.1, 1.0)), "report")
+
+    def test_all_inside_control_outside_enforces(self):
+        self.assertEqual(self.b.decide([0.3, 0.5], 50.0, (0.1, 1.0)), "enforce")
+
+
 if __name__ == "__main__":
     unittest.main()
