@@ -40733,7 +40733,7 @@
    "id": "R135",
    "title": "What established data-engineering patterns support incrementally ingesting backlogged or skipped records from a build pipeline by source, using Pareto prioritiz",
    "kind": "test",
-   "status": "in progress",
+   "status": "done",
    "origin": "generated",
    "generated_from": "P44",
    "generated_at": "2026-12-08T22:31:50Z",
@@ -40804,6 +40804,19 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "merged",
+     "where": "https://github.com/5kasgard/exagium/pull/426",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48179915756",
+     "edits": 1,
+     "why": [],
+     "worker": "worker-48179915756",
+     "at": "2026-12-08T22:59:34Z",
+     "lost_lease": false,
+     "outcome": "merged",
+     "from": "in progress",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -40822,10 +40835,7 @@
       "build pipeline skipped counts record ingestion source"
      ]
     }
-   ],
-   "claimed_by": "worker-48179915756",
-   "claimed_at": "2026-12-08T22:50:10Z",
-   "lease_until": "2026-12-09T00:50:10Z"
+   ]
   },
   {
    "id": "K187",
