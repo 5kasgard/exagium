@@ -57,3 +57,25 @@ No paid API. Claude: this chat only.
   one snapshot, so new / removed / free-to-paid changes are never detected; facts/register.json watches 21 hand-picked
   models; worker model choices are constants. Overlapping open items: P20, P20f, P31, P32, P40. NVIDIA (2026-12-01):
   Nemotron 4 Super announced for early 2027 (not out); Nemotron 3.5 Decision (8B, routing/classification) due mid-December.
+
+## 21:10-23:00Z: P11, unrun tests, free hardware, Kaggle lane
+- #417 and #418 merged by the owner (Package 1 complete).
+- **P11 closed** by its own first test (PR #309, 2026-12-02; one query, 0.45 s), via queue_ops decide_done. Its debt
+  moved to new follow-up **P44** (batch B9 with P25). Unblocks P19 (distillation) and, with their other blockers,
+  P6, P12, P13, P15, P16.
+- **PR #419**: 8 of 40 tracked test files (33 tests) ran in no workflow; all pass. tests.yml now runs them (numpy ones
+  one process each: `tasks/` and `transfer/tasks.py` collide as module `tasks`), and tests/test_workflows.py
+  `TestEveryTestFileRuns` fails on any unrun test file (control: fails on main listing exactly the 8). Owner merges.
+  Correction to an earlier chat claim: router/workers/test_workers.py does run (imported by router/test_router.py).
+- **Mistral:** free API plan gone (2026-10-12 pricing change); hosted Leanstral 1.5 deprecated 2026-08-02. Not paid.
+- **Free hardware survey** (sources in kaggle/README.md): Kaggle ~30 GPU-h/week T4 x2, 12 h headless sessions, API;
+  Modal $30/month with a card; Oracle Always Free now 2 OCPU / 12 GB ARM (halved 2026-06-15); HF ZeroGPU 5 min/day free;
+  Lightning free credits now one-time; Colab free not for automation; SageMaker Studio Lab closed to new users.
+  Kaggle key already works (keys-probe run 47499507138).
+- **PR #420** (on #419): kaggle.yml + kaggle/run.py GPU lane (dry run default; key only in the run job; zizmor clean)
+  and job prover_timing (Goedel-Prover-V2-8B, 5 fixed dev statements). Found: kaggle==2.2.5 needs six undeclared.
+  Owner merges; then dispatch dry=1, then dry=0. P34 note carries the decision rule (under ~6 min per full attempt).
+- Independent review of #419/#420 running (separate agent); its findings to be applied or rejected with evidence.
+
+Open, in order: owner merges #419 then #420; kaggle dry run; prover_timing run; check its proofs with K147; P19 now
+unblocked; model-tracking item (owner's idea) not yet filed.
