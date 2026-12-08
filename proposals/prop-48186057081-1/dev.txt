@@ -1,0 +1,12 @@
+FAILED: prop-48186057081-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 201, in <module>
+    main()
+  File "/w/train.py", line 143, in main
+    loss, grads = loss_and_grad(xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 95, in loss_and_grad
+    demb = np.zeros_like(e)
+                         ^
+NameError: name 'e' is not defined
+
