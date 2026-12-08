@@ -41026,6 +41026,28 @@
    ],
    "next": "Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged.",
    "batch": "B3"
+  },
+  {
+   "id": "K190",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "severity": "minor",
+   "title": "keys-probe reports Kaggle OK on an endpoint that needs no auth: probe an authenticated call and require a wrong-key control",
+   "blocked_by": [],
+   "touches": [
+    "router/keys_probe.py",
+    "router/test_keys_probe.py"
+   ],
+   "batch": "B3",
+   "refs": [
+    "kaggle.yml run 48179564134 (legacy key rejected)",
+    "keys-probe run 47499507138 (Kaggle 200, no control)"
+   ],
+   "next": "Found 2026-12-08: keys-probe run 47499507138 recorded KAGGLE_API_KEY status 200 on /api/v1/datasets/list, which kaggle 2.2.5 serves logged out, and the record carries no control_status, so the key was never proven; the first real use (kaggle.yml run 48179564134) was refused. Fix: probe a call that needs auth (e.g. the account's own kernels list) and mark ok only when key_proven (wrong-key control 401/403). Then audit every other probed key the same way: list the entries whose records lack key_proven. Test with a stub server that answers 200 to anyone (must not be ok)."
   }
  ],
  "batches": [
