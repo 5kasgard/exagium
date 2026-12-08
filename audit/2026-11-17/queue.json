@@ -41418,6 +41418,71 @@
    "claimed_by": "worker-48184349590",
    "claimed_at": "2026-12-08T23:15:18Z",
    "lease_until": "2026-12-09T01:15:18Z"
+  },
+  {
+   "id": "R139",
+   "title": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are suc",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K192",
+   "generated_at": "2026-12-08T23:17:19Z",
+   "research": {
+    "question": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are such generators validated for exact reproducibility?",
+    "queries": [
+     "deterministic synthetic time series anomaly injection fixed seed numpy",
+     "reproducible anomaly generation spike level shift frequency change time series",
+     "synthetic time series anomaly unit test reproducibility seed",
+     "quantized sinusoidal anomaly generator github"
+    ]
+   },
+   "touches": [
+    "research/cards/R139.md"
+   ],
+   "refs": [
+    "queue K192",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K192. Why: It surfaces prior art on anomaly injection, quantization, and seed-based reproducibility to implement in tasks/anomaly.py and tasks/test_drift.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "R140",
+   "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K189",
+   "generated_at": "2026-12-08T23:17:19Z",
+   "research": {
+    "question": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
+    "queries": [
+     "git push race condition retry CI/CD",
+     "distributed version control concurrent push automation patterns",
+     "idempotent git commit once push retry loop",
+     "git push non-fast-forward retry best practices workflow",
+     "lost push race bare remote CI fixture testing"
+    ]
+   },
+   "touches": [
+    "research/cards/R140.md"
+   ],
+   "refs": [
+    "queue K189",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K189. Why: Published patterns for separating commit creation from push retries will validate restructuring the loop to commit once and retry only push/fetch/rebase.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
