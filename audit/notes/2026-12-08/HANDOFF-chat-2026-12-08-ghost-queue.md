@@ -11,12 +11,15 @@
 - The propose restarter sees the same ghost ("propose: queued/ on 51d8f3a06: nothing to restart").
 - Effect: 68 items "can run now" while the worker sits idle; last queue claim was K184 on 12-06 21:04Z.
 
-## Fix
-1. Now: cancel the 3 ghost runs (`POST /repos/5kasgard/exagium/actions/runs/{id}/cancel`, `force-cancel` if it stays
-   queued), then dispatch worker.yml and propose.yml once. Not done in this chat: auto mode blocked the cancel pending
-   the owner's explicit go-ahead.
-2. Durable: in the idle, chain and propose-restart guards, count a queued run as busy only if it is younger than ~30 min
-   (or has at least one job); otherwise cancel it and go on. worker.yml is a guarded path: a person-merged PR.
+## Fix (done 19:30-19:40Z, owner gave full permission in chat)
+1. Cancel, force-cancel and delete of the 3 ghost runs all refused by GitHub (409 "has not been queued yet", 403 on
+   delete). They stay listed until GitHub clears them.
+2. **PR #415** (`fix/ghost-queued-runs`): idle-wait, idle-failure and chain guards count a queued/pending/waiting run
+   only if created under 30 min ago; the propose restarter also restarts when its newest run is queued over 30 min.
+   Checked on live data (new filters 0, old 1); tests run 48142763018 green. **Open: the owner merges it** (worker.yml
+   is a person-merged path; auto mode blocked Claude's merge). Until it merges, each run's chain still sees the ghost
+   and stops, so the loop runs only on cron and manual starts.
+3. Started by hand: worker 48143951632 (claimed K185, draft done, test running at 19:40Z) and propose 48143957601.
 
 ## Other state (unchanged by this chat)
 - Queue: open 88, parked 141 (132 at the 12-05 shift close), review 1, waiting on the owner 2, done 310.
