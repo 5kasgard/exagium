@@ -41463,7 +41463,7 @@
    "id": "R140",
    "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K189",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41490,7 +41490,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-08T23:17:23Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.824; controls 0.988/0.002"
+    }
+   ]
   }
  ],
  "batches": [
