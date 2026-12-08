@@ -2418,7 +2418,7 @@
   },
   {
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -2454,6 +2454,14 @@
      "outcome": "note",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-08T22:22:39Z",
+     "worker": "chat-claude-2026-12-08",
+     "result": "Done by its own first test: PR #309 (2026-12-02), one query answers which part wins on which items of which task at what cost (0.45 s); widened since by #393, #401, #408, #412 (store tests 23/23). Classifier: already_done 0.908. Remaining debt (proposal per-item outputs K125, unstored experiment and router-runs results) moved to follow-up P44. Unblocks P19 (distillation) and, with their other blockers, P6, P12, P13, P15, P16.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
