@@ -1,0 +1,9 @@
+FAILED: prop-48153655068-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    lin = b + np.sum(W_lin[np.arange(d), Xb.T, :], axis=0)  # sum over j: W_lin[j, Xb[:,j], :]
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) 
+
