@@ -40609,7 +40609,7 @@
    "id": "K186",
    "title": "Pure band rule: ns per Ir calibration and the enforce-or-report decision in runner/band.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T22:06:00Z",
@@ -40729,16 +40729,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/429",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48182186490",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48182186490",
+     "at": "2026-12-08T23:08:44Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "a320ded864cebf9b",
-   "work_types_at": "2026-12-08T23:07:09Z",
-   "claimed_by": "worker-48182186490",
-   "claimed_at": "2026-12-08T23:03:52Z",
-   "lease_until": "2026-12-09T01:03:52Z"
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "R135",
