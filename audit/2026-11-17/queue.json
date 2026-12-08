@@ -41451,7 +41451,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41516,13 +41516,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #430 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model verdict: reject; model: The diff uses the key 'attempt_id' without evidence that router/bench4/attempt.py uses that name, and the item requires reading it from the context file, which was not provided,"
+    },
+    {
+     "at": "2026-12-08T23:28:03Z",
+     "worker": "worker-48186519404",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "a67676d3952db66f",
-   "work_types_at": "2026-12-08T23:07:09Z"
+   "work_types_at": "2026-12-08T23:07:09Z",
+   "claimed_by": "worker-48186519404",
+   "claimed_at": "2026-12-08T23:28:03Z",
+   "lease_until": "2026-12-09T01:28:03Z"
   },
   {
    "id": "R139",
