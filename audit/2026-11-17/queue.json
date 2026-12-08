@@ -40433,7 +40433,7 @@
    "id": "K184",
    "title": "P20a-4: Refuse a call whose prompt exceeds a model's declared context, before any request is sent",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-06T21:03:32Z",
@@ -40499,6 +40499,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-08T22:43:52Z",
+     "worker": "claude-shift",
+     "result": "superseded by K180 on main: router/engines.worker_guard already refuses an over-context prompt from router/workers/cards.DECLARED_LIMITS before network and before paid_slot in compat_call, anthropic_call and call (engines.py lines 205/259/303; test WorkerCardPreCallGuard). PR #400 conflicted with main in router/test_router.py and adds a second, empty declared-limit table; closed unmerged",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
