@@ -40934,7 +40934,8 @@
    "refs": [
     "independent review of PR #420, 2026-12-08 (reproduced in a local bare repo)"
    ],
-   "next": "Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged."
+   "next": "Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged.",
+   "batch": "B3"
   }
  ],
  "batches": [
