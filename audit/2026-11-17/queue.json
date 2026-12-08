@@ -40722,7 +40722,7 @@
    "id": "K187",
    "title": "Make store/build.py report its skipped inputs by source",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40751,7 +40751,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-08T22:32:07Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.993; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K188",
