@@ -302,3 +302,35 @@ class TrackedJsonParses(unittest.TestCase):
 
     def test_queue_path_not_on_main(self):
         self.assertNotIn("audit/2026-11-17/queue.json", self.tracked())
+
+
+class TestEveryTestFileRuns(unittest.TestCase):
+    """2026-12-08: 8 test files (33 tests) ran in no workflow, because tests.yml names files one by one and a new file
+    is easy to miss; some were kept running only by importing them into a file already named. A test file counts as run
+    when a workflow names its path, or names its module after a `cd` into its folder, or a run test file imports it."""
+    ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+    def test_every_tracked_test_file_is_run_by_some_workflow(self):
+        import re, subprocess
+        files = subprocess.run(["git", "-C", self.ROOT, "ls-files", "test_*.py", "*/test_*.py"],
+                               capture_output=True, text=True, check=True).stdout.split()
+        self.assertGreater(len(files), 20)   # the listing itself worked
+        from pathlib import Path
+        wf = "\n".join(Path(f).read_text() for f in glob.glob(os.path.join(self.ROOT, ".github", "workflows", "*.yml")))
+        src = lambda f: Path(self.ROOT, f).read_text()
+        def direct(f):
+            d, b = os.path.split(f)
+            m = b[:-3]
+            in_dir = f"cd {d}" in wf or f"working-directory: {d}\n" in wf
+            return f in wf or bool(d and in_dir and re.search(rf"\b{m}\b(?!\.mjs)", wf))
+        run = {f for f in files if direct(f)}
+        changed = True
+        while changed:   # files imported (by module or path) from a run test file are run too
+            changed = False
+            for f in files:
+                if f in run:
+                    continue
+                m = os.path.basename(f)[:-3]
+                if any(re.search(rf"^\s*(from|import)\s+[\w.]*\b{m}\b", src(g), re.M) or f in src(g) for g in run):
+                    run.add(f); changed = True
+        self.assertEqual(sorted(set(files) - run), [], "test files no workflow runs: add them to tests.yml")
