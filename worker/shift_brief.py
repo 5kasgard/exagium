@@ -129,22 +129,34 @@ def store_baselines(repo):
     return lines
 
 
+def _run_json(cmd, repo):
+    try:
+        r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout or "null")
+    except ValueError:
+        return None
+
+
 def open_prs(repo, prs_json=None, no_gh=False):
+    """Open PRs, or None when they could not be read (never [] for a failure: "none" must mean none).
+    gh pr list needs GraphQL, which Claude sessions cannot reach (2026-12-08: the brief said "none" with 6 open),
+    so the REST list is tried next."""
     if prs_json:
         with open(prs_json, encoding="utf-8") as fh:
             return json.load(fh)
     if no_gh:
         return []
-    r = subprocess.run(
-        ["gh", "pr", "list", "--limit", "8", "--json", "number,title,headRefName"],
-        cwd=repo, capture_output=True, text=True, timeout=10,
-    )
-    if r.returncode != 0 or not r.stdout.strip():
-        return []
-    try:
-        return json.loads(r.stdout)
-    except ValueError:
-        return []
+    got = _run_json(["gh", "pr", "list", "--limit", "8", "--json", "number,title,headRefName"], repo)
+    if isinstance(got, list):
+        return got
+    got = _run_json(["gh", "api", "repos/{owner}/{repo}/pulls?state=open&per_page=8",
+                     "--jq", "[.[] | {number, title, headRefName: .head.ref}]"], repo)
+    return got if isinstance(got, list) else None
 
 
 def _indicators_line(repo, queue):
@@ -191,7 +203,9 @@ def render_brief(repo, queue=None, prs=None, max_bytes=DEFAULT_MAX_BYTES):
     lines += ["", "## Store Dev Baselines"] + (base_lines or ["- (none)"])
 
     lines += ["", "## Open PRs"]
-    if prs:
+    if prs is None:
+        lines.append("- unavailable (gh could not list them; check before assuming none)")
+    elif prs:
         for p in prs[:6]:
             lines.append(f"- #{p['number']}: {str(p.get('title', ''))[:58]}")
     else:

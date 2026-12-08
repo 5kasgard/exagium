@@ -65,6 +65,22 @@ class TestShiftBrief(unittest.TestCase):
             self.assertIn("run loop", one)
             self.assertNotIn("Ops tweak", one)
 
+    def test_prs_unreadable_says_unavailable_not_none(self):
+        # 2026-12-08: gh pr list failed (no GraphQL) and the brief said "none" with 6 PRs open
+        from unittest import mock
+        with mock.patch.object(SB, "_run_json", return_value=None):
+            self.assertIsNone(SB.open_prs(REPO))
+        out = SB.render_brief(REPO, queue={"items": []}, prs=None, max_bytes=2048)
+        self.assertIn("unavailable", out)
+        self.assertNotIn("- none", out.split("## Open PRs", 1)[1])
+
+    def test_prs_rest_fallback_when_graphql_fails(self):
+        from unittest import mock
+        rest = [{"number": 7, "title": "t", "headRefName": "b"}]
+        with mock.patch.object(SB, "_run_json", side_effect=[None, rest]) as m:
+            self.assertEqual(SB.open_prs(REPO), rest)
+        self.assertEqual(m.call_args_list[1].args[0][:2], ["gh", "api"])
+
     def test_live_repo_brief_stays_under_budget(self):
         out = SB.render_brief(REPO, queue={"items": []}, prs=[], max_bytes=2048)
         self.assertLessEqual(len(out.encode("utf-8")), 2048)
