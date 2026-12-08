@@ -41185,6 +41185,71 @@
    ],
    "next": "Create tasks/anomaly.py (under 40 lines, numpy only, like tasks/drift.py) with generate(seed, n, length=64, rate=0.1) returning (X, y): X uint8 array shape (n, length), each row a window of a noisy sinusoid with period, phase and amplitude drawn per row from numpy.random.default_rng(seed); y uint8, 1 for exactly round(rate*n) rows chosen by the same rng, each given one injected anomaly at a random position: a spike (one sample +-4 sd), a level shift (rest of the window +3 sd) or a frequency change (rest of the window at double the period), chosen at random; quantize as drift.py does ((x+4)/8*255, clipped). Add class AnomalyGenerator to tasks/test_drift.py (tests.yml already runs that file; a new test file would need a workflow change): (1) same seed gives identical X and y, different seeds differ; (2) shape (n, length) and dtype uint8; (3) y.sum() == round(rate*n) for n=1000; (4) a row with y=0 regenerated with the anomaly switched off is unchanged (pure function of seed). Run python3 -m unittest tasks/test_drift.py. Wiring into tasks/build.py with a card, and the experiment that the task clears the majority baseline by a margin (outside review 2026-11-19, finding 2), are later items.",
    "filed_at": "2026-12-08T23:00:00Z"
+  },
+  {
+   "id": "R137",
+   "title": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test fai",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K191",
+   "generated_at": "2026-12-08T23:06:12Z",
+   "research": {
+    "question": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test failures without reducing detection of genuinely failing changes?",
+    "queries": [
+     "LLM code reviewer false positive import failure prompt context",
+     "repository-aware code review language model sys.path import context",
+     "prompt engineering reduce false rejections automated pull request review",
+     "large language model code review false negative tradeoff test failure"
+    ]
+   },
+   "touches": [
+    "research/cards/R137.md"
+   ],
+   "refs": [
+    "queue K191",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K191. Why: This separates whether the missing sys.path explanation is a correctable context gap (H1) or irreducible reviewer noise (H2), guiding whether to adopt the guard line or pursue a passed-test PR.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R138",
+   "title": "What published methods exist for validating API keys by probing an authentication-required endpoint and requiring a wrong-key negative control (401/403) before ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K190",
+   "generated_at": "2026-12-08T23:06:12Z",
+   "research": {
+    "question": "What published methods exist for validating API keys by probing an authentication-required endpoint and requiring a wrong-key negative control (401/403) before marking a key proven, and how should systems audit keys that lack such proof?",
+    "queries": [
+     "API key validation wrong key control 401 403",
+     "authenticated endpoint probe verify API key best practice",
+     "negative control invalid API key credential checking",
+     "audit unproven API keys security review",
+     "stub server returns 200 to all requests security test"
+    ]
+   },
+   "touches": [
+    "research/cards/R138.md"
+   ],
+   "refs": [
+    "queue K190",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K190. Why: It supplies credential-validation design patterns for the authenticated probe, wrong-key control, unproven-key audit, and stub-server false-positive test in the next step.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
