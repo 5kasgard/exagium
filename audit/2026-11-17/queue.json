@@ -40849,6 +40849,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-08T22:46:11Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #422 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model: The diff adds only the grouping helpers, the printed per-source and total lines, and a test with one good and one skipped record in each of two sources, with no network, secrets, deletion, subprocess, or eval; the one ambiguity is the item's '(2 and 2)', which the test reads as two sources and a total of 2.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
