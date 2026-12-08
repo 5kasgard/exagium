@@ -48,6 +48,16 @@ store, not whole documents (queue P7f). Evidence: code execution in place of dir
 150,000 tokens to 2,000 (Anthropic engineering, "Code execution with MCP", Nov 2025) and total tokens by 77% at the same
 success rate in an independent benchmark (AIMultiple); direct calls still win for a single simple call.
 
+Concretely, for every agent (chat, Antigravity, Claude shifts, workers):
+- Start from `python3 -I worker/shift_brief.py` (under 2 KB; `--item ID` for one item), not from the queue files:
+  `queue.json` is 1.68 MB and `QUEUE.md` 0.50 MB on the pilot branch (2026-12-08). Read one item with `--item` or `jq`.
+- Never print whole test or CI logs: run tests with `-q` and keep only the tail or the failures. In one Antigravity
+  session 4 test/PR commands wrote 713 KB of 843 KB of log, mostly repeated `ResourceWarning` and `gh pr checks` lines.
+- Don't sit polling CI inside a long session; let the PR's notification or a later check pick it up. Hypothesis, not yet
+  tested: waits past the 5-minute prompt cache rewrite the whole context. Measured on API spend 2026-11-20..27
+  (PR #259 CSV): 5-minute cache writes were $6.45 of $9.01 (71.5%), 80% of it on 2026-11-25.
+- Close with `worker/closeout.py` (author log, queue moves, handoff stub from one JSON delta), not by hand.
+
 ## Check the world's evidence, not only our own (hypothesis under test, queue P7)
 Before building or testing something, look for what is already known: published results, the current best number to beat, prior art and patents, known failure modes. Our own data shows only what we ran. Each outside claim cites its source, and its quote and numbers are checked against that source. Whether this becomes a required step depends on P7's test: would such a check have changed a past decision?
 
