@@ -40472,6 +40472,43 @@
    },
    "work_types_key": "a69d56f5cd4d6211",
    "work_types_at": "2026-12-06T21:03:40Z"
+  },
+  {
+   "id": "K185",
+   "title": "P7d: blind-sample and Cohen's kappa helper for the 30-claim grade check",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7d",
+   "generated_at": "2026-12-08T16:47:48Z",
+   "code": {
+    "files": [
+     "worker/grade_sample.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/research_job.py",
+     "worker/generate.py"
+    ],
+    "new": [
+     "worker/grade_sample.py"
+    ]
+   },
+   "touches": [
+    "worker/grade_sample.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/grade_sample.py (new, under 80 lines) with three pure functions. cohen_kappa(a, b): Cohen's kappa for two equal-length label lists; raise ValueError on empty or mismatched lengths; return 1.0 when both raters use one identical label throughout. blind_sample(claims, k, seed): pick k claims with random.Random(seed) and return a sheet of {id, text} dicts with every grade field removed. reveal(sample_ids, grades): map the grades the model gave back onto those ids. Add a test class to worker/test_worker.py that checks: kappa of ['a','b','c','a'] against itself is 1.0; kappa of ['a','a','b','b'] against ['a','b','a','b'] is 0.0; the blind sheet has no key containing 'grade'; the same seed gives the same sample; k larger than the pool raises ValueError. Run python3 -m unittest worker/test_worker.py and confirm it passes. The threshold decision (kappa below 0.6) stays with the owner or Claude and is not coded here.",
+   "refs": [
+    "queue P7d",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
   }
  ],
  "batches": [
