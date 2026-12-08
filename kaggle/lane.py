@@ -81,8 +81,11 @@ def main(argv):
     ap.add_argument("--dry", action="store_true", help="build the kernel folder only: no push, no quota spent")
     a = ap.parse_args(argv)
     user = os.environ.get("KAGGLE_USERNAME") or ("dry-run" if a.dry else None)
-    if not user or not (a.dry or os.environ.get("KAGGLE_KEY")):
-        print("KAGGLE_USERNAME / KAGGLE_KEY not set"); return 1
+    # kaggle 2.2.5 authenticates with KAGGLE_API_TOKEN first, then the legacy KAGGLE_USERNAME + KAGGLE_KEY pair
+    if not a.dry and not (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")):
+        print("neither KAGGLE_API_TOKEN nor KAGGLE_KEY is set"); return 1
+    if not user:
+        print("KAGGLE_USERNAME not set (it names the kernel)"); return 1
     os.makedirs(a.out, exist_ok=True)
     kdir = os.path.join(a.out, "kernel")
     meta = build(a.job, kdir, user, a.accelerator, a.input)
@@ -99,7 +102,8 @@ def main(argv):
 
     args = ["kernels", "push", "-p", kdir, "-t", str(a.timeout)] + (["--accelerator", a.accelerator] if a.accelerator != "none" else [])
     r = kaggle(*args, timeout=300)
-    rec["push"] = (r.stdout + r.stderr).strip()[-500:]
+    full = (r.stdout + r.stderr).strip()
+    rec["push"] = full if len(full) <= 1200 else full[:600] + " ... " + full[-600:]   # the cause is often in the first line
     print(rec["push"])
     if r.returncode != 0 or not pushed(r.stdout):
         return finish("push_failed", 2)
