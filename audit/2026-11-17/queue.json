@@ -40477,7 +40477,7 @@
    "id": "K185",
    "title": "P7d: blind-sample and Cohen's kappa helper for the 30-claim grade check",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7d",
    "generated_at": "2026-12-08T16:47:48Z",
@@ -40523,16 +40523,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/416",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48143951632",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48143951632",
+     "at": "2026-12-08T19:43:20Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "d0d70157ed13e5f0",
-   "work_types_at": "2026-12-08T16:48:00Z",
-   "claimed_by": "worker-48143951632",
-   "claimed_at": "2026-12-08T19:36:15Z",
-   "lease_until": "2026-12-08T21:36:15Z"
+   "work_types_at": "2026-12-08T16:48:00Z"
   }
  ],
  "batches": [
