@@ -41423,7 +41423,7 @@
    "id": "R139",
    "title": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are suc",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K192",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41449,7 +41449,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-08T23:17:21Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.883; controls 0.988/0.002"
+    }
+   ]
   },
   {
    "id": "R140",
