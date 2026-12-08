@@ -30,3 +30,14 @@
 
 ## Spend
 No paid API. Claude: this chat only.
+
+## Antigravity work checked for regressions (owner asked, 19:55Z)
+- PRs #391-#413 (20): nearly all additions; no workflow file touched, so no clash with PR #415.
+- runner/run.py (#396, -62 lines) is a refactor: F052, F053, Q56 jailed compile, unexpected-files, marginal_problem,
+  ratio_flag and above_floor checks all still on main; runner tests 35 pass, router tests 60 pass (local, main c394b14).
+- runner/jail.py (#402): adds an optional per-call `limits`; defaults unchanged, only the Lean phase-1 call raises RLIMIT_AS.
+- worker/generate.py, split.py (#409): order core-area items first and skip blocked items; split covers tasks/, store/.
+- staged.py (#408): adaptive bet size is opt-in (`adaptive=False` default), old behaviour unchanged.
+- **Stale: K184 / PR #400.** #407 already put `worker_guard` in router/engines.py (before any request, in call,
+  compat_call, anthropic_call; 8 sourced DECLARED_LIMITS). #400 adds a duplicate guard over an empty table. Proposed:
+  close #400, K184 decide_done with that evidence. Not done: auto mode wants the owner's explicit yes.
