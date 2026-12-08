@@ -46,7 +46,8 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
 by kind, budget used per pool. Spot-check acceptance is recorded per item by Claude or the owner.
 
 **Files.** `queue_ops.py` (claims), `ledger.py` (budget), `doc_job.py`, `research_job.py`, `code_job.py`,
-`transitions.py`, `tier.py`, `generate.py`, `split.py`, `diagnose.py`, `note.py`, `digest.py`, `test_worker.py`;
+`transitions.py`, `tier.py`, `generate.py`, `split.py`, `diagnose.py`, `note.py`, `digest.py`,
+`shift_brief.py`, `closeout.py`, `test_context_econ.py`, `test_worker.py`;
 workflows `worker.yml` (hourly) and `digest.yml` (daily, 06:23 Brisbane). Records: the queue's items (`runs`), and
 the `worker-runs` branch (`ledger/`, `digest/`).
 
