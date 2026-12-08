@@ -41190,7 +41190,7 @@
    "id": "R137",
    "title": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test fai",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K191",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41216,7 +41216,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-08T23:06:14Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.944; controls 0.993/0.002"
+    }
+   ]
   },
   {
    "id": "R138",
