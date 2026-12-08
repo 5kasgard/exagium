@@ -393,6 +393,29 @@ def derive_status(db):
     db.execute("update node set status='stubbed' where status is null")
 
 
+def skipped_source(path):
+    """The input a skipped row belongs to: a results folder or a proposal file."""
+    path = path.split("#", 1)[0]
+    if path.startswith("runner/results/"):
+        # runner/results/<folder>/<file>.json -> runner/results/<folder>
+        parts = path.split("/")
+        return "/".join(parts[:3]) if len(parts) >= 3 else path
+    if ":" in path and path.split(":", 1)[1].startswith("proposals/"):
+        # ref:proposals/<name>/result.json -> proposals/<name>/result.json
+        return path.split(":", 1)[1]
+    return path
+
+
+def skipped_report(db):
+    """Skipped-input counts by source, then a total; one line per source as build prints it."""
+    counts = {}
+    for path, in db.execute("select path from skipped"):
+        source = skipped_source(path)
+        counts[source] = counts.get(source, 0) + 1
+    lines = [f"skipped {source}: {n}" for source, n in sorted(counts.items())]
+    return lines + [f"skipped total: {sum(counts.values())}"]
+
+
 def build(repo, out, ref="proposals"):
     if os.path.exists(out):
         os.remove(out)
@@ -422,3 +445,5 @@ if __name__ == "__main__":
     for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts",
               "research_cards", "author_cards", "contributions", "edges"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
+    for line in skipped_report(db):
+        print(line)

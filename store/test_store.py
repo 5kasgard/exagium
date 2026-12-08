@@ -394,5 +394,26 @@ class Authors(unittest.TestCase):
                 db.close()
 
 
+class SkippedReport(unittest.TestCase):
+    def test_skipped_counts_by_source(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            for src in ("a", "b"):
+                write(r, f"runner/results/{src}/good.json", result("t", "dev", "1", {"p": ([1], 1)}))
+                write(r, f"runner/results/{src}/bad.json", "{not json")
+            git(r, "add", "-A"); git(r, "commit", "-qm", "fixture")
+            db = build.build(r, os.path.join(r, "forge.db"), ref="HEAD")
+            try:
+                self.assertEqual(build.skipped_report(db), [
+                    "skipped runner/results/a: 1",
+                    "skipped runner/results/b: 1",
+                    "skipped total: 2",
+                ])
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
