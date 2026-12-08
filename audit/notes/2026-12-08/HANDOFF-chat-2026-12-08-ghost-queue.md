@@ -95,3 +95,11 @@ unblocked; model-tracking item (owner's idea) not yet filed.
 
 Open, in order: owner merges #420 and #421; dispatch kaggle.yml job=hello accelerator=none dry=0 (free probe); then
 job=prover_timing dry=0; check its proofs with K147; P19 unblocked; model-tracking item not yet filed.
+
+## First live runs of the Kaggle lane (23:00Z)
+- #420 merged by the owner. Dry run (kaggle.yml run 48179446809): success, same 5 statements, record skipped.
+- Free CPU probe (job=hello accelerator=none dry=0, run 48179564134): push_failed in seconds, recorded. Kaggle refused
+  the stored legacy key (both secrets set). keys-probe's 2026-12-05 "200" never proved it: anonymous endpoint, no
+  control (queued as K190). **PR #424**: kaggle.yml also passes KAGGLE_API_TOKEN (tried first by kaggle 2.2.5);
+  lane.py keeps the head of push errors. Owner: create the token at kaggle.com/settings/api, save as repo secret
+  KAGGLE_API_TOKEN, phone-verify the Kaggle account; then rerun the hello probe, then prover_timing.
