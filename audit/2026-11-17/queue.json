@@ -40681,7 +40681,7 @@
    "id": "R135",
    "title": "What established data-engineering patterns support incrementally ingesting backlogged or skipped records from a build pipeline by source, using Pareto prioritiz",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "P44",
    "generated_at": "2026-12-08T22:31:50Z",
@@ -40708,7 +40708,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-08T22:31:52Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.795; controls 0.989/0.002"
+    }
+   ]
   }
  ],
  "batches": [
