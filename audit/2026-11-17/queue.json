@@ -40717,6 +40717,76 @@
      "result": "decision model p=0.795; controls 0.989/0.002"
     }
    ]
+  },
+  {
+   "id": "K187",
+   "title": "Make store/build.py report its skipped inputs by source",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-08T22:32:05Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "store/query.py",
+     "runner/records.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, count every input it skips and group the counts by source (results folder or proposal file). Write them to a skipped-counts report that build prints at the end, with one line per source and a total. Add a test in store/test_store.py that builds from a small fixture containing one good and one skipped record from each of two sources, and checks the report shows the exact per-source counts and total (2 and 2).",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K188",
+   "title": "Ingest per-item proposal outputs into the store",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-08T22:32:05Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, read the per-item outputs of proposals (the 1,703 K125 records, as written by runner/proposals/peritem.py) and add them to the store so they are no longer counted as skipped. Rebuild from the ledger and results only, with no hand edits. Add a known-answer test in store/test_store.py: a fixture with one known proposal output must appear in the store with its exact item id, part, and cost, and must not appear in the skipped report.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
