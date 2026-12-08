@@ -41240,17 +41240,18 @@
    "id": "R137",
    "title": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test fai",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K191",
    "generated_at": "2026-12-08T23:06:12Z",
    "research": {
-    "question": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test failures without reducing detection of genuinely failing changes?",
+    "question": "Does adding repository dependency or import-graph context to an LLM code review prompt lower the false-positive rate for flagged build or test failures, without lowering the detection rate for changes that truly fail?",
     "queries": [
-     "LLM code reviewer false positive import failure prompt context",
-     "repository-aware code review language model sys.path import context",
-     "prompt engineering reduce false rejections automated pull request review",
-     "large language model code review false negative tradeoff test failure"
+     "LLM code review repository context false positive rate",
+     "retrieval-augmented code review build failure prediction",
+     "dependency context LLM static analysis false positives",
+     "LLM pull request review missed bugs context ablation",
+     "import graph context code review language model evaluation"
     ]
    },
    "touches": [
@@ -41296,13 +41297,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-08T23:21:21Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read cover static-analysis false-positive mitigation and a context-degradation result, neither of which tests import-path context against predicted import or test failures with a detection-rate check, so a narrower question aimed at that specific comparison is needed."
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "ebb08565a594609b",
-   "work_types_at": "2026-12-08T23:07:09Z"
+   "work_types_at": "2026-12-08T23:07:09Z",
+   "research_history": [
+    {
+     "question": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test failures without reducing detection of genuinely failing changes?",
+     "queries": [
+      "LLM code reviewer false positive import failure prompt context",
+      "repository-aware code review language model sys.path import context",
+      "prompt engineering reduce false rejections automated pull request review",
+      "large language model code review false negative tradeoff test failure"
+     ]
+    }
+   ]
   },
   {
    "id": "R138",
