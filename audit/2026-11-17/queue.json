@@ -40920,7 +40920,7 @@
    "id": "K188",
    "title": "Ingest per-item proposal outputs into the store",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40964,6 +40964,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/427",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48180182943",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48180182943",
+     "at": "2026-12-08T23:03:06Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -40972,10 +40987,7 @@
     "data": 0.203
    },
    "work_types_key": "dd26efef8ca0b86d",
-   "work_types_at": "2026-12-08T22:32:17Z",
-   "claimed_by": "worker-48180182943",
-   "claimed_at": "2026-12-08T22:51:54Z",
-   "lease_until": "2026-12-09T00:51:54Z"
+   "work_types_at": "2026-12-08T22:32:17Z"
   },
   {
    "id": "R136",
