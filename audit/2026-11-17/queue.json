@@ -41256,7 +41256,7 @@
    "id": "R137",
    "title": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test fai",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K191",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41319,6 +41319,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read cover static-analysis false-positive mitigation and a context-degradation result, neither of which tests import-path context against predicted import or test failures with a detection-rate check, so a narrower question aimed at that specific comparison is needed."
+    },
+    {
+     "at": "2026-12-08T23:25:08Z",
+     "worker": "worker-48185973462",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -41336,7 +41344,10 @@
       "large language model code review false negative tradeoff test failure"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48185973462",
+   "claimed_at": "2026-12-08T23:25:08Z",
+   "lease_until": "2026-12-09T01:25:08Z"
   },
   {
    "id": "R138",
