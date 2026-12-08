@@ -41712,7 +41712,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -41749,13 +41749,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.762; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-08T23:34:06Z",
+     "worker": "worker-48187870362",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "f5235b46410e2e11",
-   "work_types_at": "2026-12-08T23:32:46Z"
+   "work_types_at": "2026-12-08T23:32:46Z",
+   "claimed_by": "worker-48187870362",
+   "claimed_at": "2026-12-08T23:34:06Z",
+   "lease_until": "2026-12-09T01:34:06Z"
   }
  ],
  "batches": [
