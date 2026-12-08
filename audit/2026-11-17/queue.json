@@ -2483,7 +2483,14 @@
     "P11 (closed 2026-12-08 by its first test, PR #309)"
    ],
    "next": "Follow-up of P11, which closed by its own first test (PR #309, 2026-12-02: one query answers which part wins on which items at what cost, 0.45 s). P11's own debt list, still open: per-item outputs of proposals (1,703; K125), experiment and router-runs results not yet ingested, plus whatever store/build.py reports as skipped. First step: run store/build.py and record its skipped counts by source; ingest the largest skipped source first (80-20), with a known-answer test per source. Rule: the store is rebuilt from the ledger and results, never hand-edited (P11).",
-   "batch": "B9"
+   "batch": "B9",
+   "work_types": {
+    "code_change": 0.943,
+    "data": 0.522,
+    "build": 0.337
+   },
+   "work_types_key": "7366fcdb840fd979",
+   "work_types_at": "2026-12-08T22:32:17Z"
   },
   {
    "kind": "build",
@@ -19901,13 +19908,12 @@
     }
    ],
    "work_types": {
-    "sandbox_or_workflow": 0.542,
-    "build": 0.323,
-    "code_change": 0.24,
-    "owner_action": 0.224
+    "sandbox_or_workflow": 0.643,
+    "experiment": 0.489,
+    "build": 0.211
    },
-   "work_types_key": "b6790bf329fb2230",
-   "work_types_at": "2026-12-03T00:52:25Z"
+   "work_types_key": "2f747787e3f62e03",
+   "work_types_at": "2026-12-08T22:32:17Z"
   },
   {
    "id": "P35",
@@ -40716,7 +40722,12 @@
      "outcome": "accept",
      "result": "decision model p=0.795; controls 0.989/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.988
+   },
+   "work_types_key": "c96f9ae7761fe27f",
+   "work_types_at": "2026-12-08T22:32:17Z"
   },
   {
    "id": "K187",
@@ -40759,7 +40770,12 @@
      "outcome": "accept",
      "result": "decision model p=0.993; controls 0.997/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.995
+   },
+   "work_types_key": "61da6b00bb874add",
+   "work_types_at": "2026-12-08T22:32:17Z"
   },
   {
    "id": "K188",
@@ -40802,7 +40818,14 @@
      "outcome": "accept",
      "result": "decision model p=0.849; controls 0.997/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.992,
+    "analysis": 0.284,
+    "data": 0.203
+   },
+   "work_types_key": "dd26efef8ca0b86d",
+   "work_types_at": "2026-12-08T22:32:17Z"
   }
  ],
  "batches": [
