@@ -79,3 +79,19 @@ No paid API. Claude: this chat only.
 
 Open, in order: owner merges #419 then #420; kaggle dry run; prover_timing run; check its proofs with K147; P19 now
 unblocked; model-tracking item (owner's idea) not yet filed.
+
+## Independent review of #419/#420 (separate agent), applied 22:40-23:30Z
+- #419 merged by the owner. The review found its guard had false negatives (comments, any `cd`, bare imports, unimported
+  new classes): **PR #421** tightens it; controls: fails on all four evasions, lists exactly the 8 files on pre-#419
+  tests.yml, passes on main.
+- **#420 reworked** (commit ceac353): status parsed from the CLI's KernelWorkerStatus enum (the kernel id or a 503 no
+  longer decides; old logic was wrong on both controls); 'Kernel push error' (exit 0) ends the run; live only with
+  dry=0; CLI in a venv (python3.12 refuses pip --user, reproduced); key in one step; PAUSE read from main; record
+  commits once then retries push; file cap; free CPU probe job `hello`; prover job: __main__ guard, vLLM in its own
+  venv and process, transformers-5-safe tokenizing, results saved after every step, versions recorded, transformers
+  baseline capped at 2 attempts to fit 7200 s; run.py renamed lane.py. 14 tests; zizmor clean.
+- **K189** filed (batch B3 with Q66): experiment.yml's record retry loop has the same never-retries bug.
+- Seen: the worker's splitter cut P44 into K187 (in progress) and K188 within the hour: the loop is taking new work.
+
+Open, in order: owner merges #420 and #421; dispatch kaggle.yml job=hello accelerator=none dry=0 (free probe); then
+job=prover_timing dry=0; check its proofs with K147; P19 unblocked; model-tracking item not yet filed.
