@@ -1,0 +1,15 @@
+FAILED: prop-48150524250-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 86, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    feats = compute_features(Xb, MAX_NGRAM, TABLE_SIZE)  # (B, n_feat)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 35, in compute_features
+    feats[b, idx] = hash_ngram(ngram, table_size)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 20, in hash_ngram
+    h = (h * 31 + b) & 0xFFFFFFFF
+        ~~~~~~~~~~~~~^~~~~~~~~~~~
+OverflowError: Python integer 4294967295 out of bounds for uint8
+
