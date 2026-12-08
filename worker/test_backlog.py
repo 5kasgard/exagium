@@ -126,5 +126,8 @@ class RunItems(unittest.TestCase):
         self.assertNotIn('"touches": []', src)
 
 
+from test_context_econ import TestShiftBrief, TestCloseout, TestSessionMetrics  # noqa: E402, F401
+
+
 if __name__ == "__main__":
     unittest.main()
