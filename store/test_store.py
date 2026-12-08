@@ -400,5 +400,35 @@ class Authors(unittest.TestCase):
                 db.close()
 
 
+class ProposalItems(unittest.TestCase):
+    def test_known_peritem_output_is_in_store_with_cost(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            git(r, "add", "-A"); git(r, "commit", "-qm", "main")
+            git(r, "checkout", "-q", "--orphan", "proposals")
+            git(r, "rm", "-rqf", ".")
+            write(r, "proposals/prop-1-0/result.json",
+                  {"task": "optdigits", "valid": True, "mean": 0.5, "se": 0.1})
+            write(r, "proposals/prop-1-0/peritem.json",
+                  {"n": 2, "scores": [1, 0], "task": "optdigits", "split": "dev",
+                   "run_id": "42", "candidate": "prop-1-0", "ir_per_item": 7})
+            git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
+            git(r, "checkout", "-q", "main")
+            db = build.build(r, os.path.join(r, "forge.db"))
+            try:
+                self.assertEqual(
+                    db.execute("select run, part, task, split, ir_per_item from measure").fetchall(),
+                    [("prop-1-0", "part:prop-1-0", "task:optdigits", "dev", 7.0)])
+                self.assertEqual(
+                    db.execute("select run, part, task, split, idx, score from item order by idx").fetchall(),
+                    [("prop-1-0", "part:prop-1-0", "task:optdigits", "dev", 0, 1.0),
+                     ("prop-1-0", "part:prop-1-0", "task:optdigits", "dev", 1, 0.0)])
+                self.assertEqual(db.execute("select path from skipped").fetchall(), [])
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

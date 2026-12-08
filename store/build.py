@@ -159,10 +159,14 @@ def ingest_proposals(db, repo, ref):
             db.execute("insert into skipped values (?,?)", (ref + ":" + path, "proposal not scored")); continue
         if not r.get("valid"):
             db.execute("insert into skipped values (?,?)", (ref + ":" + path, "proposal not valid")); continue
+        p = peritem.get(name)
+        ir = r.get("ir_per_item")
+        if ir is None and isinstance(p, dict):
+            ir = p.get("ir_per_item")
         db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
                    (name, "part:" + name, "task:" + r["task"], "dev", None, r["mean"], r.get("se"),
-                    r.get("ir_per_item"), r.get("ns_per_item"), LANE, ref + ":" + path))
-        items = unpack_peritem(peritem.get(name))
+                    ir, r.get("ns_per_item"), LANE, ref + ":" + path))
+        items = unpack_peritem(p)
         if not items:   # scored before K125 kept per-item outputs: counted as debt, not invented
             db.execute("insert into skipped values (?,?)", (ref + ":" + path, "no per-item scores")); continue
         # the run is the proposal's own scoring run; every proposal of a task is scored on the same dev split, so
