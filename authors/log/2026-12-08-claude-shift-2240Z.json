@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-08-claude-shift-2240Z",
+  "started_at": "2026-12-08T22:42:00Z",
+  "finished_at": "2026-12-08T23:15:00Z",
+  "harness": "Claude Code scheduled shift (cloud)",
+  "session_ref": "https://claude.ai/code/session_01DdaGfzAm9eTKho2jgCxph2",
+  "attribution_source": "runtime-api",
+  "summary": "Health check (chain running again since 12-08 19:35Z after PR #415); drained the Claude tier (K185 merged #416, K184 superseded by K180 and parked, PR #400 closed); solved K186 directly (PR #423) after a refuted reviewer reject; found 8 of 34 reviewer rejects since 12-01 refuted by the run's own tests (K191); render.py now requires filed_at on new items; split P3's next family as K192.",
+  "participants": [
+    {
+      "author": "author:claude-opus-5-5",
+      "role": "author",
+      "targets": [
+        "runner/band.py",
+        "runner/test_runner.py",
+        "audit/2026-11-17/render.py",
+        "README.md"
+      ]
+    },
+    {
+      "author": "author:claude-opus-5-5",
+      "role": "integrator",
+      "targets": [
+        "PR #416",
+        "PR #423",
+        "PR #400"
+      ]
+    }
+  ],
+  "commits": [
+    "93d2c3cf7",
+    "d0c077e1e",
+    "a5ad1ed0a",
+    "c683de3d5"
+  ],
+  "files": [
+    "runner/band.py",
+    "runner/test_runner.py",
+    "audit/2026-11-17/render.py",
+    "audit/2026-11-17/queue.json",
+    "README.md"
+  ]
+}
