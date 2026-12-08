@@ -41700,7 +41700,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -41730,7 +41730,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-08T23:32:38Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.762; controls 0.998/0.002"
+    }
+   ]
   }
  ],
  "batches": [
