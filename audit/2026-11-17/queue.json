@@ -40608,7 +40608,7 @@
    "id": "K186",
    "title": "Pure band rule: ns per Ir calibration and the enforce-or-report decision in runner/band.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T22:06:00Z",
@@ -40697,13 +40697,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-08T22:47:44Z",
+     "worker": "worker-48179756636",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "58e27eef463f238b",
-   "work_types_at": "2026-12-08T22:06:09Z"
+   "work_types_at": "2026-12-08T22:06:09Z",
+   "claimed_by": "worker-48179756636",
+   "claimed_at": "2026-12-08T22:47:44Z",
+   "lease_until": "2026-12-09T00:47:44Z"
   },
   {
    "id": "R135",
