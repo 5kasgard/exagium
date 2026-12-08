@@ -40553,6 +40553,42 @@
    },
    "work_types_key": "d0d70157ed13e5f0",
    "work_types_at": "2026-12-08T16:48:00Z"
+  },
+  {
+   "id": "K186",
+   "title": "Pure band rule: ns per Ir calibration and the enforce-or-report decision in runner/band.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q71",
+   "generated_at": "2026-12-08T22:06:00Z",
+   "code": {
+    "files": [
+     "runner/band.py"
+    ],
+    "test": "runner/test_runner.py",
+    "context": [
+     "runner/run.py"
+    ],
+    "new": [
+     "runner/band.py"
+    ]
+   },
+   "touches": [
+    "runner/band.py",
+    "runner/test_runner.py"
+   ],
+   "next": "Create runner/band.py (under 80 lines) with two pure functions: calibrate(ref_ir, ref_ns) returns ns per Ir for the fixed reference workload on this host, and decide(honest_ns_per_ir, ctl_ns_per_ir, band) returns 'enforce' only if every honest candidate's implied ns per Ir lies inside the band and the ctl-cnt control's lies outside it, otherwise 'report' (an empty honest list gives 'report', never 'enforce', since all() over an empty list must not pass). Add a class BandRule to runner/test_runner.py with tests: an honest candidate outside the band gives 'report'; an empty honest list gives 'report'; ctl-cnt inside the band gives 'report'; all honest inside and ctl outside gives 'enforce'. The tests must pass with python3 -m unittest runner/test_runner.py.",
+   "refs": [
+    "queue Q71",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
