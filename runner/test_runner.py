@@ -433,6 +433,11 @@ class BandRule(unittest.TestCase):
     def test_all_inside_control_outside_enforces(self):
         self.assertEqual(self.b.decide([0.3, 0.5], 50.0, (0.1, 1.0)), "enforce")
 
+    def test_empty_honest_reports_before_band_validation(self):
+        # an empty honest list must be 'report', never 'enforce' (and never a raise), even when band bounds
+        # are backwards: the empty check runs before band validation to honour "empty honest list gives 'report'".
+        self.assertEqual(self.b.decide([], 50.0, (5.0, 0.0)), "report")
+
 
 if __name__ == "__main__":
     unittest.main()
