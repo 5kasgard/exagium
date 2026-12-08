@@ -40744,7 +40744,7 @@
    "id": "K187",
    "title": "Make store/build.py report its skipped inputs by source",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40780,13 +40780,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.993; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-08T22:36:32Z",
+     "worker": "worker-48178137595",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "61da6b00bb874add",
-   "work_types_at": "2026-12-08T22:32:17Z"
+   "work_types_at": "2026-12-08T22:32:17Z",
+   "claimed_by": "worker-48178137595",
+   "claimed_at": "2026-12-08T22:36:32Z",
+   "lease_until": "2026-12-09T00:36:32Z"
   },
   {
    "id": "K188",
