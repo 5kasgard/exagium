@@ -40898,7 +40898,7 @@
    "id": "K188",
    "title": "Ingest per-item proposal outputs into the store",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40934,6 +40934,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.849; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-08T22:51:54Z",
+     "worker": "worker-48180182943",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -40942,7 +40950,10 @@
     "data": 0.203
    },
    "work_types_key": "dd26efef8ca0b86d",
-   "work_types_at": "2026-12-08T22:32:17Z"
+   "work_types_at": "2026-12-08T22:32:17Z",
+   "claimed_by": "worker-48180182943",
+   "claimed_at": "2026-12-08T22:51:54Z",
+   "lease_until": "2026-12-09T00:51:54Z"
   },
   {
    "id": "R136",
