@@ -1,0 +1,15 @@
+FAILED: prop-48147275909-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 159, in main
+    W, V, bias = train_fm(Z_tr, y_tr, k, np.random.default_rng(SEED), min(MAX_EPOCHS, math.ceil(SAMPLES / split)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 101, in train_fm
+    logits = fm_forward(z_batch, W, V, bias)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in fm_forward
+    (emb_sum ** 2).sum(1) - np.sum([(z @ (V[off:off + d] ** 2)).sum(1) for off, z in zip(np.cumsum([0] + [z.shape[1] for z in Z])[:-1], Z)], 0))
+                                     ~~^~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 42 is different from 1)
+
