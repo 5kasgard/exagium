@@ -41016,7 +41016,7 @@
    "id": "R136",
    "title": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger ",
    "kind": "test",
-   "status": "in progress",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K188",
    "generated_at": "2026-12-08T22:38:28Z",
@@ -41087,6 +41087,19 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "merged",
+     "where": "https://github.com/5kasgard/exagium/pull/428",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48182926296",
+     "edits": 2,
+     "why": [],
+     "worker": "worker-48182926296",
+     "at": "2026-12-08T23:12:03Z",
+     "lost_lease": false,
+     "outcome": "merged",
+     "from": "in progress",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -41104,10 +41117,7 @@
       "write-ahead log idempotent store rebuild results only"
      ]
     }
-   ],
-   "claimed_by": "worker-48182926296",
-   "claimed_at": "2026-12-08T23:04:26Z",
-   "lease_until": "2026-12-09T01:04:26Z"
+   ]
   },
   {
    "id": "K189",
