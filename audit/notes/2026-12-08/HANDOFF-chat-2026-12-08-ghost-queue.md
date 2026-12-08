@@ -41,3 +41,19 @@ No paid API. Claude: this chat only.
 - **Stale: K184 / PR #400.** #407 already put `worker_guard` in router/engines.py (before any request, in call,
   compat_call, anthropic_call; 8 sourced DECLARED_LIMITS). #400 adds a duplicate guard over an empty table. Proposed:
   close #400, K184 decide_done with that evidence. Not done: auto mode wants the owner's explicit yes.
+
+## Later in the chat (20:15-21:10Z)
+- #415 merged by the owner; worker chains on its own again (runs 48153582148, 48155691180, 48157769854 started by the bot).
+- PR #417 (shift_brief: REST fallback for open PRs; "unavailable", never "none"): 2 new tests fail on old code, pass on new;
+  CI green. Merge blocked for Claude by auto mode: owner merges.
+- PR #418 (AGENTS.md: 4 concrete context rules; finishes Antigravity Package 1): CI green; owner-merged path.
+  Spend figures in it recomputed from PR #259's CSV and match ($6.45 of $9.01 = 71.5% 5-min cache writes; 80.4% on 11-25).
+- P34 next step found: no workflow has both a model key and Lean. Path with no workflow change: a
+  router/review/<dir>/probe.py run via decisions-probe.yml `review:<dir>` writes proofs (prompt text out, proof text in),
+  proofs committed frozen, then an experiment checks them through K147's jailed SafeVerify checker. Best free prover
+  found is Leanstral 1.5 (Mistral free API, Apache-2.0; Mistral reports miniF2F saturated) and needs MISTRAL_API_KEY,
+  an owner-only credential the Forge lacks (P34 notes). Not built yet.
+- Model tracking (owner's question): models-rank.yml scans 781 models daily (196 reachable by our keys) but force-pushes
+  one snapshot, so new / removed / free-to-paid changes are never detected; facts/register.json watches 21 hand-picked
+  models; worker model choices are constants. Overlapping open items: P20, P20f, P31, P32, P40. NVIDIA (2026-12-01):
+  Nemotron 4 Super announced for early 2027 (not out); Nemotron 3.5 Decision (8B, routing/classification) due mid-December.
