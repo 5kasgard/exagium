@@ -40477,7 +40477,7 @@
    "id": "K185",
    "title": "P7d: blind-sample and Cohen's kappa helper for the 30-claim grade check",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7d",
    "generated_at": "2026-12-08T16:47:48Z",
@@ -40508,7 +40508,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-08T16:47:50Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.939; controls 0.997/0.003"
+    }
+   ]
   }
  ],
  "batches": [
