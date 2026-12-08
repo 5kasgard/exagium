@@ -41377,7 +41377,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41421,16 +41421,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/430",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48184349590",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48184349590",
+     "at": "2026-12-08T23:20:30Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "a67676d3952db66f",
-   "work_types_at": "2026-12-08T23:07:09Z",
-   "claimed_by": "worker-48184349590",
-   "claimed_at": "2026-12-08T23:15:18Z",
-   "lease_until": "2026-12-09T01:15:18Z"
+   "work_types_at": "2026-12-08T23:07:09Z"
   },
   {
    "id": "R139",
