@@ -2458,6 +2458,26 @@
    ]
   },
   {
+   "id": "P44",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "severity": "none",
+   "title": "Store debt: ingest the results P11's store still skips, and keep its counts recomputed as the collection grows",
+   "blocked_by": [],
+   "touches": [
+    "store/"
+   ],
+   "refs": [
+    "P11 (closed 2026-12-08 by its first test, PR #309)"
+   ],
+   "next": "Follow-up of P11, which closed by its own first test (PR #309, 2026-12-02: one query answers which part wins on which items at what cost, 0.45 s). P11's own debt list, still open: per-item outputs of proposals (1,703; K125), experiment and router-runs results not yet ingested, plus whatever store/build.py reports as skipped. First step: run store/build.py and record its skipped counts by source; ingest the largest skipped source first (80-20), with a known-answer test per source. Rule: the store is rebuilt from the ledger and results, never hand-edited (P11).",
+   "batch": "B9"
+  },
+  {
    "kind": "build",
    "status": "open",
    "needs": "free",
