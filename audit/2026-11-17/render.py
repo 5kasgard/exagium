@@ -49,6 +49,9 @@ def transition_check():
             last = (i.get('runs') or [{}])[-1]
             if i['status'] not in ('open', 'proposed') and last.get('to') != i['status']:
                 bad.append(f"{i['id']}: born {i['status']!r} with no run entry whose 'to' is {i['status']!r}")
+            if not i.get('runs') and not any(i.get(k) for k in ('filed_at', 'generated_at', 'aged_from')):
+                # backlog.py ages an item from these: without one it is 'undated' and its wait is invisible (K189-K191, P44, 2026-12-08)
+                bad.append(f"{i['id']}: born with no run and no filed_at: set filed_at (ISO time) so backlog.py can age it")
             continue
         if i.get('baseline') != o.get('baseline'):
             bad.append(f"{i['id']}: baseline changed; baselines were set once (P37b) and are frozen")
