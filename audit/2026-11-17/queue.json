@@ -40511,7 +40511,7 @@
    "id": "K185",
    "title": "P7d: blind-sample and Cohen's kappa helper for the 30-claim grade check",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7d",
    "generated_at": "2026-12-08T16:47:48Z",
@@ -40580,6 +40580,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-08T22:43:49Z",
+     "worker": "claude-shift",
+     "result": "PR #416 merged (squash 93d2c3cf7) by the Claude tier: diff read (37-line pure module + 5 tests), unit check green on head, worker/test_worker.py 170 tests OK on main+PR; not a guard path",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
