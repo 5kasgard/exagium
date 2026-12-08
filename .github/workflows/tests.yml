@@ -54,7 +54,7 @@ jobs:
       - name: tests no step ran before 2026-12-08 (33 tests in 8 files; tests/test_workflows.py now fails on any unrun test file)
         if: ${{ !cancelled() }}
         run: |
-          "$RUNNER_TEMP/venv/bin/python" -m unittest -v fabric/discord/test_post.py fabric/discord/test_render.py runner/test_feedback.py router/bench6/pilot/test_agent.py kaggle/test_run.py
+          "$RUNNER_TEMP/venv/bin/python" -m unittest -v fabric/discord/test_post.py fabric/discord/test_render.py runner/test_feedback.py router/bench6/pilot/test_agent.py kaggle/test_lane.py
           (cd investigations/inference-economics-2026-11 && "$RUNNER_TEMP/venv/bin/python" -m unittest -v test_analyse)   # hyphenated folder: run from inside it
           python3 -m venv "$RUNNER_TEMP/npvenv" && "$RUNNER_TEMP/npvenv/bin/pip" install -q numpy==2.5.3   # same pin as runner.yml and experiment.yml
           for t in runner/test_online_logreg.py tasks/test_drift.py transfer/test_fetch.py; do   # one process each: tasks/ and transfer/tasks.py share the module name 'tasks'
