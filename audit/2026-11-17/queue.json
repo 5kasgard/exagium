@@ -40865,7 +40865,7 @@
    "id": "R136",
    "title": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger ",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K188",
    "generated_at": "2026-12-08T22:38:28Z",
@@ -40898,13 +40898,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.958; controls 0.990/0.002"
+    },
+    {
+     "at": "2026-12-08T22:40:52Z",
+     "worker": "worker-48178896661",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "a1383c49776bfd37",
-   "work_types_at": "2026-12-08T22:38:41Z"
+   "work_types_at": "2026-12-08T22:38:41Z",
+   "claimed_by": "worker-48178896661",
+   "claimed_at": "2026-12-08T22:40:52Z",
+   "lease_until": "2026-12-09T00:40:52Z"
   },
   {
    "id": "K189",
