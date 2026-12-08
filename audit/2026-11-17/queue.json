@@ -41256,7 +41256,7 @@
    "id": "R137",
    "title": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test fai",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K191",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41327,6 +41327,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48185973462",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48185973462",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-48185973462",
+     "at": "2026-12-08T23:28:55Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -41344,10 +41359,7 @@
       "large language model code review false negative tradeoff test failure"
      ]
     }
-   ],
-   "claimed_by": "worker-48185973462",
-   "claimed_at": "2026-12-08T23:25:08Z",
-   "lease_until": "2026-12-09T01:25:08Z"
+   ]
   },
   {
    "id": "R138",
