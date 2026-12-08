@@ -41353,7 +41353,7 @@
    "id": "R138",
    "title": "What published methods exist for validating API keys by probing an authentication-required endpoint and requiring a wrong-key negative control (401/403) before ",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K190",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41416,6 +41416,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The four sources touch on credential leakage and 403 semantics but do not describe a validation method with a wrong-key control, and the question's audit-policy half is not a literature-search target, so a narrower question about published validation methods is needed."
+    },
+    {
+     "at": "2026-12-08T23:26:37Z",
+     "worker": "worker-48186296203",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -41434,7 +41442,10 @@
       "stub server returns 200 to all requests security test"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48186296203",
+   "claimed_at": "2026-12-08T23:26:37Z",
+   "lease_until": "2026-12-09T01:26:37Z"
   },
   {
    "id": "K193",
