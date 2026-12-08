@@ -41230,7 +41230,7 @@
    "id": "R138",
    "title": "What published methods exist for validating API keys by probing an authentication-required endpoint and requiring a wrong-key negative control (401/403) before ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K190",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41257,7 +41257,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-08T23:06:16Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.630; controls 0.993/0.002"
+    }
+   ]
   }
  ],
  "batches": [
