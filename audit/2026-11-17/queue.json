@@ -40911,17 +40911,18 @@
    "id": "R136",
    "title": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger ",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K188",
    "generated_at": "2026-12-08T22:38:28Z",
    "research": {
-    "question": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger without manual edits, while accurately tracking skipped items?",
+    "question": "Which published patterns make per-item ingestion into a persistent store idempotent, with the store rebuilt deterministically from an append-only log and skipped items recorded?",
     "queries": [
-     "idempotent ingestion per-item outputs immutable ledger store rebuild",
-     "exactly-once processing event sourcing deterministic rebuild no manual edits",
-     "known-answer test fixture store ingestion skipped items report",
-     "write-ahead log idempotent store rebuild results only"
+     "idempotent consumer pattern event sourcing",
+     "event sourcing projection rebuild replay log",
+     "exactly-once effects idempotent writes deduplication key",
+     "dead letter queue skipped messages audit",
+     "deterministic replay append-only event log"
     ]
    },
    "touches": [
@@ -40967,13 +40968,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-08T22:45:59Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: Most of the 18 sources are off-topic (ERP migration, GNN translation, payment engines, BigQuery), and the claims were dropped for mismatched quotes, so the question needs narrowing to the idempotent-consumer, event-sourcing projection, and skip-tracking patterns that published work actually covers."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "a1383c49776bfd37",
-   "work_types_at": "2026-12-08T22:38:41Z"
+   "work_types_at": "2026-12-08T22:38:41Z",
+   "research_history": [
+    {
+     "question": "What published patterns enable idempotent ingestion of per-item computation outputs into a persistent store and deterministic rebuilds from an immutable ledger without manual edits, while accurately tracking skipped items?",
+     "queries": [
+      "idempotent ingestion per-item outputs immutable ledger store rebuild",
+      "exactly-once processing event sourcing deterministic rebuild no manual edits",
+      "known-answer test fixture store ingestion skipped items report",
+      "write-ahead log idempotent store rebuild results only"
+     ]
+    }
+   ]
   },
   {
    "id": "K189",
