@@ -41274,7 +41274,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41303,7 +41303,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-08T23:06:58Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.607; controls 0.996/0.003"
+    }
+   ]
   }
  ],
  "batches": [
