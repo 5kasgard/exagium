@@ -40676,6 +40676,39 @@
    },
    "work_types_key": "58e27eef463f238b",
    "work_types_at": "2026-12-08T22:06:09Z"
+  },
+  {
+   "id": "R135",
+   "title": "What established data-engineering patterns support incrementally ingesting backlogged or skipped records from a build pipeline by source, using Pareto prioritiz",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "P44",
+   "generated_at": "2026-12-08T22:31:50Z",
+   "research": {
+    "question": "What established data-engineering patterns support incrementally ingesting backlogged or skipped records from a build pipeline by source, using Pareto prioritization, idempotent ledger-driven rebuilds, and per-source known-answer tests?",
+    "queries": [
+     "incremental ingestion skipped records ETL pipeline by source",
+     "Pareto 80-20 prioritization data backfill ingestion",
+     "idempotent ledger-driven rebuild data store pipeline",
+     "known answer test per source data pipeline validation",
+     "build pipeline skipped counts record ingestion source"
+    ]
+   },
+   "touches": [
+    "research/cards/R135.md"
+   ],
+   "refs": [
+    "queue P44",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for P44. Why: It identifies proven approaches for prioritizing the largest skipped source first, rebuilding the store from the ledger without manual edits, and validating each ingested source with a known-answer te",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
