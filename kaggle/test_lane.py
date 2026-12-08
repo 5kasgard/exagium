@@ -121,6 +121,22 @@ class Main(unittest.TestCase):
             r = K.kaggle("kernels", "status", "u/x", timeout=1)
         self.assertEqual(r.returncode, 124)
 
+    def test_token_alone_is_enough_and_no_credential_is_refused(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u"}, clear=True):
+            self.assertEqual(K.main(["hello", d, "--accelerator", "none"]), 1)   # no token, no key: refused early
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u", "KAGGLE_API_TOKEN": "t"}, clear=True), \
+                mock.patch.object(K, "kaggle", lambda *a, **k: done("Kernel push error: x")):
+            self.assertEqual(K.main(["hello", d, "--accelerator", "none"]), 2)   # got past the credential check
+
+    def test_long_push_output_keeps_its_first_line(self):   # run 48179564134 kept only the tail of the auth help
+        long = "Authentication required to call the Kaggle API.\n" + "x" * 3000
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u", "KAGGLE_KEY": "k"}, clear=True), \
+                mock.patch.object(K, "kaggle", lambda *a, **k: done(long)):
+            K.main(["hello", d, "--accelerator", "none"])
+            self.assertTrue(json.loads(Path(d, "run.json").read_text())["push"].startswith("Authentication required"))
+
     def test_dry_run_spends_nothing_and_needs_no_key(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {}, clear=True):
             calls = []

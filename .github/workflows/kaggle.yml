@@ -74,7 +74,8 @@ jobs:
           JOB: ${{ github.event.inputs.job }}
           ACC: ${{ github.event.inputs.accelerator }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_API_KEY }}   # the repo secret's name; the kaggle CLI reads KAGGLE_KEY
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}   # tried first by kaggle 2.2.5 (kaggle.com/settings/api, "Generate New Token")
+          KAGGLE_KEY: ${{ secrets.KAGGLE_API_KEY }}   # legacy key, the fallback; rejected on 2026-12-08 (run 48179564134)
         run: |
           export PATH="$RUNNER_TEMP/kv/bin:$PATH"
           in=(); [ -f out/input.json ] && in=(--input out/input.json)
