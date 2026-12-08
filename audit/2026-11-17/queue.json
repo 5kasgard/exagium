@@ -40609,7 +40609,7 @@
    "id": "K186",
    "title": "Pure band rule: ns per Ir calibration and the enforce-or-report decision in runner/band.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T22:06:00Z",
@@ -40744,6 +40744,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-08T23:21:39Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #429 not merged: files a person merges, or not the item's own: runner/band.py, runner/test_runner.py; model verdict: reject; model: The diff only reorders the empty-list check in decide() and adds one test, so it does not show the required calibrate() function or the complete BandRule test class, and the reordering changes existing band-validation behavior that the item did not ask for.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
