@@ -41475,7 +41475,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41548,16 +41548,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48186519404",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48186519404",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: log_usage hard‑codes the 'attempt_id' string instead of reading the key name from router/bench4/attempt.py as required"
+     ],
+     "worker": "worker-48186519404",
+     "at": "2026-12-08T23:33:32Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "16f9f03677285eee",
-   "work_types_at": "2026-12-08T23:32:46Z",
-   "claimed_by": "worker-48186519404",
-   "claimed_at": "2026-12-08T23:28:03Z",
-   "lease_until": "2026-12-09T01:28:03Z"
+   "work_types_at": "2026-12-08T23:32:46Z"
   },
   {
    "id": "R139",
