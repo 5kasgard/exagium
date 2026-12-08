@@ -1,0 +1,9 @@
+FAILED: prop-48157862711-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    h = np.tanh(W_xh[:, x].T + h @ W_hh.T + b_h)
+                ~~~~^^^^^^
+IndexError: index 103 is out of bounds for axis 1 with size 65
+
