@@ -41352,7 +41352,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41388,13 +41388,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.607; controls 0.996/0.003"
+    },
+    {
+     "at": "2026-12-08T23:15:18Z",
+     "worker": "worker-48184349590",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "a67676d3952db66f",
-   "work_types_at": "2026-12-08T23:07:09Z"
+   "work_types_at": "2026-12-08T23:07:09Z",
+   "claimed_by": "worker-48184349590",
+   "claimed_at": "2026-12-08T23:15:18Z",
+   "lease_until": "2026-12-09T01:15:18Z"
   }
  ],
  "batches": [
