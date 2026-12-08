@@ -40905,6 +40905,25 @@
    },
    "work_types_key": "a1383c49776bfd37",
    "work_types_at": "2026-12-08T22:38:41Z"
+  },
+  {
+   "id": "K189",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "severity": "minor",
+   "title": "experiment.yml record job: a lost push race is never retried (the retry loop re-runs git commit, which finds nothing to commit)",
+   "blocked_by": [],
+   "touches": [
+    ".github/workflows/experiment.yml"
+   ],
+   "refs": [
+    "independent review of PR #420, 2026-12-08 (reproduced in a local bare repo)"
+   ],
+   "next": "Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged."
   }
  ],
  "batches": [
