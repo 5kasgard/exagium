@@ -1,6 +1,6 @@
 """Every workflow file parses with no duplicate keys (2026-11-20: tier.yml defined 'actions' twice; yaml.safe_load took
 the last value silently, GitHub refused the file, and the scheduled tier stopped running)."""
-import glob, os, unittest
+import glob, os, re, unittest
 import yaml
 
 
@@ -305,32 +305,89 @@ class TrackedJsonParses(unittest.TestCase):
 
 
 class TestEveryTestFileRuns(unittest.TestCase):
-    """2026-12-08: 8 test files (33 tests) ran in no workflow, because tests.yml names files one by one and a new file
-    is easy to miss; some were kept running only by importing them into a file already named. A test file counts as run
-    when a workflow names its path, or names its module after a `cd` into its folder, or a run test file imports it."""
+    """2026-12-08: 8 test files (33 tests) ran in no workflow, because tests.yml names files one by one. A test file
+    counts as run only when a workflow's `run:` command line (comments stripped) runs it: by path, or by module name
+    after a `cd DIR` on the same line or a step `working-directory: DIR`; or when a run test file imports its test
+    classes by name (`from M import A, B`), and then every unittest.TestCase class in it must be imported, since unittest
+    collects only names it finds. Independent review of PR #419 showed the first version counted comments, any `cd`,
+    and bare imports."""
     ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
+    @classmethod
+    def commands(cls):
+        """[(working_directory or '', command line without comments)] from every workflow's run steps."""
+        out = []
+        for f in glob.glob(os.path.join(cls.ROOT, ".github", "workflows", "*.yml")):
+            with open(f) as fh:
+                w = yaml.load(fh, Loader=UniqueKeyLoader) or {}
+            for job in (w.get("jobs") or {}).values():
+                for step in job.get("steps") or []:
+                    if not isinstance(step.get("run"), str):
+                        continue
+                    wd = (step.get("working-directory") or "").strip().rstrip("/")
+                    for line in step["run"].splitlines():
+                        line = line.split(" #", 1)[0].strip()
+                        # command lines, and `for x in FILES` lines that feed one (tests.yml runs numpy tests that way)
+                        if line and not line.startswith("#") and (re.search(r"python|unittest|pytest|node", line)
+                                                                  or line.startswith("for ")):
+                            out.append((wd, line))
+        return out
+
+    @staticmethod
+    def classes(path):
+        """Names of classes in a file that subclass unittest.TestCase (directly or through TestCase/IsolatedAsync...)."""
+        import ast
+        with open(path) as fh:
+            tree = ast.parse(fh.read())
+        names = set()
+        for n in tree.body:
+            if isinstance(n, ast.ClassDef) and any(
+                    (isinstance(b, ast.Attribute) and b.attr.endswith("TestCase")) or
+                    (isinstance(b, ast.Name) and (b.id.endswith("TestCase") or b.id in names)) for b in n.bases):
+                names.add(n.name)
+        return names
+
+    def runs_directly(self, f, commands):
+        d, b = os.path.split(f)
+        m = b[:-3]
+        for wd, line in commands:
+            tokens = set(re.findall(r"[\w./-]+", line))
+            if f in tokens or (wd and os.path.join(wd, b) in tokens):
+                return True
+            if m in tokens and d and (wd == d or re.search(rf"\bcd {re.escape(d)}\s*(&&|;)", line)):
+                return True
+        return False
+
     def test_every_tracked_test_file_is_run_by_some_workflow(self):
-        import re, subprocess
+        import subprocess
         files = subprocess.run(["git", "-C", self.ROOT, "ls-files", "test_*.py", "*/test_*.py"],
                                capture_output=True, text=True, check=True).stdout.split()
         self.assertGreater(len(files), 20)   # the listing itself worked
-        from pathlib import Path
-        wf = "\n".join(Path(f).read_text() for f in glob.glob(os.path.join(self.ROOT, ".github", "workflows", "*.yml")))
-        src = lambda f: Path(self.ROOT, f).read_text()
-        def direct(f):
-            d, b = os.path.split(f)
-            m = b[:-3]
-            in_dir = f"cd {d}" in wf or f"working-directory: {d}\n" in wf
-            return f in wf or bool(d and in_dir and re.search(rf"\b{m}\b(?!\.mjs)", wf))
-        run = {f for f in files if direct(f)}
+        cmds = self.commands()
+        py = [f for f in files if f.endswith(".py")]
+        run = {f for f in py if self.runs_directly(f, cmds)}
+        partial = {}
         changed = True
-        while changed:   # files imported (by module or path) from a run test file are run too
+        while changed:   # a file whose test classes are all imported by name into a run test file is run too
             changed = False
-            for f in files:
+            for f in py:
                 if f in run:
                     continue
-                m = os.path.basename(f)[:-3]
-                if any(re.search(rf"^\s*(from|import)\s+[\w.]*\b{m}\b", src(g), re.M) or f in src(g) for g in run):
+                mod = f[:-3].replace("/", ".")
+                short = os.path.basename(f)[:-3]
+                got = set()
+                for g in run:
+                    with open(os.path.join(self.ROOT, g)) as fh:
+                        src = fh.read()
+                    for m in re.finditer(r"^\s*from\s+([\w.]+)\s+import\s+(\([^)]*\)|[^\n]+)", src, re.M):
+                        if m.group(1) in (mod, short) or mod.endswith("." + m.group(1)):
+                            names = re.sub(r"#[^\n]*", "", m.group(2)).strip("()")   # drop comments (# noqa ...) and parens
+                            got |= {x.strip().split(" as ")[0] for x in re.split(r"[,\n]", names) if x.strip()}
+                want = self.classes(os.path.join(self.ROOT, f))
+                if got and want <= got:
                     run.add(f); changed = True
-        self.assertEqual(sorted(set(files) - run), [], "test files no workflow runs: add them to tests.yml")
+                elif got:
+                    partial[f] = sorted(want - got)
+        self.assertEqual({f: c for f, c in partial.items() if f not in run}, {},
+                         "test classes no run file imports (unittest would never collect them)")
+        self.assertEqual(sorted(set(py) - run), [], "test files no workflow runs: add them to tests.yml")
