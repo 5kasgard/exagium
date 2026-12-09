@@ -49,7 +49,8 @@ def decide(rows, cases):
         if r["verdict"]:
             got[(r["run"], r["arm"])] = got.get((r["run"], r["arm"]), 0) + 1
     if any(got.get(k, 0) < 2 for k in need):
-        return "invalid", {"answered": got}
+        return "invalid", {"answered": {f"{run}/{arm}": n for (run, arm), n in sorted(got.items())},
+                           "missing": len([k for k in need if got.get(k, 0) < 2])}
     n = {g: {a: majority_rejects(rows, g, a) for a in ARMS} for g in "abc"}
     fall_a = n["a"]["current"][0] - n["a"]["added"][0]
     lose_b = n["b"]["current"][0] - n["b"]["added"][0]
@@ -79,7 +80,8 @@ def main(out_dir, cases_path=os.path.join(HERE, "cases.json"), prior=os.path.joi
                     calls += 1
                     r = slots.call(engines, POOL, MODEL, prompt(c, arm))
                     row = {"run": c["run"], "group": c["group"], "arm": arm, "k": k, "status": r.get("status"),
-                           "verdict": verdict(r.get("text")), "error": str(r.get("error") or "")[:200]}
+                           "verdict": verdict(r.get("text")), "error": str(r.get("error") or "")[:200],
+                           "tokens": (r.get("usage") or {}).get("total_tokens")}
                     rows.append(row)
                     f.write(json.dumps(row) + "\n"); f.flush()
                     if r.get("status") == 429:
