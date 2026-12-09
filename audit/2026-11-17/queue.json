@@ -42270,7 +42270,7 @@
    "id": "K198",
    "title": "Record known-answer control outcomes into the calibration registry after each grading run",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-09T22:43:46Z",
@@ -42298,7 +42298,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T22:43:50Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.532; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
