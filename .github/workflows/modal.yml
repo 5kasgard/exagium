@@ -64,7 +64,8 @@ jobs:
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
         run: |
           t0=$(date +%s); rc=0
-          timeout 3300 "$RUNNER_TEMP/mv/bin/modal" run -q "modal_lane/jobs/$JOB.py" -w out/result.json > out/modal.log 2>&1 || rc=$?
+          # options before the script: anything after it goes to the entrypoint ("No such option '-w'", run 48242834876)
+          timeout 3300 "$RUNNER_TEMP/mv/bin/modal" run -q -w out/result.json "modal_lane/jobs/$JOB.py" > out/modal.log 2>&1 || rc=$?
           tail -c 3000 out/modal.log
           state=complete; [ "$rc" = 0 ] || state=failed; [ "$rc" = 124 ] && state=timeout
           printf '{"state": "%s", "exit": %s, "wall_s": %s}\n' "$state" "$rc" "$(( $(date +%s) - t0 ))" > out/run.json
