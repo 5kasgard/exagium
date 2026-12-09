@@ -1275,5 +1275,50 @@ from runner.test_framework_lane import (  # noqa: E402
 )
 
 
+
+class K191ReviewerContext(unittest.TestCase):
+    """router/review/k191-reviewer-context: the frozen cases, the prompt arms and the PLAN.md rule (no model call)."""
+    D = os.path.join(HERE, "..", "router", "review", "k191-reviewer-context")
+
+    def load(self, name):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("k191_" + name, os.path.join(self.D, name + ".py"))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return m
+
+    def rows(self, cases, a_added):
+        out = []
+        for c in cases:
+            for arm in ("current", "added"):
+                v = "approve" if c["group"] == "c" or (c["group"] == "a" and arm == "added" and a_added) else "reject"
+                out += [{"run": c["run"], "group": c["group"], "arm": arm, "k": k, "verdict": v} for k in range(3)]
+        return out
+
+    def test_rule(self):
+        p = self.load("probe")
+        cases = [{"run": f"{g}{i}", "group": g} for g, n in (("a", 8), ("b", 3), ("c", 3)) for i in range(n)]
+        self.assertEqual(p.decide(self.rows(cases, True), cases)[0], "adopt")
+        self.assertEqual(p.decide(self.rows(cases, False), cases)[0], "does_not_help")
+        broken = [r for r in self.rows(cases, True) if not (r["run"] == "b0" and r["arm"] == "added")]
+        self.assertEqual(p.decide(broken, cases)[0], "invalid")
+        worse = [dict(r, verdict="reject") if r["run"] in ("c0", "c1") and r["arm"] == "added" else r
+                 for r in self.rows(cases, True)]
+        self.assertEqual(p.decide(worse, cases)[0], "does_not_help")   # c gains 2 rejects
+
+    def test_prompt_arms(self):
+        p = self.load("probe")
+        c = {"id": "K1", "title": "t", "next": "n", "diff": "+x"}
+        self.assertNotIn(p.ADDED.strip(), p.prompt(c, "current"))
+        self.assertIn(p.ADDED + "DIFF:\n+x", p.prompt(c, "added"))
+
+    def test_groups_and_frozen_cases(self):
+        f = self.load("freeze")
+        mk = lambda v, ok, why: {"verdict": v, "tests_passed": ok, "reason": why}
+        self.assertEqual(f.group(mk("reject", True, "The added tests import `band` directly, so the import will fail")), "a")
+        self.assertIsNone(f.group(mk("reject", True, "The change adds 108 lines, exceeding the 80-line limit.")))
+        self.assertEqual(f.group(mk("reject", False, "anything")), "b")
+        cases = json.load(open(os.path.join(self.D, "cases.json")))["cases"]
+        self.assertEqual({g: sum(c["group"] == g for c in cases) for g in "abc"}, {"a": 8, "b": 11, "c": 10})
+
 if __name__ == "__main__":
     unittest.main()
