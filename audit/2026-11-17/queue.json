@@ -42061,7 +42061,7 @@
    "id": "K196",
    "title": "Run experiment minif2f_lean_version1 (P34)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-09T06:58:27Z",
@@ -42083,7 +42083,15 @@
    "blocked_by": [
     "K195"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T06:58:31Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.935; controls 0.996/0.003"
+    }
+   ]
   }
  ],
  "batches": [
