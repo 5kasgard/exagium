@@ -131,3 +131,6 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   agent, 4 findings applied. After merge: `kaggle.yml job=prover_timing dry=0 fetch=1`. Follow-up to file: give the
   transformers baseline a time budget. Lesson: this checkout's fetch refspec is main only, so `origin/pilot/...` goes
   stale; fetch it with an explicit refspec before any reset.
+- 2026-12-09 08:45Z: #437 merged; **Modal lane works end to end**: modal.yml job=hello dry=0 (run 48263408937) ran
+  probe() on Modal (python 3.12.16, gVisor, 17 CPUs) and saved router-runs/modal/hello/48263408937/result.json.
+  Next on Modal, by data: a GPU timing job for P34 if the Kaggle fetch (PR #439) leaves the vLLM number open.
