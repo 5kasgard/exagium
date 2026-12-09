@@ -281,6 +281,24 @@ class KaggleFetchFailsSafe(unittest.TestCase):
         self.assertIn('case "$FETCH" in 0|1) ;; *)', mode["run"])
 
 
+class BenchUploadsAreScrubbed(unittest.TestCase):
+    """Q83 (register Z1-F010): an agent that held a provider key must not have its output uploaded unscrubbed. Each
+    attempt job scrubs first and uploads only if the scrub step succeeded (review of PR #448: bench3 and bench5 had
+    already removed src/, so the scrub failed and the upload went ahead)."""
+    def test_every_bench_upload_waits_for_a_successful_scrub(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows")
+        for name in ("bench.yml", "bench3.yml", "bench5.yml"):
+            steps = yaml.safe_load(open(os.path.join(root, name)))["jobs"]["attempt"]["steps"]
+            ids = [i for i, st in enumerate(steps) if st.get("id") == "scrub"]
+            ups = [i for i, st in enumerate(steps) if "upload-artifact" in str(st.get("uses", ""))]
+            self.assertEqual(len(ids), 1, name)
+            for i in ups:
+                self.assertGreater(i, ids[0], name)
+                self.assertIn("steps.scrub.outcome == 'success'", steps[i].get("if", ""), name)
+            if "rm -rf src" in open(os.path.join(root, name)).read():
+                self.assertIn("$P/scrub_key.py", steps[ids[0]]["run"], name)   # src/ is gone by then
+
+
 class TrackedJsonParses(unittest.TestCase):
     """2026-11-27: PR #252 (gpt-oss-120b via forge-agent) merged a 4,333-byte stub at audit/2026-11-17/queue.json on main.
     Its line 49 was '// ... remaining items unchanged': invalid JSON, written in place of edits to the real 1.2 MB queue,

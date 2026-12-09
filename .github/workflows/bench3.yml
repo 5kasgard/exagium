@@ -84,7 +84,7 @@ jobs:
           P="$RUNNER_TEMP/private"; mkdir -p "$P" "$RUNNER_TEMP/out/snaps"
           read base fix hidden < <(python3 -c "import json;t=[x for x in json.load(open('src/router/bench/tasks.json')) if x['id']=='$B_TASK'][0];print(t['base'],t['fix'],t['hidden_test'])")
           echo "FIX=$fix" >> "$GITHUB_ENV"; echo "HIDDEN=$hidden" >> "$GITHUB_ENV"; echo "P=$P" >> "$GITHUB_ENV"
-          cp src/router/bench/grade.py src/router/bench3/run_agent.py src/router/bench3/measure.py src/router/bench3/decide.py "src/router/bench/p2p-$fix.json" "src/router/bench/tasks/$B_TASK.md" "$P/"
+          cp src/router/bench/grade.py src/router/bench3/run_agent.py src/router/bench3/measure.py src/router/scrub_key.py src/router/bench3/decide.py "src/router/bench/p2p-$fix.json" "src/router/bench/tasks/$B_TASK.md" "$P/"
           git -C src show "$fix:record/test_record.py" > "$P/fix_test.py"
           WS="$RUNNER_TEMP/ws"; mkdir -p "$WS"; echo "WS=$WS" >> "$GITHUB_ENV"
           git -C src archive "$base" | tar -x -C "$WS"
@@ -173,8 +173,14 @@ jobs:
           gzip -9 "$O/events.jsonl"; rm -f "$O/egress.txt"
           find "$O" -type l -print -delete | head -20   # links are never uploaded (an uploader may follow them)
           echo "exit 0"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - name: scrub the provider key from what is uploaded (Q83, register Z1-F010; the agent held it in its env)
+        id: scrub
         if: always()
+        env:
+          SCRUB_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 -I "$P/scrub_key.py" "$RUNNER_TEMP/out"   # src/ was removed before the agent ran; $P holds the copy
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always() && steps.scrub.outcome == 'success'
         with:
           name: bench3-${{ matrix.task }}-${{ matrix.arm }}-r${{ matrix.rep }}
           path: ${{ runner.temp }}/out/
