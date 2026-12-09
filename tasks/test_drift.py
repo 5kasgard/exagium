@@ -81,3 +81,19 @@ class DriftTask(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnomalyTask(unittest.TestCase):
+    def test_build_matches_card(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        spec = importlib.util.spec_from_file_location("tasks_build_k192", os.path.join(here, "build.py"))
+        B = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(B)
+        card = json.load(open(os.path.join(here, "anomaly", "card.json")))
+        with tempfile.TemporaryDirectory() as out:
+            B.build_anomaly(out)
+            man = json.load(open(os.path.join(out, "anomaly", "manifest.json")))
+        self.assertEqual(man["items"], {"train": 4000, "dev": 2000, "test": 2000})
+        self.assertEqual(man["items"], card["items"])
+        self.assertEqual(man["files"], card["data"])
+        self.assertEqual(len(card["input"]["types"]), card["input"]["bytes"])
