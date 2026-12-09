@@ -154,3 +154,8 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   After merges: dispatch goedel2_shim; kaggle.yml job=prover_batch dry=0; connector-deploy; keys-probe once.
   P40 noted: owner's Kaggle-as-source point and the measured lanes; cheapest test proposed (CPU-only Kaggle metadata
   job). P16 is still owner-hold: the Kaggle point may be the owner's go; asked, not assumed.
+- 2026-12-09 10:52Z: owner merged #444-#447. Dispatched: goedel2_shim (experiment run 48284849627), Kaggle
+  prover_batch live (run 48284906811), connector-deploy (48285000744, OK: live latest_results answered via the GitHub
+  API from Cloudflare, so the rate-limit hypothesis did not bite once; the %2e%2e path is refused live), keys-probe
+  (48285004222). **K190 done**: proven 9 keys; unproven KAGGLE (public list; proven by use) and OPENML (control 412);
+  refused FIREWORKS, VAST, VULTR (401: keys rejected) and SCALEWAY (403: permission set). #448 open (owner merges).
