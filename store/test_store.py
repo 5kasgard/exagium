@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import sqlite3
 import tempfile
 import unittest
 
@@ -413,6 +414,25 @@ class SkippedReport(unittest.TestCase):
                 ])
             finally:
                 db.close()
+
+    def test_proposals_group_by_reason(self):
+        self.assertEqual(build.skipped_source("proposals:prop-1-0/result.json", "proposal not valid"),
+                         "proposals (proposal not valid)")
+        self.assertEqual(build.skipped_source("runner/results/a/x.json#p", "no mean"), "runner/results/a")
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("create table skipped(path text, reason text)")
+            db.executemany("insert into skipped values (?,?)", [
+                ("proposals:p1/result.json", "proposal not valid"), ("proposals:p2/result.json", "proposal not valid"),
+                ("proposals:p3/result.json", "no per-item scores"), ("runner/results/a/b.json", "not JSON")])
+            self.assertEqual(build.skipped_report(db), [
+                "skipped proposals (proposal not valid): 2",
+                "skipped proposals (no per-item scores): 1",
+                "skipped runner/results/a: 1",
+                "skipped total: 4",
+            ])
+        finally:
+            db.close()
 
 
 if __name__ == "__main__":

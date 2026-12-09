@@ -393,26 +393,27 @@ def derive_status(db):
     db.execute("update node set status='stubbed' where status is null")
 
 
-def skipped_source(path):
-    """The input a skipped row belongs to: a results folder or a proposal file."""
+def skipped_source(path, reason=""):
+    """The input a skipped row belongs to: a results folder, or the proposals ref with the reason (one line per
+    proposal file printed 3,784 lines on 2026-12-09, hiding which source is largest; P44 needs the 80-20)."""
     path = path.split("#", 1)[0]
     if path.startswith("runner/results/"):
         # runner/results/<folder>/<file>.json -> runner/results/<folder>
         parts = path.split("/")
         return "/".join(parts[:3]) if len(parts) >= 3 else path
-    if ":" in path and path.split(":", 1)[1].startswith("proposals/"):
-        # ref:proposals/<name>/result.json -> proposals/<name>/result.json
-        return path.split(":", 1)[1]
+    if ":" in path:
+        # <ref>:<proposal file> -> proposals (<reason>)
+        return f"proposals ({reason})" if reason else "proposals"
     return path
 
 
 def skipped_report(db):
-    """Skipped-input counts by source, then a total; one line per source as build prints it."""
+    """Skipped-input counts by source, largest first, then a total; one line per source as build prints it."""
     counts = {}
-    for path, in db.execute("select path from skipped"):
-        source = skipped_source(path)
+    for path, reason in db.execute("select path, reason from skipped"):
+        source = skipped_source(path, reason)
         counts[source] = counts.get(source, 0) + 1
-    lines = [f"skipped {source}: {n}" for source, n in sorted(counts.items())]
+    lines = [f"skipped {source}: {n}" for source, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
     return lines + [f"skipped total: {sum(counts.values())}"]
 
 
