@@ -1,0 +1,9 @@
+FAILED: prop-48235166972-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 91, in <module>
+    main()
+  File "/w/train.py", line 56, in main
+    probs[np.arange(len(yb)), yb] -= 1.0
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 16 is out of bounds for axis 0 with size 16
+
