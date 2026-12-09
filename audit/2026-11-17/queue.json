@@ -42573,7 +42573,7 @@
    "id": "K200",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-09T23:30:13Z",
@@ -42608,13 +42608,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.988; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-09T23:31:58Z",
+     "worker": "worker-48431290435",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "da41fd5747cc4ba8",
-   "work_types_at": "2026-12-09T23:30:22Z"
+   "work_types_at": "2026-12-09T23:30:22Z",
+   "claimed_by": "worker-48431290435",
+   "claimed_at": "2026-12-09T23:31:58Z",
+   "lease_until": "2026-12-10T01:31:58Z"
   },
   {
    "id": "R143",
