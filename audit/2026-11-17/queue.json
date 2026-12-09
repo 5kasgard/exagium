@@ -41497,7 +41497,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41585,6 +41585,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T02:26:04Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
