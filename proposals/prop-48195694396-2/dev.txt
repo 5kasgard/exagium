@@ -1,0 +1,15 @@
+FAILED: prop-48195694396-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    W_lin, W_fac, b = train_fm(Z_tr, y_tr, k, C, lr, L2, MAX_EPOCHS_TUNE, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in train_fm
+    g_W_lin, g_W_fac, g_b = fm_backward(z, yy, logits, W_lin, W_fac, k, C, L2)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in fm_backward
+    term2 = (pc[:, None] * (Z**2)).T @ Vc  # (k, D)
+            ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 108 is different from 64)
+
