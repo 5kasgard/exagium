@@ -73,8 +73,12 @@ def run_vllm(rec, prompts):
     work = "/kaggle/tmp/vl"
     os.makedirs("/kaggle/tmp", exist_ok=True)
     t = time.time()
-    subprocess.run([sys.executable, "-m", "venv", work], check=True)
-    subprocess.run([f"{work}/bin/pip", "install", "-q", "vllm"], check=True, timeout=1800)
+    # Kaggle's python 3.13 can not build a stdlib venv: ensurepip exits 1 (run 48214872850). uv makes the venv without
+    # ensurepip and installs into it; the image's own torch stays untouched.
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True, timeout=600)
+    subprocess.run([sys.executable, "-m", "uv", "venv", "-q", "--python", sys.executable, work], check=True, timeout=600)
+    subprocess.run([sys.executable, "-m", "uv", "pip", "install", "-q", "--python", f"{work}/bin/python", "vllm"],
+                   check=True, timeout=1800)
     rec["vllm_install_s"] = round(time.time() - t, 1)
     save(rec)
     with open("/kaggle/tmp/in.json", "w") as fh:
@@ -84,6 +88,7 @@ def run_vllm(rec, prompts):
     left = max(60, VLLM_TIMEOUT - (time.time() - t))
     p = subprocess.run([f"{work}/bin/python", "/kaggle/tmp/worker.py", "/kaggle/tmp/in.json", "/kaggle/tmp/out.json"],
                        capture_output=True, text=True, timeout=left)
+    rec["vllm_worker_rc"] = p.returncode
     if p.returncode != 0:
         raise RuntimeError(p.stderr[-3000:])
     with open("/kaggle/tmp/out.json") as fh:
