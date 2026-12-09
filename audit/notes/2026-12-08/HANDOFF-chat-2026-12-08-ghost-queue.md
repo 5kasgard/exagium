@@ -118,3 +118,8 @@ job=prover_timing dry=0; check its proofs with K147; P19 unblocked; model-tracki
 
 Open, in order: owner merges #434 and #435; dispatch experiment minif2f_lean_goedel1; rerun prover_timing for the
 vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K190 (keys-probe proof).
+- 2026-12-09 06:50Z: #434 merged; experiment minif2f_lean_goedel1 (run 48240895755): **fails**, controls right. The one
+  complete Goedel proof (amc12a_2019_p21) scored 0 in 3.95 s; cause unrecorded (score() keeps no compiler message).
+  Hypothesis: Lean/Mathlib version mismatch; next: probe() the same proof for stderr_tail. #435 and #436 merged; vLLM
+  rerun 48241052520 running; Modal dry run OK (48242777718), live probe failed on my `-w` placement (48242834876),
+  fixed in **PR #437**.
