@@ -42568,6 +42568,40 @@
    },
    "work_types_key": "b82848f685be86d5",
    "work_types_at": "2026-12-09T23:22:43Z"
+  },
+  {
+   "id": "K200",
+   "title": "Add a pure cost-per-accepted-item helper per pool to digest.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-09T23:30:13Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/source_ledger.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, add a pure function cost_per_accepted(ledgers) that takes the same per-run ledger records loop_metrics already reads and returns {pool: cost_usd_total / accepted_count} for each pool, where accepted means a landed item (PR merged or item moved to done). A pool with zero accepted items maps to None, not a division error. Keep it free of I/O and don't change loop_metrics yet. Read the ledger record shape in worker/source_ledger.py and the loop_metrics code in worker/digest.py so the field names match. Add unit tests in the Digest class of worker/test_worker.py: (a) two pools with known costs and accepted counts give the exact per-pool ratios; (b) a pool with spend and no accepted items gives None; (c) an empty input gives {}. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
