@@ -1,0 +1,9 @@
+FAILED: prop-48203370554-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 90, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    header = struct.pack("<4i2f", magic, d, K, C, GAMBDA, LAMBDA)  # GAMBDA typo? should be GAMMA
+                                                  ^^^^^^
+NameError: name 'GAMBDA' is not defined. Did you mean: 'LAMBDA'?
+
