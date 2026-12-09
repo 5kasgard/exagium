@@ -1,0 +1,15 @@
+FAILED: prop-48208505544-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    loss, grads = loss_and_grad(xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 69, in loss_and_grad
+    logits, h_seq = forward(Xb)  # we need h_seq for BPTT? Actually we need all hidden states.
+                    ^^^^^^^^^^^
+  File "/w/train.py", line 64, in forward
+    logits = h @ Who.T + bo                   # (B, C)
+             ~~^~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 65 is different from 64)
+
