@@ -93,7 +93,8 @@ class Main(unittest.TestCase):
 
     def test_push_error_stops_without_polling(self):   # review finding 2: it used to poll for 150 minutes
         rc, rec, calls = self.run_main({"push": done("Kernel push error: bad metadata")})
-        self.assertEqual((rc, rec["state"], calls), (2, "push_failed", ["push"]))
+        # tried as a token, then legacy; never polled
+        self.assertEqual((rc, rec["state"], calls), (2, "push_failed", ["push", "push"]))
 
     def test_complete_with_output_is_success(self):
         rc, rec, _ = self.run_main({"push": done(PUSH_OK), "status": [
