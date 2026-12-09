@@ -10,7 +10,9 @@ Runs one job on Kaggle's free GPUs and saves its output to `router-runs/kaggle/<
 - **Free allowance:** a floating weekly GPU quota (commonly about 30 h; Kaggle shows it in account settings) and 12 h per
   session (Kaggle notebook docs, quoted by gpuperhour.com 2026-09-21). Default accelerator `NvidiaTeslaT4` = 2 x T4,
   32 GB in all. The account must be phone-verified for GPU and internet.
-- **Keys:** repo secrets `KAGGLE_USERNAME` and `KAGGLE_API_KEY` (keys-probe: 200 on 2026-12-05, run 47499507138).
+- **Keys:** repo secrets `KAGGLE_USERNAME` and `KAGGLE_API_KEY` (holds a new-style access token; kaggle.yml also passes
+  it as `KAGGLE_API_TOKEN`). Proven by use: kaggle.yml hello run 48214614431 and prover runs. keys-probe's 200 on
+  2026-12-05 (run 47499507138) proved nothing: that list is served logged out (K190).
 - **Why Kaggle first** (free-hardware survey, 2026-12-08): it is the free option that runs long jobs unattended through an
   API. Colab's free tier has no published limits and ends non-notebook use; Hugging Face ZeroGPU gives free accounts 5
   GPU-minutes a day; Lightning AI's free credits became a one-time grant; Modal's $30 a month needs a card on file.

@@ -82,6 +82,9 @@ class T(unittest.TestCase):
         self.assertEqual((r["control_status"], r["key_proven"]), (200, False))
         self.assertFalse(r["ok"])   # K190: a server that answers 200 to anyone proves nothing
         self.assertIn("does not check the key", r["unproven"])
+        r = self.run_main("SCALEWAY_API_KEY", env, lambda req, timeout: Resp(429 if has_wrong(req) else 200))
+        self.assertEqual((r["ok"], r["control_status"]), (False, 429))
+        self.assertIn("not proven", r["unproven"])   # a rate-limited control says nothing about the endpoint
 
     def test_kaggle_sends_a_token_as_bearer_and_a_legacy_key_as_basic(self):   # K190; kagglesdk BearerAuth
         seen = []

@@ -116,8 +116,10 @@ def probe(name, key):
         out["key_proven"] = control_status in (401, 403)
         # K190: a 200 proves nothing when a wrong key also gets one (an endpoint served logged out). ok means proven.
         out["ok"] = out["key_proven"]
-        if not out["key_proven"]:
-            out["unproven"] = f"a wrong key got {control_status}: this endpoint does not check the key"
+        if not out["key_proven"]:   # review of PR #447: only a 2xx control means the endpoint ignores the key
+            out["unproven"] = (f"a wrong key got {control_status}: this endpoint does not check the key"
+                               if control_status and 200 <= control_status < 300 else
+                               f"the wrong-key control got {control_status}, not 401/403: the key is not proven")
     return out
 
 
