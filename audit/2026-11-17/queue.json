@@ -42476,6 +42476,39 @@
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #458 not merged: 100 changed lines (over 80); model verdict: reject; model: The diff also modifies experiments/test_experiments.py to add a test class, which the item did not ask for and which violates the 'changes nothing else' requirement; the script's runtime pip install via subprocess is also a further conc"
     }
    ]
+  },
+  {
+   "id": "R142",
+   "title": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K199",
+   "generated_at": "2026-12-09T23:22:27Z",
+   "research": {
+    "question": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class baseline by at least 0.03 accuracy with a statistically significant paired bootstrap margin on byte-sequence anomaly detection tasks?",
+    "queries": [
+     "linear classifier raw bytes anomaly detection majority baseline",
+     "difference features anomaly detection logistic regression time series",
+     "paired bootstrap confidence interval classification accuracy difference",
+     "byte sequence anomaly detection benchmark simple model",
+     "majority baseline anomaly detection evaluation"
+    ]
+   },
+   "touches": [
+    "research/cards/R142.md"
+   ],
+   "refs": [
+    "queue K199",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K199. Why: It determines whether published evidence supports expecting simple linear byte and difference-feature models to beat a majority baseline by a pre-registered, statistically significant margin before im",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
