@@ -42481,7 +42481,7 @@
    "id": "R142",
    "title": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K199",
    "generated_at": "2026-12-09T23:22:27Z",
@@ -42508,7 +42508,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T23:22:29Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.516; controls 0.985/0.003"
+    }
+   ]
   }
  ],
  "batches": [
