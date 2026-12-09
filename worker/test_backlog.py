@@ -34,6 +34,15 @@ class Lanes(unittest.TestCase):
         L = B.lanes({"items": [item("A", "open", kind="decision", split_tried="2026-11-24T00:00:00Z")]})
         self.assertEqual(L["A"]["lane"], "claude")
 
+    def test_free_item_naming_files_without_a_spec_says_so(self):
+        q = {"items": [item("A", "open", touches=["tasks/anomaly.py", "tasks/test_drift.py"]),
+                       item("B", "open", touches=["tasks/"]),
+                       item("C", "open", touches=["tasks/a.py"], needs="claude")]}
+        L = B.lanes(q)
+        self.assertEqual(L["A"]["why"], "no job spec, names only files: worker-sized with one?")
+        self.assertNotIn("job spec", L["B"]["why"] + L["C"]["why"])
+        self.assertTrue(B.report(q)[0].splitlines()[-1].endswith(": A"))
+
     def test_open_experiment_is_worker_work(self):
         L = B.lanes({"items": [item("A", "open", kind="test", experiment={"name": "queue_drift"}),
                                item("B", "open", kind="test", experiment={"name": "no_such_experiment"})]})
