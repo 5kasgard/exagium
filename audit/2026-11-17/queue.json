@@ -42573,7 +42573,7 @@
    "id": "K200",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-09T23:30:13Z",
@@ -42601,7 +42601,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T23:30:15Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.988; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
