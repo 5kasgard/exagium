@@ -103,3 +103,18 @@ job=prover_timing dry=0; check its proofs with K147; P19 unblocked; model-tracki
   control (queued as K190). **PR #424**: kaggle.yml also passes KAGGLE_API_TOKEN (tried first by kaggle 2.2.5);
   lane.py keeps the head of push errors. Owner: create the token at kaggle.com/settings/api, save as repo secret
   KAGGLE_API_TOKEN, phone-verify the Kaggle account; then rerun the hello probe, then prover_timing.
+
+## 2026-12-09: Kaggle lane live; first self-hosted prover numbers
+- PRs #424 and #432 merged. #432: the KAGGLE_API_KEY secret is a new-style token (37 chars), accepted only on the
+  token path; lane.py now tries the key as a token, then legacy, and records the credential's shape (never its value).
+- Free CPU probe hello (run 48214614431): complete in ~1 min. Kaggle image: python 3.13.18, transformers 5.20.2,
+  no vllm. Saved: router-runs kaggle/hello/48214614431/.
+- prover_timing (run 48214872850, T4 x2, 41 min wall): vLLM failed to start (venv ensurepip, fixed in **PR #435** with
+  uv). transformers sequential 6.0-6.8 tok/s, load 119 s; amc12a_2019_p21 full proof attempt at 6,068 tokens / 895 s;
+  the other hit the 8,192 cap. P34 rule (under ~6 min per full attempt): sequential transformers fails (~85 min per
+  32K attempt). Open: vLLM batched needs ~90 tok/s aggregate.
+- **PR #434**: experiments/minif2f_lean_goedel1.py checks the frozen outputs with the K147 checker (rule fixed first).
+- Modal: owner added a secret named modal_api_token; Modal needs MODAL_TOKEN_ID + MODAL_TOKEN_SECRET (Modal docs).
+
+Open, in order: owner merges #434 and #435; dispatch experiment minif2f_lean_goedel1; rerun prover_timing for the
+vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K190 (keys-probe proof).
