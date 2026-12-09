@@ -1,0 +1,9 @@
+FAILED: prop-48372071587-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 119, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    dW2 += L2 * W2
+    ^^^
+UnboundLocalError: cannot access local variable 'dW2' where it is not associated with a value
+
