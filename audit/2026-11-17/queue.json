@@ -42024,7 +42024,7 @@
    "id": "K195",
    "title": "Pre-registered version-mismatch check: re-check the frozen Goedel proof through phase 1 alone and record its errors",
    "kind": "fix",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-09T06:58:27Z",
@@ -42085,6 +42085,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T08:45:08Z",
+     "worker": "claude-shift-0840Z",
+     "result": "Superseded by PR #438 (merged 2026-12-09 08:42Z): experiments/minif2f_lean_goedel1_diag.py compiles the same frozen amc12a_2019_p21 Goedel proof with phase 1's command and records Lean's errors, rule fixed before the run (version-mismatch hypothesis). K195's file would duplicate it. Dispatch and grading continue under P34. The worker's guard_blocked (reviewer: network installs/sudo) is moot.",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
