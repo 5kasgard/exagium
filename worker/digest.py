@@ -123,6 +123,39 @@ LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 
 
+def _ledger_records(ledgers):
+    """Yield ledger records from the shapes facts() and loop_metrics() use, or a flat list."""
+    if isinstance(ledgers, dict):
+        for key, val in ledgers.items():
+            if isinstance(val, dict) and any(k in val for k in ("usd", "cost_usd", "accepted", "accepted_count")):
+                rec = dict(val)
+                rec.setdefault("pool", key)
+                yield rec
+            elif isinstance(val, dict):
+                for pool, rec in val.items():
+                    if isinstance(rec, dict):
+                        rec = dict(rec)
+                        rec.setdefault("pool", pool)
+                        yield rec
+    else:
+        for rec in ledgers:
+            if isinstance(rec, dict):
+                yield rec
+
+
+def cost_per_accepted(ledgers):
+    """Pure: {pool: total USD / accepted count}. A pool with no accepted items maps to None."""
+    totals = {}
+    for rec in _ledger_records(ledgers):
+        pool = rec.get("pool")
+        if pool is None:
+            continue
+        usd, accepted = totals.get(pool, (0.0, 0))
+        totals[pool] = (usd + float(rec.get("usd", rec.get("cost_usd", 0)) or 0),
+                        accepted + int(rec.get("accepted", rec.get("accepted_count", 0)) or 0))
+    return {p: (usd / accepted if accepted else None) for p, (usd, accepted) in totals.items()}
+
+
 def actor(w):
     w = str(w or "")
     return ("free worker" if w.startswith("worker-") else "Claude API tier" if w.startswith("tier-")

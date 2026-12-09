@@ -2115,3 +2115,22 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(I.net_by_group(numstat),
                          {"ops": {"added": 7, "removed": 1, "net": 6},
                           "core": {"added": 2, "removed": 0, "net": 2}})
+
+
+class DigestCostPerAccepted(unittest.TestCase):
+    def test_two_pools_with_known_costs_and_accepts(self):
+        ledgers = [
+            {"pool": "openrouter_paid", "usd": 10.0, "accepted": 2},
+            {"pool": "openrouter_paid", "usd": 5.0, "accepted": 3},
+            {"pool": "anthropic", "usd": 4.0, "accepted": 1},
+        ]
+        self.assertEqual(digest.cost_per_accepted(ledgers),
+                         {"openrouter_paid": 3.0, "anthropic": 4.0})
+
+    def test_pool_with_spend_and_no_accepted_is_none(self):
+        self.assertEqual(digest.cost_per_accepted([{"pool": "anthropic", "usd": 7.5, "accepted": 0}]),
+                         {"anthropic": None})
+
+    def test_empty_input_is_empty(self):
+        self.assertEqual(digest.cost_per_accepted([]), {})
+        self.assertEqual(digest.cost_per_accepted({}), {})
