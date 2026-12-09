@@ -139,3 +139,9 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   `∑ k ∈ s`), which is also version drift; the other two follow from it. The 0 is a Lean/Mathlib version mismatch, not a
   wrong proof. Untested: does it pass on the model's own version. Next, by cost: syntax/rename shim before scoring, or
   a pinned older-Mathlib checker. Kaggle fetch dispatched: kaggle.yml prover_timing fetch=1, run 48263621712.
+- 2026-12-09 09:15Z: **Kaggle fetch worked** (run 48263621712, no push, no GPU quota): the 48241052520 kernel had
+  completed. vLLM 0.35.0 on T4 x2 (fp16, TP=2, eager): batch of 5 at cap 8192 = 23,122 tokens in 686.5 s,
+  **33.7 tok/s aggregate**; 4 stopped, 1 hit the cap; 4/5 look like proofs. transformers 5.8-6.0 tok/s.
+  **P34 rule fails as measured**: a 32K attempt costs about 16 min vs the 6-min bar (2.7x). Unmeasured: bigger batches
+  (this one was tail-bound by one 8,192-token request) and CUDA graphs. Cheapest next test if wanted: 32-64 statements,
+  no transformers baseline (which also removes the uncapped step that overran the poll).
