@@ -1,0 +1,15 @@
+FAILED: prop-48321805345-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 199, in <module>
+    main()
+  File "/w/train.py", line 188, in main
+    weights = train_lstm(X_train, y_train, d, E, H, C, lr, EPOCHS, BATCH, SEED)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 93, in train_lstm
+    h, c, cache = lstm_forward(x_emb, h, c, Wx, Wh, b)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in lstm_forward
+    i = sigmoid(gates[:, :H])
+                          ^
+NameError: name 'H' is not defined. Did you mean: 'h'?
+
