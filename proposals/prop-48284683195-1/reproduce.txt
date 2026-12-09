@@ -1,0 +1,15 @@
+FAILED: prop-48284683195-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 157, in main
+    params, val_acc = train_model(Xtr, ytr, Xval, yval, E, H, C, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 135, in train_model
+    loss, grads = loss_and_grad(Xb, yb, params)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in loss_and_grad
+    dattn = np.einsum('ne,nle->nl', dctx, emb)
+                                          ^^^
+NameError: name 'emb' is not defined. Did you mean: 'demb'?
+
