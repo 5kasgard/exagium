@@ -1,0 +1,17 @@
+FAILED: prop-48303603178-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 150, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    tr_F = make_features(tr_X, B, GRID['max_ngram'][0])  # use first max_ngram for grid; we'll vary below
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 56, in make_features
+    buckets = extract_buckets(X[i], B, max_ngram)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in extract_buckets
+    h = fnv1a_32(seq[s:s + l])
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in fnv1a_32
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
