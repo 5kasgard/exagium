@@ -22,8 +22,10 @@ import records  # noqa: E402
 import tasks as T  # noqa: E402  (transfer/tasks.py)
 sys.path.insert(0, HERE)
 import drift  # noqa: E402  (tasks/drift.py)
+import anomaly  # noqa: E402  (tasks/anomaly.py)
 
 OPTDIGITS_TES = ("loop/task/optdigits.tes", "6ebb3d2fee246a4e99363262ddf8a00a3c41bee6014c373ed9d9216ba7f651b8")
+ANOMALY = dict(seed=2027, n=8000, length=64, rate=0.1)   # queue P3/K192: iid windows, rows 0-3999 train, 4000-5999 dev, rest test
 DRIFT = dict(seed=2026, n=8000, dim=16, segments=4)   # queue K88: stream order kept, train blocks 0-1, dev 2, test 3
 SAT = dict(n=50, ratio=4.2, k=3, seeds={"train": 101, "dev": 102, "test": 103},
            counts={"train": 100, "dev": 200, "test": 200})
@@ -113,6 +115,15 @@ def build_drift(out):
                         "test": rec(X[3 * b:], y[3 * b:])})
 
 
+def build_anomaly(out):
+    """Anomaly windows (tasks/anomaly.py, K192): rows are independent, so the split is by row order: train 4000,
+    dev 2000, test 2000. One byte per sample in, the label (1 = an injected anomaly) as the key."""
+    X, y = anomaly.generate(ANOMALY["seed"], ANOMALY["n"], ANOMALY["length"], ANOMALY["rate"])
+    rec = lambda A, v: ([bytes(r) for r in A], [bytes([int(t)]) for t in v])
+    save(out, "anomaly", {"train": rec(X[:4000], y[:4000]), "dev": rec(X[4000:6000], y[4000:6000]),
+                          "test": rec(X[6000:], y[6000:])})
+
+
 def build_minif2f(out, cache, with_verifier=True):
     """queue K123: miniF2F's Metamath statements (openai 4e433ff; 2 not well-formed left out), dev = its valid split,
     test = its test split, train = set.mm's proved theorems (K128); each input is the statement with its proof replaced by '?', keys are
@@ -163,6 +174,8 @@ def main():
         build_sat(a.out)
     if "drift" in a.only:
         build_drift(a.out)
+    if "anomaly" in a.only:   # not in the default list yet: no runner job scores it until its baseline experiment holds
+        build_anomaly(a.out)
     if "minif2f" in a.only:   # not in the default list: it needs cargo to build the verifier
         build_minif2f(a.out, a.cache)
     if "minif2f_lean" in a.only:   # not in the default list: it installs a Lean toolchain and Mathlib's cache

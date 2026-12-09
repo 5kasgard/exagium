@@ -1,0 +1,113 @@
+{
+ "task": "anomaly",
+ "kind": "label",
+ "description": "anomaly windows: 64-sample noisy sinusoids quantized to bytes; 10% carry one injected spike, level shift or frequency change (tasks/anomaly.py, seed 2027)",
+ "input": {
+  "bytes": 64,
+  "meaning": "64 samples in time order, (x+4)/8*255 rounded and clipped to 0..255",
+  "types": [
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal",
+   "ordinal"
+  ]
+ },
+ "output": {
+  "max_len": 1,
+  "meaning": "the label, one byte 0..1 (1 = the window carries an injected anomaly)"
+ },
+ "classes": 2,
+ "checker": "label",
+ "metric": "accuracy",
+ "baselines": [
+  "majority"
+ ],
+ "floor": "majority",
+ "sources": [
+  "tasks/anomaly.py seed 2027 (n 8000, length 64, rate 0.1; tasks/build.py ANOMALY)"
+ ],
+ "splits": {
+  "train": "rows 0..3999, seen by train.py",
+  "dev": "rows 4000..5999, scored by the runner, never trained on",
+  "test": "rows 6000..7999, scored only under a ledger plan (test_gate)"
+ },
+ "test_gate": "plan",
+ "items": {
+  "dev": 2000,
+  "test": 2000,
+  "train": 4000
+ },
+ "data": {
+  "dev.in": "a34dded610e7746b53f39997dc301e64981b0d2279cf67dedd1a76ea98e76bd8",
+  "dev.key": "07c1c6713dada012eb43a6186733980a21378da4abebf05935b534ddb1f552fb",
+  "test.in": "272e9645cd43e112e13a33ad28f7069adf35e863aca14e251271ea3638f5f9d8",
+  "test.key": "ea61727efbc0ae8838f4fc5f6a66afa7c8b8713ac9f6d2b41f467baa7c0e8188",
+  "train.in": "f85cfc75f48eb1391b7877378bd5216e852e16692eec2fde1519c228d5a9c617",
+  "train.key": "f0808fe1f676a01c2f5999efaf69e1a33c2d5af29991d84b7387b52cd106520c"
+ },
+ "label_rates": {
+  "train": 0.0948,
+  "dev": 0.105,
+  "test": 0.1055
+ }
+}
