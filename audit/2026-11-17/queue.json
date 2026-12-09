@@ -41256,7 +41256,7 @@
    "id": "R137",
    "title": "What evidence exists that giving an LLM code reviewer explicit repository import-path context reduces false-positive rejections for predicted import or test fai",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K191",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41342,6 +41342,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T02:25:29Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Does adding dependency or call-graph context from the repository to an LLM prompt reduce false alarms on code changes flagged for failing tests, while keeping recall on changes that really break the bui",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
