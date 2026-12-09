@@ -60,9 +60,38 @@ def pushed(push_stdout):
     return "push error" not in push_stdout.lower() and "successfully pushed" in push_stdout.lower()
 
 
+ENV = None   # the environment the CLI runs with; set by choose_auth() once the push shows which credential works
+
+
+def shape(value):
+    """What kind of credential a value looks like, without revealing it: Kaggle's legacy keys are 32 hex characters;
+    newer API tokens are not (an assumption from the legacy kaggle.json format, recorded with the outcome)."""
+    v = value or ""
+    if not v:
+        return "empty"
+    kind = "legacy-like (32 hex)" if re.fullmatch(r"[0-9a-f]{32}", v) else "token-like"
+    return f"{kind}, {len(v)} chars"
+
+
+def auth_envs(environ):
+    """Environments to try, in order. kaggle 2.2.5 tries KAGGLE_API_TOKEN first and, when Kaggle does not accept it as a
+    token, falls back to the legacy USERNAME + KEY pair (kaggle_api_extended.py authenticate). A new-style token saved
+    in the KAGGLE_API_KEY secret works only on the token path, so the key is also offered as a token."""
+    base = dict(environ)
+    out = []
+    if base.get("KAGGLE_API_TOKEN"):
+        out.append(("token", base))
+    elif base.get("KAGGLE_KEY"):
+        out.append(("key-as-token", {**base, "KAGGLE_API_TOKEN": base["KAGGLE_KEY"]}))
+    if base.get("KAGGLE_KEY"):
+        legacy = {k: v for k, v in base.items() if k != "KAGGLE_API_TOKEN"}
+        out.append(("legacy", legacy))
+    return out
+
+
 def kaggle(*args, timeout=120):
     try:
-        return subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout)
+        return subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout, env=ENV)
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(args, 124, "", f"timed out after {timeout}s")
 
@@ -101,7 +130,17 @@ def main(argv):
         return code
 
     args = ["kernels", "push", "-p", kdir, "-t", str(a.timeout)] + (["--accelerator", a.accelerator] if a.accelerator != "none" else [])
-    r = kaggle(*args, timeout=300)
+    global ENV
+    rec["credential_shapes"] = {k: shape(os.environ.get(k)) for k in ("KAGGLE_API_TOKEN", "KAGGLE_KEY")}
+    rec["auth_tried"] = []
+    for mode, env in auth_envs(os.environ):
+        ENV = env
+        r = kaggle(*args, timeout=300)
+        rec["auth_tried"].append(mode)
+        if r.returncode == 0 and pushed(r.stdout):
+            break   # accepted. Any failure moves on: a refused token can also surface as a 401 traceback, not text
+    rec["auth"] = rec["auth_tried"][-1]
+    print("credentials:", rec["credential_shapes"], "tried:", rec["auth_tried"])
     full = (r.stdout + r.stderr).strip()
     rec["push"] = full if len(full) <= 1200 else full[:600] + " ... " + full[-600:]   # the cause is often in the first line
     print(rec["push"])

@@ -93,7 +93,8 @@ class Main(unittest.TestCase):
 
     def test_push_error_stops_without_polling(self):   # review finding 2: it used to poll for 150 minutes
         rc, rec, calls = self.run_main({"push": done("Kernel push error: bad metadata")})
-        self.assertEqual((rc, rec["state"], calls), (2, "push_failed", ["push"]))
+        # tried as a token, then legacy; never polled
+        self.assertEqual((rc, rec["state"], calls), (2, "push_failed", ["push", "push"]))
 
     def test_complete_with_output_is_success(self):
         rc, rec, _ = self.run_main({"push": done(PUSH_OK), "status": [
@@ -128,6 +129,50 @@ class Main(unittest.TestCase):
                 mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u", "KAGGLE_API_TOKEN": "t"}, clear=True), \
                 mock.patch.object(K, "kaggle", lambda *a, **k: done("Kernel push error: x")):
             self.assertEqual(K.main(["hello", d, "--accelerator", "none"]), 2)   # got past the credential check
+
+    def test_key_secret_is_tried_as_token_first_then_legacy(self):   # run 48213413191: key refused on the legacy path
+        envs = K.auth_envs({"KAGGLE_USERNAME": "u", "KAGGLE_KEY": "abc"})
+        self.assertEqual([m for m, _ in envs], ["key-as-token", "legacy"])
+        self.assertEqual(envs[0][1]["KAGGLE_API_TOKEN"], "abc")
+        self.assertNotIn("KAGGLE_API_TOKEN", envs[1][1])
+        self.assertEqual([m for m, _ in K.auth_envs({"KAGGLE_API_TOKEN": "t", "KAGGLE_KEY": "k"})], ["token", "legacy"])
+        self.assertEqual([m for m, _ in K.auth_envs({"KAGGLE_API_TOKEN": "t"})], ["token"])
+
+    def test_falls_back_to_legacy_only_on_an_auth_refusal(self):
+        seen = []
+
+        def fake(*a, timeout=120):
+            seen.append(K.ENV.get("KAGGLE_API_TOKEN"))
+            return done("Authentication required to call the Kaggle API." if K.ENV.get("KAGGLE_API_TOKEN") else PUSH_OK)
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u", "KAGGLE_KEY": "k"}, clear=True), \
+                mock.patch.object(K, "kaggle", fake), mock.patch.object(K.time, "sleep", lambda s: None):
+            K.main(["hello", d, "--accelerator", "none", "--wait", "0"])
+            rec = json.loads(Path(d, "run.json").read_text())
+        self.assertEqual(seen[:2], ["k", None])   # token path first, then legacy
+        self.assertEqual((rec["auth_tried"], rec["auth"]), (["key-as-token", "legacy"], "legacy"))
+
+    def test_a_traceback_on_the_token_path_still_falls_back(self):
+        def fake(*a, timeout=120):
+            if K.ENV.get("KAGGLE_API_TOKEN"):
+                return done("", 1, "Traceback ...\nrequests.exceptions.HTTPError: 401 Client Error: Unauthorized")
+            return done("Kernel push error: Notebook not found")   # legacy accepted, push itself refused
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"KAGGLE_USERNAME": "u", "KAGGLE_KEY": "k"}, clear=True), \
+                mock.patch.object(K, "kaggle", fake):
+            self.assertEqual(K.main(["hello", d, "--accelerator", "none"]), 2)
+            rec = json.loads(Path(d, "run.json").read_text())
+        self.assertEqual((rec["auth_tried"], rec["state"]), (["key-as-token", "legacy"], "push_failed"))
+        self.assertIn("Notebook not found", rec["push"])   # the last attempt's output is the one recorded
+
+    def test_shape_never_reveals_the_value(self):
+        secret = "0123456789abcdef0123456789abcdef"
+        self.assertEqual(K.shape(secret), "legacy-like (32 hex), 32 chars")
+        self.assertNotIn(secret, K.shape(secret))
+        self.assertEqual(K.shape("KGAT_xyz"), "token-like, 8 chars")
+        self.assertEqual(K.shape(None), "empty")
 
     def test_long_push_output_keeps_its_first_line(self):   # run 48179564134 kept only the tail of the auth help
         long = "Authentication required to call the Kaggle API.\n" + "x" * 3000
