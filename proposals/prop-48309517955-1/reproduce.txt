@@ -1,0 +1,15 @@
+FAILED: prop-48309517955-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 95, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    rows, cols = featurize(X, d)
+                 ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 40, in featurize
+    bucket = hash_ngram(p, ctx[p:p+L])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 29, in hash_ngram
+    h ^= b; h = (h * FNV_PRIME) & 0xFFFFFFFF
+    ^^^^^^
+OverflowError: Python integer 84696351 out of bounds for uint8
+
