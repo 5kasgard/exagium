@@ -173,3 +173,7 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   (owner-only). Next, worst-first: close the guard wall (App workflows:write or a self-merge path for workflow PRs
   behind the same tests), then free-first capability discovery with a "needs paid/needs credential/needs verify"
   signal surfaced to the owner. Agent identity partly exists already (forge-act, worker/ledger Apps, CHAT_OWNER_EMAIL).
+- 2026-12-09 12:50Z: #450 (Scaleway name), #451 (autonomy_7d) merged. **prover_batch run 48284906811**: 32 statements,
+  vLLM 87.2 tok/s aggregate (install 69s, load 211s, wall 1634s; 9/32 hit cap; 26/32 look like proofs). P34 90-tok/s
+  rule FAILS by 3%. 2.6x the batch-of-5. Levers untested: CUDA graphs (was eager), cap tuned to the tail, bigger batch.
+  P34 now: free T4 self-host is at break-even cost and ~1 of 5 proofs verify as written (goedel2_shim 48284849627).
