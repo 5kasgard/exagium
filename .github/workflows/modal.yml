@@ -1,0 +1,111 @@
+# The Forge's Modal lane (owner 2026-12-09): run one modal_lane/jobs/<job>.py with `modal run` and save its result to
+# router-runs/modal/<job>/<run id>/. Modal bills per second against the account's monthly credit, so every job
+# function names a timeout (modal_lane/test_jobs.py) and job=hello is the cheap first probe (one small CPU container).
+# Live only when dry is exactly 0; anything else compiles the job without contacting Modal. The Modal token is in one
+# step's env only; the record job holds no key.
+name: modal
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "modal_lane/jobs/<job>.py"
+        required: true
+      dry:
+        description: "0 = run on Modal (spends credit); anything else = compile only"
+        default: "1"
+permissions: {}
+concurrency:
+  group: modal-${{ github.event.inputs.job }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60   # a guess for probes and short jobs; raise per job when one needs longer
+    permissions:
+      contents: read
+    outputs:
+      live: ${{ steps.mode.outputs.live }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: mode, inputs and pause switch
+        id: mode
+        env:
+          JOB: ${{ github.event.inputs.job }}
+          DRY: ${{ github.event.inputs.dry }}
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          case "$JOB" in *[!a-z0-9_]*|"") echo "bad job"; exit 1 ;; esac
+          [ -f "modal_lane/jobs/$JOB.py" ] || { echo "no modal_lane/jobs/$JOB.py"; exit 1; }
+          mkdir -p out
+          live=0; [ "$DRY" = 0 ] && live=1
+          if [ "$live" = 1 ] && { [ -f worker/PAUSE ] || timeout 60 gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1; }; then
+            echo "paused by worker/PAUSE"; echo '{"state": "paused"}' > out/run.json; live=paused
+          fi
+          echo "live=$live" >> "$GITHUB_OUTPUT"
+      - name: install the modal client in a venv (the runner's python3.12 refuses pip --user, PEP 668)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mv"
+          "$RUNNER_TEMP/mv/bin/pip" install -q modal==1.7.0
+      - name: dry run (compile and import the job; Modal is not contacted)
+        if: steps.mode.outputs.live == '0'
+        env:
+          JOB: ${{ github.event.inputs.job }}
+        run: |
+          "$RUNNER_TEMP/mv/bin/python" -c "import runpy,sys; runpy.run_path(sys.argv[1], run_name='forge_dry')" "modal_lane/jobs/$JOB.py"
+          echo '{"state": "dry"}' > out/run.json
+      - name: run on Modal
+        if: steps.mode.outputs.live == '1'
+        env:
+          JOB: ${{ github.event.inputs.job }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          t0=$(date +%s); rc=0
+          timeout 3300 "$RUNNER_TEMP/mv/bin/modal" run -q "modal_lane/jobs/$JOB.py" -w out/result.json > out/modal.log 2>&1 || rc=$?
+          tail -c 3000 out/modal.log
+          state=complete; [ "$rc" = 0 ] || state=failed; [ "$rc" = 124 ] && state=timeout
+          printf '{"state": "%s", "exit": %s, "wall_s": %s}\n' "$state" "$rc" "$(( $(date +%s) - t0 ))" > out/run.json
+          cat out/run.json; [ -s out/result.json ] && head -c 3000 out/result.json && echo
+          exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with:
+          name: modal
+          path: out/
+  record:
+    needs: run
+    if: always() && needs.run.outputs.live == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # router-runs only; no job code runs here
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0  # zizmor: ignore[artipacked] pushes results with the checkout token; no artifact uploaded
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        continue-on-error: true
+        with:
+          name: modal
+          path: out
+      - name: save the output to router-runs
+        env:
+          JOB: ${{ github.event.inputs.job }}
+        run: |
+          case "$JOB" in *[!a-z0-9_]*|"") echo "bad job"; exit 1 ;; esac
+          test -s out/run.json || { echo "no run.json: the run job ended before recording; nothing to save"; exit 1; }
+          git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
+          git fetch -q origin router-runs && git worktree add -q --detach "$RUNNER_TEMP/rr" FETCH_HEAD
+          d="$RUNNER_TEMP/rr/modal/$JOB/$GITHUB_RUN_ID"; mkdir -p "$d"
+          for f in out/run.json out/result.json out/modal.log; do   # Modal output is untrusted data: copied, never run
+            [ -f "$f" ] || continue
+            [ "$(stat -c %s "$f")" -le 2000000 ] || { echo "$(basename "$f") exceeds 2 MB: skipped"; continue; }   # experiment.yml's per-file cap
+            cp "$f" "$d/"
+          done
+          cd "$RUNNER_TEMP/rr" && git add modal && git commit -qm "modal $JOB (run $GITHUB_RUN_ID)"
+          for i in 1 2 3; do   # commit once, then retry only the push
+            git push -q origin HEAD:router-runs && exit 0
+            git fetch -q origin router-runs && git rebase -q FETCH_HEAD || true
+          done
+          echo "could not save to router-runs"; exit 1
