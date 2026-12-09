@@ -56,6 +56,17 @@ class Build(unittest.TestCase):
             self.assertTrue(meta["is_private"] and meta["enable_gpu"] and meta["enable_internet"])
             self.assertEqual(meta["machine_shape"], "NvidiaTeslaT4")
 
+    def test_prover_batch_reuses_the_timing_script(self):   # script.py is a link: one script, two inputs
+        with tempfile.TemporaryDirectory() as d:
+            inp = Path(d, "in.json"); inp.write_text(json.dumps({"statements": [], "max_new_tokens": 8,
+                                                                 "transformers_n": 0}))
+            meta = K.build("prover_batch", os.path.join(d, "k"), "u", "NvidiaTeslaT4", str(inp))
+            code = Path(d, "k", "script.py").read_text()
+        self.assertEqual(meta["id"], "u/forge-prover-batch")   # its own kernel: never replaces a prover_timing run
+        compile(code, "script.py", "exec")
+        self.assertIn('INPUT.get("transformers_n"', code)
+        self.assertIn("max_time=left", code)   # every baseline attempt is capped by the job's budget
+
     def test_accelerator_none_is_a_cpu_kernel(self):
         with tempfile.TemporaryDirectory() as d:
             meta = K.build("hello", os.path.join(d, "k"), "u", "none")

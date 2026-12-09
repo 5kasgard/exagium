@@ -19,9 +19,14 @@ PROMPT = ("Complete the following Lean 4 code:\n\n```lean4\n{}```\n\n"   # the m
           "Before producing the Lean 4 code to formally prove the given theorem, provide a detailed proof plan "
           "outlining the main proof steps and strategies.\nThe plan should highlight key ideas, intermediate lemmas, "
           "and proof structures that will guide the construction of the final formal proof.")
-VLLM_TIMEOUT = 3000   # s for install + load + generate; a guess that leaves the transformers baseline its share of 7200
-TRANSFORMERS_N = 2    # sequential attempts: two give per-attempt cost; five at ~10-15 tok/s (a guess for fp16 8B split
-                      # over two T4s) could take over an hour and overrun the 7200 s kernel limit
+# Defaults, each overridable from the input (prover_batch sets its own):
+VLLM_TIMEOUT = INPUT.get("vllm_timeout", 3000)   # s for install + load + generate; a guess (run 48263621712 used 947 s)
+TRANSFORMERS_N = INPUT.get("transformers_n", 2)  # sequential attempts: two give per-attempt cost
+# The kernel's -t limit did not stop run 48241052520: it ran past 8,400 s because the baseline had no cap (2 x 8,192
+# tokens at 5.8-6.0 tok/s = 1,402 s + 1,362 s, run 48263621712). So the whole job now ends by its own budget, and each
+# transformers attempt gets generate(max_time=) of what is left.
+BUDGET_S = INPUT.get("budget_s", 6600)            # guess: inside lane.py's 8,400 s poll with room for install and save
+T0 = time.time()
 
 
 def save(rec, proofs=None):
@@ -105,18 +110,24 @@ def run_transformers(rec, names, prompts, proofs):
     rec["transformers"]["load_s"] = round(time.time() - t, 1)
     save(rec)
     for name, p in list(zip(names, prompts))[:TRANSFORMERS_N]:   # one at a time: per-attempt cost
+        left = BUDGET_S - (time.time() - T0)
+        if left < 120:
+            rec["transformers"]["stopped"] = f"budget: {round(left)} s left of {BUDGET_S}"
+            break
         # text first, then tokenize: apply_chat_template's return type changed in transformers 5 (return_dict=True)
         text = tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
         ids = tok(text, return_tensors="pt")["input_ids"].to(model.device)
         t = time.time()
-        out = model.generate(ids, max_new_tokens=INPUT["max_new_tokens"], do_sample=True, temperature=0.6, top_p=0.95)
+        out = model.generate(ids, max_new_tokens=INPUT["max_new_tokens"], do_sample=True, temperature=0.6, top_p=0.95,
+                             max_time=left)
         dt = time.time() - t
         new = out[0][ids.shape[1]:]
         txt = tok.decode(new, skip_special_tokens=True)
         n = int(new.shape[0])
         rec["transformers"]["per_statement"].append(
             {"name": name, "tokens": n, "seconds": round(dt, 1), "tokens_per_s": round(n / dt, 2) if dt else None,
-             "hit_cap": n >= INPUT["max_new_tokens"], "looks_like_proof": looks_like_proof(txt)})
+             "hit_cap": n >= INPUT["max_new_tokens"], "hit_time": dt >= left - 1,
+             "looks_like_proof": looks_like_proof(txt)})
         proofs.append({"engine": "transformers", "name": name, "output": txt})
         save(rec, proofs)   # after every attempt
 
@@ -145,6 +156,10 @@ def main():
     except Exception:   # noqa: BLE001 - recorded; the transformers baseline still runs
         rec["errors"].append({"engine": "vllm", "trace": traceback.format_exc()[-3000:]})
         save(rec, proofs)
+    if TRANSFORMERS_N <= 0:
+        save(rec, proofs)
+        print(json.dumps({k: v for k, v in rec.items() if k != "errors"}, indent=1)[:4000])
+        return
     try:
         run_transformers(rec, names, prompts, proofs)
     except Exception:   # noqa: BLE001
