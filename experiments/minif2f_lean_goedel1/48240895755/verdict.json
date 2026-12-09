@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_goedel1",
+ "plan": "Why: P34's rule keeps the Lean domain if a free model's proofs check. Kaggle run 48214872850 (kaggle.yml, job prover_timing; T4 x2, fp16, transformers 5.20.2; vLLM did not start) gave Goedel-Prover-V2-8B (Apache-2.0) two attempts on fixed miniF2F dev statements at 8,192 new tokens: amc12a_2019_p21 ended with a lean4 block after 6,068 tokens (895 s); mathd_numbertheory_24.variants.digits hit the cap (1,367 s) with no proof. Method: the frozen outputs (experiments/data, sha256 above) are checked as they are; from each output's last lean4 block the proof is the text after the first ':= by' of the theorem with the statement's name, dedented; lemmas the model put before the theorem are dropped (the checker composes only the trusted statement and the body). Each body goes through check.py's score() (K147: jailed compile, then SafeVerify against the trusted statement). Controls on test's mathd_numbertheory_66: its shipped proof must score 1 and 'sorry' 0. Rule, fixed before the run: invalid if the build fails, the data's sha256 differs or a control is wrong; holds if at least one model proof scores 1, else fails. Reported: per statement the extracted body's length, whether extraction worked, and the score. This is one dev statement from one sampled attempt: a first signal, not P34's held-out test.",
+ "file": "experiments/minif2f_lean_goedel1.py",
+ "file_commit": "df77117c8e21a67776f1c24a3dcdd09f457c83a3 2026-12-09T16:03:51+10:00",
+ "content_sha256": "37036218c4fda2e3c01ab2a0d996801a93c1b9ebb023322cef0ccb72ebc443f5",
+ "started": "2026-12-09T06:05:18Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "0 of 2 model outputs pass the K147 checker (controls right): {'transformers:amc12a_2019_p21': (True, 0), 'transformers:mathd_numbertheory_24.variants.digits': (True, 0)}"
+ },
+ "finished": "2026-12-09T06:17:42Z"
+}
