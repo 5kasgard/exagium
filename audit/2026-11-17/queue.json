@@ -40870,7 +40870,7 @@
    "id": "K187",
    "title": "Make store/build.py report its skipped inputs by source",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40937,6 +40937,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T08:49:18Z",
+     "worker": "claude-shift-0840Z",
+     "result": "PR #422 merged (squash 4d83633f2) by the Claude tier: diff read; one change added: proposals grouped by reason, largest first (per-file lines printed 3,784 lines on the real build). store tests 25 OK, unit green. Real build 2026-12-09: skipped 3849 = proposals not valid 1930, no per-item scores 1707 (K188's target), not scored 139, results folders 73.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
