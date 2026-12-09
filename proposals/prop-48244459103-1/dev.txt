@@ -1,0 +1,12 @@
+FAILED: prop-48244459103-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    grads = backward(Xb, yb, scores, relu_out, pool_out, x_emb, pad)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 97, in backward
+    g_conv_w[f, :, k] = pad[:, k:k+d, :].transpose(0, 2, 1) @ g_relu[:, f, :]
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 64 is different from 16)
+
