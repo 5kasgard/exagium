@@ -42016,7 +42016,7 @@
    "id": "K195",
    "title": "Pre-registered version-mismatch check: re-check the frozen Goedel proof through phase 1 alone and record its errors",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-09T06:58:27Z",
@@ -42047,7 +42047,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T06:58:29Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.935; controls 0.996/0.003"
+    }
+   ]
   },
   {
    "id": "K196",
