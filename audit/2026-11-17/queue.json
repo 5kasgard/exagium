@@ -40951,7 +40951,7 @@
    "id": "K188",
    "title": "Ingest per-item proposal outputs into the store",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -40970,7 +40970,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py, read the per-item outputs of proposals (the 1,703 K125 records, as written by runner/proposals/peritem.py) and add them to the store so they are no longer counted as skipped. Rebuild from the ledger and results only, with no hand edits. Add a known-answer test in store/test_store.py: a fixture with one known proposal output must appear in the store with its exact item id, part, and cost, and must not appear in the skipped report.",
+   "next": "In store/build.py, read the per-item outputs of proposals (the 1,703 K125 records, as written by runner/proposals/peritem.py) and add them to the store so they are no longer counted as skipped. Rebuild from the ledger and results only, with no hand edits. Add a known-answer test in store/test_store.py: a fixture with one known proposal output must appear in the store with its exact item id, part, and cost, and must not appear in the skipped report. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -41018,6 +41018,12 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T02:25:54Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #427 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The diff adds an ir_per_item fallback from peritem data that changes the cost value written to the measure table for all proposals, not just the 1,703 K125 records, and the item neve"
     }
    ],
    "work_types": {
