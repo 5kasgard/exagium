@@ -41288,7 +41288,17 @@
    },
    "work_types_key": "6976e78bec1206ca",
    "work_types_at": "2026-12-08T23:07:09Z",
-   "split_tried": "2026-12-08T23:17:40Z"
+   "split_tried": "2026-12-08T23:17:40Z",
+   "runs": [
+    {
+     "at": "2026-12-09T08:57:41Z",
+     "worker": "claude-shift-0840Z",
+     "result": "Claude tier: test step 1 built. PR #441 (non-guard): router/review/k191-reviewer-context freeze.py + cases.json (a=8 refuted: K186 K177 K172 K166 K164 K159 K116 K115, matching the 12-08 script count; b=11 failed-test rejects; c=10 approvals) + probe.py + PLAN.md with the rule fixed before any call; tests in experiments/test_experiments.py. Route changed from experiments/ (keyless) to decisions-probe.yml review:<dir>, which needs GROQ_API_KEY: PR #442 (owner-only: guard-merge). Next: after #441 and #442 merge, dispatch checker=review:k191-reviewer-context; at most 40 calls a dispatch (Groq 200K tokens/day), commit rows.jsonl between dispatches; act on probe.decide's verdict.",
+     "outcome": "decide_open",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K192",
