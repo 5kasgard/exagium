@@ -1,0 +1,67 @@
+{
+ "model": "Goedel-LM/Goedel-Prover-V2-8B",
+ "max_new_tokens": 8192,
+ "n": 5,
+ "errors": [],
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "vllm_install_s": 65.3,
+ "vllm_worker_rc": 0,
+ "vllm": {
+  "vllm": "0.35.0",
+  "torch": "2.14.0+cu130",
+  "load_s": 195.3,
+  "batch_wall_s": 686.5,
+  "per_request": [
+   {
+    "tokens": 6484,
+    "finished": "stop"
+   },
+   {
+    "tokens": 4556,
+    "finished": "stop"
+   },
+   {
+    "tokens": 2776,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1114,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   }
+  ],
+  "tokens": 23122,
+  "batched_tokens_per_s": 33.7,
+  "hit_cap": 1,
+  "looks_like_proof": 4
+ },
+ "transformers": {
+  "version": "5.20.2",
+  "torch": "2.11.0+cu130",
+  "per_statement": [
+   {
+    "name": "amc12a_2019_p21",
+    "tokens": 8192,
+    "seconds": 1402.5,
+    "tokens_per_s": 5.84,
+    "hit_cap": true,
+    "looks_like_proof": true
+   },
+   {
+    "name": "mathd_numbertheory_24.variants.digits",
+    "tokens": 8192,
+    "seconds": 1361.6,
+    "tokens_per_s": 6.02,
+    "hit_cap": true,
+    "looks_like_proof": false
+   }
+  ],
+  "load_s": 21.8
+ }
+}
