@@ -1,0 +1,138 @@
+{
+ "build_min": 4.89,
+ "controls": {
+  "shipped_66": 1,
+  "sorry": 0,
+  "shimmed_shipped_66": 1,
+  "stale_raw": 0,
+  "stale_shimmed": 1
+ },
+ "controls_expected": {
+  "shipped_66": 1,
+  "sorry": 0,
+  "shimmed_shipped_66": 1,
+  "stale_raw": 0,
+  "stale_shimmed": 1
+ },
+ "items": {
+  "48214872850:transformers:amc12a_2019_p21": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": false,
+   "dropped": [
+    "Real.sqrt_eq_iff_sq_eq"
+   ],
+   "rounds": 2,
+   "last_errors": [
+    "/w/sub.lean:51:4: error: Tactic `simp` failed with a nested error:",
+    "/w/sub.lean:84:2: error: (deterministic) timeout at `\u00abtactic execution\u00bb`, maximum number of heartbeats (200000) has been reached"
+   ],
+   "unknown_left": [],
+   "changed": true
+  },
+  "48214872850:transformers:mathd_numbertheory_24.variants.digits": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": true,
+   "dropped": [],
+   "rounds": 1,
+   "last_errors": [],
+   "unknown_left": [],
+   "changed": false
+  },
+  "48263621712:vllm:amc12a_2019_p21": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": false,
+   "dropped": [],
+   "rounds": 1,
+   "last_errors": [
+    "error: phase-1 compile timed out"
+   ],
+   "unknown_left": [],
+   "changed": true
+  },
+  "48263621712:vllm:mathd_numbertheory_24.variants.digits": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": false,
+   "dropped": [],
+   "rounds": 1,
+   "last_errors": [
+    "/w/sub.lean:17:8: error: Tactic `rfl` failed: Expected the goal to be a binary relation",
+    "/w/sub.lean:22:8: error: Tactic `rfl` failed: Expected the goal to be a binary relation",
+    "/w/sub.lean:27:8: error: Tactic `rfl` failed: Expected the goal to be a binary relation"
+   ],
+   "unknown_left": [],
+   "changed": false
+  },
+  "48263621712:vllm:amc12b_2004_p3": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": false,
+   "dropped": [],
+   "rounds": 1,
+   "last_errors": [
+    "/w/sub.lean:28:16: error(lean.unknownIdentifier): Unknown constant `Nat.pow_le_pow_of_le_right`",
+    "/w/sub.lean:40:16: error(lean.unknownIdentifier): Unknown constant `Nat.pow_le_pow_of_le_right`",
+    "/w/sub.lean:48:46: error: No goals to be solved",
+    "/w/sub.lean:48:46: error: No goals to be solved",
+    "/w/sub.lean:48:46: error: No goals to be solved"
+   ],
+   "unknown_left": [
+    "Nat.pow_le_pow_of_le_right"
+   ],
+   "changed": false
+  },
+  "48263621712:vllm:mathd_numbertheory_458": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 1,
+   "shimmed": 1,
+   "has_sorry": false,
+   "dropped": [],
+   "rounds": 1,
+   "last_errors": [],
+   "unknown_left": [],
+   "changed": false
+  },
+  "48263621712:vllm:mathd_algebra_323": {
+   "in_dev": true,
+   "extracted": false,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": false
+  },
+  "48263621712:transformers:amc12a_2019_p21": {
+   "in_dev": true,
+   "extracted": true,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": true,
+   "dropped": [],
+   "rounds": 1,
+   "last_errors": [],
+   "unknown_left": [],
+   "changed": false
+  },
+  "48263621712:transformers:mathd_numbertheory_24.variants.digits": {
+   "in_dev": true,
+   "extracted": false,
+   "raw": 0,
+   "shimmed": 0,
+   "has_sorry": false
+  }
+ },
+ "raw_proved": 1,
+ "shim_rescued": 0
+}
