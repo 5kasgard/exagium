@@ -1,0 +1,9 @@
+FAILED: prop-48426246109-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 180, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    grad_W_o = attn_out.transpose(0, 2, 1).reshape(-1, D).T @ grad_attn_out.reshape(-1, D)
+               ^^^^^^^^
+NameError: name 'attn_out' is not defined
+
