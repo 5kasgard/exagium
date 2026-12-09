@@ -1,0 +1,15 @@
+FAILED: prop-48262810144-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 176, in <module>
+    main()
+  File "/w/train.py", line 150, in main
+    params, acc = train_model(X_tr, y_tr, X_te, y_te, H, lr, EPOCHS_TUNE, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 120, in train_model
+    grads = rnn_backward(embed, W_hh, b_h, W_hy, b_y, X_batch, y_batch, h, logits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 59, in rnn_backward
+    probs[np.arange(B), y_batch] -= 1.0
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 63 is out of bounds for axis 1 with size 63
+
