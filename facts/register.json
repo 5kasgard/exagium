@@ -58,11 +58,12 @@
     "kind": "openrouter_listed",
     "model": "baidu/ernie-5.5-flash-preview:free"
    },
-   "value": true,
+   "value": false,
    "recheck_days": 1,
    "cited_by": [
     "blind reviews and graders (grade-rt2, new-items-20261120)"
-   ]
+   ],
+   "changed": "2026-12-09: delisted from OpenRouter's free models (worker run 48234366837 facts step; re-probed 08:45Z: only baidu/ernie-5.5-flash-preview at $0.28/M input remains). Past grades that used it (grade-rt2, new-items-20261120) stand: graded while it was free. No worker or review path calls it; reader-bake.yml's default list and router/bench3/decide.py still name it (a call fails, costs nothing)."
   },
   {
    "id": "or-gemma4-31b-free",
