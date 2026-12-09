@@ -187,6 +187,11 @@ jobs:
           gzip -9 "$O/events.jsonl"; rm -f "$O/egress.txt"
           find "$O" -type l -print -delete | head -20   # links are never uploaded (an uploader may follow them)
           echo "exit 0"
+      - name: scrub the provider key from what is uploaded (Q83, register Z1-F010; the agent held it in its env)
+        if: always()
+        env:
+          SCRUB_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python3 -I src/router/scrub_key.py "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:

@@ -90,6 +90,11 @@ jobs:
               "stderr_tail": err[-1500:]}))
           EOF
           cat "$out" | head -c 3000; echo; echo "exit 0"
+      - name: scrub the provider key from what is uploaded (Q83, register Z1-F010; the agent held it in its env)
+        if: always()
+        env:
+          SCRUB_KEY: ${{ matrix.arm.key == 'openrouter' && secrets.OPENROUTER_API_KEY || secrets.GEMINI_API_KEY }}
+        run: python3 -I src/router/scrub_key.py "$RUNNER_TEMP/result.json" "$RUNNER_TEMP/events.jsonl" "$RUNNER_TEMP/stderr.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:
