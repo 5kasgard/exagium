@@ -41391,6 +41391,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T22:50:36Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #453 not merged: files a person merges, or not the item's own: tasks/anomaly.py, tasks/test_drift.py; model: The diff adds only tasks/anomaly.py (39 lines, numpy only) and an AnomalyGenerator test class, matching the item's specified generator, anomaly types, quantization and four tests, with no network, secrets, deletion, subprocess or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ]
   },
