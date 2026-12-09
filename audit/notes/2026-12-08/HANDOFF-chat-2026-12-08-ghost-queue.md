@@ -123,3 +123,11 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   Hypothesis: Lean/Mathlib version mismatch; next: probe() the same proof for stderr_tail. #435 and #436 merged; vLLM
   rerun 48241052520 running; Modal dry run OK (48242777718), live probe failed on my `-w` placement (48242834876),
   fixed in **PR #437**.
+- 2026-12-09 08:40Z: **PR #438** (experiment minif2f_lean_goedel1_diag: compile the rejected Goedel proof with phase 1's
+  command, record Lean's errors; rule fixed first) CI green, owner merges, then dispatch experiment.yml. PR #437 open.
+  vLLM rerun 48241052520: **no result**. lane.py gave up at 8414 s (exit 3), kernel still RUNNING past its 7200 s `-t`
+  limit; nothing saved. Likely cause: the transformers baseline after vLLM has no time cap. **PR #439** (owner-guarded:
+  kaggle.yml) adds `fetch=1`: no push, poll the existing kernel, save its output, no GPU quota. Reviewed by a separate
+  agent, 4 findings applied. After merge: `kaggle.yml job=prover_timing dry=0 fetch=1`. Follow-up to file: give the
+  transformers baseline a time budget. Lesson: this checkout's fetch refspec is main only, so `origin/pilot/...` goes
+  stale; fetch it with an explicit refspec before any reset.
