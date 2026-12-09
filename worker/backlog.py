@@ -37,6 +37,8 @@ import transitions as T  # noqa: E402
 
 LIMIT_DAYS = {"worker": 2, "splitter": 3, "gate": 2, "review": 2, "in progress": 1, "scheduled": 2, "blocked": 14,
               "claude": 7, "owner-only": 14}   # guesses (2026-11-25), to be set from measured lane ages
+# A touched path that names one file (has an extension, no wildcard, no directory slash at the end, no prose).
+FILE = re.compile(r"[A-Za-z0-9_./-]*[A-Za-z0-9_-]\.[A-Za-z0-9]{1,5}")
 HOLD = re.compile(r"owner[^.]{0,40}(add to the queue only|do not start until|no work yet)", re.I)
 
 
@@ -162,6 +164,11 @@ def lanes(q, now=None):
                 return "splitter", ""
             if HOLD.search(nxt) or T.owner_only(nxt.lower()):
                 return "owner-only", T.owner_only(nxt.lower()) or "owner-hold"
+            t = i.get("touches") or []
+            if i.get("needs") == "free" and t and all(isinstance(x, str) and FILE.fullmatch(x) for x in t):
+                # K192 (2026-12-08..09): filed worker-sized, naming its files, but with no code/targets spec, so ready()
+                # never offered it and it read as "not worker-sized". Say what is missing instead.
+                return "claude", "no job spec, names only files: worker-sized with one?"
             return "claude", "split tried: not worker-sized" if i.get("split_tried") else "no job type fits"
         return "orphan", f"unknown status {st!r}"
 
@@ -206,6 +213,9 @@ def report(q, now=None):
         if v["lane"] == "orphan" or v["stale"]:
             lines.append(f"  {'ORPHAN' if v['lane'] == 'orphan' else 'WAKE  ' if v['lane'] == 'wake' else 'STALE '} {k:<6} {v['lane']:<11} {str(v['age_days']):>5}d  "
                          f"{v['why'][:60]} | {v['title'][:60]}")
+    gap = sorted(k for k, v in L.items() if v["why"].startswith("no job spec"))
+    if gap:
+        lines.append(f"no job spec, files named (Claude shift: give a code or targets spec if worker-sized): {' '.join(gap)}")
     return "\n".join(lines), L, orphans, stale
 
 
