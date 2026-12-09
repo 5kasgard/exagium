@@ -1,0 +1,8 @@
+FAILED: prop-48294369366-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 169, in <module>
+    main()
+  File "/w/train.py", line 134, in main
+    grad_x[:, i:i+L, :] += grad_cols[:, :, i, :]
+ValueError: operands could not be broadcast together with shapes (64,15,16) (64,16,16) (64,15,16) 
+
