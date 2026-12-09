@@ -164,3 +164,12 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   48263621712) scores 1 as written. Failures: simp/heartbeat timeout or the 60 s compile cap (amc12a_2019_p21), a
   renamed lemma outside a list (Nat.pow_le_pow_of_le_right), a wrong rfl proof; 2 sorry, 2 not extracted. Next: when
   prover_batch (run 48284906811) lands, freeze its 32 outputs and score them raw (goedel1 pattern, rule fixed first).
+- 2026-12-09 11:35Z (owner: wants the whole Forge at zero human steps except money/credentials, and to know when/how
+  often it needs him). Found: the Forge already self-merges via the worker App; the PRs waiting on the owner today
+  were waiting on THIS chat's auto-mode, not the pipeline. The real human walls are only: (1) workflow/guard files
+  (App token 403 on .github/workflows/*) — dominant; (2) credentials; (3) spend; (4) service signup verify (ToS).
+  **PR #451**: autonomy_7d indicator (how often work stops on the owner, by wall + standing owner-waits). Real queue:
+  7d 28 blocks (25 guard); 90d 200 (114 guard, 84 owner). The #1 unlock is granting the Forge App Workflows:write
+  (owner-only). Next, worst-first: close the guard wall (App workflows:write or a self-merge path for workflow PRs
+  behind the same tests), then free-first capability discovery with a "needs paid/needs credential/needs verify"
+  signal surfaced to the owner. Agent identity partly exists already (forge-act, worker/ledger Apps, CHAT_OWNER_EMAIL).
