@@ -137,6 +137,34 @@ class Contract(unittest.TestCase):
         self.assertEqual(C.parse('{"severity":"information","pos":{"line":3},"data":"x"}\nnot json\n'),
                          [{"severity": "information", "pos": {"line": 3}, "data": "x"}])
 
+    def test_goedel2_shim(self):   # P34: modernise, drop unknown names from lemma lists only, rule
+        import minif2f_lean_goedel2_shim as S
+        self.assertEqual(S.modernise("have h : (∑ k in Finset.Icc 1 12, z ^ k) = 1 := by\n  ∏ i in s, f i"),
+                         "have h : (∑ k ∈ Finset.Icc 1 12, z ^ k) = 1 := by\n  ∏ i ∈ s, f i")
+        self.assertEqual(S.modernise("intro x in_set"), "intro x in_set")   # only big operators change
+        out = "a.lean:22:59: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`\n" \
+              "a.lean:3:1: error: unknown identifier 'foo_bar'"
+        self.assertEqual(S.unknown_names(out), {"Real.sqrt_eq_iff_sq_eq", "foo_bar"})
+        self.assertEqual(S.unknown_names("error: Unknown identifier `pow_le_pow_left'`"), {"pow_le_pow_left'"})
+        self.assertEqual(S.drop("simp at h <;> rw [old] at h", {"old"})[0], "simp at h <;> rw [old] at h")  # not simp's
+        self.assertEqual(S.drop("simp [a,\n  old]", {"old"})[0], "simp [a]")   # a list across lines
+        self.assertEqual(S.drop(S.STALE, {"Nat.no_such_lemma_xyz"})[0],
+                         "have _shim_control : True := by simp\n")   # the positive control's shimmed form
+        text, gone = S.drop("field_simp [Complex.ext_iff, Real.sqrt_eq_iff_sq_eq, mul_comm]\n"
+                            "simp only [← Real.sqrt_eq_iff_sq_eq] at h\nnlinarith [Real.sqrt_eq_iff_sq_eq]\n"
+                            "exact Real.sqrt_eq_iff_sq_eq", {"Real.sqrt_eq_iff_sq_eq"})
+        self.assertEqual(text, "field_simp [Complex.ext_iff, mul_comm]\nsimp only at h\nnlinarith\n"
+                               "exact Real.sqrt_eq_iff_sq_eq")   # a use outside a lemma list stays (and fails)
+        self.assertEqual(gone, {"Real.sqrt_eq_iff_sq_eq"})
+        ctl = {"shipped_66": 1, "sorry": 0, "shimmed_shipped_66": 1, "stale_raw": 0, "stale_shimmed": 1}
+        ok = {"controls": dict(ctl), "controls_expected": ctl, "raw_proved": 0,
+              "shim_rescued": 1, "items": {"r:vllm:a": {"extracted": True, "raw": 0, "shimmed": 1}}}
+        self.assertEqual(S.rule(ok)["verdict"], "holds")
+        self.assertEqual(S.rule(dict(ok, shim_rescued=0))["verdict"], "fails")
+        bad = dict(ok, controls=dict(ctl, stale_shimmed=0))   # the shim must see this Lean's messages
+        self.assertEqual(S.rule(bad)["verdict"], "invalid")
+        self.assertEqual(S.rule({"error": "x"})["verdict"], "invalid")
+
     def test_minif2f_lean_statements(self):
         import importlib.util, tempfile
         spec = importlib.util.spec_from_file_location(
