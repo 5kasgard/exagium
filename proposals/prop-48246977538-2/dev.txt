@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-48246977538-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:62:21: error: assignment of read-only location '*(ord_mean + (sizetype)((long unsigned int)k * 4))'
+   62 |         ord_mean[k] = p[0]; ord_std[k] = p[1]; p += 2;
+      |                     ^
+/w/infer.c:62:40: error: assignment of read-only location '*(ord_std + (sizetype)((long unsigned int)k * 4))'
+   62 |         ord_mean[k] = p[0]; ord_std[k] = p[1]; p += 2;
+      |                                        ^
+
