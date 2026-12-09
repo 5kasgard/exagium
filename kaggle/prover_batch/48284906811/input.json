@@ -1,0 +1,138 @@
+{
+ "statements": [
+  [
+   "amc12a_2019_p21",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nLet $$z=\\frac{1+i}{\\sqrt{2}}.$$ What is $$(z^{1^2}+z^{2^2}+z^{3^2}+\\dots+z^{{12}^2}) \\cdot (\\frac{1}{z^{1^2}}+\\frac{1}{z^{2^2}}+\\frac{1}{z^{3^2}}+\\dots+\\frac{1}{z^{{12}^2}})?$$\n\n$\\textbf{(A) } 18 \\qquad \\textbf{(B) } 72-36\\sqrt2 \\qquad \\textbf{(C) } 36 \\qquad \\textbf{(D) } 72 \\qquad \\textbf{(E) } 72+36\\sqrt2$ -/\ntheorem amc12a_2019_p21 (z : \u2102) (h\u2080 : z = (1 + Complex.I) / Real.sqrt 2) :\n    (\u2211 k \u2208 Finset.Icc 1 12, z ^ k ^ 2) * \u2211 k \u2208 Finset.Icc 1 12, 1 / z ^ k ^ 2 = answer(36) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_169",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nWhat is the greatest common factor of $20 !$ and $200,\\!000$?  (Reminder: If $n$ is a positive integer, then $n!$ stands for the product $1\\cdot 2\\cdot 3\\cdot \\cdots \\cdot (n-1)\\cdot n$.) -/\ntheorem mathd_numbertheory_169 : Nat.gcd 20! 200000 = answer(40000) := by\n  sorry\n"
+  ],
+  [
+   "amc12a_2008_p4",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Which of the following is equal to the product\n\\[ \\frac {8}{4}\\cdot\\frac {12}{8}\\cdot\\frac {16}{12}\\cdots\\frac {4n +{} 4}{4n}\\cdots\\frac {2008}{2004}?\n\\]$ \\textbf{(A)}\\ 251 \\qquad \\textbf{(B)}\\ 502 \\qquad \\textbf{(C)}\\ 1004 \\qquad \\textbf{(D)}\\ 2008 \\qquad \\textbf{(E)}\\ 4016$ -/\ntheorem amc12a_2008_p4 : \u220f k \u2208 Finset.Icc (1 : \u2115) 501, ((4 : \u211d) * k + 4) / (4 * k) = answer(502) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_33.variants.num_eq",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\ntheorem mathd_numbertheory_33.variants.num_eq\n    (n : \u2115) (h\u2080 : n < 398) (h\u2081 : n * 7 % 398 = 1) : n = answer(57) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_48",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Simplify $(9-4i)-(-3-4i)$. -/\ntheorem mathd_algebra_48 (q e : \u2102) (h\u2080 : q = 9 - 4 * Complex.I) (h\u2081 : e = -3 - 4 * Complex.I) :\n    q - e = answer(12) := by\n  sorry\n"
+  ],
+  [
+   "induction_sum_1oktkp1",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Show that $\\sum_{k=1}^n \\frac{1}{k(k+1)} = \\frac{n}{n+1}$. -/\ntheorem induction_sum_1oktkp1 (n : \u2115) :\n    \u2211 k \u2208 Finset.range n, (1 : \u211d) / ((k + 1) * (k + 2)) = n / (n + 1) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_236",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- What is the remainder when $1999^{2000}$ is divided by $5?$ -/\ntheorem mathd_numbertheory_236 : 1999 ^ 2000 % 5 = answer(1) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_200",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nTim is doing a cakewalk with $11$ steps. He takes his first step on step $1$ and takes a total of $139$ steps, walking in a circle (so that after the 11th step he reaches the first step again). Which step of the cakewalk does he end on? -/\ntheorem mathd_numbertheory_200 : 139 % 11 = answer(7) := by\n  sorry\n"
+  ],
+  [
+   "algebra_apb4leq8ta4pb4",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- For positive real numbers $a$, $b$,, show that \\((a + b)^4 \\le 8 (a^4 + b^4)\\). -/\ntheorem algebra_apb4leq8ta4pb4 (a b : \u211d) (h\u2080 : 0 < a \u2227 0 < b) : (a + b) ^ 4 \u2264 8 * (a ^ 4 + b ^ 4) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_126.variants.lineMap",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\ntheorem mathd_algebra_126.variants.lineMap (x y : \u211d)\n  (hxy : AffineMap.lineMap (k:= \u211d) (x, y) (-9, 1) (1/2) = (3, -5)) :\n    (x, y) = answer((15, -11)) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_327",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Solve for $a$: $\\frac15|9+2a|< 1$.  Express your answer in interval notation. -/\ntheorem mathd_algebra_327 :\n    {a : \u211d | 1 / 5 * abs (9 + 2 * a) < 1} = answer(Set.Icc (-7) (-2)) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_81",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Determine the remainder of 71 (mod 3). -/\ntheorem mathd_numbertheory_81 : 71 % 3 = answer(2) := by\n  sorry\n"
+  ],
+  [
+   "amc12b_2021_p21.variants.tsum",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\ntheorem amc12b_2021_p21.variants.tsum (S : \u211d)\n    (hS : S = \u2211' x : {y : \u211d // 0 < y \u2227 y ^ (2 : \u211d) ^ Real.sqrt 2 = Real.sqrt 2 ^ (2 : \u211d) ^ y}, x.val) :\n    S \u2208 Set.Ico 2 6 := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_15",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nIf $a * b = a^b + b^a$, for all positive integer values of $a$ and $b$, then what is the value of $2 * 6$? -/\ntheorem mathd_algebra_15 (s : \u2115 \u2192 \u2115 \u2192 \u2115)\n    (h\u2080 : \u2200 a b, 0 < a \u2227 0 < b \u2192 s a b = a ^ (b : \u2115) + b ^ (a : \u2115)) : s 2 6 = answer(100) := by\n  sorry\n"
+  ],
+  [
+   "aime_1996_p5",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nSuppose that the roots of $x^3+3x^2+4x-11=0$ are $a, b,$ and $c,$ and that the roots of $x^3+rx^2+sx+t=0$ are $a+b, b+c,$ and $c+a.$  Find $t.$ -/\ntheorem aime_1996_p5 (a b c r s t : \u2102) (f g : \u2102 \u2192 \u2102)\n    (h\u2080 : \u2200 x, f x = x ^ 3 + 3 * x ^ 2 + 4 * x - 11) (h\u2081 : \u2200 x, g x = x ^ 3 + r * x ^ 2 + s * x + t)\n    (h\u2082 : f \u207b\u00b9' {0} = {a, b, c}) (h\u2083 : g \u207b\u00b9' {0} = {a + b, b + c, c + a}) : t = answer(23) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_185",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- How many integers are in the solution of the inequality $|x + 4|< 9$? -/\ntheorem mathd_algebra_185 (s : Finset \u2124) (f : \u2124 \u2192 \u2124) (h\u2080 : \u2200 x, f x = abs (x + 4))\n    (h\u2081 : \u2200 x, x \u2208 s \u2194 f x < 9) : s.card = answer(17) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_234",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nWhat is the sixth term in the geometric sequence $\\frac{27}{125}, \\frac{9}{25}, \\frac{3}{5},\\ldots$?  Express your answer as a common fraction. -/\ntheorem mathd_algebra_234 (d : \u211d) (h\u2080 : 27 / 125 * d = 9 / 25) : 3 / 5 * d ^ 3 = answer(25 / 9) := by\n  sorry\n"
+  ],
+  [
+   "numbertheory_xsqpysqintdenomeq",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Show that if the squares of two rational numbers sum to an integer, then their denominators must be equal, when expressed in lowest terms. -/\ntheorem numbertheory_xsqpysqintdenomeq (x y : \u211a) (h\u2080 : (x ^ 2 + y ^ 2).den = 1) : x.den = y.den := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_198",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- What is the tens digit of $5^{2005}$? -/\ntheorem mathd_numbertheory_198 : 5 ^ 2005 % 100 = answer(25) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_301",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nIf $j$ is a positive integer and the expression $(7j+3)$ is multiplied by 3 and then divided by 7, what is the remainder? -/\ntheorem mathd_numbertheory_301 (j : \u2115) (h\u2080 : 0 < j) : 3 * (7 * \u2191j + 3) % 7 = answer(2) := by\n  sorry\n"
+  ],
+  [
+   "numbertheory_nckeqnm1ckpnm1ckm1",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Show that $\\binom{n}{k} = \\binom{n-1}{k} + \\binom{n-1}{k-1}$. -/\ntheorem numbertheory_nckeqnm1ckpnm1ckm1 (n k : \u2115) (h\u2080 : 0 < n \u2227 0 < k) (h\u2081 : k \u2264 n) :\n    Nat.choose n k = Nat.choose (n - 1) k + Nat.choose (n - 1) (k - 1) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_156",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Let $n$ be a positive integer.  What is the greatest possible value of $\\gcd(n + 7, 2n + 1)$? -/\ntheorem mathd_numbertheory_156 :\n    IsGreatest {Nat.gcd (n + 7) (2 * n + 1) | (n : \u2115) (hn : 0 < n)} answer(13) := by\n  sorry\n"
+  ],
+  [
+   "aime_1988_p3",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Find $(\\log_2 x)^2$ if $\\log_2 (\\log_8 x) = \\log_8 (\\log_2 x)$. -/\ntheorem aime_1988_p3 (x : \u211d) (h\u2080 : 1 < x)\n    (h\u2081 : Real.logb 2 (Real.logb 8 x) = Real.logb 8 (Real.logb 2 x)) : Real.logb 2 x ^ 2 = answer(27) := by\n  sorry\n"
+  ],
+  [
+   "induction_sum_odd",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Show that the sum of the first $n$ odd numbers is $n^2$. -/\ntheorem induction_sum_odd (n : \u2115) : \u2211 k \u2208 Finset.range n, (2 * k + 1) = n ^ 2 := by\n  sorry\n"
+  ],
+  [
+   "amc12a_2010_p10",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nThe first four terms of an arithmetic sequence are $ p,9,3p-{}q,$ and $ 3p+{}q$. What is the $ 2010^{\\text{th}}$ term of the sequence?\n\n$ \\textbf{(A)}\\ 8041\\qquad \\textbf{(B)}\\ 8043\\qquad \\textbf{(C)}\\ 8045\\qquad \\textbf{(D)}\\ 8047\\qquad \\textbf{(E)}\\ 8049$ -/\ntheorem amc12a_2010_p10 (p q : \u211d) (a : \u2115 \u2192 \u211d) (h\u2080 : \u2200 n, a (n + 2) - a (n + 1) = a (n + 1) - a n)\n    (h\u2081 : a 1 = p) (h\u2082 : a 2 = 9) (h\u2083 : a 3 = 3 * p - q) (h\u2084 : a 4 = 3 * p + q) : a 2010 = answer(8041) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_323",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- If $f(x)=x^3-8$, what is $f^{-1}(f(f^{-1}(19)))$? -/\ntheorem mathd_algebra_323 (\u03c3 : Equiv \u211d \u211d) (h : \u2200 x, \u03c3.1 x = x ^ 3 - 8) : \u03c3.2 (\u03c3.1 (\u03c3.2 19)) = answer(3) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_437",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Find the integer that lies between $\\sqrt[3]{-45}$ and $\\sqrt[3]{-101}$. -/\ntheorem mathd_algebra_437 (x y : \u211d) (n : \u2124) (h\u2080 : x ^ 3 = -45) (h\u2081 : y ^ 3 = -101) (h\u2082 : \u2191n < x)\n    (h\u2083 : y < n) : n = answer(-4) := by\n  sorry\n"
+  ],
+  [
+   "algebra_2varlineareq_xpeeq7_2xpeeq3_eeq11_xeqn4",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- Solve for $x$ and $e$: $x+e=7$ and $2x+e=3$. -/\ntheorem algebra_2varlineareq_xpeeq7_2xpeeq3_eeq11_xeqn4 (x e : \u2102) (h\u2080 : x + e = 7)\n    (h\u2081 : 2 * x + e = 3) : e = 11 \u2227 x = -4 := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_961",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- What is the remainder when 2003 is divided by 11? -/\ntheorem mathd_numbertheory_961 : 2003 % 11 = answer(1) := by\n  sorry\n"
+  ],
+  [
+   "amc12a_2010_p11",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nThe solution of the equation $ 7^{x+{}7}={}8^x$ can be expressed in the form $ x={}\\log_b 7^7$. What is $ b$?\n\n$ \\textbf{(A)}\\ \\frac{7}{15} \\qquad\n\\textbf{(B)}\\ \\frac{7}{8} \\qquad\n\\textbf{(C)}\\ \\frac{8}{7} \\qquad\n\\textbf{(D)}\\ \\frac{15}{8} \\qquad\n\\textbf{(E)}\\ \\frac{15}{7}$ -/\ntheorem amc12a_2010_p11 (x b : \u211d) (h\u2080 : 0 < b) (h\u2081 : (7 : \u211d) ^ (x + 7) = 8 ^ x)\n    (h\u2082 : x = Real.logb b (7 ^ 7)) : b = answer(8 / 7) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_668",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nGiven $m\\geq 2$, denote by $b^{-1}$ the inverse of $b\\pmod{m}$. That is, $b^{-1}$ is the residue for which $bb^{-1}\\equiv 1\\pmod{m}$. Sadie wonders if $(a+b)^{-1}$ is always congruent to $a^{-1}+b^{-1}$ (modulo $m$). She tries the example $a=2$, $b=3$, and $m=7$. Let $L$ be the residue of $(2+3)^{-1}\\pmod{7}$, and let $R$ be the residue of $2^{-1}+3^{-1}\\pmod{7}$, where $L$ and $R$ are integers from $0$ to $6$ (inclusive). Find $L-R$. -/\ntheorem mathd_numbertheory_668 (l r : ZMod 7) (h\u2080 : l = (2 + 3)\u207b\u00b9) (h\u2081 : r = 2\u207b\u00b9 + 3\u207b\u00b9) :\n    l - r = answer(1) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_629",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nSuppose $t$ is a positive integer such that $\\mathop{\\text{lcm}}[12,t]^3=(12t)^2$. What is the smallest possible value for $t$? -/\ntheorem mathd_numbertheory_629 : IsLeast {t : \u2115 | 0 < t \u2227 Nat.lcm 12 t ^ 3 = (12 * t) ^ 2} answer(18) := by\n  sorry\n"
+  ]
+ ],
+ "max_new_tokens": 8192,
+ "transformers_n": 0,
+ "vllm_timeout": 7500,
+ "budget_s": 7500,
+ "source": "https://github.com/google-deepmind/miniF2F@f0a20e14c1eeccd859d51bb4c2b3ee487889c303 dev, every 8th, first 32",
+ "rule": "holds if vllm.batched_tokens_per_s >= 90 (P34), fails if under, invalid if vLLM errored"
+}

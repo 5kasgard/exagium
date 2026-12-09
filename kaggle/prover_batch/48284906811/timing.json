@@ -1,0 +1,152 @@
+{
+ "model": "Goedel-LM/Goedel-Prover-V2-8B",
+ "max_new_tokens": 8192,
+ "n": 32,
+ "errors": [],
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "vllm_install_s": 69.1,
+ "vllm_worker_rc": 0,
+ "vllm": {
+  "vllm": "0.35.0",
+  "torch": "2.14.0+cu130",
+  "load_s": 211.2,
+  "batch_wall_s": 1634.4,
+  "per_request": [
+   {
+    "tokens": 6484,
+    "finished": "stop"
+   },
+   {
+    "tokens": 4650,
+    "finished": "stop"
+   },
+   {
+    "tokens": 2924,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1814,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1220,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1650,
+    "finished": "stop"
+   },
+   {
+    "tokens": 2156,
+    "finished": "stop"
+   },
+   {
+    "tokens": 2200,
+    "finished": "stop"
+   },
+   {
+    "tokens": 2880,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 2795,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1893,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 3518,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 4574,
+    "finished": "stop"
+   },
+   {
+    "tokens": 2604,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1586,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1720,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 1595,
+    "finished": "stop"
+   },
+   {
+    "tokens": 4033,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 7456,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1333,
+    "finished": "stop"
+   },
+   {
+    "tokens": 1225,
+    "finished": "stop"
+   },
+   {
+    "tokens": 5065,
+    "finished": "stop"
+   },
+   {
+    "tokens": 8192,
+    "finished": "length"
+   },
+   {
+    "tokens": 3498,
+    "finished": "stop"
+   }
+  ],
+  "tokens": 142601,
+  "batched_tokens_per_s": 87.2,
+  "hit_cap": 9,
+  "looks_like_proof": 26
+ }
+}
