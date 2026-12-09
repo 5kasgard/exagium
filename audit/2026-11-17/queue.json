@@ -42222,6 +42222,75 @@
      "result": "decision model p=0.346; controls 0.988/0.002"
     }
    ]
+  },
+  {
+   "id": "K197",
+   "title": "Add a pure control-outcome extractor for tier grading runs",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26c",
+   "generated_at": "2026-12-09T22:43:46Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/slots.py",
+     "router/workers/cards.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py add `control_outcomes(run)` that returns one (pool_model_key, correct) pair per known-answer control (the 5 control items of the 35-item grading set) in the run's artifact, using the same key format as the registry in router/slots.py (pool:model). It makes no model call and does not change qualifies(). Add a test in class Tier in worker/test_worker.py with a fixed fake run of 5 controls (3 correct, 2 wrong) that asserts the 5 pairs and their correct flags, and that a run with no controls returns [].",
+   "refs": [
+    "queue P26c",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K198",
+   "title": "Record known-answer control outcomes into the calibration registry after each grading run",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26c",
+   "generated_at": "2026-12-09T22:43:46Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/slots.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py, after a grading run finishes in run(), call the registry's record function from router/slots.py once per pair returned by control_outcomes(run), so the model's controls feed its calibrated score. Keep qualifies() and choose() behaviour unchanged. Add a test in class Tier in worker/test_worker.py that uses a recording stub for the registry and asserts it received exactly 5 calls with the expected keys and correct flags for a fixed fake run, and that qualifies() returns the same result as before.",
+   "refs": [
+    "queue P26c",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
