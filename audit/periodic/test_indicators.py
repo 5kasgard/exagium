@@ -94,6 +94,35 @@ class Progress(unittest.TestCase):
         r = I.progress({"items": [{"id": "O", "status": "open", "runs": []}]}, now=self.NOW)
         self.assertEqual((r["closed"], r["result_share"], r["attempts_per_closure"]), (0, None, None))
 
+class Autonomy(unittest.TestCase):
+    """Owner 2026-12-09: a number for how often the system needs the owner and what it waits on now."""
+    NOW = 1_800_000_000
+
+    def at(self, hours_ago):
+        import datetime as dt
+        return dt.datetime.fromtimestamp(self.NOW - hours_ago * 3600, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def test_classes_walls_and_window(self):
+        a = self.at
+        items = [
+            {"id": "W1", "status": "open", "runs": [{"at": a(2), "outcome": "guard_blocked"}]},
+            {"id": "W2", "status": "escalated", "runs": [{"at": a(3), "outcome": "escalate", "reason": "owner-only: workflow file"}]},
+            {"id": "C1", "status": "open", "runs": [{"at": a(4), "outcome": "failed", "reason": "KAGGLE secret not set"}]},
+            {"id": "S1", "status": "open", "runs": [{"at": a(5), "outcome": "failed", "reason": "needs paid tier, no free model left"}]},
+            {"id": "OLD", "status": "open", "runs": [{"at": a(24 * 9), "outcome": "guard_blocked"}]},        # outside window
+            {"id": "P16", "status": "waiting on the owner", "runs": [{"at": a(50), "outcome": "hold"}]},
+            {"id": "Q29", "status": "waiting on the owner", "runs": []},
+            {"id": "OK", "status": "done", "runs": [{"at": a(1), "outcome": "solved", "to": "done"}]},
+        ]
+        r = I.autonomy({"items": items}, days=7, now=self.NOW)
+        self.assertEqual(r["human_blocks"], 4)                                  # OLD is outside the window
+        self.assertEqual(r["by_wall"], {"guard": 1, "owner": 1, "credential": 1, "spend": 1})
+        self.assertEqual((r["owner_waiting"], r["owner_waiting_ids"]), (2, ["P16", "Q29"]))
+
+    def test_no_queue(self):
+        self.assertIsNone(I.autonomy(None))
+
+
 if __name__ == "__main__":
     unittest.main()
 
