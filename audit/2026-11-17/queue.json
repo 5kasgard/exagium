@@ -41782,7 +41782,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -41848,13 +41848,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #431 not merged: files a person merges, or not the item's own: runner/band.py, runner/test_band.py; model verdict: reject; model: The empty-list guard already exists before the all() check, so the only code change is a comment rewrite that adds an unrequested 'K194' reference, which violates the 'changes nothin"
+    },
+    {
+     "at": "2026-12-09T02:31:07Z",
+     "worker": "worker-48213273739",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "f5235b46410e2e11",
-   "work_types_at": "2026-12-08T23:32:46Z"
+   "work_types_at": "2026-12-08T23:32:46Z",
+   "claimed_by": "worker-48213273739",
+   "claimed_at": "2026-12-09T02:31:07Z",
+   "lease_until": "2026-12-09T04:31:07Z"
   }
  ],
  "batches": [
