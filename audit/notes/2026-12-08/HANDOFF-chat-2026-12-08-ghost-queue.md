@@ -159,3 +159,8 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   API from Cloudflare, so the rate-limit hypothesis did not bite once; the %2e%2e path is refused live), keys-probe
   (48285004222). **K190 done**: proven 9 keys; unproven KAGGLE (public list; proven by use) and OPENML (control 412);
   refused FIREWORKS, VAST, VULTR (401: keys rejected) and SCALEWAY (403: permission set). #448 open (owner merges).
+- 2026-12-09 11:05Z: #448 merged, **Q83 done**. **goedel2_shim fails** by its rule (run 48284849627; shim rescues 0 of 9,
+  controls right) but holds the **first free-model proof that passes K147**: vLLM's mathd_numbertheory_458 (Kaggle run
+  48263621712) scores 1 as written. Failures: simp/heartbeat timeout or the 60 s compile cap (amc12a_2019_p21), a
+  renamed lemma outside a list (Nat.pow_le_pow_of_le_right), a wrong rfl proof; 2 sorry, 2 not extracted. Next: when
+  prover_batch (run 48284906811) lands, freeze its 32 outputs and score them raw (goedel1 pattern, rule fixed first).
