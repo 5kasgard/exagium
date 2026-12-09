@@ -1,0 +1,8 @@
+FAILED: prop-48188406979-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    grad_filters[k] += np.sum(patch * g[:, :, None, None], axis=0)
+ValueError: non-broadcastable output operand with shape (3,3) doesn't match the broadcast shape (64,3,3)
+
