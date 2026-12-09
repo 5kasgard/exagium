@@ -1,0 +1,9 @@
+FAILED: prop-48389674943-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 98, in main
+    feat_arr = np.array([n[0] for n in nodes], dtype=np.uint8)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OverflowError: Python integer -1 out of bounds for uint8
+
