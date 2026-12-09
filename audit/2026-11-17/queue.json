@@ -41591,17 +41591,18 @@
    "id": "R139",
    "title": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are suc",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K192",
    "generated_at": "2026-12-08T23:17:19Z",
    "research": {
-    "question": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are such generators validated for exact reproducibility?",
+    "question": "Which published synthetic time-series anomaly benchmarks inject point, level-shift, and frequency-change anomalies into noisy sinusoidal series under a fixed random seed?",
     "queries": [
-     "deterministic synthetic time series anomaly injection fixed seed numpy",
-     "reproducible anomaly generation spike level shift frequency change time series",
-     "synthetic time series anomaly unit test reproducibility seed",
-     "quantized sinusoidal anomaly generator github"
+     "GutenTAG synthetic time series anomaly generator",
+     "synthetic anomaly injection sine wave benchmark",
+     "level shift frequency change point anomaly sinusoid",
+     "seeded synthetic time series anomaly benchmark",
+     "TSB-AD synthetic anomaly types injection"
     ]
    },
    "touches": [
@@ -41647,13 +41648,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T02:25:42Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources were mostly off-topic (forecasting, self-supervised detectors, a multivariate dataset generator), and the question bundles several parts that need a narrower literature search rather than any inaccessible source."
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "0ca983950517da19",
-   "work_types_at": "2026-12-08T23:17:47Z"
+   "work_types_at": "2026-12-08T23:17:47Z",
+   "research_history": [
+    {
+     "question": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are such generators validated for exact reproducibility?",
+     "queries": [
+      "deterministic synthetic time series anomaly injection fixed seed numpy",
+      "reproducible anomaly generation spike level shift frequency change time series",
+      "synthetic time series anomaly unit test reproducibility seed",
+      "quantized sinusoidal anomaly generator github"
+     ]
+    }
+   ]
   },
   {
    "id": "R140",
