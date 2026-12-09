@@ -42024,7 +42024,7 @@
    "id": "K195",
    "title": "Pre-registered version-mismatch check: re-check the frozen Goedel proof through phase 1 alone and record its errors",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-09T06:58:27Z",
@@ -42070,6 +42070,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48248079519",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48248079519",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added code performs network installs, sudo commands, and system modifications not requested, violating the no‑network/subprocess constraint"
+     ],
+     "worker": "worker-48248079519",
+     "at": "2026-12-09T07:08:51Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -42078,10 +42093,7 @@
     "analysis": 0.578
    },
    "work_types_key": "275d98d79a7101be",
-   "work_types_at": "2026-12-09T06:58:38Z",
-   "claimed_by": "worker-48248079519",
-   "claimed_at": "2026-12-09T07:02:11Z",
-   "lease_until": "2026-12-09T09:02:11Z"
+   "work_types_at": "2026-12-09T06:58:38Z"
   },
   {
    "id": "K196",
