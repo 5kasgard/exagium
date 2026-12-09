@@ -41373,7 +41373,7 @@
    "id": "R138",
    "title": "What published methods exist for validating API keys by probing an authentication-required endpoint and requiring a wrong-key negative control (401/403) before ",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K190",
    "generated_at": "2026-12-08T23:06:12Z",
@@ -41459,6 +41459,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T02:25:35Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Do published studies of leaked API keys check whether a key is still valid by calling an authenticated endpoint?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
