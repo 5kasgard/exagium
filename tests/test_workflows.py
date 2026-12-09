@@ -271,6 +271,16 @@ class TestIfHasNoComment(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class KaggleFetchFailsSafe(unittest.TestCase):
+    """2026-12-09 review of the --fetch change: only fetch=1 skips the push, so a typo (true, yes) with dry=0 would
+    re-push and restart a running GPU kernel. The mode step must refuse any fetch value but 0 or 1."""
+    def test_mode_step_refuses_other_fetch_values(self):
+        w = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "kaggle.yml")))
+        mode = next(s for s in w["jobs"]["run"]["steps"] if s.get("id") == "mode")
+        self.assertIn("FETCH", mode.get("env", {}))
+        self.assertIn('case "$FETCH" in 0|1) ;; *)', mode["run"])
+
+
 class TrackedJsonParses(unittest.TestCase):
     """2026-11-27: PR #252 (gpt-oss-120b via forge-agent) merged a 4,333-byte stub at audit/2026-11-17/queue.json on main.
     Its line 49 was '// ... remaining items unchanged': invalid JSON, written in place of edits to the real 1.2 MB queue,

@@ -16,6 +16,9 @@ on:
       accelerator:
         description: "Kaggle machine_shape (NvidiaTeslaT4 = T4 x2), or none for a CPU kernel"
         default: "NvidiaTeslaT4"
+      fetch:
+        description: "1 = push nothing: wait for the job's existing kernel and save its output (after a run gave up waiting)"
+        default: "0"
 permissions: {}
 concurrency:
   group: kaggle-${{ github.event.inputs.job }}   # one kernel slug per job: a second push would replace a running one
@@ -38,11 +41,13 @@ jobs:
           JOB: ${{ github.event.inputs.job }}
           DRY: ${{ github.event.inputs.dry }}
           ACC: ${{ github.event.inputs.accelerator }}
+          FETCH: ${{ github.event.inputs.fetch }}
           GH_TOKEN: ${{ github.token }}
           R: ${{ github.repository }}
         run: |
           case "$JOB" in *[!a-z0-9_]*|"") echo "bad job"; exit 1 ;; esac
           case "$ACC" in *[!A-Za-z0-9]*|"") echo "bad accelerator"; exit 1 ;; esac
+          case "$FETCH" in 0|1) ;; *) echo "bad fetch: 0 or 1 (anything else could re-push and spend GPU hours)"; exit 1 ;; esac
           [ -f "kaggle/jobs/$JOB/script.py" ] || { echo "no kaggle/jobs/$JOB/script.py"; exit 1; }
           mkdir -p out
           live=0; [ "$DRY" = 0 ] && live=1
@@ -51,6 +56,7 @@ jobs:
           fi
           echo "live=$live" >> "$GITHUB_OUTPUT"
       - name: prepare the job's input (no key in this step)
+        if: github.event.inputs.fetch != '1'   # a fetch pushes nothing, so a fresh input would mislabel the saved output
         env:
           JOB: ${{ github.event.inputs.job }}
         run: |
@@ -73,13 +79,15 @@ jobs:
         env:
           JOB: ${{ github.event.inputs.job }}
           ACC: ${{ github.event.inputs.accelerator }}
+          FETCH: ${{ github.event.inputs.fetch }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}   # tried first by kaggle 2.2.5 (kaggle.com/settings/api, "Generate New Token")
           KAGGLE_KEY: ${{ secrets.KAGGLE_API_KEY }}   # legacy key, the fallback; rejected on 2026-12-08 (run 48179564134)
         run: |
           export PATH="$RUNNER_TEMP/kv/bin:$PATH"
           in=(); [ -f out/input.json ] && in=(--input out/input.json)
-          rc=0; python3 -I kaggle/lane.py "$JOB" out "${in[@]}" --accelerator "$ACC" || rc=$?
+          fe=(); [ "$FETCH" = 1 ] && fe=(--fetch)   # run 48241052520: a re-push would restart the kernel and spend its GPU hours
+          rc=0; python3 -I kaggle/lane.py "$JOB" out "${in[@]}" --accelerator "$ACC" "${fe[@]}" || rc=$?
           echo "lane.py exit $rc"; cat out/run.json 2>/dev/null
           for f in out/output/*.json; do [ -f "$f" ] && head -c 3000 "$f" && echo; done   # JSON: newlines escaped
           exit $rc

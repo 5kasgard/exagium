@@ -117,6 +117,40 @@ class Main(unittest.TestCase):
         rc, rec, calls = self.run_main({"push": done(PUSH_OK), "status": []})   # every poll unparseable
         self.assertEqual((rc, rec["state"], calls.count("status")), (3, "gave_up_unknown", K.MAX_UNKNOWN))
 
+    # --fetch (run 48241052520 gave up with the kernel still RUNNING): never pushes, polls the existing kernel
+    def test_fetch_of_a_finished_kernel_pushes_nothing_and_downloads(self):
+        rc, rec, calls = self.run_main({"status": [done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')],
+                                        "files": ["timing.json"]}, ["--fetch"])
+        self.assertEqual((rc, rec["state"], calls, rec["output_files"]),
+                         (0, "complete", ["status", "output"], ["timing.json"]))
+
+    def test_fetch_waits_for_a_running_kernel(self):
+        rc, rec, calls = self.run_main({"status": [done('u/forge-hello has status "KernelWorkerStatus.RUNNING"'),
+                                                   done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')],
+                                        "files": ["timing.json"]}, ["--fetch"])
+        self.assertEqual((rc, calls), (0, ["status", "status", "output"]))
+
+    def test_fetch_of_an_errored_kernel_still_gets_its_logs(self):
+        rc, rec, calls = self.run_main({"status": [done('u/forge-hello has status "KernelWorkerStatus.ERROR"')],
+                                        "files": ["timing.json"]}, ["--fetch"])
+        self.assertEqual((rc, rec["state"], calls[-1]), (2, "failed", "output"))
+
+    def test_fetch_with_an_unreadable_status_stops_on_both_credentials(self):
+        rc, rec, calls = self.run_main({"status": [done("", 1, "401 Unauthorized"), done("", 1, "401")]}, ["--fetch"])
+        self.assertEqual((rc, rec["state"], calls), (2, "status_failed", ["status", "status"]))
+
+    def test_fetch_falls_back_to_legacy_when_the_token_is_refused(self):
+        rc, rec, calls = self.run_main({"status": [done("", 1, "401 Unauthorized"),
+                                                   done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')],
+                                        "files": ["timing.json"]}, ["--fetch"])
+        self.assertEqual((rc, rec["auth"], calls), (0, "legacy", ["status", "status", "output"]))
+
+    def test_fetch_keeps_polling_an_unreadable_first_status(self):   # review: UNKNOWN never ends a run early
+        rc, rec, calls = self.run_main({"status": [done("503 Server Error"),
+                                                   done('u/forge-hello has status "KernelWorkerStatus.COMPLETE"')],
+                                        "files": ["timing.json"]}, ["--fetch"])
+        self.assertEqual((rc, calls, "first_status" in rec["fetch"]), (0, ["status", "status", "output"], True))
+
     def test_hung_cli_call_is_a_result_not_a_crash(self):   # review finding 8: TimeoutExpired
         with mock.patch.object(K.subprocess, "run", side_effect=subprocess.TimeoutExpired("kaggle", 1)):
             r = K.kaggle("kernels", "status", "u/x", timeout=1)
