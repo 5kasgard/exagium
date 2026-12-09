@@ -1,0 +1,26 @@
+{
+ "statements": [
+  [
+   "amc12a_2019_p21",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nLet $$z=\\frac{1+i}{\\sqrt{2}}.$$ What is $$(z^{1^2}+z^{2^2}+z^{3^2}+\\dots+z^{{12}^2}) \\cdot (\\frac{1}{z^{1^2}}+\\frac{1}{z^{2^2}}+\\frac{1}{z^{3^2}}+\\dots+\\frac{1}{z^{{12}^2}})?$$\n\n$\\textbf{(A) } 18 \\qquad \\textbf{(B) } 72-36\\sqrt2 \\qquad \\textbf{(C) } 36 \\qquad \\textbf{(D) } 72 \\qquad \\textbf{(E) } 72+36\\sqrt2$ -/\ntheorem amc12a_2019_p21 (z : \u2102) (h\u2080 : z = (1 + Complex.I) / Real.sqrt 2) :\n    (\u2211 k \u2208 Finset.Icc 1 12, z ^ k ^ 2) * \u2211 k \u2208 Finset.Icc 1 12, 1 / z ^ k ^ 2 = answer(36) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_24.variants.digits",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\ntheorem mathd_numbertheory_24.variants.digits : (Nat.digits 10 (\u2211 k \u2208 Finset.Icc 1 9, 11 ^ k)).getI 1 = answer(5) := by\n  sorry\n"
+  ],
+  [
+   "amc12b_2004_p3",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/--\nIf $ x$ and $ y$ are positive integers for which $ 2^x3^y ={} 1296$, what is the value of $ x+{}y$?\n\n$ \\textbf{(A)}\\ 8\\qquad\n\\textbf{(B)}\\ 9\\qquad\n\\textbf{(C)}\\ 10\\qquad\n\\textbf{(D)}\\ 11\\qquad\n\\textbf{(E)}\\ 12$ -/\ntheorem amc12b_2004_p3 (x y : \u2115) (h\u2080 : 2 ^ x * 3 ^ y = 1296) : x + y = answer(8) := by\n  sorry\n"
+  ],
+  [
+   "mathd_numbertheory_458",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- When all the girls at Madeline's school line up in rows of eight, there are seven left over.\n\nIf instead they line up in rows of four, how many are left over? -/\ntheorem mathd_numbertheory_458 (n : \u2115) (h\u2080 : n % 8 = 7) : n % 4 = answer(3) := by\n  sorry\n"
+  ],
+  [
+   "mathd_algebra_323",
+   "/-\nCopyright (c) 2021 OpenAI. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kunhao Zheng, Stanislas Polu, David Renshaw, OpenAI GPT-f\n-/\nimport MiniF2F.ProblemImports\n\nopen scoped Real\nopen scoped Nat\nopen scoped Topology\nopen scoped Polynomial\n\n\n/-- If $f(x)=x^3-8$, what is $f^{-1}(f(f^{-1}(19)))$? -/\ntheorem mathd_algebra_323 (\u03c3 : Equiv \u211d \u211d) (h : \u2200 x, \u03c3.1 x = x ^ 3 - 8) : \u03c3.2 (\u03c3.1 (\u03c3.2 19)) = answer(3) := by\n  sorry\n"
+  ]
+ ],
+ "max_new_tokens": 8192,
+ "source": "https://github.com/google-deepmind/miniF2F@f0a20e14c1eeccd859d51bb4c2b3ee487889c303 dev, every 50th"
+}
