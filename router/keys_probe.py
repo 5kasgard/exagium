@@ -8,7 +8,7 @@ import base64, json, os, re, sys, time, urllib.error, urllib.parse, urllib.reque
 
 # name -> (url, how the key is sent, source). Each is a documented list/whoami call that costs nothing.
 PROBES = {
-    "SCALEWAY_API_KEY": ("https://api.scaleway.ai/v1/models", "bearer",
+    "SCALEWAY_SECRET_KEY": ("https://api.scaleway.ai/v1/models", "bearer",   # the secret key, not SCALEWAY_ACCESS_ID (owner 2026-12-09)
                          "scaleway.com/en/docs/generative-apis/api-cli/using-models-api"),
     "ARTIFICIALANALYSIS_API_KEY": ("https://artificialanalysis.ai/api/v2/language/models/free", "x-api-key",
                                    "artificialanalysis.ai/api/v2/openapi (free tier: 10 requests a day)"),

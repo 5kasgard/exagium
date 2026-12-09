@@ -31,7 +31,7 @@ class T(unittest.TestCase):
         return json.loads(out.getvalue())
 
     def test_missing_and_unprobed(self):
-        self.assertEqual(self.run_main("SCALEWAY_API_KEY", {})["skipped"], "secret not set")
+        self.assertEqual(self.run_main("SCALEWAY_SECRET_KEY", {})["skipped"], "secret not set")
         self.assertEqual(self.run_main("UPSTASH_API_KEY", {"UPSTASH_API_KEY": KEY})["skipped"], "UPSTASH_EMAIL not set")
         legacy = "0123456789abcdef0123456789abcdef"   # a legacy-shaped key needs the username; a token does not
         self.assertEqual(self.run_main("KAGGLE_API_KEY", {"KAGGLE_API_KEY": legacy})["skipped"], "KAGGLE_USERNAME not set")
@@ -71,18 +71,18 @@ class T(unittest.TestCase):
                 import base64
                 return K.WRONG_KEY in base64.b64decode(auth.split(" ", 1)[1]).decode()
             return K.WRONG_KEY in auth
-        env = {"SCALEWAY_API_KEY": KEY, "OPENALEX_API_KEY": KEY, "UPSTASH_API_KEY": KEY, "UPSTASH_EMAIL": "a@b.c"}
-        for name in ("SCALEWAY_API_KEY", "OPENALEX_API_KEY", "UPSTASH_API_KEY"):
+        env = {"SCALEWAY_SECRET_KEY": KEY, "OPENALEX_API_KEY": KEY, "UPSTASH_API_KEY": KEY, "UPSTASH_EMAIL": "a@b.c"}
+        for name in ("SCALEWAY_SECRET_KEY", "OPENALEX_API_KEY", "UPSTASH_API_KEY"):
             r = self.run_main(name, env, lambda req, timeout: Resp(401 if has_wrong(req) else 200))
             self.assertEqual((r["status"], r["control_status"]), (200, 401), name)
             self.assertTrue(r["key_proven"], name)
             self.assertNotEqual(K.WRONG_KEY, KEY)
             self.assertNotIn(K.WRONG_KEY, json.dumps(r), name)
-        r = self.run_main("SCALEWAY_API_KEY", env, lambda req, timeout: Resp(200))
+        r = self.run_main("SCALEWAY_SECRET_KEY", env, lambda req, timeout: Resp(200))
         self.assertEqual((r["control_status"], r["key_proven"]), (200, False))
         self.assertFalse(r["ok"])   # K190: a server that answers 200 to anyone proves nothing
         self.assertIn("does not check the key", r["unproven"])
-        r = self.run_main("SCALEWAY_API_KEY", env, lambda req, timeout: Resp(429 if has_wrong(req) else 200))
+        r = self.run_main("SCALEWAY_SECRET_KEY", env, lambda req, timeout: Resp(429 if has_wrong(req) else 200))
         self.assertEqual((r["ok"], r["control_status"]), (False, 429))
         self.assertIn("not proven", r["unproven"])   # a rate-limited control says nothing about the endpoint
 
