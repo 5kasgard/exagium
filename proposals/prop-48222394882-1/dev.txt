@@ -1,0 +1,12 @@
+FAILED: prop-48222394882-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 133, in main
+    logits, cache = forward(xb, params, train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 48, in forward
+    conv[:, i, c] = (window @ wc).sum(axis=1) + bc[c]
+    ~~~~^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,3) into shape (64,)
+
