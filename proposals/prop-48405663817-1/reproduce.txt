@@ -1,0 +1,9 @@
+FAILED: prop-48405663817-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 235, in <module>
+    main()
+  File "/w/train.py", line 221, in main
+    header = struct.pack("<iiiiiii", MAGIC, 16, VOCAB_SIZE, EMBED_DIM, NUM_FILTERS, NUM_FILTER_SIZES, HIDDEN_DIM, CLASSES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 7 items for packing (got 8)
+
