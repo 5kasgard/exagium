@@ -1,0 +1,15 @@
+FAILED: prop-48296987651-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 68, in main
+    X[i] = compute_features(ctx, mapping, D)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in compute_features
+    h = hash_ngram(ngram, D)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 37, in hash_ngram
+    h = (h * HASH_MULT + x) & (HASH_MOD - 1)
+        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+OverflowError: Python int too large to convert to C long
+
