@@ -1351,5 +1351,14 @@ class K191ReviewerContext(unittest.TestCase):
         cases = json.load(open(os.path.join(self.D, "cases.json")))["cases"]
         self.assertEqual({g: sum(c["group"] == g for c in cases) for g in "abc"}, {"a": 8, "b": 11, "c": 10})
 
+class TestAnomalyBaselineRule(unittest.TestCase):
+    def test_anomaly_baseline_rule(self):
+        import anomaly_baseline as A
+        ok = {"pinned": True, "dev_items": 2000, "majority": 0.9, "best": 0.95, "gap": 0.05, "ci_low": 0.02}
+        self.assertEqual(A.rule(ok)["verdict"], "holds")
+        for k, v in (("gap", 0.02), ("ci_low", 0.0), ("best", 0.996)):
+            self.assertEqual(A.rule(dict(ok, **{k: v}))["verdict"], "fails")
+        self.assertEqual(A.rule(dict(ok, pinned=False))["verdict"], "invalid")
+
 if __name__ == "__main__":
     unittest.main()
