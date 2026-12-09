@@ -41322,7 +41322,7 @@
   {
    "id": "K192",
    "kind": "build",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -41399,6 +41399,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T22:53:12Z",
+     "worker": "claude-shift-2026-12-09-2240Z",
+     "result": "PR #453 merged (164cf9492) by the Claude tier: diff matches the spec (39-line numpy generator, 4 tests in tasks/test_drift.py), tests 4/4 locally, unit green. Note for the follow-up experiment: spike and shift sizes are in noise sd (0.3), small against amplitudes 0.5-2.0; whether the task clears the majority baseline is the next item, not assumed.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
