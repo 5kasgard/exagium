@@ -4,6 +4,7 @@ import importlib.util, json, os, tempfile, unittest
 import numpy as np
 
 from tasks.drift import generate
+from tasks.anomaly import generate as generate_anomaly
 
 
 class Drift(unittest.TestCase):
@@ -35,6 +36,32 @@ class Drift(unittest.TestCase):
         last = slice((segments - 1) * block, n)
         agree_last = ((Xf[last] @ W[0] > 0) == y[last]).mean()
         self.assertLess(agree_last, 0.8)
+
+
+class AnomalyGenerator(unittest.TestCase):
+    def test_seed_reproducible_and_distinct(self):
+        X1, y1 = generate_anomaly(123, 500)
+        X2, y2 = generate_anomaly(123, 500)
+        self.assertEqual(X1.tobytes(), X2.tobytes())
+        self.assertEqual(y1.tobytes(), y2.tobytes())
+
+        X3, _ = generate_anomaly(124, 500)
+        self.assertNotEqual(X1.tobytes(), X3.tobytes())
+
+    def test_shape_and_dtype(self):
+        X, y = generate_anomaly(7, 100, length=64)
+        self.assertEqual(X.shape, (100, 64))
+        self.assertEqual(X.dtype, np.uint8)
+        self.assertEqual(y.shape, (100,))
+        self.assertEqual(y.dtype, np.uint8)
+
+    def test_balance(self):
+        _, y = generate_anomaly(7, 1000, rate=0.1)
+        self.assertEqual(int(y.sum()), int(round(0.1 * 1000)))
+
+    def test_zero_rate(self):
+        _, y = generate_anomaly(7, 1000, rate=0.0)
+        self.assertEqual(int(y.sum()), 0)
 
 
 class DriftTask(unittest.TestCase):
