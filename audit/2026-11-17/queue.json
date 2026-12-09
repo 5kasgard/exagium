@@ -42024,7 +42024,7 @@
    "id": "K195",
    "title": "Pre-registered version-mismatch check: re-check the frozen Goedel proof through phase 1 alone and record its errors",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-09T06:58:27Z",
@@ -42062,6 +42062,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.935; controls 0.996/0.003"
+    },
+    {
+     "at": "2026-12-09T07:02:11Z",
+     "worker": "worker-48248079519",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -42070,7 +42078,10 @@
     "analysis": 0.578
    },
    "work_types_key": "275d98d79a7101be",
-   "work_types_at": "2026-12-09T06:58:38Z"
+   "work_types_at": "2026-12-09T06:58:38Z",
+   "claimed_by": "worker-48248079519",
+   "claimed_at": "2026-12-09T07:02:11Z",
+   "lease_until": "2026-12-09T09:02:11Z"
   },
   {
    "id": "K196",
