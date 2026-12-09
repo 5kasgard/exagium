@@ -134,3 +134,8 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
 - 2026-12-09 08:45Z: #437 merged; **Modal lane works end to end**: modal.yml job=hello dry=0 (run 48263408937) ran
   probe() on Modal (python 3.12.16, gVisor, 17 CPUs) and saved router-runs/modal/hello/48263408937/result.json.
   Next on Modal, by data: a GPU timing job for P34 if the Kaggle fetch (PR #439) leaves the vLLM number open.
+- 2026-12-09 08:50Z: #438 and #439 merged. **goedel1_diag holds** (run 48263618544): the Goedel proof fails to compile
+  under Lean 4.27, 5 errors: `Real.sqrt_eq_iff_sq_eq` unknown (x2) and a parse error on the old `∑ k in s` syntax (now
+  `∑ k ∈ s`), which is also version drift; the other two follow from it. The 0 is a Lean/Mathlib version mismatch, not a
+  wrong proof. Untested: does it pass on the model's own version. Next, by cost: syntax/rename shim before scoring, or
+  a pinned older-Mathlib checker. Kaggle fetch dispatched: kaggle.yml prover_timing fetch=1, run 48263621712.
