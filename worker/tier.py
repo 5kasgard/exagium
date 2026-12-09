@@ -21,6 +21,7 @@ import generate as G
 import code_job as CJ
 
 MODEL = "claude-haiku-5-5"   # $0.10/$0.50 per M tokens up to 100k-token prompts (Anthropic pricing, 2026-11-20)
+CONTROL_SLOT = "controls"    # K198: calibration slot the known-answer controls are recorded under
 
 
 def qualifies(run):
@@ -28,6 +29,23 @@ def qualifies(run):
     agree = run.get("agree")
     return (run.get("controls_right") == 5 and run.get("controls_total") == 5
             and run.get("total") == 30 and isinstance(agree, (int, float)) and agree >= 27)
+
+
+def control_outcomes(run):
+    """K198: one (actor, ok) pair per known-answer control in a grading run, for the calibration registry."""
+    model = str(run.get("model") or run.get("engine") or "unknown")
+    actor = model if ":" in model else f"graded:{model}"
+    total = int(run.get("controls_total") or 0)
+    right = int(run.get("controls_right") or 0)
+    return [(actor, i < right) for i in range(total)]
+
+
+def record_controls(run, registry=None):
+    """K198: write a grading run's control outcomes to the calibration registry (router/slots.py: record(actor, slot, ok))."""
+    if registry is None:
+        return
+    for actor, ok in control_outcomes(run):
+        registry.record(actor, CONTROL_SLOT, ok)
 
 
 def qualifies_pair(runs):
@@ -471,7 +489,7 @@ def retry_code(wt, record):
                 break
 
 
-def run(wt, out, ask=None):
+def run(wt, out, ask=None, registry=None):
     os.makedirs(out, exist_ok=True)
     calls = []
     if ask is None:
@@ -486,6 +504,9 @@ def run(wt, out, ask=None):
         for ctx, want in CONTROLS:
             d, why = decide(ctx, ask)
             record["controls"].append({"want": want, "got": d and d["decision"], "why": why})
+        grade = {"model": MODEL, "controls_total": len(record["controls"]),
+                 "controls_right": sum(1 for c in record["controls"] if c["got"] == c["want"])}
+        record_controls(grade, registry)
         if any(c["got"] != c["want"] for c in record["controls"]):
             print("tier: a control came back wrong; nothing moved", json.dumps(record["controls"]))
             return 0

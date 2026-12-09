@@ -2006,6 +2006,27 @@ class ChooseModel(unittest.TestCase):
         self.assertEqual(tier.choose({"good": [good, good], "bad": [cheap_bad, cheap_bad]}), "good")
 
 
+class Tier(unittest.TestCase):
+    """K198: control outcomes from a grading run feed the calibration registry, and qualifies() is unchanged."""
+
+    def test_control_outcomes_recorded_into_registry(self):
+        run = {"model": "claude-haiku-5-5", "controls_right": 4, "controls_total": 5,
+               "agree": 28, "total": 30}
+        before = TierModule.qualifies(run)
+        calls = []
+
+        class Registry:
+            def record(self, actor, slot_family, ok):
+                calls.append((actor, slot_family, ok))
+
+        TierModule.record_controls(run, Registry())
+        self.assertEqual(len(calls), 5)
+        self.assertEqual({c[0] for c in calls}, {"graded:claude-haiku-5-5"})
+        self.assertEqual({c[1] for c in calls}, {"controls"})
+        self.assertEqual([c[2] for c in calls], [True, True, True, True, False])
+        self.assertEqual(TierModule.qualifies(run), before)
+
+
 class RerankArmFaultIsolation(unittest.TestCase):
     """K115: one bad item in a multi-item run must not abort the rest of the arm run."""
 
