@@ -34,9 +34,13 @@ assert.equal(JSON.parse(await call("latest_results", { lane: "kaggle" })).length
 
 assert.match(await call("read_result", { path: "experiments/minif2f_lean_goedel1_diag/48263618544/verdict.json" }), /holds/);
 assert.match(await call("read_result", { path: "router-runs:experiments/minif2f_lean_goedel1_diag/48263618544/verdict.json" }), /holds/);
-for (const bad of ["../main/README.md", "experiments/../../x", "/etc/passwd", "audit/notes/x.md", "kaggle/", "kaggle\\x"])
+for (const bad of ["../main/README.md", "experiments/../../x", "/etc/passwd", "audit/notes/x.md", "kaggle/", "kaggle\\x",
+  "experiments/%2e%2e/%2e%2e/main/README.md", "experiments/.\n./.\n./main/x", "experiments/a?b", "experiments/a#b",
+  "experiments//x", "experiments/./x"])
   assert.match(await call("read_result", { path: bad }), /^refused/, bad);
-assert.ok(seen.every((u) => !u.includes("..")));   // nothing outside the allowed roots was fetched
+for (const bad of ["audit/notes/%2e%2e/%2e%2e/main/README.md", "audit/notes/../../x"])
+  assert.match(await call("read_note", { path: bad }), /^refused/, bad);
+assert.ok(seen.every((u) => /^https:\/\/(api\.github\.com\/|raw\.githubusercontent\.com\/5kasgard\/exagium\/router-runs\/(experiments|kaggle|modal|router)\/)/.test(u)), seen.join(" "));
 
 const list = await W.fetch(new Request("https://x/mcp", { method: "POST",
   body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }) }));

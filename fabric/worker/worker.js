@@ -30,6 +30,9 @@ async function get(path, ref = STATE) {
 const queue = async () => JSON.parse(await get(QUEUE));
 const brief = (i) => ({ id: i.id, status: i.status, kind: i.kind, title: i.title, severity: i.severity, value: i.value,
   blocked_by: i.blocked_by, touches: i.touches });
+// A path is plain segments of [A-Za-z0-9_.-], none "." or "..": no %-escapes, control characters, ? or #, which the
+// URL parser would turn back into ".." (review of PR #446: experiments/%2e%2e/%2e%2e/main/README.md reached main).
+const safePath = (p) => /^[A-Za-z0-9_.\-\/]+$/.test(p) && !p.split("/").some((s) => s === "" || s === "." || s === "..");
 const clamp = (n, lo, hi, d) => Math.max(lo, Math.min(hi, Number.isFinite(+n) ? +n : d));
 
 const TOOLS = {
@@ -97,7 +100,7 @@ const TOOLS = {
     schema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
     run: async ({ path }) => {
       const p = String(path || "").replace(/^router-runs[:/]/, "");
-      if (p.includes("..") || p.includes("\\") || p.startsWith("/") || p.endsWith("/") || !RESULT_ROOTS.some((r) => p.startsWith(r)))
+      if (!safePath(p) || !RESULT_ROOTS.some((r) => p.startsWith(r)))
         return `refused: give a file under ${RESULT_ROOTS.join(", ")} on router-runs (e.g. experiments/<name>/<run>/verdict.json)`;
       return (await get(p, RESULTS)).slice(0, 60000);
     },
@@ -107,7 +110,7 @@ const TOOLS = {
     schema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
     run: async ({ path }) => {
       const p = String(path || "");
-      if (p.includes("..") || p.includes("\\") || p.startsWith("/") || !READABLE.some((r) => p === r || p.startsWith(r)))
+      if (!safePath(p) || !READABLE.some((r) => p === r || p.startsWith(r)))
         return "refused: only audit/notes/, audit/fabric/, audit/spine/, audit/findings/ and audit/2026-11-17/QUEUE.md are readable";
       return (await get(p)).slice(0, 60000);
     },
@@ -139,8 +142,6 @@ async function handle(msg) {
   }
   return rpcErr(id, -32601, `method not found: ${method}`);
 }
-
-
 
 export default {
   async fetch(request) {
