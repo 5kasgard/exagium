@@ -41339,7 +41339,7 @@
    "refs": [
     "queue P3 (families still missing: time-series anomaly, next-char, rule learning, small control, audio KWS); tasks/drift.py (K87) is the pattern"
    ],
-   "next": "Create tasks/anomaly.py (under 40 lines, numpy only, like tasks/drift.py) with generate(seed, n, length=64, rate=0.1) returning (X, y): X uint8 array shape (n, length), each row a window of a noisy sinusoid with period, phase and amplitude drawn per row from numpy.random.default_rng(seed); y uint8, 1 for exactly round(rate*n) rows chosen by the same rng, each given one injected anomaly at a random position: a spike (one sample +-4 sd), a level shift (rest of the window +3 sd) or a frequency change (rest of the window at double the period), chosen at random; quantize as drift.py does ((x+4)/8*255, clipped). Add class AnomalyGenerator to tasks/test_drift.py (tests.yml already runs that file; a new test file would need a workflow change): (1) same seed gives identical X and y, different seeds differ; (2) shape (n, length) and dtype uint8; (3) y.sum() == round(rate*n) for n=1000; (4) a row with y=0 regenerated with the anomaly switched off is unchanged (pure function of seed). Run python3 -m unittest tasks/test_drift.py. Wiring into tasks/build.py with a card, and the experiment that the task clears the majority baseline by a margin (outside review 2026-11-19, finding 2), are later items.",
+   "next": "Create tasks/anomaly.py (under 40 lines, numpy only, like tasks/drift.py) with generate(seed, n, length=64, rate=0.1) returning (X, y): X uint8 array shape (n, length), each row a window of a noisy sinusoid with period, phase and amplitude drawn per row from numpy.random.default_rng(seed); y uint8, 1 for exactly round(rate*n) rows chosen by the same rng, each given one injected anomaly at a random position: a spike (one sample +-4 sd), a level shift (rest of the window +3 sd) or a frequency change (rest of the window at double the period), chosen at random; quantize as drift.py does ((x+4)/8*255, clipped). Add class AnomalyGenerator to tasks/test_drift.py (tests.yml already runs that file; a new test file would need a workflow change): (1) same seed gives identical X and y, different seeds differ; (2) shape (n, length) and dtype uint8; (3) y.sum() == round(rate*n) for n=1000; (4) rate=0.0 gives y.sum() == 0. Run python3 -m unittest tasks/test_drift.py. Wiring into tasks/build.py with a card, and the experiment that the task clears the majority baseline by a margin (outside review 2026-11-19, finding 2), are later items.",
    "filed_at": "2026-12-08T23:00:00Z",
    "split_tried": "2026-12-08T23:06:53Z",
    "work_types": {
@@ -41347,7 +41347,29 @@
     "data": 0.837
    },
    "work_types_key": "12b77e6a0e32c286",
-   "work_types_at": "2026-12-08T23:07:09Z"
+   "work_types_at": "2026-12-08T23:07:09Z",
+   "code": {
+    "files": [
+     "tasks/anomaly.py"
+    ],
+    "test": "tasks/test_drift.py",
+    "context": [
+     "tasks/drift.py"
+    ],
+    "new": [
+     "tasks/anomaly.py"
+    ]
+   },
+   "runs": [
+    {
+     "at": "2026-12-09T22:44:18Z",
+     "worker": "claude-shift-2026-12-09-2240Z",
+     "outcome": "note",
+     "from": "open",
+     "to": "open",
+     "result": "job spec added (code: tasks/anomaly.py, test tasks/test_drift.py, context tasks/drift.py): filed 12-08 without one, so queue_ops.ready never offered it and it sat in the claude lane as 'not worker-sized'; test (4) made exact"
+    }
+   ]
   },
   {
    "id": "R137",
