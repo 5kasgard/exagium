@@ -1,0 +1,8 @@
+FAILED: prop-48252811709-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    p -= LR * m_hat / (np.sqrt(v_hat) + eps)
+ValueError: non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (36,)
+
