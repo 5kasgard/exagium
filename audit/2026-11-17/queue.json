@@ -41774,7 +41774,7 @@
    "id": "R140",
    "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K189",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41883,6 +41883,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T06:59:24Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: In a CI loop, does running git fetch, then git rebase onto the remote branch, then git push retry a non-fast-forward rejection without creating a new commit?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
