@@ -42227,7 +42227,7 @@
    "id": "K197",
    "title": "Add a pure control-outcome extractor for tier grading runs",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-09T22:43:46Z",
@@ -42256,7 +42256,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T22:43:48Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.392; controls 0.996/0.002"
+    }
+   ]
   },
   {
    "id": "K198",
