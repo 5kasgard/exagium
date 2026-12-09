@@ -40951,7 +40951,7 @@
    "id": "K188",
    "title": "Ingest per-item proposal outputs into the store",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -41024,6 +41024,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #427 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The diff adds an ir_per_item fallback from peritem data that changes the cost value written to the measure table for all proposals, not just the 1,703 K125 records, and the item neve"
+    },
+    {
+     "at": "2026-12-09T02:26:28Z",
+     "worker": "worker-48213051809",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -41032,7 +41040,10 @@
     "data": 0.203
    },
    "work_types_key": "dd26efef8ca0b86d",
-   "work_types_at": "2026-12-08T22:32:17Z"
+   "work_types_at": "2026-12-08T22:32:17Z",
+   "claimed_by": "worker-48213051809",
+   "claimed_at": "2026-12-09T02:26:28Z",
+   "lease_until": "2026-12-09T04:26:28Z"
   },
   {
    "id": "R136",
