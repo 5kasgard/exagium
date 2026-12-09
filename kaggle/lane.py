@@ -108,6 +108,10 @@ def main(argv):
     ap.add_argument("--timeout", type=int, default=7200, help="kernel run limit, seconds (guess, see above)")
     ap.add_argument("--wait", type=int, default=8400, help="how long to poll here, seconds")
     ap.add_argument("--dry", action="store_true", help="build the kernel folder only: no push, no quota spent")
+    # Run 48241052520 (2026-12-09): the poll gave up at 8414 s with the kernel still RUNNING past its 7200 s -t limit,
+    # and a second push would restart it and spend its GPU hours again. --fetch pushes nothing: it polls the job's
+    # existing kernel and downloads its output (Kaggle keeps a kernel's latest output until the next push).
+    ap.add_argument("--fetch", action="store_true", help="no push: wait for the job's existing kernel, get its output")
     a = ap.parse_args(argv)
     user = os.environ.get("KAGGLE_USERNAME") or ("dry-run" if a.dry else None)
     # kaggle 2.2.5 authenticates with KAGGLE_API_TOKEN first, then the legacy KAGGLE_USERNAME + KAGGLE_KEY pair
@@ -130,6 +134,8 @@ def main(argv):
         return code
 
     args = ["kernels", "push", "-p", kdir, "-t", str(a.timeout)] + (["--accelerator", a.accelerator] if a.accelerator != "none" else [])
+    if a.fetch:
+        args = ["kernels", "status", meta["id"]]
     global ENV
     rec["credential_shapes"] = {k: shape(os.environ.get(k)) for k in ("KAGGLE_API_TOKEN", "KAGGLE_KEY")}
     rec["auth_tried"] = []
@@ -137,17 +143,25 @@ def main(argv):
         ENV = env
         r = kaggle(*args, timeout=300)
         rec["auth_tried"].append(mode)
-        if r.returncode == 0 and pushed(r.stdout):
+        if r.returncode == 0 and (a.fetch or pushed(r.stdout)):   # fetch: an unparseable status still polls (UNKNOWN)
             break   # accepted. Any failure moves on: a refused token can also surface as a 401 traceback, not text
     rec["auth"] = rec["auth_tried"][-1]
     print("credentials:", rec["credential_shapes"], "tried:", rec["auth_tried"])
     full = (r.stdout + r.stderr).strip()
     rec["push"] = full if len(full) <= 1200 else full[:600] + " ... " + full[-600:]   # the cause is often in the first line
     print(rec["push"])
-    if r.returncode != 0 or not pushed(r.stdout):
+    if a.fetch:
+        if r.returncode != 0:
+            return finish("status_failed", 2)
+        st = state(r.stdout)
+        # which kernel run this output belongs to: the fetch saves the job's latest version, whatever pushed it
+        rec["fetch"] = {"first_status": full[-300:], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    elif r.returncode != 0 or not pushed(r.stdout):
         return finish("push_failed", 2)
-    t0, unknown, st = time.time(), 0, WAITING
-    while time.time() - t0 < a.wait:
+    else:
+        st = WAITING
+    t0, unknown = time.time(), 0
+    while st not in (DONE, FAILED) and time.time() - t0 < a.wait:   # UNKNOWN keeps polling up to MAX_UNKNOWN
         time.sleep(60)
         s = kaggle("kernels", "status", meta["id"])
         rec["last_status"] = (s.stdout + s.stderr).strip()[-300:]
