@@ -1,0 +1,15 @@
+{
+ "errors": 5,
+ "missing_name": 2,
+ "other": 3,
+ "first": [
+  "/w/sub.lean:50:16: error: unexpected token 'in'; expected ','",
+  "/w/sub.lean:22:59: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`",
+  "/w/sub.lean:24:57: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`",
+  "/w/sub.lean:50:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class",
+  "/w/sub.lean:19:94: error: unsolved goals"
+ ],
+ "exit": 1,
+ "output_tail": "/w/sub.lean:50:16: error: unexpected token 'in'; expected ','\n/w/sub.lean:22:59: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`\n/w/sub.lean:24:57: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`\n/w/sub.lean:50:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  AddCommMonoid (Sort ?u.20031)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.\n/w/sub.lean:19:94: error: unsolved goals\ncase h\u2084\nz : \u2102\nh\u2080 : z = (1 + Complex.I) / \u2191\u221a2\nh\u2081 : z ^ 2 = Complex.I\nh\u2082 : z ^ 4 = -1\nh\u2083 : z ^ 8 = 1\n\u22a2 sorry\n\nz : \u2102\nh\u2080 : z = (1 + Complex.I) / \u2191\u221a2\nh\u2081 : z ^ 2 = Complex.I\nh\u2082 : z ^ 4 = -1\nh\u2083 : z ^ 8 = 1\nh\u2084 : sorry\n\u22a2 (\u2211 k \u2208 Finset.Icc 1 12, z ^ k ^ 2) * \u2211 k \u2208 Finset.Icc 1 12, 1 / z ^ k ^ 2 = 36\n'amc12a_2019_p21' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+ "proof_chars": 4599
+}

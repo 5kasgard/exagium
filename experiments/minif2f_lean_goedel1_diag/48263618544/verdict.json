@@ -1,0 +1,13 @@
+{
+ "name": "minif2f_lean_goedel1_diag",
+ "plan": "Why: minif2f_lean_goedel1 (run 48240895755) failed with its controls right: the one complete model proof, for amc12a_2019_p21 (4,599 chars), scored 0 in 3.95 s, and score() keeps no compiler message. Hypothesis: a version mismatch (Goedel-Prover-V2 was trained against an older Lean and Mathlib; the checker runs Lean 4.27, and Mathlib renames and removes lemmas). Method: the same frozen proof (G.DATA, sha256 checked) is composed with the trusted statement exactly as score() does and compiled by phase 1's own command in the same jail; Lean's output is recorded (last 4,000 characters, untrusted text, never used to grant anything) and each error message is classed: 'missing name' (unknown identifier, constant, namespace or tactic, invalid field, deprecated) or 'other'. Rule, fixed before the run: invalid if the build fails, the data's sha256 differs or the proof can not be extracted; if the proof compiles (exit 0), fails ('compiled, so phase 2 rejected it: not a compile error'); else holds (mismatch supported) if at least one error is a missing name, fails if every error is another kind. Reported: exit code, error counts by class, the first 10 error lines.",
+ "file": "experiments/minif2f_lean_goedel1_diag.py",
+ "file_commit": "24f37f54e6e338cc8d4a0ff42305441adb2fa5d9 2026-12-09T18:42:24+10:00",
+ "content_sha256": "29cb0c57004403ca1cc78f0812603ba130d66c92dae30a0ffb06a97d4a8f3925",
+ "started": "2026-12-09T08:44:04Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "2 of 5 errors are missing names (version mismatch supported): [\"/w/sub.lean:50:16: error: unexpected token 'in'; expected ','\", '/w/sub.lean:22:59: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`', '/w/sub.lean:24:57: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_eq_iff_sq_eq`']"
+ },
+ "finished": "2026-12-09T08:49:03Z"
+}
