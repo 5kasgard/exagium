@@ -67,7 +67,7 @@ def main(out_dir, cases_path=os.path.join(HERE, "cases.json"), prior=os.path.joi
     path = os.path.join(out_dir, "rows.jsonl")
     rows = [json.loads(l) for l in open(prior)] if os.path.exists(prior) else []
     done = {(r["run"], r["arm"], r["k"]) for r in rows if r["verdict"]}
-    calls = 0
+    calls = tpm_hits = 0
     with open(path, "w") as f:
         f.writelines(json.dumps(r) + "\n" for r in rows)
         for c in cases:
@@ -85,6 +85,12 @@ def main(out_dir, cases_path=os.path.join(HERE, "cases.json"), prior=os.path.joi
                     rows.append(row)
                     f.write(json.dumps(row) + "\n"); f.flush()
                     if r.get("status") == 429:
+                        # batch 2 (run 48423180488) stopped on a tokens-per-MINUTE 429 at call 30 (the worker shares the
+                        # 8K TPM): wait the minute out and go on (the row has no verdict, so the next dispatch redoes it);
+                        # a daily limit, or a third minute limit, still stops the dispatch
+                        tpm_hits += 1
+                        if "per minute" in row["error"] and tpm_hits < 3:
+                            print("minute limit: waiting 65 s"); time.sleep(65); continue
                         print("rate limited: stopping; rerun to resume"); return finish(out_dir, rows, cases)
                     time.sleep(pause)
     return finish(out_dir, rows, cases)
