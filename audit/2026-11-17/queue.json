@@ -41233,7 +41233,7 @@
   {
    "id": "K190",
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -41258,7 +41258,17 @@
     "experiment": 0.374
    },
    "work_types_key": "7eb3481fda6f3475",
-   "work_types_at": "2026-12-09T10:18:38Z"
+   "work_types_at": "2026-12-09T10:18:38Z",
+   "runs": [
+    {
+     "at": "2026-12-09T10:50:59Z",
+     "worker": "claude-chat",
+     "result": "PR #447 merged (ok only when a wrong-key control gets 401/403; Kaggle tokens as Bearer). Audit, keys-probe run 48285004222: proven 9 (ARTIFICIALANALYSIS, DEEPINFRA, HUGGINGFACE, OPENALEX, CORE, E2B, UPSTASH, OPENCODE, BENCHLM); unproven 2: KAGGLE (wrong key also 200: public list; proven by use in kaggle.yml) and OPENML (control 412); refused 4: FIREWORKS 401, VAST 401, VULTR 401 (key rejected), SCALEWAY 403 (permission set missing).",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "id": "K191",
