@@ -42331,7 +42331,7 @@
    "id": "K198",
    "title": "Record known-answer control outcomes into the calibration registry after each grading run",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-09T22:43:46Z",
@@ -42389,6 +42389,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T23:00:34Z",
+     "worker": "claude-shift-2026-12-09-2240Z",
+     "result": "PR #454 not merged (Claude tier): its premise is missing. router/slots.py has no calibration registry (only chain(calibration=mapping)), so record_controls() is only reachable with a registry nobody passes: dead code, and on worker/tier.py, a guard path. P26c must first decide whether a registry is worth building; parked until it does.",
+     "outcome": "park",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
