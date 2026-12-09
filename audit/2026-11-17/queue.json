@@ -42615,6 +42615,38 @@
    },
    "work_types_key": "da41fd5747cc4ba8",
    "work_types_at": "2026-12-09T23:30:22Z"
+  },
+  {
+   "id": "R143",
+   "title": "What field-name conventions and zero-division handling patterns appear in published implementations of per-category cost-per-accepted-item metrics computed from",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K200",
+   "generated_at": "2026-12-09T23:31:11Z",
+   "research": {
+    "question": "What field-name conventions and zero-division handling patterns appear in published implementations of per-category cost-per-accepted-item metrics computed from ledger records?",
+    "queries": [
+     "cost per accepted item ledger record schema",
+     "per pool cost total accepted count division by zero",
+     "cost per conversion metric zero accepted items None",
+     "ledger fields cost_usd_total accepted_count landed item"
+    ]
+   },
+   "touches": [
+    "research/cards/R143.md"
+   ],
+   "refs": [
+    "queue K200",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K200. Why: Published ledger schemas and metric conventions will reveal the expected field names and safe-division idioms needed to implement the pure helper without I/O and return None for pools with zero accept",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
