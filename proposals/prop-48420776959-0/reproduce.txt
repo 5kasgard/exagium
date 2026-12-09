@@ -1,0 +1,12 @@
+FAILED: prop-48420776959-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    T, b = train_lda(X_train, y_train, C, reg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 71, in train_lda
+    bias = b_std - (W_std * mu / sd).sum(axis=0)
+                    ~~~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (64,10) (64,) 
+
