@@ -19790,7 +19790,7 @@
    "id": "Q83",
    "title": "bench.yml: the provider key can reach the public bench artifact (agent transcript uploaded unscrubbed) (register Z1-F010, high; workflow file: a person changes it)",
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "severity": "major",
    "needs": "the owner",
@@ -19826,6 +19826,14 @@
      "outcome": "decide_open",
      "from": "waiting on the owner",
      "to": "open"
+    },
+    {
+     "at": "2026-12-09T10:51:23Z",
+     "worker": "claude-chat",
+     "result": "PR #448 merged 2026-12-09: router/scrub_key.py redacts plain, URL-quoted, JSON-escaped, hex and base64 (all 3 offsets, both alphabets) forms of the provider key, also inside .gz, before bench, bench3 and bench5 upload; each upload runs only if the scrub step succeeded (tests/test_workflows.py guards it). Left, stated on the PR: a key split or deliberately transformed by the agent; bench-1 stderr_tail in the job log; bench-1 agent can edit src/. The full fix for those is bench-4s meter, needed only if bench-1 is re-enabled.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
