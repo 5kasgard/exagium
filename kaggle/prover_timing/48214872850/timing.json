@@ -1,0 +1,38 @@
+{
+ "model": "Goedel-LM/Goedel-Prover-V2-8B",
+ "max_new_tokens": 8192,
+ "n": 5,
+ "errors": [
+  {
+   "engine": "vllm",
+   "trace": "Traceback (most recent call last):\n  File \"/kaggle/src/script.py\", line 131, in main\n    v = run_vllm(rec, prompts)\n  File \"/kaggle/src/script.py\", line 76, in run_vllm\n    subprocess.run([sys.executable, \"-m\", \"venv\", work], check=True)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/subprocess.py\", line 578, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/usr/bin/python3', '-m', 'venv', '/kaggle/tmp/vl']' returned non-zero exit status 1.\n"
+  }
+ ],
+ "gpus": [
+  "Tesla T4, 15360 MiB",
+  "Tesla T4, 15360 MiB"
+ ],
+ "transformers": {
+  "version": "5.20.2",
+  "torch": "2.11.0+cu130",
+  "per_statement": [
+   {
+    "name": "amc12a_2019_p21",
+    "tokens": 6068,
+    "seconds": 895.0,
+    "tokens_per_s": 6.78,
+    "hit_cap": false,
+    "looks_like_proof": true
+   },
+   {
+    "name": "mathd_numbertheory_24.variants.digits",
+    "tokens": 8192,
+    "seconds": 1366.8,
+    "tokens_per_s": 5.99,
+    "hit_cap": true,
+    "looks_like_proof": true
+   }
+  ],
+  "load_s": 119.0
+ }
+}

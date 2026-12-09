@@ -1,0 +1,44 @@
+[{"stream_name":"stderr","time":1.387060021,"data":"Error: Command '['/kaggle/tmp/vl/bin/python3', '-m', 'ensurepip', '--upgrade', '--default-pip']' returned non-zero exit status 1.\n"}
+,{"stream_name":"stderr","time":32.351864993,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":34.631504005,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":113.977328794,"data":"\rFetching 4 files:   0%|          | 0/4 [00:00\u003c?, ?it/s]\rFetching 4 files:  25%|██▌       | 1/4 [01:17\u003c03:52, 77.37s/it]\rFetching 4 files: 100%|██████████| 4/4 [01:17\u003c00:00, 19.34s/it]\n"}
+,{"stream_name":"stderr","time":150.701715495,"data":"\rLoading weights:   0%|          | 0/399 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/399 [00:13\u003c1:26:48, 13.09s/it]\rLoading weights:   1%|          | 2/399 [00:13\u003c37:20,  5.64s/it]  \rLoading weights:  37%|███▋      | 147/399 [00:14\u003c00:14, 17.99it/s]\rLoading weights:  39%|███▊      | 154/399 [00:15\u003c00:13, 18.65it/s]\rLoading weights:  40%|████      | 160/399 [00:16\u003c00:16, 14.57it/s]\rLoading weights:  42%|████▏     | 169/399 [00:17\u003c00:18, 12.62it/s]\rLoading weights:  45%|████▌     | 180/399 [00:18\u003c00:16, 13.57it/s]\rLoading weights:  48%|████▊     | 191/399 [00:18\u003c00:13, 15.71it/s]\rLoading weights:  51%|█████     | 202/399 [00:19\u003c00:10, 18.23it/s]\rLoading weights:  53%|█████▎    | 213/399 [00:19\u003c00:08, 21.71it/s]\rLoading weights:  56%|█████▌    | 224/399 [00:19\u003c00:06, 25.16it/s]\rLoading weights:  59%|█████▉    | 235/399 [00:19\u003c00:05, 29.24it/s]\rLoading weights:  62%|██████▏   | 246/399 [00:21\u003c00:09, 16.75it/s]\rLoading weights:  64%|██████▍   | 257/399 [00:21\u003c00:06, 21.94it/s]\rLoading weights:  66%|██████▌   | 263/399 [00:22\u003c00:10, 12.78it/s]\rLoading weights:  67%|██████▋   | 268/399 [00:23\u003c00:11, 11.22it/s]\rLoading weights:  68%|██████▊   | 271/399 [00:23\u003c00:13,  9.38it/s]\rLoading weights:  70%|██████▉   | 279/399 [00:24\u003c00:13,  9.11it/s]\rLoading weights:  70%|███████   | 281/399 [00:25\u003c00:14,  7.89it/s]\rLoading weights:  73%|███████▎  | 290/399 [00:26\u003c00:14,  7.70it/s]\rLoading weights:  73%|███████▎  | 292/399 [00:26\u003c00:13,  8.20it/s]\rLoading weights:  75%|███████▌  | 301/399 [00:28\u003c00:13,  7.26it/s]\rLoading weights:  76%|███████▌  | 303/399 [00:28\u003c00:12,  7.72it/s]\rLoading weights:  78%|███████▊  | 312/399 [00:29\u003c00:12,  7.23it/s]\rLoading weights:  79%|███████▊  | 314/399 [00:29\u003c00:11,  7.64it/s]\rLoading weights:  81%|████████  | 323/399 [00:31\u003c00:10,  6.98it/s]\rLoading weights:  84%|████████▎ | 334/399 [00:32\u003c00:08,  7.42it/s]\rLoading weights:  84%|████████▍ | 335/399 [00:32\u003c00:08,  7.48it/s]\rLoading weights:  86%|████████▋ | 345/399 [00:34\u003c00:07,  7.18it/s]\rLoading weights:  89%|████████▉ | 356/399 [00:34\u003c00:04, 10.45it/s]\rLoading weights:  92%|█████████▏| 367/399 [00:34\u003c00:02, 13.92it/s]\rLoading weights:  95%|█████████▍| 378/399 [00:35\u003c00:01, 17.52it/s]\rLoading weights:  97%|█████████▋| 389/399 [00:35\u003c00:00, 20.28it/s]\rLoading weights: 100%|██████████| 399/399 [00:35\u003c00:00, 11.19it/s]\n"}
+,{"stream_name":"stdout","time":2413.055273695,"data":"{\n"}
+,{"stream_name":"stdout","time":2413.055341054,"data":" \"model\": \"Goedel-LM/Goedel-Prover-V2-8B\",\n"}
+,{"stream_name":"stdout","time":2413.055356404,"data":" \"max_new_tokens\": 8192,\n"}
+,{"stream_name":"stdout","time":2413.055360225,"data":" \"n\": 5,\n"}
+,{"stream_name":"stdout","time":2413.055364285,"data":" \"gpus\": [\n"}
+,{"stream_name":"stdout","time":2413.055368154,"data":"  \"Tesla T4, 15360 MiB\",\n"}
+,{"stream_name":"stdout","time":2413.055372292,"data":"  \"Tesla T4, 15360 MiB\"\n"}
+,{"stream_name":"stdout","time":2413.055375639,"data":" ],\n"}
+,{"stream_name":"stdout","time":2413.055378918,"data":" \"transformers\": {\n"}
+,{"stream_name":"stdout","time":2413.055382383,"data":"  \"version\": \"5.20.2\",\n"}
+,{"stream_name":"stdout","time":2413.055386205,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":2413.055389977,"data":"  \"per_statement\": [\n"}
+,{"stream_name":"stdout","time":2413.055393621,"data":"   {\n"}
+,{"stream_name":"stdout","time":2413.055397137,"data":"    \"name\": \"amc12a_2019_p21\",\n"}
+,{"stream_name":"stdout","time":2413.055401192,"data":"    \"tokens\": 6068,\n"}
+,{"stream_name":"stdout","time":2413.055404663,"data":"    \"seconds\": 895.0,\n"}
+,{"stream_name":"stdout","time":2413.055408089,"data":"    \"tokens_per_s\": 6.78,\n"}
+,{"stream_name":"stdout","time":2413.055411609,"data":"    \"hit_cap\": false,\n"}
+,{"stream_name":"stdout","time":2413.055415241,"data":"    \"looks_like_proof\": true\n"}
+,{"stream_name":"stdout","time":2413.055419145,"data":"   },\n"}
+,{"stream_name":"stdout","time":2413.055423093,"data":"   {\n"}
+,{"stream_name":"stdout","time":2413.055427289,"data":"    \"name\": \"mathd_numbertheory_24.variants.digits\",\n"}
+,{"stream_name":"stdout","time":2413.055431429,"data":"    \"tokens\": 8192,\n"}
+,{"stream_name":"stdout","time":2413.055435264,"data":"    \"seconds\": 1366.8,\n"}
+,{"stream_name":"stdout","time":2413.055438849,"data":"    \"tokens_per_s\": 5.99,\n"}
+,{"stream_name":"stdout","time":2413.055443306,"data":"    \"hit_cap\": true,\n"}
+,{"stream_name":"stdout","time":2413.055447096,"data":"    \"looks_like_proof\": true\n"}
+,{"stream_name":"stdout","time":2413.055451087,"data":"   }\n"}
+,{"stream_name":"stdout","time":2413.055454909,"data":"  ],\n"}
+,{"stream_name":"stdout","time":2413.055458513,"data":"  \"load_s\": 119.0\n"}
+,{"stream_name":"stdout","time":2413.055462256,"data":" }\n"}
+,{"stream_name":"stdout","time":2413.055465739,"data":"}\n"}
+,{"stream_name":"stderr","time":2419.77255687,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2419.772591946,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2420.045298538,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2420.04532603,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2420.875596604,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2421.924895276,"data":"[NbConvertApp] Writing 310581 bytes to __results__.html\n"}
+]
