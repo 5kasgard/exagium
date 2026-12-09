@@ -33,7 +33,8 @@ class T(unittest.TestCase):
     def test_missing_and_unprobed(self):
         self.assertEqual(self.run_main("SCALEWAY_API_KEY", {})["skipped"], "secret not set")
         self.assertEqual(self.run_main("UPSTASH_API_KEY", {"UPSTASH_API_KEY": KEY})["skipped"], "UPSTASH_EMAIL not set")
-        self.assertEqual(self.run_main("KAGGLE_API_KEY", {"KAGGLE_API_KEY": KEY})["skipped"], "KAGGLE_USERNAME not set")
+        legacy = "0123456789abcdef0123456789abcdef"   # a legacy-shaped key needs the username; a token does not
+        self.assertEqual(self.run_main("KAGGLE_API_KEY", {"KAGGLE_API_KEY": legacy})["skipped"], "KAGGLE_USERNAME not set")
 
     def test_every_path_hides_the_key(self):
         seen = []
@@ -79,6 +80,19 @@ class T(unittest.TestCase):
             self.assertNotIn(K.WRONG_KEY, json.dumps(r), name)
         r = self.run_main("SCALEWAY_API_KEY", env, lambda req, timeout: Resp(200))
         self.assertEqual((r["control_status"], r["key_proven"]), (200, False))
+        self.assertFalse(r["ok"])   # K190: a server that answers 200 to anyone proves nothing
+        self.assertIn("does not check the key", r["unproven"])
+
+    def test_kaggle_sends_a_token_as_bearer_and_a_legacy_key_as_basic(self):   # K190; kagglesdk BearerAuth
+        seen = []
+        def answer(req, timeout):
+            seen.append(req.get_header("Authorization") or "")
+            return Resp(200)
+        r = self.run_main("KAGGLE_API_KEY", {"KAGGLE_API_KEY": "KGAT_" + "x" * 32}, answer)
+        self.assertEqual((r["auth"], seen[0].split()[0], r["ok"]), ("bearer", "Bearer", False))   # served logged out
+        seen.clear()
+        r = self.run_main("KAGGLE_API_KEY", {"KAGGLE_API_KEY": "0123456789abcdef0123456789abcdef", "KAGGLE_USERNAME": "u"}, answer)
+        self.assertEqual((r["auth"], seen[0].split()[0]), ("basic-kaggle", "Basic"))
 
     def test_workflow_steps_match_the_probes(self):
         wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "keys-probe.yml")).read()
