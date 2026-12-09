@@ -1,0 +1,15 @@
+FAILED: prop-48206140512-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 214, in <module>
+    main()
+  File "/w/train.py", line 170, in main
+    val_params, val_acc = train_split(params, X_tr, y_tr, X_val, y_val, VAL_EPOCHS, rng)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 124, in train_split
+    logits, hs = rnn_forward(params, xb)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 39, in rnn_forward
+    x_emb = emb[X_batch[:, t]]            # (B, H)
+            ~~~^^^^^^^^^^^^^^^
+IndexError: index 77 is out of bounds for axis 0 with size 65
+
