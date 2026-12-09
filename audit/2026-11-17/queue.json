@@ -42620,7 +42620,7 @@
    "id": "R143",
    "title": "What field-name conventions and zero-division handling patterns appear in published implementations of per-category cost-per-accepted-item metrics computed from",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K200",
    "generated_at": "2026-12-09T23:31:11Z",
@@ -42646,7 +42646,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-09T23:31:13Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.595; controls 0.987/0.002"
+    }
+   ]
   }
  ],
  "batches": [
