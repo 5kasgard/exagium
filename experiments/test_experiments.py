@@ -1329,6 +1329,9 @@ class K191ReviewerContext(unittest.TestCase):
         self.assertEqual(p.decide(self.rows(cases, False), cases)[0], "does_not_help")
         broken = [r for r in self.rows(cases, True) if not (r["run"] == "b0" and r["arm"] == "added")]
         self.assertEqual(p.decide(broken, cases)[0], "invalid")
+        with tempfile.TemporaryDirectory() as d:   # run 48285079349: verdict.json with tuple keys crashed the job
+            p.finish(d, broken, cases)
+            self.assertEqual(json.load(open(os.path.join(d, "verdict.json")))["verdict"], "invalid")
         worse = [dict(r, verdict="reject") if r["run"] in ("c0", "c1") and r["arm"] == "added" else r
                  for r in self.rows(cases, True)]
         self.assertEqual(p.decide(worse, cases)[0], "does_not_help")   # c gains 2 rejects
