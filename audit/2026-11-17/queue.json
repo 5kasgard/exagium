@@ -42011,6 +42011,71 @@
    },
    "work_types_key": "deef1d5b4d406a1e",
    "work_types_at": "2026-12-09T02:35:43Z"
+  },
+  {
+   "id": "K195",
+   "title": "Pre-registered version-mismatch check: re-check the frozen Goedel proof through phase 1 alone and record its errors",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P34",
+   "generated_at": "2026-12-09T06:58:27Z",
+   "code": {
+    "files": [
+     "experiments/minif2f_lean_version1.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_lean_safeverify.py",
+     "experiments/minif2f_lean_goedel1.py"
+    ],
+    "new": [
+     "experiments/minif2f_lean_version1.py"
+    ]
+   },
+   "touches": [
+    "experiments/minif2f_lean_version1.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/minif2f_lean_version1.py (under 80 lines) with a PLAN string: take the frozen amc12a_2019_p21 proof from the goedel1 run, compile it with minif2f_lean_safeverify.probe() (phase 1 only, no safe_verify), and record the compiler's stderr_tail and error list. run() returns that dict as JSON. rule(result) returns 'invalid' if no compiler output was captured or the probe did not run; 'holds' if every error is an unknown identifier or unknown constant (version-mismatch hypothesis supported); 'fails' if any error is a tactic or type failure, which means the proof itself is wrong and the mismatch hypothesis is not the cause. Do not change the goedel1 rule. Add a test in experiments/test_experiments.py that feeds canned stderr text to rule() for each of the three verdicts and checks the returned verdict.",
+   "refs": [
+    "queue P34",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K196",
+   "title": "Run experiment minif2f_lean_version1 (P34)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P34",
+   "generated_at": "2026-12-09T06:58:27Z",
+   "experiment": {
+    "name": "minif2f_lean_version1"
+   },
+   "touches": [
+    "router-runs:experiments/minif2f_lean_version1/"
+   ],
+   "next": "Runs experiments/minif2f_lean_version1.py once K195 lands; its own rule decides.",
+   "refs": [
+    "queue K195",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K195"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
