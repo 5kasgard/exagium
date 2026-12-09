@@ -19,10 +19,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           persist-credentials: false
-      - name: SCALEWAY_API_KEY
+      - name: SCALEWAY_SECRET_KEY
         env:
-          SCALEWAY_API_KEY: ${{ secrets.SCALEWAY_API_KEY }}
-        run: python3 -I router/keys_probe.py SCALEWAY_API_KEY | tee -a "$RUNNER_TEMP/keys.jsonl"
+          SCALEWAY_SECRET_KEY: ${{ secrets.SCALEWAY_SECRET_KEY }}
+        run: python3 -I router/keys_probe.py SCALEWAY_SECRET_KEY | tee -a "$RUNNER_TEMP/keys.jsonl"
       - name: ARTIFICIALANALYSIS_API_KEY
         env:
           ARTIFICIALANALYSIS_API_KEY: ${{ secrets.ARTIFICIALANALYSIS_API_KEY }}
