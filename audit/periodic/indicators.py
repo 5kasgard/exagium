@@ -246,6 +246,43 @@ def progress(queue, days=7, now=None):
             "closed": n, "closed_by_class": dict(closed), "result_share": round(closed["result"] / n, 3) if n else None,
             "attempts_per_closure": round(attempts / n, 2) if n else None}
 
+
+WALL_OUTCOME = {"guard_blocked": "guard", "escalate": "owner"}   # run outcomes that stop on the owner
+WALL_REASON = [("secret not set", "credential"), ("credential", "credential"), ("key rejected", "credential"),
+               ("payg", "spend"), ("pay as you go", "spend"), ("needs paid", "spend"), ("out of credit", "spend")]
+
+
+def autonomy(queue, days=7, now=None):
+    """How often work stopped on a human over the window, and what it waits on now (owner 2026-12-09: the system should
+    know when it needs the owner and how often). From each item's run log, a wall is a run that could not proceed
+    without the owner: 'guard' a run blocked by an owner-guarded path (the App token cannot write .github/workflows/*,
+    so workflow and guard changes route to the owner), 'owner' an escalation, and 'credential' or 'spend' read from the
+    run's reason. owner_waiting: items standing in 'waiting on the owner' now. human_blocks is the window total. Not a
+    result and a lower bound: only walls the run log names are seen, and guard_blocked can have non-owner causes, so
+    this is a proxy to track week on week, not an exact count."""
+    if queue is None:
+        return None
+    now = now or dt.datetime.now(dt.timezone.utc).timestamp()
+    since = now - days * 86400
+    walls = collections.Counter()
+    for i in queue["items"]:
+        for r in i.get("runs", []):
+            t = _ts(r.get("at"))
+            if t is None or t < since:
+                continue
+            o = r.get("outcome", "")
+            if o in WALL_OUTCOME:
+                walls[WALL_OUTCOME[o]] += 1
+                continue
+            reason = (r.get("reason") or r.get("result") or "").lower()
+            for kw, cls in WALL_REASON:
+                if kw in reason:
+                    walls[cls] += 1
+                    break
+    waiting = sorted(i["id"] for i in queue["items"] if i.get("status") == "waiting on the owner")
+    return {"window_days": days, "human_blocks": sum(walls.values()), "by_wall": dict(walls),
+            "owner_waiting": len(waiting), "owner_waiting_ids": waiting}
+
 def connectors(repo, manifest="audit/periodic/connectors.json"):
     """Which connectors a real part has gone through end to end. The manifest names, per connector, the evidence
     paths; a connector counts as used only if every path exists in the repo and is not empty. Hand-kept list,
@@ -361,7 +398,9 @@ def delta(new, old):
                       "ops_net_7d": ((r.get("gravity_7d") or {}).get("ops") or {}).get("net"),
                       "core_net_7d": ((r.get("gravity_7d") or {}).get("core") or {}).get("net"),
                       "gravity_fires": (r.get("gravity_7d") or {}).get("fires"),
-                      "gravity_drift_fires": (r.get("gravity_7d") or {}).get("drift_fires")}
+                      "gravity_drift_fires": (r.get("gravity_7d") or {}).get("drift_fires"),
+                      "human_blocks_7d": (r.get("autonomy_7d") or {}).get("human_blocks"),
+                      "owner_waiting": (r.get("autonomy_7d") or {}).get("owner_waiting")}
     a, b = pick(old), pick(new)
     return {k: {"was": a.get(k), "now": b[k]} for k in b if a.get(k) != b[k]}
 
@@ -383,7 +422,7 @@ def main(argv=None):
          "size": size(repo, files), "duplication": duplication(repo, files), "unreferenced": unreferenced(repo, files),
          "cannot_fail": cannot_fail(repo, files), "ci_7d": ci(load(a.runs)), "queue": queue_state(load(a.queue), a.queue_git),
          "stale_branches": stale_branches(repo), "claims_without_evidence": claims_without_evidence(repo),
-         "churn_7d": churn(repo), "flow_7d": flow(load(a.queue), a.queue_git), "progress_7d": progress(load(a.queue)),
+         "churn_7d": churn(repo), "flow_7d": flow(load(a.queue), a.queue_git), "progress_7d": progress(load(a.queue)), "autonomy_7d": autonomy(load(a.queue)),
          "connectors": connectors(repo)}
     r["gravity_7d"] = gravity(repo, r["progress_7d"])
     r["change"] = delta(r, load(a.previous))
