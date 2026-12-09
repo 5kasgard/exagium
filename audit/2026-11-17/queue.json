@@ -41776,7 +41776,7 @@
    "id": "R140",
    "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K189",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41847,6 +41847,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48223687592",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48223687592",
+     "edits": 0,
+     "why": [
+      "relevance filter failed: batch 3 of 3: controls wrong (answering 0.24, unrelated 0.00)"
+     ],
+     "worker": "worker-48223687592",
+     "at": "2026-12-09T03:52:25Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -41865,10 +41880,7 @@
       "lost push race bare remote CI fixture testing"
      ]
     }
-   ],
-   "claimed_by": "worker-48223687592",
-   "claimed_at": "2026-12-09T03:49:03Z",
-   "lease_until": "2026-12-09T05:49:03Z"
+   ]
   },
   {
    "id": "K194",
