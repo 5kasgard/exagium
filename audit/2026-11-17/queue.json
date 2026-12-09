@@ -41793,7 +41793,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -41867,16 +41867,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/433",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48213273739",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48213273739",
+     "at": "2026-12-09T02:36:09Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "deef1d5b4d406a1e",
-   "work_types_at": "2026-12-09T02:35:43Z",
-   "claimed_by": "worker-48213273739",
-   "claimed_at": "2026-12-09T02:31:07Z",
-   "lease_until": "2026-12-09T04:31:07Z"
+   "work_types_at": "2026-12-09T02:35:43Z"
   }
  ],
  "batches": [
