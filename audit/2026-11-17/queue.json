@@ -41322,7 +41322,7 @@
   {
    "id": "K192",
    "kind": "build",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -41368,8 +41368,19 @@
      "from": "open",
      "to": "open",
      "result": "job spec added (code: tasks/anomaly.py, test tasks/test_drift.py, context tasks/drift.py): filed 12-08 without one, so queue_ops.ready never offered it and it sat in the claude lane as 'not worker-sized'; test (4) made exact"
+    },
+    {
+     "at": "2026-12-09T22:46:27Z",
+     "worker": "worker-48423345621",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-48423345621",
+   "claimed_at": "2026-12-09T22:46:27Z",
+   "lease_until": "2026-12-10T00:46:27Z"
   },
   {
    "id": "R137",
