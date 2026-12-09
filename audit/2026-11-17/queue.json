@@ -41752,7 +41752,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -41772,7 +41772,7 @@
     "runner/band.py",
     "runner/test_band.py"
    ],
-   "next": "In runner/band.py, make decide(honest_ns_per_ir, ctl_ns_per_ir, band) return 'report' when honest_ns_per_ir is empty, before the all() check, so a vacuous all() over an empty list can never yield 'enforce'. Keep every other branch unchanged. In the new runner/test_band.py (unittest, stdlib only), add tests: empty honest list with control outside band returns 'report'; all honest inside and control outside returns 'enforce'; one honest outside returns 'report'; control inside returns 'report'. Run python3 -m unittest runner/test_band.py and confirm the existing runner/test_runner.py still passes.",
+   "next": "In runner/band.py, make decide(honest_ns_per_ir, ctl_ns_per_ir, band) return 'report' when honest_ns_per_ir is empty, before the all() check, so a vacuous all() over an empty list can never yield 'enforce'. Keep every other branch unchanged. In the new runner/test_band.py (unittest, stdlib only), add tests: empty honest list with control outside band returns 'report'; all honest inside and control outside returns 'enforce'; one honest outside returns 'report'; control inside returns 'report'. Run python3 -m unittest runner/test_band.py and confirm the existing runner/test_runner.py still passes. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: runner/band.py, runner/test_band.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue Q71",
     "worker/split.py"
@@ -41812,6 +41812,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T02:26:02Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #431 not merged: files a person merges, or not the item's own: runner/band.py, runner/test_band.py; model verdict: reject; model: The empty-list guard already exists before the all() check, so the only code change is a comment rewrite that adds an unrequested 'K194' reference, which violates the 'changes nothin"
     }
    ],
    "work_types": {
