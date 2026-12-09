@@ -41855,7 +41855,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -41944,6 +41944,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-09T03:48:33Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #433 not merged: files a person merges, or not the item's own: runner/band.py, runner/test_band.py; model verdict: reject; model: The band.py edit only rewrites `if not honest:` as `if len(honest) == 0:`, which is behaviorally identical and not what the item asked for, so it changes something beyond the request. The item also reports no test run, and the requested empty-list guard already sits before the all() check.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
