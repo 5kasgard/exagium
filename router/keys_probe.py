@@ -4,7 +4,7 @@ Claude chat 2026-11-24). Never prints the key or the response body; the body is 
 python3 -I router/keys_probe.py NAME   (reads the key from the environment variable of the same name)
 Exit 0 always: a probe failing is data, recorded in its line, not a CI failure. Endpoints and their sources:
 """
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 # name -> (url, how the key is sent, source). Each is a documented list/whoami call that costs nothing.
 PROBES = {
@@ -27,10 +27,13 @@ PROBES = {
                          "opencode.ai/docs (Console): the list is public; measured 2026-11-25: no key 200, a bad key 401, so 200 means the key is valid"),
     "UPSTASH_API_KEY": ("https://api.upstash.com/v2/redis/databases", "basic-upstash",
                         "upstash.com/docs/devops/developer-api/authentication: HTTP Basic EMAIL:API_KEY; list only"),
-    "KAGGLE_API_KEY": ("https://www.kaggle.com/api/v1/datasets/list?page=1", "basic-kaggle",
-                       "unverified: Kaggle public API v1 as the kaggle client calls it (HTTP Basic USERNAME:KEY); list only"),
+    "KAGGLE_API_KEY": ("https://www.kaggle.com/api/v1/datasets/list?page=1", "kaggle",
+                       "unverified: Kaggle public API v1; a legacy 32-hex key goes as HTTP Basic USERNAME:KEY, a new "
+                       "access token (kaggle.com/settings/api) as Bearer, as kagglesdk's BearerAuth sends it. The list "
+                       "is served logged out (K190, run 47499507138), so only the wrong-key control proves the key"),
 }
 BASIC_USER = {"basic-upstash": "UPSTASH_EMAIL", "basic-kaggle": "KAGGLE_USERNAME"}   # the user half of HTTP Basic
+LEGACY_KAGGLE = re.compile(r"[0-9a-f]{32}")   # the old kaggle.json key shape; anything else is an access token
 NOT_PROBED = {}
 WRONG_KEY = "exagium-wrong-key"
 KEEP = ("ratelimit", "rate-limit", "remaining", "retry-after", "x-ratelimit")
@@ -57,6 +60,8 @@ def clean(v, key):
 
 def probe(name, key):
     url, how, src = PROBES[name]
+    if how == "kaggle":
+        how = "basic-kaggle" if LEGACY_KAGGLE.fullmatch(key) else "bearer"
     headers = {"User-Agent": "exagium-keys-probe"}
     if how == "bearer":
         headers["Authorization"] = "Bearer " + key
@@ -68,7 +73,6 @@ def probe(name, key):
         user = os.environ.get(BASIC_USER[how], "")
         if not user:
             return {"key": name, "url": url.split("?")[0], "status": None, "skipped": f"{BASIC_USER[how]} not set", "source": src}
-        import base64
         headers["Authorization"] = "Basic " + base64.b64encode(f"{user}:{key}".encode()).decode()
     else:
         url = url.format(k=urllib.parse.quote(key, safe=""))
@@ -105,11 +109,17 @@ def probe(name, key):
         except Exception:   # network, TLS, DNS: recorded, not raised
             control_status = None
     limits = {k.lower(): clean(v, key) for k, v in (h or {}).items() if any(s in k.lower() for s in KEEP)}
-    out = {"key": name, "url": shown, "status": status, "ok": 200 <= status < 300, "limits": limits,
-           "latency_s": round(time.time() - t0, 2), "source": src, "key_proven": False}
+    out = {"key": name, "url": shown, "status": status, "ok": False, "limits": limits,
+           "latency_s": round(time.time() - t0, 2), "source": src, "key_proven": False, "auth": how}
     if status == 200:
         out["control_status"] = control_status
         out["key_proven"] = control_status in (401, 403)
+        # K190: a 200 proves nothing when a wrong key also gets one (an endpoint served logged out). ok means proven.
+        out["ok"] = out["key_proven"]
+        if not out["key_proven"]:   # review of PR #447: only a 2xx control means the endpoint ignores the key
+            out["unproven"] = (f"a wrong key got {control_status}: this endpoint does not check the key"
+                               if control_status and 200 <= control_status < 300 else
+                               f"the wrong-key control got {control_status}, not 401/403: the key is not proven")
     return out
 
 
