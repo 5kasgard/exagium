@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import sqlite3
 import tempfile
 import unittest
 
@@ -398,6 +399,46 @@ class Authors(unittest.TestCase):
                 self.assertGreater(orch_neon_authored, 0)
             finally:
                 db.close()
+
+
+class SkippedReport(unittest.TestCase):
+    def test_skipped_counts_by_source(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            for src in ("a", "b"):
+                write(r, f"runner/results/{src}/good.json", result("t", "dev", "1", {"p": ([1], 1)}))
+                write(r, f"runner/results/{src}/bad.json", "{not json")
+            git(r, "add", "-A"); git(r, "commit", "-qm", "fixture")
+            db = build.build(r, os.path.join(r, "forge.db"), ref="HEAD")
+            try:
+                self.assertEqual(build.skipped_report(db), [
+                    "skipped runner/results/a: 1",
+                    "skipped runner/results/b: 1",
+                    "skipped total: 2",
+                ])
+            finally:
+                db.close()
+
+    def test_proposals_group_by_reason(self):
+        self.assertEqual(build.skipped_source("proposals:prop-1-0/result.json", "proposal not valid"),
+                         "proposals (proposal not valid)")
+        self.assertEqual(build.skipped_source("runner/results/a/x.json#p", "no mean"), "runner/results/a")
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("create table skipped(path text, reason text)")
+            db.executemany("insert into skipped values (?,?)", [
+                ("proposals:p1/result.json", "proposal not valid"), ("proposals:p2/result.json", "proposal not valid"),
+                ("proposals:p3/result.json", "no per-item scores"), ("runner/results/a/b.json", "not JSON")])
+            self.assertEqual(build.skipped_report(db), [
+                "skipped proposals (proposal not valid): 2",
+                "skipped proposals (no per-item scores): 1",
+                "skipped runner/results/a: 1",
+                "skipped total: 4",
+            ])
+        finally:
+            db.close()
 
 
 if __name__ == "__main__":
