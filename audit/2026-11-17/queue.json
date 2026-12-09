@@ -41616,7 +41616,7 @@
    "id": "R139",
    "title": "Which documented, seed-controlled methods synthesize point, level-shift, and frequency-change anomalies in noisy sinusoidal time-series windows, and how are suc",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K192",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41679,6 +41679,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources were mostly off-topic (forecasting, self-supervised detectors, a multivariate dataset generator), and the question bundles several parts that need a narrower literature search rather than any inaccessible source."
+    },
+    {
+     "at": "2026-12-09T02:28:08Z",
+     "worker": "worker-48213270696",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -41696,7 +41704,10 @@
       "quantized sinusoidal anomaly generator github"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48213270696",
+   "claimed_at": "2026-12-09T02:28:08Z",
+   "lease_until": "2026-12-09T04:28:08Z"
   },
   {
    "id": "R140",
