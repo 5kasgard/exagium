@@ -41776,7 +41776,7 @@
    "id": "R140",
    "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K189",
    "generated_at": "2026-12-08T23:17:19Z",
@@ -41839,6 +41839,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The job found no sources because its queries were generic and drew off-topic results, so a narrower, mechanics-focused question aimed at git documentation and practitioner write-ups should be answerable."
+    },
+    {
+     "at": "2026-12-09T03:49:03Z",
+     "worker": "worker-48223687592",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -41857,7 +41865,10 @@
       "lost push race bare remote CI fixture testing"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48223687592",
+   "claimed_at": "2026-12-09T03:49:03Z",
+   "lease_until": "2026-12-09T05:49:03Z"
   },
   {
    "id": "K194",
