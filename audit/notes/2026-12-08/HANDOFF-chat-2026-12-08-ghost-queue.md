@@ -145,3 +145,12 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   **P34 rule fails as measured**: a 32K attempt costs about 16 min vs the 6-min bar (2.7x). Unmeasured: bigger batches
   (this one was tail-bound by one 8,192-token request) and CUDA graphs. Cheapest next test if wanted: 32-64 statements,
   no transformers baseline (which also removes the uncapped step that overran the poll).
+- 2026-12-09 10:15Z (owner: "surely more work across the board"; wire MCPs, tools and hardware together; Kaggle is a
+  source of competitions, datasets and code too). Opened, each reviewed by a separate agent, findings applied:
+  **#444** experiment minif2f_lean_goedel2_shim (P34; experiments only), **#445** kaggle prover_batch (32 statements,
+  vLLM only, rule >= 90 tok/s; dry run 48276543100 OK), **#446** connector latest_results/read_result (+ a path
+  traversal fix that also closes the same hole in read_note on main), **#447** K190 keys-probe ok = proven,
+  **#448** Q83 scrub keys from bench uploads. Owner merges #445-#448 (workflow or kaggle paths); #444 tier or owner.
+  After merges: dispatch goedel2_shim; kaggle.yml job=prover_batch dry=0; connector-deploy; keys-probe once.
+  P40 noted: owner's Kaggle-as-source point and the measured lanes; cheapest test proposed (CPU-only Kaggle metadata
+  job). P16 is still owner-hold: the Kaggle point may be the owner's go; asked, not assumed.
