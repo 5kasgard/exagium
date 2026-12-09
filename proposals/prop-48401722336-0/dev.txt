@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-48401722336-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:61:12: error: conflicting types for 'fc_in'; have 'float *'
+   61 |     float *fc_in = malloc(fc_in*sizeof(float));
+      |            ^~~~~
+/w/infer.c:46:9: note: previous definition of 'fc_in' with type 'int'
+   46 |     int fc_in = F * OH * OW;        // 288
+      |         ^~~~~
+
