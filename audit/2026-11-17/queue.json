@@ -41768,18 +41768,18 @@
    "id": "R140",
    "title": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K189",
    "generated_at": "2026-12-08T23:17:19Z",
    "research": {
-    "question": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
+    "question": "How should a CI script retry a rejected git push by fetching and rebasing the existing local commit, without running git commit again?",
     "queries": [
-     "git push race condition retry CI/CD",
-     "distributed version control concurrent push automation patterns",
-     "idempotent git commit once push retry loop",
-     "git push non-fast-forward retry best practices workflow",
-     "lost push race bare remote CI fixture testing"
+     "git push rejected non-fast-forward fetch rebase retry",
+     "git pull --rebase in CI push retry loop",
+     "git push --force-with-lease CI automation",
+     "git rebase onto origin main after rejected push",
+     "GitHub Actions retry git push conflict"
     ]
    },
    "touches": [
@@ -41825,13 +41825,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-09T03:48:22Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job found no sources because its queries were generic and drew off-topic results, so a narrower, mechanics-focused question aimed at git documentation and practitioner write-ups should be answerable."
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "e76499d8c9b96dda",
-   "work_types_at": "2026-12-08T23:17:47Z"
+   "work_types_at": "2026-12-08T23:17:47Z",
+   "research_history": [
+    {
+     "question": "What are accepted patterns for retrying Git pushes after a lost race in CI/CD automation without re-running `git commit` when changes are already committed?",
+     "queries": [
+      "git push race condition retry CI/CD",
+      "distributed version control concurrent push automation patterns",
+      "idempotent git commit once push retry loop",
+      "git push non-fast-forward retry best practices workflow",
+      "lost push race bare remote CI fixture testing"
+     ]
+    }
+   ]
   },
   {
    "id": "K194",
