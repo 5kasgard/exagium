@@ -1,0 +1,12 @@
+FAILED: prop-48429059967-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 269, in <module>
+    main()
+  File "/w/train.py", line 205, in main
+    loss, grads = forward_batch(Xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 146, in forward_batch
+    dtanh = dh_tilde * dtanh(h_tilde)
+                       ^^^^^
+UnboundLocalError: cannot access local variable 'dtanh' where it is not associated with a value
+
