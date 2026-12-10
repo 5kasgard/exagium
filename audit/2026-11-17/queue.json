@@ -45241,7 +45241,7 @@
    "id": "R149",
    "title": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and wha",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K215",
    "generated_at": "2026-12-10T20:31:33Z",
@@ -45304,6 +45304,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The seven sources are mostly about agent PR rejections, bug bounty classification, and unrelated frameworks, so they only partly touch the multi-part question and none documents a general workflow system's persisted next-state field or fallback convention."
+    },
+    {
+     "at": "2026-12-10T21:18:51Z",
+     "worker": "worker-48649259056",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -45322,7 +45330,10 @@
       "Stack Overflow best practice record rejection reason workflow state"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48649259056",
+   "claimed_at": "2026-12-10T21:18:51Z",
+   "lease_until": "2026-12-10T23:18:51Z"
   },
   {
    "id": "R150",
