@@ -43688,6 +43688,149 @@
      "result": "decision model p=0.186; controls 0.997/0.003"
     }
    ]
+  },
+  {
+   "id": "K208",
+   "title": "Parse per-item proposal outputs into store rows (store/build.py)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-10T18:36:06Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "runner/proposals/propose.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, add a function that reads the per-item proposal output files written by runner/proposals/peritem.py and returns one store row per item, using the same field names and canonical form as the other ingested sources. Leave it unused by the build for now. Add a known-answer test in store/test_store.py: a 2-item fixture file in the format peritem.py writes must parse to exactly the expected 2 rows, and a malformed line must be reported as skipped with its reason, not dropped silently.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K209",
+   "title": "Ingest per-item proposal outputs in the build and clear their skipped count (store/build.py)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-10T18:36:06Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, call the per-item proposal parser from the build so its rows are added to the store, and have the skipped report count only lines it could not parse. Add a test in store/test_store.py that builds a store from a fixture ledger plus a 2-item per-item proposal fixture and checks that the proposals source reports 0 skipped and that a query over those items returns the 2 expected rows. Confirm the existing store tests still pass (25 OK before this change).",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K210",
+   "title": "P42 step 1a: new worker/aim.py with the fixed per-kind score (headroom, evaluability, contamination, our record, card cost)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-10T18:36:06Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [
+     "worker/backlog.py",
+     "store/query.py"
+    ],
+    "new": [
+     "worker/aim.py"
+    ]
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "Create worker/aim.py (under 80 lines) with module constants WEIGHTS = {'headroom': 0.35, 'evaluable': 0.25, 'clean': 0.2, 'record': 0.1, 'card_cost': 0.1} and a pure function score(k) where k is a dict with keys headroom (0-1, or None if no published bar), evaluable (0-1), clean (0-1), record (int count of measured results beating the best-known bar), card_cost (hours). It returns None if headroom or evaluable is None (unscored, not guessed). Otherwise it returns the weighted sum of headroom, evaluable, clean and min(record, 3)/3, divided by (1 + card_cost), so that cheaper cards rank higher. Add a test in worker/test_backlog.py, class AimScore: a kind with no headroom scores None; a kind with higher headroom and equal other fields scores higher; a kind with the same fields and higher card_cost scores lower.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K211",
+   "title": "Q93: pure keep/merge/archive verdict for one workflow row (archive branch and deploy trap)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-10T18:36:06Z",
+   "code": {
+    "files": [
+     "worker/workflow_evidence.py"
+    ],
+    "test": "worker/test_workflow_guard.py",
+    "context": [
+     "worker/workflow_guard.py"
+    ],
+    "new": [
+     "worker/workflow_evidence.py"
+    ]
+   },
+   "touches": [
+    "worker/workflow_evidence.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "next": "Create worker/workflow_evidence.py (under 80 lines) with verdict(row) -> 'keep'|'merge'|'archive', where row is a dict with keys: idle_days (int or None), refs (list of paths that name the workflow), open_items (list of item ids naming it), merge_group (str or None, set for the 7 *-deploy.yml files). Rule, in this order: if merge_group is set, return 'merge' (deploy workflows are never archived, even with no refs); else if idle_days is not None and idle_days >= 14 and refs is empty and open_items is empty, return 'archive'; else return 'keep'. Add a unittest class WorkflowVerdict to worker/test_workflow_guard.py with four cases: idle with no refs and no items gives 'archive'; idle with one ref gives 'keep'; idle with an open item gives 'keep'; a deploy row with merge_group set and no refs and idle gives 'merge'. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
