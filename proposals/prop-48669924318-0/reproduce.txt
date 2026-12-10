@@ -1,0 +1,9 @@
+FAILED: prop-48669924318-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    Z = np.concatenate([E[X_bytes[:, j]] for j, E in enumerate(enc)], axis=1).astype(np.float32)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+

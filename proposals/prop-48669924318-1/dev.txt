@@ -1,0 +1,9 @@
+FAILED: prop-48669924318-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 202, in <module>
+    main()
+  File "/w/train.py", line 169, in main
+    grads[9] += x_t.T @ d_a_h          # W_xh (index 9? wait, param indices)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (64,) doesn't match the broadcast shape (32,64)
+
