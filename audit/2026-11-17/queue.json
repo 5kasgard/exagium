@@ -43840,7 +43840,7 @@
    "id": "K209",
    "title": "Ingest per-item proposal outputs in the build and clear their skipped count (store/build.py)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43884,16 +43884,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48627960253",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48627960253",
+     "edits": 0,
+     "why": [
+      "store/test_store.py rc 1"
+     ],
+     "worker": "worker-48627960253",
+     "at": "2026-12-10T19:43:25Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "c047b9c43ba1b138",
-   "work_types_at": "2026-12-10T18:36:23Z",
-   "claimed_by": "worker-48627960253",
-   "claimed_at": "2026-12-10T19:25:50Z",
-   "lease_until": "2026-12-10T21:25:50Z"
+   "work_types_at": "2026-12-10T18:36:23Z"
   },
   {
    "id": "K210",
