@@ -1,0 +1,33 @@
+{
+ "t": "2026-12-10T21:06:51Z",
+ "engine": "openrouter",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "ok": true,
+ "status": 200,
+ "latency_s": 210.46,
+ "usage": {
+  "prompt_tokens": 4457,
+  "completion_tokens": 15335,
+  "total_tokens": 19792,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 15003,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": "{\"1\":[{\"item\":\"P16\",\"why\":\"Retrieves and immutably stores published results/model bytes as external baselines.\"}],\"2\":[{\"item\":\"P18\",\"why\":\"Least-privilege action registry with preapproval, refusal and compensation matches jail isolation.\"}],\"3\":[{\"item\":\"Q26g\",\"why\":\"Independent carvings stay provenance-bearing with SourceReceipt; supports counting independent supporting sources.\"}],\"4\":[{\"item\":\"P5e\",\"why\":\"Replayable test-allocation policies and regret benchmarks implement successive halving with e-value elimination.\"}],\"5\":[],\"6\":[],\"7\":[],\"8\":[],\"9\":[{\"item\":\"Q92\",\"why\":\"Argument graph makes each finding a claim with evidence and attack/support relations for verification.\"}],\"10\":[{\"item\":\"P17\",\"why\":\"CapabilityCase and AssuranceRegistry build the evidence-linked capability map for the auditor.\"}],\"11\":[],\"12\":[{\"item\":\"K86\",\"why\":\"propose/ingest/report_test builds the propose.yml arm input and runner/results packet records.\"},{\"item\":\"P5d\",\"why\":\"Bridge between proposer and field/reality carries the telemetry packet through the proposer loop.\"},{\"item\":\"K208\",\"why\":\"propose/ingest validates per-item proposal outputs into store-bound rows.\"},{\"item\":\"K209\",\"why\":\"ingest writes per-item proposal outputs into the build and clears their skipped count.\"}]}",
+ "error": null
+}
