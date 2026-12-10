@@ -1971,6 +1971,23 @@ class GraphQuery(unittest.TestCase):
         self.assertEqual(f, [])
         self.assertIn("no findings register", err.getvalue())
 
+    def test_lineage_informs_and_owner_lenses(self):
+        G = self.G
+        q = {"items": [
+            {"id": "P", "status": "open", "title": "p", "needs": "free"},
+            {"id": "S", "status": "open", "title": "s", "split_from": "P", "informs": ["P"]},
+            {"id": "R", "status": "done", "title": "r", "generated_from": "S"},
+            {"id": "O", "status": "open", "title": "o", "needs": "the owner"},
+            {"id": "W", "status": "waiting on the owner", "title": "w"},
+            {"id": "X", "status": "parked", "title": "x", "needs": "the owner"}]}
+        r = G.Record(q, [], {})
+        self.assertEqual([l.strip().split("[")[0] for l in r.tree("P")], ["S", "R"])
+        item = "\n".join(r.item("P"))
+        self.assertIn("informed by: S[open]", item)
+        self.assertIn("split from: P[open]", "\n".join(r.item("S")))
+        self.assertEqual(sorted(l.split("[")[0] for l in r.owner()), ["O", "W"])   # parked X is not live
+        self.assertEqual(len(r.path("R", "P")[0].split(" -> ")), 3)
+
     def test_imports_resolve_package_and_sibling_imports(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "worker"))

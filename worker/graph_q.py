@@ -6,10 +6,11 @@
     python3 -I worker/graph_q.py file PATH        a file (or folder prefix): open items that write it, open findings in it,
                                                   modules it imports and that import it, tests that import it
     python3 -I worker/graph_q.py finding FID      a finding: claim, file, the items that carry it
-    python3 -I worker/graph_q.py tree ID          an item's descendants (children by `parent`)
+    python3 -I worker/graph_q.py tree ID          an item's descendants (by parent, split_from and generated_from)
     python3 -I worker/graph_q.py path A B         shortest chain of links between two nodes (items, file:PATH, finding:FID);
                                                   a file hop links items that write the same path (co-writing, weak)
     python3 -I worker/graph_q.py orphans          open items whose blocker is done-and-gone, parked or missing
+    python3 -I worker/graph_q.py owner            open items that need the owner or wait on the owner, with why
   options: --repo .  --queue-ref origin/pilot/lgn-20261115 | --queue-file PATH  --max-bytes 2048
 
 Zero model calls; the record is the only source (queue.json and audit/findings/register.jsonl on the queue branch, the
@@ -111,13 +112,17 @@ class Record:
         self.imp = imp or {}
         self.blocks = collections.defaultdict(list)     # blocker -> items waiting on it
         self.children = collections.defaultdict(list)
+        self.informed_by = collections.defaultdict(list)
         self.writers = collections.defaultdict(list)    # touched path -> items
         self.carried = collections.defaultdict(list)    # finding id -> items
         for i in self.items.values():
             for b in i.get("blocked_by") or []:
                 self.blocks[b].append(i["id"])
-            if i.get("parent"):
-                self.children[i["parent"]].append(i["id"])
+            for k in ("parent", "split_from", "generated_from"):   # lineage: 8 parent, 188 split_from, 119 generated_from (2026-12-11)
+                if isinstance(i.get(k), str) and i[k]:
+                    self.children[i[k]].append(i["id"])
+            for b in i.get("informs") or []:   # P21 round 2: the table arm missed informs links (TIMING-RESULT-2.md)
+                self.informed_by[b].append(i["id"])
             for t in i.get("touches") or []:
                 self.writers[touch_key(t)].append(i["id"])
         for f in self.findings.values():
@@ -143,8 +148,13 @@ class Record:
             out.append("waits on: " + ", ".join(self.tag(b) for b in i["blocked_by"]))
         if self.blocks.get(x):
             out.append("waited on by: " + ", ".join(self.tag(b) for b in self.blocks[x]))
-        if i.get("parent"):
-            out.append("parent: " + self.tag(i["parent"]))
+        for k in ("parent", "split_from", "generated_from"):
+            if isinstance(i.get(k), str) and i[k]:
+                out.append(f"{k.replace('_', ' ')}: " + self.tag(i[k]))
+        if i.get("informs"):
+            out.append("informs: " + more([self.tag(b) for b in i["informs"]], 12))
+        if self.informed_by.get(x):
+            out.append("informed by: " + more([self.tag(b) for b in self.informed_by[x]], 12))
         if self.children.get(x):
             out.append(f"children ({len(self.children[x])}): " + more([self.tag(c) for c in self.children[x]], 12))
         if i.get("touches"):
@@ -238,7 +248,8 @@ class Record:
         if not i:
             return []
         ns = list(i.get("blocked_by") or []) + self.blocks.get(n, []) + self.children.get(n, [])
-        ns += [i["parent"]] if i.get("parent") else []
+        ns += [i[k] for k in ("parent", "split_from", "generated_from") if isinstance(i.get(k), str) and i[k]]
+        ns += list(i.get("informs") or []) + self.informed_by.get(n, [])
         ns += ["file:" + touch_key(t) for t in i.get("touches") or []]
         ns += ["finding:" + f for f, cs in self.carried.items() if n in cs]
         return ns
@@ -279,6 +290,17 @@ class Record:
                 out.append(f"{self.tag(i['id'])} waits on {', '.join(self.tag(b) for b in dead)}: {i['title'][:80]}")
         return out or ["no open item waits on a parked or missing blocker"]
 
+    def owner(self):
+        out = []
+        for i in self.items.values():
+            if not LIVE(i["status"]):
+                continue
+            why = "needs the owner" if i.get("needs") == "the owner" else \
+                  "waiting on the owner" if i["status"] == "waiting on the owner" else None
+            if why:
+                out.append(f"{self.tag(i['id'])} {why}: {i['title'][:90]}")
+        return out or ["nothing open needs or waits on the owner"]
+
 
 def cap(lines, n):
     """Join lines into at most n bytes; a cut is said, never silent (an over-long line is cut, not dropped)."""
@@ -300,7 +322,7 @@ def cap(lines, n):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["item", "why", "file", "finding", "tree", "path", "orphans"])
+    ap.add_argument("cmd", choices=["item", "why", "file", "finding", "tree", "path", "orphans", "owner"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--queue-ref", default="origin/pilot/lgn-20261115")
@@ -308,13 +330,13 @@ def main(argv=None):
     ap.add_argument("--register", help="findings register.jsonl (default: next to the queue)")
     ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     a = ap.parse_args(argv)
-    need = {"item": 1, "why": 1, "file": 1, "finding": 1, "tree": 1, "path": 2, "orphans": 0}[a.cmd]
+    need = {"item": 1, "why": 1, "file": 1, "finding": 1, "tree": 1, "path": 2, "orphans": 0, "owner": 0}[a.cmd]
     if len(a.args) != need:
         ap.error(f"{a.cmd} takes {need} argument(s)")
     q, findings = load(a.repo, a.queue_ref, a.queue_file, a.register)
     r = Record(q, findings, imports(a.repo) if a.cmd in ("file", "path") else None)
     fn = {"item": r.item, "why": r.why, "file": r.file, "finding": r.finding, "tree": r.tree, "path": r.path,
-          "orphans": r.orphans}[a.cmd]
+          "orphans": r.orphans, "owner": r.owner}[a.cmd]
     print(cap(fn(*a.args), a.max_bytes))
 
 
