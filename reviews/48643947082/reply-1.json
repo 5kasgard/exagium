@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:49:53Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 6.52,
+ "usage": {
+  "queue_time": 0.170553177,
+  "prompt_tokens": 4123,
+  "prompt_time": 0.180654562,
+  "completion_tokens": 2900,
+  "completion_time": 6.087565488,
+  "total_tokens": 7023,
+  "total_time": 6.26822005,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2121
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"P26a\", \"why\": \"Fast replay fits per\u2011source survival ledger implementation\"},\n    {\"item\": \"P26c\", \"why\": \"Provides execution engine for calibration registry routing\"},\n    {\"item\": \"P26e\", \"why\": \"Can be adapted as discriminating\u2011test planner runner\"}\n  ],\n  \"2\": [\n    {\"item\": \"P26c\", \"why\": \"Runs product tests for calibration registry components\"},\n    {\"item\": \"P26e\", \"why\": \"Automates experiment\u2011selection workflow via script\"}\n  ],\n  \"3\": [\n    {\"item\": \"P26a\", \"why\": \"Native settle engine underlies source\u2011bound ledger logic\"},\n    {\"item\": \"P26c\", \"why\": \"Low\u2011level engine useful for calibration routing performance\"},\n    {\"item\": \"P26e\", \"why\": \"Can replace Python planner with faster C implementation\"}\n  ],\n  \"4\": [\n    {\"item\": \"P25\", \"why\": \"Datalog engine supplies query layer for knowledge\u2011store prototype\"},\n    {\"item\": \"P26g\", \"why\": \"Enables independent\u2011source claim counting via logical rules\"}\n  ],\n  \"5\": [\n    {\"item\": \"P25\", \"why\": \"Ledger core is the append\u2011only backbone for a Gnomon store\"},\n    {\"item\": \"P26a\", \"why\": \"Provides event\u2011sourcing model for per\u2011source survival ledger\"}\n  ],\n  \"6\": [\n    {\"item\": \"P25\", \"why\": \"FFI lets Python Forge code use Gnomon store without rewrite\"},\n    {\"item\": \"K208\", \"why\": \"Can reuse JSON\u2011C ABI to parse proposal outputs in Python\"},\n    {\"item\": \"K209\", \"why\": \"Provides fast ingestion of proposal rows via native calls\"}\n  ],\n  \"7\": [\n    {\"item\": \"P25\", \"why\": \"SHA\u2011256 ensures tamper\u2011evident hashes for stored events\"},\n    {\"item\": \"P26a\", \"why\": \"Hashing needed for source\u2011ledger integrity checks\"}\n  ],\n  \"8\": [\n    {\"item\": \"P26g\", \"why\": \"Recall module implements BM25 search for claim provenance\"},\n    {\"item\": \"P25\", \"why\": \"Provides searchable view over stored facts in the knowledge store\"}\n  ],\n  \"9\": [\n    {\"item\": \"P25\", \"why\": \"Snapshot cache speeds up Gnomon store boot for the Forge\"},\n    {\"item\": \"K217\", \"why\": \"Can use snapshots to avoid replay in redo\u2011arms experiment\"}\n  ],\n  \"10\": [\n    {\"item\": \"P25\", \"why\": \"Canonical JSON guarantees deterministic hashes for ledger entries\"},\n    {\"item\": \"K208\", \"why\": \"Strict JSON parser can be reused for proposal\u2011output parsing\"},\n    {\"item\": \"K209\", \"why\": \"Ensures ingest validates JSON canonical form\"}\n  ],\n  \"11\": [\n    {\"item\": \"P25\", \"why\": \"Core lib ties together ledger, store, and query components\"},\n    {\"item\": \"Q92\", \"why\": \"Provides a reference implementation to verify current findings\"}\n  ],\n  \"12\": [\n    {\"item\": \"P25\", \"why\": \"Log\u2011on\u2011disk format matches Gnomon\u2019s store design\"},\n    {\"item\": \"K208\", \"why\": \"Store parser can be adapted from Rust store implementation\"},\n    {\"item\": \"K209\", \"why\": \"Ingestion logic aligns with Gnomon\u2019s append\u2011only event model\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "993",
+  "x-ratelimit-remaining-tokens": "3189",
+  "x-ratelimit-reset-requests": "10m4.8s",
+  "x-ratelimit-reset-tokens": "36.082s"
+ },
+ "error": null
+}
