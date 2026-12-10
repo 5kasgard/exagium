@@ -44047,7 +44047,7 @@
    "id": "K211",
    "title": "Q93: pure keep/merge/archive verdict for one workflow row (archive branch and deploy trap)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -44168,16 +44168,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48634457269",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48634457269",
+     "edits": 0,
+     "why": [
+      "worker/test_workflow_guard.py rc 1"
+     ],
+     "worker": "worker-48634457269",
+     "at": "2026-12-10T20:02:40Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "fd42d5bc040dadab",
-   "work_types_at": "2026-12-10T19:34:22Z",
-   "claimed_by": "worker-48634457269",
-   "claimed_at": "2026-12-10T19:58:50Z",
-   "lease_until": "2026-12-10T21:58:50Z"
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "Q98",
