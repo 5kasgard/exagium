@@ -2,7 +2,7 @@
 
 Run: python3 -m unittest -v router/test_router.py   (from the repo root)
 """
-import json, os, sys, unittest
+import json, os, sys, tempfile, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -491,6 +491,37 @@ class ClaimControlProbe(unittest.TestCase):
         self.assertIn("adopt: no", buf.getvalue())
         self.assertIn("failed: run %s control keep" % runs[0], buf.getvalue())
         self.assertTrue(all(r["drop_ok"] for r in rows))
+
+
+class DecisionsProbeLedger(unittest.TestCase):
+    """ITEM K205: the decisions probe records each model call in the shared daily ledger."""
+
+    def test_one_entry_per_call(self):
+        import importlib.util, time, urllib.request
+        spec = importlib.util.spec_from_file_location(
+            "dp", os.path.join(os.path.dirname(os.path.abspath(__file__)), "decisions_probe.py"))
+        dp = importlib.util.module_from_spec(spec); spec.loader.exec_module(dp)
+        body = json.dumps({"answers": {"acceptable": {"noul": 0.9}}}).encode()
+
+        class R:
+            status = 200
+            def read(self): return body
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "p.md")
+            open(md, "w").write("### I01\nItem text.\n")
+            led = os.path.join(d, "ledger")
+            with mock.patch.object(urllib.request, "urlopen", lambda req, timeout=None: R()), \
+                    mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k", "ROUTER_LEDGER_DIR": led}), \
+                    mock.patch.object(dp.time, "sleep"):
+                dp.main("perplexity/pplx-decider-v1.3:free", md, os.path.join(d, "out.json"))
+            entries = [json.loads(x) for x in open(os.path.join(led, time.strftime("%Y-%m-%d", time.gmtime()) + ".json"))]
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(entries[0]["pool"], "openrouter")
+            self.assertEqual(entries[0]["model"], "perplexity/pplx-decider-v1.3:free")
+            self.assertEqual(entries[0]["status"], 200)
 
 
 class FitsContext(unittest.TestCase):

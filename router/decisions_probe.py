@@ -66,11 +66,22 @@ def ask_batch(model, md, key):
         return {"error": e.read().decode(errors="replace")[:400]}, e.code, round(time.time() - t, 2), its
 
 
+def ledger(pool, model, status, latency_s):
+    """K205: one line per model call in the shared daily ledger (ledger/YYYY-MM-DD.json), same shape as the review calls."""
+    d = os.environ.get("ROUTER_LEDGER_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ledger")
+    os.makedirs(d, exist_ok=True)
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pool": pool, "model": model,
+           "ok": 200 <= status < 300, "status": status, "latency_s": latency_s}
+    with open(os.path.join(d, time.strftime("%Y-%m-%d", time.gmtime()) + ".json"), "a") as f:
+        f.write(json.dumps(rec, sort_keys=True) + "\n")
+
+
 def main(model, md, out, mode="per-item"):
     key = os.environ["OPENROUTER_API_KEY"]
     res = []
     if mode == "batch":
         resp, st, lat, its = ask_batch(model, md, key)
+        ledger("openrouter", model, st, lat)   # K205
         ans = resp.get("answers", {}) if st == 200 else {}
         for iid, _ in its:
             a = ans.get(iid)
@@ -83,6 +94,7 @@ def main(model, md, out, mode="per-item"):
         return
     for iid, text in items(md):
         resp, st, lat = ask(model, text, key)
+        ledger("openrouter", model, st, lat)   # K205
         p = p_yes(resp) if st == 200 else None
         res.append({"id": iid, "status": st, "latency_s": lat, "p_yes": p,
                     "verdict": None if p is None else ("ACCEPTABLE" if p >= 0.5 else "NOT"),
