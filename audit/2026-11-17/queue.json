@@ -42940,7 +42940,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -42959,7 +42959,7 @@
     "PR #459",
     "K199"
    ],
-   "next": "Only if K199's verdict is fails/too hard (local preview: gap 0.010). H1: anomalies are small against normal variation (spike 4*0.3, shift 3*0.3 vs amplitude 0.5-2.0); H2: anomalies placed near the window end cannot be seen at any size. Write experiments/anomaly_scale.py (numpy only, under 75 lines): gen(seed, n, s, lo, hi) copies tasks/anomaly.generate line for line but multiplies the spike and shift sizes by s and draws pos from [lo, hi). Import fit and feats from experiments/anomaly_baseline.py and score its two learners and majority the same way (train rows 0-3999, dev 4000-5999 of seed 2027, n 8000, bootstrap ci_low as there). run(): control = gen(2027, 8000, 1, 0, 64) equals tasks/anomaly.generate(2027, 8000) byte for byte; grid s in (1, 2, 3, 4) x (lo, hi) in ((0, 64), (8, 56)); return {control, cells: [{s, lo, hi, majority, best, gap, ci_low, verdict}]} with verdict from anomaly_baseline.rule. rule(r), fixed 2026-12-10 09:00Z: invalid if not control; H1 if some (0, 64) cell holds: answer = smallest such s; H2 if no (0, 64) cell holds but a (8, 56) cell does; neither if no cell holds (task dropped from P3 as built, a null result). Test in experiments/test_experiments.py: rule picks s 2 on a grid where s 2 and 3 hold at (0, 64); H2 and neither cases; invalid on control False.",
+   "next": "Only if K199's verdict is fails/too hard (local preview: gap 0.010). H1: anomalies are small against normal variation (spike 4*0.3, shift 3*0.3 vs amplitude 0.5-2.0); H2: anomalies placed near the window end cannot be seen at any size. Write experiments/anomaly_scale.py (numpy only, under 75 lines): gen(seed, n, s, lo, hi) copies tasks/anomaly.generate line for line but multiplies the spike and shift sizes by s and draws pos from [lo, hi). Import fit and feats from experiments/anomaly_baseline.py and score its two learners and majority the same way (train rows 0-3999, dev 4000-5999 of seed 2027, n 8000, bootstrap ci_low as there). run(): control = gen(2027, 8000, 1, 0, 64) equals tasks/anomaly.generate(2027, 8000) byte for byte; grid s in (1, 2, 3, 4) x (lo, hi) in ((0, 64), (8, 56)); return {control, cells: [{s, lo, hi, majority, best, gap, ci_low, verdict}]} with verdict from anomaly_baseline.rule. rule(r), fixed 2026-12-10 09:00Z: invalid if not control; H1 if some (0, 64) cell holds: answer = smallest such s; H2 if no (0, 64) cell holds but a (8, 56) cell does; neither if no cell holds (task dropped from P3 as built, a null result). Test in experiments/test_experiments.py: rule picks s 2 on a grid where s 2 and 3 hold at (0, 64); H2 and neither cases; invalid on control False. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "filed_at": "2026-12-10T09:00:00Z",
    "code": {
     "files": [
@@ -43003,6 +43003,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T12:44:15Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ]
   },
