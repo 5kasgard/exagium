@@ -43736,7 +43736,7 @@
    "id": "K209",
    "title": "Ingest per-item proposal outputs in the build and clear their skipped count (store/build.py)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43765,7 +43765,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-10T18:36:10Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.945; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K210",
