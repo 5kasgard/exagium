@@ -42599,7 +42599,7 @@
    "id": "K200",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-09T23:30:13Z",
@@ -42617,7 +42617,7 @@
     "worker/digest.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/digest.py, add a pure function cost_per_accepted(ledgers) that takes the same per-run ledger records loop_metrics already reads and returns {pool: cost_usd_total / accepted_count} for each pool, where accepted means a landed item (PR merged or item moved to done). A pool with zero accepted items maps to None, not a division error. Keep it free of I/O and don't change loop_metrics yet. Read the ledger record shape in worker/source_ledger.py and the loop_metrics code in worker/digest.py so the field names match. Add unit tests in the Digest class of worker/test_worker.py: (a) two pools with known costs and accepted counts give the exact per-pool ratios; (b) a pool with spend and no accepted items gives None; (c) an empty input gives {}. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "next": "In worker/digest.py, add a pure function cost_per_accepted(ledgers) that takes the same per-run ledger records loop_metrics already reads and returns {pool: cost_usd_total / accepted_count} for each pool, where accepted means a landed item (PR merged or item moved to done). A pool with zero accepted items maps to None, not a division error. Keep it free of I/O and don't change loop_metrics yet. Read the ledger record shape in worker/source_ledger.py and the loop_metrics code in worker/digest.py so the field names match. Add unit tests in the Digest class of worker/test_worker.py: (a) two pools with known costs and accepted counts give the exact per-pool ratios; (b) a pool with spend and no accepted items gives None; (c) an empty input gives {}. Run python3 -m unittest worker/test_worker.py and confirm it passes. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P9",
     "worker/split.py"
@@ -42657,6 +42657,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T02:27:02Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #461 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The tests are in a new class DigestCostPerAccepted instead of the Digest class the item requires, the field names are hedged across several alternatives rather than matched to th"
     }
    ],
    "work_types": {
