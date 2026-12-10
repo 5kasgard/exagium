@@ -42512,7 +42512,7 @@
    "id": "R142",
    "title": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class ",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K199",
    "generated_at": "2026-12-09T23:22:27Z",
@@ -42575,6 +42575,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources are mainly statistical-methodology papers and a malware byte-level paper, so none reports the linear-versus-majority comparison, and a narrower question about what published studies report can be searched for directly."
+    },
+    {
+     "at": "2026-12-10T02:27:26Z",
+     "worker": "worker-48456567317",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -42593,7 +42601,10 @@
       "majority baseline anomaly detection evaluation"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48456567317",
+   "claimed_at": "2026-12-10T02:27:26Z",
+   "lease_until": "2026-12-10T04:27:26Z"
   },
   {
    "id": "K200",
