@@ -1,0 +1,12 @@
+FAILED: prop-48514616258-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 260, in <module>
+    main()
+  File "/w/train.py", line 217, in main
+    loss, grads = loss_and_grad(logits, y_batch, cache)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 192, in loss_and_grad
+    idx_step = idx_batch[:, step]
+               ^^^^^^^^^
+NameError: name 'idx_batch' is not defined. Did you mean: 'y_batch'?
+
