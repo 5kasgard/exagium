@@ -43709,7 +43709,7 @@
    "id": "K208",
    "title": "Parse per-item proposal outputs into store rows (store/build.py)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43805,16 +43805,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/473",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48626249583",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48626249583",
+     "at": "2026-12-10T19:24:13Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "6185a0c8ebd3cb0a",
-   "work_types_at": "2026-12-10T18:36:23Z",
-   "claimed_by": "worker-48626249583",
-   "claimed_at": "2026-12-10T19:17:14Z",
-   "lease_until": "2026-12-10T21:17:14Z"
+   "work_types_at": "2026-12-10T18:36:23Z"
   },
   {
    "id": "K209",
