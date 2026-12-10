@@ -44883,7 +44883,7 @@
    "id": "R148",
    "title": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneo",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K214",
    "generated_at": "2026-12-10T20:16:11Z",
@@ -44946,6 +44946,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources read cover multi-tenant and cluster GPU fairness but not the specific CPU-to-GPU qualification or ladder-rung policies asked about, so a narrower question about published offloading and fair-share methods is answerable with new searches."
+    },
+    {
+     "at": "2026-12-10T20:56:43Z",
+     "worker": "worker-48645041829",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -44963,7 +44971,10 @@
       "fair share numeric priority GPU scheduling literature"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48645041829",
+   "claimed_at": "2026-12-10T20:56:43Z",
+   "lease_until": "2026-12-10T22:56:43Z"
   },
   {
    "id": "K215",
