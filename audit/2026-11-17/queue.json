@@ -45039,7 +45039,7 @@
    "id": "K215",
    "title": "Every redo carries the reviewer's reason into the item's next step",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -45126,13 +45126,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-10T21:51:30Z",
+     "worker": "worker-48655960683",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "f9dcc4924c7aed35",
-   "work_types_at": "2026-12-10T20:16:58Z"
+   "work_types_at": "2026-12-10T20:16:58Z",
+   "claimed_by": "worker-48655960683",
+   "claimed_at": "2026-12-10T21:51:30Z",
+   "lease_until": "2026-12-10T23:51:30Z"
   },
   {
    "id": "K216",
