@@ -44691,6 +44691,102 @@
      "result": "decision model p=0.581; controls 0.991/0.001"
     }
    ]
+  },
+  {
+   "id": "K215",
+   "title": "Every redo carries the reviewer's reason into the item's next step",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-10T20:16:37Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/repo_index.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py, make _redo_with_reason(wt, item_id, why, note) always write the reviewer's `why` text into the head of the item's `next` field, before any note, and make the tier redo path (retry_code and the tier_redos flow) call it with a non-empty reason whenever the reviewer rejected. If `why` is empty, write an explicit fallback line (\"reviewer gave no reason\") rather than leaving next without one. Add a test in class TierRetryCode to worker/test_worker.py: given a rejection with reason R, the saved item's next starts with R; given an empty reason, next starts with the fallback line. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K216",
+   "title": "Fix the 20-item sample for the redo-loop arm test (measurement, no model calls)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-10T20:16:37Z",
+   "code": {
+    "files": [
+     "experiments/redo_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [
+     "experiments/redo_arms.py"
+    ]
+   },
+   "touches": [
+    "experiments/redo_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/redo_arms.py (under 80 lines). PLAN: from the queue file's records, select code and experiment items whose rejection (review verdict) falls between 2026-11-26 and 2026-12-10 inclusive, sorted by item id, and take the first 20; for each, record whether its `next` already carries a reviewer reason. run() returns a JSON-able dict with the selected ids, the count, and how many have a reason in `next`. rule(result) returns {\"verdict\": \"holds\", \"why\": ...} when exactly 20 items are selected and all 20 carry a reason, {\"verdict\": \"invalid\", \"why\": ...} when fewer than 20 are selected, and {\"verdict\": \"fails\", \"why\": ...} otherwise. Add a test in experiments/test_experiments.py that calls rule() on a hand-made result of 20 ids with reasons (holds), 19 ids (invalid), and 20 ids with one missing reason (fails). No model calls; no secrets. Run the experiments test file and confirm it passes.",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K217",
+   "title": "Run experiment redo_arms (Q99)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-10T20:16:37Z",
+   "experiment": {
+    "name": "redo_arms"
+   },
+   "touches": [
+    "router-runs:experiments/redo_arms/"
+   ],
+   "next": "Runs experiments/redo_arms.py once K216 lands; its own rule decides.",
+   "refs": [
+    "queue K216",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K216"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
