@@ -45047,7 +45047,7 @@
    "id": "R149",
    "title": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and wha",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K215",
    "generated_at": "2026-12-10T20:31:33Z",
@@ -45081,13 +45081,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.861; controls 0.993/0.002"
+    },
+    {
+     "at": "2026-12-10T20:38:38Z",
+     "worker": "worker-48641667500",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "f810c8248594a65f",
-   "work_types_at": "2026-12-10T20:32:09Z"
+   "work_types_at": "2026-12-10T20:32:09Z",
+   "claimed_by": "worker-48641667500",
+   "claimed_at": "2026-12-10T20:38:38Z",
+   "lease_until": "2026-12-10T22:38:38Z"
   },
   {
    "id": "R150",
