@@ -43990,7 +43990,7 @@
    "id": "K211",
    "title": "Q93: pure keep/merge/archive verdict for one workflow row (archive branch and deploy trap)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -44010,7 +44010,7 @@
     "worker/workflow_evidence.py",
     "worker/test_workflow_guard.py"
    ],
-   "next": "Create worker/workflow_evidence.py (under 80 lines) with verdict(row) -> 'keep'|'merge'|'archive', where row is a dict with keys: idle_days (int or None), refs (list of paths that name the workflow), open_items (list of item ids naming it), merge_group (str or None, set for the 7 *-deploy.yml files). Rule, in this order: if merge_group is set, return 'merge' (deploy workflows are never archived, even with no refs); else if idle_days is not None and idle_days >= 14 and refs is empty and open_items is empty, return 'archive'; else return 'keep'. Add a unittest class WorkflowVerdict to worker/test_workflow_guard.py with four cases: idle with no refs and no items gives 'archive'; idle with one ref gives 'keep'; idle with an open item gives 'keep'; a deploy row with merge_group set and no refs and idle gives 'merge'. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "next": "Create worker/workflow_evidence.py (under 80 lines) with verdict(row) -> 'keep'|'merge'|'archive', where row is a dict with keys: idle_days (int or None), refs (list of paths that name the workflow), open_items (list of item ids naming it), merge_group (str or None, set for the 7 *-deploy.yml files). Rule, in this order: if merge_group is set, return 'merge' (deploy workflows are never archived, even with no refs); else if idle_days is not None and idle_days >= 14 and refs is empty and open_items is empty, return 'archive'; else return 'keep'. Add a unittest class WorkflowVerdict to worker/test_workflow_guard.py with four cases: idle with no refs and no items gives 'archive'; idle with one ref gives 'keep'; idle with an open item gives 'keep'; a deploy row with merge_group set and no refs and idle gives 'merge'. Run python3 -m unittest worker/test_workflow_guard.py. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q93",
     "worker/split.py"
@@ -44074,6 +44074,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T19:25:28Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
