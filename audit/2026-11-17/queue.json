@@ -42940,7 +42940,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43009,8 +43009,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-10T12:46:17Z",
+     "worker": "worker-48548593115",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-48548593115",
+   "claimed_at": "2026-12-10T12:46:17Z",
+   "lease_until": "2026-12-10T14:46:17Z"
   },
   {
    "id": "K202",
