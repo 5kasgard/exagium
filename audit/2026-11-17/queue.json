@@ -43555,6 +43555,43 @@
      "result": "decision model p=0.160; controls 0.998/0.002"
     }
    ]
+  },
+  {
+   "id": "K207",
+   "title": "P42 step 1: fix the aim score and grow/prune rule in code before any scoring",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-10T13:51:17Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [
+     "worker/backlog.py",
+     "store/query.py"
+    ],
+    "new": [
+     "worker/aim.py"
+    ]
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "Create worker/aim.py (under 80 lines, stdlib only) with fixed module constants and pure functions. WEIGHTS: headroom (a), evaluability (b), contamination (c), our record (d), and cost to add a card (e), each in [0,1], with a documented weight per term. score(row) returns a float, or None if any of (a) to (c) is missing, so an unscored kind cannot rank. rank(rows) sorts the scored kinds by score per free-compute hour, highest first. grow_prune(kind, plans_since_last_beat, limit) returns 'grow' for a top-ranked kind, 'prune' when plans_since_last_beat >= limit with no result beating its bar, and 'keep' otherwise. LIMIT is a module constant, fixed now, and is not tuned after scoring. Add tests to worker/test_backlog.py, in a new class AimRule: a missing (a) gives None; rank is descending; a kind with 5 plans and no beat (limit 5) is 'prune'; a kind with a beat is never 'prune'; changing WEIGHTS does not change the test's expected order for the fixed fixture. Show the score rule in the module docstring so the owner can read it before any kind is scored.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
