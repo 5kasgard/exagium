@@ -44461,7 +44461,7 @@
    "id": "K212",
    "title": "Add the GPU trigger rule as a pure function in dispatch_experiments.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44502,16 +44502,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/479",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48636987755",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48636987755",
+     "at": "2026-12-10T20:18:31Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "fc72d58755424d2c",
-   "work_types_at": "2026-12-10T19:34:22Z",
-   "claimed_by": "worker-48636987755",
-   "claimed_at": "2026-12-10T20:11:43Z",
-   "lease_until": "2026-12-10T22:11:43Z"
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K213",
