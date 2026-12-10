@@ -1,0 +1,34 @@
+{
+ "t": "2026-12-10T21:00:47Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 8.0,
+ "usage": {
+  "queue_time": 0.168422115,
+  "prompt_tokens": 3824,
+  "prompt_time": 0.084863146,
+  "completion_tokens": 2184,
+  "completion_time": 7.68852298,
+  "total_tokens": 6008,
+  "total_time": 7.773386126,
+  "prompt_tokens_details": {
+   "cached_tokens": 2816
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1784
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"K210\", \"why\": \"Door code needed for new worker/aim with per\u2011kind score\"},\n    {\"item\": \"K212\", \"why\": \"Provides model access to implement pure GPU trigger rule\"},\n    {\"item\": \"K213\", \"why\": \"Enables GPU ladder and cost recording via worker door\"},\n    {\"item\": \"K214\", \"why\": \"Allows reporting GPU\u2011qualifying items without launching runs\"}\n  ],\n  \"2\": [\n    {\"item\": \"K71\", \"why\": \"Executes packet_pilot experiment using Claude models\"},\n    {\"item\": \"K86\", \"why\": \"Generates pilot proposal JSON records for the producer\"}\n  ],\n  \"3\": [\n    {\"item\": \"K86\", \"why\": \"Grades pilot solutions, validating producer proposals\"}\n  ],\n  \"4\": [],\n  \"5\": [\n    {\"item\": \"K71\", \"why\": \"Defines task specs used by packet_pilot runs\"},\n    {\"item\": \"K86\", \"why\": \"Supplies task definitions for pilot producer input\"}\n  ],\n  \"6\": [],\n  \"7\": [],\n  \"8\": [\n    {\"item\": \"K71\", \"why\": \"Runs hard pilot tasks as part of packet_pilot experiment\"},\n    {\"item\": \"K86\", \"why\": \"Grades hard pilot outputs for producer validation\"}\n  ],\n  \"9\": [\n    {\"item\": \"K71\", \"why\": \"Lists hard pilot tasks for packet_pilot experiment\"},\n    {\"item\": \"K86\", \"why\": \"Provides hard task specs for pilot producer\"}\n  ],\n  \"10\": [],\n  \"11\": [\n    {\"item\": \"P25\", \"why\": \"Creates demo world from Gnomon log, testing Gnomon as store\"}\n  ],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "990",
+  "x-ratelimit-remaining-tokens": "357",
+  "x-ratelimit-reset-requests": "14m24s",
+  "x-ratelimit-reset-tokens": "57.322s"
+ },
+ "error": null
+}
