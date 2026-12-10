@@ -35689,7 +35689,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35744,6 +35744,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-10T09:10:46Z",
+     "worker": "worker-48511788293",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -35765,7 +35773,10 @@
     "new": [
      "experiments/packaging_count.py"
     ]
-   }
+   },
+   "claimed_by": "worker-48511788293",
+   "claimed_at": "2026-12-10T09:10:46Z",
+   "lease_until": "2026-12-10T11:10:46Z"
   },
   {
    "id": "Q95",
