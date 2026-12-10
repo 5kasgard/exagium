@@ -44645,7 +44645,7 @@
    "id": "R148",
    "title": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneo",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K214",
    "generated_at": "2026-12-10T20:16:11Z",
@@ -44671,7 +44671,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:16:17Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.581; controls 0.991/0.001"
+    }
+   ]
   }
  ],
  "batches": [
