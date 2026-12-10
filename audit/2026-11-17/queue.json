@@ -44529,7 +44529,7 @@
    "id": "K213",
    "title": "Add the GPU ladder and per-run cost record in dispatch_experiments.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44562,13 +44562,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.738; controls 0.998/0.001"
+    },
+    {
+     "at": "2026-12-10T20:19:14Z",
+     "worker": "worker-48638032819",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "48f43b002863e933",
-   "work_types_at": "2026-12-10T19:34:22Z"
+   "work_types_at": "2026-12-10T19:34:22Z",
+   "claimed_by": "worker-48638032819",
+   "claimed_at": "2026-12-10T20:19:14Z",
+   "lease_until": "2026-12-10T22:19:14Z"
   },
   {
    "id": "K214",
