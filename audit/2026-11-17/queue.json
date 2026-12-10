@@ -42736,6 +42736,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-10T08:47:10Z",
+     "worker": "claude-shift",
+     "result": "premise does not hold: ledgers record reserved/calls/tokens/neurons/usd per pool (worker/digest.py:55), no accepted count; landed items are per actor in the queue, and loop_metrics already reports paid usd per landed item (digest.py:183). A per-pool figure needs an actor->pool map no record keeps; both PRs (#461, #462) had to guess fields. Not reopened unless a pool-level cost decision needs it.",
+     "outcome": "park",
+     "from": "parked",
+     "to": "parked"
     }
    ],
    "work_types": {
