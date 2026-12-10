@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T21:02:38Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 4.79,
+ "usage": {
+  "queue_time": 0.249850032,
+  "prompt_tokens": 4000,
+  "prompt_time": 0.405433143,
+  "completion_tokens": 1959,
+  "completion_time": 4.077841837,
+  "total_tokens": 5959,
+  "total_time": 4.48327498,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1342
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"K86\", \"why\": \"Provides confirmation pool used by pilot producer for packet\u2011pilot data\"},\n    {\"item\": \"K71\", \"why\": \"Supplies market\u2011scan tasks needed by packet\u2011pilot experiment runner\"}\n  ],\n  \"2\": [\n    {\"item\": \"K86\", \"why\": \"Defines round\u2011four tasks referenced by pilot producer\"},\n    {\"item\": \"K71\", \"why\": \"Offers task definitions for packet\u2011pilot experiment\"}\n  ],\n  \"3\": [\n    {\"item\": \"P5c\", \"why\": \"Energy model gives cost estimate for cheapest accurate proposal\"},\n    {\"item\": \"P5e\", \"why\": \"Provides per\u2011learner energy accounting for staged selection\"}\n  ],\n  \"4\": [\n    {\"item\": \"P5c\", \"why\": \"Digital baselines used to evaluate proposal accuracy vs cost\"},\n    {\"item\": \"P5e\", \"why\": \"Baseline models serve as early\u2011stage filters in successive\u2011halving\"}\n  ],\n  \"5\": [\n    {\"item\": \"K208\", \"why\": \"Patches fix import errors needed when parsing proposal outputs\"},\n    {\"item\": \"K209\", \"why\": \"Runtime fixes allow ingestion pipeline to run without import failures\"}\n  ],\n  \"6\": [\n    {\"item\": \"K208\", \"why\": \"Provides standardized stream dicts for proposal\u2011output parsing\"},\n    {\"item\": \"K209\", \"why\": \"Feeds task streams into build ingestion logic\"}\n  ],\n  \"7\": [\n    {\"item\": \"Q99\", \"why\": \"Forgetting protocol models multi\u2011round loop behavior for redo\u2011arms experiment\"}\n  ],\n  \"8\": [\n    {\"item\": \"K71\", \"why\": \"Runner script executes packet\u2011pilot experiment runs\"},\n    {\"item\": \"K86\", \"why\": \"Generates telemetry packets via scan runner for pilot producer\"}\n  ],\n  \"9\": [\n    {\"item\": \"K86\", \"why\": \"Core C implementation may be required for high\u2011performance market scan\"}\n  ],\n  \"10\": [\n    {\"item\": \"K208\", \"why\": \"Compact JSON format matches parser expectations for per\u2011item rows\"},\n    {\"item\": \"K209\", \"why\": \"Ingestion step reads condensed result files produced by compact.py\"}\n  ],\n  \"11\": [\n    {\"item\": \"K86\", \"why\": \"Determines profitable parts for pilot producer\u2019s record keeping\"},\n    {\"item\": \"K71\", \"why\": \"Helps packet\u2011pilot experiment log part\u2011level profit information\"}\n  ],\n  \"12\": [\n    {\"item\": \"P5e\", \"why\": \"Online learners used in successive\u2011halving selection pipeline\"},\n    {\"item\": \"K208\", \"why\": \"Parsing step can reuse online learner interfaces for per\u2011item proposals\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "990",
+  "x-ratelimit-remaining-tokens": "3794",
+  "x-ratelimit-reset-requests": "14m24s",
+  "x-ratelimit-reset-tokens": "31.545s"
+ },
+ "error": null
+}
