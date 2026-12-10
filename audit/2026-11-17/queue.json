@@ -42504,18 +42504,18 @@
    "id": "R142",
    "title": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class ",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K199",
    "generated_at": "2026-12-09T23:22:27Z",
    "research": {
-    "question": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class baseline by at least 0.03 accuracy with a statistically significant paired bootstrap margin on byte-sequence anomaly detection tasks?",
+    "question": "Have published byte-sequence anomaly detection studies reported linear classifiers on raw bytes or difference features beating a majority-class baseline in accuracy?",
     "queries": [
-     "linear classifier raw bytes anomaly detection majority baseline",
-     "difference features anomaly detection logistic regression time series",
-     "paired bootstrap confidence interval classification accuracy difference",
-     "byte sequence anomaly detection benchmark simple model",
-     "majority baseline anomaly detection evaluation"
+     "byte sequence anomaly detection linear baseline",
+     "majority class baseline anomaly detection accuracy",
+     "raw byte features logistic regression anomaly",
+     "first difference features time series classification baseline",
+     "paired bootstrap test classifier accuracy anomaly"
     ]
    },
    "touches": [
@@ -42561,13 +42561,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T02:26:44Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources are mainly statistical-methodology papers and a malware byte-level paper, so none reports the linear-versus-majority comparison, and a narrower question about what published studies report can be searched for directly."
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "b82848f685be86d5",
-   "work_types_at": "2026-12-09T23:22:43Z"
+   "work_types_at": "2026-12-09T23:22:43Z",
+   "research_history": [
+    {
+     "question": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class baseline by at least 0.03 accuracy with a statistically significant paired bootstrap margin on byte-sequence anomaly detection tasks?",
+     "queries": [
+      "linear classifier raw bytes anomaly detection majority baseline",
+      "difference features anomaly detection logistic regression time series",
+      "paired bootstrap confidence interval classification accuracy difference",
+      "byte sequence anomaly detection benchmark simple model",
+      "majority baseline anomaly detection evaluation"
+     ]
+    }
+   ]
   },
   {
    "id": "K200",
