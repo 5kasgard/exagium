@@ -43996,6 +43996,31 @@
    },
    "work_types_key": "e414ab7b7a3c473e",
    "work_types_at": "2026-12-10T18:36:23Z"
+  },
+  {
+   "id": "Q98",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "subscription usage",
+   "cost": 0,
+   "value": "high",
+   "severity": "none",
+   "parent": "P38",
+   "title": "Can a free model do the shift's 'make it worker-sized' step instead of Opus? (shift usage audit 2026-12-11)",
+   "touches": [
+    "worker/split.py",
+    "experiments/shift_route.py"
+   ],
+   "refs": [
+    "P38",
+    "audit/notes/2026-12-08/HANDOFF-chat-2026-12-08-ghost-queue.md"
+   ],
+   "next": "Owner 2026-12-11: route shift work through the system on a free or cheaper model where it does as well. Audit of 16 shifts (2026-11-26..12-10): 25% of actions needed a strong model; the most common claude-lane step is making an item worker-sized. Hypothesis: a free model in router/slots.py (nvidia nemotron-3-ultra-550b, groq/cloudflare gpt-oss-120b) splits items Haiku could not. Test (rule fixed before running): the 10 oldest open claude-lane items marked 'split tried: not worker-sized'; run split.py's prompt with each free model in place of Haiku, one call per item per model (free pools only, no paid fallback); score by split.check() acceptance and by code_job passing on accepted sub-items (no merge). Rule: a model that makes >=4/10 items worker-sized with every accepted sub-item passing code_job becomes the splitter's second try after Haiku, and 'make worker-sized' leaves the shift prompt; <4/10 for every model: the step stays with Opus and the null result is recorded. Paid cheap models (deepseek-v4.1-flash, glm-5.3-flash via openrouter_paid) are spend: owner-only.",
+   "filed_at": "2026-12-10T19:05:00Z",
+   "blocked_by": [
+    "P38"
+   ]
   }
  ],
  "batches": [
