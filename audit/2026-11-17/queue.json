@@ -43411,7 +43411,7 @@
    "id": "R144",
    "title": "What published methods exist for statically extracting triggers, cross-references, and runtime status from GitHub Actions workflow files to support automated re",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K204",
    "generated_at": "2026-12-10T13:04:52Z",
@@ -43445,13 +43445,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.576; controls 0.984/0.004"
+    },
+    {
+     "at": "2026-12-10T13:10:39Z",
+     "worker": "worker-48553313952",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.999
    },
    "work_types_key": "826d146c8d2813bc",
-   "work_types_at": "2026-12-10T13:05:14Z"
+   "work_types_at": "2026-12-10T13:05:14Z",
+   "claimed_by": "worker-48553313952",
+   "claimed_at": "2026-12-10T13:10:39Z",
+   "lease_until": "2026-12-10T15:10:39Z"
   }
  ],
  "batches": [
