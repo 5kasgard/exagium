@@ -1,0 +1,394 @@
+{
+ "polymechania:polymechania/cards.py": {
+  "P20a": {
+   "nemotron": "Stat cards from judged results give measured outcomes and intervals for worker cards.",
+   "gptoss": "Creates statistical worker cards directly usable for declared limits."
+  },
+  "P20b": {
+   "nemotron": "Beta CDF/quantile and Brier fit worker ability and task difficulty together.",
+   "gptoss": "Provides difficulty/ability estimates for demand\u2011response modelling."
+  },
+  "P20c": {
+   "nemotron": "Stat cards are the basis for routing by cards with cheap-to-strong cascades.",
+   "gptoss": "Enables routing decisions based on card\u2011derived headroom."
+  }
+ },
+ "polymechania:polymechania/org.py": {
+  "P20c": {
+   "nemotron": "Organisation chart, staff and staff-work pricing supports routing by cards with cascades.",
+   "gptoss": "Implements cascade routing using company hierarchy."
+  }
+ },
+ "rabbithole:rabbithole/argument.py": {
+  "Q92": {
+   "gptoss": "Helps link open findings to structured evidence",
+   "nemotron": "Argument graph makes each finding a claim with evidence and attack/support relations for verification."
+  }
+ },
+ "rabbithole:rabbithole/bridge.py": {
+  "K208": {
+   "gptoss": "Parses proposal outputs into store rows via bridge validation",
+   "nemotron": "propose/ingest validates per-item proposal outputs into store-bound rows."
+  },
+  "K209": {
+   "gptoss": "Ingests proposal outputs and clears skipped counts using bridge",
+   "nemotron": "ingest writes per-item proposal outputs into the build and clears their skipped count."
+  },
+  "K86": {
+   "gptoss": "Converts propose.yml arm inputs into stored proposal artifacts",
+   "nemotron": "propose/ingest/report_test builds the propose.yml arm input and runner/results packet records."
+  }
+ },
+ "rabbithole:rabbithole/regime_calibration.py": {
+  "P26c": {
+   "nemotron": "CalibrationRegime/ForecastOutcome ports calibration registry for heterogeneous router",
+   "gptoss": "Provides calibration registry for routing decisions"
+  }
+ },
+ "rabbithole:rabbithole/resources.py": {
+  "Q101": {
+   "nemotron": "ResourcePolicy applies versioned GPU ladder rule with measured time/cost",
+   "gptoss": "Routes experiments to GPU when measured cost justifies"
+  }
+ },
+ "rabbithole:rabbithole/routing.py": {
+  "P26c": {
+   "nemotron": "HeterogeneousRouter ports directly for calibration/routing by task shape",
+   "gptoss": "Implements heterogeneous routing needed for calibration"
+  },
+  "Q101": {
+   "nemotron": "Routing by epistemic authority implements GPU trigger rule as pure function",
+   "gptoss": "Routes experiments to GPU only after cost/time check"
+  }
+ },
+ "rabbithole:rabbithole/security.py": {
+  "Q69": {
+   "nemotron": "Epistemic-security checks validate outside attacker task against jail",
+   "gptoss": "Provides security checks for attacker\u2011calibrated jailbreak"
+  }
+ },
+ "rabbithole:rabbithole/experiment.py": {
+  "P26e": {
+   "nemotron": "ExperimentPlanner and TestRanking directly ported for discriminating-test planner",
+   "gptoss": "ExperimentPlanner selects discriminating tests, ready to reuse"
+  }
+ },
+ "rabbithole:rabbithole/extraction.py": {
+  "K208": {
+   "nemotron": "DeterministicQuantityExtractor and ExtractionReceipt parse proposal outputs into store rows",
+   "gptoss": "Extraction bundles carve proposals into deterministic records"
+  },
+  "K209": {
+   "nemotron": "ExtractionBundle ingests proposals and clears skipped counts in build",
+   "gptoss": "Extraction receipts ingest proposal outputs into the store"
+  }
+ },
+ "polymechania:bench/border/check.py": {
+  "Q84": {
+   "nemotron": "Probes repository secrets like threat probes",
+   "gptoss": "Reuse border check probing logic to detect undocumented repo secrets."
+  }
+ },
+ "polymechania:bench/long/tasks/words.py": {
+  "P3": {
+   "nemotron": "Verifier-scored task for mixed first suite",
+   "gptoss": "Provide word\u2011statistics task as example for mixed first suite."
+  }
+ },
+ "gnomon:crates/gnomon-core/src/datalog.rs": {
+  "P25": {
+   "nemotron": "Gnomon knowledge store core: Datalog engine for typed, time-varying graph queries",
+   "gptoss": "Datalog engine supplies query layer for knowledge\u2011store prototype"
+  }
+ },
+ "gnomon:crates/gnomon-core/src/ledger.rs": {
+  "P25": {
+   "nemotron": "Gnomon knowledge store core: Hash-chained ledger is source of truth",
+   "gptoss": "Ledger core is the append\u2011only backbone for a Gnomon store"
+  }
+ },
+ "gnomon:crates/gnomon-core/src/recall.rs": {
+  "P26g": {
+   "nemotron": "Independent source counts: Recall retrieves provenance roots for claim support",
+   "gptoss": "Recall module implements BM25 search for claim provenance"
+  }
+ },
+ "gnomon:crates/gnomon-core/src/snapshot.rs": {
+  "P25": {
+   "nemotron": "Gnomon knowledge store: Snapshots avoid full log replay for fast startup",
+   "gptoss": "Snapshot cache speeds up Gnomon store boot for the Forge"
+  }
+ },
+ "gnomon:crates/gnomon-core/src/json.rs": {
+  "K208": {
+   "nemotron": "Parse proposal outputs: Strict JSON parser for store row ingestion",
+   "gptoss": "Strict JSON parser can be reused for proposal\u2011output parsing"
+  },
+  "K209": {
+   "nemotron": "Ingest proposal outputs: Canonical JSON verification clears skipped counts",
+   "gptoss": "Ensures ingest validates JSON canonical form"
+  },
+  "P25": {
+   "nemotron": "Gnomon knowledge store: Canonical JSON serialization for hash-chained envelopes",
+   "gptoss": "Canonical JSON guarantees deterministic hashes for ledger entries"
+  }
+ },
+ "gnomon:crates/gnomon-core/src/store.rs": {
+  "K208": {
+   "nemotron": "Parse proposal outputs: Store.rs parse_events/parse_lines for store row ingestion",
+   "gptoss": "Store parser can be adapted from Rust store implementation"
+  },
+  "K209": {
+   "nemotron": "Ingest proposal outputs: Store.rs verify_lines clears skipped counts on ingest",
+   "gptoss": "Ingestion logic aligns with Gnomon\u2019s append\u2011only event model"
+  },
+  "P25": {
+   "nemotron": "Gnomon knowledge store: Store.rs provides append-only canonical JSON envelope log",
+   "gptoss": "Log\u2011on\u2011disk format matches Gnomon\u2019s store design"
+  }
+ },
+ "rabbithole:rabbithole/faculties.py": {
+  "P5d": {
+   "nemotron": "Faculties handle prompt/response receipts for telemetry packets",
+   "gptoss": "Faculties generate telemetry packets for proposer loop"
+  },
+  "K208": {
+   "nemotron": "Faculty receipts parse directly into store rows",
+   "gptoss": "Faculties parse proposal outputs into structured rows"
+  },
+  "K209": {
+   "nemotron": "Proposal outputs ingest with deterministic schema validation",
+   "gptoss": "Faculties ingest proposals and update skipped counts"
+  }
+ },
+ "rabbithole:rabbithole/intent.py": {
+  "P5d": {
+   "nemotron": "IntentInterpreter turns vague input into falsifiable contract",
+   "gptoss": "Intent creates telemetry packet metadata for proposer"
+  },
+  "K208": {
+   "nemotron": "Intent proposals parse into store rows with receipts",
+   "gptoss": "IntentInterpreter turns raw proposal text into contracts"
+  }
+ },
+ "polymechania:bench/pilot/run.py": {
+  "K71": {
+   "nemotron": "Is the packet_pilot experiment runner (P5d)",
+   "gptoss": "Executes packet_pilot experiment using Claude models"
+  },
+  "K86": {
+   "nemotron": "Produces propose.yml arm inputs and runner/results/packet-pilot records",
+   "gptoss": "Generates pilot proposal JSON records for the producer"
+  }
+ },
+ "polymechania:bench/demo/world.py": {
+  "P25": {
+   "nemotron": "Uses Gnomon log directly as knowledge store",
+   "gptoss": "Creates demo world from Gnomon log, testing Gnomon as store"
+  }
+ },
+ "gnomon:crates/gnomon-core/src/query.rs": {
+  "P25": {
+   "nemotron": "Gnomon query engine is the candidate knowledge store for P11",
+   "gptoss": "Core query engine over Gnomon ledger enables knowledge\u2011store implementation."
+  },
+  "P26": {
+   "nemotron": "Direct audit target: query.rs implements core query/logic",
+   "gptoss": "Provides query access to audit proven claims against the queue."
+  },
+  "P21": {
+   "nemotron": "Graphs on demand from typed query answers with proofs",
+   "gptoss": "Extracts on\u2011demand graphs from the record via queries."
+  }
+ },
+ "gnomon:crates/gnomon-core/src/schema.rs": {
+  "P25": {
+   "nemotron": "Schema defines claim/event vocabulary for knowledge store",
+   "gptoss": "Defines claim schema used by the Gnomon knowledge store."
+  },
+  "P26": {
+   "nemotron": "Direct audit target: schema.rs is the vocabulary authority",
+   "gptoss": "Supplies claim definitions for audit of Gnomon parts."
+  }
+ },
+ "gnomon:python/gnomon/__init__.py": {
+  "P25": {
+   "nemotron": "Python doorway to Rust core for Forge integration",
+   "gptoss": "Python gateway gives safe access to the Rust core for integration."
+  }
+ },
+ "gnomon:python/gnomon/_native.py": {
+  "P25": {
+   "nemotron": "ctypes loader for Rust core in Forge environment",
+   "gptoss": "Loads the Rust core library for Gnomon operations."
+  }
+ },
+ "gnomon:python/gnomon/proofs.py": {
+  "K135": {
+   "nemotron": "Verify minif2f prover candidate proofs without trust",
+   "gptoss": "Independently checks generated proofs against canonical representation."
+  }
+ },
+ "gnomon:python/gnomon/rank.py": {
+  "P42": {
+   "nemotron": "Rank problem kinds by headroom per compute (calibrated weights)",
+   "gptoss": "Ranks problem kinds using headroom per unit of free compute."
+  },
+  "P22": {
+   "nemotron": "Info-per-cost vs unlocks ordering via ranker signals",
+   "gptoss": "Orders queue items by information\u2011per\u2011cost metric."
+  }
+ },
+ "gnomon:python/gnomon/_jcs.py": {
+  "Q74": {
+   "nemotron": "RFC 8785 canonical JSON fixes audit hash escaping bug",
+   "gptoss": "Canonical JSON ensures stable hashes across field concatenations."
+  }
+ },
+ "rabbithole:rabbithole/builtin_verifiers.py": {
+  "K127": {
+   "nemotron": "math_equality_verifier directly checks proof statement equivalence on miniF2F",
+   "gptoss": "Reusable math_equality_verifier can validate miniF2F proof statements"
+  }
+ },
+ "rabbithole:rabbithole/calibration.py": {
+  "P26c": {
+   "nemotron": "CalibrationRegistry and heterogeneous router are explicit ports requested",
+   "gptoss": "Calibration registry can be ported for heterogeneous experiment routing"
+  }
+ },
+ "polymechania:polymechania/plan.py": {
+  "P20c": {
+   "nemotron": "plan.py implements routing by price/tier with track records (tier_of, outcomes, record_from), directly usable for cascade routing cheap->strong->Claude->owner",
+   "gptoss": "Routing by cards can use plan's tier_of and outcomes for expert selection"
+  }
+ },
+ "polymechania:polymechania/forms.py": {
+  "P12": {
+   "nemotron": "forms.py defines organizational forms (split, propose, select, route, review) with dials, directly implementing cascade/ensemble composition",
+   "gptoss": "Composition cascades map to Form dials for cheap\u2011first, expensive\u2011later flow"
+  },
+  "P13": {
+   "nemotron": "Forms treat tool-making as same pipeline: propose->check->select, matching missing-tool pipeline",
+   "gptoss": "Tool\u2011making pipeline mirrors Form\u2011based spec\u2011card \u2192 checker construction"
+  }
+ },
+ "polymechania:bench/workqueue.py": {
+  "P38": {
+   "nemotron": "ready() ordering by value then cost exposes why backlog doesn't reach free workers (Claude takes all completions)",
+   "gptoss": "Workqueue rendering and ordering checks expose backlog\u2011to\u2011free\u2011worker imbalance"
+  }
+ },
+ "gnomon:bench/views_qasper.py": {
+  "P28": {
+   "nemotron": "Provides held-out confirmation on QASPER test split for external validation",
+   "gptoss": "views_qasper validates held\u2011out QASPER tasks for external evaluation"
+  }
+ },
+ "gnomon:bench/live_toc.py": {
+  "P5d": {
+   "nemotron": "Run 3 of live loop produces telemetry packets for proposer's prompt hook",
+   "gptoss": "closes proposer loop by emitting packet telemetry"
+  }
+ },
+ "gnomon:bench/calibrate.py": {
+  "Q100": {
+   "nemotron": "Identifies which worker failures (arms) carry information via 200 random draws",
+   "gptoss": "identifies informative vs wasteful worker failures without model calls"
+  }
+ },
+ "gnomon:bench/router.py": {
+  "P20c": {
+   "nemotron": "Implements routing by cards with cascades and exploration via predicted recall@10",
+   "gptoss": "router selects best mechanism aligning with card\u2011based routing"
+  },
+  "Q101": {
+   "nemotron": "Routes experiments to GPU only when signals justify cost (predicted recall@10)",
+   "gptoss": "router can enforce GPU\u2011only routing based on measured cost"
+  }
+ },
+ "gnomon:bench/locomo.py": {
+  "P28": {
+   "nemotron": "LoCoMo provides 10 long conversations with 1,986 held-out questions for agent tests",
+   "gptoss": "locomo benchmark serves as external held\u2011out task"
+  }
+ },
+ "rabbithole:rabbithole/tether.py": {
+  "P26a": {
+   "gptoss": "Provides SourceLedger needed for per\u2011source survival ledger",
+   "nemotron": "SourceLedger directly ports per-source survival ledger for research credibility"
+  }
+ },
+ "mycel:scan_run.py": {
+  "K71": {
+   "nemotron": "Prequential runner pattern for packet_pilot experiment execution",
+   "gptoss": "Runner script executes packet\u2011pilot experiment runs"
+  },
+  "K86": {
+   "nemotron": "Runner writes results_scan_<tag>.json matching packet-pilot record format",
+   "gptoss": "Generates telemetry packets via scan runner for pilot producer"
+  }
+ },
+ "mycel:compact.py": {
+  "K208": {
+   "nemotron": "Condenses result files to minimal JSON for store row parsing",
+   "gptoss": "Compact JSON format matches parser expectations for per\u2011item rows"
+  },
+  "K209": {
+   "nemotron": "Compact output clears skipped counts by ingesting only scoring essentials",
+   "gptoss": "Ingestion step reads condensed result files produced by compact.py"
+  }
+ },
+ "mycel:learners_s.py": {
+  "P5e": {
+   "nemotron": "Online learners enable successive halving over rotating dev sub-folds",
+   "gptoss": "Online learners used in successive\u2011halving selection pipeline"
+  }
+ },
+ "gnomon:python/gnomon/__main__.py": {
+  "P25": {
+   "gptoss": "CLI for initializing and registering writers useful when installing Gnomon as the Forge store.",
+   "nemotron": "CLI registers writers and verifies memory, direct test of Gnomon as knowledge store"
+  }
+ },
+ "gnomon:python/gnomon/parity.py": {
+  "P25": {
+   "gptoss": "Parity repair ensures integrity of the Gnomon log used as the knowledge store.",
+   "nemotron": "Log integrity verification required for Forge knowledge store"
+  }
+ },
+ "gnomon:bench/live.py": {
+  "P5d": {
+   "nemotron": "Simulated person/assistant loop with recorded history models proposer telemetry packet design",
+   "gptoss": "Creates per\u2011prompt telemetry used by proposer's loop"
+  }
+ },
+ "gnomon:bench/live_probes.py": {
+  "P5d": {
+   "nemotron": "Push condition (harness injects context) is the telemetry-packet-in-prompt pattern",
+   "gptoss": "Provides probe data for telemetry packet analysis"
+  }
+ },
+ "rabbithole:akbc_cli.py": {
+  "P26a": {
+   "nemotron": "AKBC CLI ingest/verify commands implement SourceLedger operations",
+   "gptoss": "CLI can ingest and verify source observations for survival ledger"
+  }
+ },
+ "rabbithole:forager.py": {
+  "P26a": {
+   "nemotron": "Forager's LocalSource/WebSource map to SourceLedger ports",
+   "gptoss": "Forager acquires raw testimony for source ledger"
+  }
+ },
+ "rabbithole:rabbithole/__init__.py": {
+  "P26c": {
+   "nemotron": "Heterogeneous factors are calibration registry for routing",
+   "gptoss": "Core kernel provides grounding for calibration registry"
+  },
+  "P26e": {
+   "nemotron": "Pruning propagation chooses discriminating experiments first",
+   "gptoss": "Kernel supports discriminating\u2011test planner evaluations"
+  }
+ }
+}

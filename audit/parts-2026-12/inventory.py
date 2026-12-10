@@ -6,7 +6,7 @@ names), tested (a test file in the same repo names the module).
 """
 import ast, json, os, re, sys, zipfile
 
-LANGS = {".py": "py", ".js": "js", ".ts": "ts", ".rs": "rs", ".mjs": "js"}
+LANGS = {".py": "py", ".js": "js", ".ts": "ts", ".rs": "rs", ".mjs": "js", ".c": "c", ".h": "c"}
 SKIP = re.compile(r"(^|/)(\.git|node_modules|__pycache__|dist|build|vendor|\.venv)(/|$)")
 
 

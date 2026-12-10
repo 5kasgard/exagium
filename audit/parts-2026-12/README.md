@@ -16,3 +16,18 @@ This public copy holds only the public repos. Cards from the owner's private rep
   - S5: one pre-registered port test per kept module.
   - The reverse sweep: modules that no open item asked for.
   - `rabbithole/ir.py`, the owner's graph = matrix = vector = file memory, never reached a top 20. It is noted for P24 because the owner pointed at it, not because the sweep found it.
+
+## Reverse sweep (all eligible public modules, 2026-12-11)
+- **Gap closed:** the first pass skipped gnomon `bench/` (49 documented experiment modules) and polymechania `bench/` by
+  mistake, and mycel's C core (`dcore.c`). Now every non-test module of the four public repos is covered: 242 modules
+  (rabbithole 99, gnomon 75, polymechania 41, mycel 27). Polymechania's `bench/archive` and `solutions*/` folders stay
+  out because they hold model-written answer files, not code to reuse.
+- **Judging:** `s3r_prompts.py` built 21 prompts of 12 modules x all 111 open items. They ran through review.yml on two
+  families: NVIDIA nemotron (nvidia or openrouter) and gpt-oss (groq). Failed replies were re-run until all 21 prompts had
+  both families. The runs are in `reverse_judge_runs.txt`. Controls picked by both families: 3 of 4 (calibration,
+  experiment, tether). provenance -> P26g was picked by one family only.
+- **Result** (`s3r_both.json`, `final_pairs.json`): 73 agreed pairs over 50 modules. Combined with the forward pass:
+  131 pairs over 81 modules. Only **13 pairs were found in both directions**. That low overlap says single judgements are
+  noisy, so the 13 are the most robust: polymechania cards.py -> P20a, P20c; plan.py -> P20c; rabbithole tether -> P26a,
+  calibration -> P26c, experiment -> P26e, routing -> Q101; gnomon ledger.rs, query.rs, `__main__` -> P25; json.rs,
+  store.rs -> K208; `_jcs.py` -> Q74.
