@@ -45794,7 +45794,7 @@
    "id": "R152",
    "title": "What published evidence exists on GitHub Actions scheduled-cron lateness and missed runs, and on idempotent reconcile watchdog or external stateful-timer patter",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q102",
    "generated_at": "2026-12-10T22:01:47Z",
@@ -45828,13 +45828,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.944; controls 0.993/0.002"
+    },
+    {
+     "at": "2026-12-10T22:02:38Z",
+     "worker": "worker-48657992008",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.991
    },
    "work_types_key": "937339389d4f0042",
-   "work_types_at": "2026-12-10T22:02:02Z"
+   "work_types_at": "2026-12-10T22:02:02Z",
+   "claimed_by": "worker-48657992008",
+   "claimed_at": "2026-12-10T22:02:38Z",
+   "lease_until": "2026-12-11T00:02:38Z"
   }
  ],
  "batches": [
