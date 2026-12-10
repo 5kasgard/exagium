@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:41:41Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 5.94,
+ "usage": {
+  "queue_time": 0.243872483,
+  "prompt_tokens": 4069,
+  "prompt_time": 0.185389961,
+  "completion_tokens": 2615,
+  "completion_time": 5.454941442,
+  "total_tokens": 6684,
+  "total_time": 5.640331403,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1990
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\n      \"item\": \"K86\",\n      \"why\": \"Provides immutable fetch & parsing of proposal JSON artifacts for pilot producer\"\n    },\n    {\n      \"item\": \"K71\",\n      \"why\": \"Retrieves and verifies packet\u2011pilot records as replayable artifacts\"\n    }\n  ],\n  \"2\": [\n    {\n      \"item\": \"Q101\",\n      \"why\": \"Action registry can enforce permission & logging for GPU routing decisions\"\n    },\n    {\n      \"item\": \"Q69\",\n      \"why\": \"Wraps adversarial task execution as a compensable external action\"\n    }\n  ],\n  \"3\": [\n    {\n      \"item\": \"K127\",\n      \"why\": \"Supplies provenance\u2011bearing observations needed for proof\u2011arm cost/function measurement\"\n    },\n    {\n      \"item\": \"K135\",\n      \"why\": \"AKBC intake can feed training data (set.mm proofs) into minif2f candidate\"\n    }\n  ],\n  \"4\": [\n    {\n      \"item\": \"K202\",\n      \"why\": \"Replayable allocation harness fits anomaly_scale test\u2011allocation policy\"\n    }\n  ],\n  \"5\": [],\n  \"6\": [\n    {\n      \"item\": \"Q69\",\n      \"why\": \"Structured adversarial work\u2011item handling matches outside\u2011attacker task\"\n    }\n  ],\n  \"7\": [],\n  \"8\": [\n    {\n      \"item\": \"K217\",\n      \"why\": \"Kernel\u2019s staged process management fits redo_arms multi\u2011round loop experiment\"\n    }\n  ],\n  \"9\": [\n    {\n      \"item\": \"Q93\",\n      \"why\": \"Provides claim/evidence graph needed for workflow evidence table\"\n    },\n    {\n      \"item\": \"Q92\",\n      \"why\": \"Helps link open findings to structured evidence\"\n    }\n  ],\n  \"10\": [\n    {\n      \"item\": \"Q89\",\n      \"why\": \"Assurance registry records missing ledger entries for traceability\"\n    }\n  ],\n  \"11\": [\n    {\n      \"item\": \"Q95\",\n      \"why\": \"Benchmark reports validate ops\u2011code vs measured results indicator\"\n    },\n    {\n      \"item\": \"Q96\",\n      \"why\": \"Can benchmark installability & first\u2011run timing of measuring core\"\n    }\n  ],\n  \"12\": [\n    {\n      \"item\": \"K208\",\n      \"why\": \"Parses proposal outputs into store rows via bridge validation\"\n    },\n    {\n      \"item\": \"K209\",\n      \"why\": \"Ingests proposal outputs and clears skipped counts using bridge\"\n    },\n    {\n      \"item\": \"K71\",\n      \"why\": \"Bridge ingests per\u2011item telemetry packets from packet\u2011pilot\"\n    },\n    {\n      \"item\": \"K86\",\n      \"why\": \"Converts propose.yml arm inputs into stored proposal artifacts\"\n    }\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "999",
+  "x-ratelimit-remaining-tokens": "3823",
+  "x-ratelimit-reset-requests": "1m26.4s",
+  "x-ratelimit-reset-tokens": "31.327s"
+ },
+ "error": null
+}
