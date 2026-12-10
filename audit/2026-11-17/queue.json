@@ -43487,7 +43487,7 @@
    "id": "R144",
    "title": "What published methods exist for statically extracting triggers, cross-references, and runtime status from GitHub Actions workflow files to support automated re",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K204",
    "generated_at": "2026-12-10T13:04:52Z",
@@ -43549,6 +43549,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The sources are on-topic for static workflow analysis but only partly answer a multi-part question, and runtime run status from the API is not a published-literature method, so the question should be narrowed to the static-extraction part."
+    },
+    {
+     "at": "2026-12-10T15:58:58Z",
+     "worker": "worker-48586836965",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -43567,7 +43575,10 @@
       "comparing static workflow inspection versus runtime run status in DevOps"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48586836965",
+   "claimed_at": "2026-12-10T15:58:58Z",
+   "lease_until": "2026-12-10T17:58:58Z"
   },
   {
    "id": "K206",
