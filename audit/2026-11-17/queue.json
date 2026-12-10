@@ -42622,7 +42622,7 @@
    "id": "K200",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-09T23:30:13Z",
@@ -42694,16 +42694,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/462",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48456936370",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48456936370",
+     "at": "2026-12-10T02:35:46Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "da41fd5747cc4ba8",
-   "work_types_at": "2026-12-09T23:30:22Z",
-   "claimed_by": "worker-48456936370",
-   "claimed_at": "2026-12-10T02:30:11Z",
-   "lease_until": "2026-12-10T04:30:11Z"
+   "work_types_at": "2026-12-09T23:30:22Z"
   },
   {
    "id": "R143",
