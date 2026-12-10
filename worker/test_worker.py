@@ -1871,6 +1871,115 @@ class ExtraWords(unittest.TestCase):
         self.assertEqual(R.extra_words("Same words here", "Same words here"), [])
 
 
+class GraphQuery(unittest.TestCase):
+    """worker/graph_q.py answers from the record alone; each answer is checked against a queue built by hand (owner 2026-12-11)."""
+
+    def setUp(self):
+        import graph_q as G
+        self.G = G
+        q = {"items": [
+            {"id": "A", "status": "open", "title": "root", "kind": "build", "needs": "free", "next": "do A",
+             "touches": ["worker/x.py"], "runs": [{"at": "t", "worker": "w", "outcome": "redo", "result": "why"}]},
+            {"id": "B", "status": "open", "title": "waits on A", "blocked_by": ["A"], "parent": "A", "next": ""},
+            {"id": "C", "status": "open", "title": "waits on parked P", "blocked_by": ["P"], "next": ""},
+            {"id": "P", "status": "parked", "title": "parked", "next": ""},
+            {"id": "D", "status": "open", "title": "waits on a missing id", "blocked_by": ["ZZ"], "next": ""},
+            {"id": "E", "status": "done", "title": "done, writes x", "touches": ["worker/x.py"], "next": ""}]}
+        findings = [{"id": "F1", "status": "open", "severity": "low", "file": "worker/x.py", "claim": "x is wrong", "queue": ["B (open)"]},
+                    {"id": "F2", "status": "closed", "file": "worker/x.py", "claim": "old", "queue": []}]
+        imp = {"worker/x.py": {"worker/y.py"}, "worker/y.py": set(), "worker/test_x.py": {"worker/x.py"},
+               "worker/z.py": {"worker/x.py"}}
+        self.r = G.Record(q, findings, imp)
+
+    def test_item_names_both_directions_and_the_last_run(self):
+        a = "\n".join(self.r.item("A"))
+        self.assertIn("waited on by: B[open]", a)
+        self.assertIn("children (1): B[open]", a)
+        self.assertIn("last run: t w redo: why", a)
+        self.assertIn("waits on: A[open]", "\n".join(self.r.item("B")))
+        self.assertIn("carries findings: F1", "\n".join(self.r.item("B")))
+        self.assertEqual(self.r.item("NOPE"), ["NOPE: not in the queue"])
+
+    def test_why_names_dead_and_missing_blockers(self):
+        self.assertIn("DEAD", "\n".join(self.r.why("C")))
+        self.assertIn("MISSING", "\n".join(self.r.why("D")))
+        self.assertIn("no blockers", "\n".join(self.r.why("A")))
+
+    def test_orphans_are_exactly_the_items_on_parked_or_missing_blockers(self):
+        out = self.r.orphans()
+        self.assertEqual(sorted(l.split("[")[0] for l in out), ["C", "D"])
+
+    def test_file_lists_open_writers_open_findings_imports_and_tests(self):
+        out = "\n".join(self.r.file("worker/x.py"))
+        self.assertIn("open items that write worker/x.py: A[open]", out)   # E is done: not listed
+        self.assertNotIn("E[", out)
+        self.assertIn("open findings in it (1): F1", out)                  # F2 is closed
+        self.assertIn("imports: worker/y.py", out)
+        self.assertIn("imported by (1): worker/z.py", out)
+        self.assertIn("tests that import it: worker/test_x.py", out)
+
+    def test_path_and_finding(self):
+        chain = self.r.path("F1", "A")[0].split(" -> ")   # two shortest chains exist (via B or via worker/x.py); either is right
+        self.assertEqual((chain[0], chain[-1], len(chain)), ("finding:F1", "A[open]", 3))
+        self.assertIn("carried by: B[open]", "\n".join(self.r.finding("F1")))
+        self.assertIn("no chain", self.r.path("A", "file:nowhere.py")[0])
+
+    def test_answers_are_capped(self):
+        out = self.G.cap(["x" * 100] * 50, 600)
+        self.assertLessEqual(len(out.encode()), 600)
+        self.assertIn("more lines", out)
+
+    def test_touch_prefixes_parked_writers_and_folder_writers(self):
+        G = self.G
+        q = {"items": [
+            {"id": "A", "status": "open", "title": "", "touches": ["branch: anchor-test", "router-runs:experiments/k/ (logs)"]},
+            {"id": "B", "status": "parked", "title": "", "touches": ["worker/x.py"]},
+            {"id": "C", "status": "open", "title": "", "touches": ["worker/"]},
+            {"id": "D", "status": "open", "title": "", "touches": ["worker/x.py"]}]}
+        r = G.Record(q, [], {})
+        self.assertIn("A[open]", r.file("anchor-test")[0])
+        self.assertIn("A[open]", r.file("experiments/k")[0])
+        x = r.file("worker/x.py")
+        self.assertEqual(x[0], "open items that write worker/x.py: D[open]")      # parked B is not a writer, C only by folder
+        self.assertEqual(x[1], "open items that write a folder holding it: C[open]")
+
+    def test_tree_goes_deep_and_cycles_end(self):
+        G = self.G
+        q = {"items": [{"id": "R", "status": "open", "title": "r"}, {"id": "S", "status": "open", "title": "s", "parent": "R"},
+                       {"id": "T", "status": "open", "title": "t", "parent": "S"},
+                       {"id": "X", "status": "open", "title": "x", "blocked_by": ["Y"], "parent": "Y"},
+                       {"id": "Y", "status": "open", "title": "y", "blocked_by": ["X"], "parent": "X"}]}
+        r = G.Record(q, [], {})
+        self.assertEqual([l.strip().split("[")[0] for l in r.tree("R")], ["S", "T"])
+        self.assertTrue(r.tree("R")[1].startswith("  "))   # T is drawn under S
+        self.assertTrue(r.why("X") and r.tree("X"))        # a blocked_by and parent cycle terminates
+
+    def test_cap_never_exceeds_the_budget(self):
+        for lines in (["ab"] * 500, ["x" * 3000], ["y" * 50] * 40):
+            out = self.G.cap(lines, 300)
+            self.assertLessEqual(len(out.encode()), 300)
+            self.assertTrue(out)
+
+    def test_a_missing_register_is_said_not_silent(self):
+        import io, contextlib
+        with tempfile.TemporaryDirectory() as d:
+            qf = os.path.join(d, "queue.json")
+            json.dump({"items": []}, open(qf, "w"))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                q, f = self.G.load(d, queue_file=qf)
+        self.assertEqual(f, [])
+        self.assertIn("no findings register", err.getvalue())
+
+    def test_imports_resolve_package_and_sibling_imports(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "worker"))
+            open(os.path.join(d, "worker", "a.py"), "w").write("import b\nfrom worker import c\nimport json\n")
+            open(os.path.join(d, "worker", "b.py"), "w").write("")
+            open(os.path.join(d, "worker", "c.py"), "w").write("x = '\\('\n")   # an invalid escape must not break the scan
+            imp = self.G.imports(d)
+        self.assertEqual(imp["worker/a.py"], {"worker/b.py"})   # `from worker import c` names a package, not c.py
+
 if __name__ == "__main__":
     unittest.main()
 

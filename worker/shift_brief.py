@@ -187,6 +187,7 @@ def render_brief(repo, queue=None, prs=None, max_bytes=DEFAULT_MAX_BYTES):
     lines = [
         f"# Shift Brief ({sha} @ {now_utc})",
         _indicators_line(repo, queue),
+        "Next question: python3 -I worker/graph_q.py item|why|file|finding|tree|path|orphans ARG (<=2 KB, not the queue)",
         "",
         "## Top Core Items",
     ]
