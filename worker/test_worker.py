@@ -253,6 +253,18 @@ class DocSafety(unittest.TestCase):
 
 
 class Digest(unittest.TestCase):
+    def test_k200_cost_per_accepted_ratios(self):
+        ledgers = {"2026-01-01": {"openrouter_paid": {"usd": 4.0, "accepted": 2},
+                                  "anthropic": {"usd": 9.0, "accepted": 3}}}
+        self.assertEqual(digest.cost_per_accepted(ledgers),
+                         {"openrouter_paid": 2.0, "anthropic": 3.0})
+
+    def test_k200_cost_per_accepted_zero_accepted_is_none(self):
+        ledgers = {"2026-01-01": {"openrouter_paid": {"usd": 5.0, "accepted": 0}}}
+        self.assertEqual(digest.cost_per_accepted(ledgers), {"openrouter_paid": None})
+
+    def test_k200_cost_per_accepted_empty(self):
+        self.assertEqual(digest.cost_per_accepted({}), {})
     def test_flags_unpointed_numbers(self):
         s = "Q10 is done in run 44263440298. It saved 30 percent. Nothing else changed."
         self.assertEqual(digest.flag(s), ["It saved 30 percent."])

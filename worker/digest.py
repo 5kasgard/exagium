@@ -158,6 +158,19 @@ def idle_runs(since):
     return n, len(ids)
 
 
+def cost_per_accepted(ledgers):
+    """Per pool: total usd / accepted items; None for a pool with no accepted item. Pure, no I/O."""
+    total = {}
+    for day in (ledgers or {}).values():
+        for pool, rec in (day or {}).items():
+            if not isinstance(rec, dict):
+                continue
+            u, n = total.get(pool, (0.0, 0))
+            total[pool] = (u + float(rec.get("usd", 0) or 0),
+                           n + int(rec.get("accepted", rec.get("landed", 0)) or 0))
+    return {p: (u / n if n else None) for p, (u, n) in total.items()}
+
+
 def loop_metrics(q, since, ledgers):
     """Throughput, who acted, outcome classes, spend and cost per landed item, idle runs with budget left. By script."""
     acts, outcomes, landed, landed_by = {}, {}, 0, []
