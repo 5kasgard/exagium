@@ -45559,6 +45559,31 @@
    },
    "work_types_key": "7e37f3dd642e09f9",
    "work_types_at": "2026-12-10T20:50:31Z"
+  },
+  {
+   "id": "Q102",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "severity": "none",
+   "parent": "P26",
+   "title": "Shadow-test an exact-time external scheduler with a reconcile watchdog against GitHub's cron (owner's prior art, P26 sweep)",
+   "touches": [
+    "fabric/act/",
+    "audit/notes/2026-12-11/scheduler-shadow.md"
+   ],
+   "refs": [
+    "P26",
+    "K189",
+    "Q66",
+    "P43"
+   ],
+   "next": "From the P26 sweep of the owner's repos (a private one; mechanism only, no code copied): one stateful object on Cloudflare's free tier holds the next due time and sets one timer; a separate minute tick runs the same idempotent reconcile that recomputes what should have happened and repairs a late or missed run; the watchdog's own staleness is an alert. Why: GitHub's scheduler here ran 3 hourly runs in ~30 h and daily runs 7-9 h late (AGENTS.md), and chains stall until a shift restarts them by hand (4 times in 2026-11-26..12-10). TEST (rule fixed now): 2 days in SHADOW, $0: the object only records 'would dispatch W at T' for worker.yml, propose.yml and tier.yml, beside the times GitHub actually started them. Adopt (the object dispatches, GitHub cron stays as backup) if its due times are met within 2 min on >=95% and GitHub's are late by >10 min on >=20% of the same slots; else record the null. The dispatch step is new code (the prior art never calls GitHub).",
+   "filed_at": "2026-12-10T21:20:00Z",
+   "blocked_by": []
   }
  ],
  "batches": [
