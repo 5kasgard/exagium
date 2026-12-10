@@ -43899,7 +43899,7 @@
    "id": "K210",
    "title": "P42 step 1a: new worker/aim.py with the fixed per-kind score (headroom, evaluability, contamination, our record, card cost)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43989,13 +43989,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #472 not merged: files a person merges, or not the item's own: worker/aim.py, worker/test_backlog.py; model verdict: reject; model: The score function silently treats a missing card_cost as 0 (free), which guesses a value and ranks unknown-cost kinds highest, contrary to the item's 'unscored, not guessed' rule,"
+    },
+    {
+     "at": "2026-12-10T19:27:32Z",
+     "worker": "worker-48627761434",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.982
    },
    "work_types_key": "b7aa2dc6a373febd",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_at": "2026-12-10T18:36:23Z",
+   "claimed_by": "worker-48627761434",
+   "claimed_at": "2026-12-10T19:27:32Z",
+   "lease_until": "2026-12-10T21:27:32Z"
   },
   {
    "id": "K211",
