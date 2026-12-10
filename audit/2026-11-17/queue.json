@@ -44785,7 +44785,7 @@
    "id": "R147",
    "title": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Mod",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K213",
    "generated_at": "2026-12-10T20:16:11Z",
@@ -44848,6 +44848,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources read are off-topic (an LLM scheduling paper, a deployment Q&A, and a 2022 cronjob thread) and none gives any price or billing rule, so the question needs narrowing to what published work can actually report."
+    },
+    {
+     "at": "2026-12-10T20:53:29Z",
+     "worker": "worker-48645036502",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -44866,7 +44874,10 @@
       "GPU instance cost ladder T4 L4 A10 A100 cheapest first"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-48645036502",
+   "claimed_at": "2026-12-10T20:53:29Z",
+   "lease_until": "2026-12-10T22:53:29Z"
   },
   {
    "id": "R148",
