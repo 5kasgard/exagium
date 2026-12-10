@@ -44875,7 +44875,7 @@
    "id": "K215",
    "title": "Every redo carries the reviewer's reason into the item's next step",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -44918,16 +44918,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48641672024",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48641672024",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The new code references an undefined variable reason in the rejection handling block, causing a NameError and breaking existing behavior."
+     ],
+     "worker": "worker-48641672024",
+     "at": "2026-12-10T20:43:10Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "f9dcc4924c7aed35",
-   "work_types_at": "2026-12-10T20:16:58Z",
-   "claimed_by": "worker-48641672024",
-   "claimed_at": "2026-12-10T20:35:39Z",
-   "lease_until": "2026-12-10T22:35:39Z"
+   "work_types_at": "2026-12-10T20:16:58Z"
   },
   {
    "id": "K216",
