@@ -44646,7 +44646,7 @@
    "id": "K214",
    "title": "Report GPU-qualifying items from the dispatch script without launching anything",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44687,6 +44687,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/482",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48639736434",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48639736434",
+     "at": "2026-12-10T20:31:46Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -44694,10 +44709,7 @@
     "analysis": 0.348
    },
    "work_types_key": "500f5232b95f5f19",
-   "work_types_at": "2026-12-10T20:16:58Z",
-   "claimed_by": "worker-48639736434",
-   "claimed_at": "2026-12-10T20:25:41Z",
-   "lease_until": "2026-12-10T22:25:41Z"
+   "work_types_at": "2026-12-10T20:16:58Z"
   },
   {
    "id": "R147",
