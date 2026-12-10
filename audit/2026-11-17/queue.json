@@ -45109,18 +45109,18 @@
    "id": "R149",
    "title": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and wha",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K215",
    "generated_at": "2026-12-10T20:31:33Z",
    "research": {
-    "question": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and what fallback conventions do they use when no reason is provided?",
+    "question": "How do published code-review or bug-report triage studies record reviewer rejection reasons in item state, and what do they do when no reason is given?",
     "queries": [
-     "workflow system persist reviewer rejection reason next state",
-     "code review rejection reason propagated to task next field",
-     "task retry metadata audit trail rejection reason GitHub",
-     "human-in-the-loop workflow rejection fallback no reason",
-     "Stack Overflow best practice record rejection reason workflow state"
+     "rejection reason state transition code review",
+     "missing reviewer feedback rejected pull requests heuristics",
+     "bug report invalid reason triage workflow state",
+     "pull request closed without comment rejection",
+     "review decision reason field issue tracker"
     ]
    },
    "touches": [
@@ -45166,13 +45166,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T20:50:40Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The seven sources are mostly about agent PR rejections, bug bounty classification, and unrelated frameworks, so they only partly touch the multi-part question and none documents a general workflow system's persisted next-state field or fallback convention."
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "f810c8248594a65f",
-   "work_types_at": "2026-12-10T20:32:09Z"
+   "work_types_at": "2026-12-10T20:32:09Z",
+   "research_history": [
+    {
+     "question": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and what fallback conventions do they use when no reason is provided?",
+     "queries": [
+      "workflow system persist reviewer rejection reason next state",
+      "code review rejection reason propagated to task next field",
+      "task retry metadata audit trail rejection reason GitHub",
+      "human-in-the-loop workflow rejection fallback no reason",
+      "Stack Overflow best practice record rejection reason workflow state"
+     ]
+    }
+   ]
   },
   {
    "id": "R150",
