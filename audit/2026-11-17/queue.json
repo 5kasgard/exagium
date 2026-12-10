@@ -44578,7 +44578,7 @@
    "id": "K213",
    "title": "Add the GPU ladder and per-run cost record in dispatch_experiments.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44619,16 +44619,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/480",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48638032819",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48638032819",
+     "at": "2026-12-10T20:25:05Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "48f43b002863e933",
-   "work_types_at": "2026-12-10T19:34:22Z",
-   "claimed_by": "worker-48638032819",
-   "claimed_at": "2026-12-10T20:19:14Z",
-   "lease_until": "2026-12-10T22:19:14Z"
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K214",
