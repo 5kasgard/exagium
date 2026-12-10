@@ -2,6 +2,7 @@ import os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import backlog as B  # noqa: E402
 import transitions as T  # noqa: E402
+import aim as A  # noqa: E402
 
 
 def item(i, status, **k):
@@ -133,6 +134,19 @@ class LongSpecs(unittest.TestCase):
         q = {"items": [{"id": "A", "next": "x" * 1501}, {"id": "B", "next": "x" * 1400 + " PREVIOUS ATTEMPT REJECTED: " + "y" * 900},
                        {"id": "C", "next": "x" * 3000}, {"id": "D", "next": "x" * 3000}]}
         self.assertEqual(B.long_specs(q, L), ["A"])
+
+
+class AimScore(unittest.TestCase):
+    def test_no_headroom_is_unscored(self):
+        self.assertIsNone(A.score({"headroom": None, "evaluable": 0.7, "clean": 1, "record": 0, "card_cost": 1}))
+
+    def test_higher_headroom_scores_higher(self):
+        base = {"headroom": 0.2, "evaluable": 0.8, "clean": 1, "record": 1, "card_cost": 2}
+        self.assertGreater(A.score(dict(base, headroom=0.8)), A.score(base))
+
+    def test_higher_card_cost_scores_lower(self):
+        base = {"headroom": 0.8, "evaluable": 0.8, "clean": 1, "record": 1}
+        self.assertLess(A.score(dict(base, card_cost=3)), A.score(dict(base, card_cost=1)))
 
 
 class RunItems(unittest.TestCase):
