@@ -44669,7 +44669,7 @@
    "id": "R147",
    "title": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Mod",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K213",
    "generated_at": "2026-12-10T20:16:11Z",
@@ -44711,11 +44711,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48637903011",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48637903011",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-48637903011",
+     "at": "2026-12-10T20:20:39Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
-   "claimed_by": "worker-48637903011",
-   "claimed_at": "2026-12-10T20:16:26Z",
-   "lease_until": "2026-12-10T22:16:26Z",
    "work_types": {
     "literature": 0.995
    },
