@@ -42940,7 +42940,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43017,11 +43017,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48548593115",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48548593115",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added file exceeds the 75‑line limit and contains structural issues (e.g., shadowing numpy, unnecessary complexity) not requested by the item."
+     ],
+     "worker": "worker-48548593115",
+     "at": "2026-12-10T12:53:42Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-48548593115",
-   "claimed_at": "2026-12-10T12:46:17Z",
-   "lease_until": "2026-12-10T14:46:17Z"
+   ]
   },
   {
    "id": "K202",
