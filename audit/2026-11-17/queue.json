@@ -43375,7 +43375,7 @@
    "id": "K205",
    "title": "Ledger the decisions-probe model calls in the shared daily ledger, as review calls are",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-10T12:43:24Z",
@@ -43394,7 +43394,7 @@
     "router/decisions_probe.py",
     "router/test_router.py"
    ],
-   "next": "In router/decisions_probe.py, after each model call, record the call in the same daily ledger file (ledger/YYYY-MM-DD.json) that router/review.py writes, using the same record shape and the same ledger-writing helper, so the worker's daily count includes these calls. Add a test in router/test_router.py that runs the probe with a stubbed engine call and checks that exactly one ledger entry per call appears in the day's ledger file, with the pool and model fields set. Do not change the probe's decision logic or its output format.",
+   "next": "In router/decisions_probe.py, after each model call, record the call in the same daily ledger file (ledger/YYYY-MM-DD.json) that router/review.py writes, using the same record shape and the same ledger-writing helper, so the worker's daily count includes these calls. Add a test in router/test_router.py that runs the probe with a stubbed engine call and checks that exactly one ledger entry per call appears in the day's ledger file, with the pool and model fields set. Do not change the probe's decision logic or its output format. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P20e",
     "worker/split.py"
@@ -43434,6 +43434,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T15:55:36Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #469 not merged: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject; model: The item requires reusing the same ledger-writing helper and record shape as router/review.py, but the diff adds a new duplicate `ledger()` function in decisions_probe.p"
     }
    ],
    "work_types": {
