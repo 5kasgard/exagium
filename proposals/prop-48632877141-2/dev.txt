@@ -1,0 +1,9 @@
+FAILED: prop-48632877141-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 163, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    inter = 0.5 * (sum_ZV_sq - sum_Z2V2)
+                   ~~~~~~~~~~^~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,) (64,8) 
+
