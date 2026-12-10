@@ -177,3 +177,11 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   vLLM 87.2 tok/s aggregate (install 69s, load 211s, wall 1634s; 9/32 hit cap; 26/32 look like proofs). P34 90-tok/s
   rule FAILS by 3%. 2.6x the batch-of-5. Levers untested: CUDA graphs (was eager), cap tuned to the tail, bigger batch.
   P34 now: free T4 self-host is at break-even cost and ~1 of 5 proofs verify as written (goedel2_shim 48284849627).
+- 2026-12-10 (owner granted App Workflows:write). **PR #466** (owner merges: guard change): worker/workflow_guard.py
+  = one tested owner-only policy, replacing tier.py's GUARD regex; secret-free + non-scoring workflows route to the
+  Claude tier. Over all 54 workflows the self-mergeable set is **EMPTY** — every workflow holds a secret (credential
+  boundary) or scores results (integrity). So the guard wall is NOT safely automatable; it stays owner by policy, not
+  by the old 403. Second-agent security review applied (policy module self-guarded; head text pinned to reviewed head;
+  local-action backstop documented). 43 tests pass. Reframe recorded on Q95: the irreducible human set = credentials,
+  spend, signup-verify, secret/scoring CI. Next autonomy lever is P38 (startability: ~81/82 backlog items have no
+  worker job inputs), which crosses no trust boundary. Awaiting owner on whether to take P38 next.
