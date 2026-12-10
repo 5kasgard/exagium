@@ -1,0 +1,14 @@
+FAILED: prop-48505271161-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 152, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    hash_idx_train = compute_hash_indices(X_train, H, d)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in compute_hash_indices
+    idx[i, L-1] = fnv1a_bytes(X[i, d-L:d], H)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 16, in fnv1a_bytes
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
