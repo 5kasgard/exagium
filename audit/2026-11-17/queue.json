@@ -44947,7 +44947,7 @@
    "id": "K215",
    "title": "Every redo carries the reviewer's reason into the item's next step",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -44965,7 +44965,7 @@
     "worker/tier.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/tier.py, make _redo_with_reason(wt, item_id, why, note) always write the reviewer's `why` text into the head of the item's `next` field, before any note, and make the tier redo path (retry_code and the tier_redos flow) call it with a non-empty reason whenever the reviewer rejected. If `why` is empty, write an explicit fallback line (\"reviewer gave no reason\") rather than leaving next without one. Add a test in class TierRetryCode to worker/test_worker.py: given a rejection with reason R, the saved item's next starts with R; given an empty reason, next starts with the fallback line. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "next": "In worker/tier.py, make _redo_with_reason(wt, item_id, why, note) always write the reviewer's `why` text into the head of the item's `next` field, before any note, and make the tier redo path (retry_code and the tier_redos flow) call it with a non-empty reason whenever the reviewer rejected. If `why` is empty, write an explicit fallback line (\"reviewer gave no reason\") rather than leaving next without one. Add a test in class TierRetryCode to worker/test_worker.py: given a rejection with reason R, the saved item's next starts with R; given an empty reason, next starts with the fallback line. Run python3 -m unittest worker/test_worker.py and confirm it passes. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q99",
     "worker/split.py"
@@ -45005,6 +45005,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T20:51:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
