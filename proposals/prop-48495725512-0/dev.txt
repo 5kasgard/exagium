@@ -1,0 +1,9 @@
+FAILED: prop-48495725512-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 107, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    d_relu[conv_out <= 0] = 0.0
+    ~~~~~~^^^^^^^^^^^^^^^
+ValueError: assignment destination is read-only
+
