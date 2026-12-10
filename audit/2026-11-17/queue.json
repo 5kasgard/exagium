@@ -43399,7 +43399,7 @@
    "id": "K205",
    "title": "Ledger the decisions-probe model calls in the shared daily ledger, as review calls are",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-10T12:43:24Z",
@@ -43464,13 +43464,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #469 not merged: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject; model: The item requires reusing the same ledger-writing helper and record shape as router/review.py, but the diff adds a new duplicate `ledger()` function in decisions_probe.p"
+    },
+    {
+     "at": "2026-12-10T15:56:10Z",
+     "worker": "worker-48586264455",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "42a267040f7c392e",
-   "work_types_at": "2026-12-10T12:43:31Z"
+   "work_types_at": "2026-12-10T12:43:31Z",
+   "claimed_by": "worker-48586264455",
+   "claimed_at": "2026-12-10T15:56:10Z",
+   "lease_until": "2026-12-10T17:56:10Z"
   },
   {
    "id": "R144",
