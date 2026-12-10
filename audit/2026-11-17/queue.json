@@ -35696,9 +35696,10 @@
    "value": "medium",
    "blocked_by": [],
    "touches": [
-    "audit/notes/2026-12-03/packaging-count.md"
+    "experiments/packaging_count.py",
+    "experiments/test_experiments.py"
    ],
-   "next": "Script only, no code change: per top-level folder count sys.path.insert sites (126 repo-wide, measured 2026-12-03), files importing across folders, guard paths (worker/backlog-free list in tier.py GUARD; runner/jail.py, counter/count.py) a package move would edit, and whether the jail's bind mounts would see a venv-installed package. Verify the claim that python3 -I still loads the venv's site-packages and .pth files with a two-file probe. Output: the count and the cheapest layout (package_dir mapping vs moving folders). Decides Q96.",
+   "next": "Write experiments/packaging_count.py (stdlib only, under 75 lines), shaped like experiments/drift_online.py (PLAN, run(), rule(r)). run(): for each of runner, tasks, counter, probe, record, store (repo root = parent of experiments/): py files, lines with sys.path.insert, lines with spec_from_file_location; guard files among them = paths matching worker/tier.py GUARD (read the regex text from tier.py with re, do not import tier) that contain sys.path.insert; probe: in a temp dir make a venv (python3 -m venv), write pkg probe_pkg/__init__.py (VALUE = 7) and a .pth file into the venv's site-packages, then run venv/bin/python3 -I -c 'import probe_pkg; print(probe_pkg.VALUE)' and record probe_ok = output is 7. Return {folders: {name: {files, path_inserts, spec_loads}}, guard_edits: [paths], probe_ok}. rule(r), fixed 2026-12-10 09:10Z before any run: invalid if folders is empty; 'no_install_path' if not probe_ok (Q96's python3 -I -m plan fails as written); 'mapping_no_guard' if probe_ok and guard_edits is empty (Q96 proceeds with a package_dir mapping, no guard merge); 'mapping_guard' otherwise (Q96 proceeds; its PR is owner-only: guard-merge). Test in experiments/test_experiments.py: each verdict on a hand-made r. Measured before (2026-12-03): 126 sys.path.insert sites repo-wide. [Earlier plan, 2026-12-03: Script only, no code change: per top-level folder count sys.path.insert sites (126 repo-wide, measured 2026-12-03), files importing across folders, guard paths (worker/backlog-free list in tier.py GUARD; runner/jail.py, counter/count.py) a package move would edit, and whether the jail's bind mounts ]",
    "refs": [
     "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
     "no pyproject.toml/setup.py on main (checked a62303d)"
@@ -35719,7 +35720,20 @@
     "experiment": 0.204
    },
    "work_types_key": "e00278fa496318ca",
-   "work_types_at": "2026-12-03T11:46:53Z"
+   "work_types_at": "2026-12-03T11:46:53Z",
+   "code": {
+    "files": [
+     "experiments/packaging_count.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/drift_online.py",
+     "worker/tier.py"
+    ],
+    "new": [
+     "experiments/packaging_count.py"
+    ]
+   }
   },
   {
    "id": "Q95",
@@ -35794,7 +35808,7 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [
-    "Q94"
+    "Q97"
    ],
    "touches": [
     "pyproject.toml",
@@ -42880,6 +42894,33 @@
    "filed_at": "2026-12-10T09:00:00Z",
    "experiment": {
     "name": "anomaly_scale"
+   }
+  },
+  {
+   "id": "Q97",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "severity": "none",
+   "parent": "Q94",
+   "title": "Run packaging_count (Q94's experiment); its fixed rule picks Q96's path",
+   "blocked_by": [
+    "Q94"
+   ],
+   "touches": [
+    "router-runs:experiments/packaging_count/"
+   ],
+   "refs": [
+    "Q94",
+    "Q96"
+   ],
+   "next": "Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens.",
+   "filed_at": "2026-12-10T09:10:00Z",
+   "experiment": {
+    "name": "packaging_count"
    }
   }
  ],
