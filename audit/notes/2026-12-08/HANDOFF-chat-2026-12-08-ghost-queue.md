@@ -185,3 +185,11 @@ vLLM number; Modal secrets; P19 unblocked; model-tracking item not yet filed; K1
   local-action backstop documented). 43 tests pass. Reframe recorded on Q95: the irreducible human set = credentials,
   spend, signup-verify, secret/scoring CI. Next autonomy lever is P38 (startability: ~81/82 backlog items have no
   worker job inputs), which crosses no trust boundary. Awaiting owner on whether to take P38 next.
+- 2026-12-10 P38 (owner: go, full effort). #466 merged earlier. **Startability root cause found and fixed**: 0 of 90 open
+  items startable; splitter 0 candidates (44 in cooldown). From idle-job logs: 72% of splitter rejections are
+  'file not allowed/missing/too long', half of those the sub-item naming its own test in files (code_job already makes
+  the test editable). Pre-registered replay: 2 -> 15 passing, all 13 gained pass code_job. **PR #468** (split.py,
+  not a guard; review approve). **PR #467** (tier.py guard, comment only): cites research for MERGE_MAX_LINES=80 (keep
+  it; review F1 falls 15x above ~50 lines). Stub detector: rule failed (flags a deliberate rule-only file, K119), not
+  shipped. Pass rate ~16% on experiment PRs is a capability problem (stubs/unsafe/logic bugs), reviewer mostly right.
+  After #468 merges: clear split_tried on the 10 parents it unblocks; measure accepted sub-items from idle-job logs.
