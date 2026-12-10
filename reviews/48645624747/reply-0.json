@@ -1,0 +1,23 @@
+{
+ "t": "2026-12-10T20:56:55Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 67.06,
+ "usage": {
+  "prompt_tokens": 4485,
+  "completion_tokens": 2401,
+  "total_tokens": 6886,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1288
+  }
+ },
+ "finish": "stop",
+ "text": "{\"1\": [{\"item\": \"P20c\", \"why\": \"plan.py implements routing by price/tier with track records (tier_of, outcomes, record_from), directly usable for cascade routing cheap->strong->Claude->owner\"}, {\"item\": \"P31\", \"why\": \"Price/Tier/Record classes and tier_of() select models by known-answer performance, matching OpenRouter tier above free workers\"}, {\"item\": \"P42\", \"why\": \"record_from and outcomes track measured headroom per compute unit, enabling evidence-based problem-kind ranking\"}, {\"item\": \"Q101\", \"why\": \"Price and tier logic with measured outcomes can gate GPU routing when CPU minutes and cost justify it\"}], \"2\": [], \"3\": [{\"item\": \"P12\", \"why\": \"forms.py defines organizational forms (split, propose, select, route, review) with dials, directly implementing cascade/ensemble composition\"}, {\"item\": \"P20c\", \"why\": \"Letter/Design/Profile system encodes routing forms (cascade, ensemble, review) as reusable organizational alphabets\"}, {\"item\": \"P5e\", \"why\": \"Stage and Dials implement successive halving with e-value elimination over rotating sub-folds\"}, {\"item\": \"P13\", \"why\": \"Forms treat tool-making as same pipeline: propose->check->select, matching missing-tool pipeline\"}], \"4\": [{\"item\": \"P21\", \"why\": \"Event with usd/pct/role_key/check_names/from_plan/from_design provides typed event stream for on-demand graph construction\"}, {\"item\": \"P36\", \"why\": \"Event spine (Event class, rules) is the core seam for OS layer: agent threads, key broker, views consume events\"}], \"5\": [{\"item\": \"P21\", \"why\": \"concepts.py defines rank_of and vocabulary contract for typed nodes/links in time-varying graph\"}, {\"item\": \"P24\", \"why\": \"Plain vocabulary (rank_of, renamable things, unchangeable rules) is the shared engine for P6,P11,P20,P21,P22,P23\"}], \"6\": [{\"item\": \"P17\", \"why\": \"verify.py recomputes numbers/regrades for free (check, hashes, rows_check), providing evidence links for capability map\"}, {\"item\": \"P23\", \"why\": \"grade/check/hashes/boot implement test-set budget, false-discovery control, and forecast on every plan\"}, {\"item\": \"Q36\", \"why\": \"Exact recomputation (price, usd, grade, check) commits evidence for claims like ctest 0.862, gate counts\"}], \"7\": [{\"item\": \"Q84\", \"why\": \"workqueue.py renders queue.json to markdown with ready/check ordering, clarifying 103 parked items' four meanings\"}, {\"item\": \"P38\", \"why\": \"ready() ordering by value then cost exposes why backlog doesn't reach free workers (Claude takes all completions)\"}], \"8\": [{\"item\": \"P20a\", \"why\": \"neurons.py tracks per-model allowance (room, used, log) over rolling 24h, providing declared limits with measured outcomes\"}, {\"item\": \"P40\", \"why\": \"OutOfNeurons guard and room() check expose what each key/account offers vs Forge needs\"}, {\"item\": \"P38\", \"why\": \"Rolling 24h neuron budget explains why free workers starve while Claude completes all P/Q items\"}], \"9\": [{\"item\": \"P20e\", \"why\": \"run_all with workers=8 and first_alone implements parallel lanes across free workforce pools\"}, {\"item\": \"K217\", \"why\": \"Parallel independent calls speed up redo_arms multi-round loop experiment\"}], \"10\": [{\"item\": \"K86\", \"why\": \"boot/run.py produces packet with self/packet/cache breakpoints/graders, matching propose.yml arm input and runner/results records\"}, {\"item\": \"P5d\", \"why\": \"Telemetry packet (parent compile stderr, instruction, cache config) is exactly the packet structure in run.py\"}, {\"item\": \"K71\", \"why\": \"T2 thin boot through door (GNOMON_PYTHON, DOOR_DIR) runs packet_pilot experiment end-to-end\"}], \"11\": [{\"item\": \"P31\", \"why\": \"t2c.py reuses T2 runner with thinking/output_config changes for Haiku, modeling tier above free workers on OpenRouter\"}, {\"item\": \"P20c\", \"why\": \"Capped thinking/effort on cheaper model (Haiku) implements cascade step before escalating to Claude\"}], \"12\": [{\"item\": \"P31\", \"why\": \"t2b.py tests thinking field variations on Haiku, informing which free models handle cascade steps\"}, {\"item\": \"P20c\", \"why\": \"Empty-answer debugging on Haiku reveals cascade failure modes before expensive model escalation\"}]}",
+ "limits": {},
+ "error": null
+}

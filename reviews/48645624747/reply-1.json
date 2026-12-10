@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:58:02Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 4.83,
+ "usage": {
+  "queue_time": 0.245795075,
+  "prompt_tokens": 4129,
+  "prompt_time": 0.350728585,
+  "completion_tokens": 1991,
+  "completion_time": 4.182389644,
+  "total_tokens": 6120,
+  "total_time": 4.533118229,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1241
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"K212\", \"why\": \"Reuse pricing and tier logic to decide GPU trigger purely from cost metrics\"},\n    {\"item\": \"K213\", \"why\": \"Adapt plan cost calculations for GPU ladder and per\u2011run cost recording\"},\n    {\"item\": \"P20a\", \"why\": \"Provides worker cards: price, tier, record fields map to plan's model staff data\"},\n    {\"item\": \"P20c\", \"why\": \"Routing by cards can use plan's tier_of and outcomes for expert selection\"},\n    {\"item\": \"P20d\", \"why\": \"Shape work to fit worker using plan's split\u2011work and price optimisation\"},\n    {\"item\": \"P20f\", \"why\": \"Drift probes can log price\u2011tier performance via plan\u2019s outcome tracking\"}\n  ],\n  \"2\": [],\n  \"3\": [\n    {\"item\": \"K208\", \"why\": \"Forms define per\u2011item proposal schema for parsing into store rows\"},\n    {\"item\": \"K209\", \"why\": \"Ingestion logic can reuse Form\u2011based validation and stage design\"},\n    {\"item\": \"P12\", \"why\": \"Composition cascades map to Form dials for cheap\u2011first, expensive\u2011later flow\"},\n    {\"item\": \"P13\", \"why\": \"Tool\u2011making pipeline mirrors Form\u2011based spec\u2011card \u2192 checker construction\"}\n  ],\n  \"4\": [\n    {\"item\": \"K214\", \"why\": \"Events can emit GPU\u2011qualifying items without launching, enabling pure reporting\"},\n    {\"item\": \"Q93\", \"why\": \"Workflow evidence table can be built from Event records of runs and triggers\"}\n  ],\n  \"5\": [\n    {\"item\": \"P42\", \"why\": \"rank_of concept supplies headroom\u2011per\u2011compute ranking used in aim decisions\"},\n    {\"item\": \"P22\", \"why\": \"Information\u2011per\u2011cost ordering directly uses rank_of calculations\"},\n    {\"item\": \"P14\", \"why\": \"Cost ranking across architectures can be derived from rank_of metric\"}\n  ],\n  \"6\": [\n    {\"item\": \"Q92\", \"why\": \"verify script recomputes numbers to close open findings\"},\n    {\"item\": \"Q95\", \"why\": \"Bench verify measures ops code added vs measured results weekly\"},\n    {\"item\": \"Q96\", \"why\": \"Installable measuring core can be exercised via verify\u2019s audit runs\"}\n  ],\n  \"7\": [\n    {\"item\": \"P38\", \"why\": \"Workqueue rendering and ordering checks expose backlog\u2011to\u2011free\u2011worker imbalance\"}\n  ],\n  \"8\": [\n    {\"item\": \"P20f\", \"why\": \"Neuron usage logs supply data for drift probes per worker\"},\n    {\"item\": \"Q101\", \"why\": \"GPU routing rule can query neuron\u2011guard logs for cost justification\"}\n  ],\n  \"9\": [\n    {\"item\": \"Q99\", \"why\": \"Parallel runner can speed multi\u2011round loop experiments for redo_arms\"}\n  ],\n  \"10\": [\n    {\"item\": \"K196\", \"why\": \"Boot run provides template for executing minif2f_lean_version1 experiment\"},\n    {\"item\": \"K217\", \"why\": \"Redo_arms experiment can reuse boot\u2019s packet, grading, and cost handling\"},\n    {\"item\": \"K189\", \"why\": \"Lost\u2011push retry logic can be implemented using boot\u2019s run\u2011retry wrapper\"}\n  ],\n  \"11\": [],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "991",
+  "x-ratelimit-remaining-tokens": "983",
+  "x-ratelimit-reset-requests": "12m57.599s",
+  "x-ratelimit-reset-tokens": "52.627s"
+ },
+ "error": null
+}
