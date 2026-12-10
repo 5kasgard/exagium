@@ -1,5 +1,6 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aim as A  # noqa: E402
 import backlog as B  # noqa: E402
 import transitions as T  # noqa: E402
 
@@ -142,6 +143,24 @@ class RunItems(unittest.TestCase):
         self.assertEqual(G.run_touches("packet_pilot"), "router-runs:experiments/packet_pilot/")
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "split.py")).read()
         self.assertNotIn('"touches": []', src)
+
+
+class AimScore(unittest.TestCase):
+    """P42 step 1a: a per-kind score that refuses to guess when a kind cannot be scored, and rewards headroom
+    while penalising card cost."""
+
+    def base(self, **k):
+        return dict({"headroom": 0.5, "evaluable": 0.5, "clean": 0.5, "record": 1, "card_cost": 1.0}, **k)
+
+    def test_no_headroom_scores_none(self):
+        self.assertIsNone(A.score(self.base(headroom=None)))
+        self.assertIsNone(A.score(self.base(evaluable=None)))    # evaluable None is unscored too, not guessed
+
+    def test_higher_headroom_scores_higher(self):
+        self.assertGreater(A.score(self.base(headroom=0.9)), A.score(self.base(headroom=0.3)))
+
+    def test_higher_card_cost_scores_lower(self):
+        self.assertLess(A.score(self.base(card_cost=4)), A.score(self.base(card_cost=1)))
 
 
 from test_context_econ import TestShiftBrief, TestCloseout, TestSessionMetrics  # noqa: E402, F401
