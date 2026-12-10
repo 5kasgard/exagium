@@ -2266,3 +2266,43 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(I.net_by_group(numstat),
                          {"ops": {"added": 7, "removed": 1, "net": 6},
                           "core": {"added": 2, "removed": 0, "net": 2}})
+
+
+class DispatchGpuReport(unittest.TestCase):
+    """K214: main() reports GPU-qualifying items without changing dispatch."""
+
+    def test_report_names_only_qualifying_items_and_dispatch_is_unchanged(self):
+        import io, contextlib
+        import dispatch_experiments as DX
+        q = {"items": [
+            {"id": "G1", "status": "open", "experiment": {"name": "g1", "cpu_minutes": 10,
+                                                          "run_cap": 3, "share": 0.5}},
+            {"id": "N1", "status": "open", "experiment": {"name": "n1", "cpu_minutes": 10,
+                                                          "run_cap": 3, "share": 0.1}},
+        ]}
+        started, moved = [], []
+
+        def fake_gpu(item):
+            return (item["id"] == "G1", "test-reason")
+
+        def fake_move(wt, kind, item, status, msg, **kw):
+            moved.append(item)
+            return 0
+
+        with unittest.mock.patch.object(DX.Q, "sync"), \
+                unittest.mock.patch.object(DX.Q, "load", return_value=q), \
+                unittest.mock.patch.object(DX.Q, "move", side_effect=fake_move), \
+                unittest.mock.patch.object(DX, "ready",
+                                           return_value=[("G1", "g1"), ("N1", "n1")]), \
+                unittest.mock.patch.object(DX.Q, "gpu_qualifies",
+                                           side_effect=fake_gpu, create=True), \
+                unittest.mock.patch.object(DX.Q, "GPU_LADDER", ["ladder-first", "ladder-second"],
+                                           create=True):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                DX.main("wt", "/tmp", start=lambda name, item: started.append(item) or 0)
+        out = buf.getvalue()
+        self.assertIn("G1: GPU qualifying", out)
+        self.assertNotIn("N1: GPU qualifying", out)
+        self.assertIn("ladder-first", out)
+        self.assertEqual(sorted(started), ["G1", "N1"])   # dispatch unchanged

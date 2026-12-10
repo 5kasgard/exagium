@@ -20,6 +20,36 @@ def moot(q, i):
     return p is not None and p.get("status") in CLOSED
 
 
+def _gpu_ready(i):
+    """K214: an experiment item the GPU rules can judge: CPU minutes, run cap, numeric share."""
+    e = i.get("experiment") or {}
+
+    def pick(k):
+        v = i.get(k)
+        return e.get(k) if v is None else v
+
+    share = pick("share")
+    return (pick("cpu_minutes") is not None and pick("run_cap") is not None
+            and isinstance(share, (int, float)) and not isinstance(share, bool))
+
+
+def report_gpu(q, todo):
+    """K214: print each ready item the GPU rules qualify, without launching any run."""
+    by_id = {i["id"]: i for i in q.get("items", [])}
+    for item_id, _name in todo:
+        i = by_id.get(item_id)
+        if not i or not _gpu_ready(i):
+            continue
+        verdict = Q.gpu_qualifies(i)
+        if isinstance(verdict, tuple) and len(verdict) == 2:
+            ok, reason = verdict
+        else:
+            ok, reason = bool(verdict), ""
+        if ok:
+            rung = Q.GPU_LADDER[0] if Q.GPU_LADDER else ""
+            print(f"{item_id}: GPU qualifying ({reason}); first ladder rung: {rung}")
+
+
 def ready(q, repo):
     out = []
     for i in q["items"]:
@@ -35,7 +65,9 @@ def ready(q, repo):
 
 def main(wt, repo, n=3, start=None):
     Q.sync(wt)
-    todo = ready(Q.load(wt), repo)[:n]
+    q = Q.load(wt)
+    todo = ready(q, repo)[:n]
+    report_gpu(q, todo)
     start = start or (lambda name, item: subprocess.run(["gh", "workflow", "run", "experiment.yml", "-R", os.environ.get("GITHUB_REPOSITORY", ""),
                                                           "--ref", "main", "-f", f"name={name}", "-f", f"item={item}"]).returncode)
     started = []
