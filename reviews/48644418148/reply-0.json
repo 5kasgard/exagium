@@ -1,0 +1,23 @@
+{
+ "t": "2026-12-10T20:50:12Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 61.49,
+ "usage": {
+  "prompt_tokens": 4463,
+  "completion_tokens": 3275,
+  "total_tokens": 7738,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2484
+  }
+ },
+ "finish": "stop",
+ "text": "{\"1\": [{\"item\": \"P36\", \"why\": \"Hook system implements event spine and agent thread tracking for Forge OS layer\"}, {\"item\": \"P20a\", \"why\": \"Session recording provides measured outcomes from logs for worker cards\"}, {\"item\": \"P38\", \"why\": \"Auto-mode hooks bind sessions to workers, addressing backlog reach\"}], \"2\": [{\"item\": \"P36\", \"why\": \"Per-session writers map to agent threads in Forge event spine\"}, {\"item\": \"P20a\", \"why\": \"Token issuance/redemption tracks worker capacity intervals\"}, {\"item\": \"P38\", \"why\": \"Instance_for resumes sessions, connecting queue to free workers\"}], \"3\": [{\"item\": \"P25\", \"why\": \"CLI registers writers and verifies memory, direct test of Gnomon as knowledge store\"}, {\"item\": \"P36\", \"why\": \"Single command entry point for Forge OS layer operations\"}], \"4\": [{\"item\": \"Q29\", \"why\": \"Parity blocks protect storage-branch evidence from silent corruption\"}, {\"item\": \"Q74\", \"why\": \"Hash chain with error correction fixes Axiom's unescaped field joins\"}, {\"item\": \"P25\", \"why\": \"Log integrity verification required for Forge knowledge store\"}], \"5\": [], \"6\": [{\"item\": \"P20d\", \"why\": \"Sentence-level retrieval reduces context stuffing for worker-sized tasks\"}, {\"item\": \"P42\", \"why\": \"Token-budgeted recall measures headroom per compute unit\"}], \"7\": [{\"item\": \"P20d\", \"why\": \"Dense meaning layer improves retrieval within token budgets\"}, {\"item\": \"P42\", \"why\": \"Judge-free recall scores enable evidence-based ranking\"}], \"8\": [{\"item\": \"P20a\", \"why\": \"Token measurement enables pre-call size checks for worker cards\"}, {\"item\": \"P20d\", \"why\": \"Context cost data shapes retrieval instead of stuffed context\"}, {\"item\": \"P42\", \"why\": \"Measured token spend quantifies headroom per free compute\"}], \"9\": [{\"item\": \"P5d\", \"why\": \"Foraging protocol supplies telemetry packets per prompt\"}, {\"item\": \"P5e\", \"why\": \"Successive halving over arms implements staged selection\"}, {\"item\": \"K135\", \"why\": \"Arm evaluation on datasets selects prover candidate above floor\"}], \"10\": [{\"item\": \"P20c\", \"why\": \"Situation selector routes to cheap/strong/Claude cascade tiers\"}, {\"item\": \"P31\", \"why\": \"Known-answer tests choose OpenRouter models for tier above free workers\"}, {\"item\": \"P20b\", \"why\": \"Permissive-data training fits item response theory over worker tasks\"}], \"11\": [{\"item\": \"P28\", \"why\": \"WildChat aggregation provides held-out outside tasks for validation\"}, {\"item\": \"P29\", \"why\": \"Real-use metrics judge harness evolution on external tasks\"}], \"12\": [{\"item\": \"P42\", \"why\": \"Knapsack optimization ranks kinds by headroom per compute unit\"}, {\"item\": \"P22\", \"why\": \"Cost-separated ranking tests info-per-cost vs unlock-order\"}, {\"item\": \"P20c\", \"why\": \"Budget-constrained selection implements cascade routing\"}, {\"item\": \"Q101\", \"why\": \"Measured time/cost per run justifies GPU routing decisions\"}]}",
+ "limits": {},
+ "error": null
+}
