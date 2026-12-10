@@ -44852,7 +44852,7 @@
    "id": "K216",
    "title": "Fix the 20-item sample for the redo-loop arm test (measurement, no model calls)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -44887,6 +44887,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.839; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-10T20:24:13Z",
+     "worker": "worker-48638674081",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -44895,7 +44903,10 @@
     "code_change": 0.733
    },
    "work_types_key": "1371ebdf7d7d284a",
-   "work_types_at": "2026-12-10T20:16:58Z"
+   "work_types_at": "2026-12-10T20:16:58Z",
+   "claimed_by": "worker-48638674081",
+   "claimed_at": "2026-12-10T20:24:13Z",
+   "lease_until": "2026-12-10T22:24:13Z"
   },
   {
    "id": "K217",
