@@ -43494,7 +43494,7 @@
    "id": "R144",
    "title": "What published methods exist for statically extracting triggers, cross-references, and runtime status from GitHub Actions workflow files to support automated re",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K204",
    "generated_at": "2026-12-10T13:04:52Z",
@@ -43579,6 +43579,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T18:46:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which published static analysis tools for GitHub Actions workflows parse workflow YAML to resolve 'uses:' references to actions and reusable workflows?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
