@@ -45172,7 +45172,7 @@
    "id": "K217",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -45201,6 +45201,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.839; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-10T21:01:56Z",
+     "worker": "experiment-dispatch",
+     "result": "experiment redo_arms started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
