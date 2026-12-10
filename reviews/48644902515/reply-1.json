@@ -1,0 +1,34 @@
+{
+ "t": "2026-12-10T20:55:03Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 8.36,
+ "usage": {
+  "queue_time": 0.169483449,
+  "prompt_tokens": 4116,
+  "prompt_time": 0.104006689,
+  "completion_tokens": 2888,
+  "completion_time": 8.020315562,
+  "total_tokens": 7004,
+  "total_time": 8.124322251,
+  "prompt_tokens_details": {
+   "cached_tokens": 2816
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2275
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"K71\", \"why\": \"Provides live person\u2011assistant loop needed for packet\u2011pilot experiment\"},\n    {\"item\": \"K86\", \"why\": \"Generates telemetry packets for pilot producer workflow\"},\n    {\"item\": \"P5d\", \"why\": \"Creates per\u2011prompt telemetry used by proposer's loop\"}\n  ],\n  \"2\": [\n    {\"item\": \"P36\", \"why\": \"Calibrates view memory, needed for OS\u2011layer view handling\"}\n  ],\n  \"3\": [\n    {\"item\": \"P5d\", \"why\": \"Models user situation for telemetry packets\"},\n    {\"item\": \"P6\", \"why\": \"Supplies per\u2011item situation data for compartment connections\"}\n  ],\n  \"4\": [\n    {\"item\": \"P36\", \"why\": \"Implements time\u2011aware view, supporting event\u2011spine view logic\"}\n  ],\n  \"5\": [\n    {\"item\": \"K86\", \"why\": \"Memory tool for replaying recorded live histories in pilot\"},\n    {\"item\": \"P5d\", \"why\": \"Enables per\u2011prompt memory access for telemetry\"}\n  ],\n  \"6\": [\n    {\"item\": \"K86\", \"why\": \"Probes recorded histories to evaluate memory\u2011enabled vs disabled runs\"},\n    {\"item\": \"P5d\", \"why\": \"Provides probe data for telemetry packet analysis\"}\n  ],\n  \"7\": [\n    {\"item\": \"P5e\", \"why\": \"Trains cheap situation selector for staged proposal selection\"},\n    {\"item\": \"P5c\", \"why\": \"Provides fast classifier to check cheapest accurate proposals\"}\n  ],\n  \"8\": [\n    {\"item\": \"P36\", \"why\": \"Tests reach\u2011view impact on answer inclusion for view management\"}\n  ],\n  \"9\": [\n    {\"item\": \"K202\", \"why\": \"Measures cost growth with memory, directly needed for anomaly_scale\"},\n    {\"item\": \"Q101\", \"why\": \"Provides empirical cost/time data for GPU routing decisions\"},\n    {\"item\": \"R148\", \"why\": \"Supplies scaling metrics for GPU qualification policy\"},\n    {\"item\": \"R150\", \"why\": \"Feeds workload\u2011characteristic models used in routing rules\"}\n  ],\n  \"10\": [\n    {\"item\": \"Q101\", \"why\": \"Benchmarks BEAM memory cost, informing GPU\u2011vs\u2011CPU routing\"},\n    {\"item\": \"R148\", \"why\": \"Helps define multi\u2011level ladder policies based on BEAM costs\"}\n  ],\n  \"11\": [\n    {\"item\": \"P14\", \"why\": \"Depth benchmark across hardware platforms informs three\u2011machine cost test\"}\n  ],\n  \"12\": [\n    {\"item\": \"P5e\", \"why\": \"Learns from weak signals to improve staged proposal selection\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "992",
+  "x-ratelimit-remaining-tokens": "3452",
+  "x-ratelimit-reset-requests": "11m31.2s",
+  "x-ratelimit-reset-tokens": "34.11s"
+ },
+ "error": null
+}
