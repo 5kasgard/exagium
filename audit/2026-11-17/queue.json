@@ -44839,17 +44839,18 @@
    "id": "R148",
    "title": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneo",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K214",
    "generated_at": "2026-12-10T20:16:11Z",
    "research": {
-    "question": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneous dispatch systems?",
+    "question": "Which published heterogeneous CPU-GPU schedulers use estimated runtime or cost thresholds to decide GPU placement, and how do they combine these with fair-share accounting?",
     "queries": [
-     "GPU job qualification criteria CPU minutes run cap fair share scheduler",
-     "heterogeneous dispatch GPU ladder rung promotion policy",
-     "CPU to GPU offloading decision estimated runtime resource cap",
-     "fair share numeric priority GPU scheduling literature"
+     "heterogeneous CPU GPU task placement runtime estimation",
+     "CPU GPU offloading decision threshold scheduler",
+     "finish-time fairness GPU cluster scheduling",
+     "hybrid CPU GPU job scheduling fairness",
+     "multi-queue GPU scheduler priority promotion"
     ]
    },
    "touches": [
@@ -44895,13 +44896,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T20:50:34Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources read cover multi-tenant and cluster GPU fairness but not the specific CPU-to-GPU qualification or ladder-rung policies asked about, so a narrower question about published offloading and fair-share methods is answerable with new searches."
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "8edcf859ee937afa",
-   "work_types_at": "2026-12-10T20:16:58Z"
+   "work_types_at": "2026-12-10T20:16:58Z",
+   "research_history": [
+    {
+     "question": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneous dispatch systems?",
+     "queries": [
+      "GPU job qualification criteria CPU minutes run cap fair share scheduler",
+      "heterogeneous dispatch GPU ladder rung promotion policy",
+      "CPU to GPU offloading decision estimated runtime resource cap",
+      "fair share numeric priority GPU scheduling literature"
+     ]
+    }
+   ]
   },
   {
    "id": "K215",
