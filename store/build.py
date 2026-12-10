@@ -181,6 +181,31 @@ def unpack_peritem(p):
     return p.get("scores")
 
 
+def proposal_item_rows(path):
+    """K208: store rows from one runner/proposals/peritem.py output file, unused by the build for now.
+
+    Returns (rows, skipped): rows are (run, part, task, split, idx, score), the fields and canonical form the
+    proposal ingestion writes into `item`; a file that cannot be read, or whose scores do not match its item
+    count, is returned in skipped with its reason rather than dropped silently."""
+    try:
+        with open(path) as f:
+            p = json.load(f)
+    except OSError:
+        return [], [(path, "not readable")]
+    except ValueError:
+        return [], [(path, "not JSON")]
+    if not (isinstance(p, dict) and p.get("task") and p.get("candidate") and isinstance(p.get("n"), int)):
+        return [], [(path, "malformed per-item file")]
+    try:
+        scores = unpack_peritem(p)
+    except (ValueError, IndexError, TypeError):
+        return [], [(path, "malformed per-item scores")]
+    if scores is None or len(scores) != p["n"]:
+        return [], [(path, "per-item scores count mismatch")]
+    name = p["candidate"]
+    return ([(name, "part:" + name, "task:" + p["task"], "dev", i, s) for i, s in enumerate(scores)], [])
+
+
 def input_lines(ref, paths):
     return "".join(f"{ref}:{p}\n" for p in paths)
 

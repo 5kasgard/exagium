@@ -441,5 +441,27 @@ class SkippedReport(unittest.TestCase):
             db.close()
 
 
+class ProposalItems(unittest.TestCase):
+    def test_peritem_file_parses_to_item_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "peritem.json")
+            with open(p, "w") as f:
+                json.dump({"task": "optdigits", "split": "dev", "run_id": "r", "candidate": "prop-1-0",
+                           "mean": 1.0, "n": 2, "score_bits": "Aw=="}, f)
+            rows, skipped = build.proposal_item_rows(p)
+            self.assertEqual(rows, [("prop-1-0", "part:prop-1-0", "task:optdigits", "dev", 0, 1),
+                                    ("prop-1-0", "part:prop-1-0", "task:optdigits", "dev", 1, 1)])
+            self.assertEqual(skipped, [])
+
+    def test_malformed_peritem_line_is_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "peritem.json")
+            with open(p, "w") as f:
+                f.write("{not json")
+            rows, skipped = build.proposal_item_rows(p)
+            self.assertEqual(rows, [])
+            self.assertEqual(skipped, [(p, "not JSON")])
+
+
 if __name__ == "__main__":
     unittest.main()
