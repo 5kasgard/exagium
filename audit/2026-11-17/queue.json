@@ -45509,7 +45509,7 @@
    "id": "K218",
    "title": "Q93: pure archive/merge/keep verdict for one workflow row (rule fixed, deploy trap as a reference)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45623,6 +45623,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-10T22:34:42Z",
+     "worker": "worker-48663736024",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -45630,7 +45638,10 @@
     "analysis": 0.558
    },
    "work_types_key": "2e221b151e27b11d",
-   "work_types_at": "2026-12-10T22:13:44Z"
+   "work_types_at": "2026-12-10T22:13:44Z",
+   "claimed_by": "worker-48663736024",
+   "claimed_at": "2026-12-10T22:34:42Z",
+   "lease_until": "2026-12-11T00:34:42Z"
   },
   {
    "id": "K219",
