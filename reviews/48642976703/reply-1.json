@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:43:54Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 5.73,
+ "usage": {
+  "queue_time": 0.221704246,
+  "prompt_tokens": 4024,
+  "prompt_time": 0.217790117,
+  "completion_tokens": 2459,
+  "completion_time": 5.127689015,
+  "total_tokens": 6483,
+  "total_time": 5.345479132,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1483
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"K208\", \"why\": \"Faculties parse proposal outputs into structured rows\"},\n    {\"item\": \"K209\", \"why\": \"Faculties ingest proposals and update skipped counts\"},\n    {\"item\": \"P5d\", \"why\": \"Faculties generate telemetry packets for proposer loop\"}\n  ],\n  \"2\": [\n    {\"item\": \"P71\", \"why\": \"FastEngine speeds packet pilot inference\"},\n    {\"item\": \"K196\", \"why\": \"FastEngine can accelerate Lean\u20114 proof checking\"},\n    {\"item\": \"Q101\", \"why\": \"Fast cost model informs GPU routing decision\"}\n  ],\n  \"3\": [\n    {\"item\": \"P26a\", \"why\": \"FederationLedger provides append\u2011only source survival ledger\"},\n    {\"item\": \"P26c\", \"why\": \"FederationMerge handles calibration registry and routing\"},\n    {\"item\": \"P26e\", \"why\": \"FederationBundle selects first experiment via conflict\u2011free ledger\"},\n    {\"item\": \"P26g\", \"why\": \"Federation tracks independent supporting sources\"}\n  ],\n  \"4\": [\n    {\"item\": \"K208\", \"why\": \"Field structures store per\u2011item proposal rows\"},\n    {\"item\": \"K209\", \"why\": \"Field variables hold proposal metrics\"},\n    {\"item\": \"P71\", \"why\": \"Field models represent packet\u2011pilot tasks\"},\n    {\"item\": \"Q93\", \"why\": \"Field factors encode workflow evidence attributes\"}\n  ],\n  \"5\": [\n    {\"item\": \"K212\", \"why\": \"GatePlan defines pure GPU trigger function\"},\n    {\"item\": \"K213\", \"why\": \"GatePlan stores GPU ladder and cost records\"},\n    {\"item\": \"K214\", \"why\": \"GatePlan reports GPU\u2011qualifying items without launch\"},\n    {\"item\": \"Q101\", \"why\": \"GatePlan rule routes experiments to GPU\"},\n    {\"item\": \"Q148\", \"why\": \"GatePlan encodes published GPU qualification policy\"}\n  ],\n  \"6\": [\n    {\"item\": \"K215\", \"why\": \"GoalGate enforces carrying reviewer reason in redo\"},\n    {\"item\": \"Q149\", \"why\": \"GoalDecision persists rejection reason across workflow\"}\n  ],\n  \"7\": [\n    {\"item\": \"Q93\", \"why\": \"InquiryEngine parses workflow evidence into tables\"},\n    {\"item\": \"Q84\", \"why\": \"Inquiry can probe secret usage and audit artifacts\"}\n  ],\n  \"8\": [\n    {\"item\": \"K196\", \"why\": \"Instrument orchestrates minif2f Lean experiment\"},\n    {\"item\": \"K71\", \"why\": \"Instrument runs packet\u2011pilot experiment\"},\n    {\"item\": \"K189\", \"why\": \"Instrument handles lost push\u2011race retry logic\"},\n    {\"item\": \"K217\", \"why\": \"Instrument drives redo_arms experiment loop\"},\n    {\"item\": \"Q101\", \"why\": \"Instrument routes experiments based on measured cost\"},\n    {\"item\": \"Q150\", \"why\": \"Instrument decides batch\u2011parallel routing to GPU\"},\n    {\"item\": \"Q99\", \"why\": \"Instrument manages multi\u2011round loop with role separation\"}\n  ],\n  \"9\": [\n    {\"item\": \"K208\", \"why\": \"IntentInterpreter turns raw proposal text into contracts\"},\n    {\"item\": \"K209\", \"why\": \"IntentProposal creates ingestable contract rows\"},\n    {\"item\": \"P5d\", \"why\": \"Intent creates telemetry packet metadata for proposer\"}\n  ],\n  \"10\": [\n    {\"item\": \"P26c\", \"why\": \"FIP ensures interchangeable calibration specs\"},\n    {\"item\": \"P26e\", \"why\": \"FIP defines portable experiment descriptors for planner\"},\n    {\"item\": \"Q93\", \"why\": \"FIP parsing utilities extract workflow evidence fields\"}\n  ],\n  \"11\": [\n    {\"item\": \"P26e\", \"why\": \"IRRegistry selects representation for discriminating\u2011test planner\"},\n    {\"item\": \"P26c\", \"why\": \"IRSelection aids routing by representation\"},\n    {\"item\": \"Q100\", \"why\": \"IR contracts classify worker failure information\"}\n  ],\n  \"12\": [\n    {\"item\": \"P26a\", \"why\": \"LongitudinalValidation ledger mirrors source survival ledger\"},\n    {\"item\": \"P26g\", \"why\": \"ValidationProtocol counts independent supporting sources\"},\n    {\"item\": \"Q92\", \"why\": \"Validation ledger verifies open findings against code\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "996",
+  "x-ratelimit-remaining-tokens": "2606",
+  "x-ratelimit-reset-requests": "5m45.6s",
+  "x-ratelimit-reset-tokens": "40.455s"
+ },
+ "error": null
+}
