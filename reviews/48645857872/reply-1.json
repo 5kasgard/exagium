@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T21:00:04Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 6.33,
+ "usage": {
+  "queue_time": 0.385522114,
+  "prompt_tokens": 4062,
+  "prompt_time": 0.402220005,
+  "completion_tokens": 2632,
+  "completion_time": 5.485485043,
+  "total_tokens": 6694,
+  "total_time": 5.887705048,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2110
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\n      \"item\": \"Q84\",\n      \"why\": \"Reuse border check probing logic to detect undocumented repo secrets.\"\n    }\n  ],\n  \"2\": [\n    {\n      \"item\": \"K214\",\n      \"why\": \"Adapt report script to generate GPU-qualifying items markdown.\"\n    }\n  ],\n  \"3\": [\n    {\n      \"item\": \"K216\",\n      \"why\": \"Use grader to validate 20\u2011item redo\u2011loop sample without model calls.\"\n    },\n    {\n      \"item\": \"K217\",\n      \"why\": \"Apply grading to evaluate redo_arms experiment outcomes.\"\n    }\n  ],\n  \"4\": [\n    {\n      \"item\": \"K71\",\n      \"why\": \"Port long\u2011run runner to execute packet_pilot proposals.\"\n    },\n    {\n      \"item\": \"K217\",\n      \"why\": \"Run redo_arms experiment using existing runner infrastructure.\"\n    }\n  ],\n  \"5\": [\n    {\n      \"item\": \"K86\",\n      \"why\": \"Leverage config parser for propose.yml arm input generation.\"\n    }\n  ],\n  \"6\": [\n    {\n      \"item\": \"P3\",\n      \"why\": \"Provide word\u2011statistics task as example for mixed first suite.\"\n    }\n  ],\n  \"7\": [\n    {\n      \"item\": \"P20b\",\n      \"why\": \"Supply rate\u2011limiter task data for demand\u2011ability modeling.\"\n    }\n  ],\n  \"8\": [],\n  \"9\": [\n    {\n      \"item\": \"P20b\",\n      \"why\": \"Inventory task offers difficulty signals for item\u2011response theory.\"\n    }\n  ],\n  \"10\": [],\n  \"11\": [\n    {\n      \"item\": \"K210\",\n      \"why\": \"Reuse power card simulation to compute per\u2011kind score for new worker/aim.\"\n    }\n  ],\n  \"12\": [\n    {\n      \"item\": \"K212\",\n      \"why\": \"Use T2 card generation to derive GPU trigger rule.\"\n    },\n    {\n      \"item\": \"K213\",\n      \"why\": \"Provide cost records for GPU ladder implementation.\"\n    },\n    {\n      \"item\": \"K214\",\n      \"why\": \"Generate GPU\u2011qualifying report without launching runs.\"\n    },\n    {\n      \"item\": \"Q101\",\n      \"why\": \"Supply measured time/cost data for GPU routing decision.\"\n    }\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "991",
+  "x-ratelimit-remaining-tokens": "2216",
+  "x-ratelimit-reset-requests": "12m57.599s",
+  "x-ratelimit-reset-tokens": "43.379s"
+ },
+ "error": null
+}
