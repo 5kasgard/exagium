@@ -43394,7 +43394,7 @@
    "id": "K205",
    "title": "Ledger the decisions-probe model calls in the shared daily ledger, as review calls are",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-10T12:43:24Z",
@@ -43482,6 +43482,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T18:46:27Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #470 not merged: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject; model: The item requires the same ledger-writing helper as router/review.py, but the diff adds a new duplicate `ledger()` function in decisions_probe.py instead of importing or reusing review.py's helper, so the record shape and file handling can drift and the daily count is not guaranteed to match.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
