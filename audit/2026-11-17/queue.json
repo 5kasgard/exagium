@@ -45846,6 +45846,40 @@
    "claimed_by": "worker-48657992008",
    "claimed_at": "2026-12-10T22:02:38Z",
    "lease_until": "2026-12-11T00:02:38Z"
+  },
+  {
+   "id": "K220",
+   "title": "Pure due-time and lateness core for the shadow scheduler",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-10T22:03:58Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [
+     "worker/shadow_sched.py"
+    ]
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/shadow_sched.py (under 80 lines, stdlib only) with two functions. due_times(cron, since, until) returns the UTC datetimes a 5-field cron (minute, hour, day-of-month, month, day-of-week; support '*', '*/N', lists and integers) fires in [since, until). reconcile(due, started, now, late_min=10, ok_min=2) returns one record per due time: {'due': T, 'started': the first actual start at or after T-1 min, or None, 'status': 'met' if started is within ok_min of T, 'late' if later than late_min, 'missed' if no start by now with now past T+late_min, otherwise 'pending'}. It must be idempotent: calling it twice on the same inputs gives the same records. In worker/test_worker.py add class ShadowSchedule with tests: a '*/15 * * * *' cron over one hour gives 4 due times; a start 1 min after due is 'met'; a start 12 min after due is 'late'; no start and now 20 min past due is 'missed'; two calls give equal output.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
