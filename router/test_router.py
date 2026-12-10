@@ -493,6 +493,50 @@ class ClaimControlProbe(unittest.TestCase):
         self.assertTrue(all(r["drop_ok"] for r in rows))
 
 
+class DecisionsProbeLedger(unittest.TestCase):
+    """ITEM K205: decisions-probe model calls are ledgered like review calls (one entry per call, pool+model set)."""
+
+    @staticmethod
+    def _load():
+        import importlib.util
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "decisions_probe.py")
+        spec = importlib.util.spec_from_file_location("decisions_probe_k205", p)
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return m
+
+    class _Resp:
+        status = 200
+        def read(self):
+            return json.dumps({"answers": {"I01": {"noul": 0.9}, "I02": {"noul": 0.1}}}).encode()
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def _run(self, mode, items):
+        import tempfile
+        dp = self._load()
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "p.md")
+            open(md, "w").write("".join(f"### I0{k + 1}\ntext {k}\n" for k in range(items)))
+            with mock.patch.object(dp.urllib.request, "urlopen", lambda req, timeout=None: self._Resp()), \
+                    mock.patch.object(dp.time, "sleep"), \
+                    mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                dp.main("m/test-model", md, os.path.join(d, "out.json"), mode, ledger_dir=os.path.join(d, "ledger"))
+            day = dp.time.strftime("%Y-%m-%d", dp.time.gmtime())
+            return json.load(open(os.path.join(d, "ledger", day + ".json")))
+
+    def test_one_entry_per_call_batch(self):
+        entries = self._run("batch", 2)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual((entries[0]["pool"], entries[0]["model"]), ("openrouter", "m/test-model"))
+        self.assertTrue(entries[0]["ok"] and entries[0]["status"] == 200)
+
+    def test_one_entry_per_call_per_item(self):
+        entries = self._run("per-item", 2)
+        self.assertEqual(len(entries), 2)
+        self.assertEqual([e["pool"] for e in entries], ["openrouter", "openrouter"])
+        self.assertEqual({e["model"] for e in entries}, {"m/test-model"})
+
+
 class FitsContext(unittest.TestCase):
     """ITEM K180: pure pre-call check against a declared context limit."""
 
