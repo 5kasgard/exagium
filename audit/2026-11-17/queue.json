@@ -43475,6 +43475,43 @@
    },
    "work_types_key": "826d146c8d2813bc",
    "work_types_at": "2026-12-10T13:05:14Z"
+  },
+  {
+   "id": "K206",
+   "title": "Fix the aim scoring and grow/prune rule in code before any scoring",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-10T13:16:26Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [
+     "worker/backlog.py",
+     "store/seed.py"
+    ],
+    "new": [
+     "worker/aim.py"
+    ]
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "Create worker/aim.py (under 80 lines) with fixed constants and pure functions and no I/O. score(kind) takes the dict {headroom: 0-1, verifiable: bool, evaluable: bool, cost_per_item_free: float, contamination_split: bool, beats: int, task_card_cost: float} and returns a fixed weighted sum of (a) headroom and verifiable frontier, (b) evaluability, (c) held-out split, (d) beats count, (e) inverse task-card cost, with the weights written as module constants and a docstring stating the rule. grow(kinds, free_hours) ranks kinds by score per free-compute hour and returns the top k. prune(kind, plans_without_beat) returns 'watch' once plans_without_beat reaches PRUNE_AFTER (a constant, 3) and 'active' otherwise. Add tests to worker/test_backlog.py: a kind with score 0.8 ranks above one with 0.4 at equal cost; prune returns 'watch' at exactly PRUNE_AFTER and 'active' one below it; the weights sum to 1.0.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
