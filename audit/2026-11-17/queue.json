@@ -35689,7 +35689,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "escalated",
+   "status": "parked",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35796,6 +35796,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T09:32:50Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
