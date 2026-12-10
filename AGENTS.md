@@ -18,8 +18,12 @@
 
 ## Nothing goes to the owner that data can settle (owner, 2026-11-25)
 The owner decides only what no agent can or may: credentials, repository settings, spend beyond the free pools,
-deleting branches or records, merging changes to the system's own guards (workflows, agent instructions, gates), and
-items the owner said to hold (`worker/transitions.py` OWNER_ONLY; `queue_ops.move` refuses any other escalation).
+deleting branches or records, merging a change to the code guards or agent instructions or to a workflow that holds a
+secret or scores results, and items the owner said to hold (`worker/transitions.py` OWNER_ONLY; the owner-only path set
+is `worker/workflow_guard.py`, checked against every real workflow by `worker/test_workflow_guard.py`; `queue_ops.move`
+refuses any other escalation). A secret-free, non-scoring workflow is not a guard: the Claude tier merges it behind the
+full test suite. As of 2026-12-10 every workflow holds a secret or scores results, so that set is empty, but the path
+stays open and tested for a future one.
 Everything else is decided by data: when a result leaves a direction open, state the competing hypotheses, write the
 cheapest test that separates them and its decision rule into the item before running it, run it on free compute, and
 act on the outcome. A question the literature does not answer is a recorded null result. Measured before this rule:

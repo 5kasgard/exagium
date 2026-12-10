@@ -816,11 +816,14 @@ class TierOutcomes(unittest.TestCase):
         self.assertEqual(self._drain('{"verdict": "approve", "reason": "ok"}', nodiff)[:2], (False, ["hold"]))
 
     def test_only_a_guard_file_reaches_the_owner(self):
-        import tier as TI
-        for path in (".github/workflows/x.yml", "AGENTS.md", "worker/tier.py", "worker/transitions.py", "runner/jail.py"):
-            self.assertTrue(TI.GUARD.search(path), path)
+        import workflow_guard as WG   # tier.py now uses this shared policy in place of the old GUARD regex
+        for path in ("AGENTS.md", "worker/tier.py", "worker/transitions.py", "runner/jail.py", "worker/workflow_guard.py"):
+            self.assertTrue(WG.needs_owner(path), path)
+        self.assertTrue(WG.needs_owner(".github/workflows/x.yml"), "a workflow with no readable head text: owner")
+        self.assertTrue(WG.needs_owner(".github/workflows/x.yml",
+                                       "jobs:\n  a:\n    runs-on: x\n    env:\n      K: ${{ secrets.OPENROUTER_API_KEY }}\n"))
         for path in ("experiments/x.py", "runner/proposals/packet.py", "router/bench6/pilot/agent_attempt.py", "README.md"):
-            self.assertFalse(TI.GUARD.search(path), path)
+            self.assertFalse(WG.needs_owner(path), path)
 
 
 class OwnerOnly(unittest.TestCase):
