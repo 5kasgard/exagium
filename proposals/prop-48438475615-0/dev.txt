@@ -1,0 +1,12 @@
+FAILED: prop-48438475615-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 161, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    X_pool = compute_pooled(X_raw)  # (n, 20)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 43, in compute_pooled
+    pool4_flat = pool4.reshape(n, D_POOL4).astype(np.uint8)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 2867 into shape (2867,4)
+
