@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:38:27Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.49,
+ "usage": {
+  "queue_time": 0.144297318,
+  "prompt_tokens": 3745,
+  "prompt_time": 0.230406065,
+  "completion_tokens": 1462,
+  "completion_time": 3.047130972,
+  "total_tokens": 5207,
+  "total_time": 3.277537037,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1191
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\n      \"item\": \"P26a\",\n      \"why\": \"CLI can ingest and verify source observations for survival ledger\"\n    }\n  ],\n  \"2\": [],\n  \"3\": [],\n  \"4\": [],\n  \"5\": [],\n  \"6\": [],\n  \"7\": [\n    {\n      \"item\": \"P26a\",\n      \"why\": \"Field CLI manages source credibility entries\"\n    }\n  ],\n  \"8\": [\n    {\n      \"item\": \"P26a\",\n      \"why\": \"Forager acquires raw testimony for source ledger\"\n    }\n  ],\n  \"9\": [\n    {\n      \"item\": \"P26a\",\n      \"why\": \"Master CLI exposes operations to update source ledger\"\n    }\n  ],\n  \"10\": [],\n  \"11\": [\n    {\n      \"item\": \"P26c\",\n      \"why\": \"Placement API aligns with heterogeneous routing logic\"\n    }\n  ],\n  \"12\": [\n    {\n      \"item\": \"P26c\",\n      \"why\": \"Core kernel provides grounding for calibration registry\"\n    },\n    {\n      \"item\": \"P26e\",\n      \"why\": \"Kernel supports discriminating\u2011test planner evaluations\"\n    }\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "999",
+  "x-ratelimit-remaining-tokens": "4150",
+  "x-ratelimit-reset-requests": "1m26.4s",
+  "x-ratelimit-reset-tokens": "28.875s"
+ },
+ "error": null
+}
