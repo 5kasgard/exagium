@@ -45509,7 +45509,7 @@
    "id": "K218",
    "title": "Q93: pure archive/merge/keep verdict for one workflow row (rule fixed, deploy trap as a reference)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45530,7 +45530,7 @@
     "worker/workflow_verdict.py",
     "worker/test_workflow_guard.py"
    ],
-   "next": "Create worker/workflow_verdict.py (under 80 lines) with def verdict(row) -> 'keep' | 'merge' | 'archive', reading row keys: runs_14d (int), refs (list of strings naming the workflow in code, .toml, or fabric/act/discord.js dispatch lists), open_items (list of queue item ids naming it, open or parked), deploy_path (bool: the only deploy path), shape_group (str or None: the same job shape differing only by target). Rule, exactly: archive only if runs_14d == 0 AND refs is empty AND open_items is empty AND deploy_path is false; merge if shape_group is set (the 7 *-deploy.yml share one group); keep otherwise. Add class VerdictRule to worker/test_workflow_guard.py with cases: idle with no refs and no items -> archive; idle with refs -> keep; idle with open item -> keep; idle deploy_path with no refs -> keep (deploy trap); recent run with shape_group -> merge; recent run no group -> keep. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "next": "Create worker/workflow_verdict.py (under 80 lines) with def verdict(row) -> 'keep' | 'merge' | 'archive', reading row keys: runs_14d (int), refs (list of strings naming the workflow in code, .toml, or fabric/act/discord.js dispatch lists), open_items (list of queue item ids naming it, open or parked), deploy_path (bool: the only deploy path), shape_group (str or None: the same job shape differing only by target). Rule, exactly: archive only if runs_14d == 0 AND refs is empty AND open_items is empty AND deploy_path is false; merge if shape_group is set (the 7 *-deploy.yml share one group); keep otherwise. Add class VerdictRule to worker/test_workflow_guard.py with cases: idle with no refs and no items -> archive; idle with refs -> keep; idle with open item -> keep; idle deploy_path with no refs -> keep (deploy trap); recent run with shape_group -> merge; recent run no group -> keep. Run python3 -m unittest worker/test_workflow_guard.py. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q93",
     "worker/split.py"
@@ -45594,6 +45594,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T22:08:21Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
