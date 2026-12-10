@@ -1,0 +1,13 @@
+{
+ "name": "anomaly_baseline",
+ "plan": "Anomaly baseline: build_anomaly against tasks/anomaly/card.json; train 4000, dev 2000 rows from tasks/anomaly.generate(2027, 8000). Candidates trained on train only: majority, logistic on bytes/255, and logistic on three standardised window-shape features. Rule fixed before run: invalid if not pinned or dev != 2000; too easy if best >= 0.995; holds if gap >= 0.03 and bootstrap ci_low > 0; else too hard.",
+ "file": "experiments/anomaly_baseline.py",
+ "file_commit": "6cd7a8cf1079aba5e6186beeecad0213614f35be 2026-12-10T18:46:31+10:00",
+ "content_sha256": "e074654a707c762db6570ce23fc20195b6933456f1967366d3a43898c3d10032",
+ "started": "2026-12-10T09:00:46Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "too hard: gap or ci_low below the rule"
+ },
+ "finished": "2026-12-10T09:00:51Z"
+}
