@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:52:47Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 7.9,
+ "usage": {
+  "queue_time": 0.248021417,
+  "prompt_tokens": 3929,
+  "prompt_time": 0.174928854,
+  "completion_tokens": 3556,
+  "completion_time": 7.427802971,
+  "total_tokens": 7485,
+  "total_time": 7.602731825,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2961
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [],\n  \"2\": [\n    {\"item\": \"K189\", \"why\": \"push_scale script mirrors push\u2011race retry handling\"},\n    {\"item\": \"K86\", \"why\": \"provides scaling benchmark used by pilot producer\"}\n  ],\n  \"3\": [\n    {\"item\": \"P28\", \"why\": \"views_qasper validates held\u2011out QASPER tasks for external evaluation\"}\n  ],\n  \"4\": [\n    {\"item\": \"P20d\", \"why\": \"dynamic_budget implements per\u2011task budget shaping for worker\u2011size fitting\"},\n    {\"item\": \"K216\", \"why\": \"enables measurement\u2011only 20\u2011item sample without model calls\"},\n    {\"item\": \"Q101\", \"why\": \"budget rule informs cost\u2011justified GPU routing decisions\"}\n  ],\n  \"5\": [\n    {\"item\": \"K71\", \"why\": \"live_toc reproduces live loop needed for packet\u2011pilot experiment\"},\n    {\"item\": \"K86\", \"why\": \"captures telemetry packet similar to pilot producer output\"},\n    {\"item\": \"P5d\", \"why\": \"closes proposer loop by emitting packet telemetry\"}\n  ],\n  \"6\": [\n    {\"item\": \"K86\", \"why\": \"beam_openers indexes retrieval openers for pilot proposal inputs\"}\n  ],\n  \"7\": [\n    {\"item\": \"P20f\", \"why\": \"calibrate bench acts as drift probe for per\u2011memory evaluation\"},\n    {\"item\": \"Q100\", \"why\": \"identifies informative vs wasteful worker failures without model calls\"}\n  ],\n  \"8\": [],\n  \"9\": [\n    {\"item\": \"P28\", \"why\": \"multi bench merges weak signals across datasets for held\u2011out validation\"},\n    {\"item\": \"Q99\", \"why\": \"supports multi\u2011round loop experiment via cross\u2011dataset signal aggregation\"}\n  ],\n  \"10\": [\n    {\"item\": \"K127\", \"why\": \"projections compute difficulty AUC for cost/function measurement\"},\n    {\"item\": \"P22\", \"why\": \"projects difficulty to rank items by info per cost\"}\n  ],\n  \"11\": [\n    {\"item\": \"P20b\", \"why\": \"router predicts arm recall enabling demand\u2011ability IRT modeling\"},\n    {\"item\": \"P20c\", \"why\": \"router selects best mechanism aligning with card\u2011based routing\"},\n    {\"item\": \"Q101\", \"why\": \"router can enforce GPU\u2011only routing based on measured cost\"}\n  ],\n  \"12\": [\n    {\"item\": \"P14\", \"why\": \"locomo recall across machines informs three\u2011machine cost ranking\"},\n    {\"item\": \"P28\", \"why\": \"locomo benchmark serves as external held\u2011out task\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "992",
+  "x-ratelimit-remaining-tokens": "3952",
+  "x-ratelimit-reset-requests": "11m31.2s",
+  "x-ratelimit-reset-tokens": "30.36s"
+ },
+ "error": null
+}
