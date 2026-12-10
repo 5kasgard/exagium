@@ -1,0 +1,15 @@
+FAILED: prop-48649681182-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 255, in <module>
+    main()
+  File "/w/train.py", line 94, in main
+    logits = forward(Xi, params)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in forward
+    x = layer_norm(x, params['gn1'], params['bn1'])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 23, in layer_norm
+    return (x - mean) / np.sqrt(var + EPS) * gamma + beta
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,32) (64,) 
+
