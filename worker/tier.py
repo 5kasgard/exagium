@@ -166,7 +166,13 @@ def candidates(q):
 # ---- code PRs: merged by this tier only when every check agrees (owner 2026-11-20: automate low-risk landing; the owner
 # keeps keys, workflows and rules). A PR is merged only if: the worker's tests passed in the no-secrets job, the code
 # reviewer approved, this model approves after its own controls, the diff is small, and no file is a gate or money path.
-MERGE_MAX_LINES = 80
+MERGE_MAX_LINES = 80   # sourced 2026-12-10 (was unsourced): diff size is the dominant predictor of LLM review quality.
+# Haiku 4.5 (the family this tier uses) scored F1 0.66-0.80 on diffs under 50 lines and 0.04-0.07 above 50 (a 15x
+# drop), and the authors' first recommendation is to split large diffs (arXiv 2606.15689, Fig. 3; 150 samples, 50 real
+# PRs, so size and realness are partly confounded). Diff-only review also beats added file context for all 8 models in
+# SWE-PRBench (arXiv 2603.26130). So 80 sits near the edge of where this reviewer still works: do not raise it to fit
+# bigger changes; split them instead (the splitter's job). Experiment modules on main: median 73 non-blank lines, so a
+# typical experiment plus its contract test fits only when kept small. DIFF_SEEN bounds what the reviewer is shown.
 MERGE_REFUSE = re.compile(CJ.REFUSE.pattern + r"|^worker/(tier|generate|research_job|doc_job)\.py$|^router/(slots|engines|pick)\.py$|^facts/", re.I)
 # Audit 2026-11-21 (R1 F1, A F1, B F1; the first version of this fix was rejected by review): a refuse list let
 # model-written code merge into files that jobs holding keys run (router/probe.py #19, worker/digest.py #15,
