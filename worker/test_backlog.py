@@ -126,6 +126,15 @@ class Wake(unittest.TestCase):
         self.assertEqual((L["A"]["lane"], L["B"]["lane"]), ("wake", "wake"))
 
 
+class LongSpecs(unittest.TestCase):
+    def test_spec_past_the_reviewer_window_is_named(self):
+        L = {"A": {"lane": "worker", "why": "code"}, "B": {"lane": "worker", "why": "code"},
+             "C": {"lane": "claude", "why": "x"}, "D": {"lane": "worker", "why": "experiment"}}
+        q = {"items": [{"id": "A", "next": "x" * 1501}, {"id": "B", "next": "x" * 1400 + " PREVIOUS ATTEMPT REJECTED: " + "y" * 900},
+                       {"id": "C", "next": "x" * 3000}, {"id": "D", "next": "x" * 3000}]}
+        self.assertEqual(B.long_specs(q, L), ["A"])
+
+
 class RunItems(unittest.TestCase):
     def test_run_items_say_what_they_touch(self):
         """K71 was born with touches []; render.py refused opening it and the splitter crashed on every run (2026-11-25)."""

@@ -196,6 +196,17 @@ def flow(q, now=None, days=7):
     return {"days": days, "created": made, "finished": fin}
 
 
+REVIEW_SEEN = 1500   # worker/tier.py:357 hands the code reviewer item["next"][:1500]; the rest of a spec is unseen
+
+
+def long_specs(q, L):
+    """Worker-lane items whose spec runs past what the code reviewer reads. K199's test-file instruction sat past char
+    1500, so the reviewer rejected PRs #458/#459 twice for 'an unrequested test' (2026-12-09/10); K163 the same (12-05)."""
+    by = {i["id"]: i for i in q["items"]}
+    return sorted(k for k, v in L.items() if v["lane"] == "worker" and v["why"] != "experiment"
+                  and len(str(by[k].get("next") or "").split(" PREVIOUS ATTEMPT REJECTED")[0]) > REVIEW_SEEN)
+
+
 def report(q, now=None):
     L = lanes(q, now)
     rows = sorted(L.items(), key=lambda kv: (kv[1]["lane"] != "orphan", not kv[1]["stale"], -(kv[1]["age_days"] or 0)))
@@ -216,6 +227,9 @@ def report(q, now=None):
     gap = sorted(k for k, v in L.items() if v["why"].startswith("no job spec"))
     if gap:
         lines.append(f"no job spec, files named (Claude shift: give a code or targets spec if worker-sized): {' '.join(gap)}")
+    long = long_specs(q, L)
+    if long:
+        lines.append(f"spec longer than the code reviewer reads ({REVIEW_SEEN} chars; shorten it to the point): {' '.join(long)}")
     return "\n".join(lines), L, orphans, stale
 
 
