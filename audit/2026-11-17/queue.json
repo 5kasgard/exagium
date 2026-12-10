@@ -42817,6 +42817,70 @@
    },
    "work_types_key": "f17376c746e7b0bb",
    "work_types_at": "2026-12-09T23:31:25Z"
+  },
+  {
+   "id": "K201",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "severity": "none",
+   "parent": "P3",
+   "title": "Anomaly task too hard for simple learners: is it anomaly size (H1) or position (H2)? (pre-registered, after K199)",
+   "blocked_by": [
+    "K199"
+   ],
+   "touches": [
+    "experiments/anomaly_scale.py",
+    "experiments/test_experiments.py"
+   ],
+   "refs": [
+    "PR #459",
+    "K199"
+   ],
+   "next": "Only if K199's verdict is fails/too hard (local preview: gap 0.010). H1: anomalies are small against normal variation (spike 4*0.3, shift 3*0.3 vs amplitude 0.5-2.0); H2: anomalies placed near the window end cannot be seen at any size. Write experiments/anomaly_scale.py (numpy only, under 75 lines): gen(seed, n, s, lo, hi) copies tasks/anomaly.generate line for line but multiplies the spike and shift sizes by s and draws pos from [lo, hi). Import fit and feats from experiments/anomaly_baseline.py and score its two learners and majority the same way (train rows 0-3999, dev 4000-5999 of seed 2027, n 8000, bootstrap ci_low as there). run(): control = gen(2027, 8000, 1, 0, 64) equals tasks/anomaly.generate(2027, 8000) byte for byte; grid s in (1, 2, 3, 4) x (lo, hi) in ((0, 64), (8, 56)); return {control, cells: [{s, lo, hi, majority, best, gap, ci_low, verdict}]} with verdict from anomaly_baseline.rule. rule(r), fixed 2026-12-10 09:00Z: invalid if not control; H1 if some (0, 64) cell holds: answer = smallest such s; H2 if no (0, 64) cell holds but a (8, 56) cell does; neither if no cell holds (task dropped from P3 as built, a null result). Test in experiments/test_experiments.py: rule picks s 2 on a grid where s 2 and 3 hold at (0, 64); H2 and neither cases; invalid on control False.",
+   "filed_at": "2026-12-10T09:00:00Z",
+   "code": {
+    "files": [
+     "experiments/anomaly_scale.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/anomaly_baseline.py",
+     "tasks/anomaly.py"
+    ],
+    "new": [
+     "experiments/anomaly_scale.py"
+    ]
+   }
+  },
+  {
+   "id": "K202",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "severity": "none",
+   "parent": "P3",
+   "title": "Run anomaly_scale (K201's experiment) and act on its fixed rule",
+   "blocked_by": [
+    "K201"
+   ],
+   "touches": [
+    "router-runs:experiments/anomaly_scale/"
+   ],
+   "refs": [
+    "K201"
+   ],
+   "next": "Experiment item: dispatch_experiments.py starts experiments/anomaly_scale.py once K201 is done and the module is on main. Kept apart from K201 because a merged code item closes as done, and a done item is never dispatched (K199 needed a hand decide_open on 2026-12-10). Act on the verdict: H1 -> change tasks/anomaly.py sizes by the answer s and rebuild the card (tasks/build.py --only anomaly), then rerun anomaly_baseline; H2 -> restrict positions likewise; neither -> record the null result on P3.",
+   "filed_at": "2026-12-10T09:00:00Z",
+   "experiment": {
+    "name": "anomaly_scale"
+   }
   }
  ],
  "batches": [
