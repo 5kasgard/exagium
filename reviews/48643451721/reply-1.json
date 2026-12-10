@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:45:53Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 4.59,
+ "usage": {
+  "queue_time": 0.177022276,
+  "prompt_tokens": 3871,
+  "prompt_time": 0.163144691,
+  "completion_tokens": 1983,
+  "completion_time": 4.15433589,
+  "total_tokens": 5854,
+  "total_time": 4.317480581,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1447
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [],\n  \"2\": [\n    {\"item\": \"K71\", \"why\": \"Uses ARC\u20115 controller for packet pilot experiment\"},\n    {\"item\": \"K86\", \"why\": \"Pilot producer relies on process stage\u2011gate logic\"}\n  ],\n  \"3\": [],\n  \"4\": [\n    {\"item\": \"K215\", \"why\": \"Stores reviewer redo reason in provenance graph\"},\n    {\"item\": \"Q149\", \"why\": \"Persists rejection reason via derivation tracking\"},\n    {\"item\": \"K218\", \"why\": \"Archive/merge rule needs provenance roots\"},\n    {\"item\": \"K219\", \"why\": \"Parsers for workflow evidence use provenance entities\"}\n  ],\n  \"5\": [],\n  \"6\": [\n    {\"item\": \"P26c\", \"why\": \"Provides calibration registry for routing decisions\"}\n  ],\n  \"7\": [\n    {\"item\": \"K212\", \"why\": \"Defines GPU trigger rule using resource dimensions\"},\n    {\"item\": \"K213\", \"why\": \"Records per\u2011run cost ladder with multidimensional accounting\"},\n    {\"item\": \"K214\", \"why\": \"Reports GPU\u2011qualifying items based on resource metrics\"},\n    {\"item\": \"Q101\", \"why\": \"Routes experiments to GPU when measured cost justifies\"},\n    {\"item\": \"Q148\", \"why\": \"Encodes published GPU qualification criteria\"},\n    {\"item\": \"Q150\", \"why\": \"Determines when batch\u2011parallel jobs use GPU via cost model\"}\n  ],\n  \"8\": [\n    {\"item\": \"P26c\", \"why\": \"Implements heterogeneous routing needed for calibration\"},\n    {\"item\": \"Q101\", \"why\": \"Routes experiments to GPU only after cost/time check\"},\n    {\"item\": \"Q150\", \"why\": \"Routes batch\u2011parallel numeric experiments based on workload shape\"}\n  ],\n  \"9\": [],\n  \"10\": [],\n  \"11\": [\n    {\"item\": \"P26e\", \"why\": \"Search fabric supplies discriminating\u2011test planner\"}\n  ],\n  \"12\": [\n    {\"item\": \"Q69\", \"why\": \"Provides security checks for attacker\u2011calibrated jailbreak\"},\n    {\"item\": \"Q62\", \"why\": \"Supports confine mode sandbox validation\"},\n    {\"item\": \"Q63\", \"why\": \"Helps trust\u2011layer fixes for merge conflicts\"},\n    {\"item\": \"Q65\", \"why\": \"Aids loop and sandbox contention detection\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "996",
+  "x-ratelimit-remaining-tokens": "3755",
+  "x-ratelimit-reset-requests": "5m45.6s",
+  "x-ratelimit-reset-tokens": "31.837s"
+ },
+ "error": null
+}
