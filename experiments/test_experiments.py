@@ -1360,5 +1360,16 @@ class TestAnomalyBaselineRule(unittest.TestCase):
             self.assertEqual(A.rule(dict(ok, **{k: v}))["verdict"], "fails")
         self.assertEqual(A.rule(dict(ok, pinned=False))["verdict"], "invalid")
 
+class RedoArmsRule(unittest.TestCase):
+    def test_rule(self):
+        import redo_arms as R
+        ok = {"ids": [f"K{i}" for i in range(20)], "count": 20, "with_reason": 20}
+        self.assertEqual(R.rule(ok)["verdict"], "holds")
+        short = {"ids": [f"K{i}" for i in range(19)], "count": 19, "with_reason": 19}
+        self.assertEqual(R.rule(short)["verdict"], "invalid")
+        missing = {"ids": [f"K{i}" for i in range(20)], "count": 20, "with_reason": 19}
+        self.assertEqual(R.rule(missing)["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()
