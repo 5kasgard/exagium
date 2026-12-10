@@ -1,0 +1,9 @@
+FAILED: prop-48523981839-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 131, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    grad_conv_w[f, k] = pad[:, k:k+d].T @ grad_conv[:, :, f]
+    ~~~~~~~~~~~^^^^^^
+ValueError: could not broadcast input array from shape (32,16,16) into shape (32,)
+
