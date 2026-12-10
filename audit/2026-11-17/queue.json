@@ -44780,7 +44780,7 @@
    "id": "K217",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -44802,7 +44802,15 @@
    "blocked_by": [
     "K216"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:16:46Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.839; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
