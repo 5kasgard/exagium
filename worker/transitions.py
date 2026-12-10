@@ -95,7 +95,7 @@ OWNER_ONLY = {
     "repo-settings": "repository settings the bot token cannot change (branch protection, permissions)",
     "spend": "money beyond the free pools and the subscription",
     "delete": "deleting branches, data or published records",
-    "guard-merge": "merging changes to the system's own guards (workflows, agent instructions, gates), which no agent merges",
+    "guard-merge": "merging a change to the code guards, the agent instructions, or a workflow that holds a secret or scores results (worker/workflow_guard.py); a secret-free, non-scoring workflow goes to the Claude tier instead",
     "owner-hold": "an item the owner explicitly said to hold until they release it",
 }
 

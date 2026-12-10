@@ -179,7 +179,24 @@ MERGE_REFUSE = re.compile(CJ.REFUSE.pattern + r"|^worker/(tier|generate|research
 # name that shadows a standard-library module (audit R2 F2: worker/datetime.py was imported by an unchanged keyed script).
 # The system's own guards: agent instructions, workflows, the gates and the queue's rules. No agent merges these; a change
 # to one is the only code change that reaches the owner (owner-only: guard-merge).
-GUARD = re.compile(r"^(\.github/|AGENTS\.md$|CLAUDE\.md$|worker/(tier|transitions|queue_ops|code_job|doc_job|guards?)\.py$|runner/jail\.py$|counter/count\.py$|tests/test_workflows\.py$)")
+import workflow_guard as WG   # the owner-only / self-mergeable-workflow policy, shared with tests/test_workflows.py
+
+
+def _wf_head_text(f, ref):
+    """The content of a changed workflow file, pinned to the reviewed head `ref` via the contents API (not raw_url, so
+    the text the secret-decision reads is self-evidently the reviewed commit); None (treated as owner) if it is not a
+    workflow or cannot be read."""
+    if not WG.is_workflow(f.get("filename")):
+        return None
+    r = subprocess.run(["gh", "api", f"repos/{REPO}/contents/{f['filename']}?ref={ref}", "-q", ".content"],
+                       capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        import base64
+        try:
+            return base64.b64decode(r.stdout).decode("utf-8", "replace")
+        except Exception:
+            return None
+    return None
 MERGE_ALLOW = re.compile(r"experiments/[a-z][a-z0-9_]*\.py")
 MERGE_ALLOW_NOT = {"experiments/run_one.py", "experiments/__init__.py"}
 
@@ -398,7 +415,7 @@ def drain_code(wt, ask, record):
                 rc = Q.move(wt, f"tier-{MODEL}", item["id"], "resplit", note + "; parked for a smaller split")
         elif ok or conflict:
             rc = Q.move(wt, f"tier-{MODEL}", item["id"], "confirm" if ok else "redo", note + ("; closed for a redo on today's main" if conflict else ""))
-        elif any(GUARD.search(f["filename"]) for f in files):   # the system's own guards: no agent merges them
+        elif any(WG.needs_owner(f["filename"], _wf_head_text(f, reviewed_head)) for f in files):   # guards + secret-bearing workflows: owner only
             rc = Q.move(wt, f"tier-{MODEL}", item["id"], "escalate", "owner-only: guard-merge: " + note)
         else:   # approved, on a path the free tier may not merge: the Claude tier reviews and merges it (owner 2026-11-25)
             rc = Q.move(wt, f"tier-{MODEL}", item["id"], "hold", note + "; held for the Claude tier")
