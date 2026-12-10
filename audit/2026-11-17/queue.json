@@ -42630,7 +42630,7 @@
    "id": "K200",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-09T23:30:13Z",
@@ -42717,6 +42717,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T05:34:07Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #462 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff stays within the two named files, but it guesses the ledger field names ('usd', 'accepted' with a 'landed' fallback) instead of showing they were checked against source_ledger.py and loop_metrics, and it gives no evidence that the unittest run passed.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
