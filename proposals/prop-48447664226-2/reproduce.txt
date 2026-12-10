@@ -1,0 +1,12 @@
+FAILED: prop-48447664226-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 164, in <module>
+    main()
+  File "/w/train.py", line 134, in main
+    w, V = train_fm(Z_tr, y_tr, C, k, np.random.default_rng(SEED))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 81, in train_fm
+    gw = z.T @ g + L2 * w  # D x C
+         ~~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (108,2) (2,108) 
+
