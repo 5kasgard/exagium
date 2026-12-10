@@ -1,0 +1,23 @@
+{
+ "t": "2026-12-10T21:03:01Z",
+ "engine": "nvidia",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 100.79,
+ "usage": {
+  "prompt_tokens": 3523,
+  "completion_tokens": 4756,
+  "total_tokens": 8279,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 4530
+  }
+ },
+ "finish": "stop",
+ "text": "{\"1\": [{\"item\": \"P26\", \"why\": \"Direct audit subject: exp22.py is part of mycel being audited against Forge queue\"}, {\"item\": \"K86\", \"why\": \"Runner pattern: exp22.py writes compact JSON records per (setting,seed) matching packet-pilot's runner/results/<run>.json need\"}, {\"item\": \"P5d\", \"why\": \"Proposer loop infrastructure: parent of K86, needs runner that emits telemetry packets per run\"}] , \"2\": [{\"item\": \"P26\", \"why\": \"Direct audit subject: learners_g.py is part of mycel being audited against Forge queue\"}, {\"item\": \"P5c\", \"why\": \"Architecture match: MycelG's integer perceptron over port bits = embeddings+linear additive per-value model in proposal\"}, {\"item\": \"P20a\", \"why\": \"Worker card reference: MycelG is a concrete grow-on-demand learner with sensing layer and measured market-fit design\"}]}",
+ "limits": {},
+ "error": null
+}

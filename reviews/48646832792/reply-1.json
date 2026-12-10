@@ -1,0 +1,34 @@
+{
+ "t": "2026-12-10T21:04:42Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.84,
+ "usage": {
+  "queue_time": 0.077110572,
+  "prompt_tokens": 3225,
+  "prompt_time": 0.144129728,
+  "completion_tokens": 1163,
+  "completion_time": 3.56541791,
+  "total_tokens": 4388,
+  "total_time": 3.709547638,
+  "prompt_tokens_details": {
+   "cached_tokens": 2816
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 915
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\n      \"item\": \"K71\",\n      \"why\": \"exp22 runner matches packet_pilot experiment flow, can be reused as its runner script\"\n    },\n    {\n      \"item\": \"K135\",\n      \"why\": \"Runner pattern fits minif2f training pipeline defined in runner.yml\"\n    },\n    {\n      \"item\": \"K196\",\n      \"why\": \"Provides generic experiment runner for minif2f_lean_version1 execution\"\n    },\n    {\n      \"item\": \"K217\",\n      \"why\": \"Redo\u2011arms loop can use same stream\u2011family\u2011settings runner logic\"\n    }\n  ],\n  \"2\": [\n    {\n      \"item\": \"K135\",\n      \"why\": \"MycelG perceptron learner can serve as baseline model for minif2f training\"\n    },\n    {\n      \"item\": \"K71\",\n      \"why\": \"Learner class supplies simple model for packet_pilot proposal generation\"\n    },\n    {\n      \"item\": \"K196\",\n      \"why\": \"Provides lightweight learner for Lean\u20114 proof experiments\"\n    }\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "988",
+  "x-ratelimit-remaining-tokens": "2816",
+  "x-ratelimit-reset-requests": "17m16.8s",
+  "x-ratelimit-reset-tokens": "38.88s"
+ },
+ "error": null
+}
