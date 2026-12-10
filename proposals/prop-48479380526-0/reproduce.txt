@@ -1,0 +1,9 @@
+FAILED: prop-48479380526-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    lin = b + np.sum(W1[np.arange(d)[:, None], xi.T, :], axis=0).T  # (m, C)
+          ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (10,) (10,64) 
+
