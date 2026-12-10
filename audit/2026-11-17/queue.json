@@ -35689,7 +35689,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "open",
+   "status": "in progress",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35773,6 +35773,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #465 not merged: model verdict: reject; model: The diff calls eval() on the GUARD regex text read from tier.py, which the item did not ask for (it asked only to read the regex with re and to avoid importing tier), and eval is explicitly forbidden."
+    },
+    {
+     "at": "2026-12-10T09:20:37Z",
+     "worker": "worker-48513306545",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -35794,7 +35802,10 @@
     "new": [
      "experiments/packaging_count.py"
     ]
-   }
+   },
+   "claimed_by": "worker-48513306545",
+   "claimed_at": "2026-12-10T09:20:37Z",
+   "lease_until": "2026-12-10T11:20:37Z"
   },
   {
    "id": "Q95",
