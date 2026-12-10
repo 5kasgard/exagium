@@ -44696,7 +44696,7 @@
    "id": "K215",
    "title": "Every redo carries the reviewer's reason into the item's next step",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -44724,7 +44724,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:16:40Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.987; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K216",
