@@ -1,0 +1,33 @@
+{
+ "t": "2026-12-10T21:06:57Z",
+ "engine": "openrouter",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "ok": true,
+ "status": 200,
+ "latency_s": 108.54,
+ "usage": {
+  "prompt_tokens": 4530,
+  "completion_tokens": 8276,
+  "total_tokens": 12806,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 7984,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": "{\"1\": [], \"2\": [], \"3\": [], \"4\": [], \"5\": [], \"6\": [], \"7\": [{\"item\": \"P10\", \"why\": \"Complexity audit counts files/lines/words over time for the auditor's debt view.\"}], \"8\": [], \"9\": [], \"10\": [{\"item\": \"P20a\", \"why\": \"Stat cards from judged results give measured outcomes and intervals for worker cards.\"}, {\"item\": \"P20b\", \"why\": \"Beta CDF/quantile and Brier fit worker ability and task difficulty together.\"}, {\"item\": \"P20c\", \"why\": \"Stat cards are the basis for routing by cards with cheap-to-strong cascades.\"}], \"11\": [{\"item\": \"P20c\", \"why\": \"Organisation chart, staff and staff-work pricing supports routing by cards with cascades.\"}, {\"item\": \"P20\", \"why\": \"Company of models with personnel decisions from the record is worker-aware orchestration.\"}], \"12\": [{\"item\": \"P13\", \"why\": \"Checks with something other than the worker matches a checker from known answers.\"}, {\"item\": \"P20c\", \"why\": \"Cheapest reliable worker per part with independent check matches cascade routing.\"}]}",
+ "error": null
+}
