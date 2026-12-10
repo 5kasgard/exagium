@@ -1,0 +1,15 @@
+FAILED: prop-48518022303-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 105, in main
+    W, b = train_on_split(X_tr, y_tr, feature_size, max_order, num_hashes, C, rng)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 52, in train_on_split
+    Z = compute_features(X, feature_size, max_order, num_hashes)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 39, in compute_features
+    hv = (hv * BASES[h] + (b + 1)) % PRIME
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+OverflowError: Python integer 4294967291 out of bounds for uint8
+
