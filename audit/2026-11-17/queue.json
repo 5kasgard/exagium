@@ -45574,7 +45574,7 @@
    "id": "K219",
    "title": "Q93: pure parsers for workflow evidence (last run age from gh api JSON, reference scan of text)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45642,16 +45642,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48656739992",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48656739992",
+     "edits": 0,
+     "why": [
+      "worker/test_workflow_guard.py rc 1"
+     ],
+     "worker": "worker-48656739992",
+     "at": "2026-12-10T22:01:58Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "26b1a9165008b03a",
-   "work_types_at": "2026-12-10T20:32:09Z",
-   "claimed_by": "worker-48656739992",
-   "claimed_at": "2026-12-10T21:55:47Z",
-   "lease_until": "2026-12-10T23:55:47Z"
+   "work_types_at": "2026-12-10T20:32:09Z"
   },
   {
    "id": "R151",
