@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:49:16Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.74,
+ "usage": {
+  "queue_time": 0.083716928,
+  "prompt_tokens": 4001,
+  "prompt_time": 1.04305629,
+  "completion_tokens": 1201,
+  "completion_time": 2.512405699,
+  "total_tokens": 5202,
+  "total_time": 3.555461989,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1058
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [],\n  \"2\": [],\n  \"3\": [],\n  \"4\": [],\n  \"5\": [\n    {\"item\": \"P26a\", \"why\": \"Provides SourceLedger needed for per\u2011source survival ledger\"},\n    {\"item\": \"P26g\", \"why\": \"SourceLedger can record independent supporting sources\"}\n  ],\n  \"6\": [],\n  \"7\": [\n    {\"item\": \"P26c\", \"why\": \"TransportRegistry supplies heterogeneous routing used by calibration router\"}\n  ],\n  \"8\": [],\n  \"9\": [],\n  \"10\": [],\n  \"11\": [],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "994",
+  "x-ratelimit-remaining-tokens": "3886",
+  "x-ratelimit-reset-requests": "8m38.4s",
+  "x-ratelimit-reset-tokens": "30.855s"
+ },
+ "error": null
+}
