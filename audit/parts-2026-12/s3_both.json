@@ -1,0 +1,380 @@
+{
+ "K208": {
+  "gnomon:crates/gnomon-core/src/store.rs": {
+   "openrouter": "Defines the canonical JSON-envelope store rows the parser must match.",
+   "cloudflare": "parses canonical JSON envelopes from proposal files"
+  },
+  "gnomon:crates/gnomon-core/src/json.rs": {
+   "openrouter": "Produces the single canonical JSON form required for store rows.",
+   "cloudflare": "strict JSON parser ensures canonical form"
+  }
+ },
+ "P13": {
+  "gnomon:python/gnomon/checkers.py": {
+   "openrouter": "Native checkers settle claims exactly from known answers",
+   "cloudflare": "Native checkers give reusable validation for tool outputs"
+  }
+ },
+ "P14": {
+  "mycel:scan_analyze.py": {
+   "openrouter": "Spearman rank correlation plus permutation p-value to test whether machine rank orders differ beyond SE.",
+   "cloudflare": "Provides spearman and permutation tests to compare candidate rankings across machines"
+  }
+ },
+ "P15": {
+  "mycel:learners_v2.py": {
+   "openrouter": "Energy model v2 prices every memory read/write by the tier of the store.",
+   "cloudflare": "Energy model pricing per memory store can be adapted for hardware cost dimensions"
+  }
+ },
+ "P16": {
+  "rabbithole:rabbithole/executors.py": {
+   "openrouter": "Auditable external-contact executors (HTTP/JSON, file hash) under harness-fixed contact type and quality.",
+   "cloudflare": "Executes external measurements with auditability"
+  },
+  "rabbithole:rabbithole/builtin_verifiers.py": {
+   "openrouter": "Narrow, independently executable verifiers (documentary, normative, statistical) to judge external outputs behind checkers.",
+   "cloudflare": "Provides verifiers to check external outputs"
+  },
+  "rabbithole:rabbithole/acquisition.py": {
+   "openrouter": "Retrieves actual artifacts, stores immutable bytes, parses without granting truth authority for external baselines.",
+   "cloudflare": "Handles fetching and parsing external artifacts securely"
+  }
+ },
+ "P18": {
+  "rabbithole:rabbithole/evaluation.py": {
+   "openrouter": "Evaluator boundary and anti-contamination with committed release and one-time challenge-import protocol.",
+   "cloudflare": "Defines evaluator boundaries for sandbox assurance"
+  },
+  "rabbithole:rabbithole/components.py": {
+   "openrouter": "Component registry attests identity, bytes, version and admitted scope as root of trust.",
+   "cloudflare": "Registers component attestations for integrity"
+  }
+ },
+ "P20": {
+  "polymechania:polymechania/cards.py": {
+   "openrouter": "Stat cards summarize what one worker can do for one work kind from judged results.",
+   "cloudflare": "Stat cards store worker performance limits and outcomes"
+  },
+  "polymechania:polymechania/plan.py": {
+   "openrouter": "Shapes a team of models to work by price and track record for cheap placement.",
+   "cloudflare": "Plans work assignment based on worker records"
+  }
+ },
+ "P20a": {
+  "polymechania:polymechania/cards.py": {
+   "openrouter": "Worker stat cards from judged results with beta intervals; computed, never typed in.",
+   "cloudflare": "Stat cards provide declared limits and measured outcomes for pre\u2011call checks"
+  }
+ },
+ "P20c": {
+  "polymechania:polymechania/cards.py": {
+   "openrouter": "Stat cards per worker/work-kind feed the cheap\u2192strong router cascade.",
+   "cloudflare": "Provides worker performance cards used to decide routing."
+  },
+  "polymechania:polymechania/plan.py": {
+   "openrouter": "Shape a team of models to work by price and track record.",
+   "cloudflare": "Plan selects cheapest worker based on cards, enabling dynamic router."
+  }
+ },
+ "P20e": {
+  "rabbithole:rabbithole/perpetual_runtime.py": {
+   "openrouter": "Resident/scheduler/supervisor runtime for bounded outward work across pools.",
+   "cloudflare": "Perpetual runtime scheduler manages lanes and capacity across pools."
+  }
+ },
+ "P21": {
+  "rabbithole:rabbithole/capability_graph.py": {
+   "openrouter": "Goal-derived capability/interface graph with gate-backed states.",
+   "cloudflare": "Capability graph builds typed node/link view for any query."
+  },
+  "rabbithole:rabbithole/provenance.py": {
+   "openrouter": "Derivation-aware provenance graph of entities, activities, agents.",
+   "cloudflare": "Provenance graph tracks derivations, enabling on\u2011demand graph construction."
+  },
+  "rabbithole:rabbithole/argument.py": {
+   "openrouter": "ArgumentGraph of claims, evidence, and relations from the record.",
+   "cloudflare": "Argument graph represents non\u2011numeric claim relationships for dynamic queries."
+  }
+ },
+ "P23": {
+  "rabbithole:rabbithole/verification.py": {
+   "openrouter": "Heterogeneous verification contracts and registry for claims at volume.",
+   "cloudflare": "Verification contracts handle claim budgets and false\u2011discovery control."
+  }
+ },
+ "P24": {
+  "rabbithole:rabbithole/waist.py": {
+   "openrouter": "Typed contract waist with dependency links as a shared graph substrate.",
+   "cloudflare": "Waist defines typed contract envelope for the system graph."
+  },
+  "rabbithole:rabbithole/portfolio.py": {
+   "openrouter": "Router records performance by problem features and selects mechanisms.",
+   "cloudflare": "Portfolio records mechanism performance, enabling allocation decisions."
+  }
+ },
+ "P25": {
+  "gnomon:python/gnomon/__main__.py": {
+   "openrouter": "Set up memory, register writers, verify and query the store.",
+   "cloudflare": "CLI sets up Gnomon memory and writers for loading Forge results."
+  },
+  "gnomon:crates/gnomon-core/src/ledger.rs": {
+   "openrouter": "Append-only hash-chained claim log is the source of truth.",
+   "cloudflare": "Ledger applies events, essential for storing knowledge."
+  },
+  "gnomon:crates/gnomon-core/src/query.rs": {
+   "openrouter": "Run queries over the log: facts, views, proofs.",
+   "cloudflare": "Query engine retrieves facts, enabling verification of loaded data."
+  }
+ },
+ "P26": {
+  "polymechania:docs/audit/inventory.py": {
+   "openrouter": "inventory.py counts repo contents for a complexity audit \u2014 parts audit method.",
+   "cloudflare": "Provides inventory audit of repo files, lines, words for part counting"
+  },
+  "gnomon:python/gnomon/proofs.py": {
+   "openrouter": "proofs.py independently checks proofs \u2014 establishes what is proven.",
+   "cloudflare": "Checks proofs of query answers, verifying what is proven"
+  }
+ },
+ "P26a": {
+  "rabbithole:rabbithole/tether.py": {
+   "openrouter": "tether.py contains SourceLedger with per-source survival counts \u2014 exact port target.",
+   "cloudflare": "Defines SourceLedger class for per\u2011source survival counts"
+  }
+ },
+ "P26c": {
+  "rabbithole:rabbithole/portfolio.py": {
+   "openrouter": "portfolio.py is the heterogeneous router selecting by recorded performance \u2014 routing by results.",
+   "cloudflare": "MechanismPortfolio routes tasks based on recorded performance"
+  },
+  "rabbithole:rabbithole/calibration.py": {
+   "openrouter": "calibration.py holds CalibrationRegistry and per-route calibration events.",
+   "cloudflare": "CalibrationRegistry stores calibration events for verifiers/routes"
+  }
+ },
+ "P26e": {
+  "rabbithole:rabbithole/experiment.py": {
+   "openrouter": "experiment.py implements multiple-hypothesis discriminating test selection and ranking.",
+   "cloudflare": "ExperimentPlanner implements discriminating\u2011test selection logic"
+  }
+ },
+ "P26g": {
+  "rabbithole:rabbithole/provenance.py": {
+   "openrouter": "provenance.py computes roots/independent support counts from shared resources.",
+   "cloudflare": "ProvenanceGraph computes independent supporting sources for claims"
+  }
+ },
+ "P28": {
+  "mycel:scan_tasks3.py": {
+   "openrouter": "scan_tasks3.py is a fresh real-data held-out pool unseen in scans.",
+   "cloudflare": "Runs fresh real\u2011data tasks not seen in development"
+  }
+ },
+ "P3": {
+  "polymechania:polymechania/cards.py": {
+   "openrouter": "cards.py yields pinned stat cards from judged results \u2014 verifier-scored task basis.",
+   "cloudflare": "Stat cards summarize worker performance for verifier\u2011scored tasks"
+  },
+  "rabbithole:rabbithole/drift.py": {
+   "openrouter": "drift.py monitors distribution shift in numeric task features \u2014 PFN detection.",
+   "cloudflare": "Drift monitor detects distribution shifts in task features"
+  },
+  "rabbithole:rabbithole/benchmark.py": {
+   "openrouter": "benchmark.py is an executable validation benchmark with two honest layers.",
+   "cloudflare": "Benchmark module validates ARC\u20115 discovery method"
+  }
+ },
+ "P33": {
+  "gnomon:crates/gnomon-core/src/ledger.rs": {
+   "openrouter": "Hash-chained ledger with write gate matches key broker's hashed artifact and frozen ledger pattern.",
+   "cloudflare": "Core ledger implementation for hash-chained events, essential for key broker"
+  }
+ },
+ "P34": {
+  "gnomon:python/gnomon/proofs.py": {
+   "openrouter": "Checks proofs without trusting, matching Lean kernel's deterministic proof checking.",
+   "cloudflare": "Proof parser and verifier directly matches Lean proof checking requirement"
+  }
+ },
+ "P36": {
+  "gnomon:python/gnomon/session.py": {
+   "openrouter": "Sessions per agent match agent threads requirement.",
+   "cloudflare": "Session handling for agent threads and token management"
+  },
+  "gnomon:python/gnomon/mcp.py": {
+   "openrouter": "MCP server lets any AI model use memory by rules, matching OS layer chat interface.",
+   "cloudflare": "MCP server exposing ledger to models, fits OS layer design"
+  }
+ },
+ "P38": {
+  "polymechania:polymechania/plan.py": {
+   "openrouter": "Shapes team of models to work by price and track record, matching worker routing.",
+   "cloudflare": "Plans model team and job assignment, can schedule free workers"
+  }
+ },
+ "P40": {
+  "rabbithole:rabbithole/scope.py": {
+   "openrouter": "Scope contracts determine model applicability to situations, matching capability-vs-need register.",
+   "cloudflare": "Defines scope contracts for capabilities, matches register needs"
+  }
+ },
+ "P42": {
+  "polymechania:polymechania/cards.py": {
+   "openrouter": "Stat cards from judged results measure headroom per worker and work kind.",
+   "cloudflare": "Stat cards give measured results for each worker, useful for scoring"
+  },
+  "rabbithole:rabbithole/portfolio.py": {
+   "openrouter": "Records performance by problem features and selects mechanisms.",
+   "cloudflare": "Tracks performance per problem kind, enables ranking by headroom"
+  }
+ },
+ "P43": {
+  "polymechania:docs/audit/inventory.py": {
+   "openrouter": "Complexity audit counts what exists, measuring ops machinery vs core.",
+   "cloudflare": "Counts repository objects to audit code size, supporting ops vs core analysis"
+  }
+ },
+ "P44": {
+  "gnomon:crates/gnomon-core/src/store.rs": {
+   "openrouter": "Append-only JSON log with strict reading for ingesting skipped store results.",
+   "cloudflare": "Parses append\u2011only JSON store logs for ingestion"
+  }
+ },
+ "P5d": {
+  "rabbithole:rabbithole/outward_loop.py": {
+   "openrouter": "Bounded outward-loop profile (acquire/test/reveal) for the repair loop.",
+   "cloudflare": "Provides a bounded outward\u2011loop suitable for telemetry and repair"
+  }
+ },
+ "P7e": {
+  "rabbithole:forager.py": {
+   "openrouter": "Forager acquires testimony from Local/Web sources with results.",
+   "cloudflare": "Acquires source testimonies for discovery"
+  },
+  "polymechania:polymechania/plan.py": {
+   "openrouter": "Track record (Record, outcomes, cost) models per-source credibility.",
+   "cloudflare": "Tracks source credibility and performance records"
+  }
+ },
+ "P7f": {
+  "gnomon:python/gnomon/checkers.py": {
+   "openrouter": "Native checkers verify numeric claims exactly without model arithmetic.",
+   "cloudflare": "Ingests raw text into structured claims for queryable store"
+  },
+  "rabbithole:rabbithole/corpus.py": {
+   "openrouter": "Parses corpus bundles into individual text files for full-text ingestion.",
+   "cloudflare": "Parses repo bundles to extract full\u2011text files for indexing"
+  }
+ },
+ "P9": {
+  "polymechania:polymechania/cards.py": {
+   "openrouter": "Stat cards give valid rate, acceptance, cost per worker per work type.",
+   "cloudflare": "Computes statistical cards per worker, measuring performance"
+  },
+  "polymechania:polymechania/events.py": {
+   "openrouter": "Produces plain events for logging every run and metric.",
+   "cloudflare": "Emits events that can be logged and analysed for process metrics"
+  }
+ },
+ "Q09": {
+  "rabbithole:rabbithole/organs.py": {
+   "openrouter": "Organ registry gates live organs; can disable privileged workflows on stale branches.",
+   "cloudflare": "Manages organ mutation gates, can enable/disable privileged workflows"
+  }
+ },
+ "Q100": {
+  "rabbithole:rabbithole/capabilities.py": {
+   "openrouter": "Scoped capabilities track tool use vs model decisions for waste attribution.",
+   "cloudflare": "Capability system distinguishes informative from wasted failures"
+  },
+  "gnomon:python/gnomon/checkers.py": {
+   "openrouter": "Native checkers settle informative no's exactly, separating valid results from waste.",
+   "cloudflare": "Native checkers classify exact vs tool\u2011related failures"
+  }
+ },
+ "Q101": {
+  "rabbithole:rabbithole/routing.py": {
+   "openrouter": "Heterogeneous router routes experiments by task shape and authority, adaptable for GPU vs CPU.",
+   "cloudflare": "Routes tasks based on cost and time, suitable for GPU gating"
+  }
+ },
+ "Q25": {
+  "mycel:tasks4.py": {
+   "openrouter": "Round four tasks include six unseen ones never used in development.",
+   "cloudflare": "Adds extra tasks; can be used to enforce held\u2011out separation"
+  }
+ },
+ "Q36": {
+  "rabbithole:rabbithole/argument.py": {
+   "openrouter": "Argument graph links claims to evidence, distinguishing unrecorded from committed.",
+   "cloudflare": "Models claim objects and links to evidence for commitment"
+  }
+ },
+ "Q66": {
+  "rabbithole:rabbithole/perpetual_runtime.py": {
+   "openrouter": "perpetual_runtime provides scheduler to address F109 workaround cost",
+   "cloudflare": "Perpetual runtime implements the scheduler/workflow engine"
+  }
+ },
+ "Q71": {
+  "mycel:baselines_d.py": {
+   "openrouter": "Controllable numpy baselines (MLP, logistic regression) as fixed reference workloads for ns-per-Ir calibration.",
+   "cloudflare": "Provides controlled digital baselines to compare instruction timing"
+  }
+ },
+ "Q74": {
+  "gnomon:crates/gnomon-core/src/json.rs": {
+   "openrouter": "Canonical serialisation: one canonical form per claim; escaping-safe deterministic encoding.",
+   "cloudflare": "Canonical JSON serializer ensures deterministic field encoding"
+  },
+  "gnomon:python/gnomon/_jcs.py": {
+   "openrouter": "RFC 8785 canonical JSON (JCS), deterministic escape-safe canonical form for hashing.",
+   "cloudflare": "Python canonical\u2011JSON implementation can replace unsafe \u2018|\u2019 joins"
+  }
+ },
+ "Q89": {
+  "gnomon:crates/gnomon-core/src/ledger.rs": {
+   "openrouter": "Write gate and hash-chained events show how to append a verdict ledger entry.",
+   "cloudflare": "Ledger core implements adding events, needed to record missing result entries."
+  }
+ },
+ "Q96": {
+  "mycel:data_orig.py": {
+   "openrouter": "Zero-dependency task data for original five tasks, runner needs no other modules.",
+   "cloudflare": "data_orig.py provides task data that requires no other modules"
+  },
+  "mycel:exp22.py": {
+   "openrouter": "Round five runner that can be adapted as installable runner entry point.",
+   "cloudflare": "exp22.py offers a ready\u2011to\u2011run experiment script with minimal dependencies"
+  },
+  "mycel:scan_run.py": {
+   "openrouter": "Runs one task prequentially and writes results, reusable runner pattern.",
+   "cloudflare": "scan_run.py is a runnable market\u2011scan runner usable as a test task"
+  }
+ },
+ "Q97": {
+  "rabbithole:rabbithole/mapping_precision.py": {
+   "openrouter": "Mapping loss evaluation primitives for guard/no-guard verdicts.",
+   "cloudflare": "mapping_precision.py implements the mapping evaluation needed for packaging_count"
+  }
+ },
+ "Q98": {
+  "rabbithole:rabbithole/shift_portfolio.py": {
+   "openrouter": "Shift monitor portfolios to track shift work with cheaper models.",
+   "cloudflare": "shift_portfolio.py defines shift contracts and baseline for worker\u2011size decisions"
+  }
+ },
+ "Q99": {
+  "rabbithole:rabbithole/outward_loop.py": {
+   "openrouter": "Bounded outward loop with acquire, test, review roles.",
+   "cloudflare": "outward_loop.py contains a bounded perpetual loop matching the multi\u2011round design"
+  }
+ },
+ "R146": {
+  "rabbithole:rabbithole/benchmark.py": {
+   "openrouter": "Deterministic pre-discovery benchmark as a validation reference.",
+   "cloudflare": "benchmark.py provides deterministic ARC\u20115 benchmarks useful for failure taxonomies"
+  }
+ }
+}
