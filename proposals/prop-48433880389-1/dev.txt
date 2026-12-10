@@ -1,0 +1,9 @@
+FAILED: prop-48433880389-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    dconv_out_flat = dconv_out_reshaped.reshape(B * d, HIDDEN)                  # (B*16, H)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 4096 into shape (1024,64)
+
