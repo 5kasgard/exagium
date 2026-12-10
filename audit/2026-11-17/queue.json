@@ -43709,7 +43709,7 @@
    "id": "K208",
    "title": "Parse per-item proposal outputs into store rows (store/build.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43774,13 +43774,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #471 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The function hardcodes split as \"dev\" even though each peritem.py file records its own split field, so it may write wrong rows, and the diff does not show that this matches the canon"
+    },
+    {
+     "at": "2026-12-10T18:49:36Z",
+     "worker": "worker-48620010437",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "6185a0c8ebd3cb0a",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_at": "2026-12-10T18:36:23Z",
+   "claimed_by": "worker-48620010437",
+   "claimed_at": "2026-12-10T18:49:36Z",
+   "lease_until": "2026-12-10T20:49:36Z"
   },
   {
    "id": "K209",
