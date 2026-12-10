@@ -45042,7 +45042,7 @@
    "id": "R150",
    "title": "What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q101",
    "generated_at": "2026-12-10T20:31:33Z",
@@ -45069,7 +45069,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:31:37Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.972; controls 0.993/0.002"
+    }
+   ]
   }
  ],
  "batches": [
