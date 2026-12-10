@@ -44054,6 +44054,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T20:19:35Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #474 not merged: files a person merges, or not the item's own: worker/aim.py, worker/test_backlog.py; model: The diff adds only worker/aim.py with WEIGHTS and a pure score(k) matching the spec (None on missing headroom or evaluable, weighted sum with capped record over 1+card_cost), plus the requested AimScore tests and an import in test_backlog.py, with no network, secrets, deletion, subprocess, or eval and under 80 changed lines.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
