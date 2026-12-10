@@ -43182,7 +43182,7 @@
    "id": "K204",
    "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43202,7 +43202,7 @@
     "worker/workflow_evidence.py",
     "worker/test_workflow_guard.py"
    ],
-   "next": "Create worker/workflow_evidence.py (under 80 lines) with rows(workflow_files, run_fn, grep_fn, items_text) that returns one dict per workflow with name, triggers (from its 'on:' block), last_run (from run_fn(name), an injected gh api wrapper returning the latest run's created_at or None), refs (lines from grep_fn(name) over .toml files and the fabric/act/discord.js dispatch lists), and open_items (queue item ids whose text in items_text names the workflow), then calls worker/workflow_rule.decide on each row and prints a markdown table. Only stdlib; run_fn and grep_fn are injected so tests need no network. Add a test to worker/test_workflow_guard.py with fake run_fn and grep_fn over two fake workflows (one idle with no refs, one busy) and assert the table rows and calls. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "next": "Create worker/workflow_evidence.py (under 80 lines) with rows(workflow_files, run_fn, grep_fn, items_text) that returns one dict per workflow with name, triggers (from its 'on:' block), last_run (from run_fn(name), an injected gh api wrapper returning the latest run's created_at or None), refs (lines from grep_fn(name) over .toml files and the fabric/act/discord.js dispatch lists), and open_items (queue item ids whose text in items_text names the workflow), then calls worker/workflow_rule.decide on each row and prints a markdown table. Only stdlib; run_fn and grep_fn are injected so tests need no network. Add a test to worker/test_workflow_guard.py with fake run_fn and grep_fn over two fake workflows (one idle with no refs, one busy) and assert the table rows and calls. Run python3 -m unittest worker/test_workflow_guard.py. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q93",
     "worker/split.py"
@@ -43242,6 +43242,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T12:44:20Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
