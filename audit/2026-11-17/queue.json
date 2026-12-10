@@ -44069,6 +44069,34 @@
    "blocked_by": [
     "P38"
    ]
+  },
+  {
+   "id": "Q99",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "severity": "none",
+   "parent": "P38",
+   "title": "Does a multi-round loop with separate roles get more code items to an objective pass than today's one retry? (owner idea 2026-12-11, to test)",
+   "touches": [
+    "worker/tier.py",
+    "worker/code_job.py",
+    "experiments/loop_rounds.py"
+   ],
+   "refs": [
+    "P38",
+    "Q98",
+    "arXiv 2607.05197",
+    "arXiv 2306.09896",
+    "arXiv 2611.06863",
+    "arXiv 2506.11930"
+   ],
+   "next": "Owner idea, to test before accepting: work should not stop at one pass/fail; let the system retry over as many steps as needed, change strategy when stuck, with the doer never also the reviewer or applier. Current state (queue.json 2026-12-11): tier.py MAX_REDOS=1; of 209 items whose first verdict was redo, 16 were later confirmed, 88 parked, 79 never got a second attempt; 81 of 199 tier-redone items carry no reviewer reason in `next` (the only field the coder sees). Outside evidence: most repair gains come in the first 3-4 rounds and loop design matters more than the model (arXiv 2607.05197); self-repair is bottlenecked by feedback quality, a stronger separate reviewer helps (2306.09896); retry beat plain resampling 85.3% vs 68.3% within 5 tries, but specific feedback was no better than generic guidance (2611.06863); models resist even near-perfect feedback, eased by changing strategy (2506.11930). Challenge: our reviewer is wrong sometimes (K191: 8 of 34 rejects refuted by tests), so a loop that trusts it can churn. TEST (rule fixed now): 20 code/experiment items rejected 2026-11-26..12-10, offline on free compute, no merge. Arm A = today (1 retry). Arm B = up to 4 rounds; each round the coder sees the reviewer's reason and the test output; after 2 failed rounds switch to the other coder model in router/slots.py and say the earlier approach was rejected. Final pass is judged NOT by the loop's reviewer but by the item's tests plus a run of experiments/<name>.py in the jail plus a reviewer of a third model family. Rule: B is adopted (MAX_REDOS raised, strategy switch added, reason always written into `next` head) if it reaches final pass on >=10 percentage points more items than A at <=4x A's free calls; else keep A and record the null. Separately fix regardless: a redo must always carry its reason where the coder reads it.",
+   "filed_at": "2026-12-10T19:20:00Z",
+   "blocked_by": []
   }
  ],
  "batches": [
