@@ -44303,7 +44303,7 @@
    "id": "R145",
    "title": "Does a multi-round iterative repair loop with distinct coder and reviewer roles achieve higher code task pass rates than single-retry baselines, and how do roun",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q99",
    "generated_at": "2026-12-10T19:33:33Z",
@@ -44337,13 +44337,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.996; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-10T20:00:57Z",
+     "worker": "worker-48634452474",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.989
    },
    "work_types_key": "c7e0b699df972fd7",
-   "work_types_at": "2026-12-10T19:34:22Z"
+   "work_types_at": "2026-12-10T19:34:22Z",
+   "claimed_by": "worker-48634452474",
+   "claimed_at": "2026-12-10T20:00:57Z",
+   "lease_until": "2026-12-10T22:00:57Z"
   },
   {
    "id": "R146",
