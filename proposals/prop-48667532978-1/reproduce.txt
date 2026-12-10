@@ -1,0 +1,9 @@
+FAILED: prop-48667532978-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 39, in main
+    assert np.all(X < C) and np.all(y < C)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
