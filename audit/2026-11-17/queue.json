@@ -43170,7 +43170,7 @@
    "id": "K204",
    "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43215,6 +43215,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48545188225",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48545188225",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The test imports a top‑level module named workflow_evidence, but the new file is placed under worker/workflow_evidence.py, causing import errors and failing the test."
+     ],
+     "worker": "worker-48545188225",
+     "at": "2026-12-10T12:42:06Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -43222,10 +43237,7 @@
     "analysis": 0.48
    },
    "work_types_key": "116609aafb653b4e",
-   "work_types_at": "2026-12-10T11:59:21Z",
-   "claimed_by": "worker-48545188225",
-   "claimed_at": "2026-12-10T12:24:34Z",
-   "lease_until": "2026-12-10T14:24:34Z"
+   "work_types_at": "2026-12-10T11:59:21Z"
   }
  ],
  "batches": [
