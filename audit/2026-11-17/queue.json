@@ -42407,7 +42407,7 @@
   {
    "id": "K199",
    "kind": "test",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -42497,6 +42497,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T02:26:54Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #459 not merged: model verdict: reject; model: The item asks only for experiments/anomaly_baseline.py, but the diff also edits experiments/test_experiments.py to add an unrequested test class, which violates the 'changes nothing else' requirement.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
