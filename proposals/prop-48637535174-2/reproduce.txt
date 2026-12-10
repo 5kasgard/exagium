@@ -1,0 +1,13 @@
+FAILED: prop-48637535174-2 on adult: train.py exited 1:
+/w/train.py:34: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+Traceback (most recent call last):
+  File "/w/train.py", line 247, in <module>
+    main()
+  File "/w/train.py", line 243, in main
+    save_model(final_trees, final_bias, best_params["lr"], X.shape[1], best_params["max_depth"], sys.argv[4])
+  File "/w/train.py", line 206, in save_model
+    f.write(struct.pack("<Iiiiffi", magic, n_trees, max_depth, lr, init_bias, n_features))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 7 items for packing (got 6)
+
