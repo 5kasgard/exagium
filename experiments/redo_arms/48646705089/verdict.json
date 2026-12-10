@@ -1,0 +1,12 @@
+{
+ "name": "redo_arms",
+ "plan": "Select code and experiment items whose review verdict is reject and whose rejection date falls between 2026-11-26 and 2026-12-10 inclusive, sorted by item id, take first 20. Record whether each item's `next` already carries a reviewer reason.",
+ "file": "experiments/redo_arms.py",
+ "file_commit": "13b5740bf2e9aa5ea4bf4af8485e7ed8d6ecc5bc 2026-12-10T20:51:10Z",
+ "content_sha256": "2f8bc3d795735cc1ddecae63af71b36c3373d73205faeb374cdb34bb0762d797",
+ "started": "2026-12-10T21:02:25Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "run() failed: Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/experiments/run_one.py\", line 39, in main\n    result = m.run()\n             ^^^^^^^\n  File \"/home/runner/work/exagium/exagium/experiments/redo_arms.py\", line 16, in run\n    recs = _records()\n           ^^^^^^^^^^\n  File \"/home/runner/work/exagium/exagium/experiments/redo_arms.py\", line 11, in _records\n    with open(QUEUE) as f:\n         ^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/exagium/exagium/queue.json'\n"
+ }
+}
