@@ -42512,7 +42512,7 @@
    "id": "R142",
    "title": "Can simple linear classifiers on raw byte values and handcrafted difference features (first/second differences and segment mean shifts) exceed a majority-class ",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K199",
    "generated_at": "2026-12-09T23:22:27Z",
@@ -42583,6 +42583,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48456567317",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48456567317",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-48456567317",
+     "at": "2026-12-10T02:34:47Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -42601,10 +42616,7 @@
       "majority baseline anomaly detection evaluation"
      ]
     }
-   ],
-   "claimed_by": "worker-48456567317",
-   "claimed_at": "2026-12-10T02:27:26Z",
-   "lease_until": "2026-12-10T04:27:26Z"
+   ]
   },
   {
    "id": "K200",
