@@ -43091,7 +43091,7 @@
    "id": "K203",
    "title": "Q93a: pure keep/merge/archive rule for workflow evidence",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43180,6 +43180,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-10T12:46:24Z",
+     "worker": "worker-48548718922",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -43187,7 +43195,10 @@
     "analysis": 0.231
    },
    "work_types_key": "e0e8a2486abfcdce",
-   "work_types_at": "2026-12-10T11:59:21Z"
+   "work_types_at": "2026-12-10T11:59:21Z",
+   "claimed_by": "worker-48548718922",
+   "claimed_at": "2026-12-10T12:46:24Z",
+   "lease_until": "2026-12-10T14:46:24Z"
   },
   {
    "id": "K204",
