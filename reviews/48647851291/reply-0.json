@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T21:08:13Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.61,
+ "usage": {
+  "queue_time": 0.114416784,
+  "prompt_tokens": 4118,
+  "prompt_time": 0.750171607,
+  "completion_tokens": 1215,
+  "completion_time": 2.532268943,
+  "total_tokens": 5333,
+  "total_time": 3.28244055,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1005
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\n      \"item\": \"P25\",\n      \"why\": \"Provides logging hooks to record sessions for Gnomon\u2011based knowledge store.\"\n    }\n  ],\n  \"2\": [\n    {\n      \"item\": \"P25\",\n      \"why\": \"Session management needed for per\u2011worker writer instances in Gnomon store.\"\n    }\n  ],\n  \"3\": [\n    {\n      \"item\": \"P25\",\n      \"why\": \"CLI for initializing and registering writers useful when installing Gnomon as the Forge store.\"\n    }\n  ],\n  \"4\": [\n    {\n      \"item\": \"P25\",\n      \"why\": \"Parity repair ensures integrity of the Gnomon log used as the knowledge store.\"\n    }\n  ],\n  \"5\": [],\n  \"6\": [],\n  \"7\": [],\n  \"8\": [],\n  \"9\": [],\n  \"10\": [],\n  \"11\": [],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "989",
+  "x-ratelimit-remaining-tokens": "2709",
+  "x-ratelimit-reset-requests": "15m50.4s",
+  "x-ratelimit-reset-tokens": "39.682s"
+ },
+ "error": null
+}
