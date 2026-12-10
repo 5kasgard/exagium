@@ -44120,6 +44120,29 @@
    "next": "Owner question: is a low pass rate a problem, or the system working through no's to reach yes's; and is a model the best tool for each step. Distinction to test: an INFORMATIVE no answers the item's question (an experiment ran and its rule said no) and is a result; a WASTED no is an attempt that never became valid (bad edit format, job did not finish, wrong files, missing import, off-topic sources) and says nothing about the question. First pass by keyword script (queue.json 2026-12-11): 573 failed/redo/resplit runs vs 193 successes; of the 286 the script could place: malformed or no edit 94, tests failed or did not run 63, logic bug 48, spec/scope 37, budget/infra 21, unsafe 11, stub 7, merge conflict 5; a sample of the other 287 showed mostly the same kinds (no draft, no accepted edit, guard files touched, off-topic research sources). Hypothesis: most no's are wasted, not informative. TEST (rule fixed now): classify all failed runs into informative / wasted-by-class with a free model, with 20 hand-labelled known-answer controls mixed in (classifier trusted only if >=17/20 controls right; else script + hand sample only). For each wasted class name the cheapest non-model fix (e.g. AST/structured patch application, pyflakes/ruff before review, job templates with required fields, retrieval relevance filter) and whether one exists in the repo already (code_job.static_problems covers missing imports). Rule: every wasted class >=10% of failed runs with a deterministic fix becomes a code item before any model swap; the KPI becomes cost per informative outcome (result or merged change), not pass rate. If informative no's are >=50% of failures, record that the pass rate is mostly the search working and close.",
    "filed_at": "2026-12-10T19:30:00Z",
    "blocked_by": []
+  },
+  {
+   "id": "Q101",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "severity": "none",
+   "title": "Route an experiment to GPU only when measured time and cost justify it (owner 2026-12-11: billed by time and GPU type)",
+   "touches": [
+    "worker/dispatch_experiments.py",
+    "worker/gpu_route.py",
+    "worker/test_worker.py"
+   ],
+   "refs": [
+    "P34",
+    "https://modal.com/pricing (fetched 2026-12-10)"
+   ],
+   "next": "Owner: use the GPU's own strengths (parallel, matrix, numeric work) where it pays; billing is by time and GPU type, so those decide. Baseline (experiment.yml, last 36 completed runs, 2026-12-11): p50 3.0 min, p90 25.3, max 51.2; the long ones are Lean proof checks (CPU-bound symbolic search); 4 of 39 experiments/*.py do heavy numerics. So today nothing qualifies. Prices: GitHub CPU for a public repo $0; Kaggle $0 within a weekly GPU quota (about 30 h, shared with P34's prover runs); Modal per second by GPU, e.g. T4 $0.000150/s, L4 $0.000206/s, A10 $0.000275/s, A100-40GB $0.000608/s, H100 $0.001192/s, Starter credit $30/month (modal.com/pricing, fetched 2026-12-10). RULE (fixed now): (1) trigger: an experiment's CPU run exceeds 20 min or its run cap, AND a profile shows >=70% of its time in numeric code that can be batched. (2) port it (CuPy/JAX/torch kernels) and benchmark cheapest first: Kaggle T4 -> Modal T4 -> L4 -> A10 -> A100; step up only if the cheaper one misses the need. Cost per run = billed seconds INCLUDING start-up x rate. (3) the GPU result must match the CPU result within a tolerance written before the run; anything that must reproduce byte for byte (Q75) or counts CPU instructions stays on CPU. (4) adopt Kaggle if end-to-end time (queue + start + run) beats CPU; adopt paid Modal only if the CPU path cannot finish within its limits, and keep Modal under the $30 monthly credit; spend beyond it is owner-only: spend. (5) every GPU run logs GPU type, billed seconds and $ next to its result. Build: a script check in dispatch_experiments.py that flags qualifying items, plus the ledger fields; no GPU run until an item qualifies.",
+   "filed_at": "2026-12-10T19:40:00Z",
+   "blocked_by": []
   }
  ],
  "batches": [
