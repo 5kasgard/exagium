@@ -43267,7 +43267,7 @@
    "id": "K204",
    "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43379,6 +43379,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T15:55:42Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
