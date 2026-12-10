@@ -99,6 +99,13 @@ def check(sub, lines, tests):
     if not isinstance(sub, dict) or not isinstance(sub.get("title"), str) or not isinstance(sub.get("next"), str):
         return None, "not the asked shape"
     files, test = sub.get("files"), sub.get("test")
+    # P38 (2026-12-10): the code job makes the item's test editable by itself (code_job.context, "the item's test file
+    # is editable too") and slices it for the prompt, so naming the test in files as well is redundant, not a reason to
+    # drop the sub-item. Measured: half of this check's dominant rejection (18 of 36 'file not allowed, missing or too
+    # long', idle-job logs 2026-11-30..12-10) was exactly that; replaying check() on the 39 rejected sub-items with this
+    # one change takes passes from 2 to 15, all 13 gained also passing code_job's entry checks.
+    if isinstance(files, list) and isinstance(test, str):
+        files = [f for f in files if f != test]
     if not isinstance(files, list) or not 1 <= len(files) <= 2:
         return None, "1 or 2 files"
     new = sub.get("new") or []

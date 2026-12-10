@@ -869,6 +869,25 @@ class Split(unittest.TestCase):
                     {"title": "Too many files here", "files": ["worker/diagnose.py"] * 3, "test": "worker/test_worker.py", "next": "x" * 30}):
             self.assertIsNone(SP.check(bad, lines, tests)[0], bad["title"])
 
+    def test_the_items_own_test_named_in_files_is_not_a_reason_to_drop(self):   # P38, from real rejected sub-items
+        import split as SP
+        lines, tests = {"worker/digest.py": 300, "worker/big.py": 900}, ["worker/test_worker.py"]
+        sub = {"title": "Add a pure per-pool cost helper to digest.py", "files": ["worker/digest.py", "worker/test_worker.py"],
+               "test": "worker/test_worker.py", "next": "Add cost_per_accepted(rows) and its unit tests."}   # Q58's shape
+        ok, why = SP.check(sub, lines, tests)
+        self.assertIsNone(why)
+        self.assertEqual(ok["files"], ["worker/digest.py"])                     # the test stays the test, not a file
+        self.assertEqual(ok["test"], "worker/test_worker.py")
+        only_test = dict(sub, files=["worker/test_worker.py"])                    # nothing but the test: still refused
+        self.assertEqual(SP.check(only_test, lines, tests)[1], "1 or 2 files")
+        big = dict(sub, files=["worker/big.py", "worker/test_worker.py"])        # a real over-long module: still refused
+        self.assertIn("too long", SP.check(big, lines, tests)[1])
+        lines2 = dict(lines, **{"worker/ledger2.py": 100})                       # review: the count boundary, [a, b, test]
+        two = dict(sub, files=["worker/digest.py", "worker/ledger2.py", "worker/test_worker.py"])
+        self.assertEqual(SP.check(two, lines2, tests + ["worker/test_x.py"])[0]["files"], ["worker/digest.py", "worker/ledger2.py"])
+        other = dict(sub, files=["worker/digest.py", "worker/test_x.py"])         # review: a *different* test in files
+        self.assertIn("file not allowed", SP.check(other, lines, tests + ["worker/test_x.py"])[1])
+
     def test_candidates(self):
         import split as SP
         q = {"items": [{"id": "P1", "status": "open", "kind": "build", "value": "high"},
