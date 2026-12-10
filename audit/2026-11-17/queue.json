@@ -43487,7 +43487,7 @@
    "id": "R144",
    "title": "What published methods exist for statically extracting triggers, cross-references, and runtime status from GitHub Actions workflow files to support automated re",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K204",
    "generated_at": "2026-12-10T13:04:52Z",
@@ -43557,6 +43557,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48586836965",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48586836965",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-48586836965",
+     "at": "2026-12-10T16:02:41Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -43575,10 +43590,7 @@
       "comparing static workflow inspection versus runtime run status in DevOps"
      ]
     }
-   ],
-   "claimed_by": "worker-48586836965",
-   "claimed_at": "2026-12-10T15:58:58Z",
-   "lease_until": "2026-12-10T17:58:58Z"
+   ]
   },
   {
    "id": "K206",
