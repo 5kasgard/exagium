@@ -43251,7 +43251,7 @@
    "id": "K204",
    "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43325,16 +43325,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48552892856",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48552892856",
+     "edits": 0,
+     "why": [
+      "worker/test_workflow_guard.py rc 1"
+     ],
+     "worker": "worker-48552892856",
+     "at": "2026-12-10T13:17:51Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "1bae4c72e5c802ee",
-   "work_types_at": "2026-12-10T13:05:14Z",
-   "claimed_by": "worker-48552892856",
-   "claimed_at": "2026-12-10T13:08:18Z",
-   "lease_until": "2026-12-10T15:08:18Z"
+   "work_types_at": "2026-12-10T13:05:14Z"
   },
   {
    "id": "K205",
