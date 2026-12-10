@@ -43709,7 +43709,7 @@
    "id": "K208",
    "title": "Parse per-item proposal outputs into store rows (store/build.py)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43728,7 +43728,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py, add a function that reads the per-item proposal output files written by runner/proposals/peritem.py and returns one store row per item, using the same field names and canonical form as the other ingested sources. Leave it unused by the build for now. Add a known-answer test in store/test_store.py: a 2-item fixture file in the format peritem.py writes must parse to exactly the expected 2 rows, and a malformed line must be reported as skipped with its reason, not dropped silently.",
+   "next": "In store/build.py, add a function that reads the per-item proposal output files written by runner/proposals/peritem.py and returns one store row per item, using the same field names and canonical form as the other ingested sources. Leave it unused by the build for now. Add a known-answer test in store/test_store.py: a 2-item fixture file in the format peritem.py writes must parse to exactly the expected 2 rows, and a malformed line must be reported as skipped with its reason, not dropped silently. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -43768,6 +43768,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T18:46:38Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #471 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The function hardcodes split as \"dev\" even though each peritem.py file records its own split field, so it may write wrong rows, and the diff does not show that this matches the canon"
     }
    ],
    "work_types": {
