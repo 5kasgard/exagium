@@ -1360,5 +1360,16 @@ class TestAnomalyBaselineRule(unittest.TestCase):
             self.assertEqual(A.rule(dict(ok, **{k: v}))["verdict"], "fails")
         self.assertEqual(A.rule(dict(ok, pinned=False))["verdict"], "invalid")
 
+class PackagingCountRule(unittest.TestCase):
+    def test_each_verdict(self):
+        import packaging_count as P
+        self.assertEqual(P.rule({"folders": {}, "guard_edits": [], "probe_ok": True})["verdict"], "invalid")
+        self.assertEqual(P.rule({"folders": {"x": {"files": 1, "path_inserts": 0}}, "guard_edits": [],
+                                 "probe_ok": False})["verdict"], "no_install_path")
+        self.assertEqual(P.rule({"folders": {"x": {"files": 1, "path_inserts": 0}}, "guard_edits": [],
+                                 "probe_ok": True})["verdict"], "mapping_no_guard")
+        self.assertEqual(P.rule({"folders": {"x": {"files": 1, "path_inserts": 1}},
+                                 "guard_edits": ["worker/tier.py"], "probe_ok": True})["verdict"], "mapping_guard")
+
 if __name__ == "__main__":
     unittest.main()
