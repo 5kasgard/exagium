@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:50:51Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 11.2,
+ "usage": {
+  "queue_time": 0.313467895,
+  "prompt_tokens": 4221,
+  "prompt_time": 0.447369975,
+  "completion_tokens": 4908,
+  "completion_time": 10.380951266,
+  "total_tokens": 9129,
+  "total_time": 10.828321241,
+  "completion_tokens_details": {
+   "reasoning_tokens": 3971
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"P25\", \"why\": \"Core query engine over Gnomon ledger enables knowledge\u2011store implementation.\"},\n    {\"item\": \"P26\", \"why\": \"Provides query access to audit proven claims against the queue.\"},\n    {\"item\": \"P21\", \"why\": \"Extracts on\u2011demand graphs from the record via queries.\"},\n    {\"item\": \"Q89\", \"why\": \"Finds missing ledger entries by querying stored facts.\"},\n    {\"item\": \"Q64\", \"why\": \"Detects old records unreadable due to schema changes.\"},\n    {\"item\": \"Q93\", \"why\": \"Parses workflow evidence into structured rows for analysis.\"}\n  ],\n  \"2\": [\n    {\"item\": \"P25\", \"why\": \"Defines claim schema used by the Gnomon knowledge store.\"},\n    {\"item\": \"P26\", \"why\": \"Supplies claim definitions for audit of Gnomon parts.\"},\n    {\"item\": \"P23\", \"why\": \"Specifies claim types for volume\u2011based tracking.\"},\n    {\"item\": \"Q36\", \"why\": \"Validates claim bodies against the official schema.\"},\n    {\"item\": \"Q64\", \"why\": \"Identifies records that fail current schema validation.\"}\n  ],\n  \"3\": [\n    {\"item\": \"P25\", \"why\": \"MCP server exposes Gnomon store to external tools.\"},\n    {\"item\": \"P26\", \"why\": \"Provides API endpoint for audit queries over Gnomon data.\"}\n  ],\n  \"4\": [\n    {\"item\": \"P25\", \"why\": \"Python gateway gives safe access to the Rust core for integration.\"}\n  ],\n  \"5\": [\n    {\"item\": \"P23\", \"why\": \"Native checkers enforce exact claim validation without model reliance.\"},\n    {\"item\": \"Q36\", \"why\": \"Ensures arithmetic and factual claims meet deterministic checks.\"},\n    {\"item\": \"Q92\", \"why\": \"Verifies open findings without invoking models.\"}\n  ],\n  \"6\": [],\n  \"7\": [\n    {\"item\": \"K208\", \"why\": \"Parses per\u2011item proposal outputs into store rows.\"},\n    {\"item\": \"K209\", \"why\": \"Ingests proposal outputs and resets skipped counters.\"},\n    {\"item\": \"K219\", \"why\": \"Pure parsers for workflow evidence JSON.\"},\n    {\"item\": \"P44\", \"why\": \"Ingests missing store results and recomputes counts.\"},\n    {\"item\": \"P25\", \"why\": \"Turns raw transcripts/documents into Gnomon claims.\"},\n    {\"item\": \"P26\", \"why\": \"Feeds parsed proposals into the audit pipeline.\"},\n    {\"item\": \"Q93\", \"why\": \"Parses workflow evidence for evidence table generation.\"}\n  ],\n  \"8\": [\n    {\"item\": \"P25\", \"why\": \"Loads the Rust core library for Gnomon operations.\"},\n    {\"item\": \"Q96\", \"why\": \"Makes the measuring core installable via shared\u2011library loader.\"},\n    {\"item\": \"Q89\", \"why\": \"Accesses core to locate missing ledger entries.\"}\n  ],\n  \"9\": [],\n  \"10\": [\n    {\"item\": \"K135\", \"why\": \"Independently checks generated proofs against canonical representation.\"},\n    {\"item\": \"Q92\", \"why\": \"Verifies findings by re\u2011checking proofs without trusting core.\"},\n    {\"item\": \"Q93\", \"why\": \"Validates workflow evidence proofs for integrity.\"},\n    {\"item\": \"Q89\", \"why\": \"Confirms proof hashes match ledger entries.\"},\n    {\"item\": \"P25\", \"why\": \"Provides proof verification for the knowledge store.\"}\n  ],\n  \"11\": [\n    {\"item\": \"P42\", \"why\": \"Ranks problem kinds using headroom per unit of free compute.\"},\n    {\"item\": \"P22\", \"why\": \"Orders queue items by information\u2011per\u2011cost metric.\"}\n  ],\n  \"12\": [\n    {\"item\": \"Q74\", \"why\": \"Canonical JSON ensures stable hashes across field concatenations.\"},\n    {\"item\": \"Q89\", \"why\": \"Recomputes SHA\u2011256 hashes for ledger consistency checks.\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "992",
+  "x-ratelimit-remaining-tokens": "3407",
+  "x-ratelimit-reset-requests": "11m31.2s",
+  "x-ratelimit-reset-tokens": "34.447s"
+ },
+ "error": null
+}
