@@ -43846,7 +43846,7 @@
    "id": "K209",
    "title": "Ingest per-item proposal outputs in the build and clear their skipped count (store/build.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43935,13 +43935,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-10T20:21:38Z",
+     "worker": "worker-48638451854",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "c047b9c43ba1b138",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_at": "2026-12-10T18:36:23Z",
+   "claimed_by": "worker-48638451854",
+   "claimed_at": "2026-12-10T20:21:38Z",
+   "lease_until": "2026-12-10T22:21:38Z"
   },
   {
    "id": "K210",
