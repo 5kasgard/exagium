@@ -45794,7 +45794,7 @@
    "id": "R152",
    "title": "What published evidence exists on GitHub Actions scheduled-cron lateness and missed runs, and on idempotent reconcile watchdog or external stateful-timer patter",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "generated_from": "Q102",
    "generated_at": "2026-12-10T22:01:47Z",
@@ -45836,16 +45836,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/485",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48657992008",
+     "edits": 2,
+     "why": [
+      "claims from text anyone can write (code): merged only by a person"
+     ],
+     "worker": "worker-48657992008",
+     "at": "2026-12-10T22:07:18Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "literature": 0.991
    },
    "work_types_key": "937339389d4f0042",
-   "work_types_at": "2026-12-10T22:02:02Z",
-   "claimed_by": "worker-48657992008",
-   "claimed_at": "2026-12-10T22:02:38Z",
-   "lease_until": "2026-12-11T00:02:38Z"
+   "work_types_at": "2026-12-10T22:02:02Z"
   },
   {
    "id": "K220",
