@@ -45315,6 +45315,38 @@
    },
    "work_types_key": "26b1a9165008b03a",
    "work_types_at": "2026-12-10T20:32:09Z"
+  },
+  {
+   "id": "R151",
+   "title": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences,",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K219",
+   "generated_at": "2026-12-10T20:50:17Z",
+   "research": {
+    "question": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, and how do projects typically scan repository text for workflow filename references while excluding the file's own path?",
+    "queries": [
+     "Python datetime fromisoformat ISO 8601 aware UTC standard library",
+     "GitHub Actions API workflow runs created_at timestamp format",
+     "Python scan text files for filename reference exclude own path example",
+     "Python unittest pure function datetime age days example"
+    ]
+   },
+   "touches": [
+    "research/cards/R151.md"
+   ],
+   "refs": [
+    "queue K219",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
