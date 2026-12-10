@@ -2266,3 +2266,49 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(I.net_by_group(numstat),
                          {"ops": {"added": 7, "removed": 1, "net": 6},
                           "core": {"added": 2, "removed": 0, "net": 2}})
+
+
+class ShadowSchedule(unittest.TestCase):
+    """K220: pure due-time and lateness core for the shadow scheduler."""
+
+    def test_due_times_15min_cron_one_hour(self):
+        import shadow_sched as SS
+        since = dt.datetime(2026, 1, 1, 12, 0, tzinfo=dt.timezone.utc)
+        until = dt.datetime(2026, 1, 1, 13, 0, tzinfo=dt.timezone.utc)
+        due = SS.due_times('*/15 * * * *', since, until)
+        self.assertEqual(len(due), 4)
+        self.assertEqual([d.minute for d in due], [0, 15, 30, 45])
+
+    def test_reconcile_met(self):
+        import shadow_sched as SS
+        due = [dt.datetime(2026, 1, 1, 12, 0, tzinfo=dt.timezone.utc)]
+        started = [dt.datetime(2026, 1, 1, 12, 1, tzinfo=dt.timezone.utc)]
+        now = dt.datetime(2026, 1, 1, 12, 30, tzinfo=dt.timezone.utc)
+        rec = SS.reconcile(due, started, now)
+        self.assertEqual(rec[0]['status'], 'met')
+        self.assertEqual(rec[0]['started'], started[0])
+
+    def test_reconcile_late(self):
+        import shadow_sched as SS
+        due = [dt.datetime(2026, 1, 1, 12, 0, tzinfo=dt.timezone.utc)]
+        started = [dt.datetime(2026, 1, 1, 12, 12, tzinfo=dt.timezone.utc)]
+        now = dt.datetime(2026, 1, 1, 12, 30, tzinfo=dt.timezone.utc)
+        rec = SS.reconcile(due, started, now)
+        self.assertEqual(rec[0]['status'], 'late')
+
+    def test_reconcile_missed(self):
+        import shadow_sched as SS
+        due = [dt.datetime(2026, 1, 1, 12, 0, tzinfo=dt.timezone.utc)]
+        started = []
+        now = dt.datetime(2026, 1, 1, 12, 20, tzinfo=dt.timezone.utc)
+        rec = SS.reconcile(due, started, now)
+        self.assertEqual(rec[0]['status'], 'missed')
+
+    def test_reconcile_idempotent(self):
+        import shadow_sched as SS
+        due = [dt.datetime(2026, 1, 1, 12, 0, tzinfo=dt.timezone.utc)]
+        started = [dt.datetime(2026, 1, 1, 12, 1, tzinfo=dt.timezone.utc)]
+        now = dt.datetime(2026, 1, 1, 12, 30, tzinfo=dt.timezone.utc)
+        rec1 = SS.reconcile(due, started, now)
+        rec2 = SS.reconcile(due, started, now)
+        self.assertEqual(rec1, rec2)
