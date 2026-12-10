@@ -42453,7 +42453,7 @@
   {
    "id": "K199",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -42546,6 +42546,14 @@
      "outcome": "decide_open",
      "from": "parked",
      "to": "open"
+    },
+    {
+     "at": "2026-12-10T09:00:14Z",
+     "worker": "experiment-dispatch",
+     "result": "experiment anomaly_baseline started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "experiment": {
