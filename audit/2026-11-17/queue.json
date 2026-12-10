@@ -45172,7 +45172,7 @@
    "id": "K217",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -45209,6 +45209,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-10T21:02:43Z",
+     "worker": "experiment",
+     "result": "experiment redo_arms: invalid: run() failed: Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/experiments/run_one.py\", line 39, in main\n    result = m.run()\n             ^^^^^^^\n  File \"/home/runner/work/exagium/exagium/experiments/redo_arms.py\", line 16, in run\n    recs = _records()\n           ^^^^^^^ (https://github.com/5kasgard/exagium/actions/runs/48646705089; router-runs experiments/redo_arms/48646705089)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {

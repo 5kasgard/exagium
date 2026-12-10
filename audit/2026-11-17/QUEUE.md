@@ -289,10 +289,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K213 | B3 |  | minor | medium | fix | Add the GPU ladder and per-run cost record in dispatch_experiments.py | Add a constant GPU_LADDER = ['kaggle_t4', 'modal_t4', 'modal_l4', 'modal_a10', 'modal_a100'] with per-second rates for the Modal entries (T4 0.000150, L4 0.000206, A10 0.000275, A100-40GB 0.000608), and Kaggle at 0. Add next_gpu(current) that returns the next rung up, or None at the top. Add gpu_cost_record(gpu, startup_s, run_s) returning {'gpu_type', 'billed_seconds' (startup plus run), 'usd' (billed seconds times rate, rounded to 6 places)}. Tests in worker/test_worker.py: the ladder order is cheapest first; next_gpu('modal_a10') is 'modal_a100' and next_gpu('modal_a100') is None; a Kaggle record costs 0.0 USD; a T4 run with 30 s startup and 90 s run gives 120 billed seconds and 0.0180 USD. | queue Q101; worker/split.py |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (2)
+## Escalated (a check failed; the next tier takes it) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
 | R147 | B3 |  | minor | medium | test | What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Mod | Worker job (research): literature card for K213. Why: Public pricing and billing rules define the rate table, ladder ordering, and whether startup seconds count toward billed cost. | queue K213; queue P27 (generator) |
 | R148 | B3 |  | minor | medium | test | What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneo | Worker job (research): literature card for K214. Why: Established qualification thresholds and ladder-style GPU assignment patterns will let the script mirror published eligibility logic without changing the dispatch path. | queue K214; queue P27 (generator) |
 
@@ -302,12 +303,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 |---|---|---|---|---|---|---|---|---|
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Scheduled (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
 
 ## Parked (159)
 
