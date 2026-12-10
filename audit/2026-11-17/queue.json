@@ -43243,7 +43243,7 @@
    "id": "K205",
    "title": "Ledger the decisions-probe model calls in the shared daily ledger, as review calls are",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-10T12:43:24Z",
@@ -43272,7 +43272,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T12:43:25Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.810; controls 0.995/0.002"
+    }
+   ]
   }
  ],
  "batches": [
