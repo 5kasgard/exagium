@@ -44738,7 +44738,7 @@
    "id": "K216",
    "title": "Fix the 20-item sample for the redo-loop arm test (measurement, no model calls)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -44766,7 +44766,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:16:43Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.839; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K217",
