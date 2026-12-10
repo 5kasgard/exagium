@@ -45009,7 +45009,7 @@
    "id": "K216",
    "title": "Fix the 20-item sample for the redo-loop arm test (measurement, no model calls)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -45067,6 +45067,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T20:51:12Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #481 merged; model: The diff adds a read-only measurement script and a rule() unit test matching the item's three cases, with no network, secrets, deletion, subprocess, or eval, and it changes nothing else; the test run itself is not shown in the diff, so that claim is unverified.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
