@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:55:56Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 4.07,
+ "usage": {
+  "queue_time": 0.175813236,
+  "prompt_tokens": 3894,
+  "prompt_time": 0.189379179,
+  "completion_tokens": 1722,
+  "completion_time": 3.6365623940000003,
+  "total_tokens": 5616,
+  "total_time": 3.825941573,
+  "completion_tokens_details": {
+   "reasoning_tokens": 797
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"P25\", \"why\": \"Provides Gnomon answer generation useful for testing it as the Forge's knowledge store\"},\n    {\"item\": \"K208\", \"why\": \"Produces JSON rows that can be parsed into store rows\"},\n    {\"item\": \"K209\", \"why\": \"Creates per\u2011item outputs compatible with the ingest pipeline\"}\n  ],\n  \"2\": [\n    {\"item\": \"P25\", \"why\": \"Bench for comparing own\u2011history labels, useful for store validation\"},\n    {\"item\": \"K208\", \"why\": \"Outputs structured labels that can be parsed\"},\n    {\"item\": \"K209\", \"why\": \"Feeds label data into the build ingest step\"}\n  ],\n  \"3\": [\n    {\"item\": \"P25\", \"why\": \"Runs multi\u2011invariant checks on ConvoMem, a core Gnomon feature\"},\n    {\"item\": \"K208\", \"why\": \"Generates invariant\u2011checking results suitable for parsing\"},\n    {\"item\": \"K209\", \"why\": \"Allows ingestion of invariant metrics into the store\"}\n  ],\n  \"4\": [\n    {\"item\": \"P25\", \"why\": \"Evaluates arm recall without model calls, testing Gnomon as a knowledge store\"},\n    {\"item\": \"K208\", \"why\": \"Creates ranking tables that can be parsed\"},\n    {\"item\": \"K209\", \"why\": \"Ingests arm\u2011level recall data into build\"}\n  ],\n  \"5\": [\n    {\"item\": \"P25\", \"why\": \"Bench for view\u2011level text extraction, relevant to Gnomon store usage\"},\n    {\"item\": \"K208\", \"why\": \"Outputs view windows that map to store rows\"},\n    {\"item\": \"K209\", \"why\": \"Feeds view data into the store ingestion step\"}\n  ],\n  \"6\": [\n    {\"item\": \"P25\", \"why\": \"Runs multi\u2011evaluation pipeline, useful for end\u2011to\u2011end Gnomon testing\"},\n    {\"item\": \"K208\", \"why\": \"Produces evaluation tables parsable by store code\"},\n    {\"item\": \"K209\", \"why\": \"Allows ingestion of multi\u2011eval results\"}\n  ],\n  \"7\": [\n    {\"item\": \"P25\", \"why\": \"Scores situation cues, a concrete Gnomon metric for the knowledge store\"},\n    {\"item\": \"K208\", \"why\": \"Generates cue\u2011coverage JSON for parsing\"},\n    {\"item\": \"K209\", \"why\": \"Enables storing cue scores\"}\n  ],\n  \"8\": [\n    {\"item\": \"P25\", \"why\": \"Aggregates session\u2011economy metrics, helpful for measuring Gnomon store behavior\"},\n    {\"item\": \"K208\", \"why\": \"Produces aggregated rows usable by the parser\"},\n    {\"item\": \"K209\", \"why\": \"Supports ingesting session\u2011level summaries\"}\n  ],\n  \"9\": [\n    {\"item\": \"P25\", \"why\": \"Tests whether view answers predict reader answers, a direct Gnomon store validation\"},\n    {\"item\": \"K208\", \"why\": \"Outputs F1 scores that can be parsed\"},\n    {\"item\": \"K209\", \"why\": \"Allows storing prediction metrics\"}\n  ],\n  \"10\": [\n    {\"item\": \"P25\", \"why\": \"Provides a baseline embedder for Gnomon, useful when evaluating store embeddings\"},\n    {\"item\": \"K208\", \"why\": \"Generates embedding vectors that can be parsed\"},\n    {\"item\": \"K209\", \"why\": \"Enables ingest of embedding results\"}\n  ],\n  \"11\": [\n    {\"item\": \"P25\", \"why\": \"Live loop benchmark exercises Gnomon memory, directly relevant to store testing\"},\n    {\"item\": \"K208\", \"why\": \"Produces live\u2011run logs parsable as rows\"},\n    {\"item\": \"K209\", \"why\": \"Feeds live loop outcomes into the store\"}\n  ],\n  \"12\": [\n    {\"item\": \"P25\", \"why\": \"Reach benchmark tests Gnomon query routing, key for knowledge\u2011store functionality\"},\n    {\"item\": \"K208\", \"why\": \"Outputs reach metrics suitable for parsing\"},\n    {\"item\": \"K209\", \"why\": \"Allows ingestion of reach results\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "991",
+  "x-ratelimit-remaining-tokens": "3976",
+  "x-ratelimit-reset-requests": "12m57.599s",
+  "x-ratelimit-reset-tokens": "30.18s"
+ },
+ "error": null
+}
