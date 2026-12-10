@@ -44996,6 +44996,72 @@
    },
    "work_types_key": "5b61ace601abda3a",
    "work_types_at": "2026-12-10T20:16:58Z"
+  },
+  {
+   "id": "R149",
+   "title": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and wha",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K215",
+   "generated_at": "2026-12-10T20:31:33Z",
+   "research": {
+    "question": "How do published workflow, code-review, and task-retry systems persist a reviewer's rejection reason into an item's subsequent state or next-step field, and what fallback conventions do they use when no reason is provided?",
+    "queries": [
+     "workflow system persist reviewer rejection reason next state",
+     "code review rejection reason propagated to task next field",
+     "task retry metadata audit trail rejection reason GitHub",
+     "human-in-the-loop workflow rejection fallback no reason",
+     "Stack Overflow best practice record rejection reason workflow state"
+    ]
+   },
+   "touches": [
+    "research/cards/R149.md"
+   ],
+   "refs": [
+    "queue K215",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K215. Why: This identifies established patterns for embedding rejection reasons into task state and handling missing reasons, directly guiding the implementation and tests for _redo_with_reason.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R150",
+   "title": "What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "Q101",
+   "generated_at": "2026-12-10T20:31:33Z",
+   "research": {
+    "question": "What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster than CPU execution, including startup overhead and tiered GPU pricing?",
+    "queries": [
+     "GPU versus CPU cost break-even billed per second cloud instances",
+     "profiling threshold for offloading numeric workloads to GPU",
+     "Kaggle free GPU quota versus paid Modal GPU pricing comparison",
+     "GPU porting benchmark startup overhead CuPy JAX PyTorch",
+     "GPU result tolerance versus CPU byte-for-byte reproducibility"
+    ]
+   },
+   "touches": [
+    "research/cards/R150.md"
+   ],
+   "refs": [
+    "queue Q101",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
