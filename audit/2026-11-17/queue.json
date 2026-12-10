@@ -44699,7 +44699,7 @@
    "id": "K214",
    "title": "Report GPU-qualifying items from the dispatch script without launching anything",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44784,6 +44784,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-10T21:12:26Z",
+     "worker": "worker-48648630728",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -44791,7 +44799,10 @@
     "analysis": 0.542
    },
    "work_types_key": "7e431e51720548a5",
-   "work_types_at": "2026-12-10T20:51:19Z"
+   "work_types_at": "2026-12-10T20:51:19Z",
+   "claimed_by": "worker-48648630728",
+   "claimed_at": "2026-12-10T21:12:26Z",
+   "lease_until": "2026-12-10T23:12:26Z"
   },
   {
    "id": "R147",
