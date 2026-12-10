@@ -20095,12 +20095,12 @@
    ],
    "split_tried": "2026-11-24T12:28:39Z",
    "work_types": {
-    "sandbox_or_workflow": 0.604,
-    "owner_action": 0.587,
-    "experiment": 0.315
+    "sandbox_or_workflow": 0.501,
+    "experiment": 0.428,
+    "owner_action": 0.379
    },
-   "work_types_key": "d164e2cf75938da5",
-   "work_types_at": "2026-12-09T12:54:09Z"
+   "work_types_key": "0098eb2b34b259e6",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K62",
@@ -43833,8 +43833,8 @@
    "work_types": {
     "code_change": 0.989
    },
-   "work_types_key": "6185a0c8ebd3cb0a",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_key": "ea703886d3cad25f",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K209",
@@ -44015,10 +44015,10 @@
     }
    ],
    "work_types": {
-    "code_change": 0.982
+    "code_change": 0.984
    },
-   "work_types_key": "b7aa2dc6a373febd",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_key": "0519a5ab3c218c0d",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K211",
@@ -44140,10 +44140,10 @@
     }
    ],
    "work_types": {
-    "code_change": 0.987
+    "code_change": 0.991
    },
-   "work_types_key": "e414ab7b7a3c473e",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_key": "fd42d5bc040dadab",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "Q98",
@@ -44168,7 +44168,12 @@
    "filed_at": "2026-12-10T19:05:00Z",
    "blocked_by": [
     "P38"
-   ]
+   ],
+   "work_types": {
+    "experiment": 0.983
+   },
+   "work_types_key": "b71f5ab6da3670a0",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "Q99",
@@ -44196,7 +44201,12 @@
    ],
    "next": "Owner idea, to test before accepting: work should not stop at one pass/fail; let the system retry over as many steps as needed, change strategy when stuck, with the doer never also the reviewer or applier. Current state (queue.json 2026-12-11): tier.py MAX_REDOS=1; of 209 items whose first verdict was redo, 16 were later confirmed, 88 parked, 79 never got a second attempt; 81 of 199 tier-redone items carry no reviewer reason in `next` (the only field the coder sees). Outside evidence: most repair gains come in the first 3-4 rounds and loop design matters more than the model (arXiv 2607.05197); self-repair is bottlenecked by feedback quality, a stronger separate reviewer helps (2306.09896); retry beat plain resampling 85.3% vs 68.3% within 5 tries, but specific feedback was no better than generic guidance (2611.06863); models resist even near-perfect feedback, eased by changing strategy (2506.11930). Challenge: our reviewer is wrong sometimes (K191: 8 of 34 rejects refuted by tests), so a loop that trusts it can churn. TEST (rule fixed now): 20 code/experiment items rejected 2026-11-26..12-10, offline on free compute, no merge. Arm A = today (1 retry). Arm B = up to 4 rounds; each round the coder sees the reviewer's reason and the test output; after 2 failed rounds switch to the other coder model in router/slots.py and say the earlier approach was rejected. Final pass is judged NOT by the loop's reviewer but by the item's tests plus a run of experiments/<name>.py in the jail plus a reviewer of a third model family. Rule: B is adopted (MAX_REDOS raised, strategy switch added, reason always written into `next` head) if it reaches final pass on >=10 percentage points more items than A at <=4x A's free calls; else keep A and record the null. Separately fix regardless: a redo must always carry its reason where the coder reads it.",
    "filed_at": "2026-12-10T19:20:00Z",
-   "blocked_by": []
+   "blocked_by": [],
+   "work_types": {
+    "experiment": 0.974
+   },
+   "work_types_key": "f1a3216c66df69bf",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "Q100",
@@ -44219,7 +44229,12 @@
    ],
    "next": "Owner question: is a low pass rate a problem, or the system working through no's to reach yes's; and is a model the best tool for each step. Distinction to test: an INFORMATIVE no answers the item's question (an experiment ran and its rule said no) and is a result; a WASTED no is an attempt that never became valid (bad edit format, job did not finish, wrong files, missing import, off-topic sources) and says nothing about the question. First pass by keyword script (queue.json 2026-12-11): 573 failed/redo/resplit runs vs 193 successes; of the 286 the script could place: malformed or no edit 94, tests failed or did not run 63, logic bug 48, spec/scope 37, budget/infra 21, unsafe 11, stub 7, merge conflict 5; a sample of the other 287 showed mostly the same kinds (no draft, no accepted edit, guard files touched, off-topic research sources). Hypothesis: most no's are wasted, not informative. TEST (rule fixed now): classify all failed runs into informative / wasted-by-class with a free model, with 20 hand-labelled known-answer controls mixed in (classifier trusted only if >=17/20 controls right; else script + hand sample only). For each wasted class name the cheapest non-model fix (e.g. AST/structured patch application, pyflakes/ruff before review, job templates with required fields, retrieval relevance filter) and whether one exists in the repo already (code_job.static_problems covers missing imports). Rule: every wasted class >=10% of failed runs with a deterministic fix becomes a code item before any model swap; the KPI becomes cost per informative outcome (result or merged change), not pass rate. If informative no's are >=50% of failures, record that the pass rate is mostly the search working and close.",
    "filed_at": "2026-12-10T19:30:00Z",
-   "blocked_by": []
+   "blocked_by": [],
+   "work_types": {
+    "owner_action": 0.331
+   },
+   "work_types_key": "76ab445dd245002a",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "Q101",
@@ -44242,7 +44257,13 @@
    ],
    "next": "Owner: use the GPU's own strengths (parallel, matrix, numeric work) where it pays; billing is by time and GPU type, so those decide. Baseline (experiment.yml, last 36 completed runs, 2026-12-11): p50 3.0 min, p90 25.3, max 51.2; the long ones are Lean proof checks (CPU-bound symbolic search); 4 of 39 experiments/*.py do heavy numerics. So today nothing qualifies. Prices: GitHub CPU for a public repo $0; Kaggle $0 within a weekly GPU quota (about 30 h, shared with P34's prover runs); Modal per second by GPU, e.g. T4 $0.000150/s, L4 $0.000206/s, A10 $0.000275/s, A100-40GB $0.000608/s, H100 $0.001192/s, Starter credit $30/month (modal.com/pricing, fetched 2026-12-10). RULE (fixed now): (1) trigger: an experiment's CPU run exceeds 20 min or its run cap, AND a profile shows >=70% of its time in numeric code that can be batched. (2) port it (CuPy/JAX/torch kernels) and benchmark cheapest first: Kaggle T4 -> Modal T4 -> L4 -> A10 -> A100; step up only if the cheaper one misses the need. Cost per run = billed seconds INCLUDING start-up x rate. (3) the GPU result must match the CPU result within a tolerance written before the run; anything that must reproduce byte for byte (Q75) or counts CPU instructions stays on CPU. (4) adopt Kaggle if end-to-end time (queue + start + run) beats CPU; adopt paid Modal only if the CPU path cannot finish within its limits, and keep Modal under the $30 monthly credit; spend beyond it is owner-only: spend. (5) every GPU run logs GPU type, billed seconds and $ next to its result. Build: a script check in dispatch_experiments.py that flags qualifying items, plus the ledger fields; no GPU run until an item qualifies.",
    "filed_at": "2026-12-10T19:40:00Z",
-   "blocked_by": []
+   "blocked_by": [],
+   "work_types": {
+    "owner_action": 0.661,
+    "decision": 0.28
+   },
+   "work_types_key": "dfae681961fb2a0f",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "R145",
@@ -44283,7 +44304,12 @@
      "outcome": "accept",
      "result": "decision model p=0.996; controls 0.997/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.989
+   },
+   "work_types_key": "c7e0b699df972fd7",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "R146",
@@ -44324,7 +44350,12 @@
      "outcome": "accept",
      "result": "decision model p=0.991; controls 0.997/0.002"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.995
+   },
+   "work_types_key": "016d5be19427a249",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K212",
@@ -44364,7 +44395,12 @@
      "outcome": "accept",
      "result": "decision model p=0.917; controls 0.998/0.001"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.995
+   },
+   "work_types_key": "fc72d58755424d2c",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K213",
@@ -44404,7 +44440,12 @@
      "outcome": "accept",
      "result": "decision model p=0.738; controls 0.998/0.001"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.992
+   },
+   "work_types_key": "48f43b002863e933",
+   "work_types_at": "2026-12-10T19:34:22Z"
   },
   {
    "id": "K214",
