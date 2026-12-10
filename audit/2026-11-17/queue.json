@@ -42453,7 +42453,7 @@
   {
    "id": "K199",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -42554,6 +42554,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-10T09:01:15Z",
+     "worker": "experiment",
+     "result": "experiment anomaly_baseline: fails: too hard: gap or ci_low below the rule (https://github.com/5kasgard/exagium/actions/runs/48510064692; router-runs experiments/anomaly_baseline/48510064692)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "experiment": {
