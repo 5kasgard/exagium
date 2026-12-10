@@ -43069,6 +43069,78 @@
    },
    "work_types_key": "8b67d9c70e895bad",
    "work_types_at": "2026-12-10T09:00:09Z"
+  },
+  {
+   "id": "K203",
+   "title": "Q93a: pure keep/merge/archive rule for workflow evidence",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-10T11:59:09Z",
+   "code": {
+    "files": [
+     "worker/workflow_rule.py"
+    ],
+    "test": "worker/test_workflow_guard.py",
+    "context": [
+     "worker/workflow_guard.py"
+    ],
+    "new": [
+     "worker/workflow_rule.py"
+    ]
+   },
+   "touches": [
+    "worker/workflow_rule.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "next": "Create worker/workflow_rule.py (under 80 lines) with decide(ev) taking a dict {name, runs_14d, refs, open_items, job_shape, target} and returning 'archive', 'merge' or 'keep', applying the fixed rule in this order: merge when the job_shape matches a sibling and only target differs (the *-deploy.yml set); archive only when runs_14d == 0 AND refs is empty AND open_items is empty; keep otherwise. Add tests to worker/test_workflow_guard.py that check: an idle workflow with no refs and no item is 'archive'; an idle workflow with a .toml or dispatch-list ref is 'keep'; an idle workflow named by an open item is 'keep'; a deploy workflow with no refs and no runs is 'merge', not 'archive'; a busy workflow is 'keep'. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K204",
+   "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-10T11:59:09Z",
+   "code": {
+    "files": [
+     "worker/workflow_evidence.py"
+    ],
+    "test": "worker/test_workflow_guard.py",
+    "context": [
+     "worker/workflow_guard.py"
+    ],
+    "new": [
+     "worker/workflow_evidence.py"
+    ]
+   },
+   "touches": [
+    "worker/workflow_evidence.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "next": "Create worker/workflow_evidence.py (under 80 lines) with rows(workflow_files, run_fn, grep_fn, items_text) that returns one dict per workflow with name, triggers (from its 'on:' block), last_run (from run_fn(name), an injected gh api wrapper returning the latest run's created_at or None), refs (lines from grep_fn(name) over .toml files and the fabric/act/discord.js dispatch lists), and open_items (queue item ids whose text in items_text names the workflow), then calls worker/workflow_rule.decide on each row and prints a markdown table. Only stdlib; run_fn and grep_fn are injected so tests need no network. Add a test to worker/test_workflow_guard.py with fake run_fn and grep_fn over two fake workflows (one idle with no refs, one busy) and assert the table rows and calls. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
