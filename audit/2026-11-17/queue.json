@@ -44012,7 +44012,7 @@
    "id": "K211",
    "title": "Q93: pure keep/merge/archive verdict for one workflow row (archive branch and deploy trap)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -44102,13 +44102,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-10T19:29:14Z",
+     "worker": "worker-48628241539",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.987
    },
    "work_types_key": "e414ab7b7a3c473e",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_at": "2026-12-10T18:36:23Z",
+   "claimed_by": "worker-48628241539",
+   "claimed_at": "2026-12-10T19:29:14Z",
+   "lease_until": "2026-12-10T21:29:14Z"
   },
   {
    "id": "Q98",
