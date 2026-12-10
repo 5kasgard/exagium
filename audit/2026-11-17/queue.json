@@ -43693,7 +43693,7 @@
    "id": "K208",
    "title": "Parse per-item proposal outputs into store rows (store/build.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43729,13 +43729,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.874; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-10T18:36:58Z",
+     "worker": "worker-48618200070",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "6185a0c8ebd3cb0a",
-   "work_types_at": "2026-12-10T18:36:23Z"
+   "work_types_at": "2026-12-10T18:36:23Z",
+   "claimed_by": "worker-48618200070",
+   "claimed_at": "2026-12-10T18:36:58Z",
+   "lease_until": "2026-12-10T20:36:58Z"
   },
   {
    "id": "K209",
