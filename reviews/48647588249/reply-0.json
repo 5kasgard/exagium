@@ -1,0 +1,33 @@
+{
+ "t": "2026-12-10T21:06:56Z",
+ "engine": "openrouter",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "ok": true,
+ "status": 200,
+ "latency_s": 202.08,
+ "usage": {
+  "prompt_tokens": 4154,
+  "completion_tokens": 16000,
+  "total_tokens": 20154,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 15806,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": "{\"1\":[],\"2\":[{\"item\":\"P17\",\"why\":\"Machine-readable capability/history registry with digest checks to back the living capability map for the auditor.\"}],\"3\":[],\"4\":[],\"5\":[{\"item\":\"P20a\",\"why\":\"OrganSpec/OrganTrace/OrganRegistry plus liveness gate = worker cards with declared limits, measured outcomes, and a pre-call check.\"}],\"6\":[{\"item\":\"Q99\",\"why\":\"Bounded acquire->test->act->monitor->replan loop with separate roles under budget, instead of one retry.\"},{\"item\":\"K217\",\"why\":\"Adapt outward_loop as the tested multi-round redo-loop method for the redo_arms experiment.\"},{\"item\":\"K215\",\"why\":\"Replan/Monitor results carry the reviewer's reason into the item's next step under a frozen objective.\"}],\"7\":[",
+ "error": null
+}
