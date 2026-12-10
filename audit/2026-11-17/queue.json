@@ -43826,6 +43826,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T20:19:27Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #473 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model: The diff adds one local-file parser that is not called by the build, plus a known-answer and malformed-line test, touching only the two files the item names and staying well under 80 changed lines. It adds no network, secrets, deletion, subprocess or eval. I could not verify that unpack_peritem decodes the fixture to [1, 0] or that the field prefixes match the other sources, so those rema; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
