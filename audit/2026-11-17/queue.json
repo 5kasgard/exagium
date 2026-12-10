@@ -45095,7 +45095,7 @@
    "id": "K218",
    "title": "Q93: pure archive/merge/keep verdict for one workflow row (rule fixed, deploy trap as a reference)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45126,7 +45126,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:31:58Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.951; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K219",
