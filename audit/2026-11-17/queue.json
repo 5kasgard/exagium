@@ -45561,7 +45561,7 @@
    "id": "K219",
    "title": "Q93: pure parsers for workflow evidence (last run age from gh api JSON, reference scan of text)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45621,13 +45621,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-10T21:55:47Z",
+     "worker": "worker-48656739992",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "26b1a9165008b03a",
-   "work_types_at": "2026-12-10T20:32:09Z"
+   "work_types_at": "2026-12-10T20:32:09Z",
+   "claimed_by": "worker-48656739992",
+   "claimed_at": "2026-12-10T21:55:47Z",
+   "lease_until": "2026-12-10T23:55:47Z"
   },
   {
    "id": "R151",
