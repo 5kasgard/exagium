@@ -35689,7 +35689,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35781,6 +35781,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48513306545",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48513306545",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added file is 89 lines and exceeds the 65‑line limit (and total changed lines exceed the 80‑line cap)."
+     ],
+     "worker": "worker-48513306545",
+     "at": "2026-12-10T09:26:38Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -35802,10 +35817,7 @@
     "new": [
      "experiments/packaging_count.py"
     ]
-   },
-   "claimed_by": "worker-48513306545",
-   "claimed_at": "2026-12-10T09:20:37Z",
-   "lease_until": "2026-12-10T11:20:37Z"
+   }
   },
   {
    "id": "Q95",
