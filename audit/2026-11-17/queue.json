@@ -43318,7 +43318,7 @@
    "id": "K205",
    "title": "Ledger the decisions-probe model calls in the shared daily ledger, as review calls are",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-10T12:43:24Z",
@@ -43362,16 +43362,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/469",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48549075375",
+     "edits": 5,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48549075375",
+     "at": "2026-12-10T13:01:16Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "42a267040f7c392e",
-   "work_types_at": "2026-12-10T12:43:31Z",
-   "claimed_by": "worker-48549075375",
-   "claimed_at": "2026-12-10T12:46:46Z",
-   "lease_until": "2026-12-10T14:46:46Z"
+   "work_types_at": "2026-12-10T12:43:31Z"
   }
  ],
  "batches": [
