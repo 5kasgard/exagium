@@ -1,0 +1,15 @@
+FAILED: prop-48564516506-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 177, in main
+    model, val_acc = train_model(X_train, y_train, X_val, y_val, cfg, rng)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 146, in train_model
+    logits, hs = model.forward(Xb)
+                 ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 47, in forward
+    x_emb = self.emb[X[:, t]]  # (N, E)
+            ~~~~~~~~^^^^^^^^^
+IndexError: index 110 is out of bounds for axis 0 with size 65
+
