@@ -42407,7 +42407,7 @@
   {
    "id": "K199",
    "kind": "test",
-   "status": "parked",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -42505,6 +42505,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-10T08:47:07Z",
+     "worker": "claude-shift",
+     "result": "PR #459 merged by the Claude tier (6cd7a8cf1); experiment anomaly_baseline set; dispatch_experiments runs it and its pre-registered rule decides",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "experiment": {
