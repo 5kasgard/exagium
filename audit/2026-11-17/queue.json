@@ -44671,6 +44671,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T20:50:49Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #480 not merged: files a person merges, or not the item's own: worker/dispatch_experiments.py, worker/test_worker.py; model: The diff adds exactly the requested GPU_LADDER, rates, next_gpu, and gpu_cost_record with matching tests, and introduces no network access, secrets, file deletion, subprocess, or eval.; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
