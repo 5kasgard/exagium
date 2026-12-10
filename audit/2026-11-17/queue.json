@@ -43845,7 +43845,7 @@
    "id": "K210",
    "title": "P42 step 1a: new worker/aim.py with the fixed per-kind score (headroom, evaluability, contamination, our record, card cost)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -43914,16 +43914,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/472",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48620841374",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48620841374",
+     "at": "2026-12-10T18:55:55Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.982
    },
    "work_types_key": "b7aa2dc6a373febd",
-   "work_types_at": "2026-12-10T18:36:23Z",
-   "claimed_by": "worker-48620841374",
-   "claimed_at": "2026-12-10T18:50:09Z",
-   "lease_until": "2026-12-10T20:50:09Z"
+   "work_types_at": "2026-12-10T18:36:23Z"
   },
   {
    "id": "K211",
