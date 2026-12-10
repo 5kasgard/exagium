@@ -45090,6 +45090,79 @@
      "result": "decision model p=0.972; controls 0.993/0.002"
     }
    ]
+  },
+  {
+   "id": "K218",
+   "title": "Q93: pure archive/merge/keep verdict for one workflow row (rule fixed, deploy trap as a reference)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-10T20:31:56Z",
+   "code": {
+    "files": [
+     "worker/workflow_verdict.py"
+    ],
+    "test": "worker/test_workflow_guard.py",
+    "context": [
+     "worker/workflow_guard.py",
+     "worker/backlog.py"
+    ],
+    "new": [
+     "worker/workflow_verdict.py"
+    ]
+   },
+   "touches": [
+    "worker/workflow_verdict.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "next": "Create worker/workflow_verdict.py (under 80 lines) with def verdict(row) -> 'keep' | 'merge' | 'archive', reading row keys: runs_14d (int), refs (list of strings naming the workflow in code, .toml, or fabric/act/discord.js dispatch lists), open_items (list of queue item ids naming it, open or parked), deploy_path (bool: the only deploy path), shape_group (str or None: the same job shape differing only by target). Rule, exactly: archive only if runs_14d == 0 AND refs is empty AND open_items is empty AND deploy_path is false; merge if shape_group is set (the 7 *-deploy.yml share one group); keep otherwise. Add class VerdictRule to worker/test_workflow_guard.py with cases: idle with no refs and no items -> archive; idle with refs -> keep; idle with open item -> keep; idle deploy_path with no refs -> keep (deploy trap); recent run with shape_group -> merge; recent run no group -> keep. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K219",
+   "title": "Q93: pure parsers for workflow evidence (last run age from gh api JSON, reference scan of text)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-10T20:31:56Z",
+   "code": {
+    "files": [
+     "worker/workflow_evidence.py"
+    ],
+    "test": "worker/test_workflow_guard.py",
+    "context": [
+     "worker/backlog.py"
+    ],
+    "new": [
+     "worker/workflow_evidence.py"
+    ]
+   },
+   "touches": [
+    "worker/workflow_evidence.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "next": "Create worker/workflow_evidence.py (under 80 lines, stdlib only, no network) with two pure functions: def last_run_age_days(runs, now) where runs is the parsed JSON list from 'gh api repos/{repo}/actions/workflows/{id}/runs' (items with 'created_at' ISO strings in UTC) and now is an aware datetime; returns the age in days of the newest run, or None when the list is empty. And def referenced_by(name, texts) where texts is a dict of path -> file text and name is a workflow filename like 'counter.yml'; returns sorted paths whose text contains the name, excluding the workflow's own path '.github/workflows/' + name. Add class Evidence to worker/test_workflow_guard.py: empty runs -> None; newest of two runs gives the right day count; a text naming the file is returned; the file's own path is not returned. Run python3 -m unittest worker/test_workflow_guard.py.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
