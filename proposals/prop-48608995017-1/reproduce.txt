@@ -1,0 +1,9 @@
+FAILED: prop-48608995017-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 44, in main
+    assert np.all(X >= 0) and np.all(y >= 0), "unknown byte in training data"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unknown byte in training data
+
