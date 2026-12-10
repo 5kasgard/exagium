@@ -44533,6 +44533,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-10T20:19:44Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #479 not merged: files a person merges, or not the item's own: worker/dispatch_experiments.py, worker/test_worker.py; model: The function matches the spec: it qualifies only when the run exceeds 20 minutes or reaches its cap, and the share is at least 0.70, with None share returning False and a reason for each failure. The five requested tests are present with the specified expected results, and the diff changes nothing else (the import of dispatch_experiments in the test file is needed for the tests, though it; held for the Claude tier",
+     "outcome": "hold",
+     "from": "review",
+     "to": "review"
     }
    ],
    "work_types": {
