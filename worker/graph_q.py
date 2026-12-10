@@ -22,6 +22,7 @@ import argparse, ast, collections, json, os, subprocess, sys, warnings
 QUEUE = "audit/2026-11-17/queue.json"
 REGISTER = "audit/findings/register.jsonl"
 DEFAULT_MAX_BYTES = 2048   # same cap as shift_brief.py (2026-12-07 audit: ~500 tokens per answer)
+STDLIB = set(getattr(sys, "stdlib_module_names", ()))
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
 LIVE = lambda s: s not in ("done", "parked")
 
@@ -92,9 +93,12 @@ def imports(repo):
                 if m in by_mod:
                     deps.add(by_mod[m])
                 else:   # sibling import (scripts here put their own folder on sys.path, e.g. `import queue_ops as Q`)
-                    sib = f"{here}/{m.split('.')[0]}.py" if here else f"{m.split('.')[0]}.py"
-                    if sib in by_name.get(m.split(".")[0], ()):
+                    top = m.split(".")[0]
+                    sib = f"{here}/{top}.py" if here else f"{top}.py"
+                    if sib in by_name.get(top, ()):
                         deps.add(sib)
+                    elif len(by_name.get(top, ())) == 1 and top not in STDLIB:   # another folder put on sys.path
+                        deps.add(next(iter(by_name[top])))   # (fabric/mcp/forge_mcp.py -> worker/queue_ops.py, test 2026-12-11)
         deps.discard(f)
         out[f] = deps
     return out

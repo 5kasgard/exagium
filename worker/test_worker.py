@@ -1977,8 +1977,11 @@ class GraphQuery(unittest.TestCase):
             open(os.path.join(d, "worker", "a.py"), "w").write("import b\nfrom worker import c\nimport json\n")
             open(os.path.join(d, "worker", "b.py"), "w").write("")
             open(os.path.join(d, "worker", "c.py"), "w").write("x = '\\('\n")   # an invalid escape must not break the scan
+            os.makedirs(os.path.join(d, "fabric"))
+            open(os.path.join(d, "fabric", "m.py"), "w").write("import sys\nsys.path.insert(0, 'worker')\nimport b\nimport json\n")
             imp = self.G.imports(d)
         self.assertEqual(imp["worker/a.py"], {"worker/b.py"})   # `from worker import c` names a package, not c.py
+        self.assertEqual(imp["fabric/m.py"], {"worker/b.py"})   # a unique module name found through sys.path; json is stdlib
 
 if __name__ == "__main__":
     unittest.main()
