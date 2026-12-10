@@ -1,0 +1,34 @@
+{
+ "t": "2026-12-10T21:09:30Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 8.76,
+ "usage": {
+  "queue_time": 0.168998956,
+  "prompt_tokens": 4145,
+  "prompt_time": 0.131648371,
+  "completion_tokens": 3868,
+  "completion_time": 8.389689224,
+  "total_tokens": 8013,
+  "total_time": 8.521337595,
+  "prompt_tokens_details": {
+   "cached_tokens": 2816
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3018
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    { \"item\": \"P5c\", \"why\": \"Provides token\u2011F1 accuracy metric to evaluate cheapest accurate proposal.\" },\n    { \"item\": \"P42\", \"why\": \"Supplies answer\u2011quality scoring needed for headroom\u2011per\u2011compute calculations.\" },\n    { \"item\": \"P14\", \"why\": \"Offers a ready evaluator for cross\u2011hardware cost\u2011ranking experiments.\" }\n  ],\n  \"2\": [\n    { \"item\": \"P14\", \"why\": \"Generates the BEAM QA dataset used in hardware\u2011cost comparison runs.\" },\n    { \"item\": \"P25\", \"why\": \"Creates input files for Gnomon knowledge\u2011store benchmark.\" }\n  ],\n  \"3\": [\n    { \"item\": \"P42\", \"why\": \"Creates budgeted view files to measure performance under memory constraints.\" },\n    { \"item\": \"P14\", \"why\": \"Provides view\u2011budget data for hardware\u2011varying experiments.\" }\n  ],\n  \"4\": [\n    { \"item\": \"P42\", \"why\": \"Scores view\u2011budget outputs, enabling headroom analysis across compute budgets.\" },\n    { \"item\": \"P14\", \"why\": \"Produces per\u2011budget quality metrics for hardware ranking tests.\" }\n  ],\n  \"5\": [\n    { \"item\": \"P5c\", \"why\": \"Implements token\u2011F1 scoring for LoCoMo proposals, useful for cheap\u2011accurate checks.\" },\n    { \"item\": \"P42\", \"why\": \"Provides accuracy numbers for headroom calculations on LoCoMo tasks.\" },\n    { \"item\": \"P14\", \"why\": \"Allows uniform QA scoring across machines in three\u2011machine test.\" }\n  ],\n  \"6\": [\n    { \"item\": \"P14\", \"why\": \"Builds LoCoMo QA files needed for multi\u2011hardware evaluation.\" },\n    { \"item\": \"P25\", \"why\": \"Prepares dataset for Gnomon\u2011based knowledge\u2011store validation.\" }\n  ],\n  \"7\": [\n    { \"item\": \"Q92\", \"why\": \"Generates precise file/line counts to verify open findings against repository state.\" },\n    { \"item\": \"P44\", \"why\": \"Supplies inventory data to reconcile store debt counts.\" }\n  ],\n  \"8\": [],\n  \"9\": [\n    { \"item\": \"P20d\", \"why\": \"World definitions can encode work\u2011shaping policies for splitting oversized tasks.\" },\n    { \"item\": \"P20e\", \"why\": \"Provides per\u2011world routing hints for parallel lane allocation.\" }\n  ],\n  \"10\": [\n    { \"item\": \"K210\", \"why\": \"Reuses card computation for per\u2011kind score in new worker/aim implementation.\" },\n    { \"item\": \"P20a\", \"why\": \"Creates statistical worker cards directly usable for declared limits.\" },\n    { \"item\": \"P20b\", \"why\": \"Provides difficulty/ability estimates for demand\u2011response modelling.\" },\n    { \"item\": \"P20c\", \"why\": \"Enables routing decisions based on card\u2011derived headroom.\" },\n    { \"item\": \"P20f\", \"why\": \"Can be extended to track drift probes per worker.\" }\n  ],\n  \"11\": [\n    { \"item\": \"P20b\", \"why\": \"Org planner models staffing and demand, fitting item\u2011response theory.\" },\n    { \"item\": \"P20c\", \"why\": \"Implements cascade routing using company hierarchy.\" },\n    { \"item\": \"P20d\", \"why\": \"Supports splitting tasks and hand\u2011offs via organisational policies.\" },\n    { \"item\": \"P20e\", \"why\": \"Facilitates parallel lane distribution across free workforce.\" },\n    { \"item\": \"P20f\", \"why\": \"Can host weekly drift\u2011probe scheduling within company schedule.\" }\n  ],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "988",
+  "x-ratelimit-remaining-tokens": "3401",
+  "x-ratelimit-reset-requests": "17m16.8s",
+  "x-ratelimit-reset-tokens": "34.492s"
+ },
+ "error": null
+}
