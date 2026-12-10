@@ -1,0 +1,9 @@
+FAILED: prop-48655923731-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 152, in <module>
+    main()
+  File "/w/train.py", line 47, in main
+    assert (X >= 0).all() and (y >= 0).all()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
