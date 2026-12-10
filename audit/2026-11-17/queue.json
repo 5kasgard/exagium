@@ -43560,7 +43560,7 @@
    "id": "K207",
    "title": "P42 step 1: fix the aim score and grow/prune rule in code before any scoring",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-10T13:51:17Z",
@@ -43591,7 +43591,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T13:51:20Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.186; controls 0.997/0.003"
+    }
+   ]
   }
  ],
  "batches": [
