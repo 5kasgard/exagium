@@ -44699,7 +44699,7 @@
    "id": "K214",
    "title": "Report GPU-qualifying items from the dispatch script without launching anything",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44761,6 +44761,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #482 not merged: files a person merges, or not the item's own: worker/dispatch_experiments.py, worker/test_worker.py; model verdict: reject; model: report_gpu only checks the first n dispatch candidates in todo rather than each experiment item as specified, and it calls Q.gpu_qualifies and Q.GPU_LADDER without "
+    },
+    {
+     "at": "2026-12-10T20:53:00Z",
+     "worker": "worker-48644704896",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -44768,7 +44776,10 @@
     "analysis": 0.542
    },
    "work_types_key": "7e431e51720548a5",
-   "work_types_at": "2026-12-10T20:51:19Z"
+   "work_types_at": "2026-12-10T20:51:19Z",
+   "claimed_by": "worker-48644704896",
+   "claimed_at": "2026-12-10T20:53:00Z",
+   "lease_until": "2026-12-10T22:53:00Z"
   },
   {
    "id": "R147",
