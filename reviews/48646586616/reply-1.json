@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T21:03:18Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 3.15,
+ "usage": {
+  "queue_time": 0.148666608,
+  "prompt_tokens": 3969,
+  "prompt_time": 0.495565491,
+  "completion_tokens": 1173,
+  "completion_time": 2.4430572,
+  "total_tokens": 5142,
+  "total_time": 2.938622691,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1102
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [],\n  \"2\": [],\n  \"3\": [],\n  \"4\": [],\n  \"5\": [],\n  \"6\": [],\n  \"7\": [],\n  \"8\": [],\n  \"9\": [],\n  \"10\": [],\n  \"11\": [],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "989",
+  "x-ratelimit-remaining-tokens": "3274",
+  "x-ratelimit-reset-requests": "15m50.4s",
+  "x-ratelimit-reset-tokens": "35.445s"
+ },
+ "error": null
+}
