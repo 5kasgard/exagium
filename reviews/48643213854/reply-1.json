@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:46:46Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 5.28,
+ "usage": {
+  "queue_time": 0.143931588,
+  "prompt_tokens": 3789,
+  "prompt_time": 0.16338788,
+  "completion_tokens": 2357,
+  "completion_time": 4.9081410739999995,
+  "total_tokens": 6146,
+  "total_time": 5.071528954,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1817
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"P26c\", \"why\": \"Provides routing logic usable for RabbitHole calibration router\"},\n    {\"item\": \"Q101\", \"why\": \"Mapping\u2011precision helps decide GPU vs CPU routing based on cost\"}\n  ],\n  \"2\": [\n    {\"item\": \"P26a\", \"why\": \"Master registry can be reused as per\u2011source survival ledger\"},\n    {\"item\": \"P26g\", \"why\": \"Tracks independent source claims via a central authority registry\"}\n  ],\n  \"3\": [],\n  \"4\": [\n    {\"item\": \"P26g\", \"why\": \"Ontology registry maps independent claim sources to concepts\"}\n  ],\n  \"5\": [],\n  \"6\": [\n    {\"item\": \"P9\", \"why\": \"Outward\u2011loop defines the monitor\u2011plan\u2011act cycle for free\u2011worker management\"}\n  ],\n  \"7\": [\n    {\"item\": \"Q101\", \"why\": \"Performance fabric selects GPU only when time/cost contracts satisfied\"},\n    {\"item\": \"K212\", \"why\": \"Pure GPU trigger rule can reuse performance\u2011fabric contract checks\"},\n    {\"item\": \"K213\", \"why\": \"Ladder cost recording aligns with performance portfolio accounting\"},\n    {\"item\": \"K214\", \"why\": \"GPU\u2011qualifying report leverages portfolio performance data\"},\n    {\"item\": \"P20c\", \"why\": \"Task demand routing uses performance contracts from this module\"}\n  ],\n  \"8\": [],\n  \"9\": [\n    {\"item\": \"Q95\", \"why\": \"Transactional store holds measured results for ops\u2011code vs performance indicator\"}\n  ],\n  \"10\": [\n    {\"item\": \"P9\", \"why\": \"Perpetual runtime supplies the resident scheduler for process\u2011manager loops\"},\n    {\"item\": \"P38\", \"why\": \"Helps address backlog by keeping work queued in persistent runtime\"}\n  ],\n  \"11\": [\n    {\"item\": \"Q101\", \"why\": \"Portfolio selection decides GPU routing based on measured headroom\"},\n    {\"item\": \"K212\", \"why\": \"GPU trigger rule can be implemented via portfolio contract checks\"},\n    {\"item\": \"K213\", \"why\": \"Portfolio records per\u2011run cost for GPU ladder\"},\n    {\"item\": \"K214\", \"why\": \"Reporting GPU\u2011qualified items uses portfolio selection data\"},\n    {\"item\": \"P20c\", \"why\": \"Task\u2011demand routing matches mechanisms in the portfolio\"}\n  ],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "995",
+  "x-ratelimit-remaining-tokens": "1596",
+  "x-ratelimit-reset-requests": "7m12s",
+  "x-ratelimit-reset-tokens": "48.03s"
+ },
+ "error": null
+}
