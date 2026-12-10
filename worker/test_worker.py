@@ -9,6 +9,7 @@ import doc_job as D  # noqa: E402
 import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
+import dispatch_experiments as DE  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2124,6 +2125,25 @@ class QualifiesRule(unittest.TestCase):
         two = self.rec(agree=29)
         self.assertFalse(tier.qualifies_pair([one]))
         self.assertTrue(tier.qualifies_pair([one, two]))
+
+
+class GpuQualifiesRule(unittest.TestCase):
+    """K212: the GPU trigger rule, as a pure function."""
+
+    def test_short_run_with_enough_numeric_time_is_false(self):
+        self.assertFalse(DE.gpu_qualifies(19, 60, 0.70)[0])
+
+    def test_long_run_with_low_numeric_share_is_false(self):
+        self.assertFalse(DE.gpu_qualifies(21, 60, 0.69)[0])
+
+    def test_long_run_with_enough_numeric_time_is_true(self):
+        self.assertTrue(DE.gpu_qualifies(21, 60, 0.70)[0])
+
+    def test_hitting_cap_with_high_share_is_true(self):
+        self.assertTrue(DE.gpu_qualifies(60, 60, 0.80)[0])
+
+    def test_missing_profile_is_false(self):
+        self.assertFalse(DE.gpu_qualifies(30, 60, None)[0])
 
 
 class ChooseModel(unittest.TestCase):
