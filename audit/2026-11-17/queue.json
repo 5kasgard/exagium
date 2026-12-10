@@ -44751,18 +44751,18 @@
    "id": "R147",
    "title": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Mod",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K213",
    "generated_at": "2026-12-10T20:16:11Z",
    "research": {
-    "question": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Modal and Kaggle, including whether instance startup or provisioning time is billable?",
+    "question": "Which published studies or technical reports list cloud hourly or per-second prices for NVIDIA T4, L4, A10, or A100 GPU instances?",
     "queries": [
-     "Modal GPU pricing per second T4 L4 A10 A100",
-     "Kaggle GPU pricing T4 free billing",
-     "cloud GPU startup time provisioning billable seconds",
-     "NVIDIA A100 40GB on-demand price per hour cloud",
-     "GPU instance cost ladder T4 L4 A10 A100 cheapest first"
+     "cloud GPU rental cost per hour A100 T4",
+     "A10G T4 L4 cloud instance price comparison",
+     "serverless GPU per-second billing cold start",
+     "GPU cloud cost study hourly rates LLM inference",
+     "cost-efficiency GPU instances AWS GCP pricing"
     ]
    },
    "touches": [
@@ -44808,13 +44808,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T20:50:26Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The three sources read are off-topic (an LLM scheduling paper, a deployment Q&A, and a 2022 cronjob thread) and none gives any price or billing rule, so the question needs narrowing to what published work can actually report."
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "d3f7b64483765375",
-   "work_types_at": "2026-12-10T20:16:58Z"
+   "work_types_at": "2026-12-10T20:16:58Z",
+   "research_history": [
+    {
+     "question": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Modal and Kaggle, including whether instance startup or provisioning time is billable?",
+     "queries": [
+      "Modal GPU pricing per second T4 L4 A10 A100",
+      "Kaggle GPU pricing T4 free billing",
+      "cloud GPU startup time provisioning billable seconds",
+      "NVIDIA A100 40GB on-demand price per hour cloud",
+      "GPU instance cost ladder T4 L4 A10 A100 cheapest first"
+     ]
+    }
+   ]
   },
   {
    "id": "R148",
