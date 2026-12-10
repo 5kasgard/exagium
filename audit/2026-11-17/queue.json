@@ -44325,6 +44325,102 @@
      "result": "decision model p=0.991; controls 0.997/0.002"
     }
    ]
+  },
+  {
+   "id": "K212",
+   "title": "Add the GPU trigger rule as a pure function in dispatch_experiments.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q101",
+   "generated_at": "2026-12-10T19:34:01Z",
+   "code": {
+    "files": [
+     "worker/dispatch_experiments.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/dispatch_experiments.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Add gpu_qualifies(cpu_minutes, run_cap_minutes, numeric_share) returning (bool, reason). It is true only when the CPU run exceeds 20 minutes or the run cap, AND numeric_share is at least 0.70 (the profile share of time in batchable numeric code). Otherwise it returns False with the failing condition as the reason. Add tests in worker/test_worker.py for these cases: 19 min with a 70% share is False; 21 min with a 69% share is False; 21 min with a 70% share is True; a run that hits its cap with a 80% share is True; a missing profile (None share) is False.",
+   "refs": [
+    "queue Q101",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K213",
+   "title": "Add the GPU ladder and per-run cost record in dispatch_experiments.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q101",
+   "generated_at": "2026-12-10T19:34:01Z",
+   "code": {
+    "files": [
+     "worker/dispatch_experiments.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/dispatch_experiments.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Add a constant GPU_LADDER = ['kaggle_t4', 'modal_t4', 'modal_l4', 'modal_a10', 'modal_a100'] with per-second rates for the Modal entries (T4 0.000150, L4 0.000206, A10 0.000275, A100-40GB 0.000608), and Kaggle at 0. Add next_gpu(current) that returns the next rung up, or None at the top. Add gpu_cost_record(gpu, startup_s, run_s) returning {'gpu_type', 'billed_seconds' (startup plus run), 'usd' (billed seconds times rate, rounded to 6 places)}. Tests in worker/test_worker.py: the ladder order is cheapest first; next_gpu('modal_a10') is 'modal_a100' and next_gpu('modal_a100') is None; a Kaggle record costs 0.0 USD; a T4 run with 30 s startup and 90 s run gives 120 billed seconds and 0.0180 USD.",
+   "refs": [
+    "queue Q101",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K214",
+   "title": "Report GPU-qualifying items from the dispatch script without launching anything",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q101",
+   "generated_at": "2026-12-10T19:34:01Z",
+   "code": {
+    "files": [
+     "worker/dispatch_experiments.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/dispatch_experiments.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In main(), after the existing ready/moot checks, call gpu_qualifies for each experiment item that carries a CPU minutes value, a run cap and a numeric share. Print one line per qualifying item (id, reason, and the first ladder rung from GPU_LADDER) and leave the dispatch path unchanged, so no GPU run starts. Test in worker/test_worker.py: with a fake queue holding one qualifying and one non-qualifying item, main's report names only the qualifying id and the dispatch list is the same as before the change.",
+   "refs": [
+    "queue Q101",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
