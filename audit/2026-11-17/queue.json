@@ -45320,7 +45320,7 @@
    "id": "R151",
    "title": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences,",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K219",
    "generated_at": "2026-12-10T20:50:17Z",
@@ -45346,7 +45346,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:50:19Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.918; controls 0.982/0.002"
+    }
+   ]
   }
  ],
  "batches": [
