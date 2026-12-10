@@ -44410,7 +44410,7 @@
    "id": "K214",
    "title": "Report GPU-qualifying items from the dispatch script without launching anything",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44436,7 +44436,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T19:34:08Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.852; controls 0.998/0.001"
+    }
+   ]
   }
  ],
  "batches": [
