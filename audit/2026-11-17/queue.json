@@ -44604,7 +44604,7 @@
    "id": "R147",
    "title": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Mod",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K213",
    "generated_at": "2026-12-10T20:16:11Z",
@@ -44631,7 +44631,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T20:16:14Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.987; controls 0.991/0.001"
+    }
+   ]
   },
   {
    "id": "R148",
