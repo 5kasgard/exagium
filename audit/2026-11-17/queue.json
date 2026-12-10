@@ -43074,7 +43074,7 @@
    "id": "K203",
    "title": "Q93a: pure keep/merge/archive rule for workflow evidence",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43104,7 +43104,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-10T11:59:12Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.974; controls 0.997/0.001"
+    }
+   ]
   },
   {
    "id": "K204",
