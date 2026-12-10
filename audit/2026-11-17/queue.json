@@ -45912,7 +45912,7 @@
    "id": "K220",
    "title": "Pure due-time and lateness core for the shadow scheduler",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-10T22:03:58Z",
@@ -45947,13 +45947,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.775; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-10T22:11:11Z",
+     "worker": "worker-48658984014",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "806f8cfb4b925a28",
-   "work_types_at": "2026-12-10T22:04:07Z"
+   "work_types_at": "2026-12-10T22:04:07Z",
+   "claimed_by": "worker-48658984014",
+   "claimed_at": "2026-12-10T22:11:11Z",
+   "lease_until": "2026-12-11T00:11:11Z"
   }
  ],
  "batches": [
