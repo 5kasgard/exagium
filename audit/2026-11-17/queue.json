@@ -35689,7 +35689,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "escalated",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35736,6 +35736,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-10T08:59:41Z",
+     "worker": "claude-shift",
+     "result": "draft rejected for length (run 48508589449); spec cut to under 65 lines plus a short test, inside the tier's 80-changed-line limit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
