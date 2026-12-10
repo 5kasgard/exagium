@@ -1,0 +1,12 @@
+FAILED: prop-48662411928-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 251, in <module>
+    main()
+  File "/w/train.py", line 239, in main
+    bias, ord_w, ord_v, cat_w, cat_v = train_model(X_train, y_train, ord_stats, cat_maps, cat_sizes, K, lr, EPOCHS, BATCH, L2, rng_train)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 178, in train_model
+    m[:] = beta1 * m + (1 - beta1) * d_ow[j]
+    ~^^^
+IndexError: too many indices for array: array is 0-dimensional, but 1 were indexed
+
