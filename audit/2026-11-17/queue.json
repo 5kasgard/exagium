@@ -43251,7 +43251,7 @@
    "id": "K204",
    "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43317,13 +43317,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-10T13:08:18Z",
+     "worker": "worker-48552892856",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "1bae4c72e5c802ee",
-   "work_types_at": "2026-12-10T13:05:14Z"
+   "work_types_at": "2026-12-10T13:05:14Z",
+   "claimed_by": "worker-48552892856",
+   "claimed_at": "2026-12-10T13:08:18Z",
+   "lease_until": "2026-12-10T15:08:18Z"
   },
   {
    "id": "K205",
