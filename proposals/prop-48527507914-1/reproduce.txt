@@ -1,0 +1,11 @@
+FAILED: prop-48527507914-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 225, in <module>
+    main()
+  File "/w/train.py", line 180, in main
+    dparams_gru, dx_emb = gru_backward(dh_seq, cache, params)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 86, in gru_backward
+    dWh_in += x.T @ dtanh
+ValueError: non-broadcastable output operand with shape (128,128) doesn't match the broadcast shape (16,128,128)
+
