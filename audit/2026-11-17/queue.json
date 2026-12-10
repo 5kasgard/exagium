@@ -44440,7 +44440,7 @@
    "id": "K212",
    "title": "Add the GPU trigger rule as a pure function in dispatch_experiments.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44473,13 +44473,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.917; controls 0.998/0.001"
+    },
+    {
+     "at": "2026-12-10T20:11:43Z",
+     "worker": "worker-48636987755",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "fc72d58755424d2c",
-   "work_types_at": "2026-12-10T19:34:22Z"
+   "work_types_at": "2026-12-10T19:34:22Z",
+   "claimed_by": "worker-48636987755",
+   "claimed_at": "2026-12-10T20:11:43Z",
+   "lease_until": "2026-12-10T22:11:43Z"
   },
   {
    "id": "K213",
