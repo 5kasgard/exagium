@@ -44599,6 +44599,71 @@
      "result": "decision model p=0.852; controls 0.998/0.001"
     }
    ]
+  },
+  {
+   "id": "R147",
+   "title": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Mod",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K213",
+   "generated_at": "2026-12-10T20:16:11Z",
+   "research": {
+    "question": "What are the publicly listed per-second on-demand prices and billing increment rules for NVIDIA T4, L4, A10, and A100 GPU instances across providers such as Modal and Kaggle, including whether instance startup or provisioning time is billable?",
+    "queries": [
+     "Modal GPU pricing per second T4 L4 A10 A100",
+     "Kaggle GPU pricing T4 free billing",
+     "cloud GPU startup time provisioning billable seconds",
+     "NVIDIA A100 40GB on-demand price per hour cloud",
+     "GPU instance cost ladder T4 L4 A10 A100 cheapest first"
+    ]
+   },
+   "touches": [
+    "research/cards/R147.md"
+   ],
+   "refs": [
+    "queue K213",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K213. Why: Public pricing and billing rules define the rate table, ladder ordering, and whether startup seconds count toward billed cost.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R148",
+   "title": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneo",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K214",
+   "generated_at": "2026-12-10T20:16:11Z",
+   "research": {
+    "question": "What published criteria and multi-level ladder policies determine GPU job qualification from CPU minutes, run caps, and numeric fair-share values in heterogeneous dispatch systems?",
+    "queries": [
+     "GPU job qualification criteria CPU minutes run cap fair share scheduler",
+     "heterogeneous dispatch GPU ladder rung promotion policy",
+     "CPU to GPU offloading decision estimated runtime resource cap",
+     "fair share numeric priority GPU scheduling literature"
+    ]
+   },
+   "touches": [
+    "research/cards/R148.md"
+   ],
+   "refs": [
+    "queue K214",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K214. Why: Established qualification thresholds and ladder-style GPU assignment patterns will let the script mirror published eligibility logic without changing the dispatch path.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
