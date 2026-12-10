@@ -43074,7 +43074,7 @@
    "id": "K203",
    "title": "Q93a: pure keep/merge/archive rule for workflow evidence",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43142,6 +43142,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48543845904",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48543845904",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The merge logic is oversimplified and does not verify that the job_shape matches a sibling with only the target differing, violating the specified rule"
+     ],
+     "worker": "worker-48543845904",
+     "at": "2026-12-10T12:23:52Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -43149,10 +43164,7 @@
     "analysis": 0.231
    },
    "work_types_key": "e0e8a2486abfcdce",
-   "work_types_at": "2026-12-10T11:59:21Z",
-   "claimed_by": "worker-48543845904",
-   "claimed_at": "2026-12-10T12:16:36Z",
-   "lease_until": "2026-12-10T14:16:36Z"
+   "work_types_at": "2026-12-10T11:59:21Z"
   },
   {
    "id": "K204",
