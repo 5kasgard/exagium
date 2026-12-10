@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:43:01Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 6.06,
+ "usage": {
+  "queue_time": 0.176404818,
+  "prompt_tokens": 3827,
+  "prompt_time": 0.196514915,
+  "completion_tokens": 2615,
+  "completion_time": 5.570613692,
+  "total_tokens": 6442,
+  "total_time": 5.767128607,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2204
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\"item\": \"K208\", \"why\": \"DocumentIR parses proposal outputs into store rows\"},\n    {\"item\": \"K209\", \"why\": \"DocumentIR ingests outputs and clears skipped counts\"}\n  ],\n  \"2\": [\n    {\"item\": \"K202\", \"why\": \"Drift monitor detects feature shifts for anomaly_scale experiment\"}\n  ],\n  \"3\": [\n    {\"item\": \"P20c\", \"why\": \"Ecology measures component contribution, adaptable for demand/ability modeling\"}\n  ],\n  \"4\": [\n    {\"item\": \"P20d\", \"why\": \"Specialist ecology handles quarantine/replacement for task shaping\"}\n  ],\n  \"5\": [\n    {\"item\": \"P26c\", \"why\": \"CalibrationCertificate/InstrumentRegistry implements calibration registry\"}\n  ],\n  \"6\": [\n    {\"item\": \"K71\", \"why\": \"Environment adapters manage external stateful packet\u2011pilot runs\"}\n  ],\n  \"7\": [\n    {\"item\": \"P7d\", \"why\": \"Coverage/commitment reports assess research evidence grades\"}\n  ],\n  \"8\": [\n    {\"item\": \"Q95\", \"why\": \"Evaluation boundary tracks ops code vs measured results\"}\n  ],\n  \"9\": [\n    {\"item\": \"K189\", \"why\": \"Executors give auditable external measurement for experiment records\"}\n  ],\n  \"10\": [\n    {\"item\": \"P26e\", \"why\": \"ExperimentPlanner selects discriminating tests, ready to reuse\"}\n  ],\n  \"11\": [\n    {\"item\": \"P5e\", \"why\": \"ExplanationStudy contracts enable staged, blinded proposal selection\"}\n  ],\n  \"12\": [\n    {\"item\": \"K208\", \"why\": \"Extraction bundles carve proposals into deterministic records\"},\n    {\"item\": \"K209\", \"why\": \"Extraction receipts ingest proposal outputs into the store\"}\n  ]\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "997",
+  "x-ratelimit-remaining-tokens": "2494",
+  "x-ratelimit-reset-requests": "4m19.2s",
+  "x-ratelimit-reset-tokens": "41.295s"
+ },
+ "error": null
+}
