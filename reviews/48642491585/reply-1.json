@@ -1,0 +1,31 @@
+{
+ "t": "2026-12-10T20:42:21Z",
+ "engine": "groq",
+ "model": "openai/gpt-oss-120b",
+ "ok": true,
+ "status": 200,
+ "latency_s": 4.09,
+ "usage": {
+  "queue_time": 0.195804588,
+  "prompt_tokens": 3893,
+  "prompt_time": 0.169054256,
+  "completion_tokens": 1671,
+  "completion_time": 3.630869617,
+  "total_tokens": 5564,
+  "total_time": 3.799923873,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1535
+  }
+ },
+ "finish": "stop",
+ "text": "{\n  \"1\": [\n    {\n      \"item\": \"K127\",\n      \"why\": \"Reusable math_equality_verifier can validate miniF2F proof statements\"\n    }\n  ],\n  \"2\": [\n    {\n      \"item\": \"P26c\",\n      \"why\": \"Calibration registry can be ported for heterogeneous experiment routing\"\n    }\n  ],\n  \"3\": [],\n  \"4\": [],\n  \"5\": [],\n  \"6\": [],\n  \"7\": [],\n  \"8\": [],\n  \"9\": [],\n  \"10\": [],\n  \"11\": [],\n  \"12\": []\n}",
+ "limits": {
+  "x-ratelimit-limit-requests": "1000",
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-remaining-requests": "998",
+  "x-ratelimit-remaining-tokens": "1347",
+  "x-ratelimit-reset-requests": "2m52.8s",
+  "x-ratelimit-reset-tokens": "49.897s"
+ },
+ "error": null
+}
