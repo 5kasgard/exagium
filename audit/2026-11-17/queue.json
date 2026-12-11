@@ -47955,6 +47955,53 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "S1-07",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [
+    "S1-04"
+   ],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:45:23Z",
+   "value": "high",
+   "title": "Tier: A/B arm with a free decision model (Kimi K3.1 Pro on NVIDIA) against Haiku, controls-gated (S1-F010)",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/slots.py",
+     "router/engines.py"
+    ],
+    "new": []
+   },
+   "next": "Add ARM_MODEL = ('nvidia', 'moonshotai/kimi-k3.1-pro') and arm(item_id) (sha256 parity, as code_job.arm). In drain_code, build a second ask for the arm with router slots.call(engines, *ARM_MODEL, prompt); run CODE_CONTROLS on each ask separately; an item whose arm is 'two' uses the candidate only if the candidate passed every control this run, else Haiku. Record 'model' with each code_prs entry. Why: the system's own ranking (fabric-data models.json, 2026-12-11) puts Kimi K3.1 Pro at 77 on engineering and coding, free on NVIDIA; Haiku 5.5 is outside the top 20 (below 70). On a published real-bug review benchmark (Qodo, 2026-10-12, 125 PRs) Kimi K3 scored F1 49.0% and Haiku 4.5 30.4%. Neither benchmark covers Haiku 5.5 or Kimi K3.1, and router/probe.py records NVIDIA Kimi K2.6 at 0/6 calls (2026-11-11..13), so reach is tested live by the controls, not assumed. Decision rule fixed before running: after >= 30 judged PRs per arm, keep the candidate for all items if its control pass rate is >= 95% and the share of its approvals later reverted or redone is not higher than Haiku's; otherwise drop the arm. Test: with a fake ask that fails one control, arm 'two' items use Haiku; with all controls passed they use the candidate; model is recorded.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F010",
+    "fabric-data models.json 2026-12-11",
+    "https://www.qodo.ai/blog/which-llm-should-review-your-code/"
+   ],
+   "touches": [
+    "worker/test_worker.py",
+    "worker/tier.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:45:24Z",
+     "worker": "claude-chat",
+     "result": "filed from S1-F010 by the Claude chat of 2026-12-12",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
