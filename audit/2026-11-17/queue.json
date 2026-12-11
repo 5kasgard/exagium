@@ -46125,7 +46125,7 @@
    "id": "K221",
    "title": "Q93: pure keep/merge/archive verdict function for one workflow row",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-11T04:27:37Z",
@@ -46170,16 +46170,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48713417727",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48713417727",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: Implementation order fails the merge_group test: it returns keep for idle <14 before checking merge, contradicting the spec and tests"
+     ],
+     "worker": "worker-48713417727",
+     "at": "2026-12-11T04:35:13Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "9377ece927585679",
-   "work_types_at": "2026-12-11T04:27:46Z",
-   "claimed_by": "worker-48713417727",
-   "claimed_at": "2026-12-11T04:28:20Z",
-   "lease_until": "2026-12-11T06:28:20Z"
+   "work_types_at": "2026-12-11T04:27:46Z"
   }
  ],
  "batches": [
