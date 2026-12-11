@@ -442,6 +442,15 @@ jobs:
           rc=0; python3 -I facts/check.py facts/register.json "$RUNNER_TEMP/fr/facts/status.json" || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           cd "$RUNNER_TEMP/fr" && git add facts/status.json && { git diff --cached --quiet || { git commit -qm "facts: check, run $GITHUB_RUN_ID (rc $rc)" && git push -q origin HEAD:worker-runs || echo "status push failed (next idle run retries)"; }; }
+      - name: no item was ready - settle parked items by rule (worker/drain.py; no model, no secret)
+        # S1-F014 (2026-12-12): every exit from "parked" on record came from a Claude shift or a chat; none automated.
+        # Rules, tests and the first plan: worker/drain.py, worker/test_backlog.py Drain. Owner rulings and wake
+        # conditions stay parked. Its own worktree: the generator's step adds $RUNNER_TEMP/gq unconditionally.
+        if: needs.claim.result == 'success' && needs.claim.outputs.item == ''
+        run: |
+          git fetch -q origin pilot/lgn-20261115 && git worktree add -q --detach "$RUNNER_TEMP/dq" FETCH_HEAD
+          python3 -I worker/drain.py "$RUNNER_TEMP/dq" --apply || echo "drain exit $? (next idle run retries)"
+          git worktree remove --force "$RUNNER_TEMP/dq" || true
       - name: no item was ready - file research questions for open items (P27 kind 1; free models; runs no model text)
         id: gen
         if: needs.claim.result == 'success' && needs.claim.outputs.item == ''

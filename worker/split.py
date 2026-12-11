@@ -234,7 +234,8 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         tried = set()
         for parent in candidates(q)[:MAX_PARENTS]:
             parts = RI.show(RI.rank(mods, parent["title"] + " " + parent.get("next", ""), 8))
-            hist = [f"- {k['id']} ({k['status']}): {k['title'][:120]}"
+            # a sub-item worker/drain.py closed is a failure, not done work: the prompt says "do not repeat a done one"
+            hist = [f"- {k['id']} ({'failed, closed' if (k.get('runs') or [{}])[-1].get('worker') == 'drain-script' else k['status']}): {k['title'][:120]}"
                     + (f" | last: {str((k.get('runs') or [{}])[-1].get('result') or '')[:200]}" if k.get("runs") else "")
                     for k in q["items"] if k.get("split_from") == parent["id"]]
             reply = ask(PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],

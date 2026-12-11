@@ -168,3 +168,54 @@ from test_context_econ import TestShiftBrief, TestCloseout, TestSessionMetrics  
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Drain(unittest.TestCase):
+    """S1-F014 (2026-12-12): machine-parked items settled by rule, no model; anything a person or Claude parked, owner
+    rulings, wake conditions and blockers of live items stay parked (independent review 2026-12-12)."""
+    def q(self):
+        def it(id, st, runs=(), **k):
+            return dict({"id": id, "status": st, "title": id, "next": "x", "runs": list(runs)}, **k)
+        tier = lambda out, res: {"worker": "tier-claude-haiku-5-5", "outcome": out, "result": res}
+        return {"items": [
+            it("P1", "open"), it("P2", "done"),
+            it("K1", "parked", [tier("resplit", "tier: failed after its retry, parked for a smaller split; last: too big")], split_from="P1"),
+            it("K2", "parked", [tier("resplit", "parked for a smaller split")], split_from="P2"),
+            it("K3", "parked", [{"worker": "generator", "outcome": "reject", "result": "decision model p=0.27"}], origin="generated"),
+            it("Q1", "parked", [], next="Parked 2026-11-18 (owner: build order first)"),
+            it("Q2", "parked", [tier("resplit", "x")], split_from="P1", parked_reason="owner-hold"),
+            it("K4", "parked", [tier("resplit", "parked for a smaller split")], split_from="P1"),
+            it("K5", "parked", [tier("park", "no live effect")]),
+            it("K6", "parked", [tier("resplit", "x")], split_from="GONE"),
+            it("K7", "open", [tier("resplit", "x")], split_from="P1"),
+            it("K8", "parked", [{"worker": "claude-shift", "outcome": "resplit", "result": "Re-cut under Q75 if an arm64 runner exists"}], split_from="P1"),
+            it("K9", "parked", [tier("resplit", "parked for a smaller split")], split_from="P1"),
+            it("K10", "open", blocked_by=["K9"])]}
+
+    def test_rules(self):
+        import drain as D
+        closes = dict(D.plan(self.q(), wake=lambda i: i["id"] == "K4"))
+        self.assertEqual(set(closes), {"K1", "K2", "K3"})       # failed children (live and done parent), a gate reject
+        self.assertIn("parent live", closes["K1"])
+        self.assertIn("too big", closes["K1"])                   # the failure stays on the closed item's own record
+        self.assertIn("parent done", closes["K2"])
+        # owner wording, owner parked_reason, a wake condition, no rule, no parent, not parked, a Claude-shift ruling,
+        # and K9, which the live K10 is blocked by
+        for kept in ("Q1", "Q2", "K4", "K5", "K6", "K7", "K8", "K9"):
+            self.assertNotIn(kept, closes)
+
+    def test_closes_go_through_the_table(self):
+        import transitions as T
+        self.assertEqual(T.next_status("parked", "decide_done"), "done")
+
+    def test_runs_isolated_with_nothing_to_close(self):
+        """Run as CI does (python3 -I, which implies -P): it must import its siblings and, with nothing to close, write nothing."""
+        import json, subprocess, tempfile
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as wt:
+            os.makedirs(os.path.join(wt, "audit/2026-11-17"))
+            json.dump({"items": [{"id": "P1", "status": "open", "title": "x", "next": "x", "runs": []}]},
+                      open(os.path.join(wt, "audit/2026-11-17/queue.json"), "w"))
+            r = subprocess.run([sys.executable, "-I", os.path.join(here, "drain.py"), wt, "--apply"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-600:])
+            self.assertEqual(json.loads(r.stdout)["closes"], 0)
