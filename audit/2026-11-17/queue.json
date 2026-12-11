@@ -49109,7 +49109,7 @@
    "id": "R154",
    "title": "What minimum correct-count thresholds and zero-wrong tolerances are used in published evaluations to adopt an automated question-answering arm over a grep basel",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K229",
    "generated_at": "2026-12-11T23:28:19Z",
@@ -49136,7 +49136,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-11T23:28:21Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.667; controls 0.991/0.002"
+    }
+   ]
   },
   {
    "id": "R155",
