@@ -47570,7 +47570,7 @@
    "id": "K226",
    "title": "Shadow scheduler: pure lateness of a started run against its due time",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47651,6 +47651,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T21:53:35Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #498 not merged: files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_shadow_sched.py; model: The diff adds only the two requested pure functions and a stdlib unittest file covering the specified cases, with no network, secrets, deletion, subprocess, or eval; it relies on an existing `_utc` helper that the item presumes is already present.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
