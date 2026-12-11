@@ -42974,7 +42974,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43082,8 +43082,19 @@
      "outcome": "decide_open",
      "from": "parked",
      "to": "open"
+    },
+    {
+     "at": "2026-12-11T17:41:25Z",
+     "worker": "worker-48838738000",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-48838738000",
+   "claimed_at": "2026-12-11T17:41:25Z",
+   "lease_until": "2026-12-11T19:41:25Z"
   },
   {
    "id": "K202",
