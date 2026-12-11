@@ -10,6 +10,22 @@ permissions:
   contents: write    # schedules.json status on the fabric-data branch only
 concurrency: {group: fabric-data, cancel-in-progress: false}
 jobs:
+  worker-alive:
+    # Liveness for the worker chain, on this hourly clock (forge-act's Cloudflare cron: hourly runs on time, 2026-12-11).
+    # 2026-12-11 17:44Z the worker's own chain step saw "a run already waiting" and stopped; no run started for 3 h 16 min
+    # until a person restarted it (run 48874635961). Nothing independent of the worker noticed (finding S1-F016).
+    # Starts one worker run when none was created in the last 30 minutes. No secret; it only reads runs and dispatches.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {actions: write, contents: read}
+    env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
+    steps:
+      - name: start the worker if no run was created in the last 30 minutes
+        run: |
+          if gh api "repos/$R/contents/worker/PAUSE?ref=main" >/dev/null 2>&1; then echo "paused: not starting the worker"; exit 0; fi
+          recent=$(gh api "repos/$R/actions/workflows/worker.yml/runs?per_page=20" -q '[.workflow_runs[] | select((now - (.created_at|fromdateiso8601)) < 1800)] | length')
+          if [ "$recent" -gt 0 ]; then echo "worker alive: $recent run(s) created in the last 30 minutes"; exit 0; fi
+          gh workflow run worker.yml -R "$R" --ref main && echo "::warning::no worker run in 30 minutes: started one (watchdog)" || { echo "::error::watchdog dispatch failed"; exit 1; }
   due:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
