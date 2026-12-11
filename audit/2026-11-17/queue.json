@@ -42935,7 +42935,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "parked",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43035,6 +43035,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T17:28:59Z",
+     "worker": "claude-shift",
+     "result": "reopened for one worker attempt under #488's repair round; rule in next",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ]
   },
