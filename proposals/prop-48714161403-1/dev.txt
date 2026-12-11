@@ -1,0 +1,9 @@
+FAILED: prop-48714161403-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    logits += T[j, Xb[:, j]]   # (B, 3)
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (3,) doesn't match the broadcast shape (64,3)
+
