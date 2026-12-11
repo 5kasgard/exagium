@@ -1,0 +1,13 @@
+FAILED: prop-48888203023-1 on text: train.py exited 1:
+Train size: 19200, Val size: 4800
+Traceback (most recent call last):
+  File "/w/train.py", line 197, in <module>
+    main()
+  File "/w/train.py", line 137, in main
+    loss, grads = loss_and_grad(Xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 111, in loss_and_grad
+    dx_pad = np.zeros((B, 16 + 2*pad, E_), dtype=np.float32)
+                                 ^^^
+NameError: name 'pad' is not defined
+
