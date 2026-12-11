@@ -48037,6 +48037,39 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R153",
+   "title": "What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "S1-04",
+   "generated_at": "2026-12-11T21:49:17Z",
+   "research": {
+    "question": "What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue events can be reliably joined to distributed ledger and call logs?",
+    "queries": [
+     "distributed job queue actor run ID event correlation pattern",
+     "queue event state transition from to actor naming best practice",
+     "event sourcing task queue join queue events to ledger call log",
+     "GitHub Actions run ID in queue event actor pattern",
+     "Stack Overflow distributed queue event correlation ID actor"
+    ]
+   },
+   "touches": [
+    "research/cards/R153.md"
+   ],
+   "refs": [
+    "queue S1-04",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
