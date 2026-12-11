@@ -49,19 +49,34 @@
   "tokens": 6203,
   "usd": 0.001498
  },
+ "groq": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "worker-48687801299": 1
+  },
+  "reserved": 1,
+  "runs": [
+   "worker-48687801299"
+  ],
+  "tokens": 0
+ },
  "nvidia": {
   "calls": 12,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-48686209951": 3
+   "propose-48686209951": 3,
+   "worker-48687801299": 2
   },
-  "reserved": 12,
+  "reserved": 14,
   "runs": [
    "propose-48679383761",
    "propose-48681561696",
    "propose-48683970937",
-   "propose-48686209951"
+   "propose-48686209951",
+   "worker-48687801299"
   ],
   "tokens": 156311
  },
