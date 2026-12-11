@@ -1,0 +1,9 @@
+FAILED: prop-48838901182-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 155, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    grads[1 + wi] = (patches.reshape(-1, w * E).T @ dconv_out_pre.reshape(-1, F)).T + L2 * conv_w[wi]
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (128,128) (128,2,64) 
+
