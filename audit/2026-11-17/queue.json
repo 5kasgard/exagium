@@ -48276,7 +48276,7 @@
    "id": "R153",
    "title": "What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue ",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "S1-04",
    "generated_at": "2026-12-11T21:49:17Z",
@@ -48318,16 +48318,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48885693086",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48885693086",
+     "edits": 0,
+     "why": [
+      "relevance filter failed: batch 2 of 5: controls wrong (answering 0.27, unrelated 0.00)"
+     ],
+     "worker": "worker-48885693086",
+     "at": "2026-12-11T22:13:02Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "7f0c8a08afd044b4",
-   "work_types_at": "2026-12-11T21:49:44Z",
-   "claimed_by": "worker-48885693086",
-   "claimed_at": "2026-12-11T22:09:28Z",
-   "lease_until": "2026-12-12T00:09:28Z"
+   "work_types_at": "2026-12-11T21:49:44Z"
   },
   {
    "id": "S1-08",
