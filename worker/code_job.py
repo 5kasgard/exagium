@@ -261,6 +261,51 @@ def static_problems(files, new):
     return out
 
 
+# The tier merges no PR over 80 changed lines (worker/tier.py MERGE_MAX_LINES, sourced there; test_worker checks the two
+# agree; tier imports this module, so the value is repeated, not imported). Measured 2026-12-11 on the 214 draft.json
+# artifacts with edits from 307 failed code runs (runs 44738246050..48638451854): 67 (31%) were over it; the reviewer
+# rejected 50 of those and approved 16 that the tier then had to refuse. Counting is exact, so a script does it before
+# any review call, and the existing repair round asks the coder to cut the change down.
+MAX_CHANGED = 80
+
+
+def changed_lines(files, new):
+    """Added plus deleted lines across the change, as GitHub counts them for the tier's merge gate. Lines split on '\\n'
+    only, with their ending kept, as git does (str.splitlines also splits on '\\r' and others and drops a missing final
+    newline). difflib's diff is not always minimal, so this can over-count a near-cap change but not under-count one
+    (review 2026-12-11: 13 over, 0 under in 300 random edits against git diff --numstat)."""
+    import difflib
+    lines = lambda s: re.findall(r"[^\n]*\n|[^\n]+$", s)
+    return sum(1 for p in sorted(new or {}) if new[p] != files.get(p, "")
+               for line in list(difflib.unified_diff(lines(files.get(p, "")), lines(new[p]), n=0))[2:]   # [2:]: the ---/+++ header
+               if line[:1] in "+-")
+
+
+def size_problem(files, new):
+    n = changed_lines(files, new)
+    return [f"the change is {n} changed lines; the merge gate takes at most {MAX_CHANGED}: keep only what the item's "
+            f"next step needs (shorter code, fewer and smaller tests)"] if n > MAX_CHANGED else []
+
+
+REVIEW_REPAIR = """{prompt}
+
+YOUR PREVIOUS REPLY:
+{reply}
+
+A REVIEWER OF ANOTHER MODEL FAMILY REJECTED IT FOR THIS REASON:
+{reason}
+
+If the reason is right, fix exactly that. Reply again with the complete corrected set of edit blocks, in the same form,
+and the NOTE line."""
+# Measured 2026-12-11 (same 307 failed runs): a reviewer rejection was the commonest end of a failed run (127, 41%), and
+# it ended the run: the reason reached the coder only on a later claim of the whole item, after a new lease, context and
+# queue round-trip (127 parked code items took a median of 7 runs each, 850 in all). One repair round in the same run is
+# a hypothesis to measure (draft.json "review_repair"), not a known fix: the separate roles stay (the coder never judges,
+# the reviewer never edits), and the repaired change still goes through the static check, a fresh review, the no-secrets
+# tests and the tier.
+REVIEW_REPAIRS = 1
+
+
 def arm(item_id):
     """Speculative drafts, measured (owner 2026-11-21: test every scaling shape where it could fit): items whose id hashes
     odd get a second draft from the next coder in the chain; the test job keeps whichever approved draft passes."""
@@ -308,6 +353,7 @@ def draft(out):
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
                 f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
+                size_problem(b["files"], n) if n else []) + (
                 [f"the edits change only the test file {b.get('test')}; the item needs the change itself in "
                  f"{', '.join(p for p in b['files'] if p != b.get('test'))}, with the test showing it"] if only_test else []) + (
                 [f"the edits add no test: add one to {b.get('test')} that fails on the current code and passes with the change"]
@@ -323,7 +369,7 @@ def draft(out):
                 e2, w2, n2, p2 = checked(fixed)
                 repaired = {"before": problems, "after": p2}
                 if e2 and len(p2) < len(problems):
-                    proposal, edits, why, new, problems = fixed, e2, w2, n2, p2
+                    proposal, edits, why, new, problems, d = fixed, e2, w2, n2, p2, d2   # d: the reply a later review repair shows
         review = None
         if edits and problems:   # still broken after the repair: not worth a review call, and not a change to land
             why = why + problems
@@ -333,6 +379,26 @@ def draft(out):
             review, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=item["next"][:1500], diff=dd[:20000]), ask, obj)
             if review is None:
                 fail.append("reviewer gave no usable reply")
+        review_repair = []
+        for _ in range(REVIEW_REPAIRS):
+            if not (edits and (review or {}).get("verdict") == "reject"):
+                break
+            reason = str(review.get("reason") or "")[:1500]
+            text = (d or {}).get("text") or ""
+            fixed, d3, t3 = slots.run("coder", REVIEW_REPAIR.format(prompt=b["prompt"], reply=text[-12000:], reason=reason),
+                                      ask, parse_reply)
+            tries += t3
+            step = {"reason": reason, "parsed": fixed is not None}
+            if fixed is not None:
+                e3, w3, n3, p3 = checked(fixed)
+                step["static"] = p3
+                if e3 and not p3:
+                    r3, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=item["next"][:1500],
+                                                                       diff=D.diff(b["files"], n3)[:20000]), ask, obj)
+                    step["verdict"] = (r3 or {}).get("verdict")
+                    if r3 is not None:   # the repaired draft replaces the first only when it passed the script and was reviewed
+                        proposal, edits, why, new, problems, review, d = fixed, e3, w3, n3, p3, r3, d3
+            review_repair.append(step)
         if not edits and proposal.get("edits") and problems:
             proposal = dict(proposal, edits=[])   # nothing that fails the static check reaches the test or land jobs
         alt = None
@@ -352,7 +418,7 @@ def draft(out):
                                                                          diff=D.diff(b["files"], n2)[:20000]), ask, obj)
                 alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2}
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
-                   "static": problems, "repair": repaired, "arm": arm(item["id"]), "alt": alt},
+                   "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0

@@ -2266,3 +2266,91 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(I.net_by_group(numstat),
                          {"ops": {"added": 7, "removed": 1, "net": 6},
                           "core": {"added": 2, "removed": 0, "net": 2}})
+
+
+class ReviewRepair(unittest.TestCase):
+    """2026-12-11: a reviewer rejection gets one repair round in the same run; an over-cap change is caught by script."""
+    def _bundle(self, out, item_id):
+        import code_job as C
+        files = {"pkg/m.py": "X = 1\n", "pkg/test_m.py": "import unittest\n"}
+        json.dump({"files": files, "test": "pkg/test_m.py", "prompt": "P",
+                   "item": {"id": item_id, "title": "Set X to 2", "next": "Set X to 2 and test it",
+                            "code": {"files": ["pkg/m.py"], "test": "pkg/test_m.py"}}},
+                  open(os.path.join(out, "bundle.json"), "w"))
+        self.assertEqual(C.arm(item_id), "one")
+
+    @staticmethod
+    def _block(path, old, new):
+        return f"<<<<<<< SEARCH {path}\n{old}\n=======\n{new}\n>>>>>>> REPLACE\n"
+
+    def _run(self, replies):
+        import code_job as C, slots
+        from unittest import mock
+        seq = iter(replies)
+        def fake(engines, pool, model, prompt):
+            return {"ok": True, "status": 200, "text": next(seq), "pool": pool, "model": model}
+        with tempfile.TemporaryDirectory() as out:
+            self._bundle(out, "K3")
+            with mock.patch.object(slots, "call", fake):
+                C.draft(out)
+            return json.load(open(os.path.join(out, "draft.json")))
+
+    def test_rejected_draft_is_repaired_and_reviewed_again(self):
+        first = self._block("pkg/m.py", "X = 1", "X = 3") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t3")
+        second = self._block("pkg/m.py", "X = 1", "X = 2") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t2")
+        d = self._run([first, '{"verdict": "reject", "reason": "X must be 2, not 3"}', second, '{"verdict": "approve", "reason": "ok"}'])
+        self.assertEqual(d["review"]["verdict"], "approve")
+        self.assertEqual([e["new"] for e in d["proposal"]["edits"]][0], "X = 2")
+        self.assertEqual(d["review_repair"][0]["reason"], "X must be 2, not 3")
+        self.assertEqual(d["review_repair"][0]["verdict"], "approve")
+
+    def test_approved_draft_gets_no_repair_round(self):
+        ok = self._block("pkg/m.py", "X = 1", "X = 2") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t")
+        d = self._run([ok, '{"verdict": "approve", "reason": "ok"}'])
+        self.assertEqual((d["review"]["verdict"], d["review_repair"]), ("approve", []))
+
+    def test_size_cap_is_the_tiers_and_counts_changed_lines(self):
+        import code_job as C, tier
+        self.assertEqual(C.MAX_CHANGED, tier.MERGE_MAX_LINES)
+        files = {"a.py": "x = 1\n"}
+        self.assertEqual(C.changed_lines(files, {"a.py": "x = 2\n"}), 2)
+        self.assertEqual(C.changed_lines({"b.py": ""}, {"b.py": "a\nb\nc\n"}), 3)
+        big = {"a.py": "x = 1\n" + "".join(f"y{i} = {i}\n" for i in range(81))}
+        self.assertEqual(C.size_problem(files, {"a.py": "x = 2\n"}), [])
+        self.assertIn("81 changed lines", C.size_problem(files, big)[0])
+        self.assertEqual(C.changed_lines({"a.py": "x = 1"}, {"a.py": "x = 1\n"}), 2)       # git: the line changes (no newline at end)
+        self.assertEqual(C.changed_lines({"a.py": "--a\nb\n"}, {"a.py": "b\n"}), 1)       # a deleted line that starts with --
+        self.assertEqual(C.changed_lines({"a.py": "a\rb\n"}, {"a.py": "a\rc\n"}), 2)      # '\r' is not a line break for git
+
+    def test_repaired_draft_rejected_again_keeps_the_second_and_its_reason(self):
+        first = self._block("pkg/m.py", "X = 1", "X = 3") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t3")
+        second = self._block("pkg/m.py", "X = 1", "X = 4") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t4")
+        d = self._run([first, '{"verdict": "reject", "reason": "not 3"}', second, '{"verdict": "reject", "reason": "not 4"}'])
+        self.assertEqual((d["review"]["reason"], d["proposal"]["edits"][0]["new"]), ("not 4", "X = 4"))
+
+    def test_repair_that_fails_the_script_keeps_the_first_draft(self):
+        first = self._block("pkg/m.py", "X = 1", "X = 3") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t3")
+        bad = self._block("pkg/m.py", "NOT THERE", "X = 2")
+        d = self._run([first, '{"verdict": "reject", "reason": "not 3"}', bad])
+        self.assertEqual((d["review"]["reason"], d["proposal"]["edits"][0]["new"]), ("not 3", "X = 3"))
+        self.assertTrue(d["review_repair"][0]["static"])
+
+    def test_review_repair_after_a_static_repair_shows_the_repaired_reply(self):
+        import code_job as C, slots
+        from unittest import mock
+        nodef = self._block("pkg/m.py", "X = 1", "X = undefined_name") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# a")
+        fixed = self._block("pkg/m.py", "X = 1", "X = 3") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# b")
+        final = self._block("pkg/m.py", "X = 1", "X = 2") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# c")
+        seq, prompts = iter([nodef, fixed, '{"verdict": "reject", "reason": "not 3"}', final, '{"verdict": "approve"}']), []
+        def fake(engines, pool, model, prompt):
+            prompts.append(prompt)
+            return {"ok": True, "status": 200, "text": next(seq)}
+        with tempfile.TemporaryDirectory() as out:
+            self._bundle(out, "K3")
+            with mock.patch.object(slots, "call", fake):
+                C.draft(out)
+            d = json.load(open(os.path.join(out, "draft.json")))
+        self.assertEqual(d["review"]["verdict"], "approve")
+        repair_prompt = prompts[3]
+        self.assertIn("X = 3", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
+        self.assertNotIn("undefined_name", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
