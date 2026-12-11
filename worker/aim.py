@@ -5,6 +5,7 @@ evaluable metric), so a kind is left for later rather than guessed. Otherwise it
 evaluability, cleanliness and our record (capped at 3), and divides by card cost so cheaper cards rank higher.
 """
 
+# Hypothesis, not measured: starting weights to be fitted against P42's results; do not treat as calibrated.
 WEIGHTS = {'headroom': 0.35, 'evaluable': 0.25, 'clean': 0.2, 'record': 0.1, 'card_cost': 0.1}
 
 
