@@ -46274,7 +46274,7 @@
    "id": "K222",
    "title": "Shadow scheduler: pure due-time generator for a daily or hourly slot spec",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T09:05:04Z",
@@ -46304,7 +46304,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T09:05:07Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.890; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
