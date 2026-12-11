@@ -47435,7 +47435,7 @@
    "id": "K224",
    "title": "P42 step 3: fixed grow/prune decision over the scored kinds",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47507,16 +47507,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/506",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48885254727",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48885254727",
+     "at": "2026-12-11T22:11:43Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "17b1106b3a7d5239",
-   "work_types_at": "2026-12-11T21:01:56Z",
-   "claimed_by": "worker-48885254727",
-   "claimed_at": "2026-12-11T22:05:52Z",
-   "lease_until": "2026-12-12T00:05:52Z"
+   "work_types_at": "2026-12-11T21:01:56Z"
   },
   {
    "id": "K225",
