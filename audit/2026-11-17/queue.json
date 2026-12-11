@@ -47515,7 +47515,7 @@
    "id": "K226",
    "title": "Shadow scheduler: pure lateness of a started run against its due time",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47581,16 +47581,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/498",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48876670097",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48876670097",
+     "at": "2026-12-11T21:16:20Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "04619b6bbd96609d",
-   "work_types_at": "2026-12-11T21:01:56Z",
-   "claimed_by": "worker-48876670097",
-   "claimed_at": "2026-12-11T21:13:38Z",
-   "lease_until": "2026-12-11T23:13:38Z"
+   "work_types_at": "2026-12-11T21:01:56Z"
   },
   {
    "kind": "fix",
