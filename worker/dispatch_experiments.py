@@ -23,7 +23,8 @@ def moot(q, i):
 def gpu_qualifies(cpu_minutes, run_cap_minutes, numeric_share):
     """K212: the GPU trigger rule, pure. A run belongs on a GPU only when it is long enough to amortise the
     transfer (over 20 minutes, or it has hit its own run cap) AND the machine profile says at least 70% of
-    its time is batchable numeric code. Returns (True, reason) or (False, the failing condition)."""
+    its time is batchable numeric code (both thresholds fixed in queue Q101's rule, 2026-12-11; hypotheses, not
+    measured). Returns (True, reason) or (False, the failing condition)."""
     if numeric_share is None:
         return False, "no machine profile (numeric share missing)"
     if cpu_minutes <= 20 and (run_cap_minutes is None or cpu_minutes < run_cap_minutes):
