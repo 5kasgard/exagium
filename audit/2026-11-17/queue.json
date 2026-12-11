@@ -42974,7 +42974,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43090,11 +43090,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/493",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48838738000",
+     "edits": 1,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48838738000",
+     "at": "2026-12-11T17:44:02Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-48838738000",
-   "claimed_at": "2026-12-11T17:41:25Z",
-   "lease_until": "2026-12-11T19:41:25Z"
+   ]
   },
   {
    "id": "K202",
