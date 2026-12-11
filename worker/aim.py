@@ -23,3 +23,20 @@ def score(k):
     r = min(k.get('record') or 0, 3) / 3
     weighted = h * WEIGHTS['headroom'] + e * WEIGHTS['evaluable'] + c * WEIGHTS['clean'] + r * WEIGHTS['record']
     return weighted / (1 + (k.get('card_cost') or 0))
+
+
+def count_beating(kind, results):
+    """Count measured results for a kind that beat the best-known bar (P5d rule: both controls must pass).
+
+    results: iterable of dicts with keys 'kind', 'bar', 'control_a', 'control_b'.
+    Returns 0 if kind not found or no records. A result missing its bar is not counted.
+    """
+    count = 0
+    for r in results:
+        if r.get('kind') != kind:
+            continue
+        if r.get('bar') is None:
+            continue
+        if r.get('control_a') and r.get('control_b'):
+            count += 1
+    return count

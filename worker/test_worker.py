@@ -10,6 +10,7 @@ import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
+import aim  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2480,3 +2481,28 @@ class ReviewRepair(unittest.TestCase):
         repair_prompt = prompts[3]
         self.assertIn("X = 3", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
         self.assertNotIn("undefined_name", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
+
+
+class AimCountBeatingTest(unittest.TestCase):
+    """K223: count_beating returns the number of measured results that beat the bar (both controls pass)."""
+
+    def test_two_beating_one_failing(self):
+        results = [
+            {'kind': 'test_kind', 'bar': 0.5, 'control_a': True, 'control_b': True},
+            {'kind': 'test_kind', 'bar': 0.5, 'control_a': True, 'control_b': True},
+            {'kind': 'test_kind', 'bar': 0.5, 'control_a': False, 'control_b': True},
+        ]
+        self.assertEqual(aim.count_beating('test_kind', results), 2)
+
+    def test_unknown_kind_returns_zero(self):
+        results = [
+            {'kind': 'other_kind', 'bar': 0.5, 'control_a': True, 'control_b': True},
+        ]
+        self.assertEqual(aim.count_beating('test_kind', results), 0)
+
+    def test_missing_bar_not_counted(self):
+        results = [
+            {'kind': 'test_kind', 'bar': None, 'control_a': True, 'control_b': True},
+            {'kind': 'test_kind', 'bar': 0.5, 'control_a': True, 'control_b': True},
+        ]
+        self.assertEqual(aim.count_beating('test_kind', results), 1)
