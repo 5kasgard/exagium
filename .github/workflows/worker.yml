@@ -522,6 +522,12 @@ jobs:
             head=$(gh api "repos/$R/commits/main" -q .sha 2>/dev/null)
             if [ "$st" = completed ] && [ "$co" = failure ] && [ -n "$head" ] && [ "$sha" != "$head" ]; then
               gh workflow run propose.yml -R "$R" --ref main && echo "propose: last run failed on ${sha:0:9}, main is now ${head:0:9}: restarted"
+            elif [ "$st" = completed ] && { [ "$co" = cancelled ] || [ "$co" = timed_out ]; }; then
+              # a job timeout ends the run as cancelled, not failure, so the branch above never saw it: run 48743623171's
+              # propose step hit its 45-min timeout at 09:13Z on 2026-12-11 and the chain sat 8 h. Restart on any commit: a
+              # timeout takes 45+ min (propose.yml timeout-minutes: 45), so this cannot loop faster than once per run. To stop
+              # the proposer, use runner/proposals/PAUSE (checked above), not a manual cancel.
+              gh workflow run propose.yml -R "$R" --ref main && echo "propose: last run $co on ${sha:0:9}: restarted"
             elif { [ "$st" = queued ] || [ "$st" = pending ] || [ "$st" = waiting ] || [ "$st" = requested ]; } && [ "${age:-0}" -ge 1800 ] 2>/dev/null; then
               # a run stuck before the queue never starts and never fails (2026-12-07 19:20Z run 47900089528, no jobs)
               gh workflow run propose.yml -R "$R" --ref main && echo "propose: newest run $st for ${age}s (stuck): restarted"
