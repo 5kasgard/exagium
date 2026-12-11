@@ -43686,7 +43686,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43817,6 +43817,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T21:03:00Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #493 not merged: model verdict: reject; model: The item's rule text is truncated at 'H2 if n', so the script's rule() cannot be checked against the pre-registered rule, and gen() is a rewrite that cannot be confirmed as a line-for-line copy of tasks/anomaly.generate from the diff alone.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
