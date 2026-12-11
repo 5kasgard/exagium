@@ -1,0 +1,9 @@
+FAILED: prop-48715868734-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    grad_emb[:, j, :] = grad_sum_e + 2.0 * emb[:, j, :] * grad_sum_sq[:, None]  # broadcast
+    ~~~~~~~~^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,64,8) into shape (64,8)
+
