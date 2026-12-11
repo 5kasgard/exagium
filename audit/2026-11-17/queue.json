@@ -48909,7 +48909,7 @@
    "id": "K228",
    "title": "Grep arm for the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -48937,7 +48937,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-11T23:10:57Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.872; controls 0.997/0.001"
+    }
+   ]
   },
   {
    "id": "K229",
