@@ -48092,7 +48092,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48113,7 +48113,7 @@
     ],
     "new": []
    },
-   "next": "_redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f\"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'.",
+   "next": "_redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f\"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "audit/findings/register.jsonl S1-F008"
    ],
@@ -48176,6 +48176,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-11T23:24:35Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
