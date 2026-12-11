@@ -11,6 +11,25 @@ import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
 
+
+class AimGrowPrune(unittest.TestCase):
+    """P42 step 3: fixed GROW/WATCH decision over the scored kinds."""
+
+    def test_zero_beating_after_prune_after_is_watch(self):
+        import worker.aim as A
+        d = A.decide_grow_prune({"a": 2.0, "b": 1.0}, {"b": [{"beating": 0}] * 3}, 3)
+        self.assertEqual(d["b"], "WATCH")
+
+    def test_kind_under_plan_limit_is_not_watched(self):
+        import worker.aim as A
+        d = A.decide_grow_prune({"a": 2.0, "b": 1.0}, {"b": [{"beating": 0}] * 2}, 3)
+        self.assertNotEqual(d["b"], "WATCH")
+
+    def test_top_ranked_kind_is_grow(self):
+        import worker.aim as A
+        d = A.decide_grow_prune({"a": 2.0, "b": 1.0}, {}, 3)
+        self.assertEqual(d["a"], "GROW")
+
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
