@@ -48593,7 +48593,7 @@
   {
    "id": "S1-08",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48683,6 +48683,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-11T23:24:38Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
