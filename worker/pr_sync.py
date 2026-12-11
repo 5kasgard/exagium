@@ -38,9 +38,15 @@ def pr_number(item):
     return int(m.group(1)) if m else None
 
 
+def watched(item):
+    """Items whose PR this job follows. Also a review item whose last move is a hold (held for the Claude tier before
+    2026-12-12): nothing else moved it once its PR was merged or closed (S1-F017 review, 2026-12-12)."""
+    return item.get("status") in WATCH or (item.get("status") == "review" and (item.get("runs") or [{}])[-1].get("outcome") == "hold")
+
+
 def decide(item, pr):
     """(outcome, reason) for one item given its PR's state {"number", "state", "merged", "sha"}, or None. Pure."""
-    if item.get("status") not in WATCH or not isinstance(pr, dict) or pr.get("number") != pr_number(item):
+    if not watched(item) or not isinstance(pr, dict) or pr.get("number") != pr_number(item):
         return None
     if pr.get("merged") is True:
         return "decide_done", f"PR #{pr['number']} merged to main as {str(pr.get('sha') or '')[:7]} (found by {ACTOR})"
@@ -66,7 +72,7 @@ def fetch(n, repo=None):
 def plan(q, get=fetch):
     out = []
     for i in q["items"]:
-        n = pr_number(i) if i.get("status") in WATCH else None
+        n = pr_number(i) if watched(i) else None
         pr = get(n) if n else None
         d = decide(i, pr) if pr else None
         if d:

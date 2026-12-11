@@ -59,6 +59,9 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines = [f"# Digest {t.strftime('%Y-%m-%d')} (facts by script, {hours} h to {Q.iso(t)})", "",
              f"## Queue: status changes ({len(changed)}, compared with {base})"]
     lines += [f"- {a}: {b} -> {c}. {d}" for a, b, c, d in changed] or ["- none"]
+    merges = owner_merges(q)
+    lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}; approved and tested, on paths only a person merges)"] + (
+        merges or ["- none"]) + [""] + lines[2:]
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
@@ -80,6 +83,23 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     open(os.path.join(out, "facts.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[:40]))
     return 0
+
+
+def owner_merges(q):
+    """The owner's one daily list (S1-F017, 2026-12-12): approved, tested PRs on paths only a person may merge, each with
+    the evidence the tier recorded. Items waiting on the owner whose last move is keyed-merge or guard-merge."""
+    import transitions as T
+    out = []
+    for i in q["items"]:
+        if i.get("status") != "waiting on the owner":
+            continue
+        r = (i.get("runs") or [{}])[-1]
+        cat = T.owner_only(r.get("result"))
+        if cat in ("keyed-merge", "guard-merge"):
+            pr = re.search(r"PR #(\d+)", str(r.get("result", "")))
+            out.append(f"- {i['id']} [{cat}] PR #{pr.group(1) if pr else '?'}: {i['title'][:100]} | "
+                       f"{str(r.get('result', ''))[len('owner-only: ' + cat + ': '):][:240]}")
+    return out
 
 
 def metrics(queue_wt, since, q):
