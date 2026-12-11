@@ -46120,6 +46120,42 @@
    },
    "work_types_key": "cbfaf016227d46eb",
    "work_types_at": "2026-12-11T01:30:09Z"
+  },
+  {
+   "id": "K221",
+   "title": "Q93: pure keep/merge/archive verdict function for one workflow row",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-11T04:27:37Z",
+   "code": {
+    "files": [
+     "worker/workflow_verdict.py"
+    ],
+    "test": "worker/test_workflow_guard.py",
+    "context": [
+     "worker/workflow_guard.py"
+    ],
+    "new": [
+     "worker/workflow_verdict.py"
+    ]
+   },
+   "touches": [
+    "worker/workflow_verdict.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "next": "Create worker/workflow_verdict.py (under 80 lines, stdlib only) with def verdict(row) -> (call, why), where row is a dict with keys: idle_days (int, or None if the workflow never ran), refs (int count of code and .toml/fabric/act/discord.js references), open_items (list of open or parked queue item ids that name the workflow), merge_group (str or None: the name shared by workflows with the same job shape that differ only by target), and sole_deploy (bool: true for a workflow that is the only path to a deploy). Rules in this order: if sole_deploy, return keep. If idle_days is not None and idle_days < 14, or refs > 0, or open_items is non-empty, the archive test fails. If idle_days is None or >= 14, and refs == 0, and open_items is empty, return archive. If merge_group is set, return merge. Otherwise return keep. The why string names the rule that fired. Add tests to worker/test_workflow_guard.py, in a new class WorkflowVerdict, with these cases: idle 20 days, no refs, no items, not sole deploy gives archive; idle 20 days with one ref gives keep; idle 3 days gives keep; never run (None), no refs, sole_deploy True gives keep; merge_group 'deploy' with idle 1 gives merge; an open item blocks archive. Run python3 -m unittest worker/test_workflow_guard.py and confirm it passes.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
