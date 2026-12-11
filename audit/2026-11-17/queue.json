@@ -48885,7 +48885,7 @@
    "id": "K227",
    "title": "Load the Forge's results into Gnomon claim format (glue, dev data only)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -48930,6 +48930,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48895672258",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48895672258",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added test uses subprocess and sys but does not import them, causing a runtime error, and the script assumes specific file paths that may not match the repository’s actual QUESTION.md listings."
+     ],
+     "worker": "worker-48895672258",
+     "at": "2026-12-11T23:22:32Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -48938,10 +48953,7 @@
     "data": 0.341
    },
    "work_types_key": "dd3219cb42d47cf1",
-   "work_types_at": "2026-12-11T23:11:08Z",
-   "claimed_by": "worker-48895672258",
-   "claimed_at": "2026-12-11T23:11:43Z",
-   "lease_until": "2026-12-12T01:11:43Z"
+   "work_types_at": "2026-12-11T23:11:08Z"
   },
   {
    "id": "K228",
