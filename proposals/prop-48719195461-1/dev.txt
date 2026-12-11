@@ -1,0 +1,9 @@
+FAILED: prop-48719195461-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    xb, yb = X_tr[idx], yb = y_tr[idx]
+    ^^^^^^
+ValueError: too many values to unpack (expected 2)
+
