@@ -48557,7 +48557,7 @@
   {
    "id": "S1-09",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48649,8 +48649,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-11T22:33:11Z",
+     "worker": "worker-48889633944",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-48889633944",
+   "claimed_at": "2026-12-11T22:33:11Z",
+   "lease_until": "2026-12-12T00:33:11Z"
   },
   {
    "id": "S1-10",
