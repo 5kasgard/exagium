@@ -49185,6 +49185,40 @@
      "result": "decision model p=0.695; controls 0.991/0.002"
     }
    ]
+  },
+  {
+   "id": "K230",
+   "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P31",
+   "generated_at": "2026-12-11T23:28:57Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/engines.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py, add judge_settle(item_ctx, ask, chosen) that asks the chosen model (ask is injected, so no network call in tests) and returns ('settle', 'keep' or 'redo') when the verdict is one of those two words and the model reply parses, otherwise ('escalate', reason). It must never settle on an unparsed or empty reply, and it must not call the paid engine. Add a class JudgeSettle to worker/test_worker.py with three cases: a fake ask returning a clean 'keep' gives ('settle','keep'); a fake ask returning prose with no verdict gives ('escalate', ...); a fake ask that raises gives ('escalate', ...). Run python3 -m unittest worker/test_worker.py and confirm all pass.",
+   "refs": [
+    "queue P31",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
