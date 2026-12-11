@@ -47964,7 +47964,7 @@
   },
   {
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48010,6 +48010,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/509",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48888185852",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48888185852",
+     "at": "2026-12-11T22:28:34Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -48017,10 +48032,7 @@
     "analysis": 0.425
    },
    "work_types_key": "2e07951883855473",
-   "work_types_at": "2026-12-11T21:49:44Z",
-   "claimed_by": "worker-48888185852",
-   "claimed_at": "2026-12-11T22:21:47Z",
-   "lease_until": "2026-12-12T00:21:47Z"
+   "work_types_at": "2026-12-11T21:49:44Z"
   },
   {
    "kind": "fix",
