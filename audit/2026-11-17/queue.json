@@ -47765,7 +47765,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -47786,7 +47786,7 @@
     ],
     "new": []
    },
-   "next": "In check(), add 'lane': 'auto' when tier.merge_allowed(p) is true for every path in files and the test, else 'owner'; in run(), copy it into the filed item's code dict as code['lane']. Add one sentence to PROMPT: 'Only experiments/<name>.py and experiments/test_experiments.py merge without a person; when the step is a measurement, prefer an experiment.' Why: 90 items were refused as 'files a person merges'; the splitter did not know. Test in class Split: a sub-item on experiments/x.py (new) with experiments/test_experiments.py gets lane 'auto'; one on worker/x.py gets 'owner'.",
+   "next": "In check(), add 'lane': 'auto' when tier.merge_allowed(p) is true for every path in files and the test, else 'owner'; in run(), copy it into the filed item's code dict as code['lane']. Add one sentence to PROMPT: 'Only experiments/<name>.py and experiments/test_experiments.py merge without a person; when the step is a measurement, prefer an experiment.' Why: 90 items were refused as 'files a person merges'; the splitter did not know. Test in class Split: a sub-item on experiments/x.py (new) with experiments/test_experiments.py gets lane 'auto'; one on worker/x.py gets 'owner'. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/split.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "audit/findings/register.jsonl S1-F001",
     "audit/notes/2026-12-12/merge-boundary-design.md"
@@ -47826,6 +47826,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T21:53:43Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #502 not merged: files a person merges, or not the item's own: worker/split.py, worker/test_worker.py; model verdict: reject; model: The item asks for the test in class Split, but the diff adds a new class SplitLane instead, so the change does not match the spec exactly."
     }
    ],
    "work_types": {
