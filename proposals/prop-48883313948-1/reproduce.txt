@@ -1,0 +1,9 @@
+FAILED: prop-48883313948-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 79, in main
+    exp_logits = z @ W_exp.transpose(1, 0, 2) + b_exp   # (B, K) @ (K, E, C) -> (B, E, C)
+                 ~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 4 is different from 1000)
+
