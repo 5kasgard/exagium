@@ -1,0 +1,10 @@
+FAILED: prop-48885801613-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    train_model(tr_X, tr_y, emb, W1, b1, W2, b2, rng, epochs, BATCH, LR, L2)
+  File "/w/train.py", line 66, in train_model
+    h += emb[j, xb[:, j]] @ W1
+ValueError: non-broadcastable output operand with shape (32,) doesn't match the broadcast shape (64,32)
+
