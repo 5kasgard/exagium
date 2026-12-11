@@ -49190,7 +49190,7 @@
    "id": "K230",
    "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-11T23:28:57Z",
@@ -49218,7 +49218,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T23:28:59Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.622; controls 0.996/0.003"
+    }
+   ]
   }
  ],
  "batches": [
