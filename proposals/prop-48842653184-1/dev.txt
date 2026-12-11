@@ -1,0 +1,6 @@
+FAILED: prop-48842653184-1 on text: train.py exited 1:
+  File "/w/train.py", line 156
+    dr_pre = (dh_tilde * (1 - h_tilde**2) * (h_prev * W_hh.T @ np.ones((B,1))?))  # Wait, need proper chain rule.
+                                                                             ^
+SyntaxError: invalid syntax
+

@@ -1,0 +1,9 @@
+FAILED: prop-48842653184-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    m, v = state[params.index(p)]
+                 ^^^^^^^^^^^^^^^
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+
