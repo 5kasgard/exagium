@@ -13,6 +13,22 @@ on:
 permissions:
   contents: read
 jobs:
+  workflow-audit:
+    # zizmor, a static auditor for GitHub Actions, on every workflow; fails on a finding the baseline does not have
+    # (tests/workflow_audit.py, tests/zizmor-baseline.json; S1-F015 follow-up, 2026-12-12). Deterministic on purpose:
+    # a gate must give the same answer twice. Offline: no network audits, no token. Pinned by hash like rfc8785 below.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: zizmor (pinned) against the baseline
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zv"
+          printf 'zizmor==1.33.1 --hash=sha256:49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151\n' > "$RUNNER_TEMP/zreq.txt"
+          "$RUNNER_TEMP/zv/bin/pip" install -q --only-binary=:all: --require-hashes -r "$RUNNER_TEMP/zreq.txt"
+          "$RUNNER_TEMP/zv/bin/zizmor" --offline --format json .github/workflows/ > "$RUNNER_TEMP/zz.json" || [ -s "$RUNNER_TEMP/zz.json" ]
+          python3 -I tests/workflow_audit.py "$RUNNER_TEMP/zz.json" tests/zizmor-baseline.json
   unit:
     runs-on: ubuntu-24.04
     defaults:
