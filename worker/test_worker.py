@@ -10,6 +10,7 @@ import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
+import aim as AIM  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -56,6 +57,29 @@ class ShadowDueTimes(unittest.TestCase):
         u = dt.timezone.utc
         t = dt.datetime(2024, 1, 1, tzinfo=u)
         self.assertEqual(self.due(("daily", 7, 30), t, t), [])
+
+
+class AimGrowPrune(unittest.TestCase):
+    """P42 step 3: fixed grow/prune decision over the scored kinds."""
+
+    @staticmethod
+    def _k(record=0, card_cost=1.0):
+        return {"headroom": 0.5, "evaluable": 0.5, "clean": 0.5, "record": record, "card_cost": card_cost}
+
+    def test_zero_beating_after_prune_after_is_watch(self):
+        # 2 plans, 0 beating results, limit is 2: pruned to WATCH.
+        out = AIM.decide_grow_prune({"a": self._k(record=0)}, {"a": [{"beating": 0}, {"beating": 0}]}, 2)
+        self.assertEqual(out.get("a"), "WATCH")
+
+    def test_under_plan_limit_is_not_pruned(self):
+        # 1 plan, limit is 2: not yet pruned even with zero beating results.
+        out = AIM.decide_grow_prune({"a": self._k(record=0)}, {"a": [{"beating": 0}]}, 2)
+        self.assertNotEqual(out.get("a"), "WATCH")
+
+    def test_top_ranked_kind_is_grow(self):
+        scores = {"good": self._k(record=3, card_cost=0.1), "bad": self._k(record=0, card_cost=1.0)}
+        out = AIM.decide_grow_prune(scores, {}, 1)
+        self.assertEqual(out.get("good"), "GROW")
 
 
 class GradeSampleChecks(unittest.TestCase):
