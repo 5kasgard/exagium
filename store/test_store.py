@@ -401,6 +401,21 @@ class Authors(unittest.TestCase):
                 db.close()
 
 
+class PerItem(unittest.TestCase):
+    def test_known_answer_and_malformed_line(self):
+        with tempfile.TemporaryDirectory() as r:
+            path = os.path.join(r, "peritem.json")
+            write(r, "peritem.json",
+                  '{"task":"optdigits","split":"dev","run_id":"7","candidate":"prop-2-0",'
+                  '"mean":0.5,"se":0.1,"ir_per_item":4,"n":2,"score_bits":"AQ=="}\nnot json\n')
+            rows, skipped = build.peritem_rows(path)
+            self.assertEqual(rows, [
+                ("7", "part:prop-2-0", "task:optdigits", "dev", 0, 1),
+                ("7", "part:prop-2-0", "task:optdigits", "dev", 1, 0),
+            ])
+            self.assertEqual(skipped, [(path + ":2", "malformed per-item line")])
+
+
 class SkippedReport(unittest.TestCase):
     def test_skipped_counts_by_source(self):
         with tempfile.TemporaryDirectory() as r:
