@@ -2177,6 +2177,11 @@ class ShadowSchedule(unittest.TestCase):
         r = S.reconcile([self.T], [], self.T + dt.timedelta(minutes=20))
         self.assertEqual(r[0]['status'], 'missed')
 
+    def test_a_skipped_slot_is_missed_not_late(self):
+        T2 = self.T + dt.timedelta(minutes=15)
+        r = S.reconcile([self.T, T2], [T2 + dt.timedelta(minutes=1)], self.T + dt.timedelta(minutes=40))
+        self.assertEqual([x['status'] for x in r], ['missed', 'met'])
+
     def test_two_calls_are_equal(self):
         args = ([self.T], [self.T + dt.timedelta(minutes=3)], self.T + dt.timedelta(minutes=5))
         self.assertEqual(S.reconcile(*args), S.reconcile(*args))

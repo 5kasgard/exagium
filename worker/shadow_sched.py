@@ -37,8 +37,12 @@ def reconcile(due, started, now, late_min=10, ok_min=2):
     grace, late, ok = (dt.timedelta(minutes=1), dt.timedelta(minutes=late_min),
                        dt.timedelta(minutes=ok_min))
     out = []
-    for T in due:
-        cand = [s for s in starts if s >= T - grace]
+    due = sorted(due)
+    for n, T in enumerate(due):
+        # a start belongs to one slot only: the window ends where the next slot's window begins, so a skipped
+        # slot is 'missed', not 'late' by the next slot's start (review 2026-12-11)
+        end = due[n + 1] - grace if n + 1 < len(due) else None
+        cand = [s for s in starts if s >= T - grace and (end is None or s < end)]
         s = min(cand) if cand else None
         if s is None:
             status = 'missed' if now > T + late else 'pending'
