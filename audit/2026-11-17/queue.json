@@ -46298,7 +46298,7 @@
    "id": "K222",
    "title": "Shadow scheduler: pure due-time generator for a daily or hourly slot spec",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T09:05:04Z",
@@ -46395,6 +46395,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T17:28:57Z",
+     "worker": "claude-shift",
+     "result": "PR #489 merged 50c2140b8 by the Claude shift: diff matches the spec; unit green; 228 worker tests OK on the combined main",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
