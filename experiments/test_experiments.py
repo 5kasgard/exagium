@@ -1371,5 +1371,15 @@ class RedoArmsRule(unittest.TestCase):
         self.assertEqual(R.rule(missing)["verdict"], "fails")
 
 
+class PackagingCountRule(unittest.TestCase):
+    def test_verdicts(self):
+        import packaging_count as P
+        base = {"folders": {"runner": {"files": 1, "path_inserts": 1}}}
+        self.assertEqual(P.rule({"folders": {}})["verdict"], "invalid")
+        self.assertEqual(P.rule(dict(base, probe_ok=False, guard_edits=[]))["verdict"], "no_install_path")
+        self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=[]))["verdict"], "mapping_no_guard")
+        self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=["worker/tier.py"]))["verdict"], "mapping_guard")
+
+
 if __name__ == "__main__":
     unittest.main()
