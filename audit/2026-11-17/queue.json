@@ -35686,7 +35686,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "parked",
+   "status": "open",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35801,6 +35801,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T17:29:02Z",
+     "worker": "claude-shift",
+     "result": "reopened for one worker attempt under #488's repair round; rule in next",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
