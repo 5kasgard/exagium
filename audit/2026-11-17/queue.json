@@ -48865,7 +48865,7 @@
    "id": "K227",
    "title": "Load the Forge's results into Gnomon claim format (glue, dev data only)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -48895,7 +48895,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-11T23:10:55Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.762; controls 0.997/0.001"
+    }
+   ]
   },
   {
    "id": "K228",
