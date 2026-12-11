@@ -47488,7 +47488,7 @@
    "id": "K225",
    "title": "P42 step 2a: script check that research-card quotes appear verbatim in their source",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47549,6 +47549,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T21:53:27Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #500 not merged: files a person merges, or not the item's own: worker/aim_cards.py, worker/test_worker.py; model: The diff adds only worker/aim_cards.py (21 lines, no network, secrets, deletion, subprocess, or eval) implementing check_quotes as specified, plus three tests covering the matching, altered, and whitespace-only cases, with no other changes.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
