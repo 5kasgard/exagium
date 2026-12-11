@@ -48998,7 +48998,7 @@
    "id": "K228",
    "title": "Grep arm for the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49041,6 +49041,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48897663081",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48897663081",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added test uses tempfile but does not import it, causing a NameError and failing the test suite."
+     ],
+     "worker": "worker-48897663081",
+     "at": "2026-12-11T23:31:22Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -49050,10 +49065,7 @@
     "experiment": 0.219
    },
    "work_types_key": "6512a86f60bfa6b1",
-   "work_types_at": "2026-12-11T23:11:08Z",
-   "claimed_by": "worker-48897663081",
-   "claimed_at": "2026-12-11T23:25:32Z",
-   "lease_until": "2026-12-12T01:25:32Z"
+   "work_types_at": "2026-12-11T23:11:08Z"
   },
   {
    "id": "K229",
