@@ -1,5 +1,5 @@
 """Offline tests for the P5 proposer's extractor and judge. Run: python3 -m unittest runner/proposals/test_proposals.py"""
-import json, os, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
@@ -445,6 +445,29 @@ class TestStagedAdaptiveAndStoreContext(unittest.TestCase):
         p = propose.prompt("text")
         self.assertIn("# Complementarity on dev from store/", p)
         self.assertIn("dev oracle (any-part-right):", p)
+
+
+class RollingVerdict(unittest.TestCase):
+    def board_token(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            for i, extra in enumerate(rows):
+                folder = os.path.join(d, f"r{i:04d}")
+                os.makedirs(folder)
+                rec = {"name": f"p{i}", "task": "t", "extract": "extracted", "extracted": True,
+                       "reproduced": True, "valid": False, "beats_linear": False, "run_id": i}
+                rec.update(extra)
+                json.dump(rec, open(os.path.join(folder, "result.json"), "w"))
+            judge.board(d)
+            text = open(os.path.join(d, "LEADERBOARD.md")).read()
+            return re.search(r"KEEP|SWITCH", text).group(0)
+
+    def test_rolling_verdict(self):
+        self.assertEqual(self.board_token([{}] * 1000), "SWITCH")
+        rows = [{}] * 1000
+        rows[500] = {"valid": True, "mean": 1.0, "se": 0.0, "ir_per_item": 10,
+                     "ir_per_item_with_startup": 11}
+        self.assertEqual(self.board_token(rows), "KEEP")
+        self.assertEqual(self.board_token([{}] * 999), "KEEP")
 
 
 if __name__ == "__main__":

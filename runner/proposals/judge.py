@@ -215,6 +215,13 @@ def board(d):
              f"(no other valid proposal at least as accurate within 1 SE and cheaper in whole-run Ir/item, startup "
              f"included; the marginal Ir/item is shown, not ranked).", "",
              f"Distinct designs: {distinct} (of {k} valid).", ""]
+    def _run_key(r):
+        v = r.get("run_id")
+        return (v is None, v if isinstance(v, (int, float)) else -1)
+    window = sorted(rs, key=_run_key)[-1000:]
+    hits = sum((r["name"] in fr) or bool(r.get("beats_bar")) for r in window)
+    verdict = "SWITCH" if len(window) >= 1000 and not hits else "KEEP"
+    lines += [f"Rolling (last 1000 proposals): {hits} on the front -> {verdict}", ""]
     if rc or prov:
         lines += [f"Scored before the whole-run count was recorded, on the front at the task's measured startup floor "
                   f"(marginal Ir/item plus the smallest startup cost measured on the task; front column 'rescore'): {len(rc)}"
