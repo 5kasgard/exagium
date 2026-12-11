@@ -2480,3 +2480,25 @@ class ReviewRepair(unittest.TestCase):
         repair_prompt = prompts[3]
         self.assertIn("X = 3", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
         self.assertNotIn("undefined_name", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
+
+
+class AimCardQuoteCheck(unittest.TestCase):
+    """K225: script check that card quotes appear verbatim in their source."""
+
+    def test_matching_quote_passes(self):
+        import aim_cards
+        card = {"a": 'The result was "measured accuracy of 90%".', "c": ""}
+        source = "We measured accuracy of 90% on the test set."
+        self.assertEqual(aim_cards.check_quotes(card, source), [])
+
+    def test_altered_quote_is_reported(self):
+        import aim_cards
+        card = {"a": 'The result was "measured accuracy of 91%".', "c": ""}
+        source = "We measured accuracy of 90% on the test set."
+        self.assertEqual(aim_cards.check_quotes(card, source), ["measured accuracy of 91%"])
+
+    def test_whitespace_differences_alone_do_not_fail(self):
+        import aim_cards
+        card = {"a": 'It says "accuracy    is 90%" here.', "c": ""}
+        source = "The accuracy is 90% on the test set."
+        self.assertEqual(aim_cards.check_quotes(card, source), [])
