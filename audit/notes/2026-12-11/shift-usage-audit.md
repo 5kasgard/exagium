@@ -15,3 +15,16 @@ to the Haiku tier, writes a SHIFT-METRICS first line. Q98 filed: can a free mode
 
 Measurement: one-shot scheduled task 2026-12-18 09:20 Brisbane with a pre-registered rule
 (keep if blank fires <= 1/7 and J per shift >= 2.0 with M share <= 20%); writes audit/notes/2026-12-18/shift-change-measure.md.
+
+## P38 measured (2026-12-11 ~00:30Z)
+- **Splitter output since PR #468:** 13 worker-sized sub-items (K208–K220), against 0 startable items in the 10 days
+  before the fix.
+- **Outcomes:**
+  - 1 merged (K216, PR #481);
+  - 1 PR in review;
+  - 4 code PRs held, because the Haiku tier may merge experiments only;
+  - 7 failed with "no accepted edit" (the Q100 waste class);
+  - 1 experiment invalid.
+- **Next bottleneck:** edits the worker cannot apply, and code PRs waiting for a merger.
+- **Proposed to the owner:** let the nightly shift land up to 5 held code PRs. It is not applied yet: changing the
+  scheduled task needs the owner's OK.
