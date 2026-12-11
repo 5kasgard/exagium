@@ -48557,7 +48557,7 @@
   {
    "id": "S1-09",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48657,11 +48657,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48889633944",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48889633944",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-48889633944",
+     "at": "2026-12-11T22:37:53Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-48889633944",
-   "claimed_at": "2026-12-11T22:33:11Z",
-   "lease_until": "2026-12-12T00:33:11Z"
+   ]
   },
   {
    "id": "S1-10",
