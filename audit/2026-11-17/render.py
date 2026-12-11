@@ -164,7 +164,16 @@ def unlocks(i, memo={}):
     return memo[i['id']]
 
 
-groups = [('Can run now', lambda i: i['status'] in ('open', 'in progress') and not open_blockers(i) and i['needs'] != 'the owner'),
+def job_type(i):
+    """The kinds of item a worker can claim: the same rule as worker/queue_ops.py job_type on main (S1-F003/F004,
+    2026-12-12). This page said 'Can run now (75)' while queue_ops.ready() could claim 0 of 95 open items; an item with
+    no executor now has its own group instead of hiding in that count. Must match queue_ops.job_type; the cross-stage
+    rule check (S1 program item 1, audit/notes/2026-12-12/system-findings.md) is to compare them."""
+    return 'doc' if i.get('targets') else 'research' if i.get('research') else 'code' if i.get('code') else None
+
+
+groups = [('Can run now', lambda i: i['status'] in ('open', 'in progress') and not open_blockers(i) and i['needs'] != 'the owner' and job_type(i)),
+          ('Open with no executor yet (its work type has no job a worker can run; see worker/classify.py)', lambda i: i['status'] in ('open', 'in progress') and not open_blockers(i) and i['needs'] != 'the owner' and not job_type(i)),
           ('Waiting on a blocker', lambda i: i['status'] in ('open', 'in progress', 'blocked') and open_blockers(i)),
           ('Review by the next tier (a worker result to confirm: no change, or a PR)', lambda i: i['status'] == 'review' and i['needs'] != 'the owner'),
           ('Escalated (a check failed; the next tier takes it)', lambda i: i['status'] == 'escalated' and i['needs'] != 'the owner'),
@@ -222,6 +231,8 @@ for name, pred in groups:
     rows = [i for i in items if i['id'] not in placed and pred(i)]
     rows.sort(key=lambda i: (i.get('priority', 99), -len(unlocks(i)), VALUE[i['value']], i['cost'], i['id']))
     if not rows:
+        if name == 'Can run now':   # always shown, 0 too: the dashboard and the Exagium connector read this count
+            out += [f'## {name} (0)', '', 'No open item has a job a worker can claim.', '']
         continue
     out += [f'## {name} ({len(rows)})', '', '| id | batch | unlocks | severity | value | kind | title | next | refs |', '|---|---|---|---|---|---|---|---|---|']
     for i in rows:
