@@ -44,3 +44,18 @@ Status: **design, for an independent security review and the owner.** This chang
 
 - Does any path run model-written code with keys that `_run_or_imported` cannot see? For example `python -m`, `runpy`, `importlib` with computed names, `subprocess` of a `.py` held in a variable, pytest collection, `conftest.py`, or `sitecustomize`.
 - Is "reach on the reviewed head" enough? Or must it also be computed on main after the merge, to catch a concurrent change that newly imports the file?
+
+## Security review result and decision (2026-12-12)
+
+**The independent security review rejected this design as written.** Its main finding was verified here:
+
+- **The reach scan misses files that keyed jobs really run.** `tests/test_workflows.py` `_run_or_imported` does not see `router/scrub_key.py`, `router/bench/grade.py`, `router/bench4/meter.py` or `store/query.py`. These are run with a key after being copied into `src/` or `$P`, or loaded dynamically. The review also lists Popen of `.py` files and relative imports.
+- **Why the current allowlist is still safe:** a blunt backstop. No privileged job may mention `experiments` at all.
+- **What the design would lose:** that backstop. It would also drop the guard files (`workflow_guard.CODE_GUARD`, `experiments/run_one.py`) from the refusals.
+- **TOCTOU:** reach is computed on a head that can sit on an old main, and strict status checks are off.
+
+**Decision, by the data:** keep the merge boundary as it is.
+
+- The 19 items it blocks are spread across about 8 folders. The review's safer variant (named folders plus the same blunt backstop) would therefore gain little.
+- S1-F001 is fixed by routing instead. The splitter labels each sub-item's landing lane with `tier.merge_allowed`. PRs that need the owner go to one batched, visible list instead of being re-split or held for Claude shifts.
+- The scan's blind spots are S1-F015. They are harmless while the allowlist stands, and must be fixed (with control cases added to `test_guard_controls`) before anyone widens it.
