@@ -46018,7 +46018,7 @@
    "id": "K220",
    "title": "Pure due-time and lateness core for the shadow scheduler",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-10T22:03:58Z",
@@ -46121,6 +46121,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T08:54:39Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #487 not merged: 86 changed lines (over 80); files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model verdict: reject; model: The diff adds about 86 changed lines (56 in shadow_sched.py plus 30 in test_worker.py), over the 80-line limit the item sets, so it does not meet the size requirement even though the logic looks plausible.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
