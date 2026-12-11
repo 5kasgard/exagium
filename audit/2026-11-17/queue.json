@@ -46269,6 +46269,42 @@
    },
    "work_types_key": "d41b9352cec13c65",
    "work_types_at": "2026-12-11T06:17:50Z"
+  },
+  {
+   "id": "K222",
+   "title": "Shadow scheduler: pure due-time generator for a daily or hourly slot spec",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-11T09:05:04Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/backlog.py"
+    ],
+    "new": [
+     "worker/shadow_sched.py"
+    ]
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/shadow_sched.py (under 80 lines, stdlib only) with due_times(spec, start, end): spec is either ('hourly', minute) or ('daily', hour, minute) in UTC; start and end are aware UTC datetimes; return the sorted list of aware UTC slot datetimes in [start, end). Read a naive time as UTC, as backlog.ts() does. Add class ShadowDueTimes to worker/test_worker.py with tests: an hourly spec over 3 h gives 3 slots; a daily 07:30 spec over 2 days gives 2 slots at 07:30 UTC; end is exclusive; start is inclusive; an empty range returns []. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
