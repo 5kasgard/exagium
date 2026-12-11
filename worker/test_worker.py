@@ -2177,6 +2177,28 @@ class ChooseModel(unittest.TestCase):
         self.assertEqual(tier.choose({"good": [good, good], "bad": [cheap_bad, cheap_bad]}), "good")
 
 
+class GpuLadder(unittest.TestCase):
+    """K213: GPU ladder order and per-run cost records."""
+
+    def test_ladder_order_is_cheapest_first(self):
+        self.assertEqual(DE.GPU_LADDER, ['kaggle_t4', 'modal_t4', 'modal_l4', 'modal_a10', 'modal_a100'])
+        self.assertEqual([DE.GPU_RATES[g] for g in DE.GPU_LADDER],
+                         sorted(DE.GPU_RATES[g] for g in DE.GPU_LADDER))
+
+    def test_next_gpu(self):
+        self.assertEqual(DE.next_gpu('modal_a10'), 'modal_a100')
+        self.assertIsNone(DE.next_gpu('modal_a100'))
+
+    def test_kaggle_costs_zero(self):
+        self.assertEqual(DE.gpu_cost_record('kaggle_t4', 30, 90)['usd'], 0.0)
+
+    def test_t4_record(self):
+        rec = DE.gpu_cost_record('modal_t4', 30, 90)
+        self.assertEqual(rec['gpu_type'], 'modal_t4')
+        self.assertEqual(rec['billed_seconds'], 120)
+        self.assertEqual(rec['usd'], 0.018)
+
+
 class RerankArmFaultIsolation(unittest.TestCase):
     """K115: one bad item in a multi-item run must not abort the rest of the arm run."""
 
