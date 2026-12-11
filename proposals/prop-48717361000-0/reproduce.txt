@@ -1,0 +1,9 @@
+FAILED: prop-48717361000-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 156, in <module>
+    main()
+  File "/w/train.py", line 115, in main
+    grad_conv_out = grad_flat.reshape(BATCH, NUM_FILTERS, OH, OW)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 14688 into shape (64,8,6,6)
+
