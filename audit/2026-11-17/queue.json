@@ -44557,7 +44557,7 @@
    "id": "K208",
    "title": "Parse per-item proposal outputs into store rows (store/build.py)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -44684,6 +44684,14 @@
      "outcome": "hold",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T21:13:26Z",
+     "worker": "claude-chat",
+     "result": "owner-only: keyed-merge: tier: PR #473 not merged: files a person merges (store/build.py, store/test_store.py); approved and held for the Claude tier before PR #496 replaced that hold with the owner list (S1-F017)",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
