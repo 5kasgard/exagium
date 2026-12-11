@@ -46274,7 +46274,7 @@
    "id": "K222",
    "title": "Shadow scheduler: pure due-time generator for a daily or hourly slot spec",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T09:05:04Z",
@@ -46311,13 +46311,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.890; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T09:05:51Z",
+     "worker": "worker-48750770012",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "77d2fce8cc4a68e3",
-   "work_types_at": "2026-12-11T09:05:15Z"
+   "work_types_at": "2026-12-11T09:05:15Z",
+   "claimed_by": "worker-48750770012",
+   "claimed_at": "2026-12-11T09:05:51Z",
+   "lease_until": "2026-12-11T11:05:51Z"
   }
  ],
  "batches": [
