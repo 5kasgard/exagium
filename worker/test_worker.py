@@ -9,6 +9,7 @@ import doc_job as D  # noqa: E402
 import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
+import shadow_sched as S  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2155,6 +2156,30 @@ class ChooseModel(unittest.TestCase):
         good = self.rec(cost=2.0)
         cheap_bad = self.rec(agree=26, cost=1.0)
         self.assertEqual(tier.choose({"good": [good, good], "bad": [cheap_bad, cheap_bad]}), "good")
+
+
+class ShadowSchedule(unittest.TestCase):
+    """K220: pure due-time and lateness core for the shadow scheduler."""
+    T = dt.datetime(2024, 1, 1, tzinfo=dt.timezone.utc)
+
+    def test_cron_every_15_minutes_over_one_hour(self):
+        self.assertEqual(len(S.due_times('*/15 * * * *', self.T, self.T + dt.timedelta(hours=1))), 4)
+
+    def test_start_one_minute_after_due_is_met(self):
+        r = S.reconcile([self.T], [self.T + dt.timedelta(minutes=1)], self.T + dt.timedelta(minutes=5))
+        self.assertEqual(r[0]['status'], 'met')
+
+    def test_start_twelve_minutes_after_due_is_late(self):
+        r = S.reconcile([self.T], [self.T + dt.timedelta(minutes=12)], self.T + dt.timedelta(minutes=15))
+        self.assertEqual(r[0]['status'], 'late')
+
+    def test_no_start_twenty_minutes_past_due_is_missed(self):
+        r = S.reconcile([self.T], [], self.T + dt.timedelta(minutes=20))
+        self.assertEqual(r[0]['status'], 'missed')
+
+    def test_two_calls_are_equal(self):
+        args = ([self.T], [self.T + dt.timedelta(minutes=3)], self.T + dt.timedelta(minutes=5))
+        self.assertEqual(S.reconcile(*args), S.reconcile(*args))
 
 
 class RerankArmFaultIsolation(unittest.TestCase):
