@@ -45986,7 +45986,7 @@
    "id": "K220",
    "title": "Pure due-time and lateness core for the shadow scheduler",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-10T22:03:58Z",
@@ -46058,16 +46058,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/487",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48688265620",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48688265620",
+     "at": "2026-12-11T01:21:26Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "806f8cfb4b925a28",
-   "work_types_at": "2026-12-10T22:04:07Z",
-   "claimed_by": "worker-48688265620",
-   "claimed_at": "2026-12-11T01:13:16Z",
-   "lease_until": "2026-12-11T03:13:16Z"
+   "work_types_at": "2026-12-10T22:04:07Z"
   }
  ],
  "batches": [
