@@ -15,6 +15,49 @@ ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "li
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
+class ShadowDueTimes(unittest.TestCase):
+    """K222: pure due-time generator."""
+
+    def due(self, spec, start, end):
+        import worker.shadow_sched as S
+        return S.due_times(spec, start, end)
+
+    def test_hourly_three_hours_three_slots(self):
+        u = dt.timezone.utc
+        start = dt.datetime(2024, 1, 1, tzinfo=u)
+        end = dt.datetime(2024, 1, 1, 3, tzinfo=u)
+        self.assertEqual(self.due(("hourly", 0), start, end),
+                         [dt.datetime(2024, 1, 1, h, tzinfo=u) for h in range(3)])
+
+    def test_daily_0730_two_days(self):
+        u = dt.timezone.utc
+        start = dt.datetime(2024, 1, 1, tzinfo=u)
+        end = dt.datetime(2024, 1, 3, tzinfo=u)
+        self.assertEqual(self.due(("daily", 7, 30), start, end),
+                         [dt.datetime(2024, 1, 1, 7, 30, tzinfo=u),
+                          dt.datetime(2024, 1, 2, 7, 30, tzinfo=u)])
+
+    def test_end_is_exclusive(self):
+        u = dt.timezone.utc
+        start = dt.datetime(2024, 1, 1, tzinfo=u)
+        end = dt.datetime(2024, 1, 1, 1, tzinfo=u)
+        self.assertEqual(self.due(("hourly", 0), start, end),
+                         [dt.datetime(2024, 1, 1, 0, tzinfo=u)])
+
+    def test_start_is_inclusive(self):
+        u = dt.timezone.utc
+        start = dt.datetime(2024, 1, 1, 1, tzinfo=u)
+        end = dt.datetime(2024, 1, 1, 3, tzinfo=u)
+        self.assertEqual(self.due(("hourly", 0), start, end),
+                         [dt.datetime(2024, 1, 1, 1, tzinfo=u),
+                          dt.datetime(2024, 1, 1, 2, tzinfo=u)])
+
+    def test_empty_range_returns_empty(self):
+        u = dt.timezone.utc
+        t = dt.datetime(2024, 1, 1, tzinfo=u)
+        self.assertEqual(self.due(("daily", 7, 30), t, t), [])
+
+
 class GradeSampleChecks(unittest.TestCase):
     def test_kappa_identical_is_one(self):
         self.assertEqual(GS.cohen_kappa(["a", "b", "c", "a"], ["a", "b", "c", "a"]), 1.0)
