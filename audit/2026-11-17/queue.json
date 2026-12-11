@@ -47443,7 +47443,7 @@
    "id": "K224",
    "title": "P42 step 3: fixed grow/prune decision over the scored kinds",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47530,6 +47530,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T22:29:46Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #506 not merged: files a person merges, or not the item's own: worker/aim.py, worker/test_worker.py; model verdict: reject; model: The item asks for the top kinds to be marked GROW, but the code marks only the tie group at the single best rate, and it adds an unrequested HOLD status plus speculative multi-shape parsing in _beating and _rate that the item does not call for.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
