@@ -161,6 +161,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K191 | B3 | Q99 | - | worker/code_job.py |
 | Q101 | - | K223 | B3 | worker/test_worker.py |
 | Q101 | - | K224 | B3 | worker/test_worker.py |
+| Q101 | - | K225 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -177,12 +178,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K223 | B3 |  | minor | high | fix | P42 step 2b: script-computed measured-result count (d) per problem kind from store/ | In worker/aim.py add count_beating(kind, results), which returns how many measured results for that kind beat its best-known bar (the P5d-style rule: a result counts only if its bar comparison passes both controls). Read store/query.py for the record fields. Use a fixed field mapping and return 0 for a kind with no records. Add tests to worker/test_worker.py: a kind with two beating results and one failing result returns 2; an unknown kind returns 0; a result missing its bar is not counted. | queue P42; worker/split.py |
 | K224 | B3 |  | minor | high | fix | P42 step 3: fixed grow/prune decision over the scored kinds | In worker/aim.py add decide_grow_prune(scores, plans_by_kind, prune_after), a pure function. It sorts kinds by expected measured results per free-compute hour, marks the top kinds GROW, and marks as WATCH any kind with zero beating results after prune_after plans. WATCH is the status backlog.py wake uses; the function does not change queue items. Add tests to worker/test_worker.py: a kind with 0 beating results after prune_after plans is WATCH, a kind still under the plan limit is not pruned, and the top-ranked kind is GROW. | queue P42; worker/split.py |
+| K225 | B3 |  | minor | high | fix | P42 step 2a: script check that research-card quotes appear verbatim in their source | Create worker/aim_cards.py (under 80 lines). It exposes check_quotes(card, source_text), which returns the list of quoted strings in the card's (a)/(c) fields that do not appear verbatim (after whitespace normalisation) in the source text, and an empty list when all quotes match. It does no model call. Add tests to worker/test_worker.py: a card with a matching quote passes, a card with an altered quote is reported, and whitespace differences alone do not fail. | queue P42; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -313,11 +315,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K225 | B3 |  | minor | high | fix | P42 step 2a: script check that research-card quotes appear verbatim in their source | Create worker/aim_cards.py (under 80 lines). It exposes check_quotes(card, source_text), which returns the list of quoted strings in the card's (a)/(c) fields that do not appear verbatim (after whitespace normalisation) in the source text, and an empty list when all quotes match. It does no model call. Add tests to worker/test_worker.py: a card with a matching quote passes, a card with an altered quote is reported, and whitespace differences alone do not fail. | queue P42; worker/split.py |
 | K226 | B3 |  | minor | high | fix | Shadow scheduler: pure lateness of a started run against its due time | In worker/shadow_sched.py add def lateness_min(due, started): returns the signed whole-minute difference started minus due as a float, using _utc on both (None if started is None, meaning the run never started). Add def late_slots(due_list, starts, threshold_min=10): given a list of due times and a dict mapping due time to actual start, returns the count of slots that are None or late by more than threshold_min. Create worker/test_shadow_sched.py (under 80 lines, stdlib unittest) with tests: an on-time start gives 0.0, a start 12 min after due gives 12.0, a start before due gives a negative value, a None start is None, and late_slots counts a missing slot and a 12-min-late slot but not a 5-min-late one. Run python3 -m unittest worker/test_shadow_sched.py and check it passes. | queue Q102; worker/split.py |
 
 ## Parked (62)

@@ -47377,7 +47377,7 @@
    "id": "K225",
    "title": "P42 step 2a: script check that research-card quotes appear verbatim in their source",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47408,7 +47408,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T21:01:44Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.591; controls 0.998/0.001"
+    }
+   ]
   },
   {
    "id": "K226",
