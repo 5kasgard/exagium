@@ -47476,7 +47476,7 @@
    "id": "K225",
    "title": "P42 step 2a: script check that research-card quotes appear verbatim in their source",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47514,6 +47514,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.591; controls 0.998/0.001"
+    },
+    {
+     "at": "2026-12-11T21:17:30Z",
+     "worker": "worker-48877597994",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -47521,7 +47529,10 @@
     "analysis": 0.254
    },
    "work_types_key": "737e3cd94ddf869c",
-   "work_types_at": "2026-12-11T21:01:56Z"
+   "work_types_at": "2026-12-11T21:01:56Z",
+   "claimed_by": "worker-48877597994",
+   "claimed_at": "2026-12-11T21:17:30Z",
+   "lease_until": "2026-12-11T23:17:30Z"
   },
   {
    "id": "K226",
