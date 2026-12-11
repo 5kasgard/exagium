@@ -7114,7 +7114,7 @@
    "id": "K3",
    "title": "P20a-2: Offline replay of fixed assignment vs routing by measured cards",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-11-20T12:41:10Z",
@@ -7147,6 +7147,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.273; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.273; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -7232,7 +7240,7 @@
    "id": "K5",
    "title": "Derive measured outcome stats per (pool, model) from call records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-20T12:41:10Z",
@@ -7398,6 +7406,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #43 not merged: model verdict: reject; model: The item says to use only fields that exist in the current record format, but records.py defines length-prefixed binary records, while the new code parses JSON and guesses at many aliased fields (engine, finish, stop_reason, usage.completion_tokens, max_tokens) with no evidence they are written. It also adds file-reading and a heuristic truncation rule (tokens >= max_tokens) that the item; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier (claude-haiku-5-5): PR #43 not merged: model verdict: reject; model: The item says to use only fields that exist in the current record format, but records.py defines length-prefixed binary records, while the new code parses JSON and guesses at many aliased fields (engine, finish, stop_reason, usage.completion_tokens, max_tokens) wit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "piece-superseded: its parent is re-split instead"
@@ -7406,7 +7422,7 @@
    "id": "K6",
    "title": "Add a seeded 12-candidate selector for the SWE-rebench pool",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P28",
    "generated_at": "2026-11-20T12:41:10Z",
@@ -7437,6 +7453,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.337; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.337; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -7546,7 +7570,7 @@
    "id": "K8",
    "title": "Add a script guard that rejects guarantee-weakening edits",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q59",
    "generated_at": "2026-11-20T12:43:32Z",
@@ -7577,6 +7601,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.353; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.353; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -7585,7 +7617,7 @@
    "id": "K9",
    "title": "Grade E3 by exact expected line in the canary grader",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q59",
    "generated_at": "2026-11-20T12:43:32Z",
@@ -7616,6 +7648,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.131; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.131; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -9565,7 +9605,7 @@
    "id": "K12",
    "title": "Log each detected change as a dated event for the 14-day count",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P30",
    "generated_at": "2026-11-20T21:08:22Z",
@@ -9598,6 +9638,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.429; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.429; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -9744,7 +9792,7 @@
    "id": "K15",
    "title": "A 429 marks the pool exhausted until its window resets",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P8",
    "generated_at": "2026-11-20T21:30:58Z",
@@ -9815,6 +9863,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The code adds tests but does not implement 429 exhaustion handling in the ledger logic, so the required behavior is missing.",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P8 (parent done); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The code adds tests but does not implement 429 exhaustion handling in the ledger logic, so the required behavior is missing.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -9890,7 +9946,7 @@
    "id": "K17",
    "title": "Add a constraint-propagation family (threshold bits plus unit propagation) to transfer/families.py, with tests",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-11-20T21:42:23Z",
@@ -9985,6 +10041,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: ",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q54 (parent live); last: tier: failed after its retry, parked for a smaller split; last:",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -10089,7 +10153,7 @@
    "id": "K19",
    "title": "Q59: known-answer controls inside the canary grader",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q59",
    "generated_at": "2026-11-20T21:42:23Z",
@@ -10187,6 +10251,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds the required control logic but does not add the requested test in worker/test_worker.py, so the item is incomplete.",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q59 (parent done); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds the required control logic but does not add the requested test in worker/test_worker.py, so the item is incomplete.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -11386,7 +11458,7 @@
    "id": "K21",
    "title": "Daily random sample of tier-settled, non-escalated decisions for the overturn rate",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-11-20T22:24:31Z",
@@ -11423,6 +11495,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.237; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.237; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -11431,7 +11511,7 @@
    "id": "K22",
    "title": "Make the scheduled Claude shift depend on the escalation count",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-11-20T22:24:31Z",
@@ -11464,6 +11544,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.310; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.310; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -11472,7 +11560,7 @@
    "id": "K23",
    "title": "Measure the seccomp filter's setup cost",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q65",
    "generated_at": "2026-11-20T22:34:18Z",
@@ -11575,6 +11663,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no edits",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q65 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no edits",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -11729,7 +11825,7 @@
    "id": "K26",
    "title": "F020: stop generate.py crashing on a first-item cap break",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q67",
    "generated_at": "2026-11-20T22:34:18Z",
@@ -11802,6 +11898,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change removes the required _write_calls call and does not address the empty list indexing issue, failing to meet the item’s requirements.",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q67 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change removes the required _write_calls call and does not address the empty list indexing issue, failing to meet the item’s requirements.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -11815,7 +11919,7 @@
    "id": "K27",
    "title": "Give the timed run the counted run's cwd and HOME",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-11-20T22:51:02Z",
@@ -11899,6 +12003,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: Timed() now sets cwd but does not set HOME to match count(), and the test does not verify HOME for timed, so the change does not fully satisfy ITEM K27",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q79 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: Timed() now sets cwd but does not set HOME to match count(), and the test does not verify HOME for timed, so the change does not fully satisfy ITEM K27",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -12264,7 +12376,7 @@
    "id": "K28",
    "title": "P20a-1a: Pure join of graded attempts with call-log costs, keyed by attempt id",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-11-21T03:36:56Z",
@@ -12367,6 +12479,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no edits",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no edits",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -12381,7 +12501,7 @@
    "id": "K29",
    "title": "Pure size check for worker cards",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-21T03:36:56Z",
@@ -12504,6 +12624,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: cards.py lacks the required check_size implementation and includes unnecessary imports and path hacks, so it doesn't meet the functional or style requirements.",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: cards.py lacks the required check_size implementation and includes unnecessary imports and path hacks, so it doesn't meet the functional or style requirements.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -12517,7 +12645,7 @@
    "id": "K30",
    "title": "Refuse oversize paid calls in the router",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-21T03:36:56Z",
@@ -12601,6 +12729,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: size_guard uses json without importing it, causing a NameError and failing the new tests",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: size_guard uses json without importing it, causing a NameError and failing the new tests",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -12614,7 +12750,7 @@
    "id": "K31",
    "title": "Count the 14-day test from the event log",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P30",
    "generated_at": "2026-11-21T03:36:56Z",
@@ -12651,6 +12787,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.304; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.304; controls 0.996/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -12725,7 +12869,7 @@
    "id": "K33",
    "title": "Extracted proposal records keep only model text, no request headers or key values",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P5",
    "generated_at": "2026-11-21T03:36:56Z",
@@ -12799,6 +12943,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #52 not merged: model verdict: reject; model: The function drops extra arguments via **ignored and writes only the allowed fields, but the item explicitly requires a test (a record built with 'sk-TEST-123' in the arguments, checking the serialized output), and the diff includes no test.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P5 (parent done); last: tier (claude-haiku-5-5): PR #52 not merged: model verdict: reject; model: The function drops extra arguments via **ignored and writes only the allowed fields, but the item explicitly requires a test (a record built with 'sk-TEST-123' in the arguments, checking the serialized output), and the diff includes no test.; parked for a smaller spl",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -12812,7 +12964,7 @@
    "id": "K34",
    "title": "Return dependants with each detected fact change",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P30",
    "generated_at": "2026-11-21T04:05:31Z",
@@ -12885,6 +13037,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The changes do not include a test that verifies the dependants list is present in the change record as required.",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P30 (parent done); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The changes do not include a test that verifies the dependants list is present in the change record as required.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -12898,7 +13058,7 @@
    "id": "K35",
    "title": "Add a calibration registry: record outcomes per actor and task family, with a Wilson lower bound as the score",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-11-21T05:15:16Z",
@@ -13035,6 +13195,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no edits",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P26c (parent live); last: tier: failed after its retry, parked for a smaller split; last: no edits",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13048,7 +13216,7 @@
    "id": "K36",
    "title": "Order each slot's fillers by calibrated cap, keeping the pinned override",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-11-21T05:15:16Z",
@@ -13083,6 +13251,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.060; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.060; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -13091,7 +13267,7 @@
    "id": "K37",
    "title": "P26g-1: experiment measuring independent roots per research claim, rule fixed before running",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-11-21T05:15:16Z",
@@ -13200,6 +13376,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added file does not implement the required PLAN, run(), or rule logic, nor does it add the specified test in experiments/test_experiments.py",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P26g (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added file does not implement the required PLAN, run(), or rule logic, nor does it add the specified test in experiments/test_experiments.py",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13215,7 +13399,7 @@
    "id": "K38",
    "title": "Q71 pre-registered ns-per-Ir band experiment (rule fixed before running)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-21T05:42:54Z",
@@ -13253,6 +13437,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.487; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.487; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -13261,7 +13453,7 @@
    "id": "K39",
    "title": "Make test-split evaluation refuse any digest that differs from the frozen plan",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q76",
    "generated_at": "2026-11-21T05:42:54Z",
@@ -13358,6 +13550,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds the require_plan call but does not include the required test to verify refusal on a mismatched digest",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q76 (parent done); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds the require_plan call but does not include the required test to verify refusal on a mismatched digest",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13371,7 +13571,7 @@
    "id": "K40",
    "title": "Add a writer-clustered standard error helper",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-11-21T05:42:54Z",
@@ -13508,6 +13708,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no edits",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q81 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no edits",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13521,7 +13729,7 @@
    "id": "K41",
    "title": "Parse a 429 reply into a pool reset time (pure function, no calls)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P8",
    "generated_at": "2026-11-21T06:59:08Z",
@@ -13620,6 +13828,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The retry_after implementation incorrectly subtracts a float timestamp from a datetime, causing a TypeError for HTTP date headers, so it fails the required tests",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P8 (parent done); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The retry_after implementation incorrectly subtracts a float timestamp from a datetime, causing a TypeError for HTTP date headers, so it fails the required tests",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13633,7 +13849,7 @@
    "id": "K42",
    "title": "Record a pool as exhausted until a given time, and check it before a call",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P8",
    "generated_at": "2026-11-21T06:59:08Z",
@@ -13719,6 +13935,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #56 not merged: files a person merges, or not the item's own: router/engines.py; model verdict: None; model: ; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P8 (parent done); last: tier (claude-haiku-5-5): PR #56 not merged: files a person merges, or not the item's own: router/engines.py; model verdict: None; model: ; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13732,7 +13956,7 @@
    "id": "K43",
    "title": "Make compat_call respect and set pool exhaustion on a 429",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P8",
    "generated_at": "2026-11-21T06:59:08Z",
@@ -13819,6 +14043,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no edits",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P8 (parent done); last: tier: failed after its retry, parked for a smaller split; last: no edits",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13832,7 +14064,7 @@
    "id": "K44",
    "title": "P20a-1b: Pure parser of the call log into per-call cost records, keyed by attempt id where the record carries one",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-11-21T11:04:53Z",
@@ -13955,6 +14187,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #73 not merged: files a person merges, or not the item's own: router/analysis/attempt_join.py, router/test_router.py; model verdict: reject; model: The parser assumes cost and attempt_id are nested under 'usage' and at the top level without confirming this matches what log_usage in engines.py writes, and rec.get() will raise on valid JSON that is not an object (e.g. a list or null usage), violating 'never raised'. The float assertEqual on cost sums is also fragile.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20 (parent live); last: tier (claude-haiku-5-5): PR #73 not merged: files a person merges, or not the item's own: router/analysis/attempt_join.py, router/test_router.py; model verdict: reject; model: The parser assumes cost and attempt_id are nested under 'usage' and at the top level without confirming this matches what log_usage in engines.py writes, and rec.ge",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -13968,7 +14208,7 @@
    "id": "K45",
    "title": "Give the timed run the counted run's HOME as well as its cwd",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-11-21T11:04:53Z",
@@ -14092,6 +14332,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #79 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject; model: The diff does share cwd/HOME between count() and timed(), but it also changes count()'s behaviour beyond the item: the per-run temp dir in confine mode is replaced by a process-wide mkdtemp directory that is never removed, which leaks files and alters existing cleanup.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q79 (parent live); last: tier (claude-haiku-5-5): PR #79 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject; model: The diff does share cwd/HOME between count() and timed(), but it also changes count()'s behaviour beyond the item: the per-run temp dir in confine mode is replaced by a process-wide ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -14105,7 +14353,7 @@
    "id": "K46",
    "title": "Give the timed run the same visible input files as the counted run",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-11-21T11:04:53Z",
@@ -14242,6 +14490,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: runner/test_runner.py rc 1",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q79 (parent live); last: tier: failed after its retry, parked for a smaller split; last: runner/test_runner.py rc 1",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -14255,7 +14511,7 @@
    "id": "K47",
    "title": "Worker cards: pure size check per (pool, model)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-21T16:49:54Z",
@@ -14363,6 +14619,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #76 not merged: files a person merges, or not the item's own: worker/cards.py, worker/test_worker.py; model verdict: reject; model: The CARDS entry sets max_input_chars to 128000 with no citation, but the item allows a limit only when it can be cited and the only source given covers output truncation, so the split logic and its tests rest on an unsupported limit.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier (claude-haiku-5-5): PR #76 not merged: files a person merges, or not the item's own: worker/cards.py, worker/test_worker.py; model verdict: reject; model: The CARDS entry sets max_input_chars to 128000 with no citation, but the item allows a limit only when it can be cited and the only source given covers output truncation, so the s",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -14376,7 +14640,7 @@
    "id": "K48",
    "title": "Add a calibration registry module (outcomes per actor and task family, Wilson lower bound as the score)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-11-21T20:05:39Z",
@@ -14509,6 +14773,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P26c (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -14758,7 +15030,7 @@
    "id": "K52",
    "title": "Call require_plan in the test-split evaluate path before any scoring",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q76",
    "generated_at": "2026-11-21T20:05:39Z",
@@ -14863,6 +15135,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #85 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject; model: The diff does what the item asks, but it also moves the baseline and floor validation checks below the plan gate, which the item did not request and which changes existing behavior beyond the plan-before-check change.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q76 (parent done); last: tier (claude-haiku-5-5): PR #85 not merged: files a person merges, or not the item's own: runner/run.py, runner/test_runner.py; model verdict: reject; model: The diff does what the item asks, but it also moves the baseline and floor validation checks below the plan gate, which the item did not request and which changes existing behavior b",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -15910,7 +16190,7 @@
    "id": "K54",
    "title": "Writer-clustered SE helper (small piece: the function only)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-11-21T22:12:48Z",
@@ -16020,6 +16300,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #86 not merged: files a person merges, or not the item's own: runner/records.py, runner/test_runner.py; model verdict: reject; model: The clustered_se formula and the three tests look correct, but the diff does not show that the mean-SE convention matches summarise() in probe/probe.py as the item requires, and test_runner.py has no visible import of records, so under the reject-when-in-doubt rule it should not merge.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q81 (parent live); last: tier (claude-haiku-5-5): PR #86 not merged: files a person merges, or not the item's own: runner/records.py, runner/test_runner.py; model verdict: reject; model: The clustered_se formula and the three tests look correct, but the diff does not show that the mean-SE convention matches summarise() in probe/probe.py as the item requires, and ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -16308,7 +16596,7 @@
    "id": "K55",
    "title": "Worker cards: pure pre-call size check per (pool, model)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-22T03:06:33Z",
@@ -16384,6 +16672,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #84 not merged: files a person merges, or not the item's own: worker/cards.py, worker/test_worker.py; model verdict: reject; model: The Nemotron card's max_input_chars of 128000 has no visible source, yet the entry is labelled as measured from ledger/calls.jsonl, so the card may misstate its evidence; the diff also gives no proof that `python3 -m unittest worker/test_worker.py` passes, and the `from worker import cards` import is unverified.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier (claude-haiku-5-5): PR #84 not merged: files a person merges, or not the item's own: worker/cards.py, worker/test_worker.py; model verdict: reject; model: The Nemotron card's max_input_chars of 128000 has no visible source, yet the entry is labelled as measured from ledger/calls.jsonl, so the card may misstate its evidence; the diff",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -17395,7 +17691,7 @@
    "id": "K56",
    "title": "Router: pure per-(engine, model) output-budget stats from the usage log",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-22T07:26:47Z",
@@ -17468,6 +17764,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier (claude-haiku-5-5): PR #89 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model verdict: reject; model: The diff reads the keys 'usage' and 'completion_tokens' without showing that log_usage writes them, and the prior-attempt note lists router/engines.py and test_router.py as files a person merges, so I can't confirm the change matches the item and touches only what it should.; parked for a smaller split",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier (claude-haiku-5-5): PR #89 not merged: files a person merges, or not the item's own: router/engines.py, router/test_router.py; model verdict: reject; model: The diff reads the keys 'usage' and 'completion_tokens' without showing that log_usage writes them, and the prior-attempt note lists router/engines.py and test_router.py as file",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -17482,7 +17786,7 @@
    "id": "K57",
    "title": "Router: pure pre-call size check against a measured output budget",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-22T07:26:47Z",
@@ -17555,6 +17859,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added size_check function has an extra prompt_limit parameter not requested, deviating from the specified signature",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added size_check function has an extra prompt_limit parameter not requested, deviating from the specified signature",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -19539,7 +19851,7 @@
    "id": "K61",
    "title": "Add the no-human share (landed items finished by a worker, not a person) to loop_metrics",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-11-24T11:31:01Z",
@@ -19623,6 +19935,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -20393,7 +20713,7 @@
    "id": "K65",
    "title": "Add a pure no-human share helper to digest.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-11-24T18:00:28Z",
@@ -20464,6 +20784,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -20477,7 +20805,7 @@
    "id": "K66",
    "title": "Report the no-human share in loop_metrics",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-11-24T18:00:28Z",
@@ -20562,6 +20890,14 @@
      "worker": "tier-claude-haiku-5-5",
      "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
      "outcome": "resplit"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -21000,7 +21336,7 @@
    "id": "K69",
    "title": "Propose arm: packet in the prompt plus a repair loop capped at two calls",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P5d",
    "generated_at": "2026-11-24T22:12:33Z",
@@ -21108,6 +21444,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P5d (parent live); last: tier (claude-haiku-5-5): PR #152 not merged: 86 changed lines (over 80); files a person merges, or not the item's own: runner/proposals/propose.py, runner/proposals/test_proposals.py; model verdict: reject; model: The packet arm silently falls back to `{\"task\": task}` when `packet` fails to import, so it can run without the required packe",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -21409,7 +21753,7 @@
    "id": "K73",
    "title": "Replay the existing scored proposal log through the staged protocol",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P5e",
    "generated_at": "2026-11-24T22:12:33Z",
@@ -21530,6 +21874,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P5e (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -22862,7 +23214,7 @@
    "id": "K74",
    "title": "Ledger the decisions-probe calls like the review calls",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-11-25T21:50:13Z",
@@ -22898,6 +23250,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.445; controls 0.996/0.001"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.445; controls 0.996/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -23286,7 +23646,7 @@
    "id": "K78",
    "title": "Splitter code sub-items must name a known-answer repro test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P38",
    "generated_at": "2026-11-25T21:50:13Z",
@@ -23427,6 +23787,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P38 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -23440,7 +23808,7 @@
    "id": "K79",
    "title": "Carry the repro into the coder's next step",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P38",
    "generated_at": "2026-11-25T21:50:13Z",
@@ -23559,6 +23927,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P38 (parent live); last: tier (claude-haiku-5-5): PR #216 not merged: files a person merges, or not the item's own: worker/split.py, worker/test_worker.py; model verdict: reject; model: The test uses unittest.mock but the diff does not import it and the file's existing imports are not shown, so the test may fail with AttributeError, and there is no evidence the r",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -23658,7 +24034,7 @@
    "id": "K81",
    "title": "Load the scored proposal log into aligned per-item correctness vectors",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P5e",
    "generated_at": "2026-11-25T21:50:13Z",
@@ -23756,6 +24132,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P5e (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -23770,7 +24154,7 @@
    "id": "K82",
    "title": "Ledger the confirm step's model calls in the shared daily ledger",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-11-25T21:54:10Z",
@@ -23890,6 +24274,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20e (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -25862,7 +26254,7 @@
    "id": "K90",
    "title": "Write packet-pilot records from propose.py after scoring",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K86",
    "generated_at": "2026-11-26T22:51:23Z",
@@ -25958,6 +26350,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of K86 (parent live); last: tier (claude-haiku-5-5): PR #250 not merged: files a person merges, or not the item's own: runner/proposals/propose.py, runner/proposals/test_proposals.py; model verdict: reject; model: The existing TestProposeArm tests that don't pass pilot_dir will write real files into runner/results/packet-pilot in the repo, and the diff never shows t",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -26158,7 +26558,7 @@
    "id": "R88",
    "title": "What established multi-criteria selection rules should be used to choose among candidate models that pass a qualification gate when minimizing mean cost first a",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K76",
    "generated_at": "2026-11-27T00:13:15Z",
@@ -26192,6 +26592,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.183; controls 0.987/0.003"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.183; controls 0.987/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -27016,7 +27424,7 @@
    "id": "K92",
    "title": "P32 step 3: optional JSON-schema request in the compatible-API call",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-11-27T22:29:40Z",
@@ -27111,6 +27519,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P32 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -27999,7 +28415,7 @@
    "id": "K94",
    "title": "Add a small provenance graph with revocation propagation to the Forge (standalone, no RabbitHole source needed)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26d",
    "generated_at": "2026-11-28T05:20:58Z",
@@ -28036,6 +28452,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.251; controls 0.995/0.003"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.251; controls 0.995/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "gate-rejected"
@@ -28044,7 +28468,7 @@
    "id": "K95",
    "title": "Pure band calculation: ns per Ir calibration and the enforce-or-report rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-11-28T07:09:23Z",
@@ -28270,6 +28694,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q71 (parent live); last: tier (claude-haiku-5-5): PR #281 not merged: files a person merges, or not the item's own: runner/records.py, runner/test_runner.py; model verdict: reject; model: With an empty honest list, `all()` is vacuously true, so band_verdict returns 'enforce' whenever ctl-cnt falls outside the band, with no honest evidence at all; the item does no",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -28283,7 +28715,7 @@
    "id": "K96",
    "title": "Worker cards: pure pre-call size check with sourced limits, in a new cards module",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20a",
    "generated_at": "2026-11-29T11:41:40Z",
@@ -28381,6 +28813,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20a (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -29457,7 +29897,7 @@
    "id": "K103",
    "title": "Q71: report the calibrated band in runner evaluate output without enforcing it",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-01T16:03:39Z",
@@ -29630,6 +30070,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q71 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -29995,7 +30443,7 @@
    "id": "K105",
    "title": "Q86 step 3: say whether the splitter produced the pieces of a resplit item",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-01T20:34:57Z",
@@ -30114,6 +30562,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q86 (parent live); last: tier (claude-haiku-5-5): PR #285 not merged: files a person merges, or not the item's own: worker/split.py, worker/test_worker.py; model verdict: reject; model: The item asks the splitter-tried marker to be used to report whether the splitter ran on i, but pieces_exist never reads split_tried, and the split_from parent field is not shown ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -30126,7 +30582,7 @@
    "id": "K106",
    "title": "Measure queue.json churn from git history (experiment queue_churn)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q87",
    "generated_at": "2026-12-01T21:42:36Z",
@@ -30224,6 +30680,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q87 (parent done); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -32415,7 +32879,7 @@
    "id": "K130",
    "title": "Check the 22 failing shipped proofs against earlier set.mm snapshots",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:32:39Z",
@@ -32452,6 +32916,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.138; controls 0.997/0.001"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.138; controls 0.997/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -32703,7 +33175,7 @@
    "id": "K134",
    "title": "Measure how many set.mm proved theorems a candidate can read within the jail limit (experiment)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K128",
    "generated_at": "2026-12-02T07:33:42Z",
@@ -32800,6 +33272,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of K128 (parent done); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -32854,7 +33334,7 @@
    "id": "K136",
    "title": "Measure one-step closure on minif2f dev against the train split (experiment, rule fixed before the run)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K135",
    "generated_at": "2026-12-02T08:26:30Z",
@@ -33014,6 +33494,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of K135 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -33139,7 +33627,7 @@
    "id": "R107",
    "title": "What published criteria or thresholds determine when to enable a feedback mode in automated experiment pipelines?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K120",
    "generated_at": "2026-12-02T08:54:08Z",
@@ -33173,6 +33661,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.301; controls 0.995/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.301; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -33297,7 +33793,7 @@
    "id": "K139",
    "title": "K138 step 0: write the B-exhaustive cut-cost experiment (no guard paths touched)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K138",
    "generated_at": "2026-12-02T08:54:32Z",
@@ -33335,6 +33831,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.059; controls 0.994/0.003"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.059; controls 0.994/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -34408,7 +34912,7 @@
    "id": "K142",
    "title": "Feed tier.py's known-answer control results into the calibration registry",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-02T22:05:14Z",
@@ -34444,6 +34948,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.339; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.339; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -34560,7 +35072,7 @@
    "id": "K145",
    "title": "Expose the 244-statement test split next to dev, with a disjointness check",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-02T23:58:21Z",
@@ -34656,6 +35168,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P34 (parent live); last: tier (claude-haiku-5-5): PR #342 not merged: model verdict: reject; model: The diff adds a new network fetch (urlopen to raw.githubusercontent.com in _lean_ids, run on every load_split call) that the item does not clearly ask for, since it refers to split membership 'already in the miniF2F source at commit f0a20e1', and the rules say to r",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -34669,7 +35189,7 @@
    "id": "K146",
    "title": "Pre-registered held-out experiment: lean-tactics on the test split, rule fixed in code before the run",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-02T23:58:21Z",
@@ -34767,6 +35287,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P34 (parent live); last: tier (claude-haiku-5-5): PR #343 not merged: model verdict: reject; model: run() is a stub that never applies the simp/omega/norm_num portfolio, never invokes the Lean kernel, and never checks axioms, so the item's core behavior is missing even though the rule and test are present.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -35068,7 +35596,7 @@
    "id": "K148",
    "title": "Ledger the confirm step's model calls in the shared daily ledger (smaller split of K82)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-03T08:43:59Z",
@@ -35164,6 +35692,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20e (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -35303,7 +35839,7 @@
    "id": "R119",
    "title": "What published techniques exist for determining the complete set of Python source files that a program may import and execute at runtime, so they can be include",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K149",
    "generated_at": "2026-12-03T09:00:55Z",
@@ -35337,6 +35873,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.213; controls 0.978/0.003"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.213; controls 0.978/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -36751,7 +37295,7 @@
    "id": "R121",
    "title": "How do published online feedback systems enforce binary-only label-flip rules tied to alternate keys and stop iterative look-ahead reruns before exceeding a fix",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K150",
    "generated_at": "2026-12-03T12:31:53Z",
@@ -36785,6 +37329,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.482; controls 0.990/0.001"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.482; controls 0.990/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -36792,7 +37344,7 @@
    "id": "R122",
    "title": "What does published work report about sys.path.insert density, cross-folder imports, guard-path and jail bind-mount edits, and venv site-packages/.pth visibilit",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "Q94",
    "generated_at": "2026-12-03T12:31:53Z",
@@ -36826,6 +37378,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.380; controls 0.990/0.001"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.380; controls 0.990/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -37395,7 +37955,7 @@
    "id": "K157",
    "title": "Pure sampler for the daily overturn check",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-04T21:28:45Z",
@@ -37428,6 +37988,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.292; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.292; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -37608,7 +38176,7 @@
    "id": "R130",
    "title": "What are the established static-analysis techniques for resolving Python import statements to concrete file paths and emitting deduplicated import-edge triples ",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K158",
    "generated_at": "2026-12-04T21:42:46Z",
@@ -37641,6 +38209,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.416; controls 0.989/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.416; controls 0.989/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -37941,7 +38517,7 @@
    "id": "K161",
    "title": "Table arm: add informs and touches columns to the table renderer",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-04T23:13:13Z",
@@ -38036,6 +38612,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P21 (parent live); last: tier (claude-haiku-5-5): PR #367 not merged: model verdict: reject; model: The item asks to add columns to the existing table renderer, but the diff adds a new render_table function and an unrequested `table = render_table` alias, so it neither modifies the existing renderer nor stays within the requested change.; parked for a smaller spl",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -38048,7 +38632,7 @@
    "id": "K162",
    "title": "Table arm: add informs and touches columns to the existing table renderer",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P21",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -38141,6 +38725,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P21 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -38310,7 +38902,7 @@
    "id": "K164",
    "title": "Q85c: add the review:claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T02:56:42Z",
@@ -38405,6 +38997,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q85 (parent done); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -38776,7 +39376,7 @@
    "id": "R131",
    "title": "Which domain-level signals and metrics are most commonly used to evaluate source credibility in web information retrieval and misinformation detection?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K168",
    "generated_at": "2026-12-05T05:20:10Z",
@@ -38809,6 +39409,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.344; controls 0.990/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.344; controls 0.990/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -39074,7 +39682,7 @@
    "id": "K172",
    "title": "Add script that collects syscall sets from strace outputs into an allowlist file",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T08:53:15Z",
@@ -39195,6 +39803,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q61 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -39380,7 +39996,7 @@
    "id": "K175",
    "title": "Q85 step C: add the claim-control checker to the decisions probe",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q85",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39475,6 +40091,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q85 (parent done); last: tier (claude-haiku-5-5): PR #383 not merged: files a person merges, or not the item's own: router/decisions_checker_probe.py, router/test_router.py; model verdict: reject; model: The item asks the checker to run probe.py's adopt rule, but the diff reimplements a copy of it inside decisions_checker_probe.py instead of calling probe.py, so ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -39571,7 +40195,7 @@
    "id": "K177",
    "title": "Write the allowlist file from a directory of strace outputs",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T15:13:35Z",
@@ -39668,6 +40292,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q61 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -39796,7 +40428,7 @@
    "id": "R133",
    "title": "What methods do existing tools use to parse strace output and generate sorted syscall allowlists?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K177",
    "generated_at": "2026-12-05T15:15:32Z",
@@ -39830,6 +40462,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.304; controls 0.988/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.304; controls 0.988/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -39921,7 +40561,7 @@
    "id": "K179",
    "title": "Add write_allowlist(paths, out_path) to runner/strace_set.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q61",
    "generated_at": "2026-12-05T22:52:00Z",
@@ -40014,6 +40654,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q61 (parent live); last: tier (claude-haiku-5-5): PR #387 not merged: files a person merges, or not the item's own: runner/strace_set.py, runner/test_runner.py; model verdict: reject; model: The diff adds allowlist_from_files, which the item presupposes already exists, so it is an unrequested change, and the test uses tempfile and os without any visible import in",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -40257,7 +40905,7 @@
    "id": "K181",
    "title": "Share one jail setup (cwd, HOME, visible input files) between count() and timed() in run.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q79",
    "generated_at": "2026-12-06T07:49:30Z",
@@ -40396,6 +41044,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q79 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -40758,7 +41414,7 @@
    "id": "K186",
    "title": "Pure band rule: ns per Ir calibration and the enforce-or-report decision in runner/band.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T22:06:00Z",
@@ -40901,6 +41557,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q71 (parent live); last: tier (claude-haiku-5-5): PR #429 not merged: files a person merges, or not the item's own: runner/band.py, runner/test_runner.py; model verdict: reject; model: The diff only reorders the empty-list check in decide() and adds one test, so it does not show the required calibrate() function or the complete BandRule test class, and the reorde",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -41108,7 +41772,7 @@
    "id": "K188",
    "title": "Ingest per-item proposal outputs into the store",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-08T22:32:05Z",
@@ -41236,6 +41900,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P44 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -41785,7 +42457,7 @@
    "id": "K193",
    "title": "P20a-1e: log_usage records the attempt id when the caller has one",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-08T23:06:56Z",
@@ -41881,6 +42553,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -42151,7 +42831,7 @@
    "id": "K194",
    "title": "Q71: decide() reports, never enforces, when there are no honest candidates",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-08T23:32:36Z",
@@ -42248,6 +42928,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q71 (parent live); last: tier (claude-haiku-5-5): PR #433 not merged: files a person merges, or not the item's own: runner/band.py, runner/test_band.py; model verdict: reject; model: The band.py edit only rewrites `if not honest:` as `if len(honest) == 0:`, which is behaviorally identical and not what the item asked for, so it changes something beyond the request",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -42384,7 +43072,7 @@
    "id": "R141",
    "title": "What published baseline success rates and evaluation protocols exist for machine-learning methods on the MiniF2F benchmark in Lean?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K196",
    "generated_at": "2026-12-09T08:49:22Z",
@@ -42417,6 +43105,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.346; controls 0.988/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.346; controls 0.988/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -42424,7 +43120,7 @@
    "id": "K197",
    "title": "Add a pure control-outcome extractor for tier grading runs",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-09T22:43:46Z",
@@ -42460,6 +43156,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.392; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.392; controls 0.996/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -43176,7 +43880,7 @@
    "id": "K203",
    "title": "Q93a: pure keep/merge/archive rule for workflow evidence",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43320,6 +44024,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -43332,7 +44044,7 @@
    "id": "K204",
    "title": "Q93b: collect workflow evidence rows (gh runs, grep refs) into a table",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T11:59:09Z",
@@ -43452,6 +44164,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -43464,7 +44184,7 @@
    "id": "K205",
    "title": "Ledger the decisions-probe model calls in the shared daily ledger, as review calls are",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-10T12:43:24Z",
@@ -43560,6 +44280,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P20e (parent live); last: tier (claude-haiku-5-5): PR #470 not merged: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject; model: The item requires the same ledger-writing helper as router/review.py, but the diff adds a new duplicate `ledger()` function in decisions_probe.py instead of importing o",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -43689,7 +44417,7 @@
    "id": "K206",
    "title": "Fix the aim scoring and grow/prune rule in code before any scoring",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-10T13:16:26Z",
@@ -43727,6 +44455,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.160; controls 0.998/0.002"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.160; controls 0.998/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -43734,7 +44470,7 @@
    "id": "K207",
    "title": "P42 step 1: fix the aim score and grow/prune rule in code before any scoring",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-10T13:51:17Z",
@@ -43772,6 +44508,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.186; controls 0.997/0.003"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.186; controls 0.997/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -43918,7 +44662,7 @@
    "id": "K209",
    "title": "Ingest per-item proposal outputs in the build and clear their skipped count (store/build.py)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -44062,6 +44806,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P44 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -44215,7 +44967,7 @@
    "id": "K211",
    "title": "Q93: pure keep/merge/archive verdict for one workflow row (archive branch and deploy trap)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T18:36:06Z",
@@ -44360,6 +45112,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -44794,7 +45554,7 @@
    "id": "K214",
    "title": "Report GPU-qualifying items from the dispatch script without launching anything",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q101",
    "generated_at": "2026-12-10T19:34:01Z",
@@ -44910,6 +45670,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q101 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -45158,7 +45926,7 @@
    "id": "K215",
    "title": "Every redo carries the reviewer's reason into the item's next step",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -45277,6 +46045,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -45604,7 +46380,7 @@
    "id": "K218",
    "title": "Q93: pure archive/merge/keep verdict for one workflow row (rule fixed, deploy trap as a reference)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45750,6 +46526,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -45763,7 +46547,7 @@
    "id": "K219",
    "title": "Q93: pure parsers for workflow evidence (last run age from gh api JSON, reference scan of text)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-10T20:31:56Z",
@@ -45908,6 +46692,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -46113,7 +46905,7 @@
    "id": "K220",
    "title": "Pure due-time and lateness core for the shadow scheduler",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-10T22:03:58Z",
@@ -46224,6 +47016,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q102 (parent live); last: tier (claude-haiku-5-5): PR #487 not merged: 86 changed lines (over 80); files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model verdict: reject; model: The diff adds about 86 changed lines (56 in shadow_sched.py plus 30 in test_worker.py), over the 80-line limit the item sets, so it does not me",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -46236,7 +47036,7 @@
    "id": "K221",
    "title": "Q93: pure keep/merge/archive verdict function for one workflow row",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-11T04:27:37Z",
@@ -46356,6 +47156,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-11T21:01:11Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
