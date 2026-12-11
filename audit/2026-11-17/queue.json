@@ -47466,7 +47466,7 @@
    "id": "K226",
    "title": "Shadow scheduler: pure lateness of a started run against its due time",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47501,13 +47501,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.940; controls 0.998/0.001"
+    },
+    {
+     "at": "2026-12-11T21:05:10Z",
+     "worker": "worker-48875455432",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "04619b6bbd96609d",
-   "work_types_at": "2026-12-11T21:01:56Z"
+   "work_types_at": "2026-12-11T21:01:56Z",
+   "claimed_by": "worker-48875455432",
+   "claimed_at": "2026-12-11T21:05:10Z",
+   "lease_until": "2026-12-11T23:05:10Z"
   }
  ],
  "batches": [
