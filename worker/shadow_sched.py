@@ -33,3 +33,20 @@ def due_times(spec, start, end):
         out.append(slot)
         slot += step
     return out
+
+
+def lateness_min(due, started):
+    """Signed whole-minute difference started minus due (float), or None if the run never started."""
+    if started is None:
+        return None
+    return (_utc(started) - _utc(due)).total_seconds() / 60.0
+
+
+def late_slots(due_list, starts, threshold_min=10):
+    """Count slots whose start is missing (None) or more than threshold_min late."""
+    n = 0
+    for due in due_list:
+        late = lateness_min(due, starts.get(due))
+        if late is None or late > threshold_min:
+            n += 1
+    return n
