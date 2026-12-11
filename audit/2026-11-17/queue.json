@@ -49296,7 +49296,7 @@
    "id": "R155",
    "title": "What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "generated_from": "S1-05",
    "generated_at": "2026-12-11T23:28:19Z",
@@ -49337,16 +49337,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/510",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48900220531",
+     "edits": 2,
+     "why": [
+      "claims from text anyone can write (code): merged only by a person"
+     ],
+     "worker": "worker-48900220531",
+     "at": "2026-12-11T23:49:32Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "2b8d238d484fec50",
-   "work_types_at": "2026-12-11T23:29:06Z",
-   "claimed_by": "worker-48900220531",
-   "claimed_at": "2026-12-11T23:46:05Z",
-   "lease_until": "2026-12-12T01:46:05Z"
+   "work_types_at": "2026-12-11T23:29:06Z"
   },
   {
    "id": "K230",
