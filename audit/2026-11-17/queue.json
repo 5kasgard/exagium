@@ -47288,6 +47288,145 @@
    },
    "work_types_key": "f7dc4dcd0932718a",
    "work_types_at": "2026-12-11T12:14:44Z"
+  },
+  {
+   "id": "K223",
+   "title": "P42 step 2b: script-computed measured-result count (d) per problem kind from store/",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-11T21:01:38Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/aim.py add count_beating(kind, results), which returns how many measured results for that kind beat its best-known bar (the P5d-style rule: a result counts only if its bar comparison passes both controls). Read store/query.py for the record fields. Use a fixed field mapping and return 0 for a kind with no records. Add tests to worker/test_worker.py: a kind with two beating results and one failing result returns 2; an unknown kind returns 0; a result missing its bar is not counted.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K224",
+   "title": "P42 step 3: fixed grow/prune decision over the scored kinds",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-11T21:01:38Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/backlog.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/aim.py add decide_grow_prune(scores, plans_by_kind, prune_after), a pure function. It sorts kinds by expected measured results per free-compute hour, marks the top kinds GROW, and marks as WATCH any kind with zero beating results after prune_after plans. WATCH is the status backlog.py wake uses; the function does not change queue items. Add tests to worker/test_worker.py: a kind with 0 beating results after prune_after plans is WATCH, a kind still under the plan limit is not pruned, and the top-ranked kind is GROW.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K225",
+   "title": "P42 step 2a: script check that research-card quotes appear verbatim in their source",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-11T21:01:38Z",
+   "code": {
+    "files": [
+     "worker/aim_cards.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/research_job.py",
+     "worker/aim.py"
+    ],
+    "new": [
+     "worker/aim_cards.py"
+    ]
+   },
+   "touches": [
+    "worker/aim_cards.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/aim_cards.py (under 80 lines). It exposes check_quotes(card, source_text), which returns the list of quoted strings in the card's (a)/(c) fields that do not appear verbatim (after whitespace normalisation) in the source text, and an empty list when all quotes match. It does no model call. Add tests to worker/test_worker.py: a card with a matching quote passes, a card with an altered quote is reported, and whitespace differences alone do not fail.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K226",
+   "title": "Shadow scheduler: pure lateness of a started run against its due time",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-11T21:01:38Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_shadow_sched.py",
+    "context": [],
+    "new": [
+     "worker/test_shadow_sched.py"
+    ]
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_shadow_sched.py"
+   ],
+   "next": "In worker/shadow_sched.py add def lateness_min(due, started): returns the signed whole-minute difference started minus due as a float, using _utc on both (None if started is None, meaning the run never started). Add def late_slots(due_list, starts, threshold_min=10): given a list of due times and a dict mapping due time to actual start, returns the count of slots that are None or late by more than threshold_min. Create worker/test_shadow_sched.py (under 80 lines, stdlib unittest) with tests: an on-time start gives 0.0, a start 12 min after due gives 12.0, a start before due gives a negative value, a None start is None, and late_slots counts a missing slot and a 12-min-late slot but not a 5-min-late one. Run python3 -m unittest worker/test_shadow_sched.py and check it passes.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
