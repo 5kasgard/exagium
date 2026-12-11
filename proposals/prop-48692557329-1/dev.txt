@@ -1,0 +1,12 @@
+FAILED: prop-48692557329-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    params = train_model(X_train, y_train, cfg["emb_dim"], cfg["H"], cfg["lr"], cfg["epochs"], rng_cfg, d, C)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in train_model
+    e = emb[:, xb.T].transpose(1, 0, 2)  # (batch, d, emb_dim)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
