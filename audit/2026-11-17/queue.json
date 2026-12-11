@@ -46125,7 +46125,7 @@
    "id": "K221",
    "title": "Q93: pure keep/merge/archive verdict function for one workflow row",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-11T04:27:37Z",
@@ -46155,7 +46155,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T04:27:39Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.833; controls 0.995/0.002"
+    }
+   ]
   }
  ],
  "batches": [
