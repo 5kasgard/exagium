@@ -1,0 +1,9 @@
+FAILED: prop-48709005136-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 184, in <module>
+    main()
+  File "/w/train.py", line 180, in main
+    f.write(struct.pack("<BBii", 0, node['feature'], node['threshold'], node['left'], node['right']))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 4 items for packing (got 5)
+
