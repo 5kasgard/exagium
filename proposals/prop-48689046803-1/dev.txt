@@ -1,0 +1,15 @@
+FAILED: prop-48689046803-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 257, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    logits, h = forward(Xb)
+                ^^^^^^^^^^^
+  File "/w/train.py", line 66, in forward
+    x = np.maximum(conv1d(x, W1, b1, 1), 0)
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in conv1d
+    out[:, i, :] = seg @ W.transpose(1, 2, 0).reshape(C_in * K, C_out) + b
+                   ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 96 is different from 32)
+
