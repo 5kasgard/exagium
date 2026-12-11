@@ -13,6 +13,7 @@
 | `Z1-` | Z.ai state audit (df7890aa) | owner's report and zip; claims in `z1.tsv` |
 | `GM-` | Gemini rounds | `audit/reviews/gemini-20261120b` |
 | `D1-` | 23 Nov delta audit | owner's report |
+| `S1-` | System map, 11–12 Dec (Claude chat; numbers re-derived by an independent agent) | `audit/notes/2026-12-12/system-findings.md` |
 
 The in-chat rounds of 21 Nov (cited in commits as R1–R4, A, B) left no files. Their fixes appear only as commit messages.
 
