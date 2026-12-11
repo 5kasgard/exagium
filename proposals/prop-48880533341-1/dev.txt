@@ -1,0 +1,14 @@
+FAILED: prop-48880533341-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 173, in <module>
+    main()
+  File "/w/train.py", line 153, in main
+    train_eval(model, X_tr, y_tr, lr, epochs=5, batch=BATCH, rng=rng)
+  File "/w/train.py", line 116, in train_eval
+    logits = model.forward(X[idx])
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 58, in forward
+    emb = self.W_emb[X]                     # (N, L, E)
+          ~~~~~~~~~~^^^
+IndexError: index 121 is out of bounds for axis 0 with size 65
+
