@@ -49364,7 +49364,7 @@
    "id": "K230",
    "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-11T23:28:57Z",
@@ -49407,16 +49407,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48901059683",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48901059683",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-48901059683",
+     "at": "2026-12-11T23:53:23Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "196b47f99f2b9467",
-   "work_types_at": "2026-12-11T23:29:06Z",
-   "claimed_by": "worker-48901059683",
-   "claimed_at": "2026-12-11T23:50:09Z",
-   "lease_until": "2026-12-12T01:50:09Z"
+   "work_types_at": "2026-12-11T23:29:06Z"
   }
  ],
  "batches": [
