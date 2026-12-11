@@ -48051,7 +48051,7 @@
    "batch": "B3",
    "filed_at": "2026-12-11T21:45:23Z",
    "value": "high",
-   "title": "Tier: A/B arm with a free decision model (Kimi K3.1 Pro on NVIDIA) against Haiku, controls-gated (S1-F010)",
+   "title": "Tier: A/B arm with free decision models that outscore Haiku (Kimi K3.1 Pro, Muse Ember 1.1, Step 5), controls-gated (S1-F010)",
    "code": {
     "files": [
      "worker/tier.py"
@@ -48063,7 +48063,7 @@
     ],
     "new": []
    },
-   "next": "Add ARM_MODEL = ('nvidia', 'moonshotai/kimi-k3.1-pro') and arm(item_id) (sha256 parity, as code_job.arm). In drain_code, build a second ask for the arm with router slots.call(engines, *ARM_MODEL, prompt); run CODE_CONTROLS on each ask separately; an item whose arm is 'two' uses the candidate only if the candidate passed every control this run, else Haiku. Record 'model' with each code_prs entry. Why: the system's own ranking (fabric-data models.json, 2026-12-11) puts Kimi K3.1 Pro at 77 on engineering and coding, free on NVIDIA; Haiku 5.5 is outside the top 20 (below 70). On a published real-bug review benchmark (Qodo, 2026-10-12, 125 PRs) Kimi K3 scored F1 49.0% and Haiku 4.5 30.4%. Neither benchmark covers Haiku 5.5 or Kimi K3.1, and router/probe.py records NVIDIA Kimi K2.6 at 0/6 calls (2026-11-11..13), so reach is tested live by the controls, not assumed. Decision rule fixed before running: after >= 30 judged PRs per arm, keep the candidate for all items if its control pass rate is >= 95% and the share of its approvals later reverted or redone is not higher than Haiku's; otherwise drop the arm. Test: with a fake ask that fails one control, arm 'two' items use Haiku; with all controls passed they use the candidate; model is recorded.",
+   "next": "Add CANDIDATES = [('nvidia','<Kimi K3.1 Pro id>'), ('openrouter','<Muse Ember 1.1 free id>'), ('nvidia','<Step 5 id>')] and arm(item_id) (sha256 parity, as code_job.arm). In drain_code run CODE_CONTROLS on Haiku and on each candidate (router slots.call); items in arm 'two' use the first candidate that passed every control this run, else Haiku. Record 'model' with each code_prs entry. Artificial Analysis leaderboard (artificialanalysis.ai/leaderboards/models, read 2026-12-11): Intelligence Index and cost per task, max effort unless named: Claude Haiku 5.5 37 at $1.87; Kimi K3.1 Pro 47 (free on NVIDIA); Muse Ember 1.1 41 at $0.077 (free on OpenRouter); Step 5 40 (free on NVIDIA); GPT-6.2 Sol 57 at $1.01 and GPT-6.1 Terra 51 at $0.96 (paid OpenRouter); the chains' current leads: gpt-oss-120b High 4, DeepSeek V4.1 Flash 32, GLM-5.3-Flash 28. Reach: fabric-data models.json 2026-12-11. Use each pool's own model id as wiring.yml lists it; a wrong id fails the controls and falls back, it does not break a run. Decision rule fixed before running: after >= 30 judged PRs in arm two, keep the best candidate for all items if its control pass rate is >= 95% and the share of its approvals later reverted or redone is not higher than Haiku's; else drop the arm. Same change for worker/split.py follows only if this holds. Test: a fake ask failing one control for the first candidate makes arm two use the second; all failing -> Haiku.",
    "refs": [
     "audit/findings/register.jsonl S1-F010",
     "fabric-data models.json 2026-12-11",
@@ -48078,6 +48078,14 @@
      "at": "2026-12-11T21:45:24Z",
      "worker": "claude-chat",
      "result": "filed from S1-F010 by the Claude chat of 2026-12-12",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    },
+    {
+     "at": "2026-12-11T21:52:24Z",
+     "worker": "claude-chat",
+     "result": "widened to three free candidates from the Artificial Analysis leaderboard (owner 2026-12-12: compare properly)",
      "outcome": "note",
      "from": "open",
      "to": "open"
@@ -48135,6 +48143,50 @@
    },
    "work_types_key": "7f0c8a08afd044b4",
    "work_types_at": "2026-12-11T21:49:44Z"
+  },
+  {
+   "id": "S1-08",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:52:24Z",
+   "value": "high",
+   "title": "Slots: put the measured-stronger free models first in the coder and code_reviewer chains (S1-F010)",
+   "code": {
+    "files": [
+     "router/slots.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [
+     "router/engines.py",
+     "worker/code_job.py"
+    ],
+    "new": []
+   },
+   "next": "In SLOTS, put Kimi K3.1 Pro (nvidia, free) first and Step 5 (nvidia, free) second in 'code_reviewer' (lead today gpt-oss-120b) and in 'coder' ahead of DeepSeek V4.1 Flash; keep the current models after them as fallbacks, and keep coder and code_reviewer on different families (the separate-roles rule). Artificial Analysis leaderboard (artificialanalysis.ai/leaderboards/models, read 2026-12-11): Intelligence Index and cost per task, max effort unless named: Claude Haiku 5.5 37 at $1.87; Kimi K3.1 Pro 47 (free on NVIDIA); Muse Ember 1.1 41 at $0.077 (free on OpenRouter); Step 5 40 (free on NVIDIA); GPT-6.2 Sol 57 at $1.01 and GPT-6.1 Terra 51 at $0.96 (paid OpenRouter); the chains' current leads: gpt-oss-120b High 4, DeepSeek V4.1 Flash 32, GLM-5.3-Flash 28. Reach: fabric-data models.json 2026-12-11. Use each pool's own model id as wiring.yml lists it; a wrong id fails the controls and falls back, it does not break a run. Why it matters here: a reviewer rejection ended 41% of 307 failed code runs and 27% were approved then failed tests (S1-F005, S1-F009). Decision rule fixed before running: over 7 days, per model from draft.json (coder_tries model, review), the approved-then-test-failed rate and the no-usable-reply rate must not rise against the 2026-12-11 baseline (83 and 16 of 307); else revert. Test in router/test_pick.py: code_reviewer's first model and coder's first model are from different families, and the old leads are still in the chains.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F010",
+    "https://artificialanalysis.ai/leaderboards/models"
+   ],
+   "touches": [
+    "router/slots.py",
+    "router/test_pick.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:52:24Z",
+     "worker": "claude-chat",
+     "result": "filed from S1-F010 by the Claude chat of 2026-12-12",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
