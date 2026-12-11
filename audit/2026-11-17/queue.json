@@ -47541,6 +47541,135 @@
    },
    "work_types_key": "04619b6bbd96609d",
    "work_types_at": "2026-12-11T21:01:56Z"
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:10:00Z",
+   "id": "S1-01",
+   "value": "high",
+   "title": "Proposer: a rolling keep/switch verdict over the last 1,000 proposals (S1-F002)",
+   "code": {
+    "files": [
+     "runner/proposals/judge.py"
+    ],
+    "test": "runner/proposals/test_proposals.py",
+    "context": [
+     ".github/workflows/propose.yml"
+    ],
+    "new": []
+   },
+   "next": "In board(), write a line 'Rolling (last 1000 proposals): N on the front -> KEEP' or '-> SWITCH' BEFORE the existing 'First 20:' line, so propose.yml's `grep -oE \"KEEP|SWITCH\" | head -1` reads it first. SWITCH when none of the last 1000 proposals by run id is on the accuracy-cost front or beats its task's best known method; KEEP otherwise or when fewer than 1000 exist. Source of the window: 13 front entries in 4,694 proposals (about 1 in 361); with that rate unchanged, 0 in 1,000 has probability about 6%. Test in test_proposals.py: 1,000 rows none on the front -> the first KEEP|SWITCH token is SWITCH; one on the front -> KEEP; 999 rows -> KEEP.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F002",
+    "audit/notes/2026-12-12/system-findings.md"
+   ],
+   "touches": [
+    "runner/proposals/judge.py",
+    "runner/proposals/test_proposals.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:10:00Z",
+     "worker": "claude-chat",
+     "result": "filed from S1 findings by the Claude chat of 2026-12-12; worker-sized",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:10:00Z",
+   "id": "S1-02",
+   "value": "high",
+   "title": "Splitter: label each sub-item's landing lane with tier.merge_allowed (S1-F001)",
+   "code": {
+    "files": [
+     "worker/split.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": []
+   },
+   "next": "In check(), add 'lane': 'auto' when tier.merge_allowed(p) is true for every path in files and the test, else 'owner'; in run(), copy it into the filed item's code dict as code['lane']. Add one sentence to PROMPT: 'Only experiments/<name>.py and experiments/test_experiments.py merge without a person; when the step is a measurement, prefer an experiment.' Why: 90 items were refused as 'files a person merges'; the splitter did not know. Test in class Split: a sub-item on experiments/x.py (new) with experiments/test_experiments.py gets lane 'auto'; one on worker/x.py gets 'owner'.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F001",
+    "audit/notes/2026-12-12/merge-boundary-design.md"
+   ],
+   "touches": [
+    "worker/split.py",
+    "worker/test_worker.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:10:00Z",
+     "worker": "claude-chat",
+     "result": "filed from S1 findings by the Claude chat of 2026-12-12; worker-sized",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:10:00Z",
+   "id": "S1-03",
+   "value": "medium",
+   "title": "Digest: share of new code work that lands on the owner's merge list (S1-F017 measure)",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": []
+   },
+   "next": "Add owner_share(q, since) returning (owner, total): code items filed since `since` (filed_at or generated_at) and how many name any file or test for which tier.merge_allowed is false. In facts(), print 'Owner-merge share of new code items: owner/total' under the 'Waiting on your merge' heading. This is the number the owner wants falling (AGENTS.md: work that moves logic out of keyed jobs comes first). Test in a new class DigestOwnerShare: two items filed in the window, one on experiments/x.py and one on worker/x.py -> (1, 2); an item filed before the window is not counted.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F017",
+    "worker/digest.py owner_merges"
+   ],
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:10:00Z",
+     "worker": "claude-chat",
+     "result": "filed from S1 findings by the Claude chat of 2026-12-12; worker-sized",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
