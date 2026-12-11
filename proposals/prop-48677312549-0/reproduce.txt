@@ -1,0 +1,9 @@
+FAILED: prop-48677312549-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 111, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    gV[:, :, kk] = xb.T @ (g * xV[:, :, kk]) + L2 * V[:, :, kk]
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,10) (10,64) 
+
