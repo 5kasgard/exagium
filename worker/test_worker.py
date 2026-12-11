@@ -10,6 +10,7 @@ import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
+import split  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2392,6 +2393,49 @@ diff --git a/other/c.py b/other/c.py
         self.assertEqual(I.net_by_group(numstat),
                          {"ops": {"added": 7, "removed": 1, "net": 6},
                           "core": {"added": 2, "removed": 0, "net": 2}})
+
+
+class SplitterLaneTest(unittest.TestCase):
+    """S1-02: splitter labels each sub-item's landing lane with tier.merge_allowed."""
+
+    def test_experiment_files_get_auto_lane(self):
+        """A sub-item on experiments/x.py (new) with experiments/test_experiments.py gets lane 'auto'."""
+        lines = {
+            "experiments/test_experiments.py": 100,
+            "worker/split.py": 50,
+        }
+        tests = ["experiments/test_experiments.py"]
+        sub = {
+            "title": "Add new experiment foo",
+            "files": ["experiments/foo.py"],
+            "new": ["experiments/foo.py"],
+            "test": "experiments/test_experiments.py",
+            "context": [],
+            "next": "Create experiments/foo.py with PLAN, run, rule and test it in experiments/test_experiments.py",
+            "experiment": "foo",
+        }
+        ok, why = split.check(sub, lines, tests)
+        self.assertIsNotNone(ok, why)
+        self.assertEqual(ok["lane"], "auto")
+
+    def test_worker_files_get_owner_lane(self):
+        """A sub-item on worker/x.py gets lane 'owner'."""
+        lines = {
+            "worker/split.py": 50,
+            "worker/test_worker.py": 100,
+        }
+        tests = ["worker/test_worker.py"]
+        sub = {
+            "title": "Fix something in worker split",
+            "files": ["worker/split.py"],
+            "new": [],
+            "test": "worker/test_worker.py",
+            "context": [],
+            "next": "Fix the bug in worker/split.py and add a test in worker/test_worker.py",
+        }
+        ok, why = split.check(sub, lines, tests)
+        self.assertIsNotNone(ok, why)
+        self.assertEqual(ok["lane"], "owner")
 
 
 class ReviewRepair(unittest.TestCase):
