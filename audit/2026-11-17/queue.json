@@ -35686,7 +35686,7 @@
    "title": "Packaging cost count before any move: what making the measuring core one installable package would touch (files, guard paths, jail binds)",
    "kind": "test",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -35817,6 +35817,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/492",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48836793212",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48836793212",
+     "at": "2026-12-11T17:39:28Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -35838,10 +35853,7 @@
     "new": [
      "experiments/packaging_count.py"
     ]
-   },
-   "claimed_by": "worker-48836793212",
-   "claimed_at": "2026-12-11T17:29:36Z",
-   "lease_until": "2026-12-11T19:29:36Z"
+   }
   },
   {
    "id": "Q95",
