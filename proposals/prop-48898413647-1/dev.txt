@@ -1,0 +1,9 @@
+FAILED: prop-48898413647-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 203, in <module>
+    main()
+  File "/w/train.py", line 145, in main
+    dM = da_h @ U[2*H:].T  # U_h is last H columns of U? Actually U shape (H, 3H), U_z = U[:,:H], U_r = U[:,H:2H], U_h = U[:,2H:]
+         ~~~~~^~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 192 is different from 64)
+
