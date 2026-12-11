@@ -48192,7 +48192,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48213,7 +48213,7 @@
     ],
     "new": []
    },
-   "next": "The gate's accept/reject moves (around generate.py:218-226) write runs without from/to: 72 accept and 6 reject events since 5 Dec, the largest gap in the record. Write them with Q.event(item, ACTOR, outcome, old status, new status, result), where ACTOR = f\"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (the ledger keys these runs 'gen-<run id>'). Test: an accepted proposal's last run has from 'proposed', to 'open' and a worker containing 'run'.",
+   "next": "The gate's accept/reject moves (around generate.py:218-226) write runs without from/to: 72 accept and 6 reject events since 5 Dec, the largest gap in the record. Write them with Q.event(item, ACTOR, outcome, old status, new status, result), where ACTOR = f\"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (the ledger keys these runs 'gen-<run id>'). Test: an accepted proposal's last run has from 'proposed', to 'open' and a worker containing 'run'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "audit/findings/register.jsonl S1-F008"
    ],
@@ -48276,6 +48276,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-11T23:24:36Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
