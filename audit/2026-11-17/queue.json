@@ -47335,7 +47335,7 @@
    "id": "K223",
    "title": "P42 step 2b: script-computed measured-result count (d) per problem kind from store/",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47422,6 +47422,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T22:29:37Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #503 not merged: files a person merges, or not the item's own: worker/aim.py, worker/test_worker.py; model verdict: reject; model: count_beating never compares a result against its bar, so any result with a non-null bar and passing controls is counted even if it does not beat the bar. It also uses invented field names ('kind', 'bar', 'control_a', 'control_b') without reading store/query.py for the real record fields, as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
