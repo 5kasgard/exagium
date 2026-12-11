@@ -48042,7 +48042,7 @@
    "id": "R153",
    "title": "What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "S1-04",
    "generated_at": "2026-12-11T21:49:17Z",
@@ -48069,7 +48069,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T21:49:19Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.765; controls 0.981/0.002"
+    }
+   ]
   }
  ],
  "batches": [
