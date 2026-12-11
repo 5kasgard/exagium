@@ -48473,7 +48473,7 @@
   {
    "id": "S1-08",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48548,11 +48548,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48889601853",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48889601853",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: Coder chain lists Step 5 before Kimi K3.1 Pro, violating the required order of Kimi first then Step 5"
+     ],
+     "worker": "worker-48889601853",
+     "at": "2026-12-11T22:38:11Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-48889601853",
-   "claimed_at": "2026-12-11T22:32:59Z",
-   "lease_until": "2026-12-12T00:32:59Z"
+   ]
   },
   {
    "id": "S1-09",
