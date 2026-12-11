@@ -49117,7 +49117,7 @@
    "id": "K229",
    "title": "Score both arms blind against the key and apply the adoption rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49183,6 +49183,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48900217928",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48900217928",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-48900217928",
+     "at": "2026-12-11T23:47:02Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -49192,10 +49208,7 @@
     "decision": 0.301
    },
    "work_types_key": "604accf07fe9ba0a",
-   "work_types_at": "2026-12-11T23:11:08Z",
-   "claimed_by": "worker-48900217928",
-   "claimed_at": "2026-12-11T23:43:56Z",
-   "lease_until": "2026-12-12T01:43:56Z"
+   "work_types_at": "2026-12-11T23:11:08Z"
   },
   {
    "id": "R154",
