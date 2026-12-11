@@ -43862,7 +43862,7 @@
   {
    "id": "Q97",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43890,7 +43890,17 @@
     "analysis": 0.25
    },
    "work_types_key": "8b67d9c70e895bad",
-   "work_types_at": "2026-12-10T09:00:09Z"
+   "work_types_at": "2026-12-10T09:00:09Z",
+   "runs": [
+    {
+     "at": "2026-12-11T21:09:42Z",
+     "worker": "experiment-dispatch",
+     "result": "experiment packaging_count started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   },
   {
    "id": "K203",
