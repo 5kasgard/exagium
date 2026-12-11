@@ -1,0 +1,14 @@
+FAILED: prop-48869789249-2 on adult: train.py exited 1:
+/w/train.py:61: RuntimeWarning: invalid value encountered in divide
+  p1_right = (tot1 - cum1) / right_n
+/w/train.py:60: RuntimeWarning: invalid value encountered in divide
+  p1_left = cum1 / left_n
+Best tuning acc: 0.8693 params: (30, 15, 5, 3)
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 174, in main
+    out += struct.pack("<iiif", node['feature'], node['threshold'], node['left'], node['right'], node['prob1'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 4 items for packing (got 5)
+
