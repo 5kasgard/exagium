@@ -1,0 +1,12 @@
+FAILED: prop-48728173957-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 223, in <module>
+    main()
+  File "/w/train.py", line 158, in main
+    grads = backward(bx, by, cache, grad_logits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 126, in backward
+    grad_conv_w.append(patches.transpose(0,2,1).reshape(B, w*E, L) @ grad_conv.reshape(B, L, NUM_FILTERS)).sum(axis=0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'sum'
+
