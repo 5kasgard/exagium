@@ -43862,7 +43862,7 @@
   {
    "id": "Q97",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43899,6 +43899,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-11T21:10:44Z",
+     "worker": "experiment",
+     "result": "experiment packaging_count: invalid: rule gave no valid verdict: {'verdict': 'mapping_no_guard', 'why': 'probe works and no guard file needs an edit'} (https://github.com/5kasgard/exagium/actions/runs/48876314628; router-runs experiments/packaging_count/48876314628)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ]
   },
