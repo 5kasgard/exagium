@@ -51,3 +51,20 @@ Each of these turns into an accumulating pile.
    - *Keeps if:* a free model matches Haiku within the measured error on the known-answer set.
 
 Measurement already scheduled: PR #488 effect, 16 Dec, 09:47 UTC.
+
+## Corrections after further checks (same day)
+
+- **S1-F002 is weaker than first written.**
+  - The proposer does not crowd out other work. NVIDIA calls peaked at 290 of the 1,000-a-day cap (4–10 Dec, `ledger/calls.jsonl`), and the worker used very little of that pool.
+  - It still adds about 1 entry to the accuracy-cost front per ~360 proposals (13 of 4,694).
+  - So it needs a recurring decision rule, but it is not the cause of the idle worker.
+- **The worker is idle because nothing open can be claimed.** At the time of writing, the queue page shows "Can run now (0)" and 75 open items with no executor.
+  - By predicted type: experiment 30, code change 11, owner action 10, held 9, build 7, analysis 7, sandbox/workflow 6, and 12 others.
+  - The "experiment" ones are programme-sized (for example P21, P25, P29) and the splitter has already failed on them. The splitter can write `experiments/<name>.py`: experiment-file code items finish 14 done to 17 parked, against 70 to 110 for other code.
+  - The gap is reducing a programme item to one concrete experiment with its rule fixed before the run.
+- **The real S1-F001 mechanism, from `worker/tier.py` around lines 415–427.**
+  - An approved PR on a path only a person may merge is held "for the Claude tier", meaning the scheduled Claude shifts. Those were cut to one a night on 2026-12-11.
+  - Rejected ones are re-split, but every piece touches the same protected files.
+  - Of 80 worker code PRs: 24 merged (median 6.8 h), 53 closed unmerged, 3 open.
+  - Design: `merge-boundary-design.md` (independent security review requested).
+- **New pile, S1-F013.** `render.py` printed about 150 notes of live items that write the same paths with no order or batch between them.
