@@ -47887,7 +47887,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -47977,6 +47977,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T22:30:05Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #508 not merged: files a person merges, or not the item's own: worker/split.py, worker/test_worker.py; model verdict: reject; model: The diff is the same as the previously rejected attempt: it edits worker/split.py and worker/test_worker.py, which are person-merged files, and the test is in a new SplitterLaneTest class rather than the requested class Split, so it does not do exactly what the item asks.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
