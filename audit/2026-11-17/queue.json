@@ -47293,7 +47293,7 @@
    "id": "K223",
    "title": "P42 step 2b: script-computed measured-result count (d) per problem kind from store/",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47321,7 +47321,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T21:01:40Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.821; controls 0.998/0.001"
+    }
+   ]
   },
   {
    "id": "K224",
