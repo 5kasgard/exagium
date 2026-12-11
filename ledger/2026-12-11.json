@@ -12,11 +12,16 @@
   "calls": 0,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "pending_usd": {},
-  "reserved": 6,
+  "pending_calls": {
+   "split-48679449836": 6
+  },
+  "pending_usd": {
+   "split-48679449836": 0.036
+  },
+  "reserved": 12,
   "runs": [
-   "split-48677759910"
+   "split-48677759910",
+   "split-48679449836"
   ],
   "tokens": 0
  },
@@ -37,13 +42,16 @@
   "calls": 0,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 13,
+  "pending_calls": {
+   "split-48679449836": 1
+  },
+  "reserved": 14,
   "runs": [
    "gen-48677759910",
    "split-48677759910",
    "classify-48677759910",
-   "gen-48679449836"
+   "gen-48679449836",
+   "split-48679449836"
   ],
   "tokens": 0
  }
