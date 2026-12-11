@@ -47422,7 +47422,7 @@
    "id": "K226",
    "title": "Shadow scheduler: pure lateness of a started run against its due time",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47450,7 +47450,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-11T21:01:46Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.940; controls 0.998/0.001"
+    }
+   ]
   }
  ],
  "batches": [
