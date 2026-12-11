@@ -1,0 +1,9 @@
+FAILED: prop-48890679889-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    x_col = x[:, idx.ravel()].reshape(B, 64, 9)
+            ~^^^^^^^^^^^^^^^^
+IndexError: index 64 is out of bounds for axis 1 with size 64
+
