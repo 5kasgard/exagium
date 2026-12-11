@@ -23,3 +23,25 @@ def score(k):
     r = min(k.get('record') or 0, 3) / 3
     weighted = h * WEIGHTS['headroom'] + e * WEIGHTS['evaluable'] + c * WEIGHTS['clean'] + r * WEIGHTS['record']
     return weighted / (1 + (k.get('card_cost') or 0))
+
+
+def count_beating(kind, results):
+    """P42 step 2b: number of measured results for `kind` that beat its best-known bar.
+
+    A result counts only if its bar comparison passes both controls (P5d-style rule).
+    Result records have fields: kind, value, bar, control_a, control_b (all optional).
+    Returns 0 for a kind with no records or when the bar is missing.
+    """
+    n = 0
+    for r in results:
+        if r.get('kind') != kind:
+            continue
+        bar = r.get('bar')
+        val = r.get('value')
+        if bar is None or val is None:
+            continue
+        if not (r.get('control_a') and r.get('control_b')):
+            continue
+        if val > bar:
+            n += 1
+    return n

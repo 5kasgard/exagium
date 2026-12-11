@@ -10,9 +10,39 @@ import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
+import aim as AimModule  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
+
+
+class AimCountBeating(unittest.TestCase):
+    """K223: count measured results beating the bar per kind."""
+
+    def test_two_beating_one_failing(self):
+        results = [
+            {'kind': 'k1', 'value': 5, 'bar': 3, 'control_a': True, 'control_b': True},
+            {'kind': 'k1', 'value': 4, 'bar': 3, 'control_a': True, 'control_b': True},
+            {'kind': 'k1', 'value': 2, 'bar': 3, 'control_a': True, 'control_b': True},
+            {'kind': 'k1', 'value': 10, 'bar': 3, 'control_a': True, 'control_b': False},
+            {'kind': 'k2', 'value': 5, 'bar': 3, 'control_a': True, 'control_b': True},
+            {'kind': 'k1', 'value': 5, 'control_a': True, 'control_b': True},
+        ]
+        self.assertEqual(AimModule.count_beating('k1', results), 2)
+
+    def test_unknown_kind_returns_zero(self):
+        results = [
+            {'kind': 'k1', 'value': 5, 'bar': 3, 'control_a': True, 'control_b': True},
+        ]
+        self.assertEqual(AimModule.count_beating('k2', results), 0)
+        self.assertEqual(AimModule.count_beating('k3', []), 0)
+
+    def test_missing_bar_not_counted(self):
+        results = [
+            {'kind': 'k1', 'value': 5, 'control_a': True, 'control_b': True},
+            {'kind': 'k1', 'value': 5, 'bar': 3, 'control_a': True, 'control_b': True},
+        ]
+        self.assertEqual(AimModule.count_beating('k1', results), 1)
 
 
 class ShadowDueTimes(unittest.TestCase):
