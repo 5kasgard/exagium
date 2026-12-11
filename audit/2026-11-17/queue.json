@@ -48860,6 +48860,110 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K227",
+   "title": "Load the Forge's results into Gnomon claim format (glue, dev data only)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P25",
+   "generated_at": "2026-12-11T23:10:53Z",
+   "code": {
+    "files": [
+     "store/gnomon-trial/load.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "store/gnomon-trial/answers.py"
+    ],
+    "new": [
+     "store/gnomon-trial/load.py"
+    ]
+   },
+   "touches": [
+    "store/gnomon-trial/load.py",
+    "store/test_store.py"
+   ],
+   "next": "Create store/gnomon-trial/load.py (under 80 lines, stdlib only) that reads the committed result files named in QUESTIONS.md (transfer step 1, runner P2, P3 step 1, research cards R1-R8; R4 is absent and must be recorded as missing, not invented) and writes store/gnomon-trial/claims.jsonl: one JSON object per claim with fields id, text, evidence_file, run_id, and state. Do not read answers.json. In store/test_store.py add a test that every claim's evidence_file exists in the repo, that the claims for run 44486290814 are present, and that R4 appears only as a missing-card entry.",
+   "refs": [
+    "queue P25",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K228",
+   "title": "Grep arm for the 10 questions at the pinned commit, key withheld",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P25",
+   "generated_at": "2026-12-11T23:10:53Z",
+   "code": {
+    "files": [
+     "store/gnomon-trial/grep_arm.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [],
+    "new": [
+     "store/gnomon-trial/grep_arm.py"
+    ]
+   },
+   "touches": [
+    "store/gnomon-trial/grep_arm.py",
+    "store/test_store.py"
+   ],
+   "next": "Create store/gnomon-trial/grep_arm.py (under 80 lines, stdlib only) that, for each of the 10 questions in QUESTIONS.md, runs git grep -n at the commit pinned in QUESTIONS.md over the relevant paths and writes store/gnomon-trial/grep_hits.json: question id, the exact command, and up to 20 matching lines per query. The script must not open answers.json or any key file. In store/test_store.py add a test that the script never references answers.json, and that its output has exactly 10 question entries each with a non-empty command field.",
+   "refs": [
+    "queue P25",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K229",
+   "title": "Score both arms blind against the key and apply the adoption rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P25",
+   "generated_at": "2026-12-11T23:10:53Z",
+   "code": {
+    "files": [
+     "store/gnomon-trial/score.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [],
+    "new": [
+     "store/gnomon-trial/score.py"
+    ]
+   },
+   "touches": [
+    "store/gnomon-trial/score.py",
+    "store/test_store.py"
+   ],
+   "next": "Create store/gnomon-trial/score.py (under 80 lines, stdlib only) that takes two marking files, one for the Gnomon arm and one for the grep arm, each a JSON object mapping question id to a verdict of correct, wrong or missing, which a separate blind agent writes without seeing the key. The script checks that all 10 ids are present, counts correct and wrong per arm, and prints adopt if Gnomon has at least 8 correct and 0 wrong, otherwise build-minimal, with the rule's result as JSON. In store/test_store.py add tests: 8 correct and 0 wrong gives adopt; 8 correct with one wrong gives build-minimal; a missing id is rejected.",
+   "refs": [
+    "queue P25",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
