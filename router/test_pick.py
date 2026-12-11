@@ -4,6 +4,7 @@ import json, os, subprocess, sys, tempfile, unittest
 PICK = os.path.join(os.path.dirname(__file__), "pick.py")
 sys.path.insert(0, os.path.dirname(__file__))
 import pick  # noqa: E402
+import slots  # noqa: E402
 
 
 def run(led, *a):
@@ -52,6 +53,22 @@ class Pick(unittest.TestCase):
         """K58: no equivalent pool has room -> None."""
         full = {p: {"calls": cap_calls(p)} for p in pick.EQUIVALENT["gpt-oss-120b"]}
         self.assertIsNone(pick.best_pool(full, "gpt-oss-120b"))
+
+    def test_s108_coder_and_reviewer_leads_differ_and_old_leads_remain(self):
+        """S1-08: Kimi K3.1 Pro then Step 5 lead the coder; Step 5 then Kimi lead the reviewer, so the roles stay in
+        different families; the old leads stay as fallbacks."""
+        def family(model):
+            return model.split("/")[0].lower()
+        coder = slots.SLOTS["coder"]
+        reviewer = slots.SLOTS["code_reviewer"]
+        coder_first, reviewer_first = coder[0][1], reviewer[0][1]
+        self.assertNotEqual(family(coder_first), family(reviewer_first))
+        self.assertIn("kimi", coder_first.lower())      # Kimi first, Step 5 second in coder
+        self.assertIn("step", coder[1][1].lower())
+        self.assertIn("step", reviewer_first.lower())   # Step 5 first, Kimi second in code_reviewer
+        self.assertIn("kimi", reviewer[1][1].lower())
+        self.assertIn(("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"), coder)   # old lead still in the chain
+        self.assertIn(("groq", "openai/gpt-oss-120b"), reviewer)                        # old lead still in the chain
 
 
 if __name__ == "__main__":
