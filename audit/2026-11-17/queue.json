@@ -46274,7 +46274,7 @@
    "id": "K222",
    "title": "Shadow scheduler: pure due-time generator for a daily or hourly slot spec",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T09:05:04Z",
@@ -46319,16 +46319,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48750770012",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48750770012",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The test imports shadow_sched as a top‑level module, but the new file is placed in worker/shadow_sched.py , causing import errors when the tests run"
+     ],
+     "worker": "worker-48750770012",
+     "at": "2026-12-11T09:15:18Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "77d2fce8cc4a68e3",
-   "work_types_at": "2026-12-11T09:05:15Z",
-   "claimed_by": "worker-48750770012",
-   "claimed_at": "2026-12-11T09:05:51Z",
-   "lease_until": "2026-12-11T11:05:51Z"
+   "work_types_at": "2026-12-11T09:05:15Z"
   }
  ],
  "batches": [
