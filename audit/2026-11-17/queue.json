@@ -47731,7 +47731,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -47868,6 +47868,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T22:29:56Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #505 not merged: files a person merges, or not the item's own: runner/proposals/judge.py, runner/proposals/test_proposals.py; model verdict: reject; model: The diff cannot be confirmed to place the Rolling line before the 'First 20:' line, which the item requires, and the sort puts rows with no run_id inside the 1,000-row window, which the item does not ask for. The test also only checks the first KEEP|SWITCH token anywhere in the file and never confirms that the row it sets is actually on the front, so it does not verify the stated behavior; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
