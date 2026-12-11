@@ -48473,7 +48473,7 @@
   {
    "id": "S1-08",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48540,8 +48540,19 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #507 not merged: files a person merges, or not the item's own: router/slots.py, router/test_pick.py; model verdict: reject; model: The item asks for Kimi K3.1 Pro first and Step 5 second in code_reviewer, but the diff reverses them (Step 5 first, Kimi second), and the new test enforces that reversed order."
+    },
+    {
+     "at": "2026-12-11T22:32:59Z",
+     "worker": "worker-48889601853",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-48889601853",
+   "claimed_at": "2026-12-11T22:32:59Z",
+   "lease_until": "2026-12-12T00:32:59Z"
   },
   {
    "id": "S1-09",
