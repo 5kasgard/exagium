@@ -13,6 +13,7 @@ import queue_ops as Q  # noqa: E402
 CLOSED = ("done", "parked")
 
 GPU_LADDER = ['kaggle_t4', 'modal_t4', 'modal_l4', 'modal_a10', 'modal_a100']
+# USD per billed second: modal.com/pricing fetched 2026-12-10 (queue Q101); Kaggle is $0 within its weekly GPU quota.
 GPU_RATES = {'kaggle_t4': 0, 'modal_t4': 0.000150, 'modal_l4': 0.000206,
              'modal_a10': 0.000275, 'modal_a100': 0.000608}
 
