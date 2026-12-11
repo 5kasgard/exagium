@@ -49104,6 +49104,71 @@
    },
    "work_types_key": "604accf07fe9ba0a",
    "work_types_at": "2026-12-11T23:11:08Z"
+  },
+  {
+   "id": "R154",
+   "title": "What minimum correct-count thresholds and zero-wrong tolerances are used in published evaluations to adopt an automated question-answering arm over a grep basel",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K229",
+   "generated_at": "2026-12-11T23:28:19Z",
+   "research": {
+    "question": "What minimum correct-count thresholds and zero-wrong tolerances are used in published evaluations to adopt an automated question-answering arm over a grep baseline?",
+    "queries": [
+     "adopt or build-minimal rule automated question answering evaluation",
+     "minimum correct answers threshold adoption baseline benchmark",
+     "zero wrong answers tolerance adoption information retrieval versus generation",
+     "blind scoring correct wrong missing question answering benchmark",
+     "publish adopt build minimal decision rule QA system evaluation"
+    ]
+   },
+   "touches": [
+    "research/cards/R154.md"
+   ],
+   "refs": [
+    "queue K229",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K229. Why: It identifies precedent for strict pass/fail adoption criteria that directly determine the correct/wrong/missing scoring logic in score.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "R155",
+   "title": "What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "S1-05",
+   "generated_at": "2026-12-11T23:28:19Z",
+   "research": {
+    "question": "What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for generated items?",
+    "queries": [
+     "audit ledger state transition accept reject from to actor outcome result pattern",
+     "event sourcing log state machine transition old status new status run id actor",
+     "GitHub run ID actor audit event ledger generated item accept reject",
+     "Q.event item actor outcome old status new status result logging pattern"
+    ]
+   },
+   "touches": [
+    "research/cards/R155.md"
+   ],
+   "refs": [
+    "queue S1-05",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
