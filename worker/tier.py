@@ -386,7 +386,7 @@ def drain_code(wt, ask, record):
         unseen = len(full) > DIFF_SEEN or any(not f.get("patch") for f in files)
         if unseen and verdict == "approve":   # the reviewer could not see it whole (audit R2 F3: a payload after 20,000 characters)
             ok = False   # (a rejection stands as it is: what was seen was enough to reject, and its reason goes to the coder)
-            why.append("files a person merges: the change is too long, or has a file with no diff, for the reviewer to see whole")
+            why.append("the change is too long, or has a file with no diff, for the reviewer to see whole: make it smaller, text only")
         conflict = False
         if ok:
             latest = pr_snapshot(n)
@@ -412,20 +412,28 @@ def drain_code(wt, ask, record):
         note = f"tier ({MODEL}): PR #{n} " + ("merged" if ok else "not merged: " + "; ".join(why)) + f"; model: {reason}"[:400]
         if conflict:   # approved, but another merged PR touched the same lines: redone on today's main, not escalated
             subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
-        person = not ok and verdict == "approve" and any("files a person merges" in w for w in why)
+        person = not ok and verdict == "approve" and (unseen or any("files a person merges" in w for w in why))
         if not ok and not conflict and not person:   # rejected on its merits: close the PR; one retry with the reason, then a smaller split
-            subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
-            if tier_redos(item) < MAX_REDOS:
-                rc = _redo_with_reason(wt, item["id"], "; ".join(str(w) for w in why)[:500], note)
-            else:
-                rc = Q.move(wt, f"tier-{MODEL}", item["id"], "resplit", note + "; parked for a smaller split")
+            rc = _close_and_retry(wt, item, n, why, note)
         elif ok or conflict:
             rc = Q.move(wt, f"tier-{MODEL}", item["id"], "confirm" if ok else "redo", note + ("; closed for a redo on today's main" if conflict else ""))
         elif any(WG.needs_owner(f["filename"], _wf_head_text(f, reviewed_head)) for f in files):   # guards + secret-bearing workflows: owner only
-            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "escalate", "owner-only: guard-merge: " + note)
-        else:   # approved, on a path the free tier may not merge: the Claude tier reviews and merges it (owner 2026-11-25)
-            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "hold", note + "; held for the Claude tier")
+            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "escalate", "owner-only: guard-merge: " + note)   # seen whole or not: the owner reads it on GitHub
+        elif unseen:   # an approval of a diff the reviewer saw only in part is not an approval: redone smaller (S1-F017 review)
+            rc = _close_and_retry(wt, item, n, why, note)
+        else:   # approved, on a path the free tier may not merge: the owner merges it from the daily digest list (owner
+            # 2026-12-12, S1-F017). It was held for the Claude tier (owner 2026-11-25): 23 holds in 1-11 Dec, 15 merged by
+            # Claude shifts, which were cut to nightly on 2026-12-11; the PR stays open with its evidence.
+            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "escalate", "owner-only: keyed-merge: " + note)
         record["code_prs"].append({"id": item["id"], "pr": n, "merged": ok, "why": why, "rc": rc})
+
+
+def _close_and_retry(wt, item, n, why, note):
+    """Close the PR; one retry with the reason in the next step, then a smaller split."""
+    subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
+    if tier_redos(item) < MAX_REDOS:
+        return _redo_with_reason(wt, item["id"], "; ".join(str(w) for w in why)[:500], note)
+    return Q.move(wt, f"tier-{MODEL}", item["id"], "resplit", note + "; parked for a smaller split")
 
 
 def defers(item):
@@ -442,8 +450,8 @@ def _defer(wt, item, n, why):
     """Keep the PR open for the next tier run, counted on the item; after MAX_DEFERS it goes to the owner, PR still open
     (review 2026-11-22: uncounted, a PR the tier can never judge sat in review for ever and held one of MAX_PRS slots)."""
     note = f"tier ({MODEL}): PR #{n} not judged: {why}"[:400]
-    if defers(item) + 1 >= MAX_DEFERS:
-        rc = Q.move(wt, f"tier-{MODEL}", item["id"], "hold", note + f"; {MAX_DEFERS} tier runs could not judge it: held for the Claude tier, PR open")
+    if defers(item) + 1 >= MAX_DEFERS:   # no verdict is no approval: closed and retried, not held for the Claude tier (S1-F017)
+        rc = _close_and_retry(wt, item, n, [f"{MAX_DEFERS} tier runs could not judge it ({why})"], note)
     else:
         rc = Q.move(wt, f"tier-{MODEL}", item["id"], "defer", note + "; left for the next tier run")
     return {"id": item["id"], "pr": n, "merged": False, "why": [why], "deferred": True, "rc": rc}

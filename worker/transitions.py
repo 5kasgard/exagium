@@ -96,6 +96,7 @@ OWNER_ONLY = {
     "spend": "money beyond the free pools and the subscription",
     "delete": "deleting branches, data or published records",
     "guard-merge": "merging a change to the code guards, the agent instructions, or a workflow that holds a secret or scores results (worker/workflow_guard.py); a secret-free, non-scoring workflow goes to the Claude tier instead",
+    "keyed-merge": "merging an approved, tested model-written change to code that jobs holding keys run (worker/tier.py MERGE_REFUSE and everything not merge_allowed): listed once a day in the digest with its evidence (owner 2026-12-12, replacing the hold for the Claude tier; the aim is to shrink this set, S1-F017)",
     "owner-hold": "an item the owner explicitly said to hold until they release it",
 }
 

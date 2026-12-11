@@ -811,11 +811,38 @@ class TierOutcomes(unittest.TestCase):
             closed, moves, rec = self._drain('{"verdict": "approve", "reason": "ok"}', self.F, merge_rc=1, state=state)
             self.assertEqual((closed, moves), (False, ["defer"]), state)
 
+    def test_an_approved_change_on_a_person_path_goes_to_the_owner_list(self):
+        """S1-F017 (2026-12-12): approved and tested, on a path the tier may not merge: the owner merges it from the daily
+        digest (owner-only: keyed-merge), PR left open; it was held for the Claude tier."""
+        import transitions as T
+        files = [{"filename": "worker/foo.py", "additions": 2, "deletions": 0, "patch": "+a\n+b", "status": "modified"}]
+        closed, moves, rec = self._drain('{"verdict": "approve", "reason": "ok"}', files)
+        self.assertEqual((closed, moves), (False, ["escalate"]))
+        self.assertEqual(T.owner_only("owner-only: keyed-merge: tier: PR #7 not merged"), "keyed-merge")
+        self.assertEqual(T.next_status("review", "escalate"), "waiting on the owner")
+
+    def test_an_unseen_change_to_a_guard_still_reaches_the_owner(self):
+        """S1-F017 review: the unseen rule must not stop a guard change reaching the owner as guard-merge."""
+        import tier as TI
+        from unittest import mock
+        files = [{"filename": "AGENTS.md", "additions": 2, "deletions": 0, "patch": None, "status": "modified"}]
+        with mock.patch.object(TI.WG, "needs_owner", return_value=True):
+            closed, moves, rec = self._drain('{"verdict": "approve", "reason": "ok"}', files)
+        self.assertEqual((closed, moves), (False, ["escalate"]))
+
+    def test_pr_sync_follows_old_holds(self):
+        import pr_sync as PS
+        held = {"id": "K9", "status": "review", "runs": [{"outcome": "pr", "where": "https://github.com/o/r/pull/5"},
+                                                         {"outcome": "hold", "result": "held for the Claude tier"}]}
+        self.assertEqual(PS.decide(held, {"number": 5, "merged": True, "sha": "abc1234"})[0], "decide_done")
+        judged = dict(held, runs=held["runs"][:1])   # an item still being judged by the tier is not touched
+        self.assertIsNone(PS.decide(judged, {"number": 5, "merged": False, "state": "closed"}))
+
     def test_deferrals_are_bounded(self):
         import tier as TI
         runs = [{"outcome": "pr"}] + [{"outcome": "defer"}] * (TI.MAX_DEFERS - 1)
         closed, moves, rec = self._drain(None, self.F, runs=runs)
-        self.assertEqual((closed, moves), (False, ["hold"]))   # held for the Claude tier, PR still open (owner 2026-11-25)
+        self.assertEqual((closed, moves), (True, ["redo_with_reason"]))   # no verdict is no approval: closed and retried (S1-F017; was a hold for the Claude tier)
         self.assertEqual(TI.defers({"runs": [{"outcome": "defer"}, {"outcome": "pr"}, {"outcome": "defer"}]}), 1)   # since the PR
         deferred = {"id": "X2", "status": "review", "code": {"files": ["a.py"]},
                     "runs": [{"outcome": "pr", "where": "https://github.com/o/r/pull/9"}, {"outcome": "defer"}]}
@@ -852,12 +879,14 @@ class TierOutcomes(unittest.TestCase):
     def test_a_rejection_on_merit_still_closes_and_redoes(self):
         self.assertEqual(self._drain('{"verdict": "reject", "reason": "wrong"}', self.F)[:2], (True, ["redo_with_reason"]))
 
-    def test_a_change_too_long_to_see_whole_goes_to_the_claude_tier(self):
+    def test_a_change_too_long_to_see_whole_is_redone_not_sent_as_approved(self):
+        """S1-F017 (2026-12-12): an 'approve' of a change the reviewer could not see whole is not an approval; it was held
+        for the Claude tier, and must not reach the owner's list as approved: closed and redone with the reason."""
         long = [dict(self.F[0], patch="+" + "x" * 25000)]
         closed, moves, rec = self._drain('{"verdict": "approve", "reason": "ok"}', long)
-        self.assertEqual((closed, moves), (False, ["hold"]))
+        self.assertEqual((closed, moves), (True, ["redo_with_reason"]))
         nodiff = [dict(self.F[0], patch=None)]
-        self.assertEqual(self._drain('{"verdict": "approve", "reason": "ok"}', nodiff)[:2], (False, ["hold"]))
+        self.assertEqual(self._drain('{"verdict": "approve", "reason": "ok"}', nodiff)[:2], (True, ["redo_with_reason"]))
 
     def test_only_a_guard_file_reaches_the_owner(self):
         import workflow_guard as WG   # tier.py now uses this shared policy in place of the old GUARD regex
@@ -1322,6 +1351,18 @@ class CoderRepair(unittest.TestCase):
                 r = json.load(open(os.path.join(d, "draft.json")))
             self.assertIn("a.py: a block ended", r["repair"]["before"][0])
             self.assertEqual(len(r["proposal"]["edits"]), n_edits)
+
+
+class DigestOwnerMerges(unittest.TestCase):
+    def test_lists_only_owner_merge_items_with_their_pr(self):
+        q = {"items": [
+            {"id": "K1", "status": "waiting on the owner", "title": "a", "runs": [{"result": "owner-only: keyed-merge: tier (m): PR #12 not merged: files a person merges; model: ok"}]},
+            {"id": "K2", "status": "waiting on the owner", "title": "b", "runs": [{"result": "owner-only: credentials: needs a key"}]},
+            {"id": "K3", "status": "review", "title": "c", "runs": [{"result": "owner-only: keyed-merge: PR #13"}]}]}
+        out = digest.owner_merges(q)
+        self.assertEqual(len(out), 1)
+        self.assertIn("K1 [keyed-merge] PR #12", out[0])
+        self.assertIn("tier (m)", out[0])
 
 
 class DigestBudgetWindow(unittest.TestCase):
