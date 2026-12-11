@@ -46274,7 +46274,7 @@
    "id": "K222",
    "title": "Shadow scheduler: pure due-time generator for a daily or hourly slot spec",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T09:05:04Z",
@@ -46348,16 +46348,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/489",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48778937430",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48778937430",
+     "at": "2026-12-11T12:13:28Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "77d2fce8cc4a68e3",
-   "work_types_at": "2026-12-11T09:05:15Z",
-   "claimed_by": "worker-48778937430",
-   "claimed_at": "2026-12-11T12:04:45Z",
-   "lease_until": "2026-12-11T14:04:45Z"
+   "work_types_at": "2026-12-11T09:05:15Z"
   }
  ],
  "batches": [
