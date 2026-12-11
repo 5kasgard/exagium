@@ -48302,6 +48302,57 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "S1-10",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [
+    "S1-06",
+    "S1-09"
+   ],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:55:36Z",
+   "value": "high",
+   "title": "Selector: rank each slot's candidates by verified pass rate per unit cost (cascade + bandit), from the system's own record",
+   "code": {
+    "files": [
+     "router/select.py"
+    ],
+    "test": "router/test_select.py",
+    "context": [
+     "router/slots.py",
+     "worker/flowmap.py"
+    ],
+    "new": [
+     "router/select.py",
+     "router/test_select.py"
+    ]
+   },
+   "next": "New pure module, under 80 lines. order(slot, candidates, outcomes, rng) returns the candidates in the order a cascade should try them: Thompson sampling on Beta(1+passes, 1+fails) per candidate, divided by its cost per call (free pools count their measured share of the daily cap, not zero), so cheap likely-good candidates go first and new ones still get tried. outcomes come from worker/flowmap.py (S1-06): a call passes when its verifier passed (known-answer controls, static check, tests, reviewer verdict later confirmed). candidates come from the models.json in_use section (S1-09). Why this shape: cascade routing with good quality estimators beats single routing by a large margin (arXiv 2410.10347), elaborate routers plateau and simple methods compete (arXiv 2608.08265), and a contextual bandit reached 97.25% of GPT-4 quality at 24.18% of cost (MixLLM, via web.stanford.edu review Oct 2026); the Forge's own learned router K122 was null. Decision rule fixed before wiring it into slots.run (a separate item): on the recorded outcomes replayed, the order must not lower pass rate and must lower cost per passed call against today's static chains. Tests: with fixed rng, a candidate with 9/10 passes at half the cost of one with 9/10 goes first; a candidate with no record is still chosen sometimes over 200 draws.",
+   "refs": [
+    "https://arxiv.org/abs/2410.10347",
+    "https://arxiv.org/pdf/2608.08265",
+    "audit/findings/register.jsonl S1-F010"
+   ],
+   "touches": [
+    "router/select.py",
+    "router/test_select.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:55:37Z",
+     "worker": "claude-chat",
+     "result": "filed by the Claude chat of 2026-12-12 (owner: choose whatever is best for each job, dynamically, cost-effectively)",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
