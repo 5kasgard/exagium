@@ -1,0 +1,9 @@
+FAILED: prop-48851561905-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    kw = patch.shape[3]
+         ~~~~~~~~~~~^^^
+IndexError: tuple index out of range
+
