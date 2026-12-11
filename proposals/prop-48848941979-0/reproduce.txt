@@ -1,0 +1,9 @@
+FAILED: prop-48848941979-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    out += nd.probs.astype("<f4").tobytes()
+           ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'astype'
+
