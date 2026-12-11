@@ -45974,7 +45974,7 @@
    "id": "K220",
    "title": "Pure due-time and lateness core for the shadow scheduler",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-10T22:03:58Z",
@@ -46038,13 +46038,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #486 not merged: 98 changed lines (over 80); files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model verdict: reject; model: The day-of-week field uses Python's weekday() (Monday=0) with cron's 0-6 range, so standard cron values are shifted (cron 0 = Sunday would match"
+    },
+    {
+     "at": "2026-12-11T01:13:16Z",
+     "worker": "worker-48688265620",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "806f8cfb4b925a28",
-   "work_types_at": "2026-12-10T22:04:07Z"
+   "work_types_at": "2026-12-10T22:04:07Z",
+   "claimed_by": "worker-48688265620",
+   "claimed_at": "2026-12-11T01:13:16Z",
+   "lease_until": "2026-12-11T03:13:16Z"
   }
  ],
  "batches": [
