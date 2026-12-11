@@ -2480,3 +2480,22 @@ class ReviewRepair(unittest.TestCase):
         repair_prompt = prompts[3]
         self.assertIn("X = 3", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
         self.assertNotIn("undefined_name", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
+
+
+class SplitLane(unittest.TestCase):
+    """S1-02: a sub-item's landing lane follows tier.merge_allowed."""
+
+    def test_experiment_files_are_auto_and_worker_files_owner(self):
+        import split as S
+        lines = {"worker/split.py": "x = 1\n", "experiments/other.py": "x = 1\n"}
+        tests = ["experiments/test_experiments.py", "worker/test_x.py"]
+        base = {"title": "Add a lane label to each split sub-item", "files": ["experiments/x.py"],
+                "new": ["experiments/x.py"], "test": "experiments/test_experiments.py",
+                "next": "Add experiments/x.py with run() and rule() and test it in experiments/test_experiments.py."}
+        sub, why = S.check(dict(base), lines, tests)
+        self.assertIsNone(why)
+        self.assertEqual(sub["lane"], "auto")
+        base.update(files=["worker/x.py"], new=["worker/x.py"], test="worker/test_x.py")
+        sub, why = S.check(dict(base), lines, tests)
+        self.assertIsNone(why)
+        self.assertEqual(sub["lane"], "owner")

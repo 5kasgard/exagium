@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
 import generate as G
 import code_job as CJ
+import tier
 
 MODEL = "claude-haiku-5-5"
 MAX_PARENTS = 6   # items asked per run (about $0.0007 each); an item judged not worker-sized is skipped for RETRY_DAYS
@@ -55,7 +56,7 @@ module of a few functions, with its tests, is one sub-item.
 If the item is a measurement or test with a rule (an experiment), one sub-item may write experiments/<name>.py (new) with
 PLAN (what is measured, on what, and the pass rule, in words), run() returning a JSON-able dict and rule(result) returning
 {{"verdict": "holds"|"fails"|"invalid", "why": "..."}}, test experiments/test_experiments.py; give it "experiment": "<name>"
-(lowercase letters, digits, underscores). Once it lands, the experiment runs by itself with no secrets.
+(lowercase letters, digits, underscores). Once it lands, the experiment runs by itself with no secrets. Only experiments/<name>.py and experiments/test_experiments.py merge without a person; when the step is a measurement, prefer an experiment.
 
 Reply with JSON only: {{"subitems": [{{"title": "...", "files": ["path.py"], "new": [], "test": "path/test_x.py", "context": ["path.py"],
 "next": "exactly what to change, and the test that shows it is right"}}]}}"""
@@ -127,8 +128,9 @@ def check(sub, lines, tests):
     exp = sub.get("experiment")
     if exp is not None and not (isinstance(exp, str) and re.fullmatch(r"[a-z0-9_]+", exp) and f"experiments/{exp}.py" in new):
         return None, "an experiment sub-item must create experiments/<name>.py"
+    lane = "auto" if all(tier.merge_allowed(p) for p in files + [test]) else "owner"
     return {"title": " ".join(sub["title"].split()), "files": files, "new": new, "test": test, "context": ctx, "next": sub["next"][:1500],
-            "experiment": exp}, None
+            "lane": lane, "experiment": exp}, None
 
 
 def recently_tried(i):
@@ -273,7 +275,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                 kid = f"K{n}"; n += 1
                 q["items"].append({"id": kid, "title": s["title"], "kind": "fix", "status": "proposed", "origin": "generated",
                                    "split_from": p["id"], "generated_at": Q.iso(Q.now()),
-                                   "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"]},
+                                   "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"], "lane": s["lane"]},
                                    "touches": list(s["files"]) + [s["test"]],
                                    "next": s["next"], "refs": [f"queue {p['id']}", "worker/split.py"], "severity": "minor",
                                    "needs": "free", "cost": 0, "value": p.get("value", "medium"), "blocked_by": [],
