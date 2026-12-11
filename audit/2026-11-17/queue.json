@@ -48187,6 +48187,51 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "S1-09",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:52:48Z",
+   "value": "high",
+   "title": "Model ranking: also report every model the slots use and the free models that beat each of them (S1-F010)",
+   "code": {
+    "files": [
+     "fabric/dash/models.py"
+    ],
+    "test": "fabric/dash/test_models.py",
+    "context": [
+     "router/slots.py"
+    ],
+    "new": [
+     "fabric/dash/test_models.py"
+    ]
+   },
+   "next": "models.json keeps the top 20 per job (fabric/dash/models.py line 112), so the models the system actually uses (Claude Haiku 5.5 in tier and split; gpt-oss-120b, DeepSeek V4.1 Flash, GLM-5.3-Flash, Nemotron in the slots) never appear, and on 2026-12-12 free models scoring above them (Kimi K3.1 Pro 47, Muse Ember 1.1 41, Step 5 40 against Haiku 5.5 37 and gpt-oss-120b 4 on the Artificial Analysis index) were found only by hand. Add an 'in_use' section: for each model named in router/slots.py SLOTS and in worker/tier.py and worker/split.py MODEL, its score and price, and the reachable models (free first) that score higher at the same or lower price. Test (new file): with a fixture catalog where a free model outscores an in-use one, it is listed as better; an in-use model outside the top 20 still appears.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F010",
+    "fabric-data models.json"
+   ],
+   "touches": [
+    "fabric/dash/models.py",
+    "fabric/dash/test_models.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:52:48Z",
+     "worker": "claude-chat",
+     "result": "filed from S1-F010 by the Claude chat of 2026-12-12",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
