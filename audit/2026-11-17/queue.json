@@ -47755,6 +47755,137 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:16:53Z",
+   "id": "S1-04",
+   "value": "high",
+   "title": "Tier: every queue event through queue_ops.event, with the run id in the actor (S1-F008)",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/queue_ops.py"
+    ],
+    "new": []
+   },
+   "next": "_redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f\"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F008"
+   ],
+   "touches": [
+    "worker/test_worker.py",
+    "worker/tier.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:16:54Z",
+     "worker": "claude-chat",
+     "result": "filed from S1-F008 by the Claude chat of 2026-12-12; worker-sized",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:16:53Z",
+   "id": "S1-05",
+   "value": "high",
+   "title": "Generator gate: accept and reject events with from/to and the run id (S1-F008)",
+   "code": {
+    "files": [
+     "worker/generate.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/queue_ops.py"
+    ],
+    "new": []
+   },
+   "next": "The gate's accept/reject moves (around generate.py:218-226) write runs without from/to: 72 accept and 6 reject events since 5 Dec, the largest gap in the record. Write them with Q.event(item, ACTOR, outcome, old status, new status, result), where ACTOR = f\"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (the ledger keys these runs 'gen-<run id>'). Test: an accepted proposal's last run has from 'proposed', to 'open' and a worker containing 'run'.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F008"
+   ],
+   "touches": [
+    "worker/generate.py",
+    "worker/test_worker.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:16:54Z",
+     "worker": "claude-chat",
+     "result": "filed from S1-F008 by the Claude chat of 2026-12-12; worker-sized",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-11T21:16:53Z",
+   "id": "S1-06",
+   "value": "high",
+   "title": "flowmap: the system's interaction map from its own record (S1-F008, program item 3)",
+   "code": {
+    "files": [
+     "worker/flowmap.py"
+    ],
+    "test": "worker/test_flowmap.py",
+    "context": [
+     "worker/queue_ops.py",
+     "worker/backlog.py"
+    ],
+    "new": [
+     "worker/flowmap.py",
+     "worker/test_flowmap.py"
+    ]
+   },
+   "next": "New pure module, under 80 lines. build(queue, calls) where queue is the queue dict and calls the rows of ledger/calls.jsonl. Returns: transitions = Counter of (outcome, next outcome) pairs per item; loops = items with the same failing outcome (failed, redo, resplit, reject) twice or more in a row; per_item = {id: {attempts, calls, tokens}}, where calls join an event to ledger rows when both carry the same Actions run id (digits after 'run' or '-' in the event's worker, after the last '-' in the ledger's run). main(queue_path, calls_path) prints a JSON summary under 2 KB: the top 10 transitions, loop count, and calls per finished item. Decision rule fixed before running: keep it if, on today's queue, it reports the failed->failed loop (86 pairs on 2026-12-12) without being told. Tests: a fixture with a failed, failed, pr item gives one loop and the pair (failed, failed); a call row with run 'worker-123' joins an event with worker 'worker-123'.",
+   "refs": [
+    "audit/findings/register.jsonl S1-F008",
+    "audit/notes/2026-12-12/system-findings.md program item 3"
+   ],
+   "touches": [
+    "worker/flowmap.py",
+    "worker/test_flowmap.py"
+   ],
+   "runs": [
+    {
+     "at": "2026-12-11T21:16:54Z",
+     "worker": "claude-chat",
+     "result": "filed from S1-F008 by the Claude chat of 2026-12-12; worker-sized",
+     "outcome": "note",
+     "from": "open",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [

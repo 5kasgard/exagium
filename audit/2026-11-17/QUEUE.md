@@ -140,6 +140,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P33 | - | P38 | - | .github/workflows/worker.yml |
 | P36 | - | P39 | - | audit/notes/2026-11-25/forge-os.md |
 | P38 | - | S1-02 | B3 | worker/split.py |
+| P38 | - | S1-05 | B3 | worker/generate.py |
 | P39 | - | P40 | - | audit/fabric/capabilities-2026-11-25.md, audit/fabric/providers-models-2026-11-25.json |
 | P39 | - | Q93 | - | audit/notes/2026-12-03/workflow-table.md |
 | P39 | - | P42 | - | audit/notes/2026-12-03/aim-scores.md |
@@ -152,11 +153,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q90 | None | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
 | K191 | B3 | Q99 | - | worker/code_job.py |
 | Q98 | - | S1-02 | B3 | worker/split.py |
+| Q99 | - | S1-04 | B3 | worker/tier.py |
 | Q101 | - | K223 | B3 | worker/test_worker.py |
 | Q101 | - | K224 | B3 | worker/test_worker.py |
 | Q101 | - | K225 | B3 | worker/test_worker.py |
 | Q101 | - | S1-02 | B3 | worker/test_worker.py |
 | Q101 | - | S1-03 | B3 | worker/test_worker.py |
+| Q101 | - | S1-04 | B3 | worker/test_worker.py |
+| Q101 | - | S1-05 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -173,13 +177,16 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (4)
+## Can run now (7)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K225 | B3 |  | minor | high | fix | P42 step 2a: script check that research-card quotes appear verbatim in their source | Create worker/aim_cards.py (under 80 lines). It exposes check_quotes(card, source_text), which returns the list of quoted strings in the card's (a)/(c) fields that do not appear verbatim (after whitespace normalisation) in the source text, and an empty list when all quotes match. It does no model call. Add tests to worker/test_worker.py: a card with a matching quote passes, a card with an altered quote is reported, and whitespace differences alone do not fail. | queue P42; worker/split.py |
 | S1-01 | B3 |  | minor | high | fix | Proposer: a rolling keep/switch verdict over the last 1,000 proposals (S1-F002) | In board(), write a line 'Rolling (last 1000 proposals): N on the front -> KEEP' or '-> SWITCH' BEFORE the existing 'First 20:' line, so propose.yml's `grep -oE "KEEP|SWITCH" | head -1` reads it first. SWITCH when none of the last 1000 proposals by run id is on the accuracy-cost front or beats its task's best known method; KEEP otherwise or when fewer than 1000 exist. Source of the window: 13 front entries in 4,694 proposals (about 1 in 361); with that rate unchanged, 0 in 1,000 has probability about 6%. Test in test_proposals.py: 1,000 rows none on the front -> the first KEEP|SWITCH token is SWITCH; one on the front -> KEEP; 999 rows -> KEEP. | audit/findings/register.jsonl S1-F002; audit/notes/2026-12-12/system-findings.md |
 | S1-02 | B3 |  | minor | high | fix | Splitter: label each sub-item's landing lane with tier.merge_allowed (S1-F001) | In check(), add 'lane': 'auto' when tier.merge_allowed(p) is true for every path in files and the test, else 'owner'; in run(), copy it into the filed item's code dict as code['lane']. Add one sentence to PROMPT: 'Only experiments/<name>.py and experiments/test_experiments.py merge without a person; when the step is a measurement, prefer an experiment.' Why: 90 items were refused as 'files a person merges'; the splitter did not know. Test in class Split: a sub-item on experiments/x.py (new) with experiments/test_experiments.py gets lane 'auto'; one on worker/x.py gets 'owner'. | audit/findings/register.jsonl S1-F001; audit/notes/2026-12-12/merge-boundary-design.md |
+| S1-04 | B3 |  | minor | high | fix | Tier: every queue event through queue_ops.event, with the run id in the actor (S1-F008) | _redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'. | audit/findings/register.jsonl S1-F008 |
+| S1-05 | B3 |  | minor | high | fix | Generator gate: accept and reject events with from/to and the run id (S1-F008) | The gate's accept/reject moves (around generate.py:218-226) write runs without from/to: 72 accept and 6 reject events since 5 Dec, the largest gap in the record. Write them with Q.event(item, ACTOR, outcome, old status, new status, result), where ACTOR = f"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}" (the ledger keys these runs 'gen-<run id>'). Test: an accepted proposal's last run has from 'proposed', to 'open' and a worker containing 'run'. | audit/findings/register.jsonl S1-F008 |
+| S1-06 | B3 |  | minor | high | fix | flowmap: the system's interaction map from its own record (S1-F008, program item 3) | New pure module, under 80 lines. build(queue, calls) where queue is the queue dict and calls the rows of ledger/calls.jsonl. Returns: transitions = Counter of (outcome, next outcome) pairs per item; loops = items with the same failing outcome (failed, redo, resplit, reject) twice or more in a row; per_item = {id: {attempts, calls, tokens}}, where calls join an event to ledger rows when both carry the same Actions run id (digits after 'run' or '-' in the event's worker, after the last '-' in the ledger's run). main(queue_path, calls_path) prints a JSON summary under 2 KB: the top 10 transitions, loop count, and calls per finished item. Decision rule fixed before running: keep it if, on today's queue, it reports the failed->failed loop (86 pairs on 2026-12-12) without being told. Tests: a fixture with a failed, failed, pr item gives one loop and the pair (failed, failed); a call row with run 'worker-123' joins an event with worker 'worker-123'. | audit/findings/register.jsonl S1-F008; audit/notes/2026-12-12/system-findings.md program item 3 |
 | S1-03 | B3 |  | minor | medium | fix | Digest: share of new code work that lands on the owner's merge list (S1-F017 measure) | Add owner_share(q, since) returning (owner, total): code items filed since `since` (filed_at or generated_at) and how many name any file or test for which tier.merge_allowed is false. In facts(), print 'Owner-merge share of new code items: owner/total' under the 'Waiting on your merge' heading. This is the number the owner wants falling (AGENTS.md: work that moves logic out of keyed jobs comes first). Test in a new class DigestOwnerShare: two items filed in the window, one on experiments/x.py and one on worker/x.py -> (1, 2); an item filed before the window is not counted. | audit/findings/register.jsonl S1-F017; worker/digest.py owner_merges |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
