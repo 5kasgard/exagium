@@ -47996,7 +47996,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48057,6 +48057,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-11T22:30:14Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #509 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The diff adds owner_share(q, since) as specified, counts code items filed in the window by filed_at or generated_at, prints the share line under the 'Waiting on your merge' heading, and adds the two requested tests, with no network, secrets, deletion, subprocess, or eval; it assumes `since` is defined earlier in facts() and that tier.merge_allowed matches the test fixtures, which the diff",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
