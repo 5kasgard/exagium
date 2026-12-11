@@ -1,0 +1,15 @@
+FAILED: prop-48845994296-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 190, in <module>
+    main()
+  File "/w/train.py", line 180, in main
+    params = train_model(X_tr, y_tr, C, hp)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 150, in train_model
+    logits, cache = lstm_forward(params, Xb, H)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 57, in lstm_forward
+    x = emb[X_seq[:, t]]  # n x E
+        ~~~^^^^^^^^^^^^^
+IndexError: index 108 is out of bounds for axis 0 with size 65
+

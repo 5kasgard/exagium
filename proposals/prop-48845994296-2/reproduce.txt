@@ -1,0 +1,9 @@
+FAILED: prop-48845994296-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 217, in <module>
+    main()
+  File "/w/train.py", line 202, in main
+    out += struct.pack("<IIiiiff", magic, version, d, D, best_M, C, init_bias, best_lr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 7 items for packing (got 8)
+
