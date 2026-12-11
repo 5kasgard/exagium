@@ -1,0 +1,12 @@
+FAILED: prop-48712265511-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 183, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    logits, cache = forward_batch(xb)
+                    ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 70, in forward_batch
+    vals = np.sum(patch * w[f], axis=(1,2)) + b[f]
+                  ~~~~~~^~~~~~
+ValueError: operands could not be broadcast together with shapes (128,3,8) (8,3) 
+
