@@ -47992,7 +47992,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48017,7 +48017,7 @@
      "worker/test_flowmap.py"
     ]
    },
-   "next": "New pure module, under 80 lines. build(queue, calls) where queue is the queue dict and calls the rows of ledger/calls.jsonl. Returns: transitions = Counter of (outcome, next outcome) pairs per item; loops = items with the same failing outcome (failed, redo, resplit, reject) twice or more in a row; per_item = {id: {attempts, calls, tokens}}, where calls join an event to ledger rows when both carry the same Actions run id (digits after 'run' or '-' in the event's worker, after the last '-' in the ledger's run). main(queue_path, calls_path) prints a JSON summary under 2 KB: the top 10 transitions, loop count, and calls per finished item. Decision rule fixed before running: keep it if, on today's queue, it reports the failed->failed loop (86 pairs on 2026-12-12) without being told. Tests: a fixture with a failed, failed, pr item gives one loop and the pair (failed, failed); a call row with run 'worker-123' joins an event with worker 'worker-123'.",
+   "next": "New pure module, under 80 lines. build(queue, calls) where queue is the queue dict and calls the rows of ledger/calls.jsonl. Returns: transitions = Counter of (outcome, next outcome) pairs per item; loops = items with the same failing outcome (failed, redo, resplit, reject) twice or more in a row; per_item = {id: {attempts, calls, tokens}}, where calls join an event to ledger rows when both carry the same Actions run id (digits after 'run' or '-' in the event's worker, after the last '-' in the ledger's run). main(queue_path, calls_path) prints a JSON summary under 2 KB: the top 10 transitions, loop count, and calls per finished item. Decision rule fixed before running: keep it if, on today's queue, it reports the failed->failed loop (86 pairs on 2026-12-12) without being told. Tests: a fixture with a failed, failed, pr item gives one loop and the pair (failed, failed); a call row with run 'worker-123' joins an event with worker 'worker-123'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "audit/findings/register.jsonl S1-F008",
     "audit/notes/2026-12-12/system-findings.md program item 3"
@@ -48081,6 +48081,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-11T21:53:48Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
