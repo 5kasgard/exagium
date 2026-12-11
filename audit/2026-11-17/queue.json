@@ -46133,7 +46133,7 @@
    "id": "K221",
    "title": "Q93: pure keep/merge/archive verdict function for one workflow row",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-11T04:27:37Z",
@@ -46199,13 +46199,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-11T05:51:23Z",
+     "worker": "worker-48723756702",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "9377ece927585679",
-   "work_types_at": "2026-12-11T04:27:46Z"
+   "work_types_at": "2026-12-11T04:27:46Z",
+   "claimed_by": "worker-48723756702",
+   "claimed_at": "2026-12-11T05:51:23Z",
+   "lease_until": "2026-12-11T07:51:23Z"
   }
  ],
  "batches": [
