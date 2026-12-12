@@ -49745,7 +49745,7 @@
    "id": "K231",
    "title": "Q72 step 1: experiment that checks for a readable instructions:u counter and cross-checks it against cachegrind",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T06:21:56Z",
@@ -49911,6 +49911,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-12T21:02:28Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #513 not merged: model verdict: reject; model: `perf stat` writes its counter output to stderr, but `_perf` parses stdout, so on a host where perf works it still returns perf_available false with 'parse failed' and the cross-check never runs.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
