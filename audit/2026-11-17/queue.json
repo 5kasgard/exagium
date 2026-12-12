@@ -49528,7 +49528,7 @@
    "id": "K230",
    "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-11T23:28:57Z",
@@ -49662,6 +49662,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-12T06:56:04Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #512 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model verdict: reject; model: The `chosen` parameter is accepted but never used, so the function does not demonstrably ask the chosen model as the item requires, and the diff shows no evidence that the unittest run passed or that `TierModule` is imported in test_worker.py.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
