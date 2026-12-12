@@ -1,0 +1,9 @@
+FAILED: prop-48995567283-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    emb = T[idx, xb.T].transpose(1, 0, 2)  # T[idx, xb.T] gives [d, B, D]
+          ~^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (16,) (16,64) 
+
