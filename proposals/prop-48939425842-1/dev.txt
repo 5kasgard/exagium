@@ -1,0 +1,15 @@
+FAILED: prop-48939425842-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 213, in <module>
+    main()
+  File "/w/train.py", line 198, in main
+    params = train_loop(Xtr, ytr, Xval, yval, params, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 163, in train_loop
+    loss, grads = forward_loss(Xb, yb, unpack_params(flat_params, keys), 65)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 103, in forward_loss
+    x = emb[X_batch[:, t]]          # (B, D)
+        ~~~^^^^^^^^^^^^^^^
+IndexError: index 111 is out of bounds for axis 0 with size 65
+
