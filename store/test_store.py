@@ -400,6 +400,39 @@ class Authors(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_score_function(self):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "gnomon-trial"))
+        import score
+        key = {
+            "Q1": ["a", 1, 2],
+            "Q2": ["file1.py", "file2.py"],
+            "Q3": {"task1": {"diff": 0.5, "se": 0.1}}
+        }
+        # All correct
+        arm_all_right = {
+            "Q1": ["a", 1, 2],
+            "Q2": ["file1.py", "file2.py"],
+            "Q3": {"task1": {"diff": 0.5, "se": 0.1}}
+        }
+        result = score.score(arm_all_right, key)
+        self.assertEqual(result["correct"], 3)
+        self.assertEqual(result["wrong"], 0)
+        self.assertEqual(result["unanswered"], 0)
+        self.assertEqual(result["per_question"], {"Q1": "correct", "Q2": "correct", "Q3": "correct"})
+
+        # One wrong, one missing
+        arm_one_wrong_one_missing = {
+            "Q1": ["a", 1, 999],  # wrong
+            "Q2": ["file1.py", "file2.py"],  # correct
+            # Q3 missing
+        }
+        result = score.score(arm_one_wrong_one_missing, key)
+        self.assertEqual(result["correct"], 1)
+        self.assertEqual(result["wrong"], 1)
+        self.assertEqual(result["unanswered"], 1)
+        self.assertEqual(result["per_question"], {"Q1": "wrong", "Q2": "correct", "Q3": "unanswered"})
+
 
 class SkippedReport(unittest.TestCase):
     def test_skipped_counts_by_source(self):
