@@ -49289,7 +49289,7 @@
    "id": "K229",
    "title": "Score both arms blind against the key and apply the adoption rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49385,6 +49385,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/48944040299",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48944040299",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added score script and tests are inconsistent; the test harness tries to inject dicts but the script always reads files, so the tests will fail."
+     ],
+     "worker": "worker-48944040299",
+     "at": "2026-12-12T07:02:38Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -49393,10 +49408,7 @@
     "experiment": 0.302
    },
    "work_types_key": "a119af13839f8f47",
-   "work_types_at": "2026-12-12T06:22:05Z",
-   "claimed_by": "worker-48944040299",
-   "claimed_at": "2026-12-12T06:56:43Z",
-   "lease_until": "2026-12-12T08:56:43Z"
+   "work_types_at": "2026-12-12T06:22:05Z"
   },
   {
    "id": "R154",
