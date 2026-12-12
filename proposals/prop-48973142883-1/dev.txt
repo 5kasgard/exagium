@@ -1,0 +1,15 @@
+FAILED: prop-48973142883-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 152, in main
+    params, state = train_loop(X_tr, y_tr, params, state, EPOCHS_TUNE, rng)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 119, in train_loop
+    params, state = adam_step(params, grads, state, t, LR)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in adam_step
+    m = 0.9 * m + 0.1 * g
+                  ~~~~^~~
+TypeError: can't multiply sequence by non-int of type 'float'
+
