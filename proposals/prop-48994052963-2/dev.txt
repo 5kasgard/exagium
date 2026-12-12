@@ -1,0 +1,8 @@
+FAILED: prop-48994052963-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    scores += W_lin[j, xb[:, j], :]
+ValueError: non-broadcastable output operand with shape (2,) doesn't match the broadcast shape (64,2)
+
