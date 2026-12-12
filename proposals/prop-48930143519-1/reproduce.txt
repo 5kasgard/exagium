@@ -1,0 +1,10 @@
+FAILED: prop-48930143519-1 on text: train.py exited 1:
+best epoch 8, tune acc 0.3256
+Traceback (most recent call last):
+  File "/w/train.py", line 165, in <module>
+    main()
+  File "/w/train.py", line 157, in main
+    out = struct.pack("<5i", MAGIC, d, E, H1, H2, C)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 5 items for packing (got 6)
+
