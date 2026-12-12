@@ -552,6 +552,29 @@ def run(wt, out, ask=None):
         print("tier:", json.dumps(record)[:3000])
 
 
+def judge_settle(item_ctx, ask, chosen):
+    """Pure settle-or-escalate rule for a judgement verdict.
+    ask is an injected callable (so tests supply a fake). Returns ('settle', 'keep' or 'redo')
+    when the model replies with exactly one of those two words and it parses; otherwise ('escalate', reason).
+    Never settles on an unparsed or empty reply. Does not call the paid engine."""
+    if not item_ctx or not ask:
+        return ("escalate", "missing item_ctx or ask")
+    prompt = f"""You review a judgement item. The context is:
+{item_ctx}
+
+Reply with exactly one word: keep or redo"""
+    try:
+        reply = ask(prompt)
+    except Exception as e:
+        return ("escalate", f"model call raised: {e}")
+    if not reply:
+        return ("escalate", "empty reply")
+    text = reply.strip()
+    if text not in ("keep", "redo"):
+        return ("escalate", f"verdict not 'keep' or 'redo': {text[:80]!r}")
+    return ("settle", text)
+
+
 def redo(wt, item_id, d, note):
     """Narrow the question (the old one kept in history), then escalated -> open through the transition table."""
     for _ in range(Q.TRIES):

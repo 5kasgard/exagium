@@ -2394,6 +2394,30 @@ diff --git a/other/c.py b/other/c.py
                           "core": {"added": 2, "removed": 0, "net": 2}})
 
 
+class JudgeSettle(unittest.TestCase):
+    """K230: pure settle-or-escalate rule for a judgement verdict, model injected."""
+
+    def test_clean_keep_verdict_settles(self):
+        def fake_ask(prompt):
+            return "keep"
+        result = TierModule.judge_settle("some context", fake_ask, "model-x")
+        self.assertEqual(result, ("settle", "keep"))
+
+    def test_prose_no_verdict_escalates(self):
+        def fake_ask(prompt):
+            return "I think we should keep this item because the evidence is strong."
+        result = TierModule.judge_settle("some context", fake_ask, "model-x")
+        self.assertEqual(result[0], "escalate")
+        self.assertIn("verdict not", result[1])
+
+    def test_ask_raises_escalates(self):
+        def fake_ask(prompt):
+            raise RuntimeError("model down")
+        result = TierModule.judge_settle("some context", fake_ask, "model-x")
+        self.assertEqual(result[0], "escalate")
+        self.assertIn("model call raised", result[1])
+
+
 class ReviewRepair(unittest.TestCase):
     """2026-12-11: a reviewer rejection gets one repair round in the same run; an over-cap change is caught by script."""
     def _bundle(self, out, item_id):
