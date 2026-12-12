@@ -1,0 +1,11 @@
+FAILED: prop-49017402928-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 162, in <module>
+    main()
+  File "/w/train.py", line 143, in main
+    best_params, best_epoch = train_loop(train_X, train_y, val_X, val_y, rng, MAX_EPOCHS)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in train_loop
+    np.add.at(g_emb[i], xb[:, i], g_hidden[:, i*E:(i+1)*E])
+ValueError: array is not broadcastable to correct shape
+
