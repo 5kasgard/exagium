@@ -49948,7 +49948,7 @@
    "id": "K233",
    "title": "Score one arm's answers against the fixed key (pure script, no model)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T10:37:13Z",
@@ -49993,6 +49993,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/514",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48964149608",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48964149608",
+     "at": "2026-12-12T10:46:41Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -50000,10 +50015,7 @@
     "analysis": 0.337
    },
    "work_types_key": "cfadbedd57359454",
-   "work_types_at": "2026-12-12T10:37:23Z",
-   "claimed_by": "worker-48964149608",
-   "claimed_at": "2026-12-12T10:37:54Z",
-   "lease_until": "2026-12-12T12:37:54Z"
+   "work_types_at": "2026-12-12T10:37:23Z"
   }
  ],
  "batches": [
