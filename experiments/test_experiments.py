@@ -4,6 +4,7 @@ import glob, json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
+import pmu_crosscheck  # noqa: E402
 
 
 class Contract(unittest.TestCase):
@@ -17,8 +18,17 @@ class Contract(unittest.TestCase):
                 self.assertTrue(isinstance(claim_roots.PLAN, str) and len(claim_roots.PLAN) > 40, n)
                 self.assertTrue(callable(claim_roots.rule), n)
                 continue
+            if n == "pmu_crosscheck":
+                self.assertTrue(isinstance(pmu_crosscheck.PLAN, str) and len(pmu_crosscheck.PLAN) > 40)
+                self.assertTrue(callable(pmu_crosscheck.run) and callable(pmu_crosscheck.rule))
+                continue
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
+
+    def test_pmu_crosscheck_rule(self):
+        self.assertEqual(pmu_crosscheck.rule({"perf_available": False, "perf_error": "perf not found"}), {"verdict": "invalid", "why": "missing counter: perf not found"})
+        self.assertEqual(pmu_crosscheck.rule({"perf_available": True, "perf_error": None, "perf_count": 1000, "cachegrind_ir": 1050, "ratio": 1000/1050})["verdict"], "holds")
+        self.assertEqual(pmu_crosscheck.rule({"perf_available": True, "perf_error": None, "perf_count": 1000, "cachegrind_ir": 1500, "ratio": 1000/1500})["verdict"], "fails")
 
     def test_minif2f_task_checker_guards(self):
         import importlib.util
