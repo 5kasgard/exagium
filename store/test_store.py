@@ -1,4 +1,9 @@
 """Known-answer tests for the store (queue P11). A fixture repo is built in a temp dir; no network."""
+
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gnomon-trial"))
+import score  # noqa: E402
 import glob
 import json
 import os
@@ -399,6 +404,28 @@ class Authors(unittest.TestCase):
                 self.assertGreater(orch_neon_authored, 0)
             finally:
                 db.close()
+
+
+class ScoreTest(unittest.TestCase):
+    def test_score_all_correct(self):
+        key = {"Q1": "a", "Q2": 2, "Q3": {"x": 1}}
+        arm = {"Q1": "a", "Q2": 2, "Q3": {"x": 1}}
+        res = score.score(arm, key)
+        self.assertEqual(res["correct"], 3)
+        self.assertEqual(res["wrong"], 0)
+        self.assertEqual(res["unanswered"], 0)
+        self.assertEqual(res["per_question"], {"Q1": "correct", "Q2": "correct", "Q3": "correct"})
+
+    def test_score_one_wrong_one_missing(self):
+        key = {"Q1": "a", "Q2": 2, "Q3": {"x": 1}}
+        arm = {"Q1": "b", "Q2": 2}  # Q1 wrong, Q3 missing
+        res = score.score(arm, key)
+        self.assertEqual(res["correct"], 1)
+        self.assertEqual(res["wrong"], 1)
+        self.assertEqual(res["unanswered"], 1)
+        self.assertEqual(res["per_question"]["Q1"], "wrong")
+        self.assertEqual(res["per_question"]["Q2"], "correct")
+        self.assertEqual(res["per_question"]["Q3"], "unanswered")
 
 
 class SkippedReport(unittest.TestCase):
