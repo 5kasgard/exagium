@@ -49819,6 +49819,38 @@
    },
    "work_types_key": "8443175233908836",
    "work_types_at": "2026-12-12T06:22:05Z"
+  },
+  {
+   "id": "K232",
+   "title": "Pure selector: which queue items the judgement model should drain",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P31",
+   "generated_at": "2026-12-12T07:06:52Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": []
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py add judge_items(q) returning the ids, in queue order, of items whose state is 'review' or 'escalated' and that have no open PR for a code change (use the existing code_prs(q) to exclude them, and leave those to drain_code). It must not call any model or network. In worker/test_worker.py add class TierJudgeItems with a fixture queue containing one review item, one escalated item, one code-PR review item, and one done item; assert judge_items returns exactly the first two, in queue order, and returns [] for an empty queue.",
+   "refs": [
+    "queue P31",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
