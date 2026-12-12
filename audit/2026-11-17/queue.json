@@ -49649,7 +49649,7 @@
    "id": "K231",
    "title": "Q72 step 1: experiment that checks for a readable instructions:u counter and cross-checks it against cachegrind",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T06:21:56Z",
@@ -49684,6 +49684,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.719; controls 0.997/0.003"
+    },
+    {
+     "at": "2026-12-12T06:51:46Z",
+     "worker": "worker-48943539571",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -49691,7 +49699,10 @@
     "code_change": 0.762
    },
    "work_types_key": "8443175233908836",
-   "work_types_at": "2026-12-12T06:22:05Z"
+   "work_types_at": "2026-12-12T06:22:05Z",
+   "claimed_by": "worker-48943539571",
+   "claimed_at": "2026-12-12T06:51:46Z",
+   "lease_until": "2026-12-12T08:51:46Z"
   }
  ],
  "batches": [
