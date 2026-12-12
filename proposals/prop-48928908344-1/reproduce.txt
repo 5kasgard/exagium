@@ -1,0 +1,12 @@
+FAILED: prop-48928908344-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 57, in main
+    all_hashes = [hash_suffixes(X[i], MAX_ORDER, mask, HASH_BASE) for i in range(n)]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 31, in hash_suffixes
+    h = (context[idx] * pow_base + h) & 0xFFFFFFFF
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+OverflowError: Python integer 4294967295 out of bounds for uint8
+
