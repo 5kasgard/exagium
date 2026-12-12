@@ -1,0 +1,13 @@
+FAILED: prop-48949743021-1 on text: train.py exited 1:
+Trying E=4, H=0
+Traceback (most recent call last):
+  File "/w/train.py", line 215, in <module>
+    main()
+  File "/w/train.py", line 202, in main
+    params, val_acc = train_model(rng, X_train, y_train, X_val, y_val, d, E, H, C)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 121, in train_model
+    xb_emb = emb[xb]  # shape [B, d, E]
+             ~~~^^^^
+IndexError: index 101 is out of bounds for axis 0 with size 16
+
