@@ -1,0 +1,14 @@
+FAILED: prop-48977050194-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    train_loop(emb, W1, b1, W2, b2, X_train, y_train, EPOCHS_TUNE, BATCH, LR, rng)
+  File "/w/train.py", line 100, in train_loop
+    gemb, gW1, gb1, gW2, gb2 = backward(grad_out, flat, h, W2, emb, xb,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 68, in backward
+    gW1 = gh.T @ flat + L2 * W1
+                             ^^
+NameError: name 'W1' is not defined. Did you mean: 'W2'?
+
