@@ -1,0 +1,12 @@
+FAILED: prop-48952440600-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 231, in <module>
+    main()
+  File "/w/train.py", line 156, in main
+    d_emb, dW_z, dW_r, dW_h, db_z, db_r, db_h, _ = gru_backward(cache, dh, W_z, W_r, W_h, H, E)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 83, in gru_backward
+    np.add.at(d_emb, inputs[:, t], dx1)
+                     ^^^^^^
+NameError: name 'inputs' is not defined. Did you mean: 'input'?
+
