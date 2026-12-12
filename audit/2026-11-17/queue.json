@@ -50247,7 +50247,7 @@
    "id": "K235",
    "title": "Q72 step 1: experiment comparing perf instructions:u with cachegrind on baselines",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T21:12:57Z",
@@ -50282,6 +50282,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.295; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-12T21:23:57Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.295; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -50289,7 +50297,7 @@
    "id": "K236",
    "title": "Run experiment perf_xcheck (Q72)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T21:12:57Z",
@@ -50318,6 +50326,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.295; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-12T21:23:57Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.295; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
