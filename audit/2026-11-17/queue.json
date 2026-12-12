@@ -50247,7 +50247,7 @@
    "id": "K235",
    "title": "Q72 step 1: experiment comparing perf instructions:u with cachegrind on baselines",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T21:12:57Z",
@@ -50275,7 +50275,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-12T21:12:59Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.295; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K236",
