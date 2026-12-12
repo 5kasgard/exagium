@@ -49606,7 +49606,7 @@
    "id": "K231",
    "title": "Q72 step 1: experiment that checks for a readable instructions:u counter and cross-checks it against cachegrind",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T06:21:56Z",
@@ -49634,7 +49634,15 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-12T06:21:58Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.719; controls 0.997/0.003"
+    }
+   ]
   }
  ],
  "batches": [
