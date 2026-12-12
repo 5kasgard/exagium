@@ -15,6 +15,26 @@ ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "li
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
+class DigestOwnerShare(unittest.TestCase):
+    """S1-03: the share of new code items that land on the owner's merge list."""
+
+    def test_two_code_items_one_owner(self):
+        q = {"items": [
+            {"id": "K1", "code": {"files": ["experiments/x.py"], "test": "experiments/test_x.py"},
+             "filed_at": "2026-12-12T11:00:00Z"},
+            {"id": "K2", "code": {"files": ["worker/x.py"], "test": "worker/test_x.py"},
+             "filed_at": "2026-12-12T12:00:00Z"},
+        ]}
+        self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 2))
+
+    def test_item_filed_before_the_window_is_not_counted(self):
+        q = {"items": [
+            {"id": "K1", "code": {"files": ["worker/x.py"]}, "filed_at": "2026-12-12T09:00:00Z"},
+            {"id": "K2", "code": {"files": ["worker/y.py"]}, "generated_at": "2026-12-12T12:00:00Z"},
+        ]}
+        self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
+
+
 class ShadowDueTimes(unittest.TestCase):
     """K222: pure due-time generator."""
 

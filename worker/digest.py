@@ -60,8 +60,9 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
              f"## Queue: status changes ({len(changed)}, compared with {base})"]
     lines += [f"- {a}: {b} -> {c}. {d}" for a, b, c, d in changed] or ["- none"]
     merges = owner_merges(q)
+    share = owner_share(q, since)
     lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}; approved and tested, on paths only a person merges)"] + (
-        merges or ["- none"]) + [""] + lines[2:]
+        merges or ["- none"]) + [f"- Owner-merge share of new code items: {share[0]}/{share[1]}"] + [""] + lines[2:]
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
               for a, r in runs] or ["- none"]
@@ -100,6 +101,26 @@ def owner_merges(q):
             out.append(f"- {i['id']} [{cat}] PR #{pr.group(1) if pr else '?'}: {i['title'][:100]} | "
                        f"{str(r.get('result', ''))[len('owner-only: ' + cat + ': '):][:240]}")
     return out
+
+
+def owner_share(q, since):
+    """S1-03 / S1-F017: (owner, total) - of the code items filed since `since` (by filed_at or generated_at), how
+    many name a file or test for which tier.merge_allowed is false (only a person may merge it). Total is every
+    code item in the window, so owner/total is the share that lands on the owner's merge list."""
+    import tier as T
+    owner = total = 0
+    for i in q["items"]:
+        code = i.get("code") or {}
+        if not code:
+            continue
+        t = i.get("filed_at") or i.get("generated_at") or ""
+        if t < since:
+            continue
+        total += 1
+        files = list(code.get("files") or []) + [code.get("test")]
+        if any(f and not T.merge_allowed(f) for f in files):
+            owner += 1
+    return owner, total
 
 
 def metrics(queue_wt, since, q):
