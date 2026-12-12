@@ -1,0 +1,11 @@
+FAILED: prop-48938508545-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 201, in <module>
+    main()
+  File "/w/train.py", line 178, in main
+    train_epoch(train_X, train_y, params, opt_state, lr, batch, rng_config)
+  File "/w/train.py", line 104, in train_epoch
+    h = np.zeros((B, H), np.float32)
+                     ^
+NameError: name 'H' is not defined. Did you mean: 'h'?
+
