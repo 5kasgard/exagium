@@ -1,0 +1,9 @@
+FAILED: prop-48958550656-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 36, in main
+    y = np.vectorize(byte_to_class.get)(y_bytes).astype(np.int64)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
