@@ -49956,7 +49956,7 @@
    "id": "K233",
    "title": "Score one arm's answers against the fixed key (pure script, no model)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T10:37:13Z",
@@ -49976,7 +49976,7 @@
     "store/gnomon-trial/score.py",
     "store/test_store.py"
    ],
-   "next": "Create store/gnomon-trial/score.py (under 80 lines, stdlib only) with a function score(arm_answers, key) that takes a dict of question id to answer and the key from store/gnomon-trial/answers.json, and returns {correct, wrong, unanswered, per_question}. Matching is exact on the key's normalised value as answers.py defines it, and a missing answer counts as unanswered, not wrong. Add a test in store/test_store.py with a 3-question fake key: all right gives correct=3; one wrong and one missing gives wrong=1, unanswered=1. Do not read or write any arm's answer file in this step.",
+   "next": "Create store/gnomon-trial/score.py (under 80 lines, stdlib only) with a function score(arm_answers, key) that takes a dict of question id to answer and the key from store/gnomon-trial/answers.json, and returns {correct, wrong, unanswered, per_question}. Matching is exact on the key's normalised value as answers.py defines it, and a missing answer counts as unanswered, not wrong. Add a test in store/test_store.py with a 3-question fake key: all right gives correct=3; one wrong and one missing gives wrong=1, unanswered=1. Do not read or write any arm's answer file in this step. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/gnomon-trial/score.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P25",
     "worker/split.py"
@@ -50016,6 +50016,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-12T13:47:16Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #514 not merged: files a person merges, or not the item's own: store/gnomon-trial/score.py, store/test_store.py; model verdict: reject; model: The item requires matching on the key's normalised value as answers.py defines it, but score.py reimplements _normalize from a docstring claim without importing or showi"
     }
    ],
    "work_types": {
