@@ -49824,7 +49824,7 @@
    "id": "K232",
    "title": "Pure selector: which queue items the judgement model should drain",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-12T07:06:52Z",
@@ -49857,6 +49857,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.354; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-12T07:17:59Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.354; controls 0.996/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
