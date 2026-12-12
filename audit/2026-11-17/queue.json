@@ -50090,7 +50090,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50164,6 +50164,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49006423856",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49006423856",
+     "edits": 0,
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-49006423856",
+     "at": "2026-12-12T18:02:33Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -50171,10 +50186,7 @@
     "analysis": 0.592
    },
    "work_types_key": "b32002c4aece3d55",
-   "work_types_at": "2026-12-12T14:49:04Z",
-   "claimed_by": "worker-49006423856",
-   "claimed_at": "2026-12-12T17:52:45Z",
-   "lease_until": "2026-12-12T19:52:45Z"
+   "work_types_at": "2026-12-12T14:49:04Z"
   }
  ],
  "batches": [
