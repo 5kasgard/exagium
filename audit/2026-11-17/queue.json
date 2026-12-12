@@ -49948,7 +49948,7 @@
    "id": "K233",
    "title": "Score one arm's answers against the fixed key (pure script, no model)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T10:37:13Z",
@@ -49978,7 +49978,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-12T10:37:16Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.973; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
