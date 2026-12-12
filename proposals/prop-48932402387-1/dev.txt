@@ -1,0 +1,11 @@
+FAILED: prop-48932402387-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 216, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    loss, grads = loss_and_grad(xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 118, in loss_and_grad
+    np.add.at(demb[j], idx, grad_j)
+ValueError: array is not broadcastable to correct shape
+

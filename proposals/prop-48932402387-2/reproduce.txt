@@ -1,0 +1,9 @@
+FAILED: prop-48932402387-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 207, in <module>
+    main()
+  File "/w/train.py", line 103, in main
+    z = (xj.astype(np.float32) - ordinal_mu[j]) / ordinal_sd[j]
+                                 ~~~~~~~~~~^^^
+IndexError: list index out of range
+
