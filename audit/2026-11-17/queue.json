@@ -50082,7 +50082,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50112,7 +50112,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-12T14:48:57Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.973; controls 0.993/0.003"
+    }
+   ]
   }
  ],
  "batches": [
