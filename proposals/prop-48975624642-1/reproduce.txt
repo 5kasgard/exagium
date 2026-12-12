@@ -1,0 +1,12 @@
+FAILED: prop-48975624642-1 on text: train.py exited 1:
+Computing hashes...
+Traceback (most recent call last):
+  File "/w/train.py", line 140, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    hashes = compute_hashes(X, MAX_ORDER, TABLE_SIZE)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 35, in compute_hashes
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
