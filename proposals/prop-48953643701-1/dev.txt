@@ -1,0 +1,9 @@
+FAILED: prop-48953643701-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    emb = embed[:, xb.T, :].transpose(1, 0, 2)   # [B, d, E]
+          ~~~~~^^^^^^^^^^^^
+IndexError: index 111 is out of bounds for axis 1 with size 65
+
