@@ -1,0 +1,9 @@
+FAILED: prop-49037740960-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    T[j] = E @ W1[j*256:(j+1)*256]
+           ~~^~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 256 is different from 63)
+
