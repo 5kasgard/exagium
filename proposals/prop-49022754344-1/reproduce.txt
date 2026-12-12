@@ -1,0 +1,9 @@
+FAILED: prop-49022754344-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 102, in <module>
+    main()
+  File "/w/train.py", line 47, in main
+    v = G[0][xb[:, 0]]
+        ~~~~^^^^^^^^^^
+IndexError: index 114 is out of bounds for axis 0 with size 65
+
