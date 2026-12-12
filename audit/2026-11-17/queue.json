@@ -49964,7 +49964,7 @@
    "id": "K233",
    "title": "Score one arm's answers against the fixed key (pure script, no model)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T10:37:13Z",
@@ -50061,6 +50061,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-12T14:48:34Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier (claude-haiku-5-5): PR #515 not merged: files a person merges, or not the item's own: store/gnomon-trial/score.py, store/test_store.py; model verdict: reject; model: The item requires exact matching on the key's normalised value 'as answers.py defines it', but score.py reimplements its own _norm (sort_keys JSON with default=list) wit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
