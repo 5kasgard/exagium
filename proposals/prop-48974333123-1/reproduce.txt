@@ -1,0 +1,15 @@
+FAILED: prop-48974333123-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    counts_train = build_counts(X_train, y_train, n_train)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 44, in build_counts
+    h = hash_suffix(suffix)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in hash_suffix
+    h = (h * HASH_BASE + b) & 0xFFFFFFFFFFFFFFFF
+        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+OverflowError: Python int too large to convert to C long
+
