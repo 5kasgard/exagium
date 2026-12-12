@@ -50090,7 +50090,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50110,7 +50110,7 @@
     "store/gnomon-trial/claims.py",
     "store/test_store.py"
    ],
-   "next": "Create store/gnomon-trial/claims.py (under 80 lines, stdlib only) with a main() that writes store/gnomon-trial/claims.json: one object per Forge result the questions rely on (transfer step 1, runner P2, P3 step 1, research cards R1-R8 that exist on main), each with id, claim text, state (supported, refuted, disputed, superseded), the committed evidence file path, and the run ID where one is recorded. Do not import Gnomon and do not read answers.json or the key. Add a test in store/test_store.py that runs the function on the repo and checks that every claim's evidence path exists, that every run ID appears in its evidence file, and that no card R4 claim is written, since R4 is not on main.",
+   "next": "Create store/gnomon-trial/claims.py (under 80 lines, stdlib only) with a main() that writes store/gnomon-trial/claims.json: one object per Forge result the questions rely on (transfer step 1, runner P2, P3 step 1, research cards R1-R8 that exist on main), each with id, claim text, state (supported, refuted, disputed, superseded), the committed evidence file path, and the run ID where one is recorded. Do not import Gnomon and do not read answers.json or the key. Add a test in store/test_store.py that runs the function on the repo and checks that every claim's evidence path exists, that every run ID appears in its evidence file, and that no card R4 claim is written, since R4 is not on main. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P25",
     "worker/split.py"
@@ -50150,6 +50150,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-12T17:52:22Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
