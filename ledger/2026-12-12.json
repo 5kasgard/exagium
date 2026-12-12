@@ -5,6 +5,22 @@
    "worker-48903623511": "36d7510e851b5382f684253d7c93b78870e8e8ad1cd1411ab81ec43d2beff587"
   }
  },
+ "anthropic": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "split-48904784847": 6
+  },
+  "pending_usd": {
+   "split-48904784847": 0.036
+  },
+  "reserved": 6,
+  "runs": [
+   "split-48904784847"
+  ],
+  "tokens": 0
+ },
  "groq": {
   "calls": 1,
   "neurons": 0.0,
@@ -31,10 +47,13 @@
   "calls": 0,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 4,
+  "pending_calls": {
+   "split-48904784847": 1
+  },
+  "reserved": 5,
   "runs": [
-   "gen-48904784847"
+   "gen-48904784847",
+   "split-48904784847"
   ],
   "tokens": 0
  },
