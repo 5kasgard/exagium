@@ -1,0 +1,9 @@
+FAILED: prop-48948607447-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 244, in <module>
+    main()
+  File "/w/train.py", line 82, in main
+    y = np.array([vocab[r[0]] for r in records(sys.argv[3])], dtype=np.int64)
+                  ~~~~~^^^^^^
+KeyError: 53
+
