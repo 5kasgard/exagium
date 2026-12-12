@@ -49015,7 +49015,7 @@
    "id": "K227",
    "title": "Load the Forge's results into Gnomon claim format (glue, dev data only)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49135,6 +49135,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-12T06:21:37Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier (claude-haiku-5-5): PR #511 not merged: files a person merges, or not the item's own: store/gnomon-trial/load.py, store/test_store.py; model verdict: reject; model: The test adds a subprocess.run call that the item did not ask for, which the rules prohibit, and the test does not verify that the claims for run 44486290814 are present,",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
