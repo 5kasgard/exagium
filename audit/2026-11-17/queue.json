@@ -49015,7 +49015,7 @@
    "id": "K227",
    "title": "Load the Forge's results into Gnomon claim format (glue, dev data only)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49081,6 +49081,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-12T05:42:48Z",
+     "worker": "worker-48937644422",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -49089,7 +49097,10 @@
     "data": 0.341
    },
    "work_types_key": "dd3219cb42d47cf1",
-   "work_types_at": "2026-12-11T23:11:08Z"
+   "work_types_at": "2026-12-11T23:11:08Z",
+   "claimed_by": "worker-48937644422",
+   "claimed_at": "2026-12-12T05:42:48Z",
+   "lease_until": "2026-12-12T07:42:48Z"
   },
   {
    "id": "K228",
