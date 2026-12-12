@@ -1,0 +1,8 @@
+FAILED: prop-48961435314-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 111, in main
+    dW[:H] += x.T @ dz
+ValueError: operands could not be broadcast together with shapes (64,32) (32,64) (64,32) 
+
