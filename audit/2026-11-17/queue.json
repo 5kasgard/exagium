@@ -50090,7 +50090,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50156,6 +50156,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-12T17:52:45Z",
+     "worker": "worker-49006423856",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -50163,7 +50171,10 @@
     "analysis": 0.592
    },
    "work_types_key": "b32002c4aece3d55",
-   "work_types_at": "2026-12-12T14:49:04Z"
+   "work_types_at": "2026-12-12T14:49:04Z",
+   "claimed_by": "worker-49006423856",
+   "claimed_at": "2026-12-12T17:52:45Z",
+   "lease_until": "2026-12-12T19:52:45Z"
   }
  ],
  "batches": [
