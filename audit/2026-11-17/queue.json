@@ -49737,7 +49737,7 @@
    "id": "K231",
    "title": "Q72 step 1: experiment that checks for a readable instructions:u counter and cross-checks it against cachegrind",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T06:21:56Z",
@@ -49755,7 +49755,7 @@
     "experiments/pmu_crosscheck.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/pmu_crosscheck.py (under 80 lines) with PLAN text saying: on this host, run `perf stat -e instructions:u -x,` on one fixed deterministic command (a small pure-Python or C loop with a fixed iteration count), and run counter/count.py on the same command; the pass rule is that the two instruction counts agree within a band of 10% (stated in PLAN before any run). run() returns a JSON-able dict: {perf_available: bool, perf_error: str or None, perf_count: int or None, cachegrind_ir: int or None, ratio: float or None}. If perf is missing, unreadable or returns <not supported>, run() still returns the dict with perf_available false and does not raise. rule(result) returns {\"verdict\": \"invalid\", \"why\": ...} when perf_available is false (no PMU on this host, so nothing to cross-check), \"holds\" when the ratio is within 0.9 to 1.1, and \"fails\" otherwise. Add to experiments/test_experiments.py: (a) with perf_available false, rule returns invalid and the why names the missing counter; (b) with perf_count and cachegrind_ir 1000 and 1050, rule returns holds; (c) with 1000 and 1500, rule returns fails. Set the experiment name to \"pmu_crosscheck\" so it runs by itself on the next scheduled experiment run.",
+   "next": "Create experiments/pmu_crosscheck.py (under 80 lines) with PLAN text saying: on this host, run `perf stat -e instructions:u -x,` on one fixed deterministic command (a small pure-Python or C loop with a fixed iteration count), and run counter/count.py on the same command; the pass rule is that the two instruction counts agree within a band of 10% (stated in PLAN before any run). run() returns a JSON-able dict: {perf_available: bool, perf_error: str or None, perf_count: int or None, cachegrind_ir: int or None, ratio: float or None}. If perf is missing, unreadable or returns <not supported>, run() still returns the dict with perf_available false and does not raise. rule(result) returns {\"verdict\": \"invalid\", \"why\": ...} when perf_available is false (no PMU on this host, so nothing to cross-check), \"holds\" when the ratio is within 0.9 to 1.1, and \"fails\" otherwise. Add to experiments/test_experiments.py: (a) with perf_available false, rule returns invalid and the why names the missing counter; (b) with perf_count and cachegrind_ir 1000 and 1050, rule returns holds; (c) with 1000 and 1500, rule returns fails. Set the experiment name to \"pmu_crosscheck\" so it runs by itself on the next scheduled experiment run. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q72",
     "worker/split.py"
@@ -49819,6 +49819,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-12T10:04:28Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
