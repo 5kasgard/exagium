@@ -49487,7 +49487,7 @@
    "id": "K230",
    "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-11T23:28:57Z",
@@ -49575,13 +49575,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-12T06:20:45Z",
+     "worker": "worker-48940674908",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "196b47f99f2b9467",
-   "work_types_at": "2026-12-11T23:29:06Z"
+   "work_types_at": "2026-12-11T23:29:06Z",
+   "claimed_by": "worker-48940674908",
+   "claimed_at": "2026-12-12T06:20:45Z",
+   "lease_until": "2026-12-12T08:20:45Z"
   }
  ],
  "batches": [
