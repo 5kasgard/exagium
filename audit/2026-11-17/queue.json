@@ -49364,7 +49364,7 @@
    "id": "K230",
    "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-11T23:28:57Z",
@@ -49422,13 +49422,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-12T00:10:01Z",
+     "worker": "worker-48903623511",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "196b47f99f2b9467",
-   "work_types_at": "2026-12-11T23:29:06Z"
+   "work_types_at": "2026-12-11T23:29:06Z",
+   "claimed_by": "worker-48903623511",
+   "claimed_at": "2026-12-12T00:10:01Z",
+   "lease_until": "2026-12-12T02:10:01Z"
   }
  ],
  "batches": [
