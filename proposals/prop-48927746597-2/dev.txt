@@ -1,0 +1,9 @@
+FAILED: prop-48927746597-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    f.write(struct.pack("<BBBiiiB", is_leaf, feat, thresh, left, right, cls))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 7 items for packing (got 6)
+

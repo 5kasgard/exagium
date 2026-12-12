@@ -1,0 +1,12 @@
+FAILED: prop-48927746597-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 268, in <module>
+    main()
+  File "/w/train.py", line 245, in main
+    grads = backward(bx, by, dlogits, caches, concat)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 229, in backward
+    grads[0] += dx_emb[batch_x]  # but dx_emb is (B, d, E), need to index by batch_x
+                ~~~~~~^^^^^^^^^
+IndexError: index 100 is out of bounds for axis 0 with size 64
+
