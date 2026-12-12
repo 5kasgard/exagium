@@ -1,0 +1,9 @@
+FAILED: prop-49033900597-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 53, in main
+    Z[:, off:off+dim] = E[X[:, j]]
+    ~^^^^^^^^^^^^^^^^
+ValueError: could not broadcast input array from shape (26048,) into shape (26048,1)
+
