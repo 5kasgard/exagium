@@ -1,0 +1,18 @@
+FAILED: prop-49005951171-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 201, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    logits, summed, hidden = forward(X_batch)
+                             ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 104, in forward
+    buckets = get_buckets_batch(X_batch, unigram, bigram)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 62, in get_buckets_batch
+    buckets[i, idx] = hash_tuple((pos, x[pos], x[pos+1], x[pos+2]))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 26, in hash_tuple
+    h = (h * 31 + v) & 0xFFFFFFFFFFFFFFFF
+        ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+OverflowError: Python int too large to convert to C long
+
