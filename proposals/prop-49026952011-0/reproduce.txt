@@ -1,0 +1,11 @@
+FAILED: prop-49026952011-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 101, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    T, b = train_split(T, b, X, y, train_idx, L2, rng, epochs_tune)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in train_split
+    scores += T[j, xb[:, j], :]
+ValueError: non-broadcastable output operand with shape (10,) doesn't match the broadcast shape (64,10)
+

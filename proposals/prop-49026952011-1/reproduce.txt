@@ -1,0 +1,9 @@
+FAILED: prop-49026952011-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    e_t = E[x_t]                           # (b, D)
+          ~^^^^^
+IndexError: index 104 is out of bounds for axis 0 with size 65
+

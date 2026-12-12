@@ -1,0 +1,9 @@
+FAILED: prop-49026952011-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 93, in <module>
+    main()
+  File "/w/train.py", line 71, in main
+    grad_V = z.T @ (g * zV) - z2.T @ (g * V2) + L2 * V
+                                      ~~^~~~
+ValueError: operands could not be broadcast together with shapes (256,1) (108,8) 
+
