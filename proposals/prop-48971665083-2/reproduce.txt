@@ -1,0 +1,9 @@
+FAILED: prop-48971665083-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    emb_sum = Emb[xb].sum(axis=1)                 # (B, E)
+              ~~~^^^^
+IndexError: index 106 is out of bounds for axis 0 with size 14
+
