@@ -441,5 +441,22 @@ class SkippedReport(unittest.TestCase):
             db.close()
 
 
+class GnomonClaims(unittest.TestCase):
+    def test_claims_load_and_verify(self):
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        subprocess.run([sys.executable, "-I", "store/gnomon-trial/load.py"],
+                       cwd=repo_root, check=True, capture_output=True)
+        claims_path = os.path.join(repo_root, "store/gnomon-trial/claims.jsonl")
+        claims = [json.loads(l) for l in open(claims_path)]
+        for c in claims:
+            self.assertEqual(c["run_id"], "44486290814")
+            if c["state"] != "missing":
+                self.assertTrue(os.path.exists(os.path.join(repo_root, c["evidence_file"])))
+        r4 = [c for c in claims if c["evidence_file"] == "research/cards/R4.md"]
+        self.assertEqual(len(r4), 1)
+        self.assertEqual(r4[0]["state"], "missing")
+        self.assertGreater(len(claims), 10)
+
+
 if __name__ == "__main__":
     unittest.main()
