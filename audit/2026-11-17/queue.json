@@ -50090,7 +50090,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50187,6 +50187,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49008554341",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49008554341",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The implementation uses hard‑coded date‑specific paths, so the required claims (transfer‑step1, runner‑p2, p3‑step1‑*) may not be found and the test will fail, violating the item’s requirement."
+     ],
+     "worker": "worker-49008554341",
+     "at": "2026-12-12T18:24:50Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -50194,10 +50209,7 @@
     "analysis": 0.592
    },
    "work_types_key": "b32002c4aece3d55",
-   "work_types_at": "2026-12-12T14:49:04Z",
-   "claimed_by": "worker-49008554341",
-   "claimed_at": "2026-12-12T18:13:30Z",
-   "lease_until": "2026-12-12T20:13:30Z"
+   "work_types_at": "2026-12-12T14:49:04Z"
   }
  ],
  "batches": [
