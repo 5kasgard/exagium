@@ -49015,7 +49015,7 @@
    "id": "K227",
    "title": "Load the Forge's results into Gnomon claim format (glue, dev data only)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49035,7 +49035,7 @@
     "store/gnomon-trial/load.py",
     "store/test_store.py"
    ],
-   "next": "Create store/gnomon-trial/load.py (under 80 lines, stdlib only) that reads the committed result files named in QUESTIONS.md (transfer step 1, runner P2, P3 step 1, research cards R1-R8; R4 is absent and must be recorded as missing, not invented) and writes store/gnomon-trial/claims.jsonl: one JSON object per claim with fields id, text, evidence_file, run_id, and state. Do not read answers.json. In store/test_store.py add a test that every claim's evidence_file exists in the repo, that the claims for run 44486290814 are present, and that R4 appears only as a missing-card entry.",
+   "next": "Create store/gnomon-trial/load.py (under 80 lines, stdlib only) that reads the committed result files named in QUESTIONS.md (transfer step 1, runner P2, P3 step 1, research cards R1-R8; R4 is absent and must be recorded as missing, not invented) and writes store/gnomon-trial/claims.jsonl: one JSON object per claim with fields id, text, evidence_file, run_id, and state. Do not read answers.json. In store/test_store.py add a test that every claim's evidence_file exists in the repo, that the claims for run 44486290814 are present, and that R4 appears only as a missing-card entry. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P25",
     "worker/split.py"
@@ -49075,6 +49075,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-12T05:42:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
