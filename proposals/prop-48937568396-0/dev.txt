@@ -1,0 +1,8 @@
+FAILED: prop-48937568396-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 117, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    grad_conv_out *= (conv_out > 0)
+ValueError: non-broadcastable output operand with shape (64,1,8) doesn't match the broadcast shape (64,64,8)
+
