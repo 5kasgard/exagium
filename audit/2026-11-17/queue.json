@@ -49289,7 +49289,7 @@
    "id": "K229",
    "title": "Score both arms blind against the key and apply the adoption rule",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49377,6 +49377,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-12T06:56:43Z",
+     "worker": "worker-48944040299",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -49385,7 +49393,10 @@
     "experiment": 0.302
    },
    "work_types_key": "a119af13839f8f47",
-   "work_types_at": "2026-12-12T06:22:05Z"
+   "work_types_at": "2026-12-12T06:22:05Z",
+   "claimed_by": "worker-48944040299",
+   "claimed_at": "2026-12-12T06:56:43Z",
+   "lease_until": "2026-12-12T08:56:43Z"
   },
   {
    "id": "R154",
