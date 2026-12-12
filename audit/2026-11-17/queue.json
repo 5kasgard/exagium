@@ -49149,7 +49149,7 @@
    "id": "K228",
    "title": "Grep arm for the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49213,6 +49213,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-12T06:17:17Z",
+     "worker": "worker-48940604251",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -49222,7 +49230,10 @@
     "experiment": 0.219
    },
    "work_types_key": "6512a86f60bfa6b1",
-   "work_types_at": "2026-12-11T23:11:08Z"
+   "work_types_at": "2026-12-11T23:11:08Z",
+   "claimed_by": "worker-48940604251",
+   "claimed_at": "2026-12-12T06:17:17Z",
+   "lease_until": "2026-12-12T08:17:17Z"
   },
   {
    "id": "K229",
