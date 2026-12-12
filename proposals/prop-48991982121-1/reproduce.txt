@@ -1,0 +1,11 @@
+FAILED: prop-48991982121-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 187, in <module>
+    main()
+  File "/w/train.py", line 184, in main
+    save_weights(final_w, best_cfg, sys.argv[4])
+  File "/w/train.py", line 152, in save_weights
+    hdr = struct.pack("<5i", magic, VOCAB, E, H, C, CONTEXT)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 5 items for packing (got 6)
+
