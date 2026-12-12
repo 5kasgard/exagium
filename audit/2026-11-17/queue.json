@@ -50289,7 +50289,7 @@
    "id": "K236",
    "title": "Run experiment perf_xcheck (Q72)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T21:12:57Z",
@@ -50311,7 +50311,15 @@
    "blocked_by": [
     "K235"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-12T21:13:01Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.295; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
