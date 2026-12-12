@@ -49745,7 +49745,7 @@
    "id": "K231",
    "title": "Q72 step 1: experiment that checks for a readable instructions:u counter and cross-checks it against cachegrind",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T06:21:56Z",
@@ -49919,6 +49919,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-12T21:12:32Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q72 (parent live); last: tier (claude-haiku-5-5): PR #513 not merged: model verdict: reject; model: `perf stat` writes its counter output to stderr, but `_perf` parses stdout, so on a host where perf works it still returns perf_available false with 'parse failed' and the cross-check never runs.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -50098,7 +50106,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50218,6 +50226,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-12T21:12:32Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
