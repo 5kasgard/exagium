@@ -49737,7 +49737,7 @@
    "id": "K231",
    "title": "Q72 step 1: experiment that checks for a readable instructions:u counter and cross-checks it against cachegrind",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-12T06:21:56Z",
@@ -49856,6 +49856,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/513",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/48963103764",
+     "edits": 4,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-48963103764",
+     "at": "2026-12-12T10:35:49Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -49863,10 +49878,7 @@
     "code_change": 0.762
    },
    "work_types_key": "8443175233908836",
-   "work_types_at": "2026-12-12T06:22:05Z",
-   "claimed_by": "worker-48963103764",
-   "claimed_at": "2026-12-12T10:26:25Z",
-   "lease_until": "2026-12-12T12:26:25Z"
+   "work_types_at": "2026-12-12T06:22:05Z"
   },
   {
    "id": "K232",
