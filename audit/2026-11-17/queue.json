@@ -49157,7 +49157,7 @@
    "id": "K228",
    "title": "Grep arm for the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49276,6 +49276,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-12T07:06:30Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -49559,7 +49567,7 @@
    "id": "K230",
    "title": "Pure settle-or-escalate rule for a judgement verdict, model injected",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-11T23:28:57Z",
@@ -49701,6 +49709,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-12T07:06:30Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P31 (parent live); last: tier (claude-haiku-5-5): PR #512 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model verdict: reject; model: The `chosen` parameter is accepted but never used, so the function does not demonstrably ask the chosen model as the item requires, and the diff shows no evidence that the unittest",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
