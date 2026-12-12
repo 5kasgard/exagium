@@ -1,0 +1,9 @@
+FAILED: prop-49018636007-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 139, in <module>
+    main()
+  File "/w/train.py", line 50, in main
+    count1[c1, seq[pos]] += 1
+    ~~~~~~^^^^^^^^^^^^^^
+IndexError: index 101 is out of bounds for axis 0 with size 65
+
