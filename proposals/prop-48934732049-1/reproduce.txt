@@ -1,0 +1,9 @@
+FAILED: prop-48934732049-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    dW_conv = dconv.transpose(1, 0, 2).reshape(num_windows * B, nf).T @ windows.reshape(num_windows * B, K * E)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 61440 into shape (768,64)
+
