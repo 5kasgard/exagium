@@ -49948,7 +49948,7 @@
    "id": "K233",
    "title": "Score one arm's answers against the fixed key (pure script, no model)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T10:37:13Z",
@@ -49985,6 +49985,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.973; controls 0.996/0.002"
+    },
+    {
+     "at": "2026-12-12T10:37:54Z",
+     "worker": "worker-48964149608",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -49992,7 +50000,10 @@
     "analysis": 0.337
    },
    "work_types_key": "cfadbedd57359454",
-   "work_types_at": "2026-12-12T10:37:23Z"
+   "work_types_at": "2026-12-12T10:37:23Z",
+   "claimed_by": "worker-48964149608",
+   "claimed_at": "2026-12-12T10:37:54Z",
+   "lease_until": "2026-12-12T12:37:54Z"
   }
  ],
  "batches": [
