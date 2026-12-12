@@ -50082,7 +50082,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50119,6 +50119,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.973; controls 0.993/0.003"
+    },
+    {
+     "at": "2026-12-12T14:49:36Z",
+     "worker": "worker-48987638566",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -50126,7 +50134,10 @@
     "analysis": 0.592
    },
    "work_types_key": "b32002c4aece3d55",
-   "work_types_at": "2026-12-12T14:49:04Z"
+   "work_types_at": "2026-12-12T14:49:04Z",
+   "claimed_by": "worker-48987638566",
+   "claimed_at": "2026-12-12T14:49:36Z",
+   "lease_until": "2026-12-12T16:49:36Z"
   }
  ],
  "batches": [
