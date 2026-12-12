@@ -49227,7 +49227,7 @@
    "id": "R154",
    "title": "What minimum correct-count thresholds and zero-wrong tolerances are used in published evaluations to adopt an automated question-answering arm over a grep basel",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K229",
    "generated_at": "2026-12-11T23:28:19Z",
@@ -49284,6 +49284,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-12T02:33:31Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5, controls passed): null result (source not reachable free): Roughly 30 searches across six sources found only one off-topic paper (WinSyn), so the job cannot establish a published numeric adoption rule; that rule is an internal policy choice that the owner would need to set, or would need a team decision that the literature cannot supply.",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
