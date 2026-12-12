@@ -1,0 +1,8 @@
+FAILED: prop-48970173587-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    logits += L[:, j, v].T
+ValueError: non-broadcastable output operand with shape (1,2) doesn't match the broadcast shape (64,2)
+
