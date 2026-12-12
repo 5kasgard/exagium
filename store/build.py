@@ -181,6 +181,29 @@ def unpack_peritem(p):
     return p.get("scores")
 
 
+def peritem_rows(path):
+    """runner/proposals/peritem.py output (one JSON object per line) -> (item rows, skipped path/reason pairs).
+    A row has the item table's columns: (run, part, task, split, idx, score)."""
+    rows, skipped = [], []
+    with open(path) as f:
+        for lineno, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            where = f"{path}:{lineno}"
+            try:
+                p = json.loads(line)
+                name, task, split, n = p["candidate"], p["task"], p["split"], p["n"]
+                run = str(p.get("run_id") or name)
+                scores = unpack_peritem(p)
+            except (TypeError, KeyError, ValueError):
+                skipped.append((where, "malformed per-item line")); continue
+            if not isinstance(scores, list) or len(scores) != n:
+                skipped.append((where, "malformed per-item line")); continue
+            rows.extend((run, "part:" + name, "task:" + task, split, i, score)
+                        for i, score in enumerate(scores))
+    return rows, skipped
+
+
 def input_lines(ref, paths):
     return "".join(f"{ref}:{p}\n" for p in paths)
 
