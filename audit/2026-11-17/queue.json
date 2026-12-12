@@ -50242,6 +50242,68 @@
    },
    "work_types_key": "732bc293c7e33a0c",
    "work_types_at": "2026-12-12T18:26:10Z"
+  },
+  {
+   "id": "K235",
+   "title": "Q72 step 1: experiment comparing perf instructions:u with cachegrind on baselines",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-12T21:12:57Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [
+     "experiments/perf_xcheck.py"
+    ]
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/perf_xcheck.py (under 80 lines) with PLAN: on the host, run each fixed baseline command under `perf stat -x, -e instructions:u` and under cachegrind (counter/count.py), and compare the two instruction counts per baseline. run() returns a JSON-able dict with per-command counts for both tools, or marks the perf counter unavailable when the host has no readable PMU. rule(result) returns verdict 'invalid' when perf is unavailable, 'holds' when every baseline agrees within a stated band (e.g. 5%), and 'fails' otherwise, with the why text naming the worst ratio. Add a test in experiments/test_experiments.py that calls rule() on a canned dict with unavailable perf (expects 'invalid') and on a canned dict with agreeing counts (expects 'holds').",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K236",
+   "title": "Run experiment perf_xcheck (Q72)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-12T21:12:57Z",
+   "experiment": {
+    "name": "perf_xcheck"
+   },
+   "touches": [
+    "router-runs:experiments/perf_xcheck/"
+   ],
+   "next": "Runs experiments/perf_xcheck.py once K235 lands; its own rule decides.",
+   "refs": [
+    "queue K235",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K235"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
