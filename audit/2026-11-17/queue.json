@@ -49174,7 +49174,7 @@
    "id": "K229",
    "title": "Score both arms blind against the key and apply the adoption rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-11T23:10:53Z",
@@ -49192,7 +49192,7 @@
     "store/gnomon-trial/score.py",
     "store/test_store.py"
    ],
-   "next": "Create store/gnomon-trial/score.py (under 80 lines, stdlib only) that takes two marking files, one for the Gnomon arm and one for the grep arm, each a JSON object mapping question id to a verdict of correct, wrong or missing, which a separate blind agent writes without seeing the key. The script checks that all 10 ids are present, counts correct and wrong per arm, and prints adopt if Gnomon has at least 8 correct and 0 wrong, otherwise build-minimal, with the rule's result as JSON. In store/test_store.py add tests: 8 correct and 0 wrong gives adopt; 8 correct with one wrong gives build-minimal; a missing id is rejected.",
+   "next": "Create store/gnomon-trial/score.py (under 80 lines, stdlib only) that takes two marking files, one for the Gnomon arm and one for the grep arm, each a JSON object mapping question id to a verdict of correct, wrong or missing, which a separate blind agent writes without seeing the key. The script checks that all 10 ids are present, counts correct and wrong per arm, and prints adopt if Gnomon has at least 8 correct and 0 wrong, otherwise build-minimal, with the rule's result as JSON. In store/test_store.py add tests: 8 correct and 0 wrong gives adopt; 8 correct with one wrong gives build-minimal; a missing id is rejected. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P25",
     "worker/split.py"
@@ -49256,6 +49256,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-12T05:42:21Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
