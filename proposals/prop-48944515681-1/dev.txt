@@ -1,0 +1,9 @@
+FAILED: prop-48944515681-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 182, in <module>
+    main()
+  File "/w/train.py", line 134, in main
+    xb, yb = X_tr[idx], y_tr[idx]
+             ~~~~^^^^^
+IndexError: index 22275 is out of bounds for axis 0 with size 19200
+
