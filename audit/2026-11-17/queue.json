@@ -48362,7 +48362,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48496,6 +48496,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-12T02:33:43Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #504 not merged: files a person merges, or not the item's own: worker/flowmap.py, worker/test_flowmap.py; model verdict: reject; model: The code matches the item's structure and tests, but the fixed decision rule requires that the module reproduce the 86 failed->failed pairs on today's queue, and the diff includes no run output showing this, so the gate is unverified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
