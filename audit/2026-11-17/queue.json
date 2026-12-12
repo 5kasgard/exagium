@@ -49824,7 +49824,7 @@
    "id": "K232",
    "title": "Pure selector: which queue items the judgement model should drain",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P31",
    "generated_at": "2026-12-12T07:06:52Z",
@@ -49850,7 +49850,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-12T07:06:54Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.354; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
