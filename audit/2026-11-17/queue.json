@@ -50098,7 +50098,7 @@
    "id": "K234",
    "title": "Export the trial's claims as a plain JSON record (no Gnomon import yet)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-12T14:48:56Z",
@@ -50210,6 +50210,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-12T21:02:30Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
