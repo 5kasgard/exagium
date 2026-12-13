@@ -1,0 +1,24 @@
+FAILED: prop-49077542272-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 206, in <module>
+    main()
+  File "/w/train.py", line 178, in main
+    nodes = flatten_tree(root)
+            ^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 137, in flatten_tree
+    dfs(root)
+  File "/w/train.py", line 131, in dfs
+    node.left_idx = dfs(node.left)
+                    ^^^^^^^^^^^^^^
+  File "/w/train.py", line 131, in dfs
+    node.left_idx = dfs(node.left)
+                    ^^^^^^^^^^^^^^
+  File "/w/train.py", line 131, in dfs
+    node.left_idx = dfs(node.left)
+                    ^^^^^^^^^^^^^^
+  [Previous line repeated 4 more times]
+  File "/w/train.py", line 134, in dfs
+    node.left_idx = -1
+    ^^^^^^^^^^^^^
+AttributeError: 'Node' object has no attribute 'left_idx'
+
