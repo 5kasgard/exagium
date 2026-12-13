@@ -1,0 +1,15 @@
+FAILED: prop-49174157800-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 128, in <module>
+    main()
+  File "/w/train.py", line 109, in main
+    bias, W, E = train_fm(X_tr, y_tr, K, lr, l2, 64, epochs, np.random.default_rng(SEED))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 51, in train_fm
+    logits = fm_forward(xb, bias, W, E, K)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 27, in fm_forward
+    linear += W[j * 256 + vals]
+                ~~~~~~~~^~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
