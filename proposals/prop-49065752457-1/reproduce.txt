@@ -1,0 +1,14 @@
+FAILED: prop-49065752457-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 306, in <module>
+    main()
+  File "/w/train.py", line 290, in main
+    params, val_acc = train_model(X_train, y_train, X_val, y_val,
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 235, in train_model
+    loss, grads = gru_forward_backward(xb, yb, params)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 151, in gru_forward_backward
+    dh_prev += (dz_pre @ params['Uz'].T +
+ValueError: non-broadcastable output operand with shape (64,32) doesn't match the broadcast shape (64,64,32)
+
