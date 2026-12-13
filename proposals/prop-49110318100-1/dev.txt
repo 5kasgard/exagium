@@ -1,0 +1,11 @@
+FAILED: prop-49110318100-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    grads = backward(emb, filters, dense_w, dense_b, xb, yb, logits, pool_out, x_emb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 98, in backward
+    np.add.at(grad_emb_full, X.ravel(), grad_emb.ravel())
+ValueError: array is not broadcastable to correct shape
+
