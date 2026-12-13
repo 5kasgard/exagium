@@ -1,0 +1,12 @@
+FAILED: prop-49080116250-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    grads = backward(dlogits, cache, params, Xb, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 94, in backward
+    dconv2_w[f, c, i, j] = np.sum(out1_pad[:, c, i:i+4, j:j+4] * dout2[:, f, i:i+1, j:j+1]) / N
+    ~~~~~~~~^^^^^^^^^^^^
+IndexError: index 3 is out of bounds for axis 3 with size 3
+
