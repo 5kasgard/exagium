@@ -1,0 +1,9 @@
+FAILED: prop-49154594913-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 212, in <module>
+    main()
+  File "/w/train.py", line 106, in main
+    xh = np.concatenate([x_emb, h if step == d-1 else hs[step]], axis=1)  # need history
+                                                      ^^
+UnboundLocalError: cannot access local variable 'hs' where it is not associated with a value
+
