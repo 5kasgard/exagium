@@ -51341,7 +51341,7 @@
    "id": "K243",
    "title": "Store build: append parsed per-item proposal rows from the K208 parser in the proposal loop",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T12:51:36Z",
@@ -51477,6 +51477,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-13T18:52:12Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
