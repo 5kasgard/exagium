@@ -50360,6 +50360,147 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K237",
+   "title": "Build: add parsed per-item proposal rows to the store (store/build.py)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-13T00:21:56Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, call the per-item proposal parser from runner/proposals/peritem.py (the one K208 added to store rows) for each per-item proposal output, and append its rows to the build's row list. Leave the skipped count unchanged in this step. Add a known-answer test in store/test_store.py: a build over a fixture with one per-item proposal output yields exactly one proposal row with the expected fields, and the row is queryable through store/query.py.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K238",
+   "title": "Build: clear the skipped count for ingested per-item proposals (store/build.py)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-13T00:21:56Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, count a per-item proposal output as skipped only when the per-item parser rejects it, so inputs that now produce rows no longer appear under the proposals skipped source (K187 reports skipped inputs by source). Add a known-answer test in store/test_store.py: a fixture with one valid and one malformed per-item proposal output gives a proposals skipped count of exactly 1 and one proposal row. Re-run store/build.py afterwards and record the new skipped counts by source in the item's notes.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
+  },
+  {
+   "id": "K239",
+   "title": "P42 step 1b: pure grow/prune rule for the aim scores, in its own module",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-13T00:21:56Z",
+   "code": {
+    "files": [
+     "worker/aim_rule.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/aim.py",
+     "worker/backlog.py"
+    ],
+    "new": [
+     "worker/aim_rule.py"
+    ]
+   },
+   "touches": [
+    "worker/aim_rule.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/aim_rule.py (under 80 lines) with two pure functions. grow_order(kinds): sort kinds by expected measured results per free-compute hour, descending, ties by kind name. prune_status(kind, plans_after_bar, beat_bar, new_outside_evidence): 'grow' while beat_bar is true or plans_after_bar is below a fixed PRUNE_AFTER constant (set to 5 and documented as the fixed number); 'watch' once plans_after_bar reaches PRUNE_AFTER with no beat; 'wake' only when new_outside_evidence is true, in the same sense as backlog.py wake. In test_worker.py add class AimRule with tests: a kind that beats its bar stays 'grow'; a kind with PRUNE_AFTER plans and no beat becomes 'watch'; 'watch' with new_outside_evidence=True becomes 'wake'; grow_order is deterministic on ties. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K240",
+   "title": "P42 step 2 prep: add the non-seeded kinds to the aim kind list with evaluability flags, no scores yet",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-13T00:21:56Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/aim_cards.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/aim.py, add the kinds not yet scored to the kind list: Metamath, Lean, SAT, C kernels, SWE-rebench, closed-loop control, reduced-order PDE/ODE surrogates, and noisy streaming prediction. For each, record only the fields the script can fill (evaluability: whether an exact or verifier checker exists in the repo, and the field for contamination left unset until research cards exist) and leave headroom empty, so no score is invented. In test_worker.py add a test that every kind named in the owner's step-2 list is present in the list, and that the unscored fields are None, not 0. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
