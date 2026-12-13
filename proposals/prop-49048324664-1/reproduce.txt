@@ -1,0 +1,9 @@
+FAILED: prop-49048324664-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 105, in <module>
+    main()
+  File "/w/train.py", line 78, in main
+    g_h_reshaped = g_h.reshape(len(xb), d, H)  # (B, d, H)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 4096 into shape (64,16,64)
+
