@@ -1,0 +1,11 @@
+FAILED: prop-49113948621-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 240, in <module>
+    main()
+  File "/w/train.py", line 219, in main
+    model.adam_step(grads, lr=lr)
+  File "/w/train.py", line 151, in adam_step
+    self.m[i] = beta1 * self.m[i] + (1 - beta1) * g
+                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (32,32,3) (32,) 
+
