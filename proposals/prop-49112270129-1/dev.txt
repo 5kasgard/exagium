@@ -1,0 +1,8 @@
+FAILED: prop-49112270129-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    np.add.at(gemb, xb[:, j], gh_reshaped[:, j, :])
+ValueError: array is not broadcastable to correct shape
+
