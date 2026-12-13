@@ -1,0 +1,9 @@
+FAILED: prop-49057999205-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 202, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    seq = embed[xb] + pos_embed[None, :, :]          # (bs, d, D)
+          ~~~~~^^^^
+IndexError: index 110 is out of bounds for axis 0 with size 65
+
