@@ -1,0 +1,11 @@
+FAILED: prop-49152440528-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 236, in <module>
+    main()
+  File "/w/train.py", line 216, in main
+    model.backward(xb, yb, logits, cache, LR, t+1)
+  File "/w/train.py", line 132, in backward
+    dff1 = dffn_hidden * gelu_grad  # (B, 256)
+           ~~~~~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,256) (64,16,256) 
+
