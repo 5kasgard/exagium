@@ -1,0 +1,12 @@
+FAILED: prop-49099508161-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 247, in <module>
+    main()
+  File "/w/train.py", line 180, in main
+    loss, grads = loss_and_grad(logits, yb, cache)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 105, in loss_and_grad
+    log_probs = np.log(probs[np.arange(B), y_batch] + 1e-12)
+                       ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 255 is out of bounds for axis 1 with size 65
+

@@ -1,0 +1,12 @@
+FAILED: prop-49099508161-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 241, in <module>
+    main()
+  File "/w/train.py", line 172, in main
+    params = train_on_split(X_tr, y_tr, X_val, y_val, d, C, K)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 108, in train_on_split
+    g[np.arange(len(yb)), yb] -= (yb == c).astype(np.float32)
+    ~^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
