@@ -171,6 +171,17 @@ def ingest_proposals(db, repo, ref):
                        ((name, "part:" + name, "task:" + r["task"], "dev", i, sc) for i, sc in enumerate(items)))
 
 
+def ingest_peritem_proposals(db, repo):
+    """Ingest per-item proposal rows from runner/proposals/ (K208 JSONL format, one proposal per line)."""
+    for f in sorted(glob.glob(os.path.join(repo, "runner/proposals/**/peritem*"), recursive=True)):
+        rel = os.path.relpath(f, repo)
+        rows, skipped = peritem_rows(f)
+        for row in rows:
+            db.execute("insert into item values (?,?,?,?,?,?)", row)
+        for path, reason in skipped:
+            db.execute("insert into skipped values (?,?)", (path, reason))
+
+
 def unpack_peritem(p):
     """Scores from runner/proposals/peritem.py's packed form (bits for 0/1 scores, a list otherwise)."""
     if not p or "n" not in p:
@@ -450,6 +461,7 @@ def build(repo, out, ref="proposals"):
     ingest_candidates(db, repo)
     ingest_results(db, repo)
     ingest_proposals(db, repo, ref)
+    ingest_peritem_proposals(db, repo)
     ingest_ledger(db, repo)
     ingest_cards(db, repo)
     ingest_authors(db, repo)

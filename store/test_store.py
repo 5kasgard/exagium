@@ -456,5 +456,28 @@ class SkippedReport(unittest.TestCase):
             db.close()
 
 
+class PerItemProposals(unittest.TestCase):
+    def test_peritem_proposal_ingested(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            write(r, "tasks/optdigits/card.json", {"kind": "vision", "checker": "label"})
+            # per-item proposal file in runner/proposals/ (K208 JSONL format)
+            write(r, "runner/proposals/prop-2-0/peritem.jsonl",
+                  '{"candidate":"prop-2-0","task":"optdigits","split":"dev","run_id":"7",'
+                  '"mean":0.5,"se":0.1,"ir_per_item":4,"n":2,"score_bits":"AQ=="}\n')
+            git(r, "add", "-A"); git(r, "commit", "-qm", "fixture")
+            db = build.build(r, os.path.join(r, "forge.db"), ref="nonexistent")
+            try:
+                # Should have two item rows for prop-2-0 (n=2, scores 1 and 0)
+                rows = db.execute("select run, part, task, split, idx, score from item order by idx").fetchall()
+                self.assertEqual(len(rows), 2)
+                self.assertEqual(rows[0], ("7", "part:prop-2-0", "task:optdigits", "dev", 0, 1))
+                self.assertEqual(rows[1], ("7", "part:prop-2-0", "task:optdigits", "dev", 1, 0))
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
