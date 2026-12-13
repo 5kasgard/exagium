@@ -170,9 +170,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R156 | B9 |  | minor | high | test | What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi | Worker job (research): literature card for K238. Why: Identifying published skip-counting conventions will clarify whether skipped should increment only on parser rejection and guide the test fixture and metrics reporting in store/build.py. | queue K238; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -289,7 +291,7 @@ No open item has a job a worker can claim.
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (8)
+## Escalated (a check failed; the next tier takes it) (7)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -299,7 +301,6 @@ No open item has a job a worker can claim.
 | K238 | B9 |  | minor | high | fix | Build: clear the skipped count for ingested per-item proposals (store/build.py) | In store/build.py, count a per-item proposal output as skipped only when the per-item parser rejects it, so inputs that now produce rows no longer appear under the proposals skipped source (K187 reports skipped inputs by source). Add a known-answer test in store/test_store.py: a fixture with one valid and one malformed per-item proposal output gives a proposals skipped count of exactly 1 and one proposal row. Re-run store/build.py afterwards and record the new skipped counts by source in the item's notes. | queue P44; worker/split.py |
 | K240 | B3 |  | minor | high | fix | P42 step 2 prep: add the non-seeded kinds to the aim kind list with evaluability flags, no scores yet | In worker/aim.py, add the kinds not yet scored to the kind list: Metamath, Lean, SAT, C kernels, SWE-rebench, closed-loop control, reduced-order PDE/ODE surrogates, and noisy streaming prediction. For each, record only the fields the script can fill (evaluability: whether an exact or verifier checker exists in the repo, and the field for contamination left unset until research cards exist) and leave headroom empty, so no score is invented. In test_worker.py add a test that every kind named in the owner's step-2 list is present in the list, and that the unscored fields are None, not 0. Run python3 -m unittest worker/test_worker.py and confirm it passes. | queue P42; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
-| R156 | B9 |  | minor | high | test | What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi | Worker job (research): literature card for K238. Why: Identifying published skip-counting conventions will clarify whether skipped should increment only on parser rejection and guide the test fixture and metrics reporting in store/build.py. | queue K238; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 
 ## Needs the owner (3)

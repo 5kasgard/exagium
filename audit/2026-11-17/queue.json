@@ -50698,17 +50698,18 @@
    "id": "R156",
    "title": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K238",
    "generated_at": "2026-12-13T00:30:28Z",
    "research": {
-    "question": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped while successfully transformed outputs are excluded from the skip count?",
+    "question": "In batch ETL ingestion, which published patterns keep parser-rejected input rows in a separate reject or dead-letter count, so that rows successfully transformed and loaded are never counted as skipped?",
     "queries": [
-     "ETL pipeline skipped records counter pattern parser rejection",
-     "per-item ingestion track skipped vs loaded records source",
-     "data ingestion skipped count by source best practices",
-     "unit test known answer fixture malformed valid record skip count"
+     "ETL reject records dead letter queue",
+     "data quality rejected rows ingestion metrics",
+     "Apache Beam dead letter error counter",
+     "ETL testing source target row reconciliation",
+     "parser rejection counts versus loaded records"
     ]
    },
    "touches": [
@@ -50754,13 +50755,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-13T03:21:22Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read were off-topic (a Spring Boot DTO article and an LLM serving benchmark), so the question needs a narrower reformulation that published ETL and data-quality work can answer."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "f0e0576612e09f88",
-   "work_types_at": "2026-12-13T00:30:40Z"
+   "work_types_at": "2026-12-13T00:30:40Z",
+   "research_history": [
+    {
+     "question": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped while successfully transformed outputs are excluded from the skip count?",
+     "queries": [
+      "ETL pipeline skipped records counter pattern parser rejection",
+      "per-item ingestion track skipped vs loaded records source",
+      "data ingestion skipped count by source best practices",
+      "unit test known answer fixture malformed valid record skip count"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
