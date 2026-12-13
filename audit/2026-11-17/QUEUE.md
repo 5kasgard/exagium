@@ -169,11 +169,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K241 | B9 |  | minor | high | fix | Add parsed per-item proposal rows to the store build | In store/build.py, append the rows produced by the K208 parser to the store table for every per-item proposal file found, keeping the existing build order and the rebuild-from-ledger rule (no hand edits). Add a test in store/test_store.py that builds from a fixture folder with one known per-item file and asserts exactly one extra row with the expected item id appears in the store query result. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P44; worker/split.py |
+| K242 | B9 |  | minor | high | fix | Clear the skipped count for ingested per-item proposals | In store/build.py, stop counting per-item proposal files as skipped once their rows are ingested, so only files the parser really rejects appear under the proposals skip reason (K187's by-reason report). Add a test in store/test_store.py with one ingestible and one malformed per-item fixture file asserting the skipped count for that source is exactly 1. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P44; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -289,13 +290,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (5)
+## Escalated (a check failed; the next tier takes it) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | Q97 |  | 1 | none | medium | test | Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens. | Q94; Q96 |
 | K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
-| K242 | B9 |  | minor | high | fix | Clear the skipped count for ingested per-item proposals | In store/build.py, stop counting per-item proposal files as skipped once their rows are ingested, so only files the parser really rejects appear under the proposals skip reason (K187's by-reason report). Add a test in store/test_store.py with one ingestible and one malformed per-item fixture file asserting the skipped count for that source is exactly 1. | queue P44; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 

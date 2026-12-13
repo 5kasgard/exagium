@@ -51118,7 +51118,7 @@
    "id": "K242",
    "title": "Clear the skipped count for ingested per-item proposals",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51134,7 +51134,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py, stop counting per-item proposal files as skipped once their rows are ingested, so only files the parser really rejects appear under the proposals skip reason (K187's by-reason report). Add a test in store/test_store.py with one ingestible and one malformed per-item fixture file asserting the skipped count for that source is exactly 1.",
+   "next": "In store/build.py, stop counting per-item proposal files as skipped once their rows are ingested, so only files the parser really rejects appear under the proposals skip reason (K187's by-reason report). Add a test in store/test_store.py with one ingestible and one malformed per-item fixture file asserting the skipped count for that source is exactly 1. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -51198,6 +51198,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-13T08:59:19Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
