@@ -50489,7 +50489,7 @@
    "id": "K238",
    "title": "Build: clear the skipped count for ingested per-item proposals (store/build.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50578,13 +50578,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-13T03:33:28Z",
+     "worker": "worker-49061998026",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "5037acf8969ad646",
-   "work_types_at": "2026-12-13T00:22:11Z"
+   "work_types_at": "2026-12-13T00:22:11Z",
+   "claimed_by": "worker-49061998026",
+   "claimed_at": "2026-12-13T03:33:28Z",
+   "lease_until": "2026-12-13T05:33:28Z"
   },
   {
    "id": "K239",
