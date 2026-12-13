@@ -50496,7 +50496,7 @@
    "id": "K240",
    "title": "P42 step 2 prep: add the non-seeded kinds to the aim kind list with evaluability flags, no scores yet",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50524,7 +50524,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-13T00:22:03Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.820; controls 0.998/0.001"
+    }
+   ]
   }
  ],
  "batches": [
