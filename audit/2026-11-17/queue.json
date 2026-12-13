@@ -50756,7 +50756,7 @@
    "id": "R156",
    "title": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K238",
    "generated_at": "2026-12-13T00:30:28Z",
@@ -50827,6 +50827,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49061343381",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49061343381",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-49061343381",
+     "at": "2026-12-13T03:31:50Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -50844,10 +50859,7 @@
       "unit test known answer fixture malformed valid record skip count"
      ]
     }
-   ],
-   "claimed_by": "worker-49061343381",
-   "claimed_at": "2026-12-13T03:28:02Z",
-   "lease_until": "2026-12-13T05:28:02Z"
+   ]
   }
  ],
  "batches": [
