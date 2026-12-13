@@ -1,0 +1,12 @@
+FAILED: prop-49179712495-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 150, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    Z_tr = one_hot_matrix(X_tr, d)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 30, in one_hot_matrix
+    Z[np.arange(n), base + vals] = 1.0
+                    ~~~~~^~~~~~
+OverflowError: Python integer 272 out of bounds for uint8
+

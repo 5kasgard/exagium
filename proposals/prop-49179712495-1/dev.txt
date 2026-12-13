@@ -1,0 +1,12 @@
+FAILED: prop-49179712495-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 201, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    probs, cache = forward(xb, train=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 69, in forward
+    emb = E[X_batch]          # (B, d, D)
+          ~^^^^^^^^^
+IndexError: index 44 is out of bounds for axis 0 with size 16
+
