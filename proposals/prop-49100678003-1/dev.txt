@@ -1,0 +1,11 @@
+FAILED: prop-49100678003-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 173, in <module>
+    main()
+  File "/w/train.py", line 139, in main
+    dW, db, dh0, dc0, dx_emb_list = lstm_backward(dhT, np.zeros_like(dhT), cache, W)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 75, in lstm_backward
+    db += dgates.sum(axis=0)
+ValueError: operands could not be broadcast together with shapes (96,) (256,) (96,) 
+
