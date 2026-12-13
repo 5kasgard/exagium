@@ -1,0 +1,12 @@
+FAILED: prop-49093181799-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 152, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    enc[b] = encode_context(batch_x[b])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 61, in encode_context
+    vec[j * 256 + b] = 1.0
+        ~~~~~~~~^~~
+OverflowError: Python integer 256 out of bounds for uint8
+

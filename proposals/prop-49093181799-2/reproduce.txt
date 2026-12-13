@@ -1,0 +1,9 @@
+FAILED: prop-49093181799-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 170, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    Ej = E_list[vals]          # (B, dj)
+         ~~~~~~^^^^^^
+TypeError: only integer scalar arrays can be converted to a scalar index
+
