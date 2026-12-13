@@ -1,0 +1,23 @@
+FAILED: prop-49072930277-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 188, in <module>
+    main()
+  File "/w/train.py", line 156, in main
+    train_loop(params, X_train, y_train, H, EPOCHS_TUNE, train_rng)
+  File "/w/train.py", line 123, in train_loop
+    grads = loss_grad(params, xb, yb, H, L2)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in loss_grad
+    logits, cat = forward(params, X, H)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in forward
+    e = np.transpose(e, (1, 0, 2))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 677, in transpose
+    return _wrapfunc(a, 'transpose', axes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 54, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+

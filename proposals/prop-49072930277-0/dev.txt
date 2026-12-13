@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-49072930277-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:56:46: error: 'c' undeclared (first use in this function)
+   56 |             const float *tp = table + ((long)c * d + j) * V;  // WRONG: c not defined here
+      |                                              ^
+/w/infer.c:56:46: note: each undeclared identifier is reported only once for each function it appears in
+
