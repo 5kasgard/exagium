@@ -50365,7 +50365,7 @@
    "id": "K237",
    "title": "Build: add parsed per-item proposal rows to the store (store/build.py)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50432,16 +50432,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49046788204",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49046788204",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49046788204",
+     "at": "2026-12-13T00:48:10Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "fe43db628c67ef7a",
-   "work_types_at": "2026-12-13T00:22:11Z",
-   "claimed_by": "worker-49046788204",
-   "claimed_at": "2026-12-13T00:41:58Z",
-   "lease_until": "2026-12-13T02:41:58Z"
+   "work_types_at": "2026-12-13T00:22:11Z"
   },
   {
    "id": "K238",
