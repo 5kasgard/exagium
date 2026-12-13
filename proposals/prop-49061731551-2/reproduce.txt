@@ -1,0 +1,15 @@
+FAILED: prop-49061731551-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 138, in main
+    model = train_fm(X_train, y_train, k, lr, l2, TUNE_EPOCHS, rng)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 88, in train_fm
+    scores, acc = fm_forward(Xb, w0, w, V, k)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in fm_forward
+    idx = X_batch[:, j] + j * 256
+          ~~~~~~~~~~~~~~^~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+

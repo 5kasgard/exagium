@@ -1,0 +1,12 @@
+FAILED: prop-49061731551-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 277, in <module>
+    main()
+  File "/w/train.py", line 229, in main
+    logits, relu2, flat, relu1 = forward(bx)
+                                 ^^^^^^^^^^^
+  File "/w/train.py", line 215, in forward
+    conv_out = col @ conv_w.reshape(-1, CONV_F).T          # (B, 3, 3, 8)
+               ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 8 is different from 9)
+
