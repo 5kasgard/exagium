@@ -51341,7 +51341,7 @@
    "id": "K243",
    "title": "Store build: append parsed per-item proposal rows from the K208 parser in the proposal loop",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T12:51:36Z",
@@ -51360,7 +51360,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py's proposal loop, for each per-item proposal output that the K208 parser (in store/build.py) accepts, append its parsed row to the store rows and do not count that input as skipped. Leave all other inputs as they are. Add one known-answer test in store/test_store.py: a fixture with one valid per-item proposal output (format as in runner/proposals/peritem.py) and one malformed output; the build must yield exactly one row for the valid one, the malformed one must still be counted as skipped, and the existing store tests must still pass (25 OK).",
+   "next": "In store/build.py's proposal loop, for each per-item proposal output that the K208 parser (in store/build.py) accepts, append its parsed row to the store rows and do not count that input as skipped. Leave all other inputs as they are. Add one known-answer test in store/test_store.py: a fixture with one valid per-item proposal output (format as in runner/proposals/peritem.py) and one malformed output; the build must yield exactly one row for the valid one, the malformed one must still be counted as skipped, and the existing store tests must still pass (25 OK). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -51424,6 +51424,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-13T15:46:37Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
