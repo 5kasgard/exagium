@@ -51341,7 +51341,7 @@
    "id": "K243",
    "title": "Store build: append parsed per-item proposal rows from the K208 parser in the proposal loop",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T12:51:36Z",
@@ -51377,13 +51377,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.833; controls 0.996/0.003"
+    },
+    {
+     "at": "2026-12-13T12:52:15Z",
+     "worker": "worker-49111828898",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "0c719bffffe5879e",
-   "work_types_at": "2026-12-13T12:51:44Z"
+   "work_types_at": "2026-12-13T12:51:44Z",
+   "claimed_by": "worker-49111828898",
+   "claimed_at": "2026-12-13T12:52:15Z",
+   "lease_until": "2026-12-13T14:52:15Z"
   }
  ],
  "batches": [
