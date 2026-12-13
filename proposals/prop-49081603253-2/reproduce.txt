@@ -1,0 +1,12 @@
+FAILED: prop-49081603253-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 163, in <module>
+    main()
+  File "/w/train.py", line 158, in main
+    weights = pack_tree(nodes, d)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 103, in pack_tree
+    out += struct.pack("<BBBiiB", feat, thresh, stype, left, right, cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'B' format requires 0 <= number <= 255
+
