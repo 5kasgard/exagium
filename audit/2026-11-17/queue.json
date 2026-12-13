@@ -50603,7 +50603,7 @@
    "id": "R156",
    "title": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K238",
    "generated_at": "2026-12-13T00:30:28Z",
@@ -50636,13 +50636,24 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.807; controls 0.986/0.002"
+    },
+    {
+     "at": "2026-12-13T00:35:22Z",
+     "worker": "worker-49046421523",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "f0e0576612e09f88",
-   "work_types_at": "2026-12-13T00:30:40Z"
+   "work_types_at": "2026-12-13T00:30:40Z",
+   "claimed_by": "worker-49046421523",
+   "claimed_at": "2026-12-13T00:35:22Z",
+   "lease_until": "2026-12-13T02:35:22Z"
   }
  ],
  "batches": [
