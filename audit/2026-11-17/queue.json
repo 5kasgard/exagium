@@ -50744,7 +50744,7 @@
    "id": "R156",
    "title": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K238",
    "generated_at": "2026-12-13T00:30:28Z",
@@ -50807,6 +50807,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read were off-topic (a Spring Boot DTO article and an LLM serving benchmark), so the question needs a narrower reformulation that published ETL and data-quality work can answer."
+    },
+    {
+     "at": "2026-12-13T03:28:02Z",
+     "worker": "worker-49061343381",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -50824,7 +50832,10 @@
       "unit test known answer fixture malformed valid record skip count"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-49061343381",
+   "claimed_at": "2026-12-13T03:28:02Z",
+   "lease_until": "2026-12-13T05:28:02Z"
   }
  ],
  "batches": [
