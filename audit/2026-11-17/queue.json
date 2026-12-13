@@ -51505,7 +51505,7 @@
    "id": "K244",
    "title": "Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T19:02:35Z",
@@ -51524,7 +51524,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py, add one function peritem_rows(path) that reads one per-item proposal file, calls the parser in runner/proposals/peritem.py, and returns a list of row dicts with the same keys the store already uses for proposal rows. Return an empty list and do not raise for a file the parser rejects; the caller is not changed in this step. In store/test_store.py, add a known-answer test: write a two-item per-item proposal file in a temp dir (use the exact format the parser in peritem.py reads), call peritem_rows on it, and assert the returned rows equal the expected dicts. Add a second case for a malformed file that asserts an empty list. The test shows the helper is right; the store test suite must still pass (25 existing tests plus the new ones).",
+   "next": "In store/build.py, add one function peritem_rows(path) that reads one per-item proposal file, calls the parser in runner/proposals/peritem.py, and returns a list of row dicts with the same keys the store already uses for proposal rows. Return an empty list and do not raise for a file the parser rejects; the caller is not changed in this step. In store/test_store.py, add a known-answer test: write a two-item per-item proposal file in a temp dir (use the exact format the parser in peritem.py reads), call peritem_rows on it, and assert the returned rows equal the expected dicts. Add a second case for a malformed file that asserts an empty list. The test shows the helper is right; the store test suite must still pass (25 existing tests plus the new ones). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -51564,6 +51564,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-13T21:28:25Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
