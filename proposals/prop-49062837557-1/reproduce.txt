@@ -1,0 +1,14 @@
+FAILED: prop-49062837557-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 224, in <module>
+    main()
+  File "/w/train.py", line 194, in main
+    params = train_model(X_train, y_train, d, C, E, K, F, TUNE_EPOCHS, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 163, in train_model
+    grads = backward(params, Xb, yb, logits, intermediates, K, F, C)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 115, in backward
+    dconv_w += dp.T @ window.reshape(n, -1)
+ValueError: operands could not be broadcast together with shapes (32,3,16) (32,48) (32,3,16) 
+
