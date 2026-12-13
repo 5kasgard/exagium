@@ -50578,7 +50578,7 @@
    "id": "K239",
    "title": "P42 step 1b: pure grow/prune rule for the aim scores, in its own module",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50653,16 +50653,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/517",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49061345317",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-49061345317",
+     "at": "2026-12-13T03:30:00Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "1f3625c2a4dfe412",
-   "work_types_at": "2026-12-13T00:22:11Z",
-   "claimed_by": "worker-49061345317",
-   "claimed_at": "2026-12-13T03:24:40Z",
-   "lease_until": "2026-12-13T05:24:40Z"
+   "work_types_at": "2026-12-13T00:22:11Z"
   },
   {
    "id": "K240",
