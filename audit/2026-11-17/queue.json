@@ -51042,7 +51042,7 @@
    "id": "K241",
    "title": "Add parsed per-item proposal rows to the store build",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51106,13 +51106,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #518 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The test asserts two item rows where the item requires exactly one extra row with the expected item id in the store query result, and the diff also writes skipped-file rows into a `s"
+    },
+    {
+     "at": "2026-12-13T08:59:46Z",
+     "worker": "worker-49090064206",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "8c179c54af01b015",
-   "work_types_at": "2026-12-13T06:05:03Z"
+   "work_types_at": "2026-12-13T06:05:03Z",
+   "claimed_by": "worker-49090064206",
+   "claimed_at": "2026-12-13T08:59:46Z",
+   "lease_until": "2026-12-13T10:59:46Z"
   },
   {
    "id": "K242",
