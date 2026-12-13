@@ -51500,6 +51500,41 @@
    },
    "work_types_key": "328c9c22919531ed",
    "work_types_at": "2026-12-13T16:15:57Z"
+  },
+  {
+   "id": "K244",
+   "title": "Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-13T19:02:35Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py, add one function peritem_rows(path) that reads one per-item proposal file, calls the parser in runner/proposals/peritem.py, and returns a list of row dicts with the same keys the store already uses for proposal rows. Return an empty list and do not raise for a file the parser rejects; the caller is not changed in this step. In store/test_store.py, add a known-answer test: write a two-item per-item proposal file in a temp dir (use the exact format the parser in peritem.py reads), call peritem_rows on it, and assert the returned rows equal the expected dicts. Add a second case for a malformed file that asserts an empty list. The test shows the helper is right; the store test suite must still pass (25 existing tests plus the new ones).",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
