@@ -51172,7 +51172,7 @@
    "id": "K242",
    "title": "Clear the skipped count for ingested per-item proposals",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51289,16 +51289,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49095114072",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49095114072",
+     "edits": 0,
+     "why": [
+      "store/test_store.py rc 1"
+     ],
+     "worker": "worker-49095114072",
+     "at": "2026-12-13T10:03:41Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "545ed52cfae30436",
-   "work_types_at": "2026-12-13T06:05:03Z",
-   "claimed_by": "worker-49095114072",
-   "claimed_at": "2026-12-13T09:53:27Z",
-   "lease_until": "2026-12-13T11:53:27Z"
+   "work_types_at": "2026-12-13T06:05:03Z"
   }
  ],
  "batches": [
