@@ -1,0 +1,9 @@
+FAILED: prop-49056562657-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 105, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    fi = xb[:, j] + j * 256
+         ~~~~~~~~~^~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
