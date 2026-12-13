@@ -1,0 +1,9 @@
+FAILED: prop-49175364453-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 146, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    pooled[i] = conv_out[i, pool_idx[i], :]
+    ~~~~~~^^^
+ValueError: could not broadcast input array from shape (64,64) into shape (64,)
+
