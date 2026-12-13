@@ -51042,7 +51042,7 @@
    "id": "K241",
    "title": "Add parsed per-item proposal rows to the store build",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51152,6 +51152,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-13T09:33:23Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #519 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The diff inserts skipped-file records into a `skipped` table, which the item did not ask for, and it reads `runner/peritem` from the working tree rather than the ref-based, ledger-driven path the other ingesters use, so the rebuild-from-ledger rule is not clearly kept.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
