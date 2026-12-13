@@ -50365,7 +50365,7 @@
    "id": "K237",
    "title": "Build: add parsed per-item proposal rows to the store (store/build.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50454,13 +50454,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-13T03:22:09Z",
+     "worker": "worker-49061124047",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "fe43db628c67ef7a",
-   "work_types_at": "2026-12-13T00:22:11Z"
+   "work_types_at": "2026-12-13T00:22:11Z",
+   "claimed_by": "worker-49061124047",
+   "claimed_at": "2026-12-13T03:22:09Z",
+   "lease_until": "2026-12-13T05:22:09Z"
   },
   {
    "id": "K238",
