@@ -1,0 +1,9 @@
+FAILED: prop-49104721563-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    g_conv_w[f, 0, di, dj] = (xb[:, 0, ii, jj] * g_conv_out[:, f, :, :]).sum()
+                              ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,) (64,8,8) 
+
