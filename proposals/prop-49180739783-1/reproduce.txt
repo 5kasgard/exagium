@@ -1,0 +1,9 @@
+FAILED: prop-49180739783-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    gE[h_idx[b]] += g_hidden[b][None, :] / 16.0  # average over 16 suffixes? Actually sum, so each suffix gets full grad
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (16,16) (1,64) (16,16) 
+
