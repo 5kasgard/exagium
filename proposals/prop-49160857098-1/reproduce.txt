@@ -1,0 +1,9 @@
+FAILED: prop-49160857098-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 231, in <module>
+    main()
+  File "/w/train.py", line 91, in main
+    x_emb = E[x_batch[:, step]]  # (B, EMBED_DIM)
+            ~^^^^^^^^^^^^^^^^^^
+IndexError: index 119 is out of bounds for axis 0 with size 65
+
