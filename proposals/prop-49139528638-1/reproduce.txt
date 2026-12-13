@@ -1,0 +1,12 @@
+FAILED: prop-49139528638-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 244, in <module>
+    main()
+  File "/w/train.py", line 174, in main
+    grads, dh, dx = gru_backward(dh, h_after, h_prev, x_step, cache, params[:9])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 58, in gru_backward
+    dr_sig = dr * r * (1 - r)
+             ^^
+NameError: name 'dr' is not defined. Did you mean: 'Wr'?
+
