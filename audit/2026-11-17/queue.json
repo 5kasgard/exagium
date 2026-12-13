@@ -50575,6 +50575,38 @@
    },
    "work_types_key": "e963042cdacaa3c1",
    "work_types_at": "2026-12-13T00:22:11Z"
+  },
+  {
+   "id": "R156",
+   "title": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped whi",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K238",
+   "generated_at": "2026-12-13T00:30:28Z",
+   "research": {
+    "question": "What established patterns exist for counting skipped records in per-item ETL ingestion pipelines so that only parser-rejected inputs are reported as skipped while successfully transformed outputs are excluded from the skip count?",
+    "queries": [
+     "ETL pipeline skipped records counter pattern parser rejection",
+     "per-item ingestion track skipped vs loaded records source",
+     "data ingestion skipped count by source best practices",
+     "unit test known answer fixture malformed valid record skip count"
+    ]
+   },
+   "touches": [
+    "research/cards/R156.md"
+   ],
+   "refs": [
+    "queue K238",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K238. Why: Identifying published skip-counting conventions will clarify whether skipped should increment only on parser rejection and guide the test fixture and metrics reporting in store/build.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
