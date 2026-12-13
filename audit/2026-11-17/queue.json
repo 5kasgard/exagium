@@ -50669,7 +50669,7 @@
    "id": "K239",
    "title": "P42 step 1b: pure grow/prune rule for the aim scores, in its own module",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50767,6 +50767,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-13T08:59:11Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #517 not merged: files a person merges, or not the item's own: worker/aim_rule.py, worker/test_worker.py; model: The diff adds only the requested pure grow_order and prune_status functions with PRUNE_AFTER=5, plus AimRule tests for the four named cases, with no network, secrets, deletion, subprocess, or eval, and it stays roughly within 80 changed lines; the test run itself is not shown in the diff, so it is unverified.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
