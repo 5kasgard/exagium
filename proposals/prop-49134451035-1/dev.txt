@@ -1,0 +1,6 @@
+FAILED: prop-49134451035-1 on text: train.py exited 1:
+  File "/w/train.py", line 141
+    dr = dh_new * z * (1 - h_tilde**2) * (h_prev * (concat_step[:, HIDDEN_SIZE:] @ W_h[:, :HIDDEN_SIZE]?))  # This is messy; we need proper backprop.
+                                                                                                       ^
+SyntaxError: invalid syntax
+
