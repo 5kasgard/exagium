@@ -1,0 +1,20 @@
+FAILED: prop-49144628528-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 228, in <module>
+    main()
+  File "/w/train.py", line 200, in main
+    forest = train_forest(X_train, y_train, n_classes, n_trees, max_depth, max_features, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 153, in train_forest
+    nodes = flatten_tree(root)
+            ^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 140, in flatten_tree
+    dfs2(root)
+  File "/w/train.py", line 135, in dfs2
+    left_idx = dfs2(node.left)
+               ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 134, in dfs2
+    if not node.is_leaf():
+           ^^^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'is_leaf'
+
