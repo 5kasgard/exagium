@@ -51505,7 +51505,7 @@
    "id": "K244",
    "title": "Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T19:02:35Z",
@@ -51534,7 +51534,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-13T19:02:37Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.911; controls 0.997/0.003"
+    }
+   ]
   }
  ],
  "batches": [
