@@ -51180,7 +51180,7 @@
    "id": "K242",
    "title": "Clear the skipped count for ingested per-item proposals",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51321,6 +51321,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-13T12:51:20Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P44 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
