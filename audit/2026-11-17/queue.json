@@ -51034,7 +51034,7 @@
    "id": "K241",
    "title": "Add parsed per-item proposal rows to the store build",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51062,7 +51062,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-13T06:04:53Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.842; controls 0.996/0.002"
+    }
+   ]
   },
   {
    "id": "K242",
