@@ -1,0 +1,61 @@
+FAILED: prop-49063868503-1 on text: train.py exited 1:
+epoch 1: val_acc=0.2817
+epoch 2: val_acc=0.3229
+epoch 3: val_acc=0.3258
+epoch 4: val_acc=0.3321
+epoch 5: val_acc=0.3408
+epoch 6: val_acc=0.3352
+epoch 7: val_acc=0.3531
+epoch 8: val_acc=0.3604
+epoch 9: val_acc=0.3600
+epoch 10: val_acc=0.3625
+epoch 11: val_acc=0.3706
+epoch 12: val_acc=0.3673
+epoch 13: val_acc=0.3742
+epoch 14: val_acc=0.3800
+epoch 15: val_acc=0.3831
+epoch 16: val_acc=0.3758
+epoch 17: val_acc=0.3871
+epoch 18: val_acc=0.3885
+epoch 19: val_acc=0.3946
+epoch 20: val_acc=0.3896
+epoch 21: val_acc=0.3912
+epoch 22: val_acc=0.3898
+epoch 23: val_acc=0.4048
+epoch 24: val_acc=0.3825
+epoch 25: val_acc=0.4060
+epoch 26: val_acc=0.4012
+epoch 27: val_acc=0.4048
+epoch 28: val_acc=0.4056
+epoch 29: val_acc=0.4077
+epoch 30: val_acc=0.4031
+epoch 31: val_acc=0.3948
+epoch 32: val_acc=0.4121
+epoch 33: val_acc=0.4075
+epoch 34: val_acc=0.4131
+epoch 35: val_acc=0.4158
+epoch 36: val_acc=0.4152
+epoch 37: val_acc=0.4094
+epoch 38: val_acc=0.4131
+epoch 39: val_acc=0.4206
+epoch 40: val_acc=0.4188
+epoch 41: val_acc=0.4125
+epoch 42: val_acc=0.4213
+epoch 43: val_acc=0.4163
+epoch 44: val_acc=0.4200
+epoch 45: val_acc=0.4206
+epoch 46: val_acc=0.4223
+epoch 47: val_acc=0.4271
+epoch 48: val_acc=0.4215
+epoch 49: val_acc=0.4148
+epoch 50: val_acc=0.4248
+Traceback (most recent call last):
+  File "/w/train.py", line 266, in <module>
+    main()
+  File "/w/train.py", line 263, in main
+    save_weights(params, sys.argv[4], d=d, classes=classes)
+  File "/w/train.py", line 200, in save_weights
+    f.write(struct.pack("<4i", magic, d, emb_dim, hidden, classes))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 4 items for packing (got 5)
+
