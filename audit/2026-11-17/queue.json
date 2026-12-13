@@ -48028,7 +48028,7 @@
   },
   {
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48097,6 +48097,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-13T00:11:37Z",
+     "worker": "pr-sync",
+     "result": "PR #509 merged to main as 73a53e7 (found by pr-sync)",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
