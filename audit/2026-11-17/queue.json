@@ -51042,7 +51042,7 @@
    "id": "K241",
    "title": "Add parsed per-item proposal rows to the store build",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51137,16 +51137,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/519",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49092140369",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-49092140369",
+     "at": "2026-12-13T09:32:25Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "8c179c54af01b015",
-   "work_types_at": "2026-12-13T06:05:03Z",
-   "claimed_by": "worker-49092140369",
-   "claimed_at": "2026-12-13T09:21:39Z",
-   "lease_until": "2026-12-13T11:21:39Z"
+   "work_types_at": "2026-12-13T06:05:03Z"
   },
   {
    "id": "K242",
