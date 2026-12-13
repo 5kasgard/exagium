@@ -1,0 +1,12 @@
+FAILED: prop-49049585366-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 200, in <module>
+    main()
+  File "/w/train.py", line 182, in main
+    loss, grads = loss_and_grad(params, xb, yb, mask)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 110, in loss_and_grad
+    dh[h <= 0] = 0
+    ~~^^^^^^^^
+IndexError: too many indices for array: array is 2-dimensional, but 3 were indexed
+
