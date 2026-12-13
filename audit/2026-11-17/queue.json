@@ -51505,7 +51505,7 @@
    "id": "K244",
    "title": "Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T19:02:35Z",
@@ -51570,13 +51570,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-13T21:28:52Z",
+     "worker": "worker-49166238651",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "054b18b710eec6c0",
-   "work_types_at": "2026-12-13T19:02:43Z"
+   "work_types_at": "2026-12-13T19:02:43Z",
+   "claimed_by": "worker-49166238651",
+   "claimed_at": "2026-12-13T21:28:52Z",
+   "lease_until": "2026-12-13T23:28:52Z"
   }
  ],
  "batches": [
