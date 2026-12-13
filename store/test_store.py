@@ -456,5 +456,26 @@ class SkippedReport(unittest.TestCase):
             db.close()
 
 
+class PerItemProposalIngest(unittest.TestCase):
+    def test_peritem_proposal_file_ingested(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            write(r, "tasks/optdigits/card.json", {"kind": "vision", "checker": "label"})
+            write(r, "runner/candidates/majority/train.py", "")
+            write(r, "runner/results/x/dev-optdigits.json", result("optdigits", "dev", "1", {"majority": ([1], 1)}))
+            git(r, "add", "-A"); git(r, "commit", "-qm", "fixture")
+            write(r, "runner/peritem/prop-9-0.json",
+                  '{"task":"optdigits","split":"dev","run_id":"42","candidate":"prop-9-0",'
+                  '"mean":0.5,"se":0.1,"ir_per_item":4,"n":1,"scores":[1]}\n')
+            db = build.build(r, os.path.join(r, "forge.db"), ref="HEAD")
+            try:
+                rows = db.execute("select run, part, task, split, idx, score from item where part='part:prop-9-0'").fetchall()
+                self.assertEqual(rows, [("42", "part:prop-9-0", "task:optdigits", "dev", 0, 1)])
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -204,6 +204,16 @@ def peritem_rows(path):
     return rows, skipped
 
 
+def ingest_peritem_proposals(db, repo):
+    for f in sorted(glob.glob(os.path.join(repo, "runner/peritem/**/*.json"), recursive=True)):
+        rel = os.path.relpath(f, repo)
+        rows, skipped = peritem_rows(f)
+        for row in rows:
+            db.execute("insert into item values (?,?,?,?,?,?)", row)
+        for path, reason in skipped:
+            db.execute("insert into skipped values (?,?)", (path, reason))
+
+
 def input_lines(ref, paths):
     return "".join(f"{ref}:{p}\n" for p in paths)
 
@@ -450,6 +460,7 @@ def build(repo, out, ref="proposals"):
     ingest_candidates(db, repo)
     ingest_results(db, repo)
     ingest_proposals(db, repo, ref)
+    ingest_peritem_proposals(db, repo)
     ingest_ledger(db, repo)
     ingest_cards(db, repo)
     ingest_authors(db, repo)
