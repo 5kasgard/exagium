@@ -50557,7 +50557,7 @@
    "id": "K240",
    "title": "P42 step 2 prep: add the non-seeded kinds to the aim kind list with evaluability flags, no scores yet",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50600,16 +50600,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49046258195",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49046258195",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added kinds have None for headroom and clean, but the existing score() implementation will raise a TypeError instead of returning None, breaking the new tests and existing behaviour."
+     ],
+     "worker": "worker-49046258195",
+     "at": "2026-12-13T00:39:48Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "e963042cdacaa3c1",
-   "work_types_at": "2026-12-13T00:22:11Z",
-   "claimed_by": "worker-49046258195",
-   "claimed_at": "2026-12-13T00:33:28Z",
-   "lease_until": "2026-12-13T02:33:28Z"
+   "work_types_at": "2026-12-13T00:22:11Z"
   },
   {
    "id": "R156",
