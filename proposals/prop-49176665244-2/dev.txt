@@ -1,0 +1,12 @@
+FAILED: prop-49176665244-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 85, in <module>
+    main()
+  File "/w/train.py", line 57, in main
+    acc = evaluate(a)
+          ^^^^^^^^^^^
+  File "/w/train.py", line 50, in evaluate
+    scores = log_prior + np.sum(log_cond[np.arange(d)[:, None], X_tune.T, :], axis=0).T  # (n_tune, C)
+             ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2,) (2,5210) 
+

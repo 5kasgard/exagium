@@ -1,0 +1,9 @@
+FAILED: prop-49176665244-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 134, in main
+    val_acc = (pred == y_val).mean()
+               ^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (573,) (2294,) 
+
