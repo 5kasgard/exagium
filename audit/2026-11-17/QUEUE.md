@@ -169,11 +169,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K244 | B9 |  | minor | high | fix | Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change) | In store/build.py, add one function peritem_rows(path) that reads one per-item proposal file, calls the parser in runner/proposals/peritem.py, and returns a list of row dicts with the same keys the store already uses for proposal rows. Return an empty list and do not raise for a file the parser rejects; the caller is not changed in this step. In store/test_store.py, add a known-answer test: write a two-item per-item proposal file in a temp dir (use the exact format the parser in peritem.py reads), call peritem_rows on it, and assert the returned rows equal the expected dicts. Add a second case for a malformed file that asserts an empty list. The test shows the helper is right; the store test suite must still pass (25 existing tests plus the new ones). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P44; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -289,12 +287,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (4)
+## Escalated (a check failed; the next tier takes it) (5)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | Q97 |  | 1 | none | medium | test | Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens. | Q94; Q96 |
 | K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
+| K244 | B9 |  | minor | high | fix | Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change) | In store/build.py, add one function peritem_rows(path) that reads one per-item proposal file, calls the parser in runner/proposals/peritem.py, and returns a list of row dicts with the same keys the store already uses for proposal rows. Return an empty list and do not raise for a file the parser rejects; the caller is not changed in this step. In store/test_store.py, add a known-answer test: write a two-item per-item proposal file in a temp dir (use the exact format the parser in peritem.py reads), call peritem_rows on it, and assert the returned rows equal the expected dicts. Add a second case for a malformed file that asserts an empty list. The test shows the helper is right; the store test suite must still pass (25 existing tests plus the new ones). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P44; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 

@@ -51505,7 +51505,7 @@
    "id": "K244",
    "title": "Store build: add a pure helper that turns one per-item proposal file into store rows (K208 parser, no loop change)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T19:02:35Z",
@@ -51578,16 +51578,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49166238651",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49166238651",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added function is named peritem_proposal_rows instead of the required peritem_rows, does not use the official parser from runner/proposals/peritem.py, and likely references undefined names (e.g., unpack_peritem) breaking the build."
+     ],
+     "worker": "worker-49166238651",
+     "at": "2026-12-13T21:41:01Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "054b18b710eec6c0",
-   "work_types_at": "2026-12-13T19:02:43Z",
-   "claimed_by": "worker-49166238651",
-   "claimed_at": "2026-12-13T21:28:52Z",
-   "lease_until": "2026-12-13T23:28:52Z"
+   "work_types_at": "2026-12-13T19:02:43Z"
   }
  ],
  "batches": [
