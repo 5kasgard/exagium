@@ -1,0 +1,15 @@
+FAILED: prop-49103137054-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    all_features = [extract_features(X[i]) for i in range(n)]
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 42, in extract_features
+    idx, sign = hash_ngram(ngram, start, order)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 26, in hash_ngram
+    h = (h * 131 + c) & 0xffffffff
+         ~~~~~~~~^~~
+OverflowError: Python integer 1048 out of bounds for uint8
+
