@@ -1,0 +1,9 @@
+FAILED: prop-49130508662-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 66, in main
+    emb_batch = embed[:, xb.T, :].transpose(1, 0, 2)  # (b, d, K)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
