@@ -1,0 +1,9 @@
+FAILED: prop-49119671523-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 213, in <module>
+    main()
+  File "/w/train.py", line 151, in main
+    dP[:, -1, :] = dattn_out_last @ V.transpose(0, 2, 1)[:, -1, :]  # Wait, V.transpose(0,2,1) is (b, D, 16)
+                   ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 64 is different from 32)
+
