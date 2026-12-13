@@ -51341,7 +51341,7 @@
    "id": "K243",
    "title": "Store build: append parsed per-item proposal rows from the K208 parser in the proposal loop",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T12:51:36Z",
@@ -51461,16 +51461,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49131916794",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49131916794",
+     "edits": 0,
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-49131916794",
+     "at": "2026-12-13T16:14:43Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "0c719bffffe5879e",
-   "work_types_at": "2026-12-13T12:51:44Z",
-   "claimed_by": "worker-49131916794",
-   "claimed_at": "2026-12-13T16:06:54Z",
-   "lease_until": "2026-12-13T18:06:54Z"
+   "work_types_at": "2026-12-13T12:51:44Z"
   }
  ],
  "batches": [
