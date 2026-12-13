@@ -1,0 +1,12 @@
+FAILED: prop-49140806884-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 160, in <module>
+    main()
+  File "/w/train.py", line 132, in main
+    W, V, b = train_fm(X_train_n, y_train, C, k, rng, epochs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 83, in train_fm
+    term2 = V[c] * x2_sum[:, None]
+            ~~~~~^~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,4) (64,1,64) 
+
