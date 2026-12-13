@@ -51172,7 +51172,7 @@
    "id": "K242",
    "title": "Clear the skipped count for ingested per-item proposals",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51281,13 +51281,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-13T09:53:27Z",
+     "worker": "worker-49095114072",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "545ed52cfae30436",
-   "work_types_at": "2026-12-13T06:05:03Z"
+   "work_types_at": "2026-12-13T06:05:03Z",
+   "claimed_by": "worker-49095114072",
+   "claimed_at": "2026-12-13T09:53:27Z",
+   "lease_until": "2026-12-13T11:53:27Z"
   }
  ],
  "batches": [
