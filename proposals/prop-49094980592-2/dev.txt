@@ -1,0 +1,17 @@
+FAILED: prop-49094980592-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 181, in <module>
+    main()
+  File "/w/train.py", line 158, in main
+    E, L, bias = train_model(X_tr, y_tr, d, K_try, C, rng, epochs=30, batch=BATCH, lr=LR_try, l2=L2)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 108, in train_model
+    loss, dE, dL, dbias = loss_and_grad(Xb, yb, E, L, bias)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 57, in loss_and_grad
+    logits = forward(X, E, L, bias)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 47, in forward
+    sum_emb += emb
+ValueError: operands could not be broadcast together with shapes (64,8) (64,4) (64,8) 
+
