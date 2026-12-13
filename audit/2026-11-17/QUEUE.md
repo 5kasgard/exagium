@@ -169,11 +169,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K241 | B9 |  | minor | high | fix | Add parsed per-item proposal rows to the store build | In store/build.py, append the rows produced by the K208 parser to the store table for every per-item proposal file found, keeping the existing build order and the rebuild-from-ledger rule (no hand edits). Add a test in store/test_store.py that builds from a fixture folder with one known per-item file and asserts exactly one extra row with the expected item id appears in the store query result. | queue P44; worker/split.py |
+| K242 | B9 |  | minor | high | fix | Clear the skipped count for ingested per-item proposals | In store/build.py, stop counting per-item proposal files as skipped once their rows are ingested, so only files the parser really rejects appear under the proposals skip reason (K187's by-reason report). Add a test in store/test_store.py with one ingestible and one malformed per-item fixture file asserting the skipped count for that source is exactly 1. | queue P44; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -306,12 +307,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K226 | B3 |  | minor | high | fix | Shadow scheduler: pure lateness of a started run against its due time | In worker/shadow_sched.py add def lateness_min(due, started): returns the signed whole-minute difference started minus due as a float, using _utc on both (None if started is None, meaning the run never started). Add def late_slots(due_list, starts, threshold_min=10): given a list of due times and a dict mapping due time to actual start, returns the count of slots that are None or late by more than threshold_min. Create worker/test_shadow_sched.py (under 80 lines, stdlib unittest) with tests: an on-time start gives 0.0, a start 12 min after due gives 12.0, a start before due gives a negative value, a None start is None, and late_slots counts a missing slot and a 12-min-late slot but not a 5-min-late one. Run python3 -m unittest worker/test_shadow_sched.py and check it passes. | queue Q102; worker/split.py |
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K242 | B9 |  | minor | high | fix | Clear the skipped count for ingested per-item proposals | In store/build.py, stop counting per-item proposal files as skipped once their rows are ingested, so only files the parser really rejects appear under the proposals skip reason (K187's by-reason report). Add a test in store/test_store.py with one ingestible and one malformed per-item fixture file asserting the skipped count for that source is exactly 1. | queue P44; worker/split.py |
 
 ## Parked (70)
 

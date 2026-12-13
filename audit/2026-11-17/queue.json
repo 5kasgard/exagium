@@ -51076,7 +51076,7 @@
    "id": "K242",
    "title": "Clear the skipped count for ingested per-item proposals",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51102,7 +51102,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-13T06:04:55Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.689; controls 0.996/0.002"
+    }
+   ]
   }
  ],
  "batches": [
