@@ -1,0 +1,9 @@
+FAILED: prop-49089199011-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 166, in <module>
+    main()
+  File "/w/train.py", line 128, in main
+    dpre = drelu * (pre > 0)
+           ~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,16,64) (64,9,64) 
+
