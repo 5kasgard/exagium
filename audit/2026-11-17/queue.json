@@ -51042,7 +51042,7 @@
    "id": "K241",
    "title": "Add parsed per-item proposal rows to the store build",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-13T06:04:51Z",
@@ -51060,7 +51060,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py, append the rows produced by the K208 parser to the store table for every per-item proposal file found, keeping the existing build order and the rebuild-from-ledger rule (no hand edits). Add a test in store/test_store.py that builds from a fixture folder with one known per-item file and asserts exactly one extra row with the expected item id appears in the store query result.",
+   "next": "In store/build.py, append the rows produced by the K208 parser to the store table for every per-item proposal file found, keeping the existing build order and the rebuild-from-ledger rule (no hand edits). Add a test in store/test_store.py that builds from a fixture folder with one known per-item file and asserts exactly one extra row with the expected item id appears in the store query result. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -51100,6 +51100,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-13T08:59:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #518 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The test asserts two item rows where the item requires exactly one extra row with the expected item id in the store query result, and the diff also writes skipped-file rows into a `s"
     }
    ],
    "work_types": {
