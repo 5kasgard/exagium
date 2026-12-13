@@ -51336,6 +51336,41 @@
    },
    "work_types_key": "175860d5d85878b0",
    "work_types_at": "2026-12-13T10:04:53Z"
+  },
+  {
+   "id": "K243",
+   "title": "Store build: append parsed per-item proposal rows from the K208 parser in the proposal loop",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-13T12:51:36Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py's proposal loop, for each per-item proposal output that the K208 parser (in store/build.py) accepts, append its parsed row to the store rows and do not count that input as skipped. Leave all other inputs as they are. Add one known-answer test in store/test_store.py: a fixture with one valid per-item proposal output (format as in runner/proposals/peritem.py) and one malformed output; the build must yield exactly one row for the valid one, the malformed one must still be counted as skipped, and the existing store tests must still pass (25 OK).",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
