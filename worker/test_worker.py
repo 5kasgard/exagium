@@ -10,6 +10,7 @@ import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
+import aim_rule  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2500,6 +2501,48 @@ class ReviewRepair(unittest.TestCase):
         repair_prompt = prompts[3]
         self.assertIn("X = 3", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
         self.assertNotIn("undefined_name", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
+
+
+class AimRule(unittest.TestCase):
+    """K239: pure grow/prune rule for the aim scores."""
+
+    def test_beat_bar_stays_grow(self):
+        self.assertEqual(aim_rule.prune_status('kindA', 3, True, False), 'grow')
+        self.assertEqual(aim_rule.prune_status('kindA', 10, True, False), 'grow')
+
+    def test_prune_after_plans_no_beat_becomes_watch(self):
+        self.assertEqual(aim_rule.prune_status('kindA', 4, False, False), 'grow')
+        self.assertEqual(aim_rule.prune_status('kindA', 5, False, False), 'watch')
+        self.assertEqual(aim_rule.prune_status('kindA', 6, False, False), 'watch')
+
+    def test_watch_with_new_outside_evidence_becomes_wake(self):
+        self.assertEqual(aim_rule.prune_status('kindA', 5, False, True), 'wake')
+        self.assertEqual(aim_rule.prune_status('kindA', 10, False, True), 'wake')
+        # even if it beats the bar, new evidence triggers wake
+        self.assertEqual(aim_rule.prune_status('kindA', 5, True, True), 'wake')
+
+    def test_grow_order_deterministic_on_ties(self):
+        kinds = [
+            {'name': 'b', 'expected_measured_results': 10, 'free_compute_hours': 2},
+            {'name': 'a', 'expected_measured_results': 10, 'free_compute_hours': 2},
+            {'name': 'c', 'expected_measured_results': 5, 'free_compute_hours': 1},
+        ]
+        # a and b have same rate (5), tie breaks by name; c has rate 5 too, so all three tied, sorted by name
+        self.assertEqual(aim_rule.grow_order(kinds), ['a', 'b', 'c'])
+
+        # Different rates: higher rate first
+        kinds2 = [
+            {'name': 'x', 'expected_measured_results': 20, 'free_compute_hours': 2},  # rate 10
+            {'name': 'y', 'expected_measured_results': 10, 'free_compute_hours': 2},  # rate 5
+        ]
+        self.assertEqual(aim_rule.grow_order(kinds2), ['x', 'y'])
+
+        # Zero free_compute_hours -> infinite rate, comes first
+        kinds3 = [
+            {'name': 'z', 'expected_measured_results': 10, 'free_compute_hours': 0},
+            {'name': 'y', 'expected_measured_results': 10, 'free_compute_hours': 2},
+        ]
+        self.assertEqual(aim_rule.grow_order(kinds3), ['z', 'y'])
 
 
 class AimCardQuoteCheck(unittest.TestCase):
