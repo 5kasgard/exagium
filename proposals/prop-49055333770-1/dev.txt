@@ -1,0 +1,9 @@
+FAILED: prop-49055333770-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 290, in <module>
+    main()
+  File "/w/train.py", line 221, in main
+    demb[idx_byte] += dgates[b, t_step] @ W_ih
+                      ~~~~~~~~~~~~~~~~~~^~~~~~
+ValueError: matmul: Input operand 0 does not have enough dimensions (has 0, gufunc core with signature (n?,k),(k,m?)->(n?,m?) requires 1)
+
