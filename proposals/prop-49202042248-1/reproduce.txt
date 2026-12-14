@@ -1,0 +1,9 @@
+FAILED: prop-49202042248-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 41, in main
+    assert np.all(y >= 0), "Unknown byte in target"
+           ^^^^^^^^^^^^^^
+AssertionError: Unknown byte in target
+
