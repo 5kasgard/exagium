@@ -169,11 +169,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K245 | B9 |  | minor | high | fix | Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop) | In store/build.py add one function, per_item_rows(path), that calls the parser in runner/proposals/peritem.py on one per-item proposal file and returns the list of store rows it produces (an empty list when the parser returns nothing; do not change the proposal loop or the skipped counts). In store/test_store.py add a known-answer test: write one small per-item proposal file to a temp dir, call per_item_rows on it, and assert the exact row count and one row field value that the file determines. Done when the new test and the existing store tests pass. | queue P44; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -281,10 +279,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q97) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (3)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K245 | B9 |  | minor | high | fix | Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop) | In store/build.py add one function, per_item_rows(path), that calls the parser in runner/proposals/peritem.py on one per-item proposal file and returns the list of store rows it produces (an empty list when the parser returns nothing; do not change the proposal loop or the skipped counts). In store/test_store.py add a known-answer test: write one small per-item proposal file to a temp dir, call per_item_rows on it, and assert the exact row count and one row field value that the file determines. Done when the new test and the existing store tests pass. | queue P44; worker/split.py |
 | R152 | B3 |  | minor | high | test | What published evidence exists on GitHub Actions scheduled-cron lateness and missed runs, and on idempotent reconcile watchdog or external stateful-timer patter | Worker job (research): literature card for Q102. Why: It surfaces documented cron failure modes and reconciliation patterns needed to justify the shadow-test metrics and go/null thresholds. | queue Q102; queue P27 (generator) |
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
