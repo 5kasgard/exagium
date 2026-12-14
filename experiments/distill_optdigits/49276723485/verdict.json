@@ -1,0 +1,13 @@
+{
+ "name": "distill_optdigits",
+ "plan": "Question (queue P19, zero LLM tokens): Can deterministic algebraic C compilation + quantized/student distillation in distill/optdigits.py replicate runner/candidates/label-mlp2l on optdigits dev (n=956) at <=0.25x its instructions/item (4x+ speedup) with zero dev/test leakage? Train label-mlp2l on optdigits train (n=2,867) only, then synthesize without seeing dev: (1) exact_f32 (folded ordinal T1, baked float32 weights, zero-skip), (2) exact_i16 (folded T1, fixed-point int16 weights/int32 accumulators, zero-skip), and (3) student_distilled (smallest-MAC 1-hidden-layer student from H in {12,16,20,24} x {f32,i16} chosen on internal 85/15 split of train, trained with soft teacher logits + hard labels, refit on 100% train). Meter teacher + all 3 C binaries on dev (n=956) with counter/count.py --reps 2. Decision rule fixed before run: invalid if data pins fail, dev_items != 956, teacher dev_acc < 0.97, or any counter exact/stdout_identical/F052/F053 check fails; holds iff >=1 distilled candidate has agreement >= 0.980, dev_acc >= teacher.dev_acc - 0.005, and ir_per_item <= 0.25 * teacher.ir_per_item; fails otherwise.",
+ "file": "experiments/distill_optdigits.py",
+ "file_commit": "b0e72456b098ae69aa970f89e096a94bbb109875 2026-12-14T21:18:18+10:00",
+ "content_sha256": "17a050a4878be07c1ee6ccad4e8c7e7fe2fe28a536867e5c0596e39e679a9acb",
+ "started": "2026-12-14T11:34:06Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "exact_f32 met all P19 thresholds (teacher acc=0.9864 ir=35415; exact_f32: agr=1.0000, acc=0.9864, ir=8830 (0.249x); exact_i16: agr=0.9885, acc=0.9801, ir=9835 (0.278x); student_distilled: agr=0.9895, acc=0.9801, ir=2874 (0.081x))"
+ },
+ "finished": "2026-12-14T11:34:53Z"
+}

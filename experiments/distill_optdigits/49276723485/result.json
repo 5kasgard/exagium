@@ -1,0 +1,161 @@
+{
+ "task": "optdigits",
+ "split": "dev",
+ "pinned": true,
+ "train_items": 2867,
+ "dev_items": 956,
+ "t1_fold_max_abs_err": 8.982082363218069e-06,
+ "teacher": {
+  "c_bytes": 3570,
+  "c_lines": 84,
+  "dev_acc": 0.9864016736401674,
+  "se": 0.0037457663521500736,
+  "ir_n": 33994920,
+  "ir_0": 137971,
+  "ir_per_item": 35415.218619246865,
+  "d1mr_per_item": 310.0376569037657,
+  "dlmr_per_item": 4.872384937238493,
+  "exact": true,
+  "stdout_identical": true,
+  "client_request_clean": true,
+  "f052_ok": true,
+  "f053_ok": true
+ },
+ "candidates": {
+  "exact_f32": {
+   "c_bytes": 102729,
+   "c_lines": 77,
+   "dev_acc": 0.9864016736401674,
+   "se": 0.0037457663521500736,
+   "ir_n": 8573720,
+   "ir_0": 132531,
+   "ir_per_item": 8829.69560669456,
+   "d1mr_per_item": 1.6422594142259415,
+   "dlmr_per_item": 1.4926778242677825,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 1.0,
+   "both_right": 943,
+   "teacher_only": 0,
+   "student_only": 0,
+   "both_wrong": 13
+  },
+  "exact_i16": {
+   "c_bytes": 30785,
+   "c_lines": 81,
+   "dev_acc": 0.9801255230125523,
+   "se": 0.004513981319807174,
+   "ir_n": 9534402,
+   "ir_0": 132533,
+   "ir_per_item": 9834.5910041841,
+   "d1mr_per_item": 1.4320083682008369,
+   "dlmr_per_item": 1.2897489539748954,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 0.9884937238493724,
+   "both_right": 935,
+   "teacher_only": 8,
+   "student_only": 2,
+   "both_wrong": 11
+  },
+  "student_distilled": {
+   "c_bytes": 25232,
+   "c_lines": 67,
+   "dev_acc": 0.9801255230125523,
+   "se": 0.004513981319807174,
+   "ir_n": 2879629,
+   "ir_0": 132531,
+   "ir_per_item": 2873.533472803347,
+   "d1mr_per_item": 1.3138075313807531,
+   "dlmr_per_item": 1.1746861924686192,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 0.9895397489539749,
+   "both_right": 935,
+   "teacher_only": 8,
+   "student_only": 2,
+   "both_wrong": 11,
+   "chosen_cfg": {
+    "H": 20,
+    "quant": "f32",
+    "sub_val_agreement": 0.9791183294663574,
+    "sub_val_acc": 0.9791183294663574,
+    "est_macs": 854
+   }
+  }
+ },
+ "search_table": [
+  {
+   "H": 12,
+   "quant": "f32",
+   "sub_val_agreement": 0.962877030162413,
+   "sub_val_acc": 0.962877030162413,
+   "est_macs": 513
+  },
+  {
+   "H": 12,
+   "quant": "i16",
+   "sub_val_agreement": 0.9535962877030162,
+   "sub_val_acc": 0.9535962877030162,
+   "est_macs": 513
+  },
+  {
+   "H": 16,
+   "quant": "f32",
+   "sub_val_agreement": 0.9721577726218097,
+   "sub_val_acc": 0.9721577726218097,
+   "est_macs": 683
+  },
+  {
+   "H": 16,
+   "quant": "i16",
+   "sub_val_agreement": 0.9698375870069605,
+   "sub_val_acc": 0.9698375870069605,
+   "est_macs": 683
+  },
+  {
+   "H": 20,
+   "quant": "f32",
+   "sub_val_agreement": 0.9791183294663574,
+   "sub_val_acc": 0.9791183294663574,
+   "est_macs": 854
+  },
+  {
+   "H": 20,
+   "quant": "i16",
+   "sub_val_agreement": 0.9721577726218097,
+   "sub_val_acc": 0.9721577726218097,
+   "est_macs": 854
+  },
+  {
+   "H": 24,
+   "quant": "f32",
+   "sub_val_agreement": 0.9791183294663574,
+   "sub_val_acc": 0.9791183294663574,
+   "est_macs": 1025
+  },
+  {
+   "H": 24,
+   "quant": "i16",
+   "sub_val_agreement": 0.9791183294663574,
+   "sub_val_acc": 0.9791183294663574,
+   "est_macs": 1025
+  }
+ ],
+ "chosen_student": {
+  "H": 20,
+  "quant": "f32",
+  "sub_val_agreement": 0.9791183294663574,
+  "sub_val_acc": 0.9791183294663574,
+  "est_macs": 854
+ }
+}
