@@ -1,0 +1,9 @@
+FAILED: prop-49262546420-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 142, in main
+    assert (X != 255).all() and (y != 255).all()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
