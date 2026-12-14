@@ -1,0 +1,9 @@
+FAILED: prop-49182971262-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 144, in <module>
+    main()
+  File "/w/train.py", line 82, in main
+    h = (h * HASH_MUL + xb[i, start + j]) & 0xFFFFFFFF
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+OverflowError: Python integer 4294967295 out of bounds for int32
+
