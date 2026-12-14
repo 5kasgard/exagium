@@ -1,0 +1,8 @@
+FAILED: prop-49214316147-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 89, in main
+    grad_relu *= (relu > 0).astype(np.float32)
+ValueError: non-broadcastable output operand with shape (64,16,1,1) doesn't match the broadcast shape (64,16,6,6)
+
