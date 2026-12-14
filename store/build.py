@@ -401,6 +401,34 @@ def ingest_authors(db, repo):
                            (p["author"], e_rel, tgt, rel, log["finished_at"]))
 
 
+def ingest_lineage(db, repo):
+    patterns = (os.path.join(repo, "distill", "*", "lineage.json"),
+                os.path.join(repo, "runner", "candidates", "*", "lineage.json"))
+    for pat in patterns:
+        for f in sorted(glob.glob(pat)):
+            rel = os.path.relpath(f, repo)
+            try:
+                c = load(f)
+            except ValueError:
+                db.execute("insert into skipped values (?,?)", (rel, "malformed lineage record")); continue
+            if not isinstance(c, dict):
+                db.execute("insert into skipped values (?,?)", (rel, "malformed lineage record")); continue
+            teacher = c.get("teacher")
+            student = c.get("student")
+            link_rel = c.get("rel")
+            rec_at = c.get("recorded_at")
+            if not (_nonempty_str(teacher) and _nonempty_str(student)
+                    and link_rel in ("distilled_into", "derived_from")
+                    and (rec_at is None or _nonempty_str(rec_at))):
+                db.execute("insert into skipped values (?,?)", (rel, "malformed lineage record")); continue
+            node(db, student, "part", "distilled", LANE, rel)
+            if link_rel == "distilled_into":
+                db.execute("insert into edges values (?,?,?,?,?)", (teacher, "distilled_into", student, rel, rec_at))
+                db.execute("insert into edges values (?,?,?,?,?)", (student, "derived_from", teacher, rel, rec_at))
+            else:
+                db.execute("insert into edges values (?,?,?,?,?)", (student, "derived_from", teacher, rel, rec_at))
+
+
 def derive_edges(db):
     db.execute("insert into edges select src, rel, dst, source, null from edge")
     db.execute("insert into edges select distinct part, 'evaluates', task, file, null from measure")
@@ -453,6 +481,7 @@ def build(repo, out, ref="proposals"):
     ingest_ledger(db, repo)
     ingest_cards(db, repo)
     ingest_authors(db, repo)
+    ingest_lineage(db, repo)
     derive_edges(db)
     derive_status(db)
     db.commit()

@@ -1381,5 +1381,8 @@ class PackagingCountRule(unittest.TestCase):
         self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=["worker/tier.py"]))["verdict"], "mapping_guard")
 
 
+from distill.test_distill import TestDistillOptdigits, TestDistillExperimentRule  # noqa: E402, F401
+
+
 if __name__ == "__main__":
     unittest.main()
