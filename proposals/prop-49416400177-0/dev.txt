@@ -1,0 +1,8 @@
+FAILED: prop-49416400177-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 142, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    g_conv_w[f, 0, khs:khe, kws:kwe] += np.sum(patch * g[:, None, None, None], axis=0)
+ValueError: non-broadcastable output operand with shape (2,2) doesn't match the broadcast shape (1,2,2)
+
