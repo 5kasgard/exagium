@@ -51621,7 +51621,7 @@
    "id": "K245",
    "title": "Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-14T00:39:28Z",
@@ -51640,7 +51640,7 @@
     "store/build.py",
     "store/test_store.py"
    ],
-   "next": "In store/build.py add one function, per_item_rows(path), that calls the parser in runner/proposals/peritem.py on one per-item proposal file and returns the list of store rows it produces (an empty list when the parser returns nothing; do not change the proposal loop or the skipped counts). In store/test_store.py add a known-answer test: write one small per-item proposal file to a temp dir, call per_item_rows on it, and assert the exact row count and one row field value that the file determines. Done when the new test and the existing store tests pass.",
+   "next": "In store/build.py add one function, per_item_rows(path), that calls the parser in runner/proposals/peritem.py on one per-item proposal file and returns the list of store rows it produces (an empty list when the parser returns nothing; do not change the proposal loop or the skipped counts). In store/test_store.py add a known-answer test: write one small per-item proposal file to a temp dir, call per_item_rows on it, and assert the exact row count and one row field value that the file determines. Done when the new test and the existing store tests pass. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P44",
     "worker/split.py"
@@ -51680,6 +51680,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-14T03:38:16Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #520 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The item requires per_item_rows to call the parser in runner/proposals/peritem.py, but the diff instead opens and json-loads the file itself and calls the store-local unpack_peritem,"
     }
    ],
    "work_types": {
