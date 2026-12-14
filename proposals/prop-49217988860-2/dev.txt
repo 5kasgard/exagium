@@ -1,0 +1,8 @@
+FAILED: prop-49217988860-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    fm[:, c] += 0.5 * (s_sum * s_sum - s_sq)
+ValueError: non-broadcastable output operand with shape (64,) doesn't match the broadcast shape (14,64)
+
