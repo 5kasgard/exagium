@@ -2765,11 +2765,12 @@
    "next": "2026-12-14 (PR #522 b0e72456b + PR #523 eb0d7d04b, experiment.yml run 49276723485): HOLDS on optdigits dev (n=956, zero LLM tokens, zero dev leakage) — exact_f32 agr=1.0000 acc=0.9864 8830 Ir/item (0.249x teacher 35415, D1mr 1.64 vs 310.04); student_distilled (H=20 f32) agr=0.9895 acc=0.9801 2874 Ir/item (0.081x); store lineage edges ingested and connectors 9/11 -> 10/11. Next: extend distill/ to a second task (adult/text) or promote distilled C candidate to runner/candidates/. Owner, 2026-11-19: add to the queue only, no work yet. A core goal with no item until now (outside review finding 7). First test, when started: distil the best optdigits candidate into straight-line C (or a lookup or rule set), check per-item agreement on dev with the original, and meter both; the store (P11) records the pair as one function in two forms.",
    "origin": "new",
    "work_types": {
-    "held": 0.962,
-    "build": 0.304
+    "held": 0.956,
+    "build": 0.394,
+    "code_change": 0.348
    },
-   "work_types_key": "ed68db3cea346c43",
-   "work_types_at": "2026-11-21T04:08:37Z",
+   "work_types_key": "6b478532c861c210",
+   "work_types_at": "2026-12-14T12:00:19Z",
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
