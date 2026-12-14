@@ -1,0 +1,9 @@
+FAILED: prop-49200300362-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 94, in <module>
+    main()
+  File "/w/train.py", line 70, in main
+    grad_U = z.T @ (g * u_z) - (z * z).T @ (g * U) + L2 * U
+                                            ~~^~~
+ValueError: operands could not be broadcast together with shapes (51,10) (64,10) 
+
