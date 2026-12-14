@@ -1,0 +1,9 @@
+FAILED: prop-49366715194-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    emb_lookup = emb[xb]        # advanced indexing
+                 ~~~^^^^
+IndexError: index 38 is out of bounds for axis 0 with size 14
+
