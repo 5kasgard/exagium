@@ -1,0 +1,26 @@
+{
+  "part": "part:compose-adult-cascade",
+  "stages": [
+    "part:label-linear",
+    "part:label-gbdt"
+  ],
+  "rel": "composed_of",
+  "task": "task:adult",
+  "split": "dev",
+  "dev_items": 6513,
+  "experiment": "experiments/compose_cascade.py",
+  "run_id": "49293364777",
+  "recorded_at": "2026-12-14T13:11:06Z",
+  "verdict": "holds",
+  "tau": 1.0532057285308838,
+  "escalation_rate": 0.23875326270535852,
+  "dev_acc": 0.8638108398587441,
+  "stage1_dev_acc": 0.8524489482573315,
+  "stage2_dev_acc": 0.866421004145555,
+  "agreement": 0.9909411945340089,
+  "ir_per_item": 2278.3377859665284,
+  "stage2_ir_per_item": 7570.425610317826,
+  "ir_ratio_vs_stage2": 0.300952,
+  "d1mr_per_item": 6.425763856901582,
+  "dlmr_per_item": 0.28128358667280823
+}
