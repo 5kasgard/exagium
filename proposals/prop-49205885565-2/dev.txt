@@ -1,0 +1,9 @@
+FAILED: prop-49205885565-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 173, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    xemb = emb[:, xb, :].transpose(1, 0, 2).reshape(len(idx), -1)  # (B, input_dim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
