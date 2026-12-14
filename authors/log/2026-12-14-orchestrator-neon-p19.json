@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-14-orchestrator-neon-p19",
+  "started_at": "2026-12-14T10:18:00Z",
+  "finished_at": "2026-12-14T11:41:55Z",
+  "harness": "Antigravity",
+  "session_ref": "25304cf9-f513-48a9-9daf-c85962d9434b",
+  "context_segment": "dec14-p19-distill",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "owner-declared",
+  "summary": "Audited whole-repo Dec 7-14 changes (68 main commits through f1309662c, Claude S1 milestones, open owner PRs #517/#498 left untouched), then built and live-verified P19 zero-token plain-C distillation on optdigits (PR #522 b0e72456b, experiment.yml run 49276723485 holds: exact_f32 matches teacher 0.9864 acc / 1.0000 agreement at 8830 vs 35415 Ir/item = 0.249x; student_distilled H=20 f32 hits 0.9895 agreement / 0.9801 acc at 2874 Ir/item = 0.081x), wired distill/*/lineage.json ingestion into store/build.py, and advanced connectors from 9/11 to 10/11 (distillation).",
+  "participants": [
+    {
+      "author": "author:orchestrator-neon",
+      "role": "author",
+      "targets": [
+        "item:P19",
+        "pr:522",
+        "commit:b0e72456b",
+        "run:49276723485"
+      ]
+    }
+  ],
+  "commits": [
+    "b0e72456b098ae69aa970f89e096a94bbb109875"
+  ],
+  "files": [
+    "distill/README.md",
+    "distill/optdigits.py",
+    "distill/test_distill.py",
+    "distill/optdigits/lineage.json",
+    "experiments/distill_optdigits.py",
+    "experiments/test_experiments.py",
+    "store/build.py",
+    "store/README.md",
+    "store/test_store.py",
+    "audit/periodic/connectors.json",
+    "audit/periodic/test_indicators.py",
+    "README.md",
+    "authors/log/2026-12-14-orchestrator-neon-p19.json"
+  ]
+}
