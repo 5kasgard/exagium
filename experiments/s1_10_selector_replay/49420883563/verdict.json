@@ -1,0 +1,13 @@
+{
+ "name": "s1_10_selector_replay",
+ "plan": "Question (queue S1-10, with live S1-06 flowmap check; zero LLM calls): Does router/select.py:order(slot, candidates, outcomes, rng) (cascade + Thompson sampling Beta(1+passes, 1+fails) / daily_cap_share) match or exceed today's static router/slots.py chain pass rate while lowering cost per passed call when replayed on recorded origin/worker-runs:ledger/calls.jsonl joined to origin/pilot/lgn-20261115:audit/2026-11-17/queue.json via worker/flowmap.py? Data & join: worker-* runs join queue.json events via Actions run id (flowmap.event_run_id == flowmap.call_run_id); verified_pass = call.ok and any non-claim run event outcome in {'pr', 'merged', 'done'}. Runs are partitioned into reader (pplx-decider call or R* item), coder (first call in SLOTS['coder']), and drafter. Within each evaluated slot ('coder' 2-way deepseek vs nemotron, 'reader' 2-way cloudflare vs nemotron, and 'coder_3way' when glm >= 10 calls), calls are 1-to-1 temporal nearest-neighbor paired without replacement anchored on the smallest candidate stream (same-run ties first, sorted chronologically; zero recycling). Protocol: strictly causal partial-feedback cascade over paired rounds across 20 seeds (0..19) vs static SLOTS order; only invoked candidates update Beta counts and empirical mean cost (defaulting to worker/ledger.py pool cap shares before first observation). Report verified_pass cascade, api_ok cascade, single-shot first-choice diagnostics, per-candidate Wilson 95% CIs, and compose.cascade.pareto_front. Decision rule fixed before run: invalid if data load fails, total_calls < 1000, joined_worker_runs < 100, flowmap failed_to_failed < 1, or coder < 100 / reader < 50 paired rounds; holds iff on verified_pass both coder and reader satisfy selector.pass_rate >= static.pass_rate and selector.cap_share_per_pass <= 0.90 * static.cap_share_per_pass, AND coder satisfies static.usd_per_pass > 0 and selector.usd_per_pass <= 0.90 * static.usd_per_pass, AND (if coder_3way present) selector.pass_rate >= static.pass_rate and selector.cap_share_per_pass < static.cap_share_per_pass; fails otherwise.",
+ "file": "experiments/s1_10_selector_replay.py",
+ "file_commit": "283362e558b3156df8fe051deb55501e1edae2d6 2026-12-15T09:35:34+10:00",
+ "content_sha256": "5ce2fdba18943fa4bd76c747db992334805c62eff54e399c55661d9665811bef",
+ "started": "2026-12-14T23:36:05Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "coder: pass 0.5222 vs 0.5222, cap/pass 0.03270 vs 0.04220 (0.775x); reader: pass 0.5900 vs 0.5900, cap/pass 0.06701 vs 0.12094 (0.554x); coder usd/pass 0.00696 vs 0.00930 (0.748x); coder_3way: pass 0.1176 vs 0.1176, cap/pass 0.38635190899999966 vs 0.42178131899999965"
+ },
+ "finished": "2026-12-14T23:36:05Z"
+}
