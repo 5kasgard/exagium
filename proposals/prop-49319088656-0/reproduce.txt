@@ -1,0 +1,9 @@
+FAILED: prop-49319088656-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 128, in <module>
+    main()
+  File "/w/train.py", line 124, in main
+    out += struct.pack("<4B2I", *node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Value after * must be an iterable, not NoneType
+
