@@ -1,0 +1,17 @@
+FAILED: prop-49246639155-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 97, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    W, b = lda_train(X_train_z, y_train, C, sh)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 43, in lda_train
+    Sw_inv = np.linalg.inv(Sw_reg)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 659, in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 144, in _raise_linalgerror_singular
+    raise LinAlgError("Singular matrix")
+numpy.linalg.LinAlgError: Singular matrix
+
