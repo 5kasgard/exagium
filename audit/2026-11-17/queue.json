@@ -51621,7 +51621,7 @@
    "id": "K245",
    "title": "Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-14T00:39:28Z",
@@ -51694,16 +51694,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/521",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49207770056",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-49207770056",
+     "at": "2026-12-14T03:58:24Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "417aa40c66713c38",
-   "work_types_at": "2026-12-14T00:39:35Z",
-   "claimed_by": "worker-49207770056",
-   "claimed_at": "2026-12-14T03:47:57Z",
-   "lease_until": "2026-12-14T05:47:57Z"
+   "work_types_at": "2026-12-14T00:39:35Z"
   }
  ],
  "batches": [
