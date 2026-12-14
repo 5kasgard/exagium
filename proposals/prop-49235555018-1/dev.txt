@@ -1,0 +1,12 @@
+FAILED: prop-49235555018-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 189, in <module>
+    main()
+  File "/w/train.py", line 146, in main
+    X, y = prepare_data(card, sys.argv[2], sys.argv[3], byte_to_class)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 42, in prepare_data
+    assert (X >= 0).all() and (y >= 0).all()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
