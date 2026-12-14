@@ -51621,7 +51621,7 @@
    "id": "K245",
    "title": "Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-14T00:39:28Z",
@@ -51709,6 +51709,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-14T06:47:59Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #521 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The diff adds a module-level sys.path mutation and an import that the item did not ask for, and the function adds extra validation and error-handling behavior beyond the spec, so it does not change nothing else. The parser's unpack semantics are also unverified against runner/proposals/peritem.py.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
