@@ -1,0 +1,15 @@
+FAILED: prop-49255603491-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    root = build_tree(X, y, np.arange(n), 0, tree_rng, feat_sub)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in build_tree
+    res = best_split(idx, y, f)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 41, in best_split
+    hist[X[idx, feat_idx], y[idx]] += 1
+         ^
+NameError: name 'X' is not defined
+
