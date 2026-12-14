@@ -164,7 +164,7 @@ class Gravity(unittest.TestCase):
         self.assertIsNone(I.gravity(d, None)["fires"])
         self.assertIsNone(I.gravity(d, None)["drift_fires"])
         repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-        self.assertEqual(I.connectors(repo_root)["used"], 9)
+        self.assertEqual(I.connectors(repo_root)["used"], 10)
 
     def test_refuses_a_shallow_clone(self):
         d, _ = self.repo()

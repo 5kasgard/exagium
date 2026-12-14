@@ -1,0 +1,50 @@
+{
+  "teacher": "part:label-mlp2l",
+  "student": "part:distill-optdigits-exact-f32",
+  "rel": "distilled_into",
+  "task": "task:optdigits",
+  "split": "dev",
+  "dev_items": 956,
+  "experiment": "experiments/distill_optdigits.py",
+  "run_id": "49276723485",
+  "recorded_at": "2026-12-14T11:34:53Z",
+  "verdict": "holds",
+  "agreement": 1.0,
+  "dev_acc": 0.9864016736401674,
+  "teacher_dev_acc": 0.9864016736401674,
+  "ir_per_item": 8829.69560669456,
+  "teacher_ir_per_item": 35415.218619246865,
+  "ir_ratio": 0.249319,
+  "candidates": {
+    "exact_f32": {
+      "agreement": 1.0,
+      "dev_acc": 0.9864016736401674,
+      "ir_per_item": 8829.69560669456,
+      "ir_ratio": 0.249319,
+      "d1mr_per_item": 1.6422594142259415,
+      "dlmr_per_item": 1.4926778242677825
+    },
+    "exact_i16": {
+      "agreement": 0.9884937238493724,
+      "dev_acc": 0.9801255230125523,
+      "ir_per_item": 9834.5910041841,
+      "ir_ratio": 0.277694,
+      "d1mr_per_item": 1.4320083682008369,
+      "dlmr_per_item": 1.2897489539748954
+    },
+    "student_distilled": {
+      "chosen_cfg": {
+        "H": 20,
+        "quant": "f32",
+        "est_macs": 854,
+        "sub_val_agreement": 0.9791183294663574
+      },
+      "agreement": 0.9895397489539749,
+      "dev_acc": 0.9801255230125523,
+      "ir_per_item": 2873.533472803347,
+      "ir_ratio": 0.081138,
+      "d1mr_per_item": 1.3138075313807531,
+      "dlmr_per_item": 1.1746861924686192
+    }
+  }
+}
