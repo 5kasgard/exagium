@@ -1,0 +1,29 @@
+{
+  "part": "part:compose-optdigits-cascade",
+  "stages": [
+    "part:distill-optdigits-student-h20",
+    "part:distill-optdigits-exact-f32"
+  ],
+  "rel": "composed_of",
+  "task": "task:optdigits",
+  "split": "dev",
+  "dev_items": 956,
+  "experiment": "experiments/compose_cascade.py",
+  "run_id": "49293364777",
+  "recorded_at": "2026-12-14T13:11:06Z",
+  "verdict": "holds",
+  "tau": 4.737047910690308,
+  "escalation_rate": 0.0794979079497908,
+  "dev_acc": 0.9864016736401674,
+  "stage1_dev_acc": 0.9801255230125523,
+  "stage2_dev_acc": 0.9864016736401674,
+  "teacher_dev_acc": 0.9864016736401674,
+  "agreement": 1.0,
+  "ir_per_item": 3589.3880753138073,
+  "stage2_ir_per_item": 8829.69560669456,
+  "teacher_ir_per_item": 35415.218619246865,
+  "ir_ratio_vs_stage2": 0.406513,
+  "ir_ratio_vs_teacher": 0.101352,
+  "d1mr_per_item": 1.7468619246861925,
+  "dlmr_per_item": 1.5669456066945606
+}

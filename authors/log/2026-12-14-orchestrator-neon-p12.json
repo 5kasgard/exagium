@@ -1,0 +1,45 @@
+{
+  "id": "2026-12-14-orchestrator-neon-p12",
+  "started_at": "2026-12-14T12:19:00Z",
+  "finished_at": "2026-12-14T13:17:01Z",
+  "harness": "Antigravity",
+  "session_ref": "25304cf9-f513-48a9-9daf-c85962d9434b",
+  "context_segment": "dec14-p12-compose",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "owner-declared",
+  "summary": "Built and live-verified P12 zero-token confidence-gated plain-C cascades across optdigits and adult (PR #524 1360cc6f2, experiment.yml run 49293364777 holds on both tasks: optdigits student_h20->exact_f32 hits 0.9864 dev acc and 1.0000 agreement [956/956] at 3589 Ir/item = 0.407x exact_f32 [0.101x label-mlp2l] with 7.95% escalation; adult label-linear->label-gbdt [MAGIC_CAS1] hits 0.8638 dev acc and 0.9909 agreement at 2278 Ir/item = 0.301x label-gbdt with 23.88% escalation), wired compose/*/lineage.json into store/build.py (composed_of / composed_into), and closed the final connector 10/11 -> 11/11.",
+  "participants": [
+    {
+      "author": "author:orchestrator-neon",
+      "role": "author",
+      "targets": [
+        "item:P12",
+        "pr:524",
+        "commit:1360cc6f2",
+        "run:49293364777"
+      ]
+    }
+  ],
+  "commits": [
+    "1360cc6f25f3a95b1a20155e69450852ecd2f3f6"
+  ],
+  "files": [
+    "compose/README.md",
+    "compose/cascade.py",
+    "compose/infer_linear_gbdt.c",
+    "compose/linear_gbdt.py",
+    "compose/optdigits.py",
+    "compose/test_compose.py",
+    "compose/optdigits/lineage.json",
+    "compose/adult/lineage.json",
+    "experiments/compose_cascade.py",
+    "experiments/test_experiments.py",
+    "store/build.py",
+    "store/README.md",
+    "store/test_store.py",
+    "audit/periodic/connectors.json",
+    "audit/periodic/test_indicators.py",
+    "README.md",
+    "authors/log/2026-12-14-orchestrator-neon-p12.json"
+  ]
+}
