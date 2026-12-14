@@ -1,0 +1,14 @@
+FAILED: prop-49310786439-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 234, in <module>
+    main()
+  File "/w/train.py", line 220, in main
+    nodes = train_tree(X_train, y_train, max_depth, min_samples_leaf, feature_types)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 149, in train_tree
+    build_tree(X, y, 0, max_depth, min_samples_leaf, feature_types, rng, nodes)
+  File "/w/train.py", line 126, in build_tree
+    left_idx = (X[:, best_feature] & best_mask) != 0  # bit test: value in left set
+                ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+OverflowError: Python int too large to convert to C long
+

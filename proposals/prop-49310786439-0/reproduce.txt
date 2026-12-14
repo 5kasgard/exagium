@@ -1,0 +1,12 @@
+FAILED: prop-49310786439-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 161, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    grads = backward(grad_logits, flat, conv_out, x_pad)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 107, in backward
+    patches_flat = patches.reshape(N*64, 9)
+                   ^^^^^^^
+NameError: name 'patches' is not defined
+
