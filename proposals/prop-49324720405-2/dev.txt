@@ -1,0 +1,9 @@
+FAILED: prop-49324720405-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    g_fac[:, k] = (fac_sum[:, k:k+1] * z).sum(axis=0) - (z * z) @ W_fac[:, k]
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2054,) (64,) 
+
