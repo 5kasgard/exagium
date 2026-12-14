@@ -1,0 +1,14 @@
+FAILED: prop-49349494201-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 125, in main
+    sgd_step(X_tr[idx], y_tr[idx], t)
+  File "/w/train.py", line 77, in sgd_step
+    scores = forward(Xb)
+             ^^^^^^^^^^^
+  File "/w/train.py", line 56, in forward
+    scores += linear[:, j, Xb[:, j]].T  # [B, C]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (1,2) doesn't match the broadcast shape (256,2)
+
