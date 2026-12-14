@@ -1,0 +1,12 @@
+FAILED: prop-49209325689-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 177, in <module>
+    main()
+  File "/w/train.py", line 150, in main
+    W_lin, b_lin, V = train_fm(Z_lin_tr, Z_lat_tr, y_tr, C, k, rng, n_epochs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 102, in train_fm
+    term2 = (zlat ** 2).T @ (Vc * gc)  # (d256, k)
+                             ~~~^~~~
+ValueError: operands could not be broadcast together with shapes (108,2) (64,1) 
+

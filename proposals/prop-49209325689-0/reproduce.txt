@@ -1,0 +1,9 @@
+FAILED: prop-49209325689-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    grad_conv_out = grad_flat.reshape(B, NUM_FILTERS, oh, ow)
+                                      ^
+NameError: name 'B' is not defined
+
