@@ -2518,10 +2518,11 @@
    "next": "2026-12-14 (PR #524 1360cc6f2 + PR #525 318354c0a, experiment.yml run 49293364777): HOLDS across both tasks (zero LLM tokens, zero dev leakage) — optdigits (n=956, student_h20->exact_f32): 0.9864 dev acc, 1.0000 agr (956/956), 3589 Ir/item (0.407x exact_f32, 0.101x label-mlp2l), esc=7.95%; adult (n=6513, label-linear->label-gbdt MAGIC_CAS1): 0.8638 dev acc, 0.9909 agr vs 0.8664 label-gbdt, 2278 Ir/item (0.301x label-gbdt, D1mr 6.43 vs 28.38), esc=23.88%; store composed_of/composed_into edges ingested and connectors 10/11 -> 11/11. Next: extend compose/ to text cascade or connect S1-10 slot-model cascade. Owner, 2026-11-19: add to the queue only, no work yet. Hypothesis: heterogeneous parts beat any single model on accuracy per unit cost where per-item data shows different families win on different items. First test: a two-stage cascade on optdigits from existing candidates, with the confidence threshold chosen on training data only; report accuracy and the meters against the best single candidate.",
    "origin": "new",
    "work_types": {
-    "held": 0.98
+    "code_change": 0.778,
+    "build": 0.741
    },
-   "work_types_key": "e28b504ac91de01a",
-   "work_types_at": "2026-11-21T04:05:46Z",
+   "work_types_key": "4c95774fc67d297e",
+   "work_types_at": "2026-12-14T13:41:00Z",
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
