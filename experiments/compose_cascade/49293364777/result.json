@@ -1,0 +1,390 @@
+{
+ "pinned": {
+  "optdigits": true,
+  "adult": true
+ },
+ "optdigits": {
+  "split": "dev",
+  "train_items": 2867,
+  "cal_items": 431,
+  "dev_items": 956,
+  "t1_fold_max_abs_err": 8.982082363218069e-06,
+  "calibration": {
+   "tau": 4.737047910690308,
+   "escalation_rate": 0.0765661252900232,
+   "val_acc": 0.9976798143851509,
+   "stage1_val_acc": 0.9860788863109049,
+   "stage2_val_acc": 1.0,
+   "val_agreement": 0.9976798143851509,
+   "expected_cost": 3550.0788863109046,
+   "cost_ratio": 0.4020474389933074,
+   "fallback_used": 0,
+   "val_items": 431,
+   "curve": [
+    {
+     "tau": -1.0,
+     "escalation_rate": 0.0,
+     "val_acc": 0.9860788863109049,
+     "val_agreement": 0.9860788863109049,
+     "expected_cost": 2874.0,
+     "cost_ratio": 0.32548131370328426
+    },
+    {
+     "tau": 5.743772983551025,
+     "escalation_rate": 0.09976798143851508,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 3754.9512761020883,
+     "cost_ratio": 0.4252492951417994
+    },
+    {
+     "tau": 8.58715009689331,
+     "escalation_rate": 0.19953596287703015,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 4635.902552204177,
+     "cost_ratio": 0.5250172765803145
+    },
+    {
+     "tau": 10.47044849395752,
+     "escalation_rate": 0.29930394431554525,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 5516.853828306264,
+     "cost_ratio": 0.6247852580188294
+    },
+    {
+     "tau": 11.538394927978516,
+     "escalation_rate": 0.3990719257540603,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 6397.805104408353,
+     "cost_ratio": 0.7245532394573446
+    },
+    {
+     "tau": 12.658914566040039,
+     "escalation_rate": 0.5011600928074246,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 7299.243619489559,
+     "cost_ratio": 0.8266414065107088
+    },
+    {
+     "tau": 13.785386562347412,
+     "escalation_rate": 0.6009280742459396,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 8180.194895591647,
+     "cost_ratio": 0.9264093879492239
+    },
+    {
+     "tau": 15.079480171203613,
+     "escalation_rate": 0.7006960556844548,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 9061.146171693736,
+     "cost_ratio": 1.026177369387739
+    },
+    {
+     "tau": 16.730515480041504,
+     "escalation_rate": 0.8004640371229699,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 9942.097447795824,
+     "cost_ratio": 1.1259453508262542
+    },
+    {
+     "tau": 18.57093334197998,
+     "escalation_rate": 0.9002320185614849,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 10823.048723897911,
+     "cost_ratio": 1.225713332264769
+    },
+    {
+     "tau": 36.118438720703125,
+     "escalation_rate": 1.0,
+     "val_acc": 1.0,
+     "val_agreement": 1.0,
+     "expected_cost": 11704.0,
+     "cost_ratio": 1.3254813137032841
+    }
+   ]
+  },
+  "dev_cascade_stats": {
+   "n": 956,
+   "escalated": 76,
+   "escalation_rate": 0.0794979079497908,
+   "cascade_acc": 0.9864016736401674,
+   "stage1_acc": 0.9801255230125523,
+   "stage2_acc": 0.9864016736401674,
+   "accepted_acc": 0.9954545454545455,
+   "escalated_acc": 0.881578947368421,
+   "agreement_with_stage2": 1.0,
+   "both_right": 943,
+   "stage2_only": 0,
+   "cascade_only": 0,
+   "both_wrong": 13
+  },
+  "teacher": {
+   "c_bytes": 3570,
+   "c_lines": 84,
+   "dev_acc": 0.9864016736401674,
+   "se": 0.0037457663521500736,
+   "ir_n": 33994920,
+   "ir_0": 137971,
+   "ir_per_item": 35415.218619246865,
+   "d1mr_per_item": 310.0376569037657,
+   "dlmr_per_item": 4.872384937238493,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true
+  },
+  "exact_f32": {
+   "c_bytes": 102729,
+   "c_lines": 77,
+   "dev_acc": 0.9864016736401674,
+   "se": 0.0037457663521500736,
+   "ir_n": 8573720,
+   "ir_0": 132531,
+   "ir_per_item": 8829.69560669456,
+   "d1mr_per_item": 1.6422594142259415,
+   "dlmr_per_item": 1.4926778242677825,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 1.0,
+   "both_right": 943,
+   "teacher_only": 0,
+   "student_only": 0,
+   "both_wrong": 13
+  },
+  "student_h20": {
+   "c_bytes": 25232,
+   "c_lines": 67,
+   "dev_acc": 0.9801255230125523,
+   "se": 0.004513981319807174,
+   "ir_n": 2879629,
+   "ir_0": 132531,
+   "ir_per_item": 2873.533472803347,
+   "d1mr_per_item": 1.3138075313807531,
+   "dlmr_per_item": 1.1746861924686192,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 0.9895397489539749,
+   "both_right": 935,
+   "teacher_only": 8,
+   "student_only": 2,
+   "both_wrong": 11
+  },
+  "cascade": {
+   "c_bytes": 126844,
+   "c_lines": 118,
+   "dev_acc": 0.9864016736401674,
+   "se": 0.0037457663521500736,
+   "ir_n": 3563986,
+   "ir_0": 132531,
+   "ir_per_item": 3589.3880753138073,
+   "d1mr_per_item": 1.7468619246861925,
+   "dlmr_per_item": 1.5669456066945606,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 1.0,
+   "both_right": 943,
+   "teacher_only": 0,
+   "student_only": 0,
+   "both_wrong": 13
+  }
+ },
+ "adult": {
+  "split": "dev",
+  "train_items": 26048,
+  "cal_items": 5209,
+  "dev_items": 6513,
+  "calibration": {
+   "tau": 1.0532057285308838,
+   "escalation_rate": 0.21866001151852563,
+   "val_acc": 0.870800537531196,
+   "stage1_val_acc": 0.8539066999424074,
+   "stage2_val_acc": 0.8727202918026492,
+   "val_agreement": 0.9938567863313496,
+   "expected_cost": 2374.2562871952387,
+   "cost_ratio": 0.3136401964590804,
+   "fallback_used": 0,
+   "val_items": 5209,
+   "curve": [
+    {
+     "tau": -1.0,
+     "escalation_rate": 0.0,
+     "val_acc": 0.8539066999424074,
+     "val_agreement": 0.9377999616049145,
+     "expected_cost": 719.0,
+     "cost_ratio": 0.09498018494055482
+    },
+    {
+     "tau": 0.5068314075469971,
+     "escalation_rate": 0.10001919754271453,
+     "val_acc": 0.8640813975811096,
+     "val_agreement": 0.977538875023997,
+     "expected_cost": 1476.145325398349,
+     "cost_ratio": 0.19499938248326937
+    },
+    {
+     "tau": 0.9615619778633118,
+     "escalation_rate": 0.20003839508542906,
+     "val_acc": 0.8698406603954694,
+     "val_agreement": 0.992896909195623,
+     "expected_cost": 2233.290650796698,
+     "cost_ratio": 0.2950185800259839
+    },
+    {
+     "tau": 1.398200511932373,
+     "escalation_rate": 0.29986561720099825,
+     "val_acc": 0.8715684392397773,
+     "val_agreement": 0.9973123440199655,
+     "expected_cost": 2988.982722211557,
+     "cost_ratio": 0.39484580214155307
+    },
+    {
+     "tau": 1.9011862874031067,
+     "escalation_rate": 0.3998848147437128,
+     "val_acc": 0.871952390094068,
+     "val_agreement": 0.9980802457285467,
+     "expected_cost": 3746.128047609906,
+     "cost_ratio": 0.4948649996842676
+    },
+    {
+     "tau": 2.5508809089660645,
+     "escalation_rate": 0.49990401228642733,
+     "val_acc": 0.8727202918026492,
+     "val_agreement": 0.9996160491457093,
+     "expected_cost": 4503.273373008255,
+     "cost_ratio": 0.5948841972269822
+    },
+    {
+     "tau": 3.2019224166870117,
+     "escalation_rate": 0.5999232098291418,
+     "val_acc": 0.872528316375504,
+     "val_agreement": 0.9998080245728547,
+     "expected_cost": 5260.418698406604,
+     "cost_ratio": 0.6949033947696966
+    },
+    {
+     "tau": 3.849511742591858,
+     "escalation_rate": 0.6999424073718564,
+     "val_acc": 0.8727202918026492,
+     "val_agreement": 1.0,
+     "expected_cost": 6017.564023804953,
+     "cost_ratio": 0.7949225923124112
+    },
+    {
+     "tau": 4.587291955947876,
+     "escalation_rate": 0.7997696294874256,
+     "val_acc": 0.8727202918026492,
+     "val_agreement": 1.0,
+     "expected_cost": 6773.256095219812,
+     "cost_ratio": 0.8947498144279804
+    },
+    {
+     "tau": 5.532877206802368,
+     "escalation_rate": 0.8997888270301402,
+     "val_acc": 0.8727202918026492,
+     "val_agreement": 1.0,
+     "expected_cost": 7530.401420618161,
+     "cost_ratio": 0.994769011970695
+    },
+    {
+     "tau": 10.184553146362305,
+     "escalation_rate": 1.0,
+     "val_acc": 0.8727202918026492,
+     "val_agreement": 1.0,
+     "expected_cost": 8289.0,
+     "cost_ratio": 1.0949801849405547
+    }
+   ]
+  },
+  "dev_cascade_stats": {
+   "n": 6513,
+   "escalated": 1555,
+   "escalation_rate": 0.23875326270535852,
+   "cascade_acc": 0.8638108398587441,
+   "stage1_acc": 0.8524489482573315,
+   "stage2_acc": 0.866421004145555,
+   "accepted_acc": 0.9304154901169827,
+   "escalated_acc": 0.6514469453376206,
+   "agreement_with_stage2": 0.9909411945340089,
+   "both_right": 5605,
+   "stage2_only": 38,
+   "cascade_only": 21,
+   "both_wrong": 849
+  },
+  "label_linear": {
+   "c_bytes": 3043,
+   "c_lines": 66,
+   "dev_acc": 0.8524489482573315,
+   "se": 0.004394553998710437,
+   "ir_n": 4821111,
+   "ir_0": 137569,
+   "ir_per_item": 719.1067096576079,
+   "d1mr_per_item": 0.3060033778596653,
+   "dlmr_per_item": 0.292491939198526,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 0.9384308306463995,
+   "both_right": 5397,
+   "teacher_only": 246,
+   "student_only": 155,
+   "both_wrong": 715
+  },
+  "label_gbdt": {
+   "c_bytes": 3615,
+   "c_lines": 75,
+   "dev_acc": 0.866421004145555,
+   "se": 0.004215441184029441,
+   "ir_n": 50205587,
+   "ir_0": 899405,
+   "ir_per_item": 7570.425610317826,
+   "d1mr_per_item": 28.382619376631354,
+   "dlmr_per_item": 0.28128358667280823,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true
+  },
+  "cascade": {
+   "c_bytes": 6399,
+   "c_lines": 160,
+   "dev_acc": 0.8638108398587441,
+   "se": 0.0042500110241143725,
+   "ir_n": 15769331,
+   "ir_0": 930517,
+   "ir_per_item": 2278.3377859665284,
+   "d1mr_per_item": 6.425763856901582,
+   "dlmr_per_item": 0.28128358667280823,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 0.9909411945340089,
+   "both_right": 5605,
+   "teacher_only": 38,
+   "student_only": 21,
+   "both_wrong": 849
+  }
+ }
+}

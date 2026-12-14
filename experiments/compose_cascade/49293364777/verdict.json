@@ -1,0 +1,13 @@
+{
+ "name": "compose_cascade",
+ "plan": "Question (queue P12, zero LLM tokens): Can confidence-gated plain-C cascades match Stage-2 accuracy while cutting instructions/item >=40% across two tasks (zero dev/test leakage)? (1) optdigits (compounding P19): Stage-1 student_distilled (H=20, f32) -> Stage-2 exact_f32, calibrating tau on internal 85/15 split of train (n=2,867) against folded teacher predictions, refit on 100% train, metered on dev (n=956). (2) adult (heterogeneous families): Stage-1 label-linear -> Stage-2 label-gbdt via MAGIC_CAS1 compose/infer_linear_gbdt.c, calibrating tau on card.json's 80/20 split of train (20,839 fit / 5,209 cal), refit on 100% train (26,048), metered on dev (n=6,513). All binaries metered with counter/count.py --reps 2. Decision rule fixed before run: invalid if any SHA-256 pin fails, dev_items mismatches (optdigits!=956 or adult!=6513), exact_f32 dev_acc < 0.97 or label-gbdt dev_acc < 0.85, or any counter exact/stdout_identical/F052/F053 check fails; holds iff BOTH tasks satisfy: optdigits cascade dev_acc >= exact_f32.dev_acc - 0.003, agreement >= 0.990, ir_per_item <= 0.55 * exact_f32.ir_per_item; AND adult cascade dev_acc >= label_gbdt.dev_acc - 0.003, agreement >= 0.970, ir_per_item <= 0.60 * label_gbdt.ir_per_item; fails otherwise.",
+ "file": "experiments/compose_cascade.py",
+ "file_commit": "1360cc6f25f3a95b1a20155e69450852ecd2f3f6 2026-12-14T23:01:36+10:00",
+ "content_sha256": "2ac5356818760c8d86fb6954c5b330455f15c2257a5ca24d779cdf632f3dacbc",
+ "started": "2026-12-14T13:08:09Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "both optdigits and adult cascades met all P12 thresholds (optdigits(exact=0.9864@8830, cas=0.9864@3589 [0.407x], agr=1.0000, esc=0.079); adult(gbdt=0.8664@7570, cas=0.8638@2278 [0.301x], agr=0.9909, esc=0.239))"
+ },
+ "finished": "2026-12-14T13:11:06Z"
+}
