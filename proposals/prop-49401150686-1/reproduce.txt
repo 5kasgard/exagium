@@ -1,0 +1,8 @@
+FAILED: prop-49401150686-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 157, in <module>
+    main()
+  File "/w/train.py", line 125, in main
+    grad_conv_w[f] += np.einsum('b,bke->ke', grad_conv[:, p, f], window)
+ValueError: operands could not be broadcast together with shapes (32,3) (3,32) (32,3) 
+
