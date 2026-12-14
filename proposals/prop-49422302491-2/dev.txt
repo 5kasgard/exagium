@@ -1,0 +1,9 @@
+FAILED: prop-49422302491-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 122, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    dW_out = p_f.T @ dlogits + L2 * W_out
+             ~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (8,2) (2,8) 
+
