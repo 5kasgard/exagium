@@ -1,0 +1,50 @@
+{
+  "id": "2026-12-14-antigravity-plan-exec-s1-selection-spine",
+  "started_at": "2026-12-14T22:10:00Z",
+  "finished_at": "2026-12-14T23:48:50Z",
+  "harness": "Antigravity",
+  "session_ref": "232f3655-b972-4407-bd42-1c9c214f40f7",
+  "context_segment": "s1-selection-spine",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "Built and live-verified the unblocked Selection Spine (S1-06 worker/flowmap.py, S1-09 fabric/dash/models.py in_use ranking, S1-10 router/select.py Thompson/cap-cost selector, PR #526 283362e55, unit run 49419906638) and ran the pre-registered causal replay experiment on origin/worker-runs + origin/pilot/lgn-20261115 (experiment.yml run 49420883563: holds \u2014 coder n=517 pass 0.5222 vs 0.5222 at 0.775x cap/pass and 0.748x USD/pass [$0.00696 vs $0.00930]; reader n=100 pass 0.5900 vs 0.5900 at 0.554x cap/pass [0.06701 vs 0.12094]; coder_3way n=34 pass 0.1176 vs 0.1176 at 0.38635 vs 0.42178 cap/pass; live flowmap 346 B surfaces failed->failed 105 pairs / 77 loop items across 641 items and 3,223 joined calls).",
+  "participants": [
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "author",
+      "targets": [
+        "item:S1-06",
+        "item:S1-09",
+        "item:S1-10",
+        "pr:526",
+        "commit:283362e55"
+      ]
+    },
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "verifier",
+      "targets": [
+        "run:49419906638",
+        "run:49420883563",
+        "pr:526"
+      ]
+    }
+  ],
+  "commits": [
+    "283362e558b3156df8fe051deb55501e1edae2d6"
+  ],
+  "files": [
+    "worker/flowmap.py",
+    "worker/test_flowmap.py",
+    "worker/test_worker.py",
+    "fabric/dash/models.py",
+    "fabric/dash/test_models.py",
+    "router/select.py",
+    "router/test_select.py",
+    "router/test_router.py",
+    "experiments/s1_10_selector_replay.py",
+    "experiments/test_experiments.py",
+    "README.md",
+    "authors/log/2026-12-14-antigravity-plan-exec-s1-selection-spine.json"
+  ]
+}
