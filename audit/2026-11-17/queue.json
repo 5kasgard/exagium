@@ -51621,7 +51621,7 @@
    "id": "K245",
    "title": "Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-14T00:39:28Z",
@@ -51717,6 +51717,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-14T06:58:08Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of P44 (parent live); last: tier (claude-haiku-5-5): PR #521 not merged: files a person merges, or not the item's own: store/build.py, store/test_store.py; model verdict: reject; model: The diff adds a module-level sys.path mutation and an import that the item did not ask for, and the function adds extra validation and error-handling behavior beyond the spec, so it ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
