@@ -2522,3 +2522,10 @@ class AimCardQuoteCheck(unittest.TestCase):
         card = {"a": 'It says "accuracy    is 90%" here.', "c": ""}
         source = "The accuracy is 90% on the test set."
         self.assertEqual(aim_cards.check_quotes(card, source), [])
+
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.append(_REPO_ROOT)
+from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
+
