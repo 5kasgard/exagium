@@ -483,5 +483,34 @@ class Lineage(unittest.TestCase):
                 db.close()
 
 
+class Composition(unittest.TestCase):
+    def test_composition_composed_of_and_debt(self):
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/seeds.json", {"problems": []})
+            write(r, "compose/optdigits/lineage.json", {
+                "part": "part:compose-optdigits-cascade",
+                "stages": ["part:distill-optdigits-student-h20", "part:distill-optdigits-exact-f32"],
+                "rel": "composed_of",
+                "task": "task:optdigits",
+                "recorded_at": "2026-12-14T12:00:00Z",
+            })
+            write(r, "compose/bad/lineage.json", {"part": "", "stages": [], "rel": "bogus"})
+            db = build.build(r, os.path.join(r, "forge.db"), ref="nonexistent")
+            try:
+                node_row = db.execute("select id, axis, kind, status from node where id='part:compose-optdigits-cascade'").fetchone()
+                self.assertEqual(node_row, ("part:compose-optdigits-cascade", "part", "composed", "stubbed"))
+                edges = db.execute("select src, rel, dst, recorded_at from edges order by 2, 1, 3").fetchall()
+                self.assertEqual(edges, [
+                    ("part:distill-optdigits-exact-f32", "composed_into", "part:compose-optdigits-cascade", "2026-12-14T12:00:00Z"),
+                    ("part:distill-optdigits-student-h20", "composed_into", "part:compose-optdigits-cascade", "2026-12-14T12:00:00Z"),
+                    ("part:compose-optdigits-cascade", "composed_of", "part:distill-optdigits-exact-f32", "2026-12-14T12:00:00Z"),
+                    ("part:compose-optdigits-cascade", "composed_of", "part:distill-optdigits-student-h20", "2026-12-14T12:00:00Z"),
+                ])
+                sk = dict(db.execute("select path, reason from skipped where path like 'compose/%'").fetchall())
+                self.assertEqual(sk, {"compose/bad/lineage.json": "malformed composition record"})
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
