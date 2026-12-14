@@ -1,0 +1,16 @@
+FAILED: prop-49207859915-2 on adult: train.py exited 1:
+Grid search on 5210 tuning samples...
+Traceback (most recent call last):
+  File "/w/train.py", line 241, in <module>
+    main()
+  File "/w/train.py", line 176, in main
+    t = train_step(batch_parts, enc_info, params, state, y_train[idx], H, C, LR, L2, t, is_cat, E)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in train_step
+    input_dim = sum(p.shape[1] for p in Z_parts)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in <genexpr>
+    input_dim = sum(p.shape[1] for p in Z_parts)
+                    ~~~~~~~^^^
+IndexError: tuple index out of range
+
