@@ -51616,6 +51616,41 @@
    },
    "work_types_key": "9809f723b8e1bb0f",
    "work_types_at": "2026-12-13T21:42:09Z"
+  },
+  {
+   "id": "K245",
+   "title": "Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P44",
+   "generated_at": "2026-12-14T00:39:28Z",
+   "code": {
+    "files": [
+     "store/build.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "runner/proposals/peritem.py",
+     "store/query.py"
+    ],
+    "new": []
+   },
+   "touches": [
+    "store/build.py",
+    "store/test_store.py"
+   ],
+   "next": "In store/build.py add one function, per_item_rows(path), that calls the parser in runner/proposals/peritem.py on one per-item proposal file and returns the list of store rows it produces (an empty list when the parser returns nothing; do not change the proposal loop or the skipped counts). In store/test_store.py add a known-answer test: write one small per-item proposal file to a temp dir, call per_item_rows on it, and assert the exact row count and one row field value that the file determines. Done when the new test and the existing store tests pass.",
+   "refs": [
+    "queue P44",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
