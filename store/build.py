@@ -34,6 +34,11 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
+
+# Ensure repo root is on path for runner.proposals.peritem import
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from runner.proposals.peritem import unpack
 
 LANE = "pure"  # every record so far: numpy train, C infer, counted instructions (runner/CONTRACT.md)
 
@@ -202,6 +207,30 @@ def peritem_rows(path):
             rows.extend((run, "part:" + name, "task:" + task, split, i, score)
                         for i, score in enumerate(scores))
     return rows, skipped
+
+
+def per_item_rows(path):
+    """Parse one per-item proposal file (created by runner/proposals/peritem.py) into store item rows.
+    Returns list of (run, part, task, split, idx, score) tuples, or empty list if parsing fails."""
+    try:
+        with open(path) as f:
+            p = json.load(f)
+    except (OSError, ValueError):
+        return []
+    try:
+        scores, _ = unpack(p)
+    except (KeyError, TypeError, ValueError):
+        return []
+    if not isinstance(scores, list):
+        return []
+    name = p.get("candidate")
+    task = p.get("task")
+    split = p.get("split")
+    run = str(p.get("run_id") or name)
+    n = p.get("n")
+    if not all(isinstance(x, str) for x in (name, task, split)) or not isinstance(n, int) or len(scores) != n:
+        return []
+    return [(run, "part:" + name, "task:" + task, split, i, score) for i, score in enumerate(scores)]
 
 
 def input_lines(ref, paths):
