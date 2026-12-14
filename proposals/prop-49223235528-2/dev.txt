@@ -1,0 +1,12 @@
+FAILED: prop-49223235528-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 149, in <module>
+    main()
+  File "/w/train.py", line 131, in main
+    W, V, bias, state = train_epoch(X, y, order, W, V, bias, k, lr, L2, BATCH, rng, state)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 56, in train_epoch
+    for j in range(d):
+                   ^
+NameError: name 'd' is not defined. Did you mean: 'dL'?
+

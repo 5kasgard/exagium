@@ -1,0 +1,9 @@
+FAILED: prop-49223235528-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 88, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    out += struct.pack("<2b2i", feat, thresh, left, right)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'b' format requires -128 <= number <= 127
+
