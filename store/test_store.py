@@ -416,6 +416,18 @@ class PerItem(unittest.TestCase):
             self.assertEqual(skipped, [(path + ":2", "malformed per-item line")])
 
 
+class PerItemRows(unittest.TestCase):
+    def test_single_peritem_file(self):
+        with tempfile.TemporaryDirectory() as r:
+            path = os.path.join(r, "peritem.json")
+            write(r, "peritem.json",
+                  '{"task":"optdigits","split":"dev","run_id":"7","candidate":"prop-2-0",'
+                  '"mean":0.5,"se":0.1,"ir_per_item":4,"n":3,"scores":[1,0,1]}')
+            rows = build.per_item_rows(path)
+            self.assertEqual(len(rows), 3)
+            self.assertEqual(rows[1], ("7", "part:prop-2-0", "task:optdigits", "dev", 1, 0))
+
+
 class SkippedReport(unittest.TestCase):
     def test_skipped_counts_by_source(self):
         with tempfile.TemporaryDirectory() as r:

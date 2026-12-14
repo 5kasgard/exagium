@@ -181,6 +181,28 @@ def unpack_peritem(p):
     return p.get("scores")
 
 
+def per_item_rows(path):
+    """One per-item proposal file (runner/proposals/peritem.py output) -> list of item rows.
+    A row has the item table's columns: (run, part, task, split, idx, score).
+    Returns an empty list when the parser returns nothing."""
+    try:
+        with open(path) as f:
+            p = json.load(f)
+    except (OSError, ValueError):
+        return []
+    scores = unpack_peritem(p)
+    if not isinstance(scores, list):
+        return []
+    name = p.get("candidate")
+    task = p.get("task")
+    split = p.get("split")
+    run = str(p.get("run_id") or name)
+    if not (name and task and split):
+        return []
+    return [(run, "part:" + name, "task:" + task, split, i, score)
+            for i, score in enumerate(scores)]
+
+
 def peritem_rows(path):
     """runner/proposals/peritem.py output (one JSON object per line) -> (item rows, skipped path/reason pairs).
     A row has the item table's columns: (run, part, task, split, idx, score)."""
