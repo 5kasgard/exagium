@@ -1,0 +1,13 @@
+FAILED: prop-49216047660-2 on adult: train.py exited 1:
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    bias[c] -= LR * (mb / (1 - beta1 ** t)) / (np.sqrt(vb / (1 - beta2 ** t)) + 1e-8)
+    ~~~~^^^
+ValueError: setting an array element with a sequence.
+
