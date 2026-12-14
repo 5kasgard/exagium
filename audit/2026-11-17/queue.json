@@ -51621,7 +51621,7 @@
    "id": "K245",
    "title": "Store build: add a helper that turns one per-item proposal file into store rows (peritem parser, not wired into the loop)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-14T00:39:28Z",
@@ -51650,7 +51650,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-14T00:39:30Z",
+     "worker": "generator-gate",
+     "outcome": "accept",
+     "result": "decision model p=0.922; controls 0.997/0.003"
+    }
+   ]
   }
  ],
  "batches": [
