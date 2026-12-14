@@ -1,0 +1,9 @@
+FAILED: prop-49231538283-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    S = V[xb].sum(axis=1)                 # (m, K, C)
+        ~^^^^
+IndexError: index 37 is out of bounds for axis 0 with size 14
+
