@@ -25,8 +25,9 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   Cards without the header, or whose header id differs from the file name, go to `skipped`.
 - **Edges:** `edges(src, rel, dst, source, recorded_at)` holds every `edge` row plus `part evaluates task` (from measures),
   `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`,
-  `author authored|verified|integrated target`, and `teacher distilled_into student` / `student derived_from teacher`
-  (from `distill/*/lineage.json` and `runner/candidates/*/lineage.json`). `recorded_at` is the ledger entry's
+  `author authored|verified|integrated target`, `teacher distilled_into student` / `student derived_from teacher`
+  (from `distill/*/lineage.json` and `runner/candidates/*/lineage.json`), and `part composed_of stage` / `stage composed_into part`
+  (from `compose/*/lineage.json`). `recorded_at` is the ledger entry's
   `written_at`, contribution's `finished_at`, or lineage `recorded_at`, null where absent. Graph views (P21) read this table.
 - **Authors:** `authors/cards/*.json` become `author_cards` (`author:<slug>`, `model` or `null`, `provider`, `kind`,
   `harnesses`, `roles`, `first_seen`, `source`) and `authors/log/*.json` become `contributions` (with `session_ref`,

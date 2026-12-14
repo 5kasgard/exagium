@@ -429,6 +429,30 @@ def ingest_lineage(db, repo):
                 db.execute("insert into edges values (?,?,?,?,?)", (student, "derived_from", teacher, rel, rec_at))
 
 
+def ingest_compositions(db, repo):
+    for f in sorted(glob.glob(os.path.join(repo, "compose", "*", "lineage.json"))):
+        rel = os.path.relpath(f, repo)
+        try:
+            c = load(f)
+        except ValueError:
+            db.execute("insert into skipped values (?,?)", (rel, "malformed composition record")); continue
+        if not isinstance(c, dict):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed composition record")); continue
+        part = c.get("part")
+        stages = c.get("stages")
+        link_rel = c.get("rel")
+        rec_at = c.get("recorded_at")
+        if not (_nonempty_str(part)
+                and isinstance(stages, list) and len(stages) >= 1 and all(_nonempty_str(s) for s in stages)
+                and link_rel == "composed_of"
+                and (rec_at is None or _nonempty_str(rec_at))):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed composition record")); continue
+        node(db, part, "part", "composed", LANE, rel)
+        for st in stages:
+            db.execute("insert into edges values (?,?,?,?,?)", (part, "composed_of", st, rel, rec_at))
+            db.execute("insert into edges values (?,?,?,?,?)", (st, "composed_into", part, rel, rec_at))
+
+
 def derive_edges(db):
     db.execute("insert into edges select src, rel, dst, source, null from edge")
     db.execute("insert into edges select distinct part, 'evaluates', task, file, null from measure")
@@ -482,6 +506,7 @@ def build(repo, out, ref="proposals"):
     ingest_cards(db, repo)
     ingest_authors(db, repo)
     ingest_lineage(db, repo)
+    ingest_compositions(db, repo)
     derive_edges(db)
     derive_status(db)
     db.commit()

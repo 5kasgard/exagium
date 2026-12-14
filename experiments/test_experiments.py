@@ -1382,6 +1382,12 @@ class PackagingCountRule(unittest.TestCase):
 
 
 from distill.test_distill import TestDistillOptdigits, TestDistillExperimentRule  # noqa: E402, F401
+from compose.test_compose import (  # noqa: E402, F401
+    TestCascadeCalibration,
+    TestComposeExperimentRule,
+    TestLinearGbdtC,
+    TestOptdigitsCascadeC,
+)
 
 
 if __name__ == "__main__":
