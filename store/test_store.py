@@ -456,5 +456,32 @@ class SkippedReport(unittest.TestCase):
             db.close()
 
 
+class Lineage(unittest.TestCase):
+    def test_lineage_distilled_into_and_debt(self):
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/seeds.json", {"problems": []})
+            write(r, "distill/x/lineage.json", {
+                "teacher": "part:label-mlp2l",
+                "student": "part:distill-optdigits-stu",
+                "rel": "distilled_into",
+                "task": "task:optdigits",
+                "recorded_at": "2026-12-14T00:00:00Z",
+            })
+            write(r, "distill/bad/lineage.json", {"teacher": "", "rel": "bogus"})
+            db = build.build(r, os.path.join(r, "forge.db"), ref="nonexistent")
+            try:
+                node_row = db.execute("select id, axis, kind, status from node where id='part:distill-optdigits-stu'").fetchone()
+                self.assertEqual(node_row, ("part:distill-optdigits-stu", "part", "distilled", "stubbed"))
+                edges = db.execute("select src, rel, dst, recorded_at from edges order by 2, 1").fetchall()
+                self.assertEqual(edges, [
+                    ("part:distill-optdigits-stu", "derived_from", "part:label-mlp2l", "2026-12-14T00:00:00Z"),
+                    ("part:label-mlp2l", "distilled_into", "part:distill-optdigits-stu", "2026-12-14T00:00:00Z"),
+                ])
+                sk = dict(db.execute("select path, reason from skipped where path like 'distill/%'").fetchall())
+                self.assertEqual(sk, {"distill/bad/lineage.json": "malformed lineage record"})
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,14 +24,14 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   card names a queue item (P-number) today; the id (Q73, R11) is a question id, linked as `card -> informs -> queue:ID`.
   Cards without the header, or whose header id differs from the file name, go to `skipped`.
 - **Edges:** `edges(src, rel, dst, source, recorded_at)` holds every `edge` row plus `part evaluates task` (from measures),
-  `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`, and
-  `author authored|verified|integrated target`. `recorded_at` is the ledger entry's `written_at` or contribution's
-  `finished_at`, null where the source has no timestamp. Graph views (P21) can read this one table.
+  `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`,
+  `author authored|verified|integrated target`, and `teacher distilled_into student` / `student derived_from teacher`
+  (from `distill/*/lineage.json` and `runner/candidates/*/lineage.json`). `recorded_at` is the ledger entry's
+  `written_at`, contribution's `finished_at`, or lineage `recorded_at`, null where absent. Graph views (P21) read this table.
 - **Authors:** `authors/cards/*.json` become `author_cards` (`author:<slug>`, `model` or `null`, `provider`, `kind`,
   `harnesses`, `roles`, `first_seen`, `source`) and `authors/log/*.json` become `contributions` (with `session_ref`,
   `context_segment`, `via_account`, and `attribution_source`) plus typed `authored`, `verified`, and `integrated`
   edges. Invalid cards, logs, unknown `attribution_source` values, or references to unknown author cards go to
   `skipped`.
 - **Not yet:** experiment results (`experiments/`), router benches, per-item scores of proposals (not kept on the proposals
-  branch), `derived_from` / `distilled_into` between parts (no lineage metadata is committed to read), calibration over
-  forecasts (too few), structured forecast fields in the ledger.
+  branch), calibration over forecasts (too few), structured forecast fields in the ledger.
