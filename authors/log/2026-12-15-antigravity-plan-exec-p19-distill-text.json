@@ -1,0 +1,54 @@
+{
+  "id": "2026-12-15-antigravity-plan-exec-p19-distill-text",
+  "started_at": "2026-12-15T00:16:00Z",
+  "finished_at": "2026-12-15T01:20:00Z",
+  "harness": "Antigravity",
+  "session_ref": "232f3655-b972-4407-bd42-1c9c214f40f7",
+  "context_segment": "p19-distill-text",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "Implemented P19 zero-token lossless Kneser-Ney distillation for text (distill/text.py, distill/infer_kn_lut.c), promoted formal runner candidate runner/candidates/label-kn-lut/ (16th candidate family), fixed stdlib select shadowing by renaming router/select.py -> router/selector.py (PR #528 9b51986c5, unit run 49435476199), and ran pre-registered experiments/distill_text.py (experiment.yml run 49436586627): exact_kn_lut matches label-kn at 1.0000 agreement (6,000/6,000, dev_acc 0.5157) at 261.8 vs 81,784.8 Ir/item (0.0032x / 312x speedup, 284.6 vs 86,013.6 Ir/item with startup), 2.53 vs 77.75 D1mr/item, and 528,667 vs 3,833,012 weight bytes (0.138x), with byte-identical reproducibility; pre-registered rule honestly recorded verdict 'fails' strictly on student_kn_pruned.weights_bytes < exact_kn_lut.weights_bytes (both 528,667 B after 100% train refit crossed the 32,768 -> 65,536 power-of-2 hash table threshold).",
+  "participants": [
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "author",
+      "targets": [
+        "item:P19",
+        "part:label-kn-lut",
+        "pr:528",
+        "commit:9b51986c5"
+      ]
+    },
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "verifier",
+      "targets": [
+        "run:49435476199",
+        "run:49436586627",
+        "pr:528"
+      ]
+    }
+  ],
+  "commits": [
+    "9b51986c534136df9547df0a30dca2655465c133"
+  ],
+  "files": [
+    "distill/infer_kn_lut.c",
+    "distill/text.py",
+    "distill/test_distill.py",
+    "distill/README.md",
+    "distill/text/lineage.json",
+    "runner/candidates/label-kn-lut/train.py",
+    "runner/candidates/label-kn-lut/infer.c",
+    "runner/README.md",
+    "runner/test_runner.py",
+    "experiments/distill_text.py",
+    "experiments/test_experiments.py",
+    "experiments/s1_10_selector_replay.py",
+    "router/selector.py",
+    "router/test_selector.py",
+    "router/test_router.py",
+    "README.md",
+    "authors/log/2026-12-15-antigravity-plan-exec-p19-distill-text.json"
+  ]
+}
