@@ -1,0 +1,12 @@
+FAILED: prop-49488014200-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 196, in <module>
+    main()
+  File "/w/train.py", line 175, in main
+    grads = backward2(grad_logits, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 148, in backward2
+    grad_h_reshaped[n, c, i, ih, j, iw] = grad_h_pool[n, c, i, j]
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (2,) (4,) 
+
