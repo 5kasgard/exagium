@@ -51918,7 +51918,7 @@
    "id": "K248",
    "title": "P42 step 2 (measurement): experiment that scores the seeded and named problem kinds on evaluability, our record, and contamination",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -51950,7 +51950,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-15T17:43:48Z",
+     "worker": "generator-run49605659445",
+     "result": "decision model p=0.137; controls 0.999/0.001",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K249",
