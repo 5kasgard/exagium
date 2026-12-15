@@ -23,3 +23,20 @@ def score(k):
     r = min(k.get('record') or 0, 3) / 3
     weighted = h * WEIGHTS['headroom'] + e * WEIGHTS['evaluable'] + c * WEIGHTS['clean'] + r * WEIGHTS['record']
     return weighted / (1 + (k.get('card_cost') or 0))
+
+
+def beat_count(results, bar):
+    """Count measured results that beat the best-known bar per kind.
+
+    results: list of dicts with 'kind' (str) and 'score' (numeric).
+    bar: dict mapping kind -> best_known_score (numeric).
+    Returns: dict mapping each kind in bar to the number of results with that kind
+    whose score > bar[kind]. Kinds with no results get 0.
+    """
+    out = {k: 0 for k in bar}
+    for r in results:
+        k = r.get('kind')
+        s = r.get('score')
+        if k in bar and s is not None and s > bar[k]:
+            out[k] += 1
+    return out
