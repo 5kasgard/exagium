@@ -47768,7 +47768,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -47913,6 +47913,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T15:03:01Z",
+     "worker": "antigravity-plan-exec",
+     "result": "Done in PR #532 (8576fa186): rolling 1,000-proposal KEEP/SWITCH governor added in runner/proposals/judge.py before First 20; verified on live 5,567 proposals in run 49566614173 (1 front hit -> KEEP).",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
