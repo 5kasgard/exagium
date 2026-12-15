@@ -51928,7 +51928,7 @@
    "id": "K248",
    "title": "P42 step 2 (measurement): experiment that scores the seeded and named problem kinds on evaluability, our record, and contamination",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -51969,6 +51969,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T18:42:37Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.137; controls 0.999/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -51976,7 +51984,7 @@
    "id": "K249",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52007,6 +52015,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T18:42:37Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.137; controls 0.999/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
