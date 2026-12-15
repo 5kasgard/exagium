@@ -170,11 +170,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| R157 | B3 |  | minor | high | test | What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows? | Worker job (research): literature card for K251. Why: These searches establish whether the 0.95 met and 0.20 late thresholds align with established scheduling-adoption literature before coding the rule. | queue K251; queue P27 (generator) |
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
@@ -289,13 +288,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (4)
+## Escalated (a check failed; the next tier takes it) (5)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | Q97 |  | 1 | none | medium | test | Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens. | Q94; Q96 |
 | K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
+| R157 | B3 |  | minor | high | test | What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows? | Worker job (research): literature card for K251. Why: These searches establish whether the 0.95 met and 0.20 late thresholds align with established scheduling-adoption literature before coding the rule. | queue K251; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 
 ## Needs the owner (4)

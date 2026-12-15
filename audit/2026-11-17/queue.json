@@ -52478,7 +52478,7 @@
    "id": "R157",
    "title": "What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K251",
    "generated_at": "2026-12-15T18:43:07Z",
@@ -52551,6 +52551,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49655811617",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49655811617",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-49655811617",
+     "at": "2026-12-15T21:53:16Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -52568,10 +52583,7 @@
       "empirical tardiness cutoffs task initiation software engineering"
      ]
     }
-   ],
-   "claimed_by": "worker-49655811617",
-   "claimed_at": "2026-12-15T21:49:13Z",
-   "lease_until": "2026-12-15T23:49:13Z"
+   ]
   },
   {
    "id": "R158",
