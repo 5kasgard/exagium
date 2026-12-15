@@ -15,7 +15,12 @@ every read they make still passes the same script quote check and decision model
 Error policy (any of these moves to the next filler): HTTP 429 (allowance spent or rate-limited upstream), 404/410
 (model gone), 5xx or no status (provider or network), a 200 whose reply is empty or not the asked JSON.
 """
-import os
+import json, os, random
+
+try:
+    from router import selector as _selector
+except ImportError:
+    import selector as _selector
 
 SLOTS = {
     # doc job: drafter on gpt-oss-120b (Groq, then Cloudflare), then NIM Nemotron, then paid GLM-5.3 Flash
@@ -54,27 +59,50 @@ def call(engines, pool, model, prompt):
     return engines.compat_call(pool, model, prompt, max_tokens=16000)
 
 
-def chain(slot, override=None, calibration=None):
+def load_outcomes(path=None):
+    """Load recorded per-(slot, pool:model) outcomes from ROUTER_OUTCOMES_JSON if present."""
+    p = path or os.environ.get("ROUTER_OUTCOMES_JSON")
+    if not p:
+        return None
+    try:
+        with open(p, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weights=None, decay=None):
     """The fillers to try, in order. override (pool, model) pins one filler (arm tests).
-    If calibration is provided (a mapping (actor, slot_family) -> score), fillers are sorted
-    by that score descending, stable for ties. actor is "pool:model", the same key run() records through a
-    registry (review 2026-11-24: the two used different keys); slot_family is the slot name."""
+    When outcomes (or non-empty ROUTER_OUTCOMES_JSON) is provided, fillers are ranked by selector.order().
+    Otherwise, if calibration is provided ((actor, slot_family) -> score), fillers are sorted descending."""
     if override:
         return [tuple(override)]
     paid = os.environ.get("PAID_FALLBACK") == "1"
     fillers = [f for f in SLOTS[slot] if paid or f[0] != "openrouter_paid"]
+    if outcomes is None and calibration is None:
+        loaded = load_outcomes()
+        if loaded:
+            outcomes = loaded
+    if isinstance(outcomes, dict):
+        return _selector.order(slot, fillers, outcomes, rng or random.Random(), weights=weights, decay=decay)
     if calibration is None:
         return fillers
     # Stable sort by calibration score descending; "pool:model" is the actor, slot is the family
     return sorted(fillers, key=lambda fm: calibration.get((f"{fm[0]}:{fm[1]}", slot), 0.0), reverse=True)
 
 
-def run(slot, prompt, ask, parse, override=None, registry=None):
+def run(slot, prompt, ask, parse, override=None, registry=None, outcomes=None, rng=None, weights=None, decay=None):
     """Try each filler until one returns a reply that parses. Returns (parsed or None, last reply, tries list).
-    If registry is provided, record each try's outcome via registry.record(actor, slot_family, ok) where
-    actor is the filler's pool and model, and ok is True when the reply parsed."""
+    If registry is provided, record via registry.record(actor, slot_family, ok). If outcomes is provided
+    (or loaded non-empty from ROUTER_OUTCOMES_JSON), rank with selector.order and update outcomes online."""
     tries, last = [], None
-    for pool, model in chain(slot, override):
+    eff_outcomes = outcomes
+    if eff_outcomes is None and override is None:
+        loaded = load_outcomes()
+        if loaded:
+            eff_outcomes = loaded
+    for pool, model in chain(slot, override, outcomes=eff_outcomes, rng=rng, weights=weights, decay=decay):
         try:
             last = ask(pool, model, prompt)
         except Exception as e:   # GLM review F036: a missing key or unknown pool aborted the whole chain; it is a failure like any other
@@ -85,6 +113,21 @@ def run(slot, prompt, ask, parse, override=None, registry=None):
                       **({"error": str(last.get("error"))[:200]} if last.get("error") and not ok else {})})
         if registry is not None:
             registry.record(f"{pool}:{model}", slot, ok)
+        if isinstance(eff_outcomes, dict):
+            u = last.get("usage") if isinstance(last.get("usage"), dict) else {}
+            toks = u.get("total_tokens")
+            if toks is None:
+                pt = u.get("prompt_tokens") if u.get("prompt_tokens") is not None else u.get("input_tokens")
+                ct = u.get("completion_tokens") if u.get("completion_tokens") is not None else u.get("output_tokens")
+                toks = (int(pt or 0) + int(ct or 0)) if (pt is not None or ct is not None) else None
+            _selector.update_outcome(
+                eff_outcomes, slot, pool, model, ok,
+                decay=0.90 if decay is None else decay,
+                latency_s=last.get("latency_s"),
+                usd=u.get("cost"),
+                neurons=u.get("neurons"),
+                tokens=toks,
+            )
         if ok:
             return got, last, tries
     return None, last, tries

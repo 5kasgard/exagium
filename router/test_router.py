@@ -572,5 +572,50 @@ class WorkerCardPreCallGuard(unittest.TestCase):
         self.assertEqual(sent, [])
 
 
+class SlotsSelectorIntegration(unittest.TestCase):
+    def test_chain_and_run_use_outcomes_and_env_file_with_online_update(self):
+        import random, tempfile
+        import slots
+        outcomes = {
+            "reader": {
+                "cloudflare:@cf/openai/gpt-oss-120b": {"passes": 1, "fails": 12, "latency_s": 120.0},
+                "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {"passes": 18, "fails": 0, "latency_s": 8.0},
+            }
+        }
+        with mock.patch.dict(os.environ, {"PAID_FALLBACK": "0"}, clear=False):
+            ordered = slots.chain("reader", outcomes=outcomes, rng=random.Random(0), weights={"quota": 1.0, "usd": 1.0, "latency": 0.005, "tokens": 0.0, "compute": 0.0})
+            self.assertEqual(ordered[0], ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"))
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+                json.dump(outcomes, tf)
+                tf_path = tf.name
+            try:
+                with mock.patch.dict(os.environ, {"ROUTER_OUTCOMES_JSON": tf_path}):
+                    via_env = slots.chain("reader", rng=random.Random(0))
+                    self.assertEqual(via_env[0], ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"))
+            finally:
+                os.unlink(tf_path)
+
+        live_out = {
+            "coder": {
+                "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {"passes": 6, "fails": 0, "latency_s": 20.0},
+                "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {"passes": 6, "fails": 0, "usd_per_call": 0.005},
+                "openrouter_paid:z-ai/glm-5.3-flash": {"passes": 6, "fails": 0, "usd_per_call": 0.002},
+            }
+        }
+        calls = []
+        def fake_ask(pool, model, prompt):
+            calls.append((pool, model))
+            if pool == "nvidia":
+                return {"ok": False, "status": 0, "latency_s": 340.0, "text": None, "error": "timeout"}
+            return {"ok": True, "status": 200, "latency_s": 2.0, "usage": {"cost": 0.002, "total_tokens": 500}, "text": '{"ok": 1}'}
+        with mock.patch.dict(os.environ, {"PAID_FALLBACK": "1"}):
+            got, _, tries = slots.run("coder", "p", fake_ask, lambda t: json.loads(t), outcomes=live_out, rng=random.Random(1), decay=0.80)
+        self.assertEqual(got, {"ok": 1})
+        self.assertEqual(tries[0]["pool"], "nvidia")
+        self.assertEqual(tries[0]["ok"], False)
+        self.assertGreater(live_out["coder"]["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]["fails"], 0.9)
+        self.assertGreater(live_out["coder"]["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]["latency_s"], 50.0)
+
+
 if __name__ == "__main__":
     unittest.main()
