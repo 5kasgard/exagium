@@ -52235,7 +52235,7 @@
    "id": "K252",
    "title": "Shadow scheduler: pure reconcile step that lists slots to dispatch",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52324,13 +52324,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-15T19:05:45Z",
+     "worker": "worker-49622839769",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "576bc3014b60bd07",
-   "work_types_at": "2026-12-15T18:43:24Z"
+   "work_types_at": "2026-12-15T18:43:24Z",
+   "claimed_by": "worker-49622839769",
+   "claimed_at": "2026-12-15T19:05:45Z",
+   "lease_until": "2026-12-15T21:05:45Z"
   },
   {
    "id": "K253",
