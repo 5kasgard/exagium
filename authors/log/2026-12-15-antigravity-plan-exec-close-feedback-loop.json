@@ -1,0 +1,58 @@
+{
+  "id": "2026-12-15-antigravity-plan-exec-close-feedback-loop",
+  "started_at": "2026-12-15T02:05:00Z",
+  "finished_at": "2026-12-15T11:30:00Z",
+  "harness": "Antigravity",
+  "session_ref": "232f3655-b972-4407-bd42-1c9c214f40f7",
+  "context_segment": "close-feedback-loop",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "Closed core selection, provenance, and knowledge-store feedback breaks (PR #530 ee4b41ac5, unit run 49528112525): upgraded router/selector.py (<80 lines) with non-stationary decay/window counts and separated cost_factors (quota, USD, latency, tokens, compute) and wired it into live router/slots.py (chain, run, ROUTER_OUTCOMES_JSON); added stdlib worker/provenance.py (causal trace_item, triage_loops showing all 10 post-Dec-12 failed->failed pairs were 8 http_403 + 2 timeout_status_0, and selector_outcomes builder); added origin/router-runs verdict ingestion (40 verdicts, 0 skipped), structured forecast/actual ledger fields, and store/README.md fix in store/build.py & store/query.py; fed distilled_into/composed_of lineage back into runner/proposals/propose.py store_context(); fixed C slurp fseek/ftell checks and compose/test_compose.py ResourceWarnings; ran pre-registered experiments/selector_nonstationary_replay.py (run 49529215536): closed_loop_ok=True, coder 0.805x cap/0.785x USD at 0.5222 pass rate, reader 0.560x cap at 0.5900 pass rate, outage waste cut 94.8% (6.75 vs 129.00 calls, 36.7s vs 340.0s), honest pre-registered verdict 'fails' on recovery_primary_share=0.129 < 0.25 due to frozen partial-feedback staleness.",
+  "participants": [
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "author",
+      "targets": [
+        "item:S1-10",
+        "item:P11",
+        "pr:530",
+        "commit:ee4b41ac5"
+      ]
+    },
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "verifier",
+      "targets": [
+        "run:49528112525",
+        "run:49529215536",
+        "pr:530"
+      ]
+    }
+  ],
+  "commits": [
+    "ee4b41ac556f833f6ba63292068927c46de3f7ac"
+  ],
+  "files": [
+    "router/selector.py",
+    "router/slots.py",
+    "router/test_selector.py",
+    "router/test_router.py",
+    "worker/provenance.py",
+    "worker/test_provenance.py",
+    "worker/test_worker.py",
+    "store/build.py",
+    "store/query.py",
+    "store/README.md",
+    "store/test_store.py",
+    "runner/proposals/propose.py",
+    "runner/proposals/test_proposals.py",
+    "compose/infer_linear_gbdt.c",
+    "distill/infer_kn_lut.c",
+    "runner/candidates/label-kn-lut/infer.c",
+    "compose/test_compose.py",
+    "experiments/selector_nonstationary_replay.py",
+    "experiments/test_experiments.py",
+    "README.md",
+    "authors/log/2026-12-15-antigravity-plan-exec-close-feedback-loop.json"
+  ]
+}
