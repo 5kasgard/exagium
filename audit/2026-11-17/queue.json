@@ -52112,7 +52112,7 @@
    "id": "K251",
    "title": "Shadow scheduler: pure adoption-rule scorer for due times vs. GitHub starts",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52231,6 +52231,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T21:58:25Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q102 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -52243,7 +52251,7 @@
    "id": "K252",
    "title": "Shadow scheduler: pure reconcile step that lists slots to dispatch",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52387,6 +52395,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T21:58:25Z",
+     "worker": "drain-script",
+     "result": "closed by rule: failed sub-item of Q102 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
