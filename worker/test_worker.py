@@ -36,6 +36,26 @@ class DigestOwnerShare(unittest.TestCase):
         self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
 
 
+class ShadowLateness(unittest.TestCase):
+    """K226: pure lateness of a started run against its due time."""
+
+    def t(self, hour, minute=0):
+        return dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.timezone.utc)
+
+    def test_lateness_min(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.lateness_min(self.t(10), self.t(10)), 0.0)
+        self.assertEqual(S.lateness_min(self.t(10), self.t(10, 12)), 12.0)
+        self.assertLess(S.lateness_min(self.t(10), self.t(9, 50)), 0.0)
+        self.assertIsNone(S.lateness_min(self.t(10), None))
+
+    def test_late_slots_counts_missing_and_late(self):
+        import worker.shadow_sched as S
+        d1, d2, d3 = self.t(10), self.t(11), self.t(12)
+        starts = {d1: None, d2: self.t(11, 12), d3: self.t(12, 5)}
+        self.assertEqual(S.late_slots([d1, d2, d3], starts), 2)
+
+
 class ShadowDueTimes(unittest.TestCase):
     """K222: pure due-time generator."""
 
