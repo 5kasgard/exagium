@@ -49001,7 +49001,7 @@
   {
    "id": "S1-10",
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -49046,6 +49046,14 @@
      "outcome": "note",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-15T00:00:16Z",
+     "worker": "antigravity-plan-exec",
+     "result": "router/select.py (66 lines) + router/test_select.py landed in PR #526 (283362e55); pre-registered replay experiment.yml run 49420883563 HOLDS across coder (n=517, 0.775x cap/pass, 0.748x USD/pass), reader (n=100, 0.554x cap/pass), and coder_3way (n=34)",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
