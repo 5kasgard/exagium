@@ -1,0 +1,11 @@
+FAILED: prop-49572507290-1 on text: train.py exited 1:
+/w/train.py:21: RuntimeWarning: overflow encountered in scalar multiply
+  h = (h * FNV_PRIME) & 0xFFFFFFFFFFFFFFFF
+Traceback (most recent call last):
+  File "/w/train.py", line 122, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    header = struct.pack("<5I Q", magic, H_TABLES, M_BUCKETS, D_EMBED, C, *hash_seeds)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 6 items for packing (got 9)
+
