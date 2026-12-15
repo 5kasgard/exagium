@@ -512,5 +512,67 @@ class Composition(unittest.TestCase):
                 db.close()
 
 
+class ExperimentsAndStructuredForecasts(unittest.TestCase):
+    def test_ingest_experiments_structured_forecast_and_queries(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/seeds.json", {"problems": []})
+            write(r, "distill/text/lineage.json", {
+                "teacher": "part:label-kn",
+                "student": "part:label-kn-lut",
+                "rel": "distilled_into",
+                "recorded_at": "2026-12-15T01:20:00Z",
+            })
+            write(r, "ledger/entries/000001.json", {
+                "seq": 1,
+                "kind": "plan",
+                "written_at": "2026-12-15T00:00:00Z",
+                "body": {"by": "claude", "claim": "c", "forecast": {"value": 0.85, "predicted_outcome": 1, "metric": "acc", "text": "structured forecast"}},
+            })
+            write(r, "ledger/entries/000002.json", {
+                "seq": 2,
+                "kind": "verdict",
+                "written_at": "2026-12-15T01:00:00Z",
+                "body": {"by": "g", "outcome": "pass", "plan": {"seq": 1, "sha256": "x"}, "actual": {"value": 0.88}, "notes": "ok"},
+            })
+            subprocess.run(["git", "-C", r, "init", "-q"], check=True)
+            subprocess.run(["git", "-C", r, "config", "user.name", "t"], check=True)
+            subprocess.run(["git", "-C", r, "config", "user.email", "t@t"], check=True)
+            subprocess.run(["git", "-C", r, "checkout", "-q", "--orphan", "router-runs"], check=True)
+            write(r, "experiments/alpha/111/verdict.json", {
+                "name": "alpha",
+                "verdict": {"verdict": "holds", "why": "passed rule"},
+                "started": "2026-12-15T00:00:00Z",
+                "finished": "2026-12-15T00:05:00Z",
+                "file_commit": "abc123",
+                "content_sha256": "def456",
+            })
+            write(r, "experiments/bad/222/verdict.json", "{broken")
+            subprocess.run(["git", "-C", r, "add", "experiments"], check=True)
+            subprocess.run(["git", "-C", r, "commit", "-qm", "rr"], check=True)
+            db = build.build(r, os.path.join(r, "forge.db"), ref="nonexistent", router_runs_ref="router-runs")
+            try:
+                exp_rows = db.execute("select name, run_id, verdict, why from experiments").fetchall()
+                self.assertEqual(exp_rows, [("alpha", "111", "holds", "passed rule")])
+                self.assertEqual(db.execute("select status from node where id='exp:alpha'").fetchone()[0], "evaluated")
+                self.assertEqual(
+                    db.execute("select src, rel, dst from edges where rel='measured_in'").fetchall(),
+                    [("exp:alpha", "measured_in", "run:111")],
+                )
+                sk = dict(db.execute("select path, reason from skipped where path like 'router-runs:%'").fetchall())
+                self.assertEqual(sk, {"router-runs:experiments/bad/222/verdict.json": "malformed experiment verdict"})
+                fc = db.execute("select plan_seq, text, value, predicted_outcome, verdict_seq, verdict_outcome, actual, abs_error from forecasts").fetchone()
+                self.assertEqual(fc[:7], (1, "structured forecast", 0.85, 1, 2, "pass", 0.88))
+                self.assertAlmostEqual(fc[7], 0.03)
+                qexp = query.experiments(db)
+                self.assertEqual(qexp["count"], 1)
+                self.assertEqual(qexp["by_verdict"], {"holds": 1})
+                qlin = query.lineage(db)
+                self.assertEqual(len(qlin), 1)
+                self.assertEqual(qlin[0]["dst"], "part:label-kn-lut")
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

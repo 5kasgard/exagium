@@ -114,12 +114,15 @@ class TestLinearGbdtC(unittest.TestCase):
             in_rec = os.path.join(td, "in.rec")
             empty_rec = os.path.join(td, "empty.rec")
             CLG.write_records(in_rec, items)
-            open(empty_rec, "wb").close()
+            with open(empty_rec, "wb"):
+                pass
 
             lin_w = os.path.join(td, "lin.bin")
             gbdt_w = os.path.join(td, "gbdt.bin")
-            open(lin_w, "wb").write(lin_blob)
-            open(gbdt_w, "wb").write(gbdt_blob)
+            with open(lin_w, "wb") as fh:
+                fh.write(lin_blob)
+            with open(gbdt_w, "wb") as fh:
+                fh.write(gbdt_blob)
 
             def compile_exe(src, name):
                 exe = os.path.join(td, name)
@@ -190,13 +193,16 @@ class TestOptdigitsCascadeC(unittest.TestCase):
             empty_rec = os.path.join(td, "empty.rec")
             dummy_w = os.path.join(td, "w.bin")
             CLG.write_records(in_rec, items)
-            open(empty_rec, "wb").close()
-            open(dummy_w, "wb").write(b"0")
+            with open(empty_rec, "wb"):
+                pass
+            with open(dummy_w, "wb") as fh:
+                fh.write(b"0")
 
             def comp_run(src_text, name):
                 c_p = os.path.join(td, f"{name}.c")
                 exe = os.path.join(td, name)
-                open(c_p, "w").write(src_text)
+                with open(c_p, "w") as fh:
+                    fh.write(src_text)
                 r = subprocess.run(["gcc", "-O2", "-Wall", "-Wextra", "-Werror", "-o", exe, c_p, "-lm"], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 z = subprocess.run([exe, dummy_w, empty_rec, "0"], capture_output=True)

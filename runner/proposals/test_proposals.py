@@ -441,10 +441,45 @@ class TestStagedAdaptiveAndStoreContext(unittest.TestCase):
         ctx = propose.store_context("text")
         self.assertIn("dev oracle (any-part-right):", ctx)
         self.assertIn("unique_wins=", ctx)
+        self.assertIn("Known distilled & composed parts on this task (from store/ lineage):", ctx)
+        self.assertIn("label-kn --distilled_into--> label-kn-lut", ctx)
         self.assertNotIn("test", ctx.lower())
+        ctx_adult = propose.store_context("adult")
+        self.assertIn("composed_of", ctx_adult)
+        self.assertNotIn("test", ctx_adult.lower())
         p = propose.prompt("text")
         self.assertIn("# Complementarity on dev from store/", p)
         self.assertIn("dev oracle (any-part-right):", p)
+
+    def test_store_context_reads_forge_db_lineage_when_present(self):
+        import importlib.util, propose
+        sb_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "store", "build.py")
+        spec = importlib.util.spec_from_file_location("_test_sb", sb_path)
+        SB = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(SB)
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "store"))
+            os.makedirs(os.path.join(root, "distill", "text"))
+            os.makedirs(os.path.join(root, "runner", "results", "r1"))
+            open(os.path.join(root, "store", "seeds.json"), "w").write('{"problems": []}')
+            open(os.path.join(root, "distill", "text", "lineage.json"), "w").write(json.dumps({
+                "teacher": "part:label-kn", "student": "part:label-kn-lut",
+                "rel": "distilled_into", "recorded_at": "2026-12-15T01:20:00Z",
+            }))
+            open(os.path.join(root, "runner", "results", "r1", "dev-text.json"), "w").write(json.dumps({
+                "task": "text", "split": "dev", "run_id": 100,
+                "candidates": {"label-kn": {"mean": 0.5, "se": 0.01, "ir_per_item": 80000, "items": [{"score": 1}, {"score": 0}]}},
+            }))
+            db = SB.build(root, os.path.join(root, "store", "forge.db"), ref="nonexistent")
+            db.close()
+            old = propose.ROOT
+            propose.ROOT = root
+            try:
+                ctx = propose.store_context("text")
+                self.assertIn("label-kn --distilled_into--> label-kn-lut", ctx)
+                self.assertNotIn("test", ctx.lower())
+            finally:
+                propose.ROOT = old
 
 
 if __name__ == "__main__":

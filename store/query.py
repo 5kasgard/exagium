@@ -141,8 +141,30 @@ def authors(db):
     }
 
 
+def experiments(db):
+    rows = db.execute(
+        "select name, run_id, verdict, finished from experiments order by coalesce(finished, '') desc, run_id desc"
+    ).fetchall()
+    by_v = {}
+    for _, _, v, _ in rows:
+        by_v[v] = by_v.get(v, 0) + 1
+    return {
+        "count": len(rows),
+        "by_verdict": by_v,
+        "latest": [{"name": n, "run_id": r, "verdict": v, "finished": f} for n, r, v, f in rows[:5]],
+    }
+
+
+def lineage(db):
+    rows = db.execute(
+        "select src, rel, dst, source from edges where rel in ('distilled_into', 'composed_of') order by rel, src, dst"
+    ).fetchall()
+    return [{"src": s, "rel": r, "dst": d, "source": src} for s, r, d, src in rows]
+
+
 if __name__ == "__main__":
     db = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else "store/forge.db")
     print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db),
                       "ledger": ledger(db), "cards": cards(db), "authors": authors(db),
+                      "experiments": experiments(db), "lineage": lineage(db),
                       "edges": edge_counts(db), "debt": debt(db)}, indent=1))

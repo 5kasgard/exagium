@@ -21,10 +21,12 @@ Tables
   research_cards(id, title, made_by, judged_by_claude, claims, claims_dropped, sources_read, urls, items, file)
   author_cards(id, name, model, provider, kind, harnesses, roles, first_seen, source, file)
   contributions(id, started_at, finished_at, harness, session_ref, context_segment, via_account, attribution_source, summary, participants, commits, files, file)
+  experiments(name, run_id, verdict, why, started, finished, file_commit, content_sha256, file)
+                                                pre-registered verdict.json records from router-runs
   edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger, card, and author links
                                                 (part evaluates task, verdict grades plan, card informs item, author authored/verified/integrated ...)
 Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never scored),
-evaluated (has a measure, or for author nodes has a contribution link). Grow and prune rules come later, from measured spread (forge-library doc).
+evaluated (has a measure, experiment verdict, or for author nodes has a contribution link). Grow and prune rules come later, from measured spread (forge-library doc).
 """
 import argparse
 import base64
@@ -64,6 +66,8 @@ create table author_cards(id text primary key, name text, model text, provider t
 create table contributions(id text primary key, started_at text, finished_at text, harness text,
                            session_ref text, context_segment text, via_account text, attribution_source text,
                            summary text, participants int, commits int, files int, file text);
+create table experiments(name text, run_id text, verdict text, why text, started text, finished text,
+                         file_commit text, content_sha256 text, file text, primary key (name, run_id));
 create table edges(src text, rel text, dst text, source text, recorded_at text);
 create index edges_k on edges(rel, src, dst);
 create index item_run on item(run, task, split, idx);
@@ -227,8 +231,7 @@ URL = re.compile(r"https?://[^\s;\])>]+")
 
 
 def ingest_ledger(db, repo):
-    """ledger/entries/*.json: plans, verdicts, orphans. A verdict names its plan by seq; a forecast is only the
-    sentence in a plan's text that says "forecasts m near X" (the ledger has no structured forecast field)."""
+    """ledger/entries/*.json: plans, verdicts, orphans. Reads structured forecast/actual fields or prose fallback."""
     entries = {}
     for f in sorted(glob.glob(os.path.join(repo, "ledger/entries/*.json"))):
         rel = os.path.relpath(f, repo)
@@ -265,20 +268,38 @@ def ingest_ledger(db, repo):
     for seq, (kind, at, body, rel) in sorted(entries.items()):
         if kind != "plan":
             continue
-        for field in sorted(body):
-            m = FORECAST.search(str(body[field]))
-            if not m:
-                continue
-            vs, v = verdicts.get(seq, (None, None))
-            actual = None
-            if v:
-                a = ACTUAL.search(str(v[2].get("notes")))
+        vs, v = verdicts.get(seq, (None, None))
+        fc = body.get("forecast")
+        val = po = ftxt = None
+        if isinstance(fc, dict) and isinstance(fc.get("value"), (int, float)) and not isinstance(fc.get("value"), bool):
+            val = float(fc["value"])
+            po_raw = fc.get("predicted_outcome")
+            po = int(po_raw) if isinstance(po_raw, int) and not isinstance(po_raw, bool) else None
+            ftxt = str(fc.get("text") or f"{fc.get('metric', 'forecast')}={val}")
+        else:
+            for field in sorted(body):
+                m = FORECAST.search(str(body[field]))
+                if m:
+                    ftxt = m.group(0).strip()
+                    val = float(m.group(1))
+                    po = int(m.group(2)) if m.group(2) else None
+                    break
+        if val is None:
+            continue
+        actual = None
+        if v:
+            vbody = v[2]
+            v_act = vbody.get("actual")
+            if isinstance(v_act, dict):
+                v_act = v_act.get("value")
+            if isinstance(v_act, (int, float)) and not isinstance(v_act, bool):
+                actual = float(v_act)
+            else:
+                a = ACTUAL.search(str(vbody.get("notes")))
                 actual = float(a.group(1)) if a else None
-            val = float(m.group(1))
-            db.execute("insert into forecasts values (?,?,?,?,?,?,?,?)",
-                       (seq, m.group(0).strip(), val, int(m.group(2)) if m.group(2) else None, vs,
-                        v[2].get("outcome") if v else None, actual, None if actual is None else abs(actual - val)))
-            break
+        db.execute("insert into forecasts values (?,?,?,?,?,?,?,?)",
+                   (seq, ftxt, val, po, vs, v[2].get("outcome") if v else None,
+                    actual, None if actual is None else abs(actual - val)))
 
 
 CARD_HEAD = re.compile(r"# Literature card ([A-Za-z]+\d+): (.+)")
@@ -453,6 +474,51 @@ def ingest_compositions(db, repo):
             db.execute("insert into edges values (?,?,?,?,?)", (st, "composed_into", part, rel, rec_at))
 
 
+def _resolve_ref(repo, ref):
+    if ref is not None:
+        r = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", ref], capture_output=True)
+        return ref if r.returncode == 0 else None
+    for cand in ("origin/router-runs", "router-runs"):
+        r = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", cand], capture_output=True)
+        if r.returncode == 0:
+            return cand
+    return None
+
+
+def ingest_experiments(db, repo, ref=None):
+    resolved = _resolve_ref(repo, ref)
+    if resolved is None:
+        if ref is not None:
+            db.execute("insert into skipped values (?,?)", (ref, "router-runs ref not found"))
+        return
+    try:
+        names = git(repo, "ls-tree", "-r", "--name-only", resolved, "experiments/").decode().split()
+    except subprocess.CalledProcessError:
+        return
+    vpaths = [n for n in sorted(names) if n.endswith("/verdict.json")]
+    if not vpaths:
+        return
+    blobs = git(repo, "cat-file", "--batch", data=input_lines(resolved, vpaths))
+    for path, raw in zip(vpaths, split_batch(blobs)):
+        rel = f"{resolved}:{path}"
+        parts = path.split("/")
+        if len(parts) < 4 or not isinstance(raw, dict) or not raw:
+            db.execute("insert into skipped values (?,?)", (rel, "malformed experiment verdict")); continue
+        name = raw.get("name") or parts[1]
+        run_id = parts[2]
+        v_obj = raw.get("verdict")
+        v_str = v_obj.get("verdict") if isinstance(v_obj, dict) else v_obj
+        why = v_obj.get("why") if isinstance(v_obj, dict) else None
+        if not (_nonempty_str(name) and _nonempty_str(run_id) and _nonempty_str(v_str)):
+            db.execute("insert into skipped values (?,?)", (rel, "malformed experiment verdict")); continue
+        node(db, f"exp:{name}", "experiment", "pre-registered", None, rel)
+        db.execute("insert or replace into experiments values (?,?,?,?,?,?,?,?,?)",
+                   (name, run_id, v_str, why, raw.get("started"), raw.get("finished"),
+                    raw.get("file_commit"), raw.get("content_sha256"), rel))
+        db.execute("insert into edges values (?,?,?,?,?)",
+                   (f"exp:{name}", "measured_in", f"run:{run_id}", rel, raw.get("finished")))
+
+
 def derive_edges(db):
     db.execute("insert into edges select src, rel, dst, source, null from edge")
     db.execute("insert into edges select distinct part, 'evaluates', task, file, null from measure")
@@ -460,7 +526,8 @@ def derive_edges(db):
 
 def derive_status(db):
     db.execute("update node set status='evaluated' where id in (select part from measure)"
-               " or id in (select task from measure)")
+               " or id in (select task from measure)"
+               " or (axis='experiment' and id in (select 'exp:' || name from experiments))")
     db.execute("update node set status='evaluated' where axis='author' and id in"
                " (select src from edges where rel in ('authored', 'verified', 'integrated'))")
     db.execute("update node set status='seeded' where status is null and axis='problem'"
@@ -476,6 +543,8 @@ def skipped_source(path, reason=""):
         # runner/results/<folder>/<file>.json -> runner/results/<folder>
         parts = path.split("/")
         return "/".join(parts[:3]) if len(parts) >= 3 else path
+    if ":experiments/" in path:
+        return f"router-runs ({reason})" if reason else "router-runs"
     if ":" in path:
         # <ref>:<proposal file> -> proposals (<reason>)
         return f"proposals ({reason})" if reason else "proposals"
@@ -492,7 +561,7 @@ def skipped_report(db):
     return lines + [f"skipped total: {sum(counts.values())}"]
 
 
-def build(repo, out, ref="proposals"):
+def build(repo, out, ref="proposals", router_runs_ref=None):
     if os.path.exists(out):
         os.remove(out)
     db = sqlite3.connect(out)
@@ -507,6 +576,7 @@ def build(repo, out, ref="proposals"):
     ingest_authors(db, repo)
     ingest_lineage(db, repo)
     ingest_compositions(db, repo)
+    ingest_experiments(db, repo, router_runs_ref)
     derive_edges(db)
     derive_status(db)
     db.commit()
@@ -517,11 +587,12 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("repo")
     p.add_argument("--proposals-ref", default="proposals")
+    p.add_argument("--router-runs-ref", default=None)
     p.add_argument("--out", default="store/forge.db")
     a = p.parse_args()
-    db = build(a.repo, a.out, a.proposals_ref)
+    db = build(a.repo, a.out, a.proposals_ref, a.router_runs_ref)
     for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts",
-              "research_cards", "author_cards", "contributions", "edges"):
+              "research_cards", "author_cards", "contributions", "experiments", "edges"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
     for line in skipped_report(db):
         print(line)

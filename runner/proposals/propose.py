@@ -68,11 +68,14 @@ def store_context(task):
     """Queue P5d/P11: concise dev-only complementarity summary from store/ (never reads test splits)."""
     import glob, importlib.util, sqlite3
     try:
+        code_root = os.path.dirname(os.path.dirname(HERE))
         db_path = os.path.join(ROOT, "store", "forge.db")
+        sq_path = os.path.join(ROOT, "store", "query.py")
+        if not os.path.isfile(sq_path):
+            sq_path = os.path.join(code_root, "store", "query.py")
         if os.path.isfile(db_path):
             db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
             close_db = True
-            sq_path = os.path.join(ROOT, "store", "query.py")
             spec = importlib.util.spec_from_file_location("_propose_store_query", sq_path)
             SQ = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(SQ)
@@ -84,7 +87,8 @@ def store_context(task):
             if not dev_files:
                 return ""
             sb_path = os.path.join(ROOT, "store", "build.py")
-            sq_path = os.path.join(ROOT, "store", "query.py")
+            if not os.path.isfile(sb_path):
+                sb_path = os.path.join(code_root, "store", "build.py")
             if not (os.path.isfile(sb_path) and os.path.isfile(sq_path)):
                 return ""
             spec_b = importlib.util.spec_from_file_location("_propose_store_build", sb_path)
@@ -96,6 +100,10 @@ def store_context(task):
             db = sqlite3.connect(":memory:")
             close_db = True
             db.executescript(SB.SCHEMA)
+            if hasattr(SB, "ingest_lineage"):
+                SB.ingest_lineage(db, ROOT)
+            if hasattr(SB, "ingest_compositions"):
+                SB.ingest_compositions(db, ROOT)
             for f in dev_files:
                 try:
                     r = json.load(open(f, encoding="utf-8"))
@@ -122,6 +130,14 @@ def store_context(task):
                     )
         try:
             w = SQ.wins(db).get(f"task:{task} dev")
+            part_names = {p["part"] for p in (w or {}).get("parts") or []}
+            lin_rows = db.execute(
+                "select src, rel, dst, source from edges where rel in ('distilled_into', 'composed_of') order by rel, src, dst"
+            ).fetchall()
+            rel_edges = [
+                (s, r, d, src_f) for s, r, d, src_f in lin_rows
+                if f"/{task}/" in str(src_f or "") or s in part_names or d in part_names
+            ]
         finally:
             if close_db:
                 db.close()
@@ -137,6 +153,12 @@ def store_context(task):
             lines.append(
                 f"- {p['part'].removeprefix('part:')}: mean={p['mean']:.4f}, Ir/item={ir}, unique_wins={p['only_it_right']}"
             )
+        if rel_edges:
+            lines.append("Known distilled & composed parts on this task (from store/ lineage):")
+            for s, r, d, src_f in rel_edges[:6]:
+                lines.append(
+                    f"- {s.removeprefix('part:')} --{r}--> {d.removeprefix('part:')} ({src_f})"
+                )
         return "\n".join(lines)
     except Exception:
         return ""

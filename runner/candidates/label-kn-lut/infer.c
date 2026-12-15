@@ -8,7 +8,7 @@
 static unsigned char *slurp(const char *p, long *n) {
     FILE *f = fopen(p, "rb");
     if (!f) { perror(p); exit(3); }
-    fseek(f, 0, SEEK_END); *n = ftell(f); fseek(f, 0, SEEK_SET);
+    if (fseek(f, 0, SEEK_END) != 0 || (*n = ftell(f)) < 0 || fseek(f, 0, SEEK_SET) != 0) { perror(p); exit(3); }
     unsigned char *b = malloc(*n ? (size_t)*n : 1);
     if (!b) { fprintf(stderr, "oom %s\n", p); exit(3); }
     if (*n && fread(b, 1, (size_t)*n, f) != (size_t)*n) { fprintf(stderr, "short read %s\n", p); exit(3); }

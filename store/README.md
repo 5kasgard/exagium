@@ -15,24 +15,26 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
 - **First test (P11):** one query answers "which part wins on which items of which task, at what cost". It does;
   first reading in the README's Progress table (2026-12-02). Any-part-right is a ceiling, not a result.
 - **Ledger (P11 layer 2):** `ledger/entries/*.json` become `ledger_entries` (plans, verdicts, orphans); a verdict's
-  `plan.seq` links it to its plan. `forecasts` holds only forecasts the ledger states in a plan's prose
-  ("forecasts m near X [and outcome N]"; the ledger has no structured forecast field), joined to the verdict's outcome and
-  the `m=` value in its notes. Today that is one forecast (plan 9), so no calibration claim is possible yet. Malformed,
-  unknown-kind and dangling-verdict entries go to `skipped`.
+  `plan.seq` links it to its plan. `forecasts` reads structured `body.forecast` (`value`, optional `predicted_outcome`,
+  `metric`) and verdict `body.actual`, falling back to prose (`forecasts m near X` / `m=`) for older entries (`000009.json`).
+  Malformed, unknown-kind and dangling-verdict entries go to `skipped`.
 - **Research cards:** `research/cards/*.md` become `research_cards` (id, title, maker, judged-by-Claude flag, claim count,
   dropped claims, sources read, distinct URLs, queue items named in the text). Cards carry no date, so none is stored. No
   card names a queue item (P-number) today; the id (Q73, R11) is a question id, linked as `card -> informs -> queue:ID`.
   Cards without the header, or whose header id differs from the file name, go to `skipped`.
 - **Edges:** `edges(src, rel, dst, source, recorded_at)` holds every `edge` row plus `part evaluates task` (from measures),
   `verdict grades plan`, `plan graded_by verdict`, `orphan attests plan`, `card informs queue/item`,
-  `author authored|verified|integrated target`, `teacher distilled_into student` / `student derived_from teacher`
-  (from `distill/*/lineage.json` and `runner/candidates/*/lineage.json`), and `part composed_of stage` / `stage composed_into part`
-  (from `compose/*/lineage.json`). `recorded_at` is the ledger entry's
-  `written_at`, contribution's `finished_at`, or lineage `recorded_at`, null where absent. Graph views (P21) read this table.
+  `author authored|verified|integrated target`, `exp:<name> measured_in run:<id>`, `teacher distilled_into student` /
+  `student derived_from teacher` (from `distill/*/lineage.json` and `runner/candidates/*/lineage.json`), and
+  `part composed_of stage` / `stage composed_into part` (from `compose/*/lineage.json`). `recorded_at` is the ledger
+  entry's `written_at`, contribution's `finished_at`, experiment's `finished`, or lineage `recorded_at`, null where absent.
+  Graph views (P21) read this table.
+- **Experiments:** `origin/router-runs:experiments/*/*/verdict.json` becomes `experiments` (`name`, `run_id`, `verdict`, `why`,
+  `started`, `finished`, `file_commit`, `content_sha256`, `file`) and `exp:<name> -> measured_in -> run:<id>` edges.
 - **Authors:** `authors/cards/*.json` become `author_cards` (`author:<slug>`, `model` or `null`, `provider`, `kind`,
   `harnesses`, `roles`, `first_seen`, `source`) and `authors/log/*.json` become `contributions` (with `session_ref`,
   `context_segment`, `via_account`, and `attribution_source`) plus typed `authored`, `verified`, and `integrated`
   edges. Invalid cards, logs, unknown `attribution_source` values, or references to unknown author cards go to
   `skipped`.
-- **Not yet:** experiment results (`experiments/`), router benches, per-item scores of proposals (not kept on the proposals
-  branch), calibration over forecasts (too few), structured forecast fields in the ledger.
+- **Not yet:** router prose benchmarks (`router/bench*`), calibration over forecasts (too few forecasts so far),
+  and per-call actor ingestion from `worker-runs:ledger/calls.jsonl` (S1-11).

@@ -1554,5 +1554,99 @@ from compose.test_compose import (  # noqa: E402, F401
 )
 
 
+class TestSelectorNonstationaryReplay(unittest.TestCase):
+    def _base_result(self):
+        return {
+            "total_calls": 1500,
+            "joined_worker_runs": 200,
+            "closed_loop_ok": True,
+            "slots": {
+                "coder": {
+                    "paired_rounds": 150,
+                    "verified_pass": {
+                        "static": {"pass_rate": 0.40, "cap_share_per_pass": 0.050, "usd_per_pass": 0.010},
+                        "stationary_ts": {"pass_rate": 0.41, "cap_share_per_pass": 0.025, "usd_per_pass": 0.005},
+                        "discounted_multifactor_ts": {"pass_rate": 0.41, "cap_share_per_pass": 0.022, "usd_per_pass": 0.004},
+                    },
+                },
+                "coder_dec13": {"paired_rounds": 30},
+                "reader": {
+                    "paired_rounds": 70,
+                    "verified_pass": {
+                        "static": {"pass_rate": 0.50, "cap_share_per_pass": 0.100, "usd_per_pass": 0.0},
+                        "stationary_ts": {"pass_rate": 0.50, "cap_share_per_pass": 0.045, "usd_per_pass": 0.0},
+                        "discounted_multifactor_ts": {"pass_rate": 0.51, "cap_share_per_pass": 0.040, "usd_per_pass": 0.0},
+                    },
+                },
+            },
+            "outage_stress": {
+                "stationary_ts": {"outage_wasted_primary_calls": 30.0, "recovery_primary_share": 0.80},
+                "discounted_multifactor_ts": {"outage_wasted_primary_calls": 5.0, "recovery_primary_share": 0.60},
+            },
+        }
+
+    def test_plan_and_rule_verdicts(self):
+        import selector_nonstationary_replay as R
+        self.assertIn("Question", R.PLAN)
+        self.assertEqual(R.rule({"error": "boom"})["verdict"], "invalid")
+        bad = self._base_result(); bad["closed_loop_ok"] = False
+        self.assertEqual(R.rule(bad)["verdict"], "invalid")
+        bad2 = self._base_result(); bad2["slots"]["coder_dec13"]["paired_rounds"] = 5
+        self.assertEqual(R.rule(bad2)["verdict"], "invalid")
+
+        self.assertEqual(R.rule(self._base_result())["verdict"], "holds")
+
+        fail_wasted = self._base_result()
+        fail_wasted["outage_stress"]["discounted_multifactor_ts"]["outage_wasted_primary_calls"] = 25.0
+        self.assertEqual(R.rule(fail_wasted)["verdict"], "fails")
+
+        fail_rec = self._base_result()
+        fail_rec["outage_stress"]["discounted_multifactor_ts"]["recovery_primary_share"] = 0.10
+        self.assertEqual(R.rule(fail_rec)["verdict"], "fails")
+
+    def test_offline_fixture_run_and_rule(self):
+        import selector_nonstationary_replay as R
+        items, calls, rid = [], [], 910000
+        for i in range(120):
+            r_ds, r_nv = rid, rid + 1; rid += 2
+            day = "2026-12-01" if i < 90 else "2026-12-14"
+            t0 = f"{day}T{i // 60:02d}:{i % 60:02d}:00Z"
+            t1 = f"{day}T{i // 60:02d}:{i % 60:02d}:01Z"
+            ds_ok = (i % 3 != 0)
+            items.append({"id": f"K{i+1}", "status": "done", "runs": [{"outcome": "pr" if ds_ok else "failed", "worker": f"worker-{r_ds}"}]})
+            items.append({"id": f"K{i+500}", "status": "done", "runs": [{"outcome": "pr", "worker": f"worker-{r_nv}"}]})
+            calls.append({"t": t0, "run": f"worker-{r_ds}", "engine": "openrouter_paid", "model": "deepseek/deepseek-v4.1-flash-1017",
+                          "ok": ds_ok, "status": 200 if ds_ok else 403, "latency_s": 25.0, "usage": {"cost": 0.005, "total_tokens": 100}})
+            calls.append({"t": t1, "run": f"worker-{r_nv}", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b",
+                          "ok": True, "status": 200, "latency_s": 12.0, "usage": {"total_tokens": 100}})
+        for i in range(60):
+            r_cf, r_nv = rid, rid + 1; rid += 2
+            t0 = f"2026-12-02T{i // 60:02d}:{i % 60:02d}:00Z"
+            t1 = f"2026-12-02T{i // 60:02d}:{i % 60:02d}:01Z"
+            cf_ok = (i % 2 == 0)
+            items.append({"id": f"R{i+1}", "status": "done", "runs": [{"outcome": "pr" if cf_ok else "no_claims", "worker": f"worker-{r_cf}"}]})
+            items.append({"id": f"R{i+500}", "status": "done", "runs": [{"outcome": "pr", "worker": f"worker-{r_nv}"}]})
+            calls.append({"t": t0, "run": f"worker-{r_cf}", "engine": "cloudflare", "model": "@cf/openai/gpt-oss-120b",
+                          "ok": cf_ok, "status": 200, "latency_s": 4.0, "usage": {"neurons": 250.0, "total_tokens": 100}})
+            calls.append({"t": t1, "run": f"worker-{r_nv}", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b",
+                          "ok": True, "status": 200, "latency_s": 10.0, "usage": {"total_tokens": 100}})
+        while len(calls) < 1050:
+            calls.append({"t": "2026-12-03T00:00:00Z", "run": "propose-1", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True})
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+            json.dump({"queue": {"items": items}, "calls": calls}, tf)
+            fpath = tf.name
+        old = os.environ.get("SELECTOR_NS_FIXTURE")
+        try:
+            os.environ["SELECTOR_NS_FIXTURE"] = fpath
+            res = R.run()
+        finally:
+            if old is None: os.environ.pop("SELECTOR_NS_FIXTURE", None)
+            else: os.environ["SELECTOR_NS_FIXTURE"] = old
+            os.unlink(fpath)
+        v = R.rule(res)
+        self.assertEqual(v["verdict"], "holds", v)
+        self.assertTrue(res["closed_loop_ok"])
+
+
 if __name__ == "__main__":
     unittest.main()
