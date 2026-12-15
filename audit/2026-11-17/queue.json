@@ -52473,7 +52473,7 @@
    "id": "R158",
    "title": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null ",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K252",
    "generated_at": "2026-12-15T18:43:07Z",
@@ -52539,16 +52539,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49620147578",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49620147578",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written"
+     ],
+     "worker": "worker-49620147578",
+     "at": "2026-12-15T18:56:19Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "87b362b483e5ac89",
-   "work_types_at": "2026-12-15T18:43:24Z",
-   "claimed_by": "worker-49620147578",
-   "claimed_at": "2026-12-15T18:52:39Z",
-   "lease_until": "2026-12-15T20:52:39Z"
+   "work_types_at": "2026-12-15T18:43:24Z"
   }
  ],
  "batches": [
