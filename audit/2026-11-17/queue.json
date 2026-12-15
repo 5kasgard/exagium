@@ -52787,7 +52787,7 @@
    "id": "K255",
    "title": "Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-15T23:40:03Z",
@@ -52831,16 +52831,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49676040500",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49676040500",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The change adds parked_reason but does not modify parked_at or the report’s parked counts to call parked_reason as the item requires."
+     ],
+     "worker": "worker-49676040500",
+     "at": "2026-12-15T23:59:33Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "7b12f20ebdd18104",
-   "work_types_at": "2026-12-15T23:40:13Z",
-   "claimed_by": "worker-49676040500",
-   "claimed_at": "2026-12-15T23:40:50Z",
-   "lease_until": "2026-12-16T01:40:50Z"
+   "work_types_at": "2026-12-15T23:40:13Z"
   }
  ],
  "batches": [
