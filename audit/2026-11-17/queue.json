@@ -52126,7 +52126,7 @@
    "id": "K253",
    "title": "Shadow scheduler: pure watchdog staleness alert",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52153,7 +52153,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-15T17:43:56Z",
+     "worker": "generator-run49605659445",
+     "result": "decision model p=0.986; controls 0.999/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [

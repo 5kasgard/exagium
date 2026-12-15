@@ -155,6 +155,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K250 | B3 | worker/test_worker.py |
 | Q101 | - | K251 | B3 | worker/test_worker.py |
 | Q101 | - | K252 | B3 | worker/test_worker.py |
+| Q101 | - | K253 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -171,13 +172,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K250 | B3 |  | minor | high | fix | P42 step 1c: pure counter of measured results that beat the best-known bar, for the aim score's (d) term | In worker/aim.py add a pure function beat_count(results, bar) that takes a list of result dicts, each with a numeric 'score' and a 'kind', and a dict bar {kind: best_known_score}, and returns {kind: number of results whose score beats bar[kind]} for every kind in bar, with 0 for kinds with no results. Do no file I/O. Add a test class in worker/test_worker.py: with results [{'kind':'sat','score':0.9}, {'kind':'sat','score':0.5}] and bar {'sat': 0.8, 'lean': 0.7}, beat_count returns {'sat': 1, 'lean': 0}. | queue P42; worker/split.py |
 | K251 | B3 |  | minor | high | fix | Shadow scheduler: pure adoption-rule scorer for due times vs. GitHub starts | In worker/shadow_sched.py add adopt_rule(due_list, starts, met_min=2, late_min=10) that uses lateness_min and late_slots to return {"n": len(due_list), "met": fraction of slots with |lateness| <= met_min, "late": fraction with lateness > late_min or never started, "adopt": met >= 0.95 and late >= 0.20}. Return adopt false and fractions None when due_list is empty. In worker/test_worker.py add class ShadowAdoptRule with unittest cases: all slots on time gives adopt false (late is 0); 19 of 20 met and 5 of 20 late gives adopt true; 19 of 20 met with 4 of 20 late gives adopt false; an empty list gives None values. | queue Q102; worker/split.py |
 | K252 | B3 |  | minor | high | fix | Shadow scheduler: pure reconcile step that lists slots to dispatch | In worker/shadow_sched.py add reconcile(spec, start, now, starts, grace_min=5) that takes due_times(spec, start, now) and returns the sorted due slots T (with the workflow name as the caller supplies it, so the result is a list of datetimes) whose start is missing from starts or is None, and whose time is at least grace_min before now. It is idempotent: the same inputs give the same output and no slot is returned twice. In worker/test_worker.py add class ShadowReconcile with unittest cases: a daily slot missed entirely is returned; a slot started on time is not returned; a slot still inside the grace window is not returned; calling it twice on the same inputs gives identical lists. | queue Q102; worker/split.py |
+| K253 | B3 |  | minor | high | fix | Shadow scheduler: pure watchdog staleness alert | In worker/shadow_sched.py add watchdog_stale(last_tick, now, max_gap_min=2) that returns True when last_tick is None or the whole-minute gap now minus last_tick is more than max_gap_min, using _utc for both times so naive inputs are read as UTC. In worker/test_worker.py add class ShadowWatchdog with unittest cases: a tick 1 minute ago is not stale; a tick 5 minutes ago is stale; None is stale; a naive last_tick is read as UTC and gives the same result as its aware equivalent. | queue Q102; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -308,12 +310,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K249 | B3 |  | minor | high | test | Run experiment aim_scores (P42) | Runs experiments/aim_scores.py once K248 lands; its own rule decides. (blocked by K248) | queue K248; experiments/README.md |
-| K253 | B3 |  | minor | high | fix | Shadow scheduler: pure watchdog staleness alert | In worker/shadow_sched.py add watchdog_stale(last_tick, now, max_gap_min=2) that returns True when last_tick is None or the whole-minute gap now minus last_tick is more than max_gap_min, using _utc for both times so naive inputs are read as UTC. In worker/test_worker.py add class ShadowWatchdog with unittest cases: a tick 1 minute ago is not stale; a tick 5 minutes ago is stale; None is stale; a naive last_tick is read as UTC and gives the same result as its aware equivalent. | queue Q102; worker/split.py |
 
 ## Parked (65)
 
