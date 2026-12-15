@@ -74,12 +74,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20c | B3 | Q98 | - | worker/split.py |
 | P20c | B3 | Q99 | - | worker/code_job.py, worker/tier.py |
 | P20c | B3 | Q101 | - | worker/dispatch_experiments.py, worker/gpu_route.py, worker/test_worker.py |
+| P20c | B3 | K255 | None | worker/backlog.py, worker/test_backlog.py |
 | P20d | B3 | P33 | - | worker/ledger.py |
 | P20d | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20d | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
 | P20d | B3 | Q98 | - | worker/split.py |
 | P20d | B3 | Q99 | - | worker/code_job.py, worker/tier.py |
 | P20d | B3 | Q101 | - | worker/dispatch_experiments.py, worker/gpu_route.py, worker/test_worker.py |
+| P20d | B3 | K255 | None | worker/backlog.py, worker/test_backlog.py |
 | P20e | B3 | P33 | - | .github/workflows/worker.yml, router/engines.py, worker/ledger.py |
 | P20e | B3 | P38 | - | .github/workflows/worker.yml |
 | P21 | B9 | Q86 | None | audit/2026-11-17/queue.json |
@@ -145,6 +147,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P39 | - | P43 | B8 | audit/notes/2026-12-03/split-hypotheses.md |
 | P39 | - | Q100 | - | audit/notes/2026-12-11/failure-classes.md |
 | P39 | - | Q102 | - | audit/notes/2026-12-11/scheduler-shadow.md |
+| Q86 | None | K255 | None | worker/backlog.py |
 | Q88 | None | Q92 | None | audit/findings/register.jsonl |
 | Q88 | None | Q102 | - | fabric/act |
 | Q89 | None | Q96 | - | README.md |
@@ -170,9 +173,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K255 | None |  | minor | high | fix | Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse | In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item. | queue Q86; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -305,12 +310,6 @@ No open item has a job a worker can claim.
 | K253 | B3 |  | minor | high | fix | Shadow scheduler: pure watchdog staleness alert | In worker/shadow_sched.py add watchdog_stale(last_tick, now, max_gap_min=2) that returns True when last_tick is None or the whole-minute gap now minus last_tick is more than max_gap_min, using _utc for both times so naive inputs are read as UTC. In worker/test_worker.py add class ShadowWatchdog with unittest cases: a tick 1 minute ago is not stale; a tick 5 minutes ago is stale; None is stale; a naive last_tick is read as UTC and gives the same result as its aware equivalent. | queue Q102; worker/split.py |
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K255 | None |  | minor | high | fix | Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse | In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item. | queue Q86; worker/split.py |
 
 ## Scheduled (1)
 
