@@ -482,5 +482,44 @@ class TestStagedAdaptiveAndStoreContext(unittest.TestCase):
                 propose.ROOT = old
 
 
+class TestRollingGovernor(unittest.TestCase):
+    """S1-01: rolling 1000-proposal KEEP/SWITCH governor ordered by run id."""
+
+    def test_keep_before_full_window_even_with_zero_hits(self):
+        import judge
+        rs = [{"name": f"prop-100-{k}"} for k in range(50)]
+        rv = judge.rolling_verdict(rs, set(), window=1000)
+        self.assertEqual((rv["verdict"], rv["evaluated"], rv["front_hits"]), ("KEEP", 50, 0))
+
+    def test_switch_when_trailing_window_has_zero_front_hits(self):
+        import judge
+        # Old prop-9-0 hit outside the trailing 10-proposal window must not mask a dry spell,
+        # and numeric run-id sorting must keep prop-9-0 before prop-10-0..prop-10-9.
+        rs = [{"name": f"prop-10-{k}"} for k in range(10)] + [{"name": "prop-9-0"}]
+        rv = judge.rolling_verdict(rs, {"prop-9-0"}, window=10)
+        self.assertEqual((rv["verdict"], rv["front_hits"], rv["evaluated"]), ("SWITCH", 0, 10))
+
+    def test_keep_when_trailing_window_has_front_or_bar_hit(self):
+        import judge
+        rs = [{"name": f"prop-100-{k}"} for k in range(10)]
+        self.assertEqual(judge.rolling_verdict(rs, {"prop-100-9"}, window=10)["verdict"], "KEEP")
+        rs[-1]["beats_bar"] = True
+        self.assertEqual(judge.rolling_verdict(rs, set(), window=10)["verdict"], "KEEP")
+
+    def test_board_renders_rolling_before_first_20(self):
+        import judge
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(20):
+                sub = os.path.join(d, f"prop-10-{k}")
+                os.makedirs(sub)
+                with open(os.path.join(sub, "result.json"), "w") as f:
+                    json.dump({"name": f"prop-10-{k}", "task": "text", "extracted": False, "reproduced": False,
+                               "valid": False, "beats_linear": False, "extract": "ok"}, f)
+            judge.board(d)
+            md = open(os.path.join(d, "LEADERBOARD.md")).read()
+        self.assertIn("Rolling (last 1000 proposals): 0 on the front -> KEEP", md)
+        self.assertLess(md.index("Rolling (last 1000 proposals):"), md.index("First 20:"))
+
+
 if __name__ == "__main__":
     unittest.main()

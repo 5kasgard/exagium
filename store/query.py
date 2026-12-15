@@ -162,9 +162,36 @@ def lineage(db):
     return [{"src": s, "rel": r, "dst": d, "source": src} for s, r, d, src in rows]
 
 
+def actors(db):
+    rows = db.execute(
+        "select actor, slot, pool, model, window, calls, ok_calls, verified_passes, pass_rate,"
+        " usd_total, usd_per_pass, tokens_total, latency_mean, last_at, source"
+        " from actor_measure order by window, slot, verified_passes desc, coalesce(usd_per_pass, 1e9) asc, actor asc"
+    ).fetchall()
+    keys = ("actor", "slot", "pool", "model", "window", "calls", "ok_calls", "verified_passes",
+            "pass_rate", "usd_total", "usd_per_pass", "tokens_total", "latency_mean", "last_at", "source")
+    return [dict(zip(keys, r)) for r in rows]
+
+
+def loops(db):
+    rows = db.execute(
+        "select loop, metric, value, window, status, detail, source from loop_health order by loop"
+    ).fetchall()
+    out = []
+    for lp, metric, val, win, st, det, src in rows:
+        try:
+            parsed = json.loads(det)
+        except (TypeError, ValueError):
+            parsed = det
+        out.append({"loop": lp, "metric": metric, "value": val, "window": win,
+                    "status": st, "detail": parsed, "source": src})
+    return out
+
+
 if __name__ == "__main__":
     db = sqlite3.connect(sys.argv[1] if len(sys.argv) > 1 else "store/forge.db")
     print(json.dumps({"wins": wins(db), "best_without_items": best_without_items(db), "coverage": coverage(db),
                       "ledger": ledger(db), "cards": cards(db), "authors": authors(db),
                       "experiments": experiments(db), "lineage": lineage(db),
+                      "actors": actors(db), "loops": loops(db),
                       "edges": edge_counts(db), "debt": debt(db)}, indent=1))

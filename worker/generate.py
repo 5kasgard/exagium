@@ -176,6 +176,10 @@ def run_touches(name):
     return f"router-runs:experiments/{name}/"
 
 
+def _actor():
+    return f"generator-run{os.environ.get('GITHUB_RUN_ID', 'local')}"
+
+
 def move_all(wt, ids, outcomes, ps):
     moved = []
     for k, rid in enumerate(ids):
@@ -185,11 +189,13 @@ def move_all(wt, ids, outcomes, ps):
             i = next(x for x in q["items"] if x["id"] == rid)
             if i["status"] != "proposed":
                 break
-            i["status"] = T.next_status(i["status"], outcomes[k])
+            old = i["status"]
+            new = T.next_status(old, outcomes[k])
+            i["status"] = new
             if i.get("experiment") and not i.get("touches"):   # run items born with touches [] (K71): render.py refused opening
                 i["touches"] = [run_touches(i["experiment"]["name"])]   # them, and every split run crashed (2026-11-25 idle logs)
-            i.setdefault("runs", []).append({"at": Q.iso(Q.now()), "worker": "generator-gate", "outcome": outcomes[k],
-                                             "result": f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}"})
+            Q.event(i, _actor(), outcomes[k], old, new,
+                    f"decision model p={ps[k + 2]:.3f}; controls {ps[0]:.3f}/{ps[1]:.3f}")
             Q.save(wt, q)
             if Q.commit_push(wt, f"generator gate: {rid} {outcomes[k]} -> {i['status']}"):
                 moved.append((rid, outcomes[k]))
@@ -221,9 +227,9 @@ def attach_jobs(wt, attach, outcomes, ps):
                 i["touches"] = [card]
                 i["research"] = {"question": d["question"], "queries": d["queries"]}
                 i["research_attached_at"] = Q.iso(Q.now())
-            i.setdefault("runs", []).append({"at": Q.iso(Q.now()), "worker": "generator", "outcome": None,
-                                             "result": (f"research job attached ({note})" if o == "accept" else
-                                                        f"research question not attached: {o or 'no decision'} ({note})")})
+            Q.event(i, _actor(), None, i["status"], i["status"],
+                    f"research job attached ({note})" if o == "accept" else
+                    f"research question not attached: {o or 'no decision'} ({note})")
             done.append((i["id"], o or "withheld"))
         if not done:
             return []

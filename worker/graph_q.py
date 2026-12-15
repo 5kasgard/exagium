@@ -107,6 +107,7 @@ def imports(repo):
 
 class Record:
     def __init__(self, q, findings, imp=None):
+        self.q = q
         self.items = {i["id"]: i for i in q["items"]}
         self.findings = {f["id"]: f for f in findings}
         self.imp = imp or {}
@@ -301,6 +302,14 @@ class Record:
                 out.append(f"{self.tag(i['id'])} {why}: {i['title'][:90]}")
         return out or ["nothing open needs or waits on the owner"]
 
+    def spine(self, repo=None):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from worker import spine as S
+        calls = S.load_calls(repo) if repo else []
+        return S.format_brief(S.audit(self.q, calls, repo=repo), max_bytes=2048).splitlines()
+
 
 def cap(lines, n):
     """Join lines into at most n bytes; a cut is said, never silent (an over-long line is cut, not dropped)."""
@@ -322,7 +331,7 @@ def cap(lines, n):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["item", "why", "file", "finding", "tree", "path", "orphans", "owner"])
+    ap.add_argument("cmd", choices=["item", "why", "file", "finding", "tree", "path", "orphans", "owner", "spine"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--queue-ref", default="origin/pilot/lgn-20261115")
@@ -330,13 +339,15 @@ def main(argv=None):
     ap.add_argument("--register", help="findings register.jsonl (default: next to the queue)")
     ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     a = ap.parse_args(argv)
-    need = {"item": 1, "why": 1, "file": 1, "finding": 1, "tree": 1, "path": 2, "orphans": 0, "owner": 0}[a.cmd]
+    need = {"item": 1, "why": 1, "file": 1, "finding": 1, "tree": 1, "path": 2,
+            "orphans": 0, "owner": 0, "spine": 0}[a.cmd]
     if len(a.args) != need:
         ap.error(f"{a.cmd} takes {need} argument(s)")
     q, findings = load(a.repo, a.queue_ref, a.queue_file, a.register)
     r = Record(q, findings, imports(a.repo) if a.cmd in ("file", "path") else None)
     fn = {"item": r.item, "why": r.why, "file": r.file, "finding": r.finding, "tree": r.tree, "path": r.path,
-          "orphans": r.orphans, "owner": r.owner}[a.cmd]
+          "orphans": r.orphans, "owner": r.owner,
+          "spine": lambda: r.spine(repo=os.path.abspath(a.repo))}[a.cmd]
     print(cap(fn(*a.args), a.max_bytes))
 
 

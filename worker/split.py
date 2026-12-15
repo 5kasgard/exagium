@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
 import generate as G
 import code_job as CJ
+import tier
 
 MODEL = "claude-haiku-5-5"
 MAX_PARENTS = 6   # items asked per run (about $0.0007 each); an item judged not worker-sized is skipped for RETRY_DAYS
@@ -30,6 +31,7 @@ DIRS = ("worker", "router", "runner", "tasks", "store", "facts", "transfer", "ex
 PROMPT = """Split one queue item into at most 3 small code changes, each doable by one model call that edits 1 or 2
 files (existing, or at most one new file of under 80 lines in an existing folder: the merge gate takes 80 changed lines) and keeps the tests passing. Only steps that move the item's NEXT STEP forward. If no part of the item can
 be done this way (it needs a person, money, new infrastructure or data that does not exist), reply {{"subitems": []}}.
+Only experiments/<name>.py and experiments/test_experiments.py merge without a person; when the step is a measurement, prefer an experiment.
 
 ITEM {id}: {title}
 NEXT STEP: {next}
@@ -127,8 +129,9 @@ def check(sub, lines, tests):
     exp = sub.get("experiment")
     if exp is not None and not (isinstance(exp, str) and re.fullmatch(r"[a-z0-9_]+", exp) and f"experiments/{exp}.py" in new):
         return None, "an experiment sub-item must create experiments/<name>.py"
+    lane = "auto" if all(tier.merge_allowed(p) for p in list(files) + [test]) else "owner"
     return {"title": " ".join(sub["title"].split()), "files": files, "new": new, "test": test, "context": ctx, "next": sub["next"][:1500],
-            "experiment": exp}, None
+            "experiment": exp, "lane": lane}, None
 
 
 def recently_tried(i):
@@ -273,7 +276,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                 kid = f"K{n}"; n += 1
                 q["items"].append({"id": kid, "title": s["title"], "kind": "fix", "status": "proposed", "origin": "generated",
                                    "split_from": p["id"], "generated_at": Q.iso(Q.now()),
-                                   "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"]},
+                                   "code": {"files": s["files"], "test": s["test"], "context": s["context"], "new": s["new"], "lane": s["lane"]},
                                    "touches": list(s["files"]) + [s["test"]],
                                    "next": s["next"], "refs": [f"queue {p['id']}", "worker/split.py"], "severity": "minor",
                                    "needs": "free", "cost": 0, "value": p.get("value", "medium"), "blocked_by": [],

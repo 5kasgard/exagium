@@ -171,6 +171,27 @@ def recount(rs):
     return fronts(rs)[2]
 
 
+_PROP_RE = re.compile(r"^prop-(\d+)-(\d+)$")
+
+
+def _proposal_sort_key(r):
+    name = str(r.get("name") or "")
+    m = _PROP_RE.match(name)
+    if m:
+        return (1, int(m.group(1)), int(m.group(2)), name)
+    return (0, 0, 0, name)
+
+
+def rolling_verdict(rs, front_set, window=1000):
+    """Rolling keep/switch verdict over the trailing `window` scored proposals by run id (S1-01)."""
+    ordered = sorted(rs, key=_proposal_sort_key)
+    recent = ordered[-window:] if window > 0 else []
+    hits = sum(1 for r in recent if r["name"] in front_set or bool(r.get("beats_bar")))
+    verdict = "SWITCH" if len(rs) >= window and hits == 0 else "KEEP"
+    return {"window": window, "total": len(rs), "evaluated": len(recent),
+            "front_hits": hits, "verdict": verdict}
+
+
 def board(d):
     paths = sorted(glob.glob(os.path.join(d, "*", "result.json")))
     allr = [(p, json.load(open(p))) for p in paths]
@@ -222,6 +243,9 @@ def board(d):
                   f"(front column 'provisional'): {len(prov)}.", ""]
     if pending:
         lines += [f"Not scored (scoring job failed; pending a rescore, not counted): {', '.join(pending)}.", ""]
+    rv = rolling_verdict(rs, fr)
+    lines += [f"Rolling (last {rv['window']} proposals): {rv['front_hits']} on the front -> {rv['verdict']} "
+              "(S1-01; window sourced from 13 front entries in 4,694 proposals).", ""]
     if n >= 20:
         first = rs[:20]
         kv = sum(r["valid"] for r in first)
