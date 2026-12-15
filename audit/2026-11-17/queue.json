@@ -51765,7 +51765,7 @@
    "id": "K246",
    "title": "Emit the optdigits student as straight-line C source",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-15T01:50:10Z",
@@ -51794,7 +51794,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-15T01:50:12Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.314; controls 0.997/0.002"
+    }
+   ]
   },
   {
    "id": "K247",
