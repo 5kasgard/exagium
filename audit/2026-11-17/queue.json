@@ -52167,7 +52167,7 @@
    "id": "K252",
    "title": "Shadow scheduler: pure reconcile step that lists slots to dispatch",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52234,16 +52234,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49614730287",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49614730287",
+     "edits": 0,
+     "why": [
+      "worker/test_worker.py rc 1"
+     ],
+     "worker": "worker-49614730287",
+     "at": "2026-12-15T18:36:34Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "fadb505105d36a28",
-   "work_types_at": "2026-12-15T17:44:07Z",
-   "claimed_by": "worker-49614730287",
-   "claimed_at": "2026-12-15T18:26:16Z",
-   "lease_until": "2026-12-15T20:26:16Z"
+   "work_types_at": "2026-12-15T17:44:07Z"
   },
   {
    "id": "K253",
