@@ -11,12 +11,11 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-for p in (REPO, HERE):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
 
-import provenance  # noqa: E402
 from router import slots  # noqa: E402
+from worker import provenance  # noqa: E402
 
 
 class TestProvenance(unittest.TestCase):

@@ -10,12 +10,11 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
-for _p in (_ROOT, _HERE):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
-import flowmap  # noqa: E402
 from router import selector, slots  # noqa: E402
+from worker import flowmap  # noqa: E402
 
 _PR_RE = re.compile(r"#(\d+)\b")
 _SHA_RE = re.compile(r"\bas ([0-9a-f]{7,40})\b")
