@@ -131,12 +131,39 @@ def probe(url, method):
     return code, round((time.time() - t) * 1000)
 
 
+def spine_part(q, calls=None, repo=None):
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if not os.path.isfile(os.path.join(root, "worker", "spine.py")):
+        return {"available": False}
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    try:
+        from worker import spine as S
+        r = repo or root
+        cs = S.load_calls(r) if calls is None else calls
+        rep = S.audit(q, cs, repo=r)
+        c = rep["checks"]
+        return {
+            "available": True,
+            "status": rep["status"],
+            "contradictions_total": rep["contradictions_total"],
+            "checks_ok": {k: v["ok"] for k, v in c.items()},
+            "touch_piles": c["touch_piles"]["pile_count"],
+            "max_touch_pile": c["touch_piles"]["max_pile_size"],
+            "failed_to_failed_72h": c["pool_health"]["failed_to_failed_72h"],
+            "degraded_pools": [d["pool"] for d in c["pool_health"]["degraded_pools"]],
+        }
+    except Exception as e:
+        return {"available": False, "error": str(e)[:120]}
+
+
 def main(qpath, out):
     now = datetime.now(timezone.utc)
     q = json.load(open(qpath))
     data = {"generated_at": now.isoformat()[:19] + "Z", "sources": {"queue": "audit/2026-11-17/queue.json on pilot/lgn-20261115",
             "github": "GitHub REST API (pulls, actions runs)", "services": "unauthenticated probes"}}
     data["queue"] = queue_part(q, now)
+    data["spine"] = spine_part(q)
     data["github"] = github_part(os.environ.get("GITHUB_TOKEN"), now)
     data["services"] = {}
     for name, (url, method, ok) in SERVICES.items():

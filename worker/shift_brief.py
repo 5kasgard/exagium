@@ -180,14 +180,30 @@ def _indicators_line(repo, queue):
     return "State: " + " | ".join(parts) if parts else "State: (minimal)"
 
 
+def _spine_line(repo, queue):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if not os.path.isfile(os.path.join(root, "worker", "spine.py")):
+        return ""
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    try:
+        from worker import spine as S
+        calls = S.load_calls(repo) if repo else []
+        return S.format_one_liner(S.audit(queue or {"items": []}, calls, repo=repo))
+    except Exception:
+        return ""
+
+
 def render_brief(repo, queue=None, prs=None, max_bytes=DEFAULT_MAX_BYTES):
     head = _git(repo, "rev-parse", "--short", "HEAD")
     sha = head.stdout.strip() if head.returncode == 0 else "no-git"
     now_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    sl = _spine_line(repo, queue)
     lines = [
         f"# Shift Brief ({sha} @ {now_utc})",
         _indicators_line(repo, queue),
-        "Next question: python3 -I worker/graph_q.py item|why|file|finding|tree|path|orphans ARG (<=2 KB, not the queue)",
+    ] + ([sl] if sl else []) + [
+        "Next question: python3 -I worker/graph_q.py item|why|file|finding|tree|path|orphans|spine ARG (<=2 KB, not the queue)",
         "",
         "## Top Core Items",
     ]

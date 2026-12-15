@@ -1648,5 +1648,51 @@ class TestSelectorNonstationaryReplay(unittest.TestCase):
         self.assertTrue(res["closed_loop_ok"])
 
 
+class TestSystemSpineAudit(unittest.TestCase):
+    def _ok_result(self):
+        return {
+            "inputs": {"total_calls": 12000, "queue_items": 600, "proposer_total": 5500},
+            "planted": {"caught": 3, "total": 3, "passed": True},
+            "store": {
+                "worker_runs_skipped": 0,
+                "actor_measure_all": 20,
+                "actor_measure_72h": 5,
+                "loops_present": ["loop:proposer", "loop:worker"],
+                "loops": {"loop:proposer": {"status": "KEEP", "value": 1.0}, "loop:worker": {"status": "degraded", "value": 6.8}},
+            },
+            "views": {"graph_q_bytes": 600, "graph_q_ok": True, "shift_brief_bytes": 1100, "shift_brief_ok": True, "snapshot_ok": True},
+            "joints": {"s1_01_evaluated": 1000, "s1_01_verdict": "KEEP", "s1_02_ok": True, "s1_05_ok": True},
+            "live_spine": {
+                "contradictions_total": 0,
+                "checks": {
+                    "split_tier": {"ok": True},
+                    "slots_ledger": {"ok": True},
+                    "classify_backlog": {"schema_aligned": True, "not_now_in_splitter": []},
+                    "touch_piles": {"ok": True, "pile_count": 28},
+                    "event_spine": {"ok": True},
+                },
+            },
+        }
+
+    def test_plan_and_rule_verdicts(self):
+        import system_spine_audit as A
+        self.assertIn("Question", A.PLAN)
+        self.assertEqual(A.rule({"error": "git failed"})["verdict"], "invalid")
+        low = self._ok_result(); low["inputs"]["total_calls"] = 100
+        self.assertEqual(A.rule(low)["verdict"], "invalid")
+        self.assertEqual(A.rule(self._ok_result())["verdict"], "holds")
+
+        bad_planted = self._ok_result(); bad_planted["planted"]["passed"] = False
+        self.assertEqual(A.rule(bad_planted)["verdict"], "fails")
+        bad_store = self._ok_result(); bad_store["store"]["worker_runs_skipped"] = 1
+        self.assertEqual(A.rule(bad_store)["verdict"], "fails")
+        bad_view = self._ok_result(); bad_view["views"]["shift_brief_bytes"] = 2050
+        self.assertEqual(A.rule(bad_view)["verdict"], "fails")
+        bad_joint = self._ok_result(); bad_joint["joints"]["s1_02_ok"] = False
+        self.assertEqual(A.rule(bad_joint)["verdict"], "fails")
+        bad_spine = self._ok_result(); bad_spine["live_spine"]["checks"]["slots_ledger"]["ok"] = False
+        self.assertEqual(A.rule(bad_spine)["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()

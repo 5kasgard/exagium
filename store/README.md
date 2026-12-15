@@ -36,5 +36,8 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   `context_segment`, `via_account`, and `attribution_source`) plus typed `authored`, `verified`, and `integrated`
   edges. Invalid cards, logs, unknown `attribution_source` values, or references to unknown author cards go to
   `skipped`.
-- **Not yet:** router prose benchmarks (`router/bench*`), calibration over forecasts (too few forecasts so far),
-  and per-call actor ingestion from `worker-runs:ledger/calls.jsonl` (S1-11).
+- **Actors & loops (S1-11):** `worker-runs:ledger/calls.jsonl` joined to `pilot:audit/2026-11-17/queue.json` becomes
+  `actor_measure` (all-time and trailing-72h calls, verified pass rates, USD/pass, tokens, and latency per `(actor, slot)`),
+  `actor -> fills -> slot:<slot>` edges, and `loop:worker` health in `loop_health`; `ingest_proposals` also records
+  `loop:proposer` rolling-1000 health in `loop_health`.
+- **Not yet:** router prose benchmarks (`router/bench*`) and automated calibration checks over structured forecasts.

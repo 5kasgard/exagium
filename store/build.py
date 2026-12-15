@@ -23,20 +23,29 @@ Tables
   contributions(id, started_at, finished_at, harness, session_ref, context_segment, via_account, attribution_source, summary, participants, commits, files, file)
   experiments(name, run_id, verdict, why, started, finished, file_commit, content_sha256, file)
                                                 pre-registered verdict.json records from router-runs
-  edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger, card, and author links
-                                                (part evaluates task, verdict grades plan, card informs item, author authored/verified/integrated ...)
+  actor_measure(actor, slot, pool, model, window, calls, ok_calls, verified_passes, pass_rate, usd_total, usd_per_pass, tokens_total, latency_mean, last_at, source)
+                                                all-time and trailing-72h per-(actor, slot) metrics joined to queue
+  loop_health(loop, metric, value, window, status, detail, source)
+                                                proposer rolling-1000 and worker loop health indicators
+  edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger, card, author, and actor links
+                                                (part evaluates task, verdict grades plan, card informs item, actor fills slot ...)
 Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never scored),
-evaluated (has a measure, experiment verdict, or for author nodes has a contribution link). Grow and prune rules come later, from measured spread (forge-library doc).
+evaluated (has a measure, experiment verdict, actor measurement, or for author nodes has a contribution link). Grow and prune rules come later, from measured spread (forge-library doc).
 """
 import argparse
 import base64
+from collections import defaultdict
+import datetime as dt
 import glob
+import importlib.util
 import json
 import os
 import re
 import sqlite3
 import subprocess
+import sys
 
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANE = "pure"  # every record so far: numpy train, C infer, counted instructions (runner/CONTRACT.md)
 
 # Which outside kind each Forge task is an instance of. A mapping, not a measurement (Claude, 2026-12-02);
@@ -69,8 +78,15 @@ create table contributions(id text primary key, started_at text, finished_at tex
 create table experiments(name text, run_id text, verdict text, why text, started text, finished text,
                          file_commit text, content_sha256 text, file text, primary key (name, run_id));
 create table edges(src text, rel text, dst text, source text, recorded_at text);
+create table actor_measure(actor text not null, slot text not null, pool text not null, model text not null,
+  window text not null, calls int not null, ok_calls int not null, verified_passes int not null,
+  pass_rate real, usd_total real not null, usd_per_pass real, tokens_total int not null,
+  latency_mean real, last_at text, source text not null, primary key(actor, slot, window));
+create table loop_health(loop text primary key, metric text not null, value real, window text not null,
+  status text not null, detail text not null, source text not null);
 create index edges_k on edges(rel, src, dst);
 create index item_run on item(run, task, split, idx);
+create index actor_measure_slot on actor_measure(slot, window);
 """
 
 
@@ -156,11 +172,13 @@ def ingest_proposals(db, repo, ref):
     per = [n for n in names if n.endswith("/peritem.json")]   # K125: kept by propose.yml from 2026-12-02 on
     per_blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, per)) if per else b""
     peritem = {path.split("/")[1]: r for path, r in zip(per, split_batch(per_blobs))}
+    scored_rs = []
     for path, r in zip(results, split_batch(blobs)):
         name = path.split("/")[1]
         node(db, "part:" + name, "part", kind_of(name), LANE, ref + ":" + path)
         if r.get("extract") == "not scored":  # LEADERBOARD.md: scoring job failed, pending a rescore, not counted
             db.execute("insert into skipped values (?,?)", (ref + ":" + path, "proposal not scored")); continue
+        scored_rs.append({**r, "name": r.get("name") or name})
         if not r.get("valid"):
             db.execute("insert into skipped values (?,?)", (ref + ":" + path, "proposal not valid")); continue
         db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
@@ -173,6 +191,7 @@ def ingest_proposals(db, repo, ref):
         # proposals compare item by item with each other (baselines come from the runner results' own runs)
         db.executemany("insert into item values (?,?,?,?,?,?)",
                        ((name, "part:" + name, "task:" + r["task"], "dev", i, sc) for i, sc in enumerate(items)))
+    _ingest_proposer_loop(db, ref, scored_rs)
 
 
 def unpack_peritem(p):
@@ -519,6 +538,223 @@ def ingest_experiments(db, repo, ref=None):
                    (f"exp:{name}", "measured_in", f"run:{run_id}", rel, raw.get("finished")))
 
 
+def _resolve_branch(repo, *candidates):
+    for ref in candidates:
+        if not ref:
+            continue
+        try:
+            r = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+                               check=False, capture_output=True)
+            if r.returncode == 0:
+                return ref
+        except OSError:
+            return None
+    return None
+
+
+def _show_branch_text(repo, ref, rel_path):
+    try:
+        r = subprocess.run(["git", "-C", repo, "show", f"{ref}:{rel_path}"],
+                           check=False, capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
+    except OSError:
+        return None
+
+
+def _parse_iso_ts(t):
+    if not t:
+        return 0.0
+    s = str(t).strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        return dt.datetime.fromisoformat(s).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def _load_code_module(rel_path, mod_name):
+    full = os.path.join(CODE_ROOT, rel_path)
+    if not os.path.isfile(full):
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location(mod_name, full)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+def _load_worker_spine_mods():
+    if not os.path.isfile(os.path.join(CODE_ROOT, "worker", "provenance.py")):
+        return None, None
+    if CODE_ROOT not in sys.path:
+        sys.path.insert(0, CODE_ROOT)
+    try:
+        from worker import flowmap, provenance
+        return flowmap, provenance
+    except Exception:
+        return None, None
+
+
+def _ingest_proposer_loop(db, ref, scored_rs):
+    if not scored_rs:
+        return
+    judge = _load_code_module(os.path.join("runner", "proposals", "judge.py"), "_store_judge")
+    if judge is not None:
+        front_set = judge.fronts(scored_rs)[0]
+        rv = judge.rolling_verdict(scored_rs, front_set)
+    else:
+        tail = sorted(scored_rs, key=lambda r: str(r.get("name") or ""))[-1000:]
+        hits = sum(1 for r in tail if r.get("beats_bar") or r.get("valid"))
+        verdict = "SWITCH" if len(scored_rs) >= 1000 and hits == 0 else "KEEP"
+        rv = {"window": 1000, "total": len(scored_rs), "evaluated": len(tail),
+              "front_hits": hits, "verdict": verdict}
+    src = f"{ref}:LEADERBOARD.md"
+    node(db, "loop:proposer", "loop", "proposer", None, src)
+    db.execute("insert or replace into loop_health values (?,?,?,?,?,?,?)",
+               ("loop:proposer", "rolling_front_hits_1000", float(rv["front_hits"]),
+                f"last_{rv['window']}", rv["verdict"], json.dumps(rv), src))
+
+
+def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
+    wr = worker_runs_ref if worker_runs_ref is not None else _resolve_branch(
+        repo, "worker-runs", "refs/remotes/origin/worker-runs", "origin/worker-runs"
+    )
+    if not wr:
+        return
+    calls_text = _show_branch_text(repo, wr, "ledger/calls.jsonl")
+    if calls_text is None:
+        return
+    src = f"{wr}:ledger/calls.jsonl"
+    calls = []
+    for lineno, line in enumerate(calls_text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            calls.append(json.loads(line))
+        except ValueError:
+            db.execute("insert into skipped values (?,?)", (f"{src}#line{lineno}", "malformed call record"))
+
+    pr = pilot_ref if pilot_ref is not None else _resolve_branch(
+        repo, "pilot/lgn-20261115", "refs/remotes/origin/pilot/lgn-20261115", "origin/pilot/lgn-20261115"
+    )
+    queue = {"items": []}
+    if pr:
+        qt = _show_branch_text(repo, pr, "audit/2026-11-17/queue.json")
+        if qt:
+            try:
+                queue = json.loads(qt)
+            except ValueError:
+                queue = {"items": []}
+    elif os.path.isfile(os.path.join(repo, "audit/2026-11-17/queue.json")):
+        try:
+            queue = load(os.path.join(repo, "audit/2026-11-17/queue.json"))
+        except ValueError:
+            queue = {"items": []}
+
+    flowmap, provenance = _load_worker_spine_mods()
+    if flowmap is None or provenance is None:
+        return
+
+    rid_info = {}
+    for item in queue.get("items") or []:
+        by_ev_rid = defaultdict(list)
+        for ev in item.get("runs") or []:
+            rid = flowmap.event_run_id(ev.get("worker"))
+            if rid:
+                by_ev_rid[rid].append(ev)
+        for rid, evs in by_ev_rid.items():
+            outs = [e.get("outcome") for e in evs if e.get("outcome") and e.get("outcome") != "claim"]
+            vpass = any(o in {"pr", "merged", "done"} for o in outs)
+            if rid not in rid_info or outs:
+                rid_info[rid] = {"item_id": str(item.get("id") or ""), "verified_pass": vpass}
+
+    by_run = defaultdict(list)
+    for c in calls:
+        rn = str(c.get("run") or "")
+        if rn:
+            by_run[rn].append(c)
+
+    max_ts = max((_parse_iso_ts(c.get("t")) for c in calls if c.get("t")), default=0.0)
+    cutoff_72h = max_ts - 72.0 * 3600.0
+    since_72h_day = dt.datetime.fromtimestamp(cutoff_72h, tz=dt.timezone.utc).strftime("%Y-%m-%d") if max_ts > 0 else None
+
+    for window in ("all", "72h"):
+        if window == "all":
+            wcalls = calls
+        elif max_ts > 0:
+            wcalls = [c for c in calls if _parse_iso_ts(c.get("t")) >= cutoff_72h]
+        else:
+            wcalls = []
+        agg = {}
+        for c in wcalls:
+            pool, model = str(c.get("engine") or ""), str(c.get("model") or "")
+            if not (pool and model):
+                continue
+            actor_id = f"actor:{pool}:{model}"
+            rid = flowmap.call_run_id(c.get("run"))
+            info = rid_info.get(rid) if rid else None
+            cs = by_run.get(str(c.get("run") or ""), [c])
+            slot = provenance.infer_slot(c, cs, info["item_id"] if info else "")
+            key = (actor_id, slot, pool, model)
+            rec = agg.get(key)
+            if rec is None:
+                rec = {"calls": 0, "ok": 0, "vp": 0, "usd": 0.0, "tok": 0, "lats": [], "last_at": ""}
+                agg[key] = rec
+            rec["calls"] += 1
+            ok = bool(c.get("ok"))
+            if ok:
+                rec["ok"] += 1
+            if ok and info and info["verified_pass"]:
+                rec["vp"] += 1
+            u = c.get("usage") if isinstance(c.get("usage"), dict) else {}
+            rec["usd"] += float(u.get("cost") or 0.0)
+            rec["tok"] += flowmap.call_tokens(c)
+            lat = c.get("latency_s")
+            if isinstance(lat, (int, float)) and not isinstance(lat, bool):
+                rec["lats"].append(float(lat))
+            t = str(c.get("t") or "")
+            if t > rec["last_at"]:
+                rec["last_at"] = t
+        for (actor_id, slot, pool, model), rec in agg.items():
+            n = rec["calls"]
+            vp = rec["vp"]
+            usd = round(rec["usd"], 6)
+            lat_mean = round(sum(rec["lats"]) / len(rec["lats"]), 3) if rec["lats"] else None
+            last_at = rec["last_at"] or None
+            db.execute(
+                "insert or replace into actor_measure values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (actor_id, slot, pool, model, window, n, rec["ok"], vp,
+                 round(vp / n, 6) if n else None, usd, round(usd / vp, 6) if vp else None,
+                 rec["tok"], lat_mean, last_at, src),
+            )
+            if window == "all":
+                node(db, actor_id, "actor", pool, None, src)
+                node(db, f"slot:{slot}", "slot", "routing", None, src)
+                db.execute("insert into edges values (?,?,?,?,?)",
+                           (actor_id, "fills", f"slot:{slot}", src, last_at))
+
+    fm = flowmap.summary(queue, calls)
+    tg_all = provenance.triage_loops(queue, calls)
+    tg_72 = provenance.triage_loops(queue, calls, since=since_72h_day)
+    lw_status = "degraded" if tg_72["total_pairs"] > 0 else "ok"
+    lw_detail = {
+        "calls_total": len(calls),
+        "joined_calls": fm["joined_calls"],
+        "finished_items": fm["finished_items"],
+        "loop_count": fm["loop_count"],
+        "failed_to_failed_all": tg_all["total_pairs"],
+        "failed_to_failed_72h": tg_72["total_pairs"],
+        "by_cause": tg_all["by_cause"],
+    }
+    node(db, "loop:worker", "loop", "worker", None, src)
+    db.execute("insert or replace into loop_health values (?,?,?,?,?,?,?)",
+               ("loop:worker", "calls_per_finished_item", fm["calls_per_finished_item"],
+                "all", lw_status, json.dumps(lw_detail), src))
+
+
 def derive_edges(db):
     db.execute("insert into edges select src, rel, dst, source, null from edge")
     db.execute("insert into edges select distinct part, 'evaluates', task, file, null from measure")
@@ -527,7 +763,9 @@ def derive_edges(db):
 def derive_status(db):
     db.execute("update node set status='evaluated' where id in (select part from measure)"
                " or id in (select task from measure)"
-               " or (axis='experiment' and id in (select 'exp:' || name from experiments))")
+               " or (axis='experiment' and id in (select 'exp:' || name from experiments))"
+               " or (axis='actor' and id in (select actor from actor_measure))"
+               " or (axis='loop' and id in (select loop from loop_health))")
     db.execute("update node set status='evaluated' where axis='author' and id in"
                " (select src from edges where rel in ('authored', 'verified', 'integrated'))")
     db.execute("update node set status='seeded' where status is null and axis='problem'"
@@ -545,6 +783,8 @@ def skipped_source(path, reason=""):
         return "/".join(parts[:3]) if len(parts) >= 3 else path
     if ":experiments/" in path:
         return f"router-runs ({reason})" if reason else "router-runs"
+    if ":ledger/" in path:
+        return f"worker-runs ({reason})" if reason else "worker-runs"
     if ":" in path:
         # <ref>:<proposal file> -> proposals (<reason>)
         return f"proposals ({reason})" if reason else "proposals"
@@ -561,7 +801,7 @@ def skipped_report(db):
     return lines + [f"skipped total: {sum(counts.values())}"]
 
 
-def build(repo, out, ref="proposals", router_runs_ref=None):
+def build(repo, out, ref="proposals", router_runs_ref=None, worker_runs_ref=None, pilot_ref=None):
     if os.path.exists(out):
         os.remove(out)
     db = sqlite3.connect(out)
@@ -577,6 +817,7 @@ def build(repo, out, ref="proposals", router_runs_ref=None):
     ingest_lineage(db, repo)
     ingest_compositions(db, repo)
     ingest_experiments(db, repo, router_runs_ref)
+    ingest_actors(db, repo, worker_runs_ref, pilot_ref)
     derive_edges(db)
     derive_status(db)
     db.commit()
@@ -588,11 +829,14 @@ if __name__ == "__main__":
     p.add_argument("repo")
     p.add_argument("--proposals-ref", default="proposals")
     p.add_argument("--router-runs-ref", default=None)
+    p.add_argument("--worker-runs-ref", default=None)
+    p.add_argument("--pilot-ref", default=None)
     p.add_argument("--out", default="store/forge.db")
     a = p.parse_args()
-    db = build(a.repo, a.out, a.proposals_ref, a.router_runs_ref)
+    db = build(a.repo, a.out, a.proposals_ref, a.router_runs_ref, a.worker_runs_ref, a.pilot_ref)
     for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts",
-              "research_cards", "author_cards", "contributions", "experiments", "edges"):
+              "research_cards", "author_cards", "contributions", "experiments",
+              "actor_measure", "loop_health", "edges"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
     for line in skipped_report(db):
         print(line)

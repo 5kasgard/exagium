@@ -2524,9 +2524,103 @@ class AimCardQuoteCheck(unittest.TestCase):
         self.assertEqual(aim_cards.check_quotes(card, source), [])
 
 
+class SplitLane(unittest.TestCase):
+    """S1-02: splitter sets lane='auto'|'owner' from tier.merge_allowed and propagates into code['lane']."""
+
+    def _sub(self, files, test):
+        return {
+            "title": "Tighten calibration threshold handling in evaluator",
+            "files": files,
+            "test": test,
+            "context": "Avoid false-positive promotions during offline checks.",
+            "new": False,
+            "next": f"Update {', '.join(files)} to tighten the threshold check and run {test} with unittest.",
+        }
+
+    def test_check_classifies_auto_vs_owner_lane(self):
+        import split
+        self.assertIn("merge without a person", split.PROMPT.lower())
+        auto_ok, why_a = split.check(
+            self._sub(["experiments/exp_probe.py"], "experiments/test_experiments.py"),
+            {"experiments/exp_probe.py": 40},
+            ["experiments/test_experiments.py"],
+        )
+        self.assertIsNotNone(auto_ok, why_a)
+        self.assertEqual(auto_ok["lane"], "auto")
+
+        owner_ok, why_o = split.check(
+            self._sub(["worker/helper_x.py"], "worker/test_worker.py"),
+            {"worker/helper_x.py": 40},
+            ["worker/test_worker.py"],
+        )
+        self.assertIsNotNone(owner_ok, why_o)
+        self.assertEqual(owner_ok["lane"], "owner")
+
+    def test_run_copies_lane_into_generated_code_item(self):
+        import split
+        from unittest import mock
+        parent = {
+            "id": "P900", "title": "Calibrate cascade gate threshold", "kind": "build",
+            "status": "open", "value": "high", "batch": "B3", "blocked_by": [], "touches": ["experiments/exp_probe.py"],
+            "next": "Build and run experiments/exp_probe.py on local fixture.",
+        }
+        q = {"items": [parent]}
+        reply = json.dumps({"subitems": [self._sub(["experiments/exp_probe.py"], "experiments/test_experiments.py")]})
+        with tempfile.TemporaryDirectory() as out, \
+             mock.patch.object(split.Q, "sync"), \
+             mock.patch.object(split.Q, "load", side_effect=lambda _wt: q), \
+             mock.patch.object(split.Q, "save"), \
+             mock.patch.object(split.Q, "commit_push", return_value=True), \
+             mock.patch.object(split, "repo_files", return_value=({"experiments/exp_probe.py": 40}, ["experiments/test_experiments.py"])):
+            rc = split.run(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))), out,
+                           ask=lambda _p: reply,
+                           decide_fn=lambda pairs: ([0.99, 0.01] + [0.95] * (len(pairs) - 2), None))
+        self.assertEqual(rc, 0)
+        kids = [i for i in q["items"] if i.get("split_from") == "P900"]
+        self.assertEqual(len(kids), 1)
+        self.assertEqual(kids[0]["code"]["lane"], "auto")
+
+
+class GenerateSpineEvents(unittest.TestCase):
+    """S1-05: generate.move_all and attach_jobs emit Q.event records with run id and from/to status."""
+
+    def test_move_all_records_from_to_and_run_id(self):
+        import generate as G
+        from unittest import mock
+        q = {"items": [{"id": "R901", "status": "proposed", "touches": ["research/cards/R901.md"]}]}
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "4242"}), \
+             mock.patch.object(G.Q, "sync"), \
+             mock.patch.object(G.Q, "load", lambda _wt: q), \
+             mock.patch.object(G.Q, "save"), \
+             mock.patch.object(G.Q, "commit_push", return_value=True):
+            moved = G.move_all("/tmp/unused-wt", ["R901"], ["accept"], [0.99, 0.01, 0.95])
+        self.assertEqual(moved, [("R901", "accept")])
+        ev = q["items"][0]["runs"][-1]
+        self.assertEqual((ev["from"], ev["to"], ev["outcome"]), ("proposed", "open", "accept"))
+        self.assertEqual(ev["worker"], "generator-run4242")
+
+    def test_attach_jobs_records_from_to_and_run_id(self):
+        import generate as G
+        from unittest import mock
+        item = {"id": "K902", "status": "open", "touches": ["worker/x.py"]}
+        q = {"items": [item]}
+        attach = [(0, item, {"question": "Does caching help?", "queries": ["cache latency benchmark"]})]
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "4242"}), \
+             mock.patch.object(G.Q, "sync"), \
+             mock.patch.object(G.Q, "load", lambda _wt: q), \
+             mock.patch.object(G.Q, "save"), \
+             mock.patch.object(G.Q, "commit_push", return_value=True):
+            done = G.attach_jobs("/tmp/unused-wt", attach, ["accept"], [0.99, 0.01, 0.95])
+        self.assertEqual(done, [("K902", "accept")])
+        ev = q["items"][0]["runs"][-1]
+        self.assertEqual((ev["from"], ev["to"], ev["outcome"]), ("open", "open", None))
+        self.assertEqual(ev["worker"], "generator-run4242")
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
+from worker.test_spine import TestSpine  # noqa: E402, F401
 

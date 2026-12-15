@@ -574,5 +574,93 @@ class ExperimentsAndStructuredForecasts(unittest.TestCase):
                 db.close()
 
 
+class ActorsAndLoops(unittest.TestCase):
+    """S1-11: multi-level actor_measure, loop_health, fills edges, and zero skipped debt on valid inputs."""
+
+    def test_ingest_actors_and_loops(self):
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/seeds.json", {"problems": []})
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t")
+            git(r, "config", "user.name", "t")
+            write(r, "tasks/t/card.json", {"kind": "k", "checker": "label", "baselines": ["majority"]})
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "main")
+
+            # proposals branch with 2 valid/invalid entries -> loop:proposer KEEP
+            git(r, "checkout", "-q", "--orphan", "proposals")
+            git(r, "rm", "-rqf", ".")
+            write(r, "proposals/prop-10-0/result.json", {"task": "t", "valid": True, "mean": 0.9, "se": 0.01})
+            write(r, "proposals/prop-10-1/result.json", {"task": "t", "valid": False})
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "proposals")
+
+            # pilot branch with queue items: K10 passed via run 500, K11 failed->failed loop via runs 400, 401
+            git(r, "checkout", "-q", "--orphan", "pilot/lgn-20261115")
+            git(r, "rm", "-rqf", ".")
+            write(r, "audit/2026-11-17/queue.json", {"items": [
+                {"id": "K10", "status": "done", "where": "PR #10 merged as abcdef1", "touches": ["x.py"], "runs": [
+                    {"at": "2026-12-14T10:00:00Z", "worker": "worker-run500", "outcome": "claim", "result": "claimed"},
+                    {"at": "2026-12-14T10:02:00Z", "worker": "worker-run500", "outcome": "pr", "result": "PR #10"},
+                ]},
+                {"id": "K11", "status": "open", "touches": ["y.py"], "runs": [
+                    {"at": "2026-12-14T08:00:00Z", "worker": "worker-run400", "outcome": "failed", "result": "err"},
+                    {"at": "2026-12-14T09:00:00Z", "worker": "worker-run401", "outcome": "failed", "result": "err"},
+                ]},
+            ]})
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "pilot")
+
+            # worker-runs branch with calls.jsonl (one old call >72h ago, two recent calls)
+            git(r, "checkout", "-q", "--orphan", "worker-runs")
+            git(r, "rm", "-rqf", ".")
+            calls = [
+                {"t": "2026-12-01T00:00:00Z", "engine": "openrouter", "model": "m-old:free", "ok": True, "status": 200,
+                 "latency_s": 1.0, "usage": {"total_tokens": 100, "cost": 0.0}, "run": "worker-400"},
+                {"t": "2026-12-14T10:01:00Z", "engine": "anthropic", "model": "claude-haiku-4-5-20251001", "ok": True,
+                 "status": 200, "latency_s": 2.0, "usage": {"input_tokens": 100, "output_tokens": 50, "cost": 0.01},
+                 "run": "worker-500"},
+                {"t": "2026-12-14T09:00:30Z", "engine": "anthropic", "model": "claude-haiku-4-5-20251001", "ok": False,
+                 "status": 429, "latency_s": 0.5, "usage": {"total_tokens": 0, "cost": 0.0}, "run": "worker-401"},
+            ]
+            write(r, "ledger/calls.jsonl", "\n".join(json.dumps(c) for c in calls) + "\n")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "worker-runs")
+            git(r, "checkout", "-q", "main")
+
+            db = build.build(r, os.path.join(r, "forge.db"))
+            try:
+                rows = query.actors(db)
+                wins_72 = {(row["actor"], row["window"]): row for row in rows}
+                key_all = ("actor:anthropic:claude-haiku-4-5-20251001", "all")
+                key_72 = ("actor:anthropic:claude-haiku-4-5-20251001", "72h")
+                self.assertIn(key_all, wins_72)
+                self.assertIn(key_72, wins_72)
+                self.assertEqual(wins_72[key_72]["calls"], 2)
+                self.assertEqual(wins_72[key_72]["ok_calls"], 1)
+                self.assertEqual(wins_72[key_72]["verified_passes"], 1)
+                self.assertAlmostEqual(wins_72[key_72]["pass_rate"], 0.5)
+                self.assertAlmostEqual(wins_72[key_72]["usd_per_pass"], 0.01)
+                self.assertNotIn(("actor:openrouter:m-old:free", "72h"), wins_72)
+                self.assertIn(("actor:openrouter:m-old:free", "all"), wins_72)
+
+                fills = db.execute("select src, rel, dst from edges where rel='fills' order by src").fetchall()
+                self.assertEqual(len(fills), 2)
+
+                lps = {lp["loop"]: lp for lp in query.loops(db)}
+                self.assertIn("loop:proposer", lps)
+                self.assertEqual(lps["loop:proposer"]["status"], "KEEP")
+                self.assertIn("loop:worker", lps)
+                self.assertEqual(lps["loop:worker"]["status"], "degraded")
+                self.assertEqual(lps["loop:worker"]["detail"]["failed_to_failed_all"], 1)
+
+                st = db.execute("select status from node where id='actor:anthropic:claude-haiku-4-5-20251001'").fetchone()[0]
+                self.assertEqual(st, "evaluated")
+                sk_wr = db.execute("select count(*) from skipped where path like '%worker-runs%'").fetchone()[0]
+                self.assertEqual(sk_wr, 0)
+            finally:
+                db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
