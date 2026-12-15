@@ -1,0 +1,8 @@
+FAILED: prop-49462859338-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 101, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    scores += inter_scalar[:, None]
+ValueError: operands could not be broadcast together with shapes (256,14,2) (256,1,8) (256,14,2) 
+
