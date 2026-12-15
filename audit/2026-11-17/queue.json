@@ -52550,17 +52550,18 @@
    "id": "R158",
    "title": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null ",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K252",
    "generated_at": "2026-12-15T18:43:07Z",
    "research": {
-    "question": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null start times and a configurable grace window?",
+    "question": "How do job schedulers such as Quartz, Kubernetes CronJob, or Airflow handle misfired or missed trigger times, and do they use a configurable grace or starting deadline window?",
     "queries": [
-     "idempotent scheduler reconciliation missed slots grace period",
-     "shadow scheduler reconcile due slots missing start time",
-     "cron scheduler idempotent missed occurrence grace window",
-     "deterministic task scheduler overdue slot selection algorithm"
+     "Quartz scheduler misfire instruction policies",
+     "Kubernetes CronJob startingDeadlineSeconds missed schedules",
+     "Airflow catchup missed DAG runs scheduler",
+     "idempotent job scheduler missed trigger recovery",
+     "cron missed execution catch-up window design"
     ]
    },
    "touches": [
@@ -52631,13 +52632,30 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-15T21:48:36Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read were off-topic (a financial reconciliation-break paper and an Airflow restart issue), so the original compound question should be narrowed to documented misfire and missed-run policies in named schedulers that published docs or papers can actually answer."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "87b362b483e5ac89",
-   "work_types_at": "2026-12-15T18:43:24Z"
+   "work_types_at": "2026-12-15T18:43:24Z",
+   "research_history": [
+    {
+     "question": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null start times and a configurable grace window?",
+     "queries": [
+      "idempotent scheduler reconciliation missed slots grace period",
+      "shadow scheduler reconcile due slots missing start time",
+      "cron scheduler idempotent missed occurrence grace window",
+      "deterministic task scheduler overdue slot selection algorithm"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
