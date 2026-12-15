@@ -52014,7 +52014,7 @@
    "id": "K250",
    "title": "P42 step 1c: pure counter of measured results that beat the best-known bar, for the aim score's (d) term",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52061,16 +52061,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/538",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49606120845",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-49606120845",
+     "at": "2026-12-15T17:54:05Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "24a2eb765512b22e",
-   "work_types_at": "2026-12-15T17:44:07Z",
-   "claimed_by": "worker-49606120845",
-   "claimed_at": "2026-12-15T17:44:45Z",
-   "lease_until": "2026-12-15T19:44:45Z"
+   "work_types_at": "2026-12-15T17:44:07Z"
   },
   {
    "id": "K251",
