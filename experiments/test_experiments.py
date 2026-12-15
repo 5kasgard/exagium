@@ -1360,6 +1360,21 @@ class TestAnomalyBaselineRule(unittest.TestCase):
             self.assertEqual(A.rule(dict(ok, **{k: v}))["verdict"], "fails")
         self.assertEqual(A.rule(dict(ok, pinned=False))["verdict"], "invalid")
 
+class AnomalyScaleRule(unittest.TestCase):
+    """K201: H1 = smallest (0, 64) s that holds; H2 = only an (8, 56) cell holds; else neither."""
+    def cells(self, holds):
+        return [{"s": s, "lo": lo, "hi": hi, "verdict": "holds" if (s, lo) in holds else "fails"}
+                for s in (1, 2, 3, 4) for lo, hi in ((0, 64), (8, 56))]
+
+    def test_rule(self):
+        import anomaly_scale as S
+        r = S.rule({"control": True, "cells": self.cells({(2, 0), (3, 0)})})
+        self.assertEqual((r["verdict"], r["answer"]), ("H1", 2))
+        self.assertEqual(S.rule({"control": True, "cells": self.cells({(3, 8)})})["verdict"], "H2")
+        self.assertEqual(S.rule({"control": True, "cells": self.cells(set())})["verdict"], "neither")
+        self.assertEqual(S.rule({"control": False, "cells": self.cells({(2, 0)})})["verdict"], "invalid")
+
+
 class RedoArmsRule(unittest.TestCase):
     def test_rule(self):
         import redo_arms as R
