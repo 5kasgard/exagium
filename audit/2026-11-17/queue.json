@@ -52262,7 +52262,7 @@
    "id": "K253",
    "title": "Shadow scheduler: pure watchdog staleness alert",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52298,13 +52298,24 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-15T18:37:18Z",
+     "worker": "worker-49617016158",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "7b3ebd1b471f8a09",
-   "work_types_at": "2026-12-15T17:44:07Z"
+   "work_types_at": "2026-12-15T17:44:07Z",
+   "claimed_by": "worker-49617016158",
+   "claimed_at": "2026-12-15T18:37:18Z",
+   "lease_until": "2026-12-15T20:37:18Z"
   }
  ],
  "batches": [
