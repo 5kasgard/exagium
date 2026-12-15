@@ -52173,7 +52173,7 @@
    "id": "K252",
    "title": "Shadow scheduler: pure reconcile step that lists slots to dispatch",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52190,7 +52190,7 @@
     "worker/shadow_sched.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/shadow_sched.py add reconcile(spec, start, now, starts, grace_min=5) that takes due_times(spec, start, now) and returns the sorted due slots T (with the workflow name as the caller supplies it, so the result is a list of datetimes) whose start is missing from starts or is None, and whose time is at least grace_min before now. It is idempotent: the same inputs give the same output and no slot is returned twice. In worker/test_worker.py add class ShadowReconcile with unittest cases: a daily slot missed entirely is returned; a slot started on time is not returned; a slot still inside the grace window is not returned; calling it twice on the same inputs gives identical lists.",
+   "next": "In worker/shadow_sched.py add reconcile(spec, start, now, starts, grace_min=5) that takes due_times(spec, start, now) and returns the sorted due slots T (with the workflow name as the caller supplies it, so the result is a list of datetimes) whose start is missing from starts or is None, and whose time is at least grace_min before now. It is idempotent: the same inputs give the same output and no slot is returned twice. In worker/test_worker.py add class ShadowReconcile with unittest cases: a daily slot missed entirely is returned; a slot started on time is not returned; a slot still inside the grace window is not returned; calling it twice on the same inputs gives identical lists. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q102",
     "worker/split.py"
@@ -52256,6 +52256,12 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-15T18:42:17Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
