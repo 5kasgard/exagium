@@ -1,0 +1,11 @@
+FAILED: prop-49424773654-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 225, in <module>
+    main()
+  File "/w/train.py", line 168, in main
+    params, val_acc = train_model(X_tr, y_tr, X_val, y_val, cfg, rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 139, in train_model
+    param -= lr * m_hat / (np.sqrt(v_hat) + 1e-8)
+ValueError: non-broadcastable output operand with shape (256,) doesn't match the broadcast shape (256,256)
+
