@@ -52364,6 +52364,70 @@
    },
    "work_types_key": "7b3ebd1b471f8a09",
    "work_types_at": "2026-12-15T17:44:07Z"
+  },
+  {
+   "id": "R157",
+   "title": "What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K251",
+   "generated_at": "2026-12-15T18:43:07Z",
+   "research": {
+    "question": "What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows?",
+    "queries": [
+     "task lateness threshold adoption score software scheduling",
+     "due date versus start time adherence metrics GitHub",
+     "schedule adoption rule met fraction late fraction workflow",
+     "empirical tardiness cutoffs task initiation software engineering"
+    ]
+   },
+   "touches": [
+    "research/cards/R157.md"
+   ],
+   "refs": [
+    "queue K251",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K251. Why: These searches establish whether the 0.95 met and 0.20 late thresholds align with established scheduling-adoption literature before coding the rule.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R158",
+   "title": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K252",
+   "generated_at": "2026-12-15T18:43:07Z",
+   "research": {
+    "question": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null start times and a configurable grace window?",
+    "queries": [
+     "idempotent scheduler reconciliation missed slots grace period",
+     "shadow scheduler reconcile due slots missing start time",
+     "cron scheduler idempotent missed occurrence grace window",
+     "deterministic task scheduler overdue slot selection algorithm"
+    ]
+   },
+   "touches": [
+    "research/cards/R158.md"
+   ],
+   "refs": [
+    "queue K252",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
