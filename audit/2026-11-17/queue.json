@@ -51808,7 +51808,7 @@
    "id": "K247",
    "title": "Experiment: meter and check the C student against the teacher on optdigits dev",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-15T01:50:10Z",
@@ -51839,7 +51839,15 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-15T01:50:14Z",
+     "worker": "generator-gate",
+     "outcome": "reject",
+     "result": "decision model p=0.495; controls 0.997/0.002"
+    }
+   ]
   }
  ],
  "batches": [
