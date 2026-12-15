@@ -10,6 +10,7 @@ import queue_ops as Q  # noqa: E402
 import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
+import aim_rule as AR  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2500,6 +2501,47 @@ class ReviewRepair(unittest.TestCase):
         repair_prompt = prompts[3]
         self.assertIn("X = 3", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
         self.assertNotIn("undefined_name", repair_prompt.split("YOUR PREVIOUS REPLY:")[1])
+
+
+class AimRule(unittest.TestCase):
+    """K239: pure grow/prune rule for aim scores."""
+
+    def test_grow_order_descending_by_rate_ties_by_name(self):
+        kinds = [
+            {"name": "beta", "measured_per_hour": 2.0},
+            {"name": "alpha", "measured_per_hour": 2.0},
+            {"name": "gamma", "measured_per_hour": 1.0},
+        ]
+        ordered = AR.grow_order(kinds)
+        self.assertEqual([k["name"] for k in ordered], ["alpha", "beta", "gamma"])
+
+    def test_grow_order_missing_rate_treated_as_zero(self):
+        kinds = [
+            {"name": "has_rate", "measured_per_hour": 1.0},
+            {"name": "no_rate"},
+        ]
+        ordered = AR.grow_order(kinds)
+        self.assertEqual([k["name"] for k in ordered], ["has_rate", "no_rate"])
+
+    def test_prune_status_beats_bar_stays_grow(self):
+        self.assertEqual(AR.prune_status({}, plans_after_bar=10, beat_bar=True, new_outside_evidence=False), 'grow')
+
+    def test_prune_status_below_prune_after_stays_grow(self):
+        self.assertEqual(AR.prune_status({}, plans_after_bar=4, beat_bar=False, new_outside_evidence=False), 'grow')
+
+    def test_prune_status_at_prune_after_no_beat_becomes_watch(self):
+        self.assertEqual(AR.prune_status({}, plans_after_bar=5, beat_bar=False, new_outside_evidence=False), 'watch')
+
+    def test_prune_status_above_prune_after_no_beat_is_watch(self):
+        self.assertEqual(AR.prune_status({}, plans_after_bar=7, beat_bar=False, new_outside_evidence=False), 'watch')
+
+    def test_prune_status_watch_with_new_evidence_becomes_wake(self):
+        self.assertEqual(AR.prune_status({}, plans_after_bar=5, beat_bar=False, new_outside_evidence=True), 'wake')
+
+    def test_prune_status_grow_with_new_evidence_stays_grow(self):
+        # new evidence on a growing kind does not change it to wake
+        self.assertEqual(AR.prune_status({}, plans_after_bar=3, beat_bar=False, new_outside_evidence=True), 'grow')
+        self.assertEqual(AR.prune_status({}, plans_after_bar=3, beat_bar=True, new_outside_evidence=True), 'grow')
 
 
 class AimCardQuoteCheck(unittest.TestCase):
