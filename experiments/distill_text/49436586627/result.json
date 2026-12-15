@@ -1,0 +1,180 @@
+{
+ "task": "text",
+ "split": "dev",
+ "pinned": true,
+ "train_items": 24000,
+ "dev_items": 6000,
+ "reproduce_identical": true,
+ "exact_weights_identical": true,
+ "candidate_matches_distill": true,
+ "teacher": {
+  "c_bytes": 4141,
+  "c_lines": 95,
+  "dev_acc": 0.5156666666666667,
+  "se": 0.006451802791411038,
+  "ir_n": 516081695,
+  "ir_0": 25372667,
+  "ir_per_item": 81784.838,
+  "d1mr_per_item": 77.75483333333334,
+  "dlmr_per_item": 1.1571666666666667,
+  "exact": true,
+  "stdout_identical": true,
+  "client_request_clean": true,
+  "f052_ok": true,
+  "f053_ok": true,
+  "ir_per_item_with_startup": 86013.61583333333,
+  "weights_bytes": 3833012
+ },
+ "candidates": {
+  "exact_kn_lut": {
+   "c_bytes": 5211,
+   "c_lines": 122,
+   "dev_acc": 0.5156666666666667,
+   "se": 0.006451802791411038,
+   "ir_n": 1707793,
+   "ir_0": 137241,
+   "ir_per_item": 261.75866666666667,
+   "d1mr_per_item": 2.5336666666666665,
+   "dlmr_per_item": 1.2958333333333334,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 1.0,
+   "both_right": 3094,
+   "teacher_only": 0,
+   "student_only": 0,
+   "both_wrong": 2906,
+   "ir_per_item_with_startup": 284.63216666666665,
+   "weights_bytes": 528667,
+   "distill_stats": {
+    "nc_total": 105147,
+    "nc_valid": 105147,
+    "nc_kept": 29576,
+    "n_long": 28765,
+    "tab_size": 65536,
+    "load_factor": 0.4389190673828125,
+    "weights_bytes": 528667
+   }
+  },
+  "student_kn_pruned": {
+   "c_bytes": 5211,
+   "c_lines": 122,
+   "dev_acc": 0.5141666666666667,
+   "se": 0.006452380769343405,
+   "ir_n": 1629429,
+   "ir_0": 137241,
+   "ir_per_item": 248.698,
+   "d1mr_per_item": 2.4443333333333332,
+   "dlmr_per_item": 1.2791666666666666,
+   "exact": true,
+   "stdout_identical": true,
+   "client_request_clean": true,
+   "f052_ok": true,
+   "f053_ok": true,
+   "agreement": 0.9611666666666666,
+   "both_right": 3024,
+   "teacher_only": 70,
+   "student_only": 61,
+   "both_wrong": 2845,
+   "ir_per_item_with_startup": 271.5715,
+   "weights_bytes": 528667,
+   "chosen_cfg": {
+    "max_len": 5,
+    "min_ctx_count": 2,
+    "tune_acc": 0.52375,
+    "tune_agreement": 0.96125,
+    "nc_kept": 15974,
+    "weights_bytes": 266523,
+    "order": 6,
+    "teacher_tune_acc": 0.5222916666666667,
+    "full_weights_bytes": 528667,
+    "full_nc_kept": 18483
+   },
+   "distill_stats": {
+    "nc_total": 105147,
+    "nc_valid": 65086,
+    "nc_kept": 18483,
+    "n_long": 17714,
+    "tab_size": 65536,
+    "load_factor": 0.270294189453125,
+    "weights_bytes": 528667
+   }
+  }
+ },
+ "search_table": [
+  {
+   "max_len": 4,
+   "min_ctx_count": 2,
+   "tune_acc": 0.491875,
+   "tune_agreement": 0.7420833333333333,
+   "nc_kept": 8482,
+   "weights_bytes": 135451
+  },
+  {
+   "max_len": 4,
+   "min_ctx_count": 3,
+   "tune_acc": 0.49020833333333336,
+   "tune_agreement": 0.73,
+   "nc_kept": 6712,
+   "weights_bytes": 135451
+  },
+  {
+   "max_len": 4,
+   "min_ctx_count": 5,
+   "tune_acc": 0.485,
+   "tune_agreement": 0.713125,
+   "nc_kept": 5164,
+   "weights_bytes": 135451
+  },
+  {
+   "max_len": 5,
+   "min_ctx_count": 2,
+   "tune_acc": 0.52375,
+   "tune_agreement": 0.96125,
+   "nc_kept": 15974,
+   "weights_bytes": 266523
+  },
+  {
+   "max_len": 5,
+   "min_ctx_count": 3,
+   "tune_acc": 0.5202083333333334,
+   "tune_agreement": 0.93375,
+   "nc_kept": 11826,
+   "weights_bytes": 266523
+  },
+  {
+   "max_len": 5,
+   "min_ctx_count": 5,
+   "tune_acc": 0.5139583333333333,
+   "tune_agreement": 0.8975,
+   "nc_kept": 8248,
+   "weights_bytes": 135451
+  },
+  {
+   "max_len": 5,
+   "min_ctx_count": 10,
+   "tune_acc": 0.5,
+   "tune_agreement": 0.8266666666666667,
+   "nc_kept": 5042,
+   "weights_bytes": 135451
+  }
+ ],
+ "chosen_student": {
+  "max_len": 5,
+  "min_ctx_count": 2,
+  "tune_acc": 0.52375,
+  "tune_agreement": 0.96125,
+  "nc_kept": 15974,
+  "weights_bytes": 266523,
+  "order": 6,
+  "teacher_tune_acc": 0.5222916666666667,
+  "full_weights_bytes": 528667,
+  "full_nc_kept": 18483
+ },
+ "pareto_front": [
+  "student_kn_pruned",
+  "exact_kn_lut"
+ ]
+}

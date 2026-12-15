@@ -1,0 +1,13 @@
+{
+ "name": "distill_text",
+ "plan": "Question (queue P19, zero LLM tokens, zero dev/test leakage): Can exact bottom-up DP + lossless backoff pruning + pre-built uint64 hash table / 1-2-gram LUTs (MAGIC_KNL1 in distill/text.py and runner/candidates/label-kn-lut/) replicate runner/candidates/label-kn on text dev (n=6,000) with 100% agreement (6,000/6,000) at <=0.05x its instructions/item (>=20x speedup) and <=0.25x weights bytes? Protocol: train label-kn on text train (n=24,000) -> teacher.weights.bin; distill exact_kn_lut via distill/text.py; train formal candidate runner/candidates/label-kn-lut/train.py twice to verify byte-for-byte reproducibility and exact identity with distill/text.py; select student_kn_pruned strictly on train's last-20% tuning split from (max_len, min_ctx_count) grid and refit on 100% train. Meter teacher (label-kn), exact_kn_lut (label-kn-lut/infer.c), and student_kn_pruned (distill/infer_kn_lut.c) on dev (n=6,000) via counter/count.py --reps 2. Decision rule fixed before run: invalid if DATA_PINS fail, dev_items != 6000, teacher dev_acc < 0.48, reproduce_identical is false, candidate_matches_distill is false, or any counter exact/stdout_identical/client_request_clean/F052/F053 check fails; holds iff exact_kn_lut achieves agreement == 1.0, dev_acc == teacher.dev_acc, ir_per_item <= 0.05 * teacher.ir_per_item, ir_per_item_with_startup <= 0.05 * teacher.ir_per_item_with_startup, and weights_bytes <= 0.25 * teacher.weights_bytes, AND student_kn_pruned achieves dev_acc >= teacher.dev_acc - 0.010, weights_bytes < exact_kn_lut.weights_bytes, and ir_per_item <= 0.05 * teacher.ir_per_item; fails otherwise.",
+ "file": "experiments/distill_text.py",
+ "file_commit": "9b51986c534136df9547df0a30dca2655465c133 2026-12-15T11:15:20+10:00",
+ "content_sha256": "86e9f0b67ac4bf3db16c557441fe93bb5fd25305debb0e6ec8a343e36f37f734",
+ "started": "2026-12-15T01:15:57Z",
+ "verdict": {
+  "verdict": "fails",
+  "why": "teacher acc=0.5157 ir=81784.8 ir_s=86013.6 wb=3833012; exact_kn_lut agr=1.0000 acc=0.5157 ir=261.8 (0.0032x) ir_s=284.6 (0.0033x) wb=528667 (0.138x); student_kn_pruned acc=0.5142 ir=248.7 (0.0030x) wb=528667"
+ },
+ "finished": "2026-12-15T01:17:06Z"
+}
