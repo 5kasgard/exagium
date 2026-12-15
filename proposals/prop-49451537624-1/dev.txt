@@ -1,0 +1,11 @@
+FAILED: prop-49451537624-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 153, in main
+    model.forward(X_tr[idx])
+  File "/w/train.py", line 67, in forward
+    logits = pooled @ self.fc_w.T + self.fc_b  # (N, C)
+             ~~~~~~~^~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 65 is different from 32)
+
