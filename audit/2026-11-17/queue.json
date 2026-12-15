@@ -48268,7 +48268,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48413,6 +48413,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T15:03:07Z",
+     "worker": "antigravity-plan-exec",
+     "result": "Done in PR #532 (8576fa186): worker/generate.py move_all() and attach_jobs() now record Q.event with generator-run<id> actor and explicit from/to status; verified in GenerateSpineEvents & run 49566614173.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
