@@ -1,0 +1,9 @@
+FAILED: prop-49465940048-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    grad_h = grad_pool * (h > 0)               # (B, L, D) via broadcasting? pool gradient goes to max positions only.
+             ~~~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,64) (64,16,64) 
+
