@@ -52478,7 +52478,7 @@
    "id": "R157",
    "title": "What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K251",
    "generated_at": "2026-12-15T18:43:07Z",
@@ -52543,6 +52543,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The prior queries looked for a single published lateness threshold that may not exist, so the job should instead search for the general metrics that research on schedule adherence actually reports."
+    },
+    {
+     "at": "2026-12-15T21:49:13Z",
+     "worker": "worker-49655811617",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -52560,7 +52568,10 @@
       "empirical tardiness cutoffs task initiation software engineering"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-49655811617",
+   "claimed_at": "2026-12-15T21:49:13Z",
+   "lease_until": "2026-12-15T23:49:13Z"
   },
   {
    "id": "R158",
