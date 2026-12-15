@@ -43691,7 +43691,7 @@
   {
    "id": "K201",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43830,6 +43830,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T17:39:54Z",
+     "worker": "claude-shift",
+     "result": "Worker PR #493 finished as #535 (4960316c5): rule checked against the full item, test added; K202 runs it. #493 was refused because the shift note pushed the rule past next[:1500]; fixed in #536",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
