@@ -48405,7 +48405,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48547,6 +48547,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T00:00:09Z",
+     "worker": "antigravity-plan-exec",
+     "result": "worker/flowmap.py (77 lines) + worker/test_flowmap.py landed in PR #526 (283362e55, unit run 49419906638); live run 49420883563 emits 346 B summary reporting top transition failed->failed (105 pairs, 77 loop items, 3,223 joined calls)",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
