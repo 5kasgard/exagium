@@ -149,6 +149,16 @@ def render_handoff(delta):
     return "\n".join(lines)
 
 
+def add_note(nxt, note):
+    """Append a shift note to an item's spec, once. Notes used to be prepended, which pushed K201's pre-registered
+    rule past the 1500 chars the code reviewer reads (tier.py next[:1500]; backlog.REVIEW_SEEN): PR #493 was refused
+    for a 'truncated' rule on 2026-12-11. The spec stays first; the note goes after it."""
+    nxt = nxt or ""
+    if note[:40] in nxt:
+        return nxt
+    return (nxt.rstrip() + " " + note.strip()).strip()
+
+
 def apply_queue_updates(wt, moves=None, notes=None):
     sys.path.insert(0, HERE)
     import queue_ops as Q  # noqa: E402
@@ -169,8 +179,9 @@ def apply_queue_updates(wt, moves=None, notes=None):
             for iid, prefix in notes.items():
                 if iid not in by:
                     raise ValueError(f"queue item not found for note update: {iid}")
-                if not by[iid].get("next", "").startswith(prefix[:40]):
-                    by[iid]["next"] = prefix + by[iid].get("next", "")
+                nxt = add_note(by[iid].get("next", ""), prefix)
+                if nxt != by[iid].get("next", ""):
+                    by[iid]["next"] = nxt
                     updated_notes.append(iid)
             Q.save(wt, q)
             if not updated_notes:

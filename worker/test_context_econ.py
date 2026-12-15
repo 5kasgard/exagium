@@ -148,5 +148,18 @@ class TestSessionMetrics(unittest.TestCase):
         self.assertIn("owner-declared", res["by_attribution_source"])
 
 
+class CloseoutAddNote(unittest.TestCase):
+    """Shift notes go after the spec, so the spec's first 1500 chars (what the reviewer reads) do not move."""
+
+    def test_note_goes_after_spec_and_once(self):
+        spec = "Write x.py. Rule: holds if a > b."
+        out = CO.add_note(spec, "[2026-12-16 Claude shift] reopened under #488.")
+        self.assertTrue(out.startswith(spec))
+        self.assertEqual(CO.add_note(out, "[2026-12-16 Claude shift] reopened under #488."), out)
+
+    def test_empty_spec(self):
+        self.assertEqual(CO.add_note("", "note"), "note")
+
+
 if __name__ == "__main__":
     unittest.main()
