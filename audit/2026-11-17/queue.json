@@ -51765,7 +51765,7 @@
    "id": "K246",
    "title": "Emit the optdigits student as straight-line C source",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-15T01:50:10Z",
@@ -51801,6 +51801,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.314; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-15T02:01:24Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.314; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -51808,7 +51816,7 @@
    "id": "K247",
    "title": "Experiment: meter and check the C student against the teacher on optdigits dev",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P19",
    "generated_at": "2026-12-15T01:50:10Z",
@@ -51846,6 +51854,14 @@
      "worker": "generator-gate",
      "outcome": "reject",
      "result": "decision model p=0.495; controls 0.997/0.002"
+    },
+    {
+     "at": "2026-12-15T02:01:24Z",
+     "worker": "drain-script",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.495; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
