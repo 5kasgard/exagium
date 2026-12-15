@@ -48833,7 +48833,7 @@
   {
    "id": "S1-09",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48980,6 +48980,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T00:00:13Z",
+     "worker": "antigravity-plan-exec",
+     "result": "fabric/dash/models.py in_use discovery/ranking + fabric/dash/test_models.py landed in PR #526 (283362e55, unit run 49419906638)",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
