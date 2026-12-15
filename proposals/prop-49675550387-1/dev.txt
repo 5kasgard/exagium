@@ -1,0 +1,8 @@
+FAILED: prop-49675550387-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 99, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    grad_emb[:, :, kk * EMB_DIM:(kk + 1) * EMB_DIM] += grad_cols[:, pad:-pad if pad else None, kk * EMB_DIM:(kk + 1) * EMB_DIM]
+ValueError: operands could not be broadcast together with shapes (64,16,64) (64,14,64) (64,16,64) 
+
