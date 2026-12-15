@@ -163,7 +163,7 @@ class AimScore(unittest.TestCase):
         self.assertLess(A.score(self.base(card_cost=4)), A.score(self.base(card_cost=1)))
 
 
-from test_context_econ import TestShiftBrief, TestCloseout, TestSessionMetrics  # noqa: E402, F401
+from test_context_econ import TestShiftBrief, TestCloseout, TestSessionMetrics, CloseoutAddNote  # noqa: E402, F401
 
 
 if __name__ == "__main__":
