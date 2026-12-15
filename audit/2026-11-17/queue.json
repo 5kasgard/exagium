@@ -52112,7 +52112,7 @@
    "id": "K251",
    "title": "Shadow scheduler: pure adoption-rule scorer for due times vs. GitHub starts",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52223,6 +52223,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-15T21:48:40Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
