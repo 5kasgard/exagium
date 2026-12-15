@@ -1,0 +1,12 @@
+FAILED: prop-49601412895-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    bias, emb = train_fm(X_main, y_main, k, np.random.default_rng(SEED), steps_main)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 55, in train_fm
+    e = emb[:, xb.T].transpose(1, 0, 2) # (B, d, k)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array
+
