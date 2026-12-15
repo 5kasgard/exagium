@@ -1,0 +1,55 @@
+{
+  "teacher": "part:label-kn",
+  "student": "part:label-kn-lut",
+  "rel": "distilled_into",
+  "task": "task:text",
+  "split": "dev",
+  "dev_items": 6000,
+  "experiment": "experiments/distill_text.py",
+  "run_id": "49436586627",
+  "recorded_at": "2026-12-15T01:17:06Z",
+  "verdict": "fails",
+  "verdict_note": "exact_kn_lut passes all lossless checks (1.0000 agreement, 0.0032x Ir/item, 0.138x weights_bytes); pre-registered rule failed strictly on student_kn_pruned.weights_bytes < exact_kn_lut.weights_bytes (both 528667 B after 100% train refit crossed the 32768 -> 65536 power-of-2 hash table boundary)",
+  "agreement": 1.0,
+  "dev_acc": 0.5156666666666667,
+  "teacher_dev_acc": 0.5156666666666667,
+  "ir_per_item": 261.75866666666667,
+  "teacher_ir_per_item": 81784.838,
+  "ir_ratio": 0.003201,
+  "weights_bytes": 528667,
+  "teacher_weights_bytes": 3833012,
+  "candidates": {
+    "exact_kn_lut": {
+      "agreement": 1.0,
+      "dev_acc": 0.5156666666666667,
+      "ir_per_item": 261.75866666666667,
+      "ir_per_item_with_startup": 284.63233333333335,
+      "ir_ratio": 0.003201,
+      "d1mr_per_item": 2.5338333333333334,
+      "dlmr_per_item": 1.296,
+      "weights_bytes": 528667,
+      "nc_total": 105147,
+      "nc_kept": 29576,
+      "tab_size": 65536
+    },
+    "student_kn_pruned": {
+      "chosen_cfg": {
+        "max_len": 5,
+        "min_ctx_count": 2,
+        "order": 6,
+        "tune_acc": 0.52375,
+        "tune_agreement": 0.96125,
+        "full_nc_kept": 18483,
+        "full_weights_bytes": 528667
+      },
+      "agreement": 0.9611666666666666,
+      "dev_acc": 0.5141666666666667,
+      "ir_per_item": 248.69816666666668,
+      "ir_per_item_with_startup": 271.57183333333334,
+      "ir_ratio": 0.003041,
+      "d1mr_per_item": 2.4443333333333332,
+      "dlmr_per_item": 1.279,
+      "weights_bytes": 528667
+    }
+  }
+}
