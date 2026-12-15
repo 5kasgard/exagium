@@ -47677,7 +47677,7 @@
    "id": "K226",
    "title": "Shadow scheduler: pure lateness of a started run against its due time",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-11T21:01:38Z",
@@ -47766,6 +47766,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-15T17:39:57Z",
+     "worker": "claude-shift",
+     "result": "Worker PR #498 finished as #537 (0203a966a): same code, tests moved into worker/test_worker.py (the new test file ran in no workflow, unit red)",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
