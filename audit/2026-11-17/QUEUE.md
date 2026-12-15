@@ -172,9 +172,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R157 | B3 |  | minor | high | test | What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows? | Worker job (research): literature card for K251. Why: These searches establish whether the 0.95 met and 0.20 late thresholds align with established scheduling-adoption literature before coding the rule. | queue K251; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -288,7 +290,7 @@ No open item has a job a worker can claim.
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (8)
+## Escalated (a check failed; the next tier takes it) (7)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -297,7 +299,6 @@ No open item has a job a worker can claim.
 | K251 | B3 |  | minor | high | fix | Shadow scheduler: pure adoption-rule scorer for due times vs. GitHub starts | In worker/shadow_sched.py add adopt_rule(due_list, starts, met_min=2, late_min=10) that uses lateness_min and late_slots to return {"n": len(due_list), "met": fraction of slots with |lateness| <= met_min, "late": fraction with lateness > late_min or never started, "adopt": met >= 0.95 and late >= 0.20}. Return adopt false and fractions None when due_list is empty. In worker/test_worker.py add class ShadowAdoptRule with unittest cases: all slots on time gives adopt false (late is 0); 19 of 20 met and 5 of 20 late gives adopt true; 19 of 20 met with 4 of 20 late gives adopt false; an empty list gives None values. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue Q102; worker/split.py |
 | K252 | B3 |  | minor | high | fix | Shadow scheduler: pure reconcile step that lists slots to dispatch | In worker/shadow_sched.py add reconcile(spec, start, now, starts, grace_min=5) that takes due_times(spec, start, now) and returns the sorted due slots T (with the workflow name as the caller supplies it, so the result is a list of datetimes) whose start is missing from starts or is None, and whose time is at least grace_min before now. It is idempotent: the same inputs give the same output and no slot is returned twice. In worker/test_worker.py add class ShadowReconcile with unittest cases: a daily slot missed entirely is returned; a slot started on time is not returned; a slot still inside the grace window is not returned; calling it twice on the same inputs gives identical lists. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue Q102; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
-| R157 | B3 |  | minor | high | test | What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows? | Worker job (research): literature card for K251. Why: These searches establish whether the 0.95 met and 0.20 late thresholds align with established scheduling-adoption literature before coding the rule. | queue K251; queue P27 (generator) |
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 
