@@ -52262,7 +52262,7 @@
    "id": "K253",
    "title": "Shadow scheduler: pure watchdog staleness alert",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52321,6 +52321,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-15T18:42:12Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #539 not merged: files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model: The diff adds only the requested watchdog_stale function and the four requested ShadowWatchdog test cases, with no network, secrets, deletion, subprocess, or eval, and the logic matches the item's staleness rule.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
