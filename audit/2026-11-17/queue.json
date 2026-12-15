@@ -52411,7 +52411,7 @@
    "id": "R158",
    "title": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K252",
    "generated_at": "2026-12-15T18:43:07Z",
@@ -52437,7 +52437,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-15T18:43:11Z",
+     "worker": "generator-run49617996858",
+     "result": "decision model p=0.515; controls 0.992/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
