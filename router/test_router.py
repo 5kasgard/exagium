@@ -524,7 +524,7 @@ from router.workers.test_workers import (  # noqa: E402
     TestMeasureCalls,
     TestWilsonInterval,
 )
-from router.test_select import TestSelectOrder  # noqa: E402, F401
+from router.test_selector import TestSelectOrder  # noqa: E402, F401
 from fabric.dash.test_models import TestModelsInUse  # noqa: E402, F401
 
 

@@ -12,7 +12,7 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 from compose.cascade import pareto_front  # noqa: E402
-from router import select as slot_select  # noqa: E402
+from router import selector as slot_select  # noqa: E402
 from router import slots  # noqa: E402
 from router.workers.cards import wilson_interval  # noqa: E402
 from worker import flowmap  # noqa: E402
@@ -26,7 +26,7 @@ MIN_3WAY_ROUNDS = 10
 MAX_COST_RATIO = 0.90
 
 PLAN = (
-    "Question (queue S1-10, with live S1-06 flowmap check; zero LLM calls): Does router/select.py:order(slot, "
+    "Question (queue S1-10, with live S1-06 flowmap check; zero LLM calls): Does router/selector.py:order(slot, "
     "candidates, outcomes, rng) (cascade + Thompson sampling Beta(1+passes, 1+fails) / daily_cap_share) match or "
     "exceed today's static router/slots.py chain pass rate while lowering cost per passed call when replayed on "
     "recorded origin/worker-runs:ledger/calls.jsonl joined to origin/pilot/lgn-20261115:audit/2026-11-17/queue.json "
