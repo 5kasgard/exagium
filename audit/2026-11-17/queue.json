@@ -52739,7 +52739,7 @@
    "id": "K254",
    "title": "P32 step 3 arm: pure parse tally for schema-enforced replies",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P32",
    "generated_at": "2026-12-15T23:40:03Z",
@@ -52771,7 +52771,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-15T23:40:05Z",
+     "worker": "generator-run49675790554",
+     "result": "decision model p=0.360; controls 0.996/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K255",
