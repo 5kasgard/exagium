@@ -52734,6 +52734,77 @@
      ]
     }
    ]
+  },
+  {
+   "id": "K254",
+   "title": "P32 step 3 arm: pure parse tally for schema-enforced replies",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P32",
+   "generated_at": "2026-12-15T23:40:03Z",
+   "code": {
+    "files": [
+     "worker/schema_arm.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/rerank_arm.py",
+     "router/engines.py"
+    ],
+    "new": [
+     "worker/schema_arm.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/schema_arm.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/schema_arm.py (under 80 lines) with a pure function tally(replies) that takes a list of raw reply strings and returns {\"calls\": n, \"parse_failures\": k, \"pass\": k == 0 and n >= 20}, where a reply counts as a failure when json.loads raises or the result is not a dict. Add class SchemaArm to worker/test_worker.py with unittest cases: 20 valid JSON object strings give parse_failures 0 and pass True; one 'not JSON' string among 20 gives parse_failures 1 and pass False; 19 valid replies give pass False because n < 20. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue P32",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K255",
+   "title": "Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-15T23:40:03Z",
+   "code": {
+    "files": [
+     "worker/backlog.py"
+    ],
+    "test": "worker/test_backlog.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/backlog.py",
+    "worker/test_backlog.py"
+   ],
+   "next": "In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
