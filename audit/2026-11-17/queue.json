@@ -50722,7 +50722,7 @@
    "id": "K239",
    "title": "P42 step 1b: pure grow/prune rule for the aim scores, in its own module",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-13T00:21:56Z",
@@ -50828,6 +50828,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-15T17:39:50Z",
+     "worker": "claude-shift",
+     "result": "PR #517 merged by the Claude shift (5389dd7c2): only the asked functions, not a guard path, unit green (run 49601698589)",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
