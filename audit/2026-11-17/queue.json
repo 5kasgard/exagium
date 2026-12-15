@@ -43844,7 +43844,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43870,7 +43870,17 @@
     "experiment": 0.979
    },
    "work_types_key": "7e986710d531bc4b",
-   "work_types_at": "2026-12-10T09:00:09Z"
+   "work_types_at": "2026-12-10T09:00:09Z",
+   "runs": [
+    {
+     "at": "2026-12-15T17:44:11Z",
+     "worker": "experiment-dispatch",
+     "result": "experiment anomaly_scale started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   },
   {
    "id": "Q97",
