@@ -52369,7 +52369,7 @@
    "id": "R157",
    "title": "What published thresholds for task lateness and on-time initiation are used to score adoption of scheduled work in software development workflows?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K251",
    "generated_at": "2026-12-15T18:43:07Z",
@@ -52395,7 +52395,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-15T18:43:09Z",
+     "worker": "generator-run49617996858",
+     "result": "decision model p=0.883; controls 0.992/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R158",
