@@ -52096,7 +52096,7 @@
    "id": "K251",
    "title": "Shadow scheduler: pure adoption-rule scorer for due times vs. GitHub starts",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52140,16 +52140,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49608228142",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49608228142",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The implementation and tests use a met threshold that does not match the spec's required 0.95, so the change does not fulfill the item requirements."
+     ],
+     "worker": "worker-49608228142",
+     "at": "2026-12-15T18:07:37Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "3be7d3d1acbe3c72",
-   "work_types_at": "2026-12-15T17:44:07Z",
-   "claimed_by": "worker-49608228142",
-   "claimed_at": "2026-12-15T17:56:14Z",
-   "lease_until": "2026-12-15T19:56:14Z"
+   "work_types_at": "2026-12-15T17:44:07Z"
   },
   {
    "id": "K252",
