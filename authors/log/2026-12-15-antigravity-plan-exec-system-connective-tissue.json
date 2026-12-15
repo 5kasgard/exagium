@@ -1,0 +1,56 @@
+{
+  "id": "2026-12-15-antigravity-plan-exec-system-connective-tissue",
+  "started_at": "2026-12-15T12:15:00Z",
+  "finished_at": "2026-12-15T14:46:00Z",
+  "harness": "Antigravity",
+  "session_ref": "232f3655-b972-4407-bd42-1c9c214f40f7",
+  "context_segment": "system-connective-tissue",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "Unified cross-stage connective tissue across S1-01/02/05/11, worker/spine.py, and all 3 system views (PR #532 8576fa186, unit run 49565405404): added rolling 1,000-proposal KEEP/SWITCH governor in runner/proposals/judge.py (S1-01); added tier.merge_allowed auto/owner lane tagging in worker/split.py (S1-02); migrated worker/generate.py move_all/attach_jobs to Q.event with run-id actors and explicit from/to states (S1-05); extended store/build.py & store/query.py with actor_measure (all/72h), loop_health (loop:proposer, loop:worker), and fills edges with 0 worker-runs skipped debt (S1-11); built pure cross-stage checker worker/spine.py (3/3 planted fault checks caught) wired into worker/graph_q.py spine (612 B), worker/shift_brief.py (1,064 B), and fabric/dash/snapshot.py; pre-registered live CI audit experiments/system_spine_audit.py (run 49566614173, 12,057 calls, 643 queue items, 5,567 proposals) returned verdict 'holds' (0 hard contradictions, loop:proposer=KEEP 1/1000, while surfacing 28 co-writing touch piles and loop:worker=degraded on 10 trailing-72h failed->failed pairs and openrouter_paid HTTP 403).",
+  "participants": [
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "author",
+      "targets": [
+        "item:S1-01",
+        "item:S1-02",
+        "item:S1-05",
+        "pr:532",
+        "commit:8576fa186"
+      ]
+    },
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "verifier",
+      "targets": [
+        "run:49565405404",
+        "run:49566614173",
+        "pr:532"
+      ]
+    }
+  ],
+  "commits": [
+    "8576fa186e5383efd2538ba26125a6ff989c0c1d"
+  ],
+  "files": [
+    "runner/proposals/judge.py",
+    "runner/proposals/test_proposals.py",
+    "worker/split.py",
+    "worker/generate.py",
+    "worker/test_worker.py",
+    "store/build.py",
+    "store/query.py",
+    "store/README.md",
+    "store/test_store.py",
+    "worker/spine.py",
+    "worker/test_spine.py",
+    "worker/graph_q.py",
+    "worker/shift_brief.py",
+    "fabric/dash/snapshot.py",
+    "experiments/system_spine_audit.py",
+    "experiments/test_experiments.py",
+    "README.md",
+    "authors/log/2026-12-15-antigravity-plan-exec-system-connective-tissue.json"
+  ]
+}
