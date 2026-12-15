@@ -1,6 +1,7 @@
-"""Tests for router/select.py (queue S1-10). Run: python3 -m unittest router/test_select.py"""
+"""Tests for router/selector.py (queue S1-10). Run: python3 -m unittest router/test_selector.py"""
 import os
 import random
+import subprocess
 import sys
 import unittest
 
@@ -8,14 +9,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
-from router import select as slot_select  # noqa: E402
+from router import selector as slot_select  # noqa: E402
 
 
 class TestSelectOrder(unittest.TestCase):
     def test_module_under_80_lines(self):
-        with open(os.path.join(HERE, "select.py"), encoding="utf-8") as fh:
+        with open(os.path.join(HERE, "selector.py"), encoding="utf-8") as fh:
             lines = fh.readlines()
         self.assertLess(len(lines), 80)
+
+    def test_router_dir_on_sys_path_does_not_shadow_stdlib_select(self):
+        subprocess.run(
+            [sys.executable, "-I", "-c",
+             "import sys; sys.path.insert(0, 'router'); import subprocess, select; assert hasattr(select, 'select')"],
+            cwd=REPO,
+            check=True,
+        )
 
     def test_cheaper_equal_pass_rate_goes_first(self):
         a = ("nvidia", "cheap")
