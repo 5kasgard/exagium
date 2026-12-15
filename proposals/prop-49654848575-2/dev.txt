@@ -1,0 +1,9 @@
+FAILED: prop-49654848575-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    header = struct.pack("<6i", 0x4D4C5031, d, n_ord, n_cat, E, H, C)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 6 items for packing (got 7)
+
