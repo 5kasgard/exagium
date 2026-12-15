@@ -1,0 +1,15 @@
+FAILED: prop-49434150713-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 178, in <module>
+    main()
+  File "/w/train.py", line 159, in main
+    params, acc = train_fm(X_tr, y_tr, X_val, y_val, k, lr, l2, TUNE_EPOCHS)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 114, in train_fm
+    dw0, dL, dE, _ = loss_grad(Xb, yb, w0, L, E, k, l2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 61, in loss_grad
+    emb = E[np.arange(d), X_idx.T].transpose(1, 0, 2)  # (n, d, k)
+          ~^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,256) 
+
