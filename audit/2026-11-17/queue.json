@@ -52577,7 +52577,7 @@
    "id": "R158",
    "title": "What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null ",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K252",
    "generated_at": "2026-12-15T18:43:07Z",
@@ -52665,6 +52665,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read were off-topic (a financial reconciliation-break paper and an Airflow restart issue), so the original compound question should be narrowed to documented misfire and missed-run policies in named schedulers that published docs or papers can actually answer."
+    },
+    {
+     "at": "2026-12-15T21:49:43Z",
+     "worker": "worker-49655926509",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -52682,7 +52690,10 @@
       "deterministic task scheduler overdue slot selection algorithm"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-49655926509",
+   "claimed_at": "2026-12-15T21:49:43Z",
+   "lease_until": "2026-12-15T23:49:43Z"
   }
  ],
  "batches": [
