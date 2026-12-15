@@ -1,0 +1,15 @@
+FAILED: prop-49657589214-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    emb, W, b = train_loop(emb, W, b, X[idx_train], y[idx_train], TUNE_EPOCHS, lr, l2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 75, in train_loop
+    scores, flat, emb_batch = forward(emb, W, b, Xb)
+                              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in forward
+    emb_batch = emb[np.arange(d), Xb.T].transpose(1, 0, 2)  # (batch, d, E)
+                ~~~^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,256) 
+
