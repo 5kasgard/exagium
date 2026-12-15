@@ -47932,7 +47932,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48030,6 +48030,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-15T15:03:04Z",
+     "worker": "antigravity-plan-exec",
+     "result": "Done in PR #532 (8576fa186): worker/split.py checks tier.merge_allowed in check() and sets code['lane']='auto'|'owner' + PROMPT guidance; verified in SplitLane & run 49566614173.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
