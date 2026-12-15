@@ -1,0 +1,8 @@
+FAILED: prop-49468308992-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 137, in <module>
+    main()
+  File "/w/train.py", line 98, in main
+    dconv_w[f, k, :] += df[:, None] * x_emb[:, p+k, :]
+ValueError: non-broadcastable output operand with shape (16,) doesn't match the broadcast shape (64,16)
+
