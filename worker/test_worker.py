@@ -56,6 +56,38 @@ class ShadowLateness(unittest.TestCase):
         self.assertEqual(S.late_slots([d1, d2, d3], starts), 2)
 
 
+class ShadowWatchdog(unittest.TestCase):
+    """K253: pure watchdog staleness alert."""
+
+    def t(self, hour, minute=0):
+        return dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.timezone.utc)
+
+    def test_tick_1_min_ago_not_stale(self):
+        import worker.shadow_sched as S
+        now = self.t(10, 1)
+        last = self.t(10, 0)
+        self.assertFalse(S.watchdog_stale(last, now, max_gap_min=2))
+
+    def test_tick_5_min_ago_stale(self):
+        import worker.shadow_sched as S
+        now = self.t(10, 5)
+        last = self.t(10, 0)
+        self.assertTrue(S.watchdog_stale(last, now, max_gap_min=2))
+
+    def test_none_is_stale(self):
+        import worker.shadow_sched as S
+        now = self.t(10, 0)
+        self.assertTrue(S.watchdog_stale(None, now, max_gap_min=2))
+
+    def test_naive_last_tick_read_as_utc(self):
+        import worker.shadow_sched as S
+        now = dt.datetime(2024, 1, 1, 10, 5, tzinfo=dt.timezone.utc)
+        last_aware = dt.datetime(2024, 1, 1, 10, 0, tzinfo=dt.timezone.utc)
+        last_naive = dt.datetime(2024, 1, 1, 10, 0)
+        self.assertEqual(S.watchdog_stale(last_aware, now, max_gap_min=2),
+                         S.watchdog_stale(last_naive, now, max_gap_min=2))
+
+
 class ShadowDueTimes(unittest.TestCase):
     """K222: pure due-time generator."""
 
