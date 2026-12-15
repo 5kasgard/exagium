@@ -52262,7 +52262,7 @@
    "id": "K253",
    "title": "Shadow scheduler: pure watchdog staleness alert",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52306,16 +52306,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/539",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49617016158",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-49617016158",
+     "at": "2026-12-15T18:41:20Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "7b3ebd1b471f8a09",
-   "work_types_at": "2026-12-15T17:44:07Z",
-   "claimed_by": "worker-49617016158",
-   "claimed_at": "2026-12-15T18:37:18Z",
-   "lease_until": "2026-12-15T20:37:18Z"
+   "work_types_at": "2026-12-15T17:44:07Z"
   }
  ],
  "batches": [
