@@ -51913,6 +51913,207 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K248",
+   "title": "P42 step 2 (measurement): experiment that scores the seeded and named problem kinds on evaluability, our record, and contamination",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-15T17:43:45Z",
+   "code": {
+    "files": [
+     "experiments/aim_scores.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "store/seed.py",
+     "store/query.py"
+    ],
+    "new": [
+     "experiments/aim_scores.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_scores.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/aim_scores.py. PLAN (in words): enumerate the 60 seeded kinds from store/seed.py plus Metamath, Lean, SAT, C kernels, SWE-rebench, closed-loop control, reduced-order PDE/ODE surrogates, and noisy streaming prediction. For each kind, record (b) evaluability as a fixed flag (exact or verifier checker, cost per item on free CPU or a named free accelerator), and (d) our record as the count of measured results in store/ whose score beats the best-known bar, read with store/query.py. Do not call any model. Pass rule: holds if exactly 60 seeded kinds plus the 8 named extras are present and every kind has all of (b) and (d) filled in; invalid if the seed count is not 60; fails otherwise. run() returns the per-kind dict as JSON. rule(result) returns {\"verdict\": ..., \"why\": ...}. Add to experiments/test_experiments.py a test that rule() returns 'invalid' for a result with 59 seeded kinds and 'holds' for a complete one.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K249",
+   "title": "Run experiment aim_scores (P42)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-15T17:43:45Z",
+   "experiment": {
+    "name": "aim_scores"
+   },
+   "touches": [
+    "router-runs:experiments/aim_scores/"
+   ],
+   "next": "Runs experiments/aim_scores.py once K248 lands; its own rule decides.",
+   "refs": [
+    "queue K248",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K248"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K250",
+   "title": "P42 step 1c: pure counter of measured results that beat the best-known bar, for the aim score's (d) term",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-15T17:43:45Z",
+   "code": {
+    "files": [
+     "worker/aim.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/aim_rule.py",
+     "store/query.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/aim.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/aim.py add a pure function beat_count(results, bar) that takes a list of result dicts, each with a numeric 'score' and a 'kind', and a dict bar {kind: best_known_score}, and returns {kind: number of results whose score beats bar[kind]} for every kind in bar, with 0 for kinds with no results. Do no file I/O. Add a test class in worker/test_worker.py: with results [{'kind':'sat','score':0.9}, {'kind':'sat','score':0.5}] and bar {'sat': 0.8, 'lean': 0.7}, beat_count returns {'sat': 1, 'lean': 0}.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K251",
+   "title": "Shadow scheduler: pure adoption-rule scorer for due times vs. GitHub starts",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-15T17:43:45Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/shadow_sched.py add adopt_rule(due_list, starts, met_min=2, late_min=10) that uses lateness_min and late_slots to return {\"n\": len(due_list), \"met\": fraction of slots with |lateness| <= met_min, \"late\": fraction with lateness > late_min or never started, \"adopt\": met >= 0.95 and late >= 0.20}. Return adopt false and fractions None when due_list is empty. In worker/test_worker.py add class ShadowAdoptRule with unittest cases: all slots on time gives adopt false (late is 0); 19 of 20 met and 5 of 20 late gives adopt true; 19 of 20 met with 4 of 20 late gives adopt false; an empty list gives None values.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K252",
+   "title": "Shadow scheduler: pure reconcile step that lists slots to dispatch",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-15T17:43:45Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/shadow_sched.py add reconcile(spec, start, now, starts, grace_min=5) that takes due_times(spec, start, now) and returns the sorted due slots T (with the workflow name as the caller supplies it, so the result is a list of datetimes) whose start is missing from starts or is None, and whose time is at least grace_min before now. It is idempotent: the same inputs give the same output and no slot is returned twice. In worker/test_worker.py add class ShadowReconcile with unittest cases: a daily slot missed entirely is returned; a slot started on time is not returned; a slot still inside the grace window is not returned; calling it twice on the same inputs gives identical lists.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K253",
+   "title": "Shadow scheduler: pure watchdog staleness alert",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-15T17:43:45Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/shadow_sched.py add watchdog_stale(last_tick, now, max_gap_min=2) that returns True when last_tick is None or the whole-minute gap now minus last_tick is more than max_gap_min, using _utc for both times so naive inputs are read as UTC. In worker/test_worker.py add class ShadowWatchdog with unittest cases: a tick 1 minute ago is not stale; a tick 5 minutes ago is stale; None is stale; a naive last_tick is read as UTC and gives the same result as its aware equivalent.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
