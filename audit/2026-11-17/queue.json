@@ -51966,7 +51966,7 @@
    "id": "K249",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -51988,7 +51988,17 @@
    "blocked_by": [
     "K248"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-15T17:43:59Z",
+     "worker": "generator-run49605659445",
+     "result": "decision model p=0.137; controls 0.999/0.001",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K250",
