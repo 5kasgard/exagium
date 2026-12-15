@@ -1,0 +1,13 @@
+{
+ "name": "system_spine_audit",
+ "plan": "Question (connective-tissue end-to-end audit; zero LLM calls): Does the unified system spine hold across live stage boundaries (proposals rolling governor S1-01, splitter->tier lane tagging S1-02, generator event spine S1-05, store actor_measure/loop_health ingestion S1-11, cross-stage contract checks in worker/spine.py, and all 3 views graph_q/shift_brief/snapshot <= 2048 B) over live origin/pilot/lgn-20261115, origin/worker-runs, origin/proposals, and origin/router-runs, while planted_contradiction_check() catches 3/3 planted faults? Protocol: read-only fetch/show across remote branches, build store/ in a temporary directory cleaned up after measurement, evaluate planted contradictions + live spine checks + 3 views + stage-joint smoke checks. Decision rule fixed before run: invalid if any load fails or total_calls < 1000 or queue_items < 100 or proposer_total < 1000; holds iff planted catches 3/3, worker_runs_skipped == 0 with >= 5 all / >= 1 72h actor_measure rows and both loop:proposer & loop:worker in loop_health, graph_q & shift_brief fit <= 2048 B with spine summaries and snapshot.spine available, S1-01/02/05 smoke checks pass, and live_spine shows split_tier ok, slots_ledger ok, classify_backlog schema_aligned with 0 not_now_in_splitter, touch_piles ok, and event_spine ok; fails otherwise.",
+ "file": "experiments/system_spine_audit.py",
+ "file_commit": "8576fa186e5383efd2538ba26125a6ff989c0c1d 2026-12-16T00:44:09+10:00",
+ "content_sha256": "459de5d93bd1d7eb54e8472120cd5e48811848e9462942bed35e97fe76f7ef1e",
+ "started": "2026-12-15T14:44:44Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "all connective-tissue gates passed; contradictions=0 touch_piles=28 proposer=KEEP worker=degraded"
+ },
+ "finished": "2026-12-15T14:44:54Z"
+}
