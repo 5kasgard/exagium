@@ -1,0 +1,9 @@
+FAILED: prop-49540293101-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 45, in main
+    Wb = W[xb]                    # (bsz, d, C)
+         ~^^^^
+IndexError: index 30 is out of bounds for axis 0 with size 14
+
