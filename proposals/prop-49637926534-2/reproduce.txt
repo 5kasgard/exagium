@@ -1,0 +1,8 @@
+FAILED: prop-49637926534-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 106, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    np.add.at(grad_w[c], feat_idx, grad[:, c])
+ValueError: array is not broadcastable to correct shape
+
