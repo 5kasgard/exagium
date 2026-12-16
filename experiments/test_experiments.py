@@ -407,6 +407,15 @@ class Contract(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run_one.load("../x")
 
+    def test_load_sibling_import_under_isolated_mode(self):
+        """K202 was lost twice: under python3 -I an experiment importing a sibling module crashed in load()."""
+        import subprocess
+        code = ("import sys, importlib.util as u; s = u.spec_from_file_location('r1', sys.argv[1]); m = u.module_from_spec(s); "
+                "s.loader.exec_module(m); m.load('anomaly_scale'); print('ok')")   # by path: the folder stays off sys.path
+        r = subprocess.run([sys.executable, "-I", "-c", code, os.path.abspath(run_one.__file__)],
+                           capture_output=True, text=True, cwd="/")
+        self.assertEqual(r.stdout.strip(), "ok", r.stderr[-500:])
+
 
 class GraphTruth(unittest.TestCase):
     """experiments/graph_truth.py on a small queue whose answers are known by hand (P35 truth set)."""

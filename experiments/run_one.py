@@ -12,6 +12,10 @@ def load(name):
     if not re.fullmatch(r"[a-z0-9_]+", name):
         raise SystemExit(f"bad experiment name: {name!r}")
     path = os.path.join(HERE, name + ".py")
+    # -I leaves the script's folder off sys.path, so an experiment importing a sibling (anomaly_scale -> anomaly_baseline)
+    # crashed before writing a verdict: K202 lost twice (runs 49606108924, 49696355306, ModuleNotFoundError)
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
     spec = importlib.util.spec_from_file_location(f"experiment_{name}", path)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
