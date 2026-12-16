@@ -54636,7 +54636,7 @@
    "id": "K271",
    "title": "P20e: pre-registered lanes-and-routing test harness (experiment)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54778,6 +54778,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T22:17:08Z",
+     "worker": "tier-claude-haiku-5-5-run49918556506",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
