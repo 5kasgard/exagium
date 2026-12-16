@@ -43851,7 +43851,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43926,6 +43926,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-16T17:38:27Z",
+     "worker": "experiment-run49861436509",
+     "result": "experiment anomaly_scale: invalid: rule gave no valid verdict: {'verdict': 'H1', 's': 2, 'answer': 2} (https://github.com/5kasgard/exagium/actions/runs/49861436509; router-runs experiments/anomaly_scale/49861436509)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ]
   },
