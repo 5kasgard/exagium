@@ -54984,7 +54984,7 @@
    "id": "K275",
    "title": "Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -55004,7 +55004,7 @@
     "router/slots.py",
     "router/test_router.py"
    ],
-   "next": "In router/slots.py, change the coder slot's chain so nvidia/moonshotai/kimi-k3.1-pro is first and nvidia/stepfun-ai/step-5 is second, with the existing coder fillers after them in their current order. Keep the Haiku entry from PR #547 in place, in its position after the leads, if it is already on main. Leave the code_reviewer chain unchanged: the latest re-spec says code review stays on gpt-oss-120b, which overrides the Step 5 lead in the item text, so flag that conflict in the PR description. Keep the circuit breaker in chain() working: a tripped filler still goes to the end. Add a test to router/test_router.py (SlotsChainOrder, named test_s108_coder_chain_leads) that calls chain('coder', ...) with empty outcomes and asserts the first two fillers are the Kimi and Step 5 models in that order, and that the existing fillers follow. Also assert that both lead models have entries in router/workers/cards.py DECLARED_LIMITS, so worker_guard does not refuse them before the call. If either model has no entry, the test should fail and the PR should add the entry in the same change.",
+   "next": "In router/slots.py, change the coder slot's chain so nvidia/moonshotai/kimi-k3.1-pro is first and nvidia/stepfun-ai/step-5 is second, with the existing coder fillers after them in their current order. Keep the Haiku entry from PR #547 in place, in its position after the leads, if it is already on main. Leave the code_reviewer chain unchanged: the latest re-spec says code review stays on gpt-oss-120b, which overrides the Step 5 lead in the item text, so flag that conflict in the PR description. Keep the circuit breaker in chain() working: a tripped filler still goes to the end. Add a test to router/test_router.py (SlotsChainOrder, named test_s108_coder_chain_leads) that calls chain('coder', ...) with empty outcomes and asserts the first two fillers are the Kimi and Step 5 models in that order, and that the existing fillers follow. Also assert that both lead models have entries in router/workers/cards.py DECLARED_LIMITS, so worker_guard does not refuse them before the call. If either model has no entry, the test should fail and the PR should add the entry in the same change. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue S1-08",
     "worker/split.py"
@@ -55072,6 +55072,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T22:17:10Z",
+     "worker": "tier-claude-haiku-5-5-run49918556506",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
