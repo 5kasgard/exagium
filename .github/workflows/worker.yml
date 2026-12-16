@@ -164,6 +164,11 @@ jobs:
           elif [ "$TYPE" = code ]; then python3 -I worker/code_job.py context claim/claim.json . job
           else python3 -I worker/research_job.py search claim/claim.json job; fi
           cp claim/claim.json job/
+          if git fetch -q origin pilot/lgn-20261115:refs/remotes/origin/pilot/lgn-20261115 worker-runs:refs/remotes/origin/worker-runs \
+            && git show origin/pilot/lgn-20261115:audit/2026-11-17/queue.json > "$RUNNER_TEMP/ro_queue.json" \
+            && git show origin/worker-runs:ledger/calls.jsonl > "$RUNNER_TEMP/ro_calls.jsonl"; then
+            python3 -I worker/provenance.py --queue "$RUNNER_TEMP/ro_queue.json" --calls "$RUNNER_TEMP/ro_calls.jsonl" --outcomes-out job/router_outcomes.json || echo "::warning::router_outcomes build skipped"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: bundle
@@ -195,6 +200,7 @@ jobs:
           TYPE: ${{ needs.claim.outputs.type }}
           PAID_FALLBACK: ${{ needs.claim.outputs.paid }}   # 1 when the claim reserved paid reader fallbacks (dollar-capped ledger pool)
           ROUTER_PAID_CALLS: ${{ needs.claim.outputs.paid == '1' && 'openrouter_paid:3' || '' }}   # = the claim's reservation (openrouter_paid:3:8), retries included
+          ROUTER_OUTCOMES_JSON: ${{ github.workspace }}/job/router_outcomes.json
         run: |
           if [ "$TYPE" = doc ]; then python3 -I worker/doc_job.py draft job
           elif [ "$TYPE" = code ]; then python3 -I worker/code_job.py draft job

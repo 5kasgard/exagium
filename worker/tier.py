@@ -23,6 +23,11 @@ import code_job as CJ
 MODEL = "claude-haiku-5-5"   # $0.10/$0.50 per M tokens up to 100k-token prompts (Anthropic pricing, 2026-11-20)
 
 
+def _actor():
+    rid = os.environ.get("GITHUB_RUN_ID", "").strip()
+    return f"tier-{MODEL}-run{rid}" if rid.isdigit() else f"tier-{MODEL}"
+
+
 def qualifies(run):
     """P31: one grading run over the 35-item set (5 controls, 30 reference items)."""
     agree = run.get("agree")
@@ -368,7 +373,7 @@ def drain_code(wt, ask, record):
         files = pr_files(n)
         after_files = pr_snapshot(n)
         if files is None:
-            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "defer", f"tier: PR #{n}: its files could not be read; not merged, retried next run")
+            rc = Q.move(wt, _actor(), item["id"], "defer", f"tier: PR #{n}: its files could not be read; not merged, retried next run")
             record["code_prs"].append({"id": item["id"], "pr": n, "merged": False, "why": ["files unreadable"], "rc": rc})
             continue
         if not same_reviewed_head(before, after_files):
@@ -416,15 +421,15 @@ def drain_code(wt, ask, record):
         if not ok and not conflict and not person:   # rejected on its merits: close the PR; one retry with the reason, then a smaller split
             rc = _close_and_retry(wt, item, n, why, note)
         elif ok or conflict:
-            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "confirm" if ok else "redo", note + ("; closed for a redo on today's main" if conflict else ""))
+            rc = Q.move(wt, _actor(), item["id"], "confirm" if ok else "redo", note + ("; closed for a redo on today's main" if conflict else ""))
         elif any(WG.needs_owner(f["filename"], _wf_head_text(f, reviewed_head)) for f in files):   # guards + secret-bearing workflows: owner only
-            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "escalate", "owner-only: guard-merge: " + note)   # seen whole or not: the owner reads it on GitHub
+            rc = Q.move(wt, _actor(), item["id"], "escalate", "owner-only: guard-merge: " + note)   # seen whole or not: the owner reads it on GitHub
         elif unseen:   # an approval of a diff the reviewer saw only in part is not an approval: redone smaller (S1-F017 review)
             rc = _close_and_retry(wt, item, n, why, note)
         else:   # approved, on a path the free tier may not merge: the owner merges it from the daily digest list (owner
             # 2026-12-12, S1-F017). It was held for the Claude tier (owner 2026-11-25): 23 holds in 1-11 Dec, 15 merged by
             # Claude shifts, which were cut to nightly on 2026-12-11; the PR stays open with its evidence.
-            rc = Q.move(wt, f"tier-{MODEL}", item["id"], "escalate", "owner-only: keyed-merge: " + note)
+            rc = Q.move(wt, _actor(), item["id"], "escalate", "owner-only: keyed-merge: " + note)
         record["code_prs"].append({"id": item["id"], "pr": n, "merged": ok, "why": why, "rc": rc})
 
 
@@ -433,7 +438,7 @@ def _close_and_retry(wt, item, n, why, note):
     subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
     if tier_redos(item) < MAX_REDOS:
         return _redo_with_reason(wt, item["id"], "; ".join(str(w) for w in why)[:500], note)
-    return Q.move(wt, f"tier-{MODEL}", item["id"], "resplit", note + "; parked for a smaller split")
+    return Q.move(wt, _actor(), item["id"], "resplit", note + "; parked for a smaller split")
 
 
 def defers(item):
@@ -453,7 +458,7 @@ def _defer(wt, item, n, why):
     if defers(item) + 1 >= MAX_DEFERS:   # no verdict is no approval: closed and retried, not held for the Claude tier (S1-F017)
         rc = _close_and_retry(wt, item, n, [f"{MAX_DEFERS} tier runs could not judge it ({why})"], note)
     else:
-        rc = Q.move(wt, f"tier-{MODEL}", item["id"], "defer", note + "; left for the next tier run")
+        rc = Q.move(wt, _actor(), item["id"], "defer", note + "; left for the next tier run")
     return {"id": item["id"], "pr": n, "merged": False, "why": [why], "deferred": True, "rc": rc}
 
 
@@ -466,9 +471,9 @@ def _redo_with_reason(wt, item_id, why, note):
         if it["status"] != "review":
             return 1
         it["next"] = (it.get("next", "") + f" PREVIOUS ATTEMPT REJECTED: {why}. Do the whole item, with a test, under 80 changed lines.")[:3000]
-        it["status"] = Q.T.next_status("review", "redo")
-        it.setdefault("runs", []).append({"at": Q.iso(Q.now()), "worker": f"tier-{MODEL}", "outcome": "redo",
-                                          "result": f"tier: one retry with the rejection reason in the next step: {note}"[:400]})
+        to = Q.T.next_status("review", "redo")
+        Q.event(it, _actor(), "redo", "review", to, f"tier: one retry with the rejection reason in the next step: {note}"[:400])
+        it["status"] = to
         Q.save(wt, q)
         if Q.commit_push(wt, f"tier: {item_id} redo with the rejection reason"):
             return 0
@@ -484,7 +489,7 @@ def retry_code(wt, record):
         last = (i.get("runs") or [{}])[-1]
         why = str(last.get("result") or "")[:500]   # F019 (review 2026-11-22): run records carry 'result', never 'why' - the reason was always empty
         if tier_redos(i) >= MAX_REDOS:   # parked with the reason; the splitter cuts its parent again, smaller
-            rc = Q.move(wt, f"tier-{MODEL}", i["id"], "resplit", f"tier: failed after its retry, parked for a smaller split; last: {why}")
+            rc = Q.move(wt, _actor(), i["id"], "resplit", f"tier: failed after its retry, parked for a smaller split; last: {why}")
             record.setdefault("code_retries", []).append({"id": i["id"], "escalated": True, "rc": rc}); continue
         for _ in range(Q.TRIES):
             Q.sync(wt)
@@ -493,9 +498,9 @@ def retry_code(wt, record):
             if it["status"] != "escalated":
                 break
             it["next"] = (it.get("next", "") + f" PREVIOUS ATTEMPT REJECTED: {why}. Do the whole item, with a test.")[:3000]
-            it["status"] = Q.T.next_status("escalated", "redo")
-            it.setdefault("runs", []).append({"at": Q.iso(Q.now()), "worker": f"tier-{MODEL}", "outcome": "redo",
-                                              "result": f"tier: one retry with the rejection reason in the next step: {why}"[:400]})
+            to = Q.T.next_status("escalated", "redo")
+            Q.event(it, _actor(), "redo", "escalated", to, f"tier: one retry with the rejection reason in the next step: {why}"[:400])
+            it["status"] = to
             Q.save(wt, q2)
             if Q.commit_push(wt, f"tier: {i['id']} retry with the rejection reason -> open"):
                 record.setdefault("code_retries", []).append({"id": i["id"], "redo": True})
@@ -537,9 +542,9 @@ def run(wt, out, ask=None):
             if d["decision"] == "redo":
                 rc = redo(wt, item["id"], d, note)
             elif d["decision"] == "null":
-                rc = Q.move(wt, f"tier-{MODEL}", item["id"], "solved", note)
+                rc = Q.move(wt, _actor(), item["id"], "solved", note)
             else:   # the model's "escalate": the evidence needs a keyed or paid source; that is a spend decision only if it costs money
-                rc = Q.move(wt, f"tier-{MODEL}", item["id"], "solved", note.replace(": escalate:", ": null result (source not reachable free):"))
+                rc = Q.move(wt, _actor(), item["id"], "solved", note.replace(": escalate:", ": null result (source not reachable free):"))
             record["items"].append({"id": item["id"], "decision": d, "rc": rc})
         drain_code(wt, ask, record)
         retry_code(wt, record)
@@ -563,7 +568,7 @@ def redo(wt, item_id, d, note):
         i.setdefault("research_history", []).append(dict(i["research"]))
         i["research"] = {"question": d["question"], "queries": d["queries"]}
         to = Q.T.next_status(i["status"], "redo")
-        i.setdefault("runs", []).append({"at": Q.iso(Q.now()), "worker": f"tier-{MODEL}", "outcome": "redo", "result": note})
+        Q.event(i, _actor(), "redo", i["status"], to, note)
         i["status"] = to
         Q.save(wt, q)
         if Q.commit_push(wt, f"tier: {item_id} redo with a narrower question -> {to}"):

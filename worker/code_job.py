@@ -403,7 +403,7 @@ def draft(out):
             proposal = dict(proposal, edits=[])   # nothing that fails the static check reaches the test or land jobs
         alt = None
         if arm(item["id"]) == "two":
-            chain = [f for f in slots.SLOTS["coder"] if f[0] != "openrouter_paid" or os.environ.get("PAID_FALLBACK") == "1"]
+            chain = slots.chain("coder")
             other = [f for f in chain if not tries or (f[0], f[1]) != (tries[0].get("pool"), tries[0].get("model"))][:1]
             if other:
                 try:

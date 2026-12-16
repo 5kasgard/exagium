@@ -104,11 +104,12 @@ jobs:
               raise SystemExit("queue item is not registered for this experiment name")
           if item.get("status") != "scheduled":
               raise SystemExit("queue item is not in scheduled state")
-          if not any(r.get("worker") == "experiment-dispatch" and r.get("outcome") == "dispatch"
+          if not any(str(r.get("worker") or "").startswith("experiment-dispatch") and r.get("outcome") == "dispatch"
                      for r in item.get("runs", [])):
               raise SystemExit("queue item has no matching experiment dispatch record")
           PY
           case "$v" in holds|fails) o=verdict ;; invalid) o=invalid ;; *) o=lost ;; esac
           url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          python3 -I -c "import sys;sys.path.insert(0,'worker');import queue_ops as Q;sys.exit(Q.move(sys.argv[1],'experiment',sys.argv[2],sys.argv[3],sys.argv[4],allow_failed=True))" \
-            "$RUNNER_TEMP/q" "$ITEM" "$o" "experiment $NAME: $v: $why ($url; router-runs experiments/$NAME/$GITHUB_RUN_ID)"
+          actor=$(case "$GITHUB_RUN_ID" in *[!0-9]*|"") echo "experiment" ;; *) echo "experiment-run$GITHUB_RUN_ID" ;; esac)
+          python3 -I -c "import sys;sys.path.insert(0,'worker');import queue_ops as Q;sys.exit(Q.move(sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4],sys.argv[5],allow_failed=True))" \
+            "$RUNNER_TEMP/q" "$actor" "$ITEM" "$o" "experiment $NAME: $v: $why ($url; router-runs experiments/$NAME/$GITHUB_RUN_ID)"

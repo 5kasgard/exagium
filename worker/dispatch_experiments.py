@@ -10,6 +10,11 @@ sys.path.insert(0, HERE)
 import queue_ops as Q  # noqa: E402
 
 
+def _actor():
+    rid = os.environ.get("GITHUB_RUN_ID", "").strip()
+    return f"experiment-dispatch-run{rid}" if rid.isdigit() else "experiment-dispatch"
+
+
 CLOSED = ("done", "parked")
 
 GPU_LADDER = ['kaggle_t4', 'modal_t4', 'modal_l4', 'modal_a10', 'modal_a100']
@@ -74,12 +79,12 @@ def main(wt, repo, n=3, start=None):
                                                           "--ref", "main", "-f", f"name={name}", "-f", f"item={item}"]).returncode)
     started = []
     for item, name in todo:
-        if Q.move(wt, "experiment-dispatch", item, "dispatch", f"experiment {name} started") != 0:
+        if Q.move(wt, _actor(), item, "dispatch", f"experiment {name} started") != 0:
             continue
         if start(name, item) == 0:
             started.append(item)
         else:   # the move happened but the run did not start: the record of a lost run puts it back
-            Q.move(wt, "experiment-dispatch", item, "lost", f"experiment {name} could not be started", allow_failed=True)
+            Q.move(wt, _actor(), item, "lost", f"experiment {name} could not be started", allow_failed=True)
     print(f"experiments started: {started}")
     return 0
 
