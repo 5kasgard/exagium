@@ -198,7 +198,8 @@
    "worker-49804570630": "b3d406c1561bd953a1f788ba05e4224fbfa76eb985747f37e6cde73eae931779",
    "worker-49804575458": "b5b37c7317244d124859224269f44a7b4fc254f93fb11be4c54737b45a4f47d9",
    "worker-49806141204": "685330de8f9adf6fdc370cabeba4dcb99c79bb31e8d7dea67c1084b209e65a53",
-   "worker-49806909157": "8ee05a01e855405adc30e2c3b4982490a6f2c236199a9ff028c8272a2e346fe9"
+   "worker-49806909157": "8ee05a01e855405adc30e2c3b4982490a6f2c236199a9ff028c8272a2e346fe9",
+   "worker-49806913028": "05ca63b0ef30565e56620345209082671f6c679616d8efccbdc833bf629ab77d"
   }
  },
  "anthropic": {
@@ -317,12 +318,8 @@
   "calls": 6,
   "neurons": 1073.864803314209,
   "neurons_reserved": 5400,
-  "pending": {
-   "worker-49806913028": 600
-  },
-  "pending_calls": {
-   "worker-49806913028": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 9,
   "runs": [
    "worker-49696362736",
@@ -394,15 +391,14 @@
  "nvidia": {
   "by_dept": {
    "worker": {
-    "calls": 37,
+    "calls": 38,
     "neurons": 0.0
    }
   },
-  "calls": 84,
+  "calls": 85,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-49806913028": 1,
    "worker-49808981020": 2
   },
   "reserved": 96,
@@ -458,7 +454,7 @@
    "worker-49806913028",
    "worker-49808981020"
   ],
-  "tokens": 1075714
+  "tokens": 1079570
  },
  "openrouter": {
   "by_dept": {
@@ -475,16 +471,14 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 10,
+    "calls": 15,
     "neurons": 0.0
    }
   },
-  "calls": 71,
+  "calls": 76,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-49806913028": 4
-  },
+  "pending_calls": {},
   "reserved": 459,
   "runs": [
    "gen-49679134765",
@@ -643,19 +637,17 @@
  "openrouter_paid": {
   "by_dept": {
    "worker": {
-    "calls": 15,
+    "calls": 16,
     "neurons": 0.0
    }
   },
-  "calls": 31,
+  "calls": 32,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-49806913028": 3,
    "worker-49808981020": 3
   },
   "pending_usd": {
-   "worker-49806913028": 0.024,
    "worker-49808981020": 0.024
   },
   "reserved": 135,
