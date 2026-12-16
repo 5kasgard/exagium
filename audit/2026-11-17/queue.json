@@ -54472,7 +54472,7 @@
    "id": "R161",
    "title": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle wo",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "P45",
    "generated_at": "2026-12-16T10:44:01Z",
@@ -54587,6 +54587,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T20:12:22Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Does adding test execution feedback to a multi-step agent loop raise SWE-bench resolve rate over a single-pass patch baseline using the same base model?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
