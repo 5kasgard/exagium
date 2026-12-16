@@ -43839,7 +43839,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43890,6 +43890,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-16T10:02:21Z",
+     "worker": "expiry",
+     "result": "no experiment result within 8 h",
+     "outcome": "lost",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ]
   },
@@ -53731,7 +53739,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -53845,6 +53853,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T10:02:21Z",
+     "worker": "worker-49770309429",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -53852,7 +53868,10 @@
     "analysis": 0.89
    },
    "work_types_key": "ea6ad9b31f9afcdb",
-   "work_types_at": "2026-12-16T09:15:45Z"
+   "work_types_at": "2026-12-16T09:15:45Z",
+   "claimed_by": "worker-49770309429",
+   "claimed_at": "2026-12-16T10:02:21Z",
+   "lease_until": "2026-12-16T12:02:21Z"
   },
   {
    "kind": "fix",
