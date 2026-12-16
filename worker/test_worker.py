@@ -2598,9 +2598,20 @@ class ReviewRepair(unittest.TestCase):
     def test_repair_that_fails_the_script_keeps_the_first_draft(self):
         first = self._block("pkg/m.py", "X = 1", "X = 3") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t3")
         bad = self._block("pkg/m.py", "NOT THERE", "X = 2")
-        d = self._run([first, '{"verdict": "reject", "reason": "not 3"}', bad])
+        d = self._run([first, '{"verdict": "reject", "reason": "not 3"}', bad, bad])   # its script repair fails too
         self.assertEqual((d["review"]["reason"], d["proposal"]["edits"][0]["new"]), ("not 3", "X = 3"))
         self.assertTrue(d["review_repair"][0]["static"])
+        self.assertTrue(d["review_repair"][0]["script_repair"]["static"])
+
+    def test_review_repair_that_fails_the_script_gets_one_script_repair_then_review(self):
+        """PR #488 measured: 9 of 20 review repairs failed the script check and never reached a second review."""
+        first = self._block("pkg/m.py", "X = 1", "X = 3") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t3")
+        bad = self._block("pkg/m.py", "NOT THERE", "X = 2")
+        good = self._block("pkg/m.py", "X = 1", "X = 2") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t2")
+        d = self._run([first, '{"verdict": "reject", "reason": "not 3"}', bad, good, '{"verdict": "approve", "reason": "ok"}'])
+        self.assertEqual((d["review"]["verdict"], d["proposal"]["edits"][0]["new"]), ("approve", "X = 2"))
+        self.assertEqual(d["review_repair"][0]["script_repair"]["static"], [])
+        self.assertEqual(d["review_repair"][0]["verdict"], "approve")
 
     def test_review_repair_after_a_static_repair_shows_the_repaired_reply(self):
         import code_job as C, slots
