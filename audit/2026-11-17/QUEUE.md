@@ -102,22 +102,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -170,9 +174,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K258 | None | 1 | minor | high | fix | Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items | Create experiments/resplit_tried.py with PLAN: over the queue file that worker/backlog.py loads, take the items parked with a last parking run that moved them to 'resplit' (54 expected). For each, record whether it carries split_tried (set by split.mark_tried), and whether any sub-items exist that were filed from it (its pieces). run() returns a JSON-able dict with the counts: resplit_total, with_split_tried, with_pieces, and the ids of items with split_tried but no pieces. rule(result) returns 'invalid' if resplit_total is not 54 or the queue could not be read, 'holds' if every resplit item has either pieces or split_tried recorded (so each can be reopened or closed by that record), and 'fails' otherwise, with the count of unexplained items in 'why'. Test in experiments/test_experiments.py: rule() on a hand-built result returns 'holds' when all items are covered, 'fails' when one has neither field, and 'invalid' when resplit_total is 53. | queue Q86; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -306,11 +312,10 @@ No open item has a job a worker can claim.
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K258 | None | 1 | minor | high | fix | Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items | Create experiments/resplit_tried.py with PLAN: over the queue file that worker/backlog.py loads, take the items parked with a last parking run that moved them to 'resplit' (54 expected). For each, record whether it carries split_tried (set by split.mark_tried), and whether any sub-items exist that were filed from it (its pieces). run() returns a JSON-able dict with the counts: resplit_total, with_split_tried, with_pieces, and the ids of items with split_tried but no pieces. rule(result) returns 'invalid' if resplit_total is not 54 or the queue could not be read, 'holds' if every resplit item has either pieces or split_tried recorded (so each can be reopened or closed by that record), and 'fails' otherwise, with the count of unexplained items in 'why'. Test in experiments/test_experiments.py: rule() on a hand-built result returns 'holds' when all items are covered, 'fails' when one has neither field, and 'invalid' when resplit_total is 53. | queue Q86; worker/split.py |
 | K259 | None |  | minor | high | test | Run experiment resplit_tried (Q86) | Runs experiments/resplit_tried.py once K258 lands; its own rule decides. (blocked by K258) | queue K258; experiments/README.md |
 
 ## Scheduled (1)

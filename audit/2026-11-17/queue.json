@@ -53149,7 +53149,7 @@
    "id": "K258",
    "title": "Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53181,7 +53181,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T04:11:09Z",
+     "worker": "generator-run49715417475",
+     "result": "decision model p=0.859; controls 0.993/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K259",
