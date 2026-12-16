@@ -63,7 +63,7 @@ globalThis.fetch=async url=>{
 };
 const discovered=JSON.parse(await call("capability_discover",{}));
 assert.equal(discovered.entries[0].id,"queue.search");
-assert.match(discovered.revision,/^read-gateway-v5:[a-f0-9]{40}:[a-f0-9]{64}$/);
+assert.match(discovered.revision,/^read-gateway-v6:[a-f0-9]{40}:[a-f0-9]{64}$/);
 const observed=JSON.parse(await call("capability_query",{id:"queue.search",revision:discovered.revision,arguments:{text:"Temporal"}}));
 assert.equal(observed.data_revision,pilotSha);
 assert.equal(observed.result[0].id,"R10");
@@ -74,4 +74,5 @@ await import("./test_capability_transport.mjs");
 await import("./test_repository_read.mjs");
 await import("./test_repository_queries.mjs");
 await import("../mcp/test_gap_diagnosis.mjs");
+await import("../mcp/test_gap_packet.mjs");
 console.log("worker tests: ok");

@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-17-chatgpt-gap-packet",
+  "started_at": "2026-12-16T23:22:36.040Z",
+  "finished_at": "2026-12-16T23:22:36.040Z",
+  "harness": "ChatGPT",
+  "context_segment": "capability-gap-packet",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Added read-only gap.prepare logical capability, stable exact requirement/observation identities, scoped catalogue lookup and first known tree fallback. 26 injected fixture assertions passed. No verified novelty, durable intake, candidate execution, deployment, queue mutation or permission change. Actual CI and separate review pending. Timestamps mark record assembly.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "pr:581",
+        "item:P13",
+        "item:P20",
+        "item:P40",
+        "item:P36"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/capability_gateway.mjs",
+    "fabric/worker/capability_transport.mjs",
+    "fabric/mcp/capabilities.v1.json",
+    "fabric/worker/test_worker.mjs",
+    "fabric/worker/test_capability_transport.mjs",
+    "fabric/mcp/CAPABILITY_GAPS.md",
+    "fabric/mcp/gap_packet.mjs",
+    "fabric/mcp/test_gap_packet.mjs",
+    "authors/log/2026-12-17-chatgpt-gap-packet.json"
+  ]
+}

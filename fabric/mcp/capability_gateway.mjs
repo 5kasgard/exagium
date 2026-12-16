@@ -65,7 +65,8 @@ export function readGateway(load, adapters) {
       const dataRevision=a.pin?await a.pin(input):null;
       if(a.pin&&(typeof dataRevision!=="string"||!dataRevision))return fail("source_revision_unavailable");
       if(args.expected_data_revision!==undefined&&args.expected_data_revision!==dataRevision)return fail("stale_data",{revision,data_revision:dataRevision});
-      const result=await a.run(input,dataRevision);
+      // Provide only compact catalogue metadata to adapters, never caller-selected authority.
+      const result=await a.run(input,dataRevision,{catalogue:[...map.values()].map(short)});
       // A returned error is an adapter-reported observation, not a verified diagnosis.
       const reported=plain(result)&&own(result,"error")&&typeof result.error==="string";
       return {revision,id:e.id,source:a.source,data_revision:dataRevision,result,

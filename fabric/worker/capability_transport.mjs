@@ -1,8 +1,9 @@
+import { gapAdapter } from "../mcp/gap_packet.mjs";
 import { repositoryAdapters } from "./repository_read.mjs";
 // Fixed public sources only. Ref cache is an observation cache, not a freshness guarantee.
 import { readGateway, connectorAdapters } from "../mcp/capability_gateway.mjs";
 
-export const CONTRACT_VERSION = "read-gateway-v5";
+export const CONTRACT_VERSION = "read-gateway-v6";
 const REPO = "5kasgard/exagium";
 const REFS = new Set(["main","pilot/lgn-20261115","router-runs"]);
 const SHA = /^[a-f0-9]{40}$/;
@@ -29,7 +30,7 @@ export function buildTransport(tools, fetcher = (...a)=>fetch(...a), hash = asyn
     if(!/^[a-f0-9]{64}$/.test(digest))throw Error("invalid digest");
     return {revision:`${CONTRACT_VERSION}:${sha}:${digest}`,manifest:JSON.parse(raw)};
   }
-  return readGateway(load,{...connectorAdapters(tools,resolveRef),...repositoryAdapters(fetcher)});
+  return readGateway(load,{...connectorAdapters(tools,resolveRef),...repositoryAdapters(fetcher),gap_prepare:gapAdapter(hash)});
 }
 const str={type:"string"};
 const props=(p,required=[])=>({type:"object",properties:p,required,additionalProperties:false});
