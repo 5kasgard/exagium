@@ -392,6 +392,20 @@ def draft(out):
             if fixed is not None:
                 e3, w3, n3, p3 = checked(fixed)
                 step["static"] = p3
+                if p3 and (fixed.get("edits") or fixed.get("cut")):
+                    # PR #488 measured (audit/notes/2026-12-16/pr488-measure.md): of 20 review repairs, 9 failed the script
+                    # check (3 on the line cap) and never reached a second review; 4 of the 9 that did were approved. The
+                    # script's problems now go back to the coder once, before the reviewer is called again.
+                    t3_text = (d3 or {}).get("text") or ""
+                    fixed2, d4, t4 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=t3_text[-12000:],
+                                                                      problems="\n".join(p3[:20])), ask, parse_reply)
+                    tries += t4
+                    step["script_repair"] = {"parsed": fixed2 is not None}
+                    if fixed2 is not None:
+                        e4, w4, n4, p4 = checked(fixed2)
+                        step["script_repair"]["static"] = p4
+                        if e4 and not p4:
+                            fixed, d3, e3, w3, n3, p3 = fixed2, d4, e4, w4, n4, p4
                 if e3 and not p3:
                     r3, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=item["next"][:1500],
                                                                        diff=D.diff(b["files"], n3)[:20000]), ask, obj)
