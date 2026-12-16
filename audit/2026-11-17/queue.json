@@ -55207,7 +55207,7 @@
    "id": "K277",
    "title": "claim_roots: add a run() that returns the rule's verdict on a fixed input",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55276,6 +55276,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T22:19:35Z",
+     "worker": "worker-49919251324",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -55284,7 +55292,10 @@
     "experiment": 0.26
    },
    "work_types_key": "0ebe99ac982bb3b8",
-   "work_types_at": "2026-12-16T10:56:33Z"
+   "work_types_at": "2026-12-16T10:56:33Z",
+   "claimed_by": "worker-49919251324",
+   "claimed_at": "2026-12-16T22:19:35Z",
+   "lease_until": "2026-12-17T00:19:35Z"
   },
   {
    "id": "K278",
