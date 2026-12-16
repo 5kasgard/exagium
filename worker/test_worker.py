@@ -2985,6 +2985,44 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
+class ReaderBakeQualification(unittest.TestCase):
+    """K307: zero-baseline readers must not qualify."""
+
+    def test_zero_baseline_disqualifies(self):
+        import reader_bake as RB
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as b1:
+            # Create a minimal search.json bundle
+            json.dump({"sources": []}, open(os.path.join(b1, "search.json"), "w"))
+            # Mock rj.read: baseline reader gets 0 decider_kept, other reader gets 5
+            calls = []
+            def fake_read(dir_path):
+                spec = os.environ.get("READER_OVERRIDE", "")
+                if spec == "pool1,model1":
+                    # baseline: 0 kept
+                    r = {"reading": {"claims": []},
+                         "script_kept": [],
+                         "check": {"keep": []},
+                         "model_fail": []}
+                else:
+                    # other reader: 5 kept
+                    r = {"reading": {"claims": [{"claim": "x", "quote": "y"}] * 5},
+                         "script_kept": [{"claim": "x", "quote": "y"}] * 5,
+                         "check": {"keep": [0, 1, 2, 3, 4]},
+                         "model_fail": []}
+                json.dump(r, open(os.path.join(dir_path, "read.json"), "w"))
+                open(os.path.join(dir_path, "calls.jsonl"), "w").close()
+            with mock.patch.object(RB.rj, "read", side_effect=fake_read):
+                RB.main(out, [b1], ["pool1,model1", "pool2,model2"])
+            summary = json.load(open(os.path.join(out, "summary.json")))
+            readers = summary["readers"]
+            # Baseline reader has 0 decider_kept
+            self.assertEqual(readers["pool1,model1"]["decider_kept"], 0)
+            # Other reader has 5 decider_kept but should NOT qualify because baseline is 0
+            self.assertEqual(readers["pool2,model2"]["decider_kept"], 5)
+            self.assertFalse(readers["pool2,model2"]["qualifies"])
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
