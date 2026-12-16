@@ -57983,7 +57983,7 @@
    "id": "K317",
    "title": "Shadow scheduler: pure adoption-rule verdict from two shares",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58044,6 +58044,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T20:14:08Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #569 not merged: files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model: The diff adds adoption_verdict with the item's specified thresholds (0.95 and 0.20), n==0 and None handling, and the four requested tests, plus one extra n==0 test for a documented branch, with no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
