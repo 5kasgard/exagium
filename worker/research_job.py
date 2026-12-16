@@ -696,7 +696,13 @@ def card(repo, out):
           f"Claims dropped by the script check: {len(rd['script_dropped'])}; by the second model: {len(kept) - len(final)}."]
     if not final:   # an empty card answers nothing: keep it out of the repo, record why (release test 2, R4; Q59)
         open(os.path.join(out, "empty-card.txt"), "w").write("\n".join(L) + "\n")
-        res = {"result": "no claims", "why": ["no claim survived both checks; the card was not written"], "claims": 0, "path": rel, "edits": 0}
+        # Stage counts go into the queue's run record: the run artifact expires, and no_claims was 25% of all worker calls
+        # (174 of 322 research runs, ledger to 2026-12-16) with no durable record of which stage dropped the claims.
+        stages = {"sources": len(d["sources"]), "reader_claims": len((rd.get("reading") or {}).get("claims") or []),
+                  "script_dropped": len(rd.get("script_dropped") or []), "script_kept": len(kept), "checker_kept": 0}
+        res = {"result": "no claims", "why": ["no claim survived both checks; the card was not written",
+                                              "stages: " + ", ".join(f"{k} {v}" for k, v in stages.items())],
+               "stages": stages, "claims": 0, "path": rel, "edits": 0}
         json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
         print(json.dumps(res))
         return 0

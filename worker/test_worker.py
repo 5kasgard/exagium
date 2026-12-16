@@ -1772,6 +1772,29 @@ class Relevance(unittest.TestCase):
             RJ.card(repo, out)
             res = json.load(open(os.path.join(out, "result.json")))
         self.assertEqual((res["result"], res["claims"]), ("no claims", 0))
+        self.assertEqual(res["stages"], {"sources": 0, "reader_claims": 0, "script_dropped": 0, "script_kept": 0, "checker_kept": 0})
+        self.assertEqual(res["why"][1], "stages: sources 0, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0")
+
+    def test_no_claims_records_which_stage_dropped_them(self):
+        """A reader that found claims the checker then dropped: the run record says so, so the loss is visible after the
+        artifact expires (no_claims was 25% of worker calls with no durable stage record)."""
+        import research_job as RJ
+        from unittest import mock
+        item = {"id": "R97", "research": {"question": "q"}, "touches": ["research/cards/R97.md"]}
+        src = {"sid": "S1", "kind": "paper", "title": "t", "year": 2020, "url": "https://arxiv.org/abs/1", "abstract": "alpha beta gamma"}
+        claim = {"source": "S1", "claim": "c", "quote": "alpha beta gamma", "kind": "measured"}
+        d = {"item": item, "sources": [src], "log": []}
+        rd = {"reading": {"claims": [claim, dict(claim, quote="not in the source")]}, "script_kept": [claim],
+              "script_dropped": [dict(claim, quote="not in the source")], "check": {"keep": [], "grades": {}}}
+        with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as repo, \
+                mock.patch.object(RJ, "verified", lambda kept, sources: (kept, [])):
+            json.dump(d, open(os.path.join(out, "search.json"), "w"))
+            json.dump(rd, open(os.path.join(out, "read.json"), "w"))
+            RJ.card(repo, out)
+            res = json.load(open(os.path.join(out, "result.json")))
+            self.assertFalse(os.path.exists(os.path.join(repo, "research/cards/R97.md")))
+        self.assertEqual(res["result"], "no claims")
+        self.assertEqual(res["stages"], {"sources": 1, "reader_claims": 2, "script_dropped": 1, "script_kept": 1, "checker_kept": 0})
 
     def test_card_checks_claims_against_the_sources_read(self):
         """Audit 2026-11-21 (A F2, GLM F112): the filter re-picked sources (new S-ids) in memory only; card() re-checked

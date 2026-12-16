@@ -122,7 +122,7 @@ Each kind of work goes to the cheapest worker that measurably does it well. The 
 | Work | Worker | Evidence |
 |---|---|---|
 | Measuring, scoring, training, recording | GitHub Actions CPU (free; 2 runner types, loop on 6 job slots and counter on 8) | loop 23 of 24 runs ok; counter 21 of 21 |
-| Agent coding (fixes, candidates) | Nemotron 3 Ultra (OpenRouter free, about 1,000 requests/day); NIM-hosted agents | bench-2 3/3; bench-5 11/15 |
+| Agent coding (fixes, candidates) | Queue worker: one pass, at most 80 changed lines, coder chain in `router/slots.py` (paid DeepSeek V4.1 Flash first, Nemotron 3 Ultra free) | Verified (confirmed or merged) on 71 of 591 code runs to 2026-12-16; 34 of 258 (13%) in 1-11 Dec, then 1 of 59 after the paid OpenRouter credit ran out on 12 Dec (`audit/notes/2026-12-16/paid-outage-code-pass.md`, pilot branch). Of 259 worker code items, 8 touch product code; the product results of 14-16 Dec (P12, P19) came from chat agents that explore, run and iterate. Pilot of an agentic worker: queue P45. Earlier benches: bench-2 3/3; bench-5 11/15 |
 | Outside review of code and claims | gpt-oss-120b (Cloudflare free) | found a real bug in `scale.py` on Nov 18; 3 of 8 points applied in bench-5 |
 | Short checks | Groq gpt-oss-120b (free, 8,000 tokens/min) | probe answers exactly |
 | Queue work: doc fixes and literature cards | drafter gpt-oss-120b (Groq, Cloudflare fallback), reader gpt-oss-120b (Cloudflare), checker Nemotron 3 Ultra (NIM); script guards decide what lands | release test 2: 26/30 acceptable |

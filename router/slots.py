@@ -123,7 +123,10 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
         if loaded:
             outcomes = loaded
     if isinstance(outcomes, dict):
-        return _selector.order(slot, fillers, outcomes, rng or random.Random(), weights=weights, decay=decay)
+        try:   # a well-formed JSON file of the wrong shape must not crash a draft: fall back to the static order
+            return _selector.order(slot, fillers, outcomes, rng or random.Random(), weights=weights, decay=decay)
+        except (TypeError, ValueError, AttributeError, KeyError):   # PR #544 review: {"coder": null} raised TypeError
+            return fillers
     if calibration is None:
         return fillers
     # Stable sort by calibration score descending; "pool:model" is the actor, slot is the family
