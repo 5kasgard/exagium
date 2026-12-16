@@ -57414,7 +57414,7 @@
    "id": "K307",
    "title": "K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T14:46:46Z",
@@ -57493,16 +57493,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49901692806",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49901692806",
+     "edits": 0,
+     "why": [
+      "worker/test_worker.py rc 1"
+     ],
+     "worker": "worker-49901692806",
+     "at": "2026-12-16T20:59:58Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "a5b0e742fb79028e",
-   "work_types_at": "2026-12-16T20:25:01Z",
-   "claimed_by": "worker-49901692806",
-   "claimed_at": "2026-12-16T20:51:00Z",
-   "lease_until": "2026-12-16T22:51:00Z"
+   "work_types_at": "2026-12-16T20:25:01Z"
   },
   {
    "id": "K308",
