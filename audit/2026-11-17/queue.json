@@ -54341,7 +54341,7 @@
    "id": "R161",
    "title": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle wo",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "P45",
    "generated_at": "2026-12-16T10:44:01Z",
@@ -54385,16 +54385,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49778302613",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49778302613",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 19, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-49778302613",
+     "at": "2026-12-16T10:53:49Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "f87d53135c3b55f3",
-   "work_types_at": "2026-12-16T10:45:18Z",
-   "claimed_by": "worker-49778302613",
-   "claimed_at": "2026-12-16T10:45:52Z",
-   "lease_until": "2026-12-16T12:45:52Z"
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "K271",
