@@ -43851,7 +43851,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43910,6 +43910,14 @@
      "outcome": "lost",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T17:33:00Z",
+     "worker": "claude-shift-session_01DdaGfziWs3wm6TbfrnvP8X",
+     "result": "both runs (49606108924, 49696355306) crashed in run_one.load: ModuleNotFoundError anomaly_baseline under -I; fixed by PR #567 (a9c55a5b2): redispatch",
+     "outcome": "decide_open",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
