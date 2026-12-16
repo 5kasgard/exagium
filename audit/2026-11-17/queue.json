@@ -56369,6 +56369,72 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "R163",
+   "title": "What are the recommended defenses against path traversal and symlink attacks when a Python CLI reads user-supplied file paths before opening them?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K287",
+   "generated_at": "2026-12-16T13:05:41Z",
+   "research": {
+    "question": "What are the recommended defenses against path traversal and symlink attacks when a Python CLI reads user-supplied file paths before opening them?",
+    "queries": [
+     "Python path traversal prevention os.path.realpath isfile islink",
+     "secure file path validation directory traversal Python CLI",
+     "symlink attack containment os.path.realpath designated directory",
+     "CWE-22 path traversal mitigation file access control best practices",
+     "GitHub Python CLI validate path under directory before open file"
+    ]
+   },
+   "touches": [
+    "research/cards/R163.md"
+   ],
+   "refs": [
+    "queue K287",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K287. Why: Published guidance on path traversal and symlink defenses defines the exact realpath, islink, and isfile checks needed to keep prompt paths inside router/review/ before any engine runs.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R164",
+   "title": "What published patterns describe deriving move and lease-expiry events from per-item structured run records filtered by a since timestamp for digest metrics?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K288",
+   "generated_at": "2026-12-16T13:05:41Z",
+   "research": {
+    "question": "What published patterns describe deriving move and lease-expiry events from per-item structured run records filtered by a since timestamp for digest metrics?",
+    "queries": [
+     "derive move lease expiry events from structured run records since timestamp",
+     "pure function aggregate digest counts from per-item run history",
+     "extract state transitions from queue run logs filtered by since",
+     "lease expiration detection in queue run records literature",
+     "GitHub digest metrics from queue item runs since filter"
+    ]
+   },
+   "touches": [
+    "research/cards/R164.md"
+   ],
+   "refs": [
+    "queue K288",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K288. Why: It identifies established techniques for converting per-item run histories into filtered move and lease-expiry event counts, directly informing the pure function signature, filtering logic, and test e",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
