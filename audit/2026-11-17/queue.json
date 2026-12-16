@@ -54496,7 +54496,7 @@
    "id": "K275",
    "title": "Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54526,7 +54526,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T10:45:01Z",
+     "worker": "generator-run49777800756",
+     "result": "decision model p=0.767; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K276",
