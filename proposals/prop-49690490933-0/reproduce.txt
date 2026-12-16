@@ -1,0 +1,9 @@
+FAILED: prop-49690490933-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 78, in <module>
+    main()
+  File "/w/train.py", line 32, in main
+    Z[np.arange(n), j * 17 + X[:, j]] = 1.0
+                    ~~~~~~~^~~~~~~~~
+OverflowError: Python integer 272 out of bounds for uint8
+
