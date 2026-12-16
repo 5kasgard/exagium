@@ -173,9 +173,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K255 | None |  | minor | high | fix | Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse | In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue Q86; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (75)
 
@@ -290,13 +292,12 @@ No open item has a job a worker can claim.
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (5)
+## Escalated (a check failed; the next tier takes it) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | Q97 |  | 1 | none | medium | test | Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens. | Q94; Q96 |
 | K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
-| K255 | None |  | minor | high | fix | Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse | In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item. | queue Q86; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 

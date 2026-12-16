@@ -52803,7 +52803,7 @@
    "id": "K255",
    "title": "Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-15T23:40:03Z",
@@ -52820,7 +52820,7 @@
     "worker/backlog.py",
     "worker/test_backlog.py"
    ],
-   "next": "In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item.",
+   "next": "In worker/backlog.py add parked_reason(i): return the item's 'parked_reason' field when it is set (one of 'resplit', 'owner', 'gate', 'unknown'). Otherwise keep the current behaviour and derive the reason from the last parking run's result string, as backlog.py does now. Make parked_at(i) and the report's parked counts call parked_reason(i) instead of matching result strings directly. Add tests in worker/test_backlog.py: (a) an item with parked_reason='resplit' and a result string that says otherwise returns 'resplit'; (b) an item without the field and with an old-style result string returns the same reason as before; (c) an item with no runs and no field returns 'unknown'. The existing test_backlog.py tests must still pass. Do not edit transitions.py in this sub-item. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q86",
     "worker/split.py"
@@ -52862,6 +52862,12 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T00:58:34Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
     }
    ],
    "work_types": {
