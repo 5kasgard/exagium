@@ -60,6 +60,9 @@ PLAN (what is measured, on what, and the pass rule, in words), run() returning a
 {{"verdict": "holds"|"fails"|"invalid", "why": "..."}}, test experiments/test_experiments.py; give it "experiment": "<name>"
 (lowercase letters, digits, underscores). Once it lands, the experiment runs by itself with no secrets.
 
+If the EARLIER SUB-ITEMS listed above already do what this item's NEXT STEP asks, reply {{"subitems": [], "achieved": true,
+"why": "which sub-items did it, and how"}}: a separate check confirms it before the item is closed.
+
 Reply with JSON only: {{"subitems": [{{"title": "...", "files": ["path.py"], "new": [], "test": "path/test_x.py", "context": ["path.py"],
 "next": "exactly what to change, and the test that shows it is right"}}]}}"""
 
@@ -133,6 +136,68 @@ def check(sub, lines, tests):
     lane = "auto" if all(tier.merge_allowed(p) for p in list(files) + [test]) else "owner"
     return {"title": " ".join(sub["title"].split()), "files": files, "new": new, "test": test, "context": ctx, "next": sub["next"][:1500],
             "experiment": exp, "lane": lane}, None
+
+
+ASK_ACHIEVED = ("Pair {k}: given what its OUTCOMES record was done, is its ITEM's NEXT STEP fully achieved? Partly done, "
+                "different work, failed or unrelated outcomes: no.")
+CONTROL_ACHIEVED = ("Add count_closed(items) to worker/digest.py and a test for it",
+                    "Add count_closed(items) to worker/digest.py with a unit test.")
+CONTROL_ACH_GOOD = "K1 merged PR #10: worker/digest.py gains count_closed(items); its test in worker/test_worker.py passes in CI."
+CONTROL_ACH_BAD = "K1 failed: no accepted edit. K2 failed: the reviewer rejected it. Nothing was merged."
+CONTROL_ACHIEVED_2 = ("Add count_closed(items) and count_open(items) to worker/digest.py, each with a test",
+                      "Add count_closed(items) and count_open(items) to worker/digest.py, each with a unit test.")
+CONTROL_ACH_PART = ("K1 done (merged PR #10): count_closed(items) added to worker/digest.py with its test. "
+                    "K2 failed: no accepted edit (count_open). Nothing else was merged.")   # partly done: must be no
+VERIFIED_SUB = ("verified",)   # worker/provenance.py closure classes that count as a sub-item having done work
+
+
+def evidence(parent, q):
+    """(verified, all_lines): the sub-items whose work is on the record (provenance.classify_closure 'verified': closures
+    a cleanup script made, superseded ones and nulls don't count), and EVERY sub-item with its state, failed and parked
+    ones included, so the judge sees what was not done as well as what was (review 2026-12-16: shown only the verified
+    ones, partial work read as complete)."""
+    # by path: CI runs facts/test_check.py in the same process, and its facts/provenance.py can be loaded under the
+    # same name first (run 49772198449: "module 'provenance' has no attribute 'classify_closure'")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("worker_provenance", os.path.join(os.path.dirname(os.path.abspath(__file__)), "provenance.py"))
+    P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
+    verified, lines = [], []
+    for k in q["items"]:
+        if k.get("split_from") != parent["id"]:
+            continue
+        last = (k.get("runs") or [{}])[-1]
+        cls = P.classify_closure(k) if k.get("status") == "done" else k.get("status")
+        line = (f"{k['id']} [{cls}] {last.get('outcome')}: {k['title'][:120]} | "
+                f"{str(k.get('where') or last.get('result') or '')[:160]}")
+        lines.append(line)
+        if cls in VERIFIED_SUB:
+            verified.append(k["id"])
+    return verified, lines
+
+
+def close_achieved(wt, found, decide_fn):
+    """found: [(goal, evidence lines, model's why)]. A goal is closed only when a decision model of another family than
+    the splitter says yes with both known-answer controls right (the same gate the sub-items pass)."""
+    if not found:
+        return []
+    pairs = [(CONTROL_ACH_GOOD, *CONTROL_ACHIEVED), (CONTROL_ACH_BAD, *CONTROL_ACHIEVED), (CONTROL_ACH_PART, *CONTROL_ACHIEVED_2)]
+    pairs += [("; ".join(lines)[:3000], g["title"], g.get("next", "")) for g, (_, lines), _ in found]
+    try:
+        ps, err = decide_fn(pairs)
+    except Exception as x:   # the judge is optional work: its failure closes nothing and never crashes the split run
+        ps, err = None, f"{type(x).__name__}: {str(x)[:200]}"
+    ok = isinstance(ps, list) and len(ps) == len(found) + 3 and ps[0] >= 0.5 and ps[1] < 0.5 and ps[2] < 0.5
+    print(f"split: goals judged achieved {[g['id'] for g, _, _ in found]} p={ps} err={err} controls_ok={ok}")
+    closed = []
+    if not ok:   # no judgement (outage, garbage, a control wrong): nothing closes
+        return closed
+    for k, (g, (ver, _), why) in enumerate(found):
+        if ps[3 + k] >= 0.5:
+            reason = (f"achieved by its sub-items (verified: {', '.join(ver)}); splitter: {why[:300]}; decision model "
+                      f"p={ps[3 + k]:.3f}, controls {ps[0]:.3f}/{ps[1]:.3f}/{ps[2]:.3f} (yes/no/partly)")
+            if Q.move(wt, f"split-{os.environ.get('GITHUB_RUN_ID', 'local')}", g["id"], "achieved", reason[:800]) == 0:
+                closed.append(g["id"])
+    return closed
 
 
 def fresh_outcome(i, q):
@@ -212,6 +277,10 @@ def gate_fn(calls):
     return lambda pr: G.decide(pr, calls, ask=ASK, label="SUBITEM")
 
 
+def gate_fn_achieved(calls):
+    return lambda pr: G.decide(pr, calls, ask=ASK_ACHIEVED, label="OUTCOMES", next_len=3000)   # the pass rules sit past 600 chars
+
+
 def regate(wt, decide_fn, calls):
     """Sub-items still 'proposed' (a withheld gate) are gated again."""
     Q.sync(wt)
@@ -256,7 +325,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         import repo_index as RI
         mods = [m for m in RI.build(repo) if CJ.allowed(m["path"])]   # it proposed audit/ files the code job refuses (6 of 7 refusals, run 44821449448)
         listing = "\n".join(f"{p} ({n})" for p, n in sorted(lines.items()) if CJ.allowed(p))
-        subs = []
+        subs, achieved = [], []
         tried = set()
         for parent in candidates(q)[:MAX_PARENTS]:
             parts = RI.show(RI.rank(mods, parent["title"] + " " + parent.get("next", ""), 8))
@@ -268,6 +337,12 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                                       files=listing, tests=", ".join(tests), parts=parts or "(none matched)",
                                       history="\n".join(hist) or "(none)"))
             d = first_json(reply or "")
+            if isinstance(d, dict) and d.get("achieved") is True:
+                ev = evidence(parent, q)
+                log.append({"parent": parent["id"], "achieved_claim": True, "evidence": ev[1], "why": str(d.get("why", ""))[:300]})
+                if ev[0]:   # a claim with no verified sub-item is not evidence
+                    achieved.append((parent, ev, str(d.get("why", ""))))
+                    continue
             if not isinstance(d, dict) or not isinstance(d.get("subitems"), list):
                 log.append({"parent": parent["id"], "ok": False, "why": "reply not the asked JSON", "raw": (reply or "")[:2500]})
                 d = {}
@@ -281,7 +356,11 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                     subs.append((parent, ok)); got += 1
             if not got:
                 tried.add(parent["id"])
-        mark_tried(wt, tried)
+        closed = close_achieved(wt, achieved, decide_fn or gate_fn_achieved(calls))
+        log.append({"goals_closed": closed})
+        # a goal judged not achieved (or not judged) waits for new evidence like any other: no re-ask every run
+        # (fresh_outcome() re-opens it when a sub-item finishes) (review 2026-12-16)
+        mark_tried(wt, tried | {g["id"] for g, _, _ in achieved if g["id"] not in closed})
         if not subs:
             print("split: nothing passed the script check;", json.dumps(log)[:4000])
             return 0
