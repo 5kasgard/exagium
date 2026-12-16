@@ -57846,7 +57846,7 @@
    "id": "K318",
    "title": "Shadow scheduler: pure list of due slots not yet recorded as would-dispatch",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57882,8 +57882,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T18:21:06Z",
+     "worker": "worker-49870542750",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-49870542750",
+   "claimed_at": "2026-12-16T18:21:06Z",
+   "lease_until": "2026-12-16T20:21:06Z"
   }
  ],
  "batches": [
