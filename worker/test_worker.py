@@ -1014,6 +1014,27 @@ class Split(unittest.TestCase):
                         {"id": "Z3", "status": "open", "kind": "build", "value": "high", "touches": ["tasks/y.py"]}]}
         self.assertEqual([i["id"] for i in SP.candidates(q2)], ["Z2", "Z3", "A1"])
 
+    def test_outcome_reaches_its_goal(self):
+        """Outcome -> goal (2026-12-16): a finished sub-item re-plans its parent at once (no 7-day wait), and a code item
+        parked for a smaller split with no parent becomes its own goal. Owner-held items and experiments do not."""
+        import split as SP, datetime as dt
+        now = dt.datetime.now(dt.timezone.utc)
+        iso = lambda d: (now - dt.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        resplit = {"outcome": "resplit", "worker": "tier-x", "result": "tier: failed after its retry, parked for a smaller split"}
+        q = {"items": [
+            {"id": "P1", "status": "open", "kind": "build", "split_tried": iso(2)},                      # new evidence since
+            {"id": "K1", "status": "done", "split_from": "P1", "runs": [{"at": iso(1), "outcome": "merged"}]},
+            {"id": "P2", "status": "open", "kind": "build", "split_tried": iso(1)},                      # nothing new: waits
+            {"id": "K2", "status": "done", "split_from": "P2", "runs": [{"at": iso(3), "outcome": "merged"}]},
+            {"id": "K3", "status": "parked", "code": {"files": ["a.py"]}, "runs": [dict(resplit, at=iso(0))]},   # failed leaf
+            {"id": "K4", "status": "parked", "split_from": "P9", "code": {"files": ["a.py"]}, "runs": [dict(resplit, at=iso(0))]},
+            {"id": "K5", "status": "parked", "parked_reason": "owner: hold", "runs": [dict(resplit, at=iso(0))]},
+            {"id": "K6", "status": "parked", "experiment": {"name": "x"}, "runs": [dict(resplit, at=iso(0))]},
+            {"id": "P9", "status": "parked", "kind": "build"}]}
+        self.assertEqual(sorted(i["id"] for i in SP.candidates(q)), ["K3", "P1"])
+        q["items"].append({"id": "K7", "status": "open", "split_from": "K3"})   # the leaf's own sub-item still running
+        self.assertEqual(sorted(i["id"] for i in SP.candidates(q)), ["P1"])
+
 
 class GeminiReview20261120(unittest.TestCase):
     """Reproductions of the Gemini review findings fixed on 2026-11-20 (F009-F012, F002)."""
