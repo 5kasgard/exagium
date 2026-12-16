@@ -56807,7 +56807,7 @@
    "id": "K302",
    "title": "pick: best_pool breaks used_fraction ties deterministically (test that fails before the fix)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56841,7 +56841,17 @@
     "code_change": 0.987
    },
    "work_types_key": "92727fb431cd9d4c",
-   "work_types_at": "2026-12-16T13:07:00Z"
+   "work_types_at": "2026-12-16T13:07:00Z",
+   "runs": [
+    {
+     "at": "2026-12-16T14:46:22Z",
+     "worker": "generator-run49823478632",
+     "result": "decision model p=0.358; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K303",
