@@ -46,3 +46,11 @@ For every need the system has, what should fill it right now: something it alrea
 - If the register (step 3) can't reproduce the facts we already know, the counting is wrong, and nothing built on it should be trusted.
 - If, after step 4, cost per verified result doesn't fall, or verified results on high-value items fall, routing by register is not paying for itself.
 - If use/adopt/build decisions flip back and forth without new evidence, the rule is unstable and the reversal conditions need hysteresis.
+
+## Correction after measuring (2026-12-16 09:45Z): no hand-made executor classes
+Owner, 2026-12-16: everything has to be dynamic, heterogeneous and recursive, for huge and tiny tasks, with no human labels on the backend: an option can be an AI, a tool, a script, a calculator, anything that is best. My earlier "executor ladder" (single-pass worker, agentic worker, chat) was another hand-made set, and the data says its axis (task size) was the wrong one:
+- **Size doesn't separate success.** Changes landed on main by chats and shifts: median 43 changed lines (p75 120, p90 338; 66% at or under 80; 554 commits, data/doc files excluded). By free workers: median 35 (92% at or under 80; 95 commits). Most of what chats land is as small as what workers are allowed.
+- **Spec features barely predict worker success.** Over 591 code attempts (provenance.py verification), verified rate is 10-15% whatever the spec length, files to change, context files, new file or not, or directories touched.
+- **What the executor is predicts it.** 19% verified when a paid model answered vs 3% when only free models did (337 vs 254 attempts). Research attempts: 24% vs code 12%.
+
+So the design rule is: options are anything with a measurable outcome (models, harnesses, scripts, tools, solvers, people's chats); tasks are described by measured features; which option fits which task is learned from outcomes, and a feature or option earns its place only when it changes predictions. Size, "agentic" or "chat" are not categories to build around; if they matter, the data will show it. The one structural piece still missing regardless is outcome -> goal: every result reports to the goal that asked for it, which re-plans.
