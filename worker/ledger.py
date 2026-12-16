@@ -19,7 +19,7 @@ chats, reviews and probes (P8, "coexists with chat sessions"):
   11,000 a day), kept low because the terms are for development and evaluation; groq 1,000 requests/day -> cap 500.
   Paid pools are not listed, so the worker can't reserve them.
 """
-import datetime as dt, json, os, subprocess, sys
+import math, datetime as dt, json, os, subprocess, sys
 
 BRANCH = "worker-runs"
 CAPS = {"cloudflare": {"calls": 500, "neurons": 5000}, "nvidia": {"calls": 1000}, "groq": {"calls": 500},   # nvidia 400 -> 1,000 (owner 2026-11-20; under 10% of the measured ~11,000/day refill)
@@ -206,8 +206,48 @@ def mark_recorded(led, run, calls):
     return True
 
 
+MEASURE_DAYS, MEASURE_MIN = 14, 10   # the window and the fewest priced calls that replace a hand estimate (assumed: one
+# fortnight covers the item mix seen in December; ten calls guard against a single cheap call setting it)
+
+
+def measured(wt, run, want, now=None):
+    """Hand-written per-call estimates replaced by the department's measured worst call, where there is a record.
+
+    For each dollar-capped pool in `want`: the largest priced call (usage.cost) the run's department made on that pool in
+    the last MEASURE_DAYS days of ledger/calls.jsonl, rounded up to the next thousandth of a dollar, when it has at
+    least MEASURE_MIN priced calls; else the caller's estimate. Measured 2026-12-17 (calls.jsonl 12-03..12-16):
+    tier reserved $0.004 a call against a measured worst of $0.00086 (19 calls held $0.076 for runs that spent at most
+    $0.005) and was refused from 11:34Z on 12-16 while $0.06 of the cap was free; the coder reserved $0.004 a call
+    against a measured worst of $0.008."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    since = (now - dt.timedelta(days=MEASURE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    d, worst = dept(run), {}
+    try:
+        with open(os.path.join(wt, "ledger", "calls.jsonl")) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                cost = (r.get("usage") or {}).get("cost") if isinstance(r.get("usage"), dict) else None
+                if (r.get("engine") in want and str(r.get("t", "")) >= since and dept(r.get("run") or "") == d
+                        and isinstance(cost, (int, float)) and not isinstance(cost, bool) and cost >= 0):
+                    n, m = worst.get(r["engine"], (0, 0.0))
+                    worst[r["engine"]] = (n + 1, max(m, float(cost)))
+    except FileNotFoundError:
+        return want
+    out = {}
+    for pool, (n, est) in want.items():
+        k, m = worst.get(pool, (0, 0.0))
+        out[pool] = (n, max(1, math.ceil(m * 1000))) if "usd" in CAPS.get(pool, {}) and k >= MEASURE_MIN else (n, est)
+    return out
+
+
 def reserve(wt, run, spec):
-    want = parse(spec)
+    sync(wt)
+    want = measured(wt, run, parse(spec))
+    if want != parse(spec):
+        print(f"reservation per call from measured calls (thousandths of a dollar): {want}")
     for _ in range(TRIES):
         sync(wt)
         p = day_path(wt)
