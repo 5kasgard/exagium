@@ -48300,6 +48300,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T04:54:45Z",
+     "worker": "claude-chat",
+     "result": "to reopen once S1-08 lands: both tries ran on Nemotron alone (paid OpenRouter key at its limit since 2026-12-12); first try's SEARCH text not in tier.py, second's draft had a real NameError the reviewer caught",
+     "outcome": "note",
+     "from": "parked",
+     "to": "parked"
     }
    ],
    "work_types": {
@@ -48790,7 +48798,7 @@
   {
    "id": "S1-08",
    "kind": "fix",
-   "status": "parked",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48811,7 +48819,7 @@
     ],
     "new": []
    },
-   "next": "In SLOTS, put Kimi K3.1 Pro (nvidia, free) first and Step 5 (nvidia, free) second in 'code_reviewer' (lead today gpt-oss-120b) and in 'coder' ahead of DeepSeek V4.1 Flash; keep the current models after them as fallbacks, and keep coder and code_reviewer on different families (the separate-roles rule). Artificial Analysis leaderboard (artificialanalysis.ai/leaderboards/models, read 2026-12-11): Intelligence Index and cost per task, max effort unless named: Claude Haiku 5.5 37 at $1.87; Kimi K3.1 Pro 47 (free on NVIDIA); Muse Ember 1.1 41 at $0.077 (free on OpenRouter); Step 5 40 (free on NVIDIA); GPT-6.2 Sol 57 at $1.01 and GPT-6.1 Terra 51 at $0.96 (paid OpenRouter); the chains' current leads: gpt-oss-120b High 4, DeepSeek V4.1 Flash 32, GLM-5.3-Flash 28. Reach: fabric-data models.json 2026-12-11. Use each pool's own model id as wiring.yml lists it; a wrong id fails the controls and falls back, it does not break a run. Why it matters here: a reviewer rejection ended 41% of 307 failed code runs and 27% were approved then failed tests (S1-F005, S1-F009). Decision rule fixed before running: over 7 days, per model from draft.json (coder_tries model, review), the approved-then-test-failed rate and the no-usable-reply rate must not rise against the 2026-12-11 baseline (83 and 16 of 307); else revert. Test in router/test_pick.py: code_reviewer's first model and coder's first model are from different families, and the old leads are still in the chains. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: router/slots.py, router/test_pick.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
+   "next": "Coder chain: Kimi K3.1 Pro (nvidia, moonshotai/kimi-k3.1-pro) first, Step 5 (nvidia, stepfun-ai/step-5) second, then the current models as fallbacks. code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, then the current models. The two leads are deliberately different families (the separate-roles rule): that is the order PR #507 proposed, and it is correct. The first version of this item asked for Kimi first in both chains, which contradicted its own separate-family requirement; PR #507 was rejected for following the requirement over the literal order (Claude chat, 2026-12-16). Why now: every openrouter_paid call has failed since 2026-12-12 (86 fails, 0 ok in ledger/calls.jsonl; the draft records 'Key limit exceeded (total limit)'), so the coder has run on Nemotron alone; Kimi K3.1 Pro 47 and Step 5 40 on the Artificial Analysis index, against DeepSeek V4.1 Flash 32 and gpt-oss-120b 4. Test: as in PR #507 (router/test_pick.py test_s108_...), which already matches this order. Decision rule unchanged.",
    "refs": [
     "audit/findings/register.jsonl S1-F010",
     "https://artificialanalysis.ai/leaderboards/models"
@@ -48888,6 +48896,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T04:54:45Z",
+     "worker": "claude-chat",
+     "result": "reopened with a corrected spec: the first version contradicted itself (Kimi first in both chains vs separate families); PR #507's order was right",
+     "outcome": "decide_open",
+     "from": "parked",
+     "to": "open"
     }
    ],
    "work_types": {
