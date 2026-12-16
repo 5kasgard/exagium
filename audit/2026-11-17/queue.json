@@ -56374,7 +56374,7 @@
    "id": "R163",
    "title": "What are the recommended defenses against path traversal and symlink attacks when a Python CLI reads user-supplied file paths before opening them?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K287",
    "generated_at": "2026-12-16T13:05:41Z",
@@ -56401,7 +56401,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T13:05:44Z",
+     "worker": "generator-run49802823343",
+     "result": "decision model p=0.961; controls 0.979/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R164",
