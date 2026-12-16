@@ -53543,17 +53543,16 @@
    "id": "R160",
    "title": "Which open-source coding-agent harnesses report the best published resolve rates with low-cost or open-weight models, and can they run headless in CI?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "research": {
-    "question": "Which open-source coding-agent harnesses (e.g. OpenHands, SWE-agent, mini-SWE-agent, Aider, OpenCode, Goose) report the highest resolve rates on SWE-bench Verified or Lite when driven by low-cost or open-weight models, and which run headless in CI with a per-task step or cost cap?",
+    "question": "On SWE-bench Verified, which single open-source harness (OpenHands, SWE-agent, or mini-SWE-agent) reports the highest resolve rate with one named open-weight model under the same published setup?",
     "queries": [
-     "SWE-bench Verified open-weight model agent harness resolve rate",
-     "mini-SWE-agent bash only results open models",
-     "OpenHands CodeAct SWE-bench open model results",
-     "Aider benchmark leaderboard edit format models",
-     "coding agent headless CI GitHub Actions cost cap"
+     "SWE-bench Verified mini-SWE-agent open-weight model",
+     "OpenHands CodeAct SWE-bench Verified resolve rate",
+     "SWE-agent Qwen Verified resolve rate comparison",
+     "harness effects SWE-bench same model comparison"
     ]
    },
    "touches": [
@@ -53594,13 +53593,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T09:05:28Z",
+     "worker": "tier-claude-haiku-5-5-run49759825200",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources cover harness effects and cost in general but do not compare the named harnesses on resolve rate with a shared open-weight model, and the CI/cost-cap part of the question is unanswered, so a narrower single-harness comparison is needed.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.992
    },
    "work_types_key": "fc37aa8b7da9ccaa",
-   "work_types_at": "2026-12-16T07:03:33Z"
+   "work_types_at": "2026-12-16T07:03:33Z",
+   "research_history": [
+    {
+     "question": "Which open-source coding-agent harnesses (e.g. OpenHands, SWE-agent, mini-SWE-agent, Aider, OpenCode, Goose) report the highest resolve rates on SWE-bench Verified or Lite when driven by low-cost or open-weight models, and which run headless in CI with a per-task step or cost cap?",
+     "queries": [
+      "SWE-bench Verified open-weight model agent harness resolve rate",
+      "mini-SWE-agent bash only results open models",
+      "OpenHands CodeAct SWE-bench open model results",
+      "Aider benchmark leaderboard edit format models",
+      "coding agent headless CI GitHub Actions cost cap"
+     ]
+    }
+   ]
   },
   {
    "id": "P45",
