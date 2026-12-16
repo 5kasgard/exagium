@@ -56476,6 +56476,244 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K300",
+   "title": "Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "runner/candidates/label-linear/train.py"
+    ],
+    "new": [
+     "worker/proposer_board.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/proposer_board.py (under 80 lines, stdlib only) with two pure functions. design_key(train_bytes, infer_bytes) returns the sha256 hex of the two byte strings joined with a separator. board(designs) takes a list of dicts with keys 'train', 'infer', 'valid' (bool) and 'beat_label_linear' (bool), dedupes by design_key, and returns {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs, 'beat_label_linear': unique designs that beat it}. In worker/test_worker.py add class ProposerBoard with a test that two rows with identical train and infer bytes count as proposals=2, unique=1, and a test that a non-identical row is counted separately. Both tests must pass with python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K301",
+   "title": "Indicator flags README proposer numbers that differ from the rendered board",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "code": {
+    "files": [
+     "worker/indicators.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/indicators.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/indicators.py add a pure function proposer_drift(readme_text, board_row) that returns True when the README line for runner/proposals/ does not contain render_row(board_row) (imported from worker/proposer_board.py). In worker/test_worker.py add class ProposerDrift with one test that a README containing the stale numbers '104 proposals, 66 valid' returns True against a board with 245 proposals and 156 valid, and one test that the README containing the rendered row returns False. Tests must pass.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K302",
+   "title": "pick: best_pool breaks used_fraction ties deterministically (test that fails before the fix)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G4",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "code": {
+    "files": [
+     "router/pick.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [
+     "router/slots.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/pick.py",
+    "router/test_pick.py"
+   ],
+   "next": "In router/pick.py, make best_pool choose among pools with equal used_fraction by a fixed order (for example the sorted pool name, so the same ledger always gives the same pick), and keep the lowest-used_fraction rule and the room check unchanged. In router/test_pick.py, add a test to class Pick that builds a ledger where two pools have identical used_fraction (for example groq and nvidia at the same calls over their caps), calls best_pool twice with the same arguments, and asserts the same pool both times and that it is the alphabetically first of the tied pools. Confirm the new test fails on the current code if ties currently depend on dict order, and passes after the change. Change nothing else.",
+   "refs": [
+    "queue G4",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K303",
+   "title": "K110b: make meter.py catch TimeoutExpired and exit 3",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K110",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "code": {
+    "files": [
+     "transfer/meter.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/meter.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "In transfer/meter.py, catch subprocess.TimeoutExpired around the measured call at about line 111 and exit with code 3, using the same message path the existing timeout handling uses. Keep the change as small as possible. The test added in K110a must now PASS, and every existing test in transfer/test_fetch.py and worker/test_worker.py must still pass (run python3 -m unittest transfer/test_fetch.py and python3 -m unittest worker/test_worker.py).",
+   "refs": [
+    "queue K110",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K304",
+   "title": "K116b: fix the zero-baseline qualification in worker/reader_bake.py and drop the expectedFailure marker",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K116",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "code": {
+    "files": [
+     "worker/reader_bake.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/reader_bake.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/reader_bake.py, change the qualification check near line 45 with the smallest edit so that a zero (or non-positive) baseline does not qualify every reader: for example require a positive baseline before comparing, or require the reader's score to exceed the baseline strictly, whichever matches the existing rule. In worker/test_worker.py, remove the @unittest.expectedFailure decorator from the zero-baseline test added by K116a, so it must pass. Run python3 -m unittest worker/test_worker.py and confirm every existing test and the zero-baseline test pass; keep the diff under 80 changed lines.",
+   "refs": [
+    "queue K116",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K305",
+   "title": "Q93 evidence experiment: workflow triggers and code references, no secrets",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "code": {
+    "files": [
+     "experiments/workflow_refs.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/claim_roots.py"
+    ],
+    "new": [
+     "experiments/workflow_refs.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_refs.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/workflow_refs.py (under 80 lines) with PLAN: for each .github/workflows/*.yml in the repo, record its file name, its name: field, its on: triggers (push, pull_request, schedule, workflow_dispatch, workflow_call), and the number of references to it in code files (.py, .toml, fabric/act/discord.js dispatch lists, other workflows) found by a plain text search that excludes the workflow file itself. Run() resolves paths from the repo root via __file__, uses only the standard library, and returns {\"workflows\": [{\"file\", \"name\", \"triggers\", \"refs\": [paths]}]}. No gh api, no tokens, so it runs with no secrets. rule(result) returns \"holds\" when exactly 54 workflows are listed, every row has at least one trigger, and the deploy-named files (*-deploy.yml) each have refs as recorded or are listed as having none; \"invalid\" when the workflow directory cannot be read; otherwise \"fails\" with the count. Add to experiments/test_experiments.py one test that calls rule() on a hand-made result of two rows (one with refs, one without) and checks the verdict is \"holds\" when the count is 2 and \"fails\" when it is not 54. Last-run age stays out of this sub-item; it is a separate step that needs gh api.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K306",
+   "title": "Run experiment workflow_refs (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-16T13:06:47Z",
+   "experiment": {
+    "name": "workflow_refs"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_refs/"
+   ],
+   "next": "Runs experiments/workflow_refs.py once K305 lands; its own rule decides.",
+   "refs": [
+    "queue K305",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K305"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
