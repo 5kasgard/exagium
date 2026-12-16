@@ -53414,7 +53414,7 @@
    "id": "K260",
    "title": "Proposer stall (S1-01 SWITCH, 0 front hits in the last 1,000): offline experiment that tells chance, validity collapse, exhaustion and a harder front apart",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "code": {
@@ -53435,7 +53435,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py with a PLAN string and a rule() fixed before any run (zero LLM calls). Data: the proposals branch results as read by runner/proposals/judge.py (fronts(), rolling_verdict()). Measure in blocks of 500 proposals, in order: valid share, front or beats_bar hits, duplicate share (dup_of set), task mix. Base rate: 13 front entries in 4,694 proposals (judge.py comment), so P(0 hits in 1,000) is about 0.06 by chance alone. Rule: invalid if fewer than 3,000 proposals load. H0 chance: last-1,000 hits are consistent with the earlier rate (one-sided binomial p >= 0.05) -> verdict 'chance'. H1 validity collapse: last-1,000 valid share <= 0.75 x the earlier valid share -> 'validity'. H2 exhaustion: duplicate share in the last 1,000 >= 1.5 x earlier and H1 false -> 'exhaustion'. H3 harder front: hits fell but the share beating the original fixed bar (beats_bar) did not -> 'harder_front'. Report every verdict that holds; 'holds' if exactly one of H1-H3 holds or H0 holds alone, else 'fails' (mixed causes). Unit test with a synthetic results list for each branch.",
+   "next": "Create experiments/proposer_stall.py with a PLAN string and a rule() fixed before any run (zero LLM calls). Data: the proposals branch results as read by runner/proposals/judge.py (fronts(), rolling_verdict()). Measure in blocks of 500 proposals, in order: valid share, front or beats_bar hits, duplicate share (dup_of set), task mix. Base rate: 13 front entries in 4,694 proposals (judge.py comment), so P(0 hits in 1,000) is about 0.06 by chance alone. Rule: invalid if fewer than 3,000 proposals load. H0 chance: last-1,000 hits are consistent with the earlier rate (one-sided binomial p >= 0.05) -> verdict 'chance'. H1 validity collapse: last-1,000 valid share <= 0.75 x the earlier valid share -> 'validity'. H2 exhaustion: duplicate share in the last 1,000 >= 1.5 x earlier and H1 false -> 'exhaustion'. H3 harder front: hits fell but the share beating the original fixed bar (beats_bar) did not -> 'harder_front'. Report every verdict that holds; 'holds' if exactly one of H1-H3 holds or H0 holds alone, else 'fails' (mixed causes). Unit test with a synthetic results list for each branch. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue S1-01",
     "queue P5d",
@@ -53496,6 +53496,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T09:05:33Z",
+     "worker": "tier-claude-haiku-5-5-run49759825200",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
