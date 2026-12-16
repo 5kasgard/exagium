@@ -1,0 +1,33 @@
+<!-- recorded_by: author:claude-opus-5-5 (claude.ai chat, The Forge project) · when: 2026-12-16T05:30Z · kind: analysis (read-only; no code or queue changed) -->
+# Paid OpenRouter key outage vs code-worker verified passes
+
+Question: is losing the paid OpenRouter fallback (HTTP 403 on every call since 2026-12-12) the main cause of the drop in free code-worker success?
+
+Data (fetched 2026-12-16 05:16Z): worker-runs:ledger/calls.jsonl (12,336 calls), pilot/lgn-20261115:audit/2026-11-17/queue.json. Run outcome and verified pass from worker/provenance.py classify_worker_runs at main b40b3451a (PR #542). Windows: BEFORE 2026-12-01..12-11, AFTER 2026-12-12..fetch.
+
+## Rule (written before computing)
+(a) >= 80% of openrouter_paid calls fail AFTER and >= 50% succeed BEFORE; (b) code-run verified-pass rate drops >= 10 pp with the 95% Wald interval excluding 0; (c) share of BEFORE verified passes with a successful paid call >= drop / BEFORE rate. holds = all three; fails = (b) fails; otherwise partial.
+
+## Result: holds by the rule, but fragile
+| | BEFORE | AFTER |
+|---|---|---|
+| openrouter_paid calls | 224 ok / 36 failed (86% ok) | 0 ok / 90 failed (88 x 403) |
+| code runs | 258 | 59 |
+| verified passes | 34 (13.2%) | 1 (1.7%) |
+| passes with a paid call | 32 of 34 | 0 |
+| ok calls by model | groq gpt-oss-120b 268, paid deepseek-v4.1-flash 209, nemotron-3-ultra 199 | nemotron 109, groq gpt-oss-120b 58 |
+
+(a) 100% fail AFTER, 86% ok BEFORE: true. (b) drop 11.5 pp, CI [6.2, 16.8]: true. (c) 94% vs 87% needed: true.
+
+## Independent review (separate Haiku agent) — limits
+- Censoring: 2 AFTER runs are unconfirmed PRs (K250 #538, K253 #539, waiting on the owner). If one passes, the drop is 9.8 pp and (b) fails; the verdict flips to "fails" by the letter of the rule.
+- (c) is weak: 69% of all BEFORE runs made a paid call. Better reading: BEFORE pass rate was 18% (32/178) for runs with a paid call vs 2.5% (2/80) without. Free-only success is about 2-5% in both windows. The paid model is a fallback (reached after free fillers fail), which if anything biases against it.
+- Selection: 51 of 59 AFTER runs sit on items later closed by the drain script (102 of 258 BEFORE). filed_at is null on 204 of 259 code items, so the size/mix confound check could not be done.
+
+## Cost side (ledger usage.cost)
+openrouter_paid spent $2.61 in total since 2026-11-25; BEFORE window $1.33, about $0.04 per paid-assisted verified pass, about $0.12/day. The 403 starts 2026-12-12 with the ledger total far below the $10 credit bought in November, so the limit is probably a per-key cap or credit used outside this ledger: owner to check on OpenRouter (owner-only: spend).
+
+## Next
+- Owner-only (spend): restore the paid fallback (raise the key's limit) or accept free-only coding at ~2-5% verified pass.
+- Re-run this script after K250/K253 resolve; replace (c) with with/without-paid pass rates by slot in any rerun.
+- Separately: guard_blocked is 52 of 258 BEFORE and 12 of 59 AFTER code runs (~20%) — free workers keep drafting edits on guard paths; the splitter should not cut those as worker items.
