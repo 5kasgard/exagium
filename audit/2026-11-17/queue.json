@@ -54218,7 +54218,7 @@
    "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
-   "status": "review",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P20",
    "generated_at": "2026-12-16T09:56:12Z",
@@ -54254,7 +54254,7 @@
     "experiments/budget_shares.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/budget_shares.py (zero LLM calls): a pure propose(value, use, floor=0.05) that, per pool, sets each department's share proportional to its measured value per unit used (water-filling on one price, as ZEBRA does across phases), with every department that used the pool keeping the floor (exploration), shares summing to at most 0.8; and rule(r). Value per department per pool, from data only: verified outcomes (provenance.py) of the runs it reserved, credited to the run's department; departments with no outcome measure of their own (gates such as tier, classify) keep their current share, stated as such. rule: invalid if under 14 ledger days; holds if, replayed on the last 14 days, the proposed shares would have kept every department that produced a verified outcome at or above its realised use, and moved at least 10% of a pool's guarantee from a department with zero verified outcomes per 1,000 calls to one with more; else fails. Unit tests on hand-made value/use tables. Under 70 lines.",
+   "next": "Create experiments/budget_shares.py (zero LLM calls): a pure propose(value, use, floor=0.05) that, per pool, sets each department's share proportional to its measured value per unit used (water-filling on one price, as ZEBRA does across phases), with every department that used the pool keeping the floor (exploration), shares summing to at most 0.8; and rule(r). Value per department per pool, from data only: verified outcomes (provenance.py) of the runs it reserved, credited to the run's department; departments with no outcome measure of their own (gates such as tier, classify) keep their current share, stated as such. rule: invalid if under 14 ledger days; holds if, replayed on the last 14 days, the proposed shares would have kept every department that produced a verified outcome at or above its realised use, and moved at least 10% of a pool's guarantee from a department with zero verified outcomes per 1,000 calls to one with more; else fails. Unit tests on hand-made value/use tables. Under 70 lines. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "runs": [
     {
      "at": "2026-12-16T10:12:31Z",
@@ -54303,6 +54303,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T11:34:12Z",
+     "worker": "tier-claude-haiku-5-5-run49786835839",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #555 not merged: model verdict: reject; model: The item explicitly requires unit tests on hand-made value/use tables, but the diff adds none, and the proposal does not enforce the sum-at-most-0.8 constraint when floors alone exceed the total.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
