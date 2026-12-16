@@ -54636,7 +54636,7 @@
    "id": "K271",
    "title": "P20e: pre-registered lanes-and-routing test harness (experiment)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54762,6 +54762,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49900795333",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49900795333",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49900795333",
+     "at": "2026-12-16T20:56:08Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -54770,10 +54786,7 @@
     "code_change": 0.531
    },
    "work_types_key": "71c20bc550f5564f",
-   "work_types_at": "2026-12-16T20:25:01Z",
-   "claimed_by": "worker-49900795333",
-   "claimed_at": "2026-12-16T20:46:28Z",
-   "lease_until": "2026-12-16T22:46:28Z"
+   "work_types_at": "2026-12-16T20:25:01Z"
   },
   {
    "id": "K272",
