@@ -55015,7 +55015,7 @@
    "id": "K281",
    "title": "decide.py: exit 3 on unexpected failure, with a test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55061,16 +55061,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/556",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49784899293",
+     "edits": 4,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-49784899293",
+     "at": "2026-12-16T11:32:52Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "c029622162de7856",
-   "work_types_at": "2026-12-16T10:56:33Z",
-   "claimed_by": "worker-49784899293",
-   "claimed_at": "2026-12-16T11:25:29Z",
-   "lease_until": "2026-12-16T13:25:29Z"
+   "work_types_at": "2026-12-16T10:56:33Z"
   },
   {
    "id": "K282",
