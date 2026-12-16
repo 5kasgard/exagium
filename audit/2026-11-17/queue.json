@@ -54635,7 +54635,7 @@
    "id": "K271",
    "title": "P20e: pre-registered lanes-and-routing test harness (experiment)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54656,7 +54656,7 @@
     "experiments/p20e_lanes_test.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/p20e_lanes_test.py. PLAN: from the ledger/<day>.json files in the repo, compare two windows of days, a control window before lanes and routing landed (before 2026-11-24) and a treatment window after, on items finished plus valid proposals per day, and on worker acceptance and P5 valid rate, each with a Wilson 95% interval. Pass rule, fixed now: adopt only if the treatment rate is at least 2x the control rate and the intervals of acceptance and valid rate overlap or the treatment is higher. run() reads only the repo files (no secrets, no network) and returns a JSON-able dict of per-day counts per pool, plus the window totals; if a window has fewer than 2 days or a field is missing, it records that. rule(result) returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...} and returns \"invalid\" on missing data. Add tests in experiments/test_experiments.py: rule() returns invalid on empty input, holds on a synthetic doubled-output case with overlapping intervals, and fails when the treatment is not at least double the control. Use the ledger field names as router/pick.py reads them.",
+   "next": "Create experiments/p20e_lanes_test.py. PLAN: from the ledger/<day>.json files in the repo, compare two windows of days, a control window before lanes and routing landed (before 2026-11-24) and a treatment window after, on items finished plus valid proposals per day, and on worker acceptance and P5 valid rate, each with a Wilson 95% interval. Pass rule, fixed now: adopt only if the treatment rate is at least 2x the control rate and the intervals of acceptance and valid rate overlap or the treatment is higher. run() reads only the repo files (no secrets, no network) and returns a JSON-able dict of per-day counts per pool, plus the window totals; if a window has fewer than 2 days or a field is missing, it records that. rule(result) returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...} and returns \"invalid\" on missing data. Add tests in experiments/test_experiments.py: rule() returns invalid on empty input, holds on a synthetic doubled-output case with overlapping intervals, and fails when the treatment is not at least double the control. Use the ledger field names as router/pick.py reads them. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P20e",
     "worker/split.py"
@@ -54722,6 +54722,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T20:14:21Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
