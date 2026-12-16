@@ -56026,7 +56026,7 @@
    "id": "K288",
    "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56122,6 +56122,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T22:16:54Z",
+     "worker": "tier-claude-haiku-5-5-run49918556506",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #574 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The diff adds only the pure moves_from_runs function to worker/digest.py and a Digest test class in worker/test_worker.py, both files the item names. It leaves metrics() and the git log call untouched, adds no network, secrets, deletion, subprocess or eval, and the test covers the required two events and the excluded pre-`since` run.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
