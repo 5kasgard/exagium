@@ -297,7 +297,7 @@ def held(wt, worker, item_id):
     return 0 if i and i.get("claimed_by") == worker and live_claim(i, now()) else 1
 
 
-TIER_OUTCOMES = {"confirm", "redo", "escalate", "defer", "hold", "solved", "accept", "reject", "decide_done", "decide_open", "park", "decide_blocked",
+TIER_OUTCOMES = {"achieved", "confirm", "redo", "escalate", "defer", "hold", "solved", "accept", "reject", "decide_done", "decide_open", "park", "decide_blocked",
                  "decide_scheduled", "decide_owner", "dispatch", "verdict", "invalid", "resplit"}
 EXPERIMENT_FAILED = "lost"   # only the experiment record job moves scheduled -> open with it (move(..., allow_failed=True))
 

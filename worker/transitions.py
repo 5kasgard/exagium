@@ -50,6 +50,9 @@ TABLE.update({("review", "confirm"): "done", ("review", "redo"): "open", ("revie
               # a code item that failed its retry is parked for the splitter to cut smaller, not sent to the owner
               # (2026-11-21: 23 of 31 items waiting on the owner were code items a person could not help from a phone)
               ("escalated", "resplit"): "parked", ("review", "resplit"): "parked",
+              # goal completion (2026-12-16): the splitter judged a goal's sub-items to achieve its next step, a decision
+              # model of another family agreed with both known-answer controls right, and at least one sub-item was verified
+              ("open", "achieved"): "done", ("parked", "achieved"): "done",
               ("review", "defer"): "review",
               ("review", "hold"): "review"})   # an approved PR on a path only Claude or a person merges: left for the Claude tier, not counted   # the tier could not judge a PR this run (no verdict, merge refused): kept, counted
 for s in STATES:   # the owner may settle any item, from any state; nothing else is implied

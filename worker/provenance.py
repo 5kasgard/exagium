@@ -27,12 +27,15 @@ _HELPER_SLOTS = frozenset({"claim_checker", "decider", "relevance"})
 
 
 def classify_closure(item):
-    """Classify a queue item closure: verified | admin_drained | superseded | null_result | open."""
+    """Classify a queue item closure: verified | achieved | admin_drained | superseded | null_result | open. 'achieved' is a goal
+    closed because its sub-items did the work (worker/split.py): the sub-items carry the verified credit, not the goal."""
     if not item or item.get("status") != "done":
         return "open"
     runs = item.get("runs") or []
-    ends = [r for r in runs if r.get("to") == "done" or r.get("outcome") in ("merged", "solved", "confirm", "decide_done", "done")]
+    ends = [r for r in runs if r.get("to") == "done" or r.get("outcome") in ("merged", "solved", "confirm", "decide_done", "done", "achieved")]
     last = ends[-1] if ends else (runs[-1] if runs else {})
+    if last.get("outcome") == "achieved":
+        return "achieved"
     w = str(last.get("worker") or "")
     txt = " ".join(str(x or "") for x in (item.get("where"), last.get("result"), last.get("reason")))
     if w.startswith("drain-script") or "closed by rule:" in txt.lower():

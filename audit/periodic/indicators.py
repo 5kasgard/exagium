@@ -250,7 +250,7 @@ def progress(queue, days=7, now=None):
         return None
     now = now or dt.datetime.now(dt.timezone.utc).timestamp()
     since = now - days * 86400
-    attempts = failed = nulls = admin_drained = superseded = null_results = 0
+    attempts = failed = nulls = admin_drained = superseded = null_results = achieved = 0
     closed = collections.Counter()
     for i in queue["items"]:
         runs = [r for r in i.get("runs", []) if _ts(r.get("at")) is not None]
@@ -270,13 +270,16 @@ def progress(queue, days=7, now=None):
         if ck == "superseded":
             superseded += 1
             continue
+        if ck == "achieved":   # a goal closed by its sub-items: they are counted already, so it is not a closure of its own
+            achieved += 1
+            continue
         if ck == "null_result":
             null_results += 1
         closed[closure_class(i)] += 1
     n = sum(closed.values())
     return {"window_days": days, "worker_attempts": attempts, "failed_attempts": failed, "research_nulls": nulls,
             "closed": n, "closed_by_class": dict(closed), "admin_drained": admin_drained, "superseded": superseded,
-            "null_results": null_results, "raw_done": n + admin_drained + superseded,
+            "null_results": null_results, "goals_achieved": achieved, "raw_done": n + admin_drained + superseded + achieved,
             "result_share": round(closed["result"] / n, 3) if n else None,
             "attempts_per_closure": round(attempts / n, 2) if n else None}
 
