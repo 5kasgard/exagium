@@ -119,6 +119,11 @@ def one(name, extract_status, rep_path, dev_path, task=""):
     if lin:
         ml, sl = paired(c["items"], lin["items"])
         v.update(over_linear=ml, over_linear_se=sl, beats_linear=v["valid"] and ml > 2 * sl)
+    # every other candidate scored in the same dev run (baselines, the bar, and on a task with no committed family table
+    # the families too: runner/proposals/arms.py refs-cands): the measured reference arms.py judges gains against
+    v["refs"] = {k: {"mean": x["mean"], "se": x["se"], "ir_per_item": x.get("ir_per_item")}
+                 for k, x in dev["candidates"].items()
+                 if k not in (name, dev["floor"]["baseline"]) and isinstance(x, dict) and "mean" in x and "se" in x}
     bar = BAR.get(dev["task"], (None,))[0]
     if bar and bar != name and bar in dev["candidates"]:
         mb, sb = paired(c["items"], dev["candidates"][bar]["items"])
