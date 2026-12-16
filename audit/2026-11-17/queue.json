@@ -53599,7 +53599,7 @@
    "id": "R160",
    "title": "Which open-source coding-agent harnesses report the best published resolve rates with low-cost or open-weight models, and can they run headless in CI?",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "research": {
@@ -53681,6 +53681,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T10:17:38Z",
+     "worker": "tier-claude-haiku-5-5-run49773083463",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Does any published SWE-bench Verified study report OpenHands and mini-SWE-agent resolve rates for the same open-weight model under one stated setup?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
