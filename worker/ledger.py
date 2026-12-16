@@ -80,6 +80,8 @@ def budget_headroom(led, want, run, budget, now=None):
     arXiv 2604.00136): early on it protects that department, and by the day's end unused capacity is common again, so a
     quiet department never leaves the others idle."""
     d, left = dept(run), day_left(now)
+    if run is None:   # check() before a claim has no run id: only the system cap; reserve() applies the shares (review 2026-12-16)
+        budget = {"system": budget.get("system")}
     sysu = (budget.get("system") or {}).get("usd")
     if isinstance(sysu, (int, float)):
         spent = sum(float(e.get("usd", 0)) + sum((e.get("pending_usd") or {}).values()) for e in led.values() if isinstance(e, dict))
@@ -91,6 +93,8 @@ def budget_headroom(led, want, run, budget, now=None):
         if not shares:
             continue
         e, cap = led.get(pool, {}), CAPS.get(pool, {})
+        if e.get("calls") and "by_dept" not in e:   # written before per-department use was kept: shares can't be judged today
+            continue
         for key, amount in (("calls", n), ("usd", n * est / 1000), ("neurons", n * est)):
             if key not in cap or not amount:
                 continue
@@ -270,8 +274,12 @@ def record(wt, run, calls_path):
                 # A call the provider refused or never answered (non-2xx, or no status) is not billed: booking the
                 # estimate for it spent the paid pool's daily cap on 403s (openrouter_paid booked $0.15-0.24 a day on
                 # 12-15 Dec, every call a 403 "Key limit exceeded"; calls.jsonl).
-                billed = isinstance(c.get("status"), int) and 200 <= c["status"] < 300
-                usd = float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else (n * est if billed else 0.0)
+                st = c.get("status")
+                refused = isinstance(st, int) and st >= 400   # the provider answered and refused: not billed
+                # no status (timeout, dropped connection) may still be billed: kept at the estimate, never under-counted;
+                # a paid retry is one record for two requests, the first of which was answered and billed (engines.py)
+                billable = n if not refused else max(0, n - 1)
+                usd = float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else billable * est
                 e["usd"] = round(e.get("usd", 0) + usd, 6)
             bd = e.setdefault("by_dept", {}).setdefault(dept(run), {})
             bd["calls"] = bd.get("calls", 0) + n

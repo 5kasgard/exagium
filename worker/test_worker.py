@@ -376,6 +376,9 @@ class Ledger(unittest.TestCase):
         self.assertIsNotNone(LG.budget_headroom(paid, LG.parse("anthropic:3:4"), "worker-1", sysb))   # 0.09 + 0.012 > 0.10
         self.assertIsNone(LG.budget_headroom(paid, LG.parse("nvidia:3"), "worker-1", sysb))          # free pool: no dollars
         self.assertIsNone(LG.headroom(led, want))   # no budget file: per-pool caps only, as before
+        self.assertIsNone(LG.budget_headroom(led, want, None, budget, now=morning))   # check() has no run id: shares not applied
+        legacy = {"nvidia": {"calls": int(0.5 * cap), "runs": []}}   # a day file from before by_dept existed
+        self.assertIsNone(LG.budget_headroom(legacy, want, "worker-1", budget, now=morning))
 
     def test_refused_calls_are_not_billed_and_use_is_kept_by_department(self):
         """openrouter_paid booked $0.15-0.24 a day on 12-15 Dec for calls that were all 403 (key limit): estimates were
