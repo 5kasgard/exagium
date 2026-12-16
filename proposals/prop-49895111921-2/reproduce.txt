@@ -1,0 +1,9 @@
+FAILED: prop-49895111921-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    assert len(out) == expected, f"size mismatch {len(out)} != {expected}"
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: size mismatch 924 != 920
+

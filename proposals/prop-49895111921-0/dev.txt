@@ -1,0 +1,9 @@
+FAILED: prop-49895111921-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grad_conv_weight = patches_flat.T @ grad_conv_flat + L2 * conv_weight  # (K, F)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (5,16) (16,5) 
+
