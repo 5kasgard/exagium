@@ -55417,6 +55417,285 @@
    "claimed_by": "worker-49793524347",
    "claimed_at": "2026-12-16T12:16:17Z",
    "lease_until": "2026-12-16T14:16:17Z"
+  },
+  {
+   "id": "K283",
+   "title": "Add a pure proposer-leaderboard summary with design dedupe",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/propose.py",
+     "worker/indicators.py"
+    ],
+    "new": [
+     "worker/proposer_board.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/proposer_board.py (under 80 lines) with pure functions: parse_rows(text) reads the proposals branch LEADERBOARD.md table rows into dicts (proposal id, valid flag, beats_label_linear flag, design files); dedupe(rows) keeps one row per design, keyed by sha256 of the train.py plus infer.c contents, so identical designs count once; summarize(rows) returns proposals, valid, beat_label_linear, valid_rate and the Wilson 95% interval for valid_rate. In worker/test_worker.py add a test class ProposerBoard with: (1) two rows with identical train.py+infer.c collapse to one design; (2) summarize on a 3-row fixture gives the expected counts and a Wilson interval within 0.01 of the hand-computed value. The dedupe test fails before the module exists and passes after.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K284",
+   "title": "pick: pending reservations count against the pool cap (F037), and a missing ledger file reads as empty",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G4",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "router/pick.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [
+     "router/slots.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/pick.py",
+    "router/test_pick.py"
+   ],
+   "next": "In router/test_pick.py add two tests using the existing run() helper. (1) test_pending_reservation_counts_against_cap: a ledger where a pool's recorded calls plus its pending reservations reach the cap must make best_pool/run skip that pool; the test fails on the current code if pick.py ignores the reservation field. (2) test_missing_ledger_reads_as_empty: pointing main at a path that does not exist must return the empty-ledger result ({}), not raise. In router/pick.py, change used_fraction/best_pool/main so headroom subtracts pending reservations, and the missing-file path is handled as the item's spec states, so both tests pass. Change nothing else.",
+   "refs": [
+    "queue G4",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K285",
+   "title": "pick: rolling-neurons term in used_fraction and deterministic tie-breaking",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G4",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "router/pick.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/pick.py",
+    "router/test_pick.py"
+   ],
+   "next": "In router/test_pick.py add two tests. (1) test_rolling_neurons_term: with rolling=True, a pool whose neurons are near its neuron cap but whose call count is low must have a higher used_fraction than an otherwise identical pool, so best_pool picks the other one; this fails on the current code if the neurons term is missing. (2) test_tie_break_is_stable: two pools with equal used_fraction must always resolve to the same one (the pool name order, as in the existing spread test). In router/pick.py, fix used_fraction to take the max of the call and neuron fractions when rolling, and make best_pool break ties by pool name. Change nothing else; the existing tests must still pass.",
+   "refs": [
+    "queue G4",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K286",
+   "title": "pick: exit 2 when no pool has room, and paid OpenRouter is refused unless reserved",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G4",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "router/pick.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [
+     "router/slots.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/pick.py",
+    "router/test_pick.py"
+   ],
+   "next": "In router/test_pick.py add two tests. (1) test_exit_2_when_all_pools_full: run main with every free pool at its cap and no paid reservation; it must exit with status 2 and print no pick; this fails on the current code if the no-pool case is not handled. (2) test_paid_openrouter_refused_without_reservation: with openrouter_paid over cap and no PAID_FALLBACK reservation, best_pool must never return it; with the reservation set it may. In router/pick.py, make main return exit code 2 when best_pool returns None, and make the paid-pool check follow the reservation rule used in router/slots.py allowed(). Change nothing else so the existing tests still pass.",
+   "refs": [
+    "queue G4",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K287",
+   "title": "review.py: reject prompt paths outside router/review/, symlinks and non-files, with a test",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G5",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "router/review.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/review.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/review.py, before line 11 reads the prompt, resolve the path with os.path.realpath(sys.argv[1]) and require that it lies under os.path.realpath of the router/review/ directory (computed from __file__), that os.path.islink(sys.argv[1]) is False, and that os.path.isfile(resolved) is True. If any check fails, print a one-line error to stderr and exit with a nonzero status before any engine is called or OUT_DIR is created. Do not add any subprocess or git call; the 'tracked file' check is out of scope, so leave it out. Add a test class in router/test_router.py that runs review.py as a subprocess with (a) a traversal path such as router/review/../test_router.py, (b) an absolute path to a file outside router/review/ (for example a temp file written by the test), and (c) a symlink inside router/review/ pointing at a file outside it. Each case must exit nonzero and must not create the output directory. The test must fail on the current code, where review.py reads these paths and proceeds, and pass after the fix. Make the test pass no engine name that would reach the network, e.g. use a nonexistent engine spec, so it runs offline; a valid in-tree prompt case should still be allowed, so add one check that a regular file under router/review/ is accepted up to the point the engine step is reached.",
+   "refs": [
+    "queue G5",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K288",
+   "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, add a pure function (for example moves_from_runs(q, since)) that builds the queue-move and lease-expiry events from each queue item's structured run records (the item's runs list, filtered by filed or run time >= since), returning the same shape metrics() uses for its counts. Do not yet change metrics() or the git log call. In worker/test_worker.py, add a class in the Digest tests with a test that builds a small queue dict with two items' run records (one move, one lease expiry) and asserts moves_from_runs returns exactly those two events with the right counts, including one run before `since` that must be excluded. This test passes on the new function and no existing test changes.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K289",
+   "title": "Digest: count moves and lease expiries from run records, not commit subjects",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, make metrics() and facts() take move and lease-expiry counts from moves_from_runs(q, since) instead of `git(main_wt, \"log\", ...)` with a regex over the `--format=%h %s` subjects; remove that git log call and its regex. In worker/test_worker.py, add a test in the Digest class that builds a queue with a run record for a move and a lease expiry, plus a commit subject that would have miscounted under the old regex (for example a subject mentioning 'moved' with no real move), and asserts the digest's move count and escalation history match the run records only. Confirm the test fails on the old code before the change and passes after; keep the existing Digest tests passing.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K290",
+   "title": "Keep calls == 0 as 0.0 in design_variance row building, with a failing-then-passing test",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G9",
+   "generated_at": "2026-12-16T12:31:32Z",
+   "code": {
+    "files": [
+     "router/analysis/design_variance.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/analysis/design_variance.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/analysis/design_variance.py, on the rows.append line (about line 26), change 'float(calls) if calls else None' to 'float(calls) if calls is not None else None', so a zero call count stays 0.0 and only None excludes a row. Change nothing else in the file. Read the function that contains lines 24-26 to see how it takes its input (the result dicts it reads). In router/test_router.py, add a unittest class (for example ZeroCallsCounted) with one test that feeds that function one result dict with calls=0 (and the other fields it needs, e.g. task, arm, bench, passed, and a token count so the row is built) and asserts the resulting row's 'calls' is 0.0, not None. Add a second assertion or test that a result with no calls key still gives calls None. The zero-calls test must fail on the current code and pass after the one-line fix.",
+   "refs": [
+    "queue G9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
