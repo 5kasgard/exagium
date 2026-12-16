@@ -8,7 +8,12 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I drops the script dir
 from engines import call, Refused
 
-prompt, out = open(sys.argv[1]).read(), sys.argv[2]
+REVIEW_DIR = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "review"))
+real = os.path.realpath(sys.argv[1])   # resolves ../ and symlinks before the checks below
+if not real.startswith(REVIEW_DIR + os.sep) or os.path.islink(sys.argv[1]) or not os.path.isfile(real):
+    print(f"review.py: refused prompt {sys.argv[1]}: must be a regular file under router/review/ and not a symlink", file=sys.stderr)
+    sys.exit(2)
+prompt, out = open(real).read(), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 ok = 0
 for i, spec in enumerate(sys.argv[3:]):
