@@ -2,7 +2,8 @@
 python3 -I runner/proposals/propose.py OUT_DIR N START [--dry] [--arm baseline|packet] [--packet PATH]
 --arm packet (queue P5d, K85) adds the parent run's telemetry packet (packet.build's JSON) to the prompt and allows one repair
 call through repair.run_arm when extract refuses the reply; baseline (default) is one call, as before. Both write <k>/calls, <k>/arm.
-Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is TASKS[(START + k) % 3]) and appends one line
+Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
+runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
 per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md).
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
@@ -54,8 +55,16 @@ def scores(task):
 
 
 def goal(task):
-    """What a proposal must beat on this task (judge.BAR: the best known method, where one has been measured)."""
+    """What a proposal must beat on this task (judge.BAR: the best known method, where one has been measured; else the
+    most accurate family measured on the task's dev split, as arms.py judges gains)."""
     from judge import BAR
+    import arms
+    if task not in BAR:
+        best = max(arms.refs(task), key=lambda r: r["mean"], default=None)
+        if best:
+            return (f"Propose ONE new model family for this task that you expect to beat {best['name']} (dev accuracy "
+                    f"{best['mean']:.4f}, {best['_c']:.0f} instructions per item), or to match a measured family's accuracy "
+                    f"at a lower cost per item. Re-implementing an existing family does not count as new.")
     if task in BAR:
         name, what = BAR[task]
         return (f"Propose ONE new model family for this task that you expect to beat {name}, {what}, on dev accuracy, or\n"
@@ -245,8 +254,14 @@ def main(argv=None):
             print(f"--arm packet needs a readable --packet JSON file: {e}", file=sys.stderr)
             sys.exit(2)
     engines.TIMEOUT = 600   # Nemotron reasons before answering (worker release test 1)
+    chosen = [t for t in (flag(rest, "--tasks") or "").split(",") if t]   # arms.py's decision (the proposer's own results)
+    if chosen:
+        import arms
+        bad = [t for t in chosen if t not in arms.tasks()]
+        if bad or len(chosen) != n:
+            sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
     for k in range(n):
-        task = TASKS[(start + k) % len(TASKS)]
+        task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
         d = os.path.join(out, str(k))
         os.makedirs(d, exist_ok=True)
         p = prompt(task)

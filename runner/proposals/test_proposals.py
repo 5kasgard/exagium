@@ -521,5 +521,109 @@ class TestRollingGovernor(unittest.TestCase):
         self.assertLess(md.index("Rolling (last 1000 proposals):"), md.index("First 20:"))
 
 
+class Arms(unittest.TestCase):
+    """2026-12-17: the proposer chooses its next task from its own results (arms.py) instead of a fixed rotation."""
+
+    def setUp(self):
+        import arms
+        self.arms = arms
+
+    def fake_root(self, d, cards):
+        for name, card in cards.items():
+            os.makedirs(os.path.join(d, "tasks", name))
+            json.dump(dict(card, task=name), open(os.path.join(d, "tasks", name, "card.json"), "w"))
+        return d
+
+    LABEL = {"checker": "label", "output": {"max_len": 1}, "classes": 2, "input": {}}
+
+    def prop(self, run, task, mean, ir, valid=True, se=0.005):
+        return {"name": f"prop-{run}-0", "task": task, "valid": valid, "mean": mean, "se": se, "ir_per_item": ir,
+                "extract": "extracted"}
+
+    def test_arms_are_found_from_the_cards(self):
+        found = self.arms.tasks()
+        for t in ("optdigits", "text", "adult", "anomaly"):
+            self.assertIn(t, found)
+        self.assertNotIn("drift", found)   # a feedback stream: another contract
+        self.assertNotIn("sat", found)     # verifier-scored, multi-byte output
+
+    def test_reward_is_extending_the_known_frontier_when_scored(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fake_root(d, {"a": self.LABEL})
+            refs = {"fam": {"mean": 0.90, "se": 0.005, "ir_per_item": 1000}}
+            rs = [dict(self.prop(1, "a", 0.95, 2000), refs=refs),   # more accurate than the family: a gain
+                  self.prop(2, "a", 0.85, 5000),                    # less accurate and dearer than the family: no
+                  self.prop(3, "a", 0.95, 3000),                    # as accurate as run 1 and dearer: no
+                  self.prop(4, "a", 0.95, 1500),                    # as accurate as run 1 and cheaper: a gain
+                  self.prop(5, "a", 0.99, 100, valid=False)]        # not valid: no
+            hist, basis = self.arms.histories(rs, ["a"], root)
+            self.assertEqual(hist["a"], [1, 0, 0, 1, 0])
+            self.assertIn("fam", basis["a"])
+
+    def test_no_measured_reference_means_no_gain(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fake_root(d, {"a": self.LABEL})
+            hist, basis = self.arms.histories([self.prop(1, "a", 0.95, 2000)], ["a"], root)
+            self.assertEqual(hist["a"], [0])   # an empty front is extended by anything: not counted (review 2026-12-17)
+
+    def test_a_committed_family_table_is_the_reference(self):
+        rs = [self.prop(1, "optdigits", 0.95, 100000)]   # label-gbdt 0.9791 at 41,743 Ir: beaten on both
+        self.assertEqual(self.arms.histories(rs, ["optdigits"])[0]["optdigits"], [0])
+        self.assertEqual(self.arms.histories([self.prop(1, "optdigits", 0.99, 1000)], ["optdigits"])[0]["optdigits"], [1])
+
+    def test_window_is_twice_the_longest_gap_with_a_floor(self):
+        self.assertEqual(self.arms.window({"a": [1] + [0] * 300 + [1], "b": []}), 600)
+        self.assertEqual(self.arms.window({"a": [0, 1, 0, 1]}), 200)
+        self.assertEqual(self.arms.window({"a": [0] * 50}), 200)
+
+    def test_untried_arm_is_tried_and_a_dead_arm_is_retired(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fake_root(d, {"old": self.LABEL, "new": self.LABEL})
+            refs = {"fam": {"mean": 0.90, "se": 0.005, "ir_per_item": 1000}}
+            rs = [dict(self.prop(i, "old", 0.80, 5000), refs=refs) for i in range(1, 260)]
+            dec = self.arms.decide(rs, 3, "seed", root)
+            self.assertEqual(dec["arms"]["old"]["active"], False)   # 259 proposals, window 200, no hit
+            self.assertEqual(dec["tasks"], ["new", "new", "new"])
+            self.assertEqual(dec["verdict"], "CONTINUE")
+
+    def test_stop_when_every_arm_is_retired(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fake_root(d, {"old": self.LABEL})
+            refs = {"fam": {"mean": 0.90, "se": 0.005, "ir_per_item": 1000}}
+            dec = self.arms.decide([dict(self.prop(i, "old", 0.80, 5000), refs=refs) for i in range(1, 260)], 3, "s", root)
+            self.assertEqual((dec["verdict"], dec["tasks"]), ("STOP", []))
+            self.assertIn("new arms are needed", dec["why"])
+
+    def test_choice_follows_the_evidence(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fake_root(d, {"good": self.LABEL, "poor": self.LABEL})
+            refs = {"fam": {"mean": 0.50, "se": 0.005, "ir_per_item": 1000}}
+            rs, run = [], 0
+            for i in range(60):   # good: a new best every 3rd proposal; poor: never above the family
+                run += 1; rs.append(dict(self.prop(run, "good", 0.6 + i * 0.002 if i % 3 == 0 else 0.4, 5000), refs=refs))
+                run += 1; rs.append(dict(self.prop(run, "poor", 0.4, 5000), refs=refs))
+            picks = [t for s in range(20) for t in self.arms.decide(rs, 3, f"s{s}", root)["tasks"]]
+            self.assertGreater(picks.count("good"), 50)   # of 60
+
+    def test_judge_records_the_paired_references(self):
+        with tempfile.TemporaryDirectory() as d:
+            rep = os.path.join(d, "rep.json"); dev = os.path.join(d, "dev.json")
+            json.dump([{"candidate": "p", "identical": True}] * 2, open(rep, "w"))
+            fl, lin, mine = [1] * 20 + [0] * 80, [1] * 60 + [0] * 40, [1] * 90 + [0] * 10
+            json.dump({"task": "t", "floor": {"baseline": "majority"}, "candidates": {
+                "p": {"items": items(mine), "mean": 0.9, "se": 0.01, "ir_per_item": 10},
+                "majority": {"items": items(fl), "mean": 0.2, "se": 0.04},
+                "label-linear": {"items": items(lin), "mean": 0.6, "se": 0.05, "ir_per_item": 5}}}, open(dev, "w"))
+            v = judge.one("p", "extracted", rep, dev)
+            self.assertEqual(v["refs"], {"label-linear": {"mean": 0.6, "se": 0.05, "ir_per_item": 5}})
+
+    def test_reference_families_fit_the_task_card(self):
+        cands = self.arms.refs_cands("anomaly")
+        self.assertIn("label-mlp2l", cands)
+        self.assertNotIn("label-kn", cands)    # reads class_chars, which only text has (KeyError on anomaly)
+        self.assertEqual(self.arms.refs_cands("optdigits"), [])     # committed table: nothing extra to score
+        self.assertEqual(self.arms.refs_cands("text"), ["label-kn"])   # the bar only
+
+
 if __name__ == "__main__":
     unittest.main()
