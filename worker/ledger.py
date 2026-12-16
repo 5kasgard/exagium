@@ -37,6 +37,75 @@ ROLLING_NEURONS = 9000   # Cloudflare enforces its 10,000 on a rolling 24 h wind
 EST_NEURONS = 1000   # default per Cloudflare call when the caller gives none (long reviews measured 560-780)
 
 
+# Department budgets (owner 2026-12-16: each department its own budget and cap, and a whole-system cap, so shares can be
+# changed by data). A department is the run id's leading word (worker, split, tier, propose, gen, classify, ...). The
+# shares are data, not code: ledger/budget.json on the worker-runs branch, {"system": {"usd": X}, "shares": {pool:
+# {dept: fraction}}}. A share is a guarantee, not a wall: a department may use any capacity that no other department's
+# unused guarantee is holding (guaranteed minimum plus shared burst, so nothing idles while work waits). With no
+# budget file the behaviour is exactly the per-pool caps above. Why guarantees: the published "budget-splitting trap"
+# (arXiv 2609.02889: uniform splits across components lost to concentrating budget on the component that earns it)
+# and knapsack/shadow-price allocation across pipeline phases (ZEBRA, arXiv 2605.20485) both point to shares set by
+# measured value, which worker/budget.py proposes and a pre-registered test checks before they are used.
+BUDGET = "budget.json"
+
+
+def dept(run):
+    m = __import__("re").match(r"[a-z]+", str(run or ""))
+    return m.group(0) if m else "other"
+
+
+def load_budget(wt):
+    try:
+        b = json.load(open(os.path.join(wt, "ledger", BUDGET)))
+    except (OSError, ValueError):
+        return {}
+    return b if isinstance(b, dict) else {}
+
+
+def dept_used(e, d, key):
+    """A department's use of one pool today: recorded use plus what its runs still hold."""
+    rec = ((e.get("by_dept") or {}).get(d) or {}).get(key, 0)
+    held = {"calls": "pending_calls", "usd": "pending_usd", "neurons": "pending"}[key]
+    return rec + sum(v for r, v in (e.get(held) or {}).items() if dept(r) == d)
+
+
+def day_left(now=None):
+    now = now or dt.datetime.now(dt.timezone.utc)
+    return 1.0 - (now.hour * 3600 + now.minute * 60 + now.second) / 86400.0
+
+
+def budget_headroom(led, want, run, budget, now=None):
+    """None if the run's department may take `want` under its pool shares and the whole-system dollar cap. Another
+    department's unused guarantee is held in proportion to the UTC day still left (paced, as in budget-paced routing,
+    arXiv 2604.00136): early on it protects that department, and by the day's end unused capacity is common again, so a
+    quiet department never leaves the others idle."""
+    d, left = dept(run), day_left(now)
+    if run is None:   # check() before a claim has no run id: only the system cap; reserve() applies the shares (review 2026-12-16)
+        budget = {"system": budget.get("system")}
+    sysu = (budget.get("system") or {}).get("usd")
+    if isinstance(sysu, (int, float)):
+        spent = sum(float(e.get("usd", 0)) + sum((e.get("pending_usd") or {}).values()) for e in led.values() if isinstance(e, dict))
+        add = sum(n * est / 1000 for pool, (n, est) in want.items() if "usd" in CAPS.get(pool, {}))
+        if add and spent + add > sysu:
+            return f"system: daily dollar cap reached (${spent:.4f} spent or held; cap ${sysu})"
+    for pool, (n, est) in want.items():
+        shares = (budget.get("shares") or {}).get(pool) or {}
+        if not shares:
+            continue
+        e, cap = led.get(pool, {}), CAPS.get(pool, {})
+        if e.get("calls") and "by_dept" not in e:   # written before per-department use was kept: shares can't be judged today
+            continue
+        for key, amount in (("calls", n), ("usd", n * est / 1000), ("neurons", n * est)):
+            if key not in cap or not amount:
+                continue
+            held_by_others = left * sum(max(0.0, float(s) * cap[key] - dept_used(e, o, key)) for o, s in shares.items() if o != d)
+            used_all = float(e.get(key, 0)) + sum((e.get({"calls": "pending_calls", "usd": "pending_usd", "neurons": "pending"}[key]) or {}).values())
+            if used_all + amount + held_by_others > cap[key]:
+                return (f"{pool}: department {d} would use capacity held for other departments ({key}: {used_all:.4g} used or "
+                        f"held, {held_by_others:.4g} guaranteed to others, cap {cap[key]})")
+    return None
+
+
 def parse(spec):
     """POOL:CALLS[:NEURONS_EACH],... -> {pool: (calls, neurons each)}"""
     out = {}
@@ -88,7 +157,10 @@ def rolling_neurons(wt, now=None):
     return total
 
 
-def headroom(led, want, rolling=0.0):
+def headroom(led, want, rolling=0.0, run=None, budget=None):
+    why = budget_headroom(led, want, run, budget) if budget else None
+    if why:
+        return why
     for pool, (n, est) in want.items():
         if pool not in CAPS:
             return f"pool {pool} is not a free pool the worker may use"
@@ -109,7 +181,7 @@ def headroom(led, want, rolling=0.0):
 
 def check(wt, spec):
     sync(wt)
-    why = headroom(load(day_path(wt)), parse(spec), rolling_neurons(wt))
+    why = headroom(load(day_path(wt)), parse(spec), rolling_neurons(wt), run=os.environ.get("LEDGER_RUN"), budget=load_budget(wt))
     print(why or "headroom ok")
     return 2 if why else 0
 
@@ -141,7 +213,7 @@ def reserve(wt, run, spec):
         p = day_path(wt)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         led = load(p)
-        why = headroom(led, want, rolling_neurons(wt))
+        why = headroom(led, want, rolling_neurons(wt), run=run, budget=load_budget(wt))
         if why:
             print(why)
             return 2
@@ -196,9 +268,24 @@ def record(wt, run, calls_path):
             e["calls"] += n
             e["tokens"] += int(u.get("total_tokens") or 0)
             e["neurons"] += float(u.get("neurons") or 0)
+            usd = 0.0
             if c["engine"] in CAPS and "usd" in CAPS[c["engine"]]:
                 est = (e.get("pending_usd") or {}).get(run, 0) / max(1, (e.get("pending_calls") or {}).get(run, 1))
-                e["usd"] = round(e.get("usd", 0) + (float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else n * est), 6)
+                # A call the provider refused or never answered (non-2xx, or no status) is not billed: booking the
+                # estimate for it spent the paid pool's daily cap on 403s (openrouter_paid booked $0.15-0.24 a day on
+                # 12-15 Dec, every call a 403 "Key limit exceeded"; calls.jsonl).
+                st = c.get("status")
+                refused = isinstance(st, int) and st >= 400   # the provider answered and refused: not billed
+                # no status (timeout, dropped connection) may still be billed: kept at the estimate, never under-counted;
+                # a paid retry is one record for two requests, the first of which was answered and billed (engines.py)
+                billable = n if not refused else max(0, n - 1)
+                usd = float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else billable * est
+                e["usd"] = round(e.get("usd", 0) + usd, 6)
+            bd = e.setdefault("by_dept", {}).setdefault(dept(run), {})
+            bd["calls"] = bd.get("calls", 0) + n
+            bd["neurons"] = round(bd.get("neurons", 0) + float(u.get("neurons") or 0), 3)
+            if usd:
+                bd["usd"] = round(bd.get("usd", 0) + usd, 6)
             (e.get("pending") or {}).pop(run, None)   # the projection gives way to the actual (release test, R2)
         for e in led.values():   # a reserved pool the run never called (a fallback not needed) releases its projection
             if isinstance(e, dict):

@@ -358,6 +358,48 @@ class Ledger(unittest.TestCase):
                               "pending_calls": {f"r{i}": 1 for i in range(n)}}}
         self.assertIsNotNone(LG.headroom(led, LG.parse("cloudflare:1:400")))   # 20 held by runs in flight
 
+    def test_department_guarantees_paced_and_system_cap(self):
+        """Department budgets (owner 2026-12-16): a share is a guarantee others can't take while the day lasts; unused
+        guarantees are released in proportion to the day left; a whole-system dollar cap spans the paid pools."""
+        import ledger as LG
+        cap = LG.CAPS["nvidia"]["calls"]
+        budget = {"shares": {"nvidia": {"propose": 0.6, "worker": 0.3}}}
+        led = {"nvidia": {"calls": int(0.5 * cap), "by_dept": {"worker": {"calls": int(0.5 * cap)}}, "runs": []}}
+        morning = dt.datetime(2026, 12, 16, 0, 0, tzinfo=dt.timezone.utc)
+        night = dt.datetime(2026, 12, 16, 23, 0, tzinfo=dt.timezone.utc)
+        want = LG.parse("nvidia:10")
+        self.assertIsNotNone(LG.budget_headroom(led, want, "worker-1", budget, now=morning))   # propose's 60% is held
+        self.assertIsNone(LG.budget_headroom(led, want, "propose-1", budget, now=morning))    # its own guarantee
+        self.assertIsNone(LG.budget_headroom(led, want, "worker-1", budget, now=night))       # released by day's end
+        sysb = {"system": {"usd": 0.10}}
+        paid = {"openrouter_paid": {"usd": 0.06}, "anthropic": {"usd": 0.03}}
+        self.assertIsNotNone(LG.budget_headroom(paid, LG.parse("anthropic:3:4"), "worker-1", sysb))   # 0.09 + 0.012 > 0.10
+        self.assertIsNone(LG.budget_headroom(paid, LG.parse("nvidia:3"), "worker-1", sysb))          # free pool: no dollars
+        self.assertIsNone(LG.headroom(led, want))   # no budget file: per-pool caps only, as before
+        self.assertIsNone(LG.budget_headroom(led, want, None, budget, now=morning))   # check() has no run id: shares not applied
+        legacy = {"nvidia": {"calls": int(0.5 * cap), "runs": []}}   # a day file from before by_dept existed
+        self.assertIsNone(LG.budget_headroom(legacy, want, "worker-1", budget, now=morning))
+
+    def test_refused_calls_are_not_billed_and_use_is_kept_by_department(self):
+        """openrouter_paid booked $0.15-0.24 a day on 12-15 Dec for calls that were all 403 (key limit): estimates were
+        booked for unbilled calls."""
+        import ledger as LG, tempfile
+        with tempfile.TemporaryDirectory() as wt:
+            os.makedirs(os.path.join(wt, "ledger"))
+            calls = os.path.join(wt, "c.jsonl")
+            with open(calls, "w") as f:
+                f.write(json.dumps({"t": "x", "engine": "openrouter_paid", "model": "m", "ok": False, "status": 403, "usage": {}}) + "\n")
+                f.write(json.dumps({"t": "x", "engine": "openrouter_paid", "model": "m", "ok": True, "status": 200, "usage": {}}) + "\n")
+                f.write(json.dumps({"t": "x", "engine": "anthropic", "model": "h", "ok": True, "status": 200, "usage": {"cost": 0.007}}) + "\n")
+            led = {"openrouter_paid": {"pending_calls": {"worker-9": 2}, "pending_usd": {"worker-9": 0.01}, "calls": 0, "tokens": 0, "neurons": 0.0, "runs": []}}
+            json.dump(led, open(LG.day_path(wt), "w"))
+            with unittest.mock.patch.object(LG, "sync"), unittest.mock.patch.object(LG, "push", return_value=True):
+                self.assertEqual(LG.record(wt, "worker-9", calls), 0)
+            out = json.load(open(LG.day_path(wt)))
+        self.assertAlmostEqual(out["openrouter_paid"]["usd"], 0.005)   # only the answered call, at the estimate
+        self.assertEqual(out["openrouter_paid"]["by_dept"]["worker"]["calls"], 2)
+        self.assertAlmostEqual(out["anthropic"]["by_dept"]["worker"]["usd"], 0.007)
+
     def test_cap_on_calls_made(self):
         import ledger as LG
         led = {"nvidia": {"reserved": LG.CAPS["nvidia"]["calls"], "calls": LG.CAPS["nvidia"]["calls"], "runs": []}}
