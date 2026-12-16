@@ -55726,7 +55726,7 @@
    "id": "K287",
    "title": "review.py: reject prompt paths outside router/review/, symlinks and non-files, with a test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G5",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55795,16 +55795,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/562",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49806141204",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49806141204",
+     "at": "2026-12-16T13:33:48Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "5ff4b50b71e3165e",
-   "work_types_at": "2026-12-16T13:04:19Z",
-   "claimed_by": "worker-49806141204",
-   "claimed_at": "2026-12-16T13:23:14Z",
-   "lease_until": "2026-12-16T15:23:14Z"
+   "work_types_at": "2026-12-16T13:04:19Z"
   },
   {
    "id": "K288",
