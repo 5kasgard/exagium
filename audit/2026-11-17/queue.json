@@ -55885,7 +55885,7 @@
    "id": "K289",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55928,8 +55928,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T13:24:22Z",
+     "worker": "worker-49806909157",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-49806909157",
+   "claimed_at": "2026-12-16T13:24:22Z",
+   "lease_until": "2026-12-16T15:24:22Z"
   },
   {
    "id": "K290",
