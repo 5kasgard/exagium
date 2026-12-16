@@ -57754,7 +57754,7 @@
    "id": "K317",
    "title": "Shadow scheduler: pure adoption-rule verdict from two shares",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57790,8 +57790,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T17:53:54Z",
+     "worker": "worker-49864752819",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-49864752819",
+   "claimed_at": "2026-12-16T17:53:54Z",
+   "lease_until": "2026-12-16T19:53:54Z"
   },
   {
    "id": "K318",
