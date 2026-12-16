@@ -1,3 +1,4 @@
+import { recordQuery, RECORD_QUERY_SCHEMA } from "./record_query.mjs";
 import { handle as discordHandle } from "./discord.js";
 import * as record from "../record/record.js";
 // Forge act: the write half of the Forge connector (owner 2026-11-25: "as powerful as this chat"). A remote MCP
@@ -65,6 +66,12 @@ export const TOOLS = {
     description: "The Forge's activity log: who did what, when, through which interface and model, newest first. Filter by an agent id, name or claimed actor.",
     schema: { type: "object", properties: { agent: { type: "string" }, since: { type: "string", description: "ISO time" }, limit: { type: "number" } } },
     run: async (a, env) => ({ events: await record.activity(env.DB, a) }) },
+  record_query: {
+    reads: true,
+    description: "Compact source-local views of the authenticated Forge Record: discover, summary, paged agents/events and exact event by ID. Recorded coverage, not complete runtime history.",
+    schema: RECORD_QUERY_SCHEMA,
+    run: async (a, env) => recordQuery(env.DB, a)
+  },
   create_issue: {
     description: "Open an issue in the Forge repo (a task, finding or question for the owner and workers).",
     schema: { type: "object", properties: { title: { type: "string" }, body: { type: "string" }, ...ACTOR }, required: ["title", "body", "actor"] },
@@ -127,7 +134,7 @@ export async function handle(msg, env) {
   const { id, method, params = {} } = msg;
   if (method === "initialize")
     return rpc(id, { protocolVersion: params.protocolVersion || "2025-06-18", capabilities: { tools: {} },
-      serverInfo: { name: "forge-act", version: "0.1.0" },
+      serverInfo: { name: "forge-act", version: "0.2.0" },
       instructions: "Write tools for the Forge repo. Pass your own model name as actor. Changes go through issues and PRs " +
         "that the owner reviews; you cannot merge. Read state with the read-only Forge connector first." });
   if ((method || "").startsWith("notifications/")) return null;
