@@ -57902,7 +57902,7 @@
    "id": "K316",
    "title": "Shadow scheduler: pure share of slots met within tolerance",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57963,6 +57963,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T20:14:02Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #568 not merged: files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model: The diff adds only met_share, which matches the spec (None-start slots are not met, None for an empty list, abs(lateness) <= tol, reusing lateness_min), plus a ShadowMetShare test class covering the three requested cases, with no network, secrets, deletion, subprocess or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
