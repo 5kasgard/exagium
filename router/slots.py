@@ -130,6 +130,20 @@ def allowed(pool):
     return True
 
 
+BREAKER_FAILS, BREAKER_PROBE = 2.0, 0.1   # decayed API-failure count, probe share: hypothesis, to tune by data (queue P40 slice 2 replaces it with the register)
+
+
+def _tripped(slot, filler, outcomes, rng):
+    """Circuit breaker: a filler whose recent calls nearly all failed at the API goes to the END of the chain, except
+    on a 1-in-10 probe so its recovery is seen. Measured 2026-12-16: after the OpenRouter credit ran out (403 on every
+    call since 12 Dec), the selector still ranked both paid OpenRouter fillers above Claude Haiku (draft artifact of
+    worker run 49759999124: tries nemotron, glm 403, deepseek 403, then Haiku), because a failed call records $0 and
+    the decayed failure count (api_fails 2.1-6.1, api_passes 0) left them looking cheap and possibly available."""
+    rec = _selector._lookup(slot, filler[0], filler[1], outcomes)
+    fails, passes = float(rec.get("api_fails", 0) or 0), float(rec.get("api_passes", 0) or 0)
+    return fails >= BREAKER_FAILS and passes < 0.5 and rng.random() >= BREAKER_PROBE
+
+
 def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weights=None, decay=None):
     """The fillers to try, in order. override (pool, model) pins one filler (arm tests).
     When outcomes (or non-empty ROUTER_OUTCOMES_JSON) is provided, fillers are ranked by selector.order().
@@ -142,8 +156,11 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
         if loaded:
             outcomes = loaded
     if isinstance(outcomes, dict):
+        rng = rng or random.Random()
         try:   # a well-formed JSON file of the wrong shape must not crash a draft: fall back to the static order
-            return _selector.order(slot, fillers, outcomes, rng or random.Random(), weights=weights, decay=decay)
+            ranked = _selector.order(slot, fillers, outcomes, rng, weights=weights, decay=decay)
+            dead = [f for f in ranked if _tripped(slot, f, outcomes, rng)]
+            return [f for f in ranked if f not in dead] + dead
         except (TypeError, ValueError, AttributeError, KeyError):   # PR #544 review: {"coder": null} raised TypeError
             return fillers
     if calibration is None:
