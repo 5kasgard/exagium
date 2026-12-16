@@ -3069,6 +3069,28 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
+class ShadowMetShare(unittest.TestCase):
+    """K316: pure share of slots started within tolerance."""
+
+    def t(self, hour, minute=0):
+        return dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.timezone.utc)
+
+    def test_two_of_three_met(self):
+        import worker.shadow_sched as S
+        d1, d2, d3 = self.t(10), self.t(11), self.t(12)
+        starts = {d1: self.t(10), d2: self.t(11, 1), d3: None}
+        self.assertAlmostEqual(S.met_share([d1, d2, d3], starts, 2), 2 / 3)
+
+    def test_empty_list_is_none(self):
+        import worker.shadow_sched as S
+        self.assertIsNone(S.met_share([], {}, 2))
+
+    def test_three_min_late_not_met(self):
+        import worker.shadow_sched as S
+        d = self.t(10)
+        self.assertEqual(S.met_share([d], {d: self.t(10, 3)}, 2), 0.0)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
