@@ -2734,6 +2734,76 @@ class NoteAndCallMetadata(unittest.TestCase):
         self.assertEqual([c["parse_ok"] for c in calls[1:]], [True] * R.CHECK_CALLS)
 
 
+class TierSpineEvents(unittest.TestCase):
+    """Run-ID actor + structured Q.event redos in tier.py, doc_job write_calls metadata, and code_job slots.chain."""
+
+    def test_actor_and_redo_spine_events(self):
+        with unittest.mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "987654"}):
+            self.assertEqual(TierModule._actor(), f"tier-{TierModule.MODEL}-run987654")
+        with unittest.mock.patch.dict(os.environ, {"GITHUB_RUN_ID": ""}):
+            self.assertEqual(TierModule._actor(), f"tier-{TierModule.MODEL}")
+
+        queues = [
+            {"items": [{"id": "K1", "status": "review", "next": "n", "runs": []}]},
+            {"items": [{"id": "K2", "status": "escalated", "code": {"files": ["a.py"]}, "next": "n",
+                        "runs": [{"outcome": "failed", "result": "partial"}]}]},
+            {"items": [{"id": "K2", "status": "escalated", "code": {"files": ["a.py"]}, "next": "n",
+                        "runs": [{"outcome": "failed", "result": "partial"}]}]},
+            {"items": [{"id": "R1", "status": "escalated", "research": {"question": "Old?", "queries": ["old"]}, "runs": []}]},
+        ]
+        saved = []
+        with unittest.mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "987654"}), \
+                unittest.mock.patch.object(TierModule.Q, "sync"), \
+                unittest.mock.patch.object(TierModule.Q, "load", side_effect=queues), \
+                unittest.mock.patch.object(TierModule.Q, "save", side_effect=lambda wt, q: saved.append(q)), \
+                unittest.mock.patch.object(TierModule.Q, "commit_push", return_value=True):
+            self.assertEqual(TierModule._redo_with_reason("/tmp", "K1", "no test", "rejected"), 0)
+            rec = {}
+            TierModule.retry_code("/tmp", rec)
+            self.assertEqual(TierModule.redo("/tmp", "R1", {"question": "What?", "queries": ["q1", "q2"]}, "narrower"), 0)
+
+        for q_out, item_id, old_s in ((saved[0], "K1", "review"), (saved[1], "K2", "escalated"), (saved[2], "R1", "escalated")):
+            it = q_out["items"][0]
+            self.assertEqual(it["id"], item_id)
+            self.assertEqual(it["status"], "open")
+            ev = it["runs"][-1]
+            self.assertEqual((ev["worker"], ev["outcome"], ev["from"], ev["to"]),
+                             (f"tier-{TierModule.MODEL}-run987654", "redo", old_s, "open"))
+            self.assertEqual(TierModule.tier_redos(it), 1)
+
+    def test_doc_job_write_calls_preserves_slot_and_parse_ok(self):
+        with tempfile.TemporaryDirectory() as d:
+            D.write_calls(d, [
+                {"t": "2026-12-16T00:00:00Z", "engine": "nvidia", "model": "nim", "ok": True,
+                 "status": 200, "latency_s": 0.4, "usage": {}, "error": None, "slot": "doc", "parse_ok": False},
+                {"t": "2026-12-16T00:00:01Z", "engine": "groq", "model": "g", "ok": False, "status": 500},
+            ])
+            rows = [json.loads(line) for line in open(os.path.join(d, "calls.jsonl"))]
+        self.assertEqual((rows[0]["slot"], rows[0]["parse_ok"]), ("doc", False))
+        self.assertNotIn("slot", rows[1])
+        self.assertNotIn("parse_ok", rows[1])
+
+    def test_code_job_arm_two_uses_slots_chain(self):
+        import code_job as C, slots
+        valid = ("<<<<<<< SEARCH a.py\nx = 1\n=======\nx = 2\n>>>>>>> REPLACE\n"
+                 "<<<<<<< SEARCH t/test_a.py\n# t\n=======\n# t2\n>>>>>>> REPLACE\nNOTE: n")
+        def fake_run(slot, prompt, ask, parse):
+            if slot == "coder":
+                return parse(valid), {"text": valid}, [{"pool": "p1", "model": "m1"}]
+            return {"verdict": "approve", "reason": "ok"}, {"text": ""}, []
+        with tempfile.TemporaryDirectory() as d, \
+                unittest.mock.patch.object(C, "arm", return_value="two"), \
+                unittest.mock.patch.object(slots, "run", side_effect=fake_run), \
+                unittest.mock.patch.object(slots, "chain", return_value=[("p1", "m1", 100), ("p2", "m2", 100)]) as chain_m, \
+                unittest.mock.patch.object(slots, "call", return_value={"ok": True, "status": 200, "text": valid, "engine": "p2", "model": "m2"}) as call_m:
+            json.dump({"item": {"id": "K2", "title": "t", "next": "n"},
+                       "files": {"a.py": "x = 1\n", "t/test_a.py": "# t\n"},
+                       "test": "t/test_a.py", "prompt": "P"}, open(os.path.join(d, "bundle.json"), "w"))
+            C.draft(d)
+        chain_m.assert_called_once_with("coder")
+        self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

@@ -205,7 +205,11 @@ def draft(out):
 def write_calls(out, calls):
     with open(os.path.join(out, "calls.jsonl"), "w") as f:
         for c in calls:
-            f.write(json.dumps({k: c.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage", "error")}) + "\n")
+            row = {k: c.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage", "error")}
+            for k in ("slot", "parse_ok"):
+                if k in c and c[k] is not None:
+                    row[k] = c[k]
+            f.write(json.dumps(row) + "\n")
 
 
 def _draft(out, b, item, files, calls, ask):
