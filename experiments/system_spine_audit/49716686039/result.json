@@ -1,0 +1,278 @@
+{
+ "inputs": {
+  "total_calls": 12305,
+  "queue_items": 658,
+  "proposer_total": 5661
+ },
+ "planted": {
+  "caught": 4,
+  "total": 4,
+  "passed": true,
+  "cases": [
+   {
+    "case": "split_tier_mismatch",
+    "caught": true,
+    "contradictions": 2
+   },
+   {
+    "case": "classify_backlog_contradiction",
+    "caught": true,
+    "contradictions": 2
+   },
+   {
+    "case": "slots_ledger_missing_cap",
+    "caught": true,
+    "contradictions": 1
+   },
+   {
+    "case": "event_spine_provenance_gap",
+    "caught": true,
+    "contradictions": 2
+   }
+  ]
+ },
+ "store": {
+  "worker_runs_skipped": 0,
+  "actor_measure_all": 18,
+  "actor_measure_72h": 9,
+  "loops_present": [
+   "loop:proposer",
+   "loop:worker"
+  ],
+  "loops": {
+   "loop:proposer": {
+    "status": "SWITCH",
+    "value": 0.0
+   },
+   "loop:worker": {
+    "status": "degraded",
+    "value": 9.58
+   }
+  },
+  "proposer_detail": {
+   "window": 1000,
+   "total": 5661,
+   "evaluated": 1000,
+   "front_hits": 0,
+   "verdict": "SWITCH"
+  },
+  "worker_detail": {
+   "calls_total": 12305,
+   "joined_calls": 3382,
+   "finished_items": 353,
+   "drained_items": 131,
+   "raw_done_items": 484,
+   "loop_count": 78,
+   "failed_to_failed_all": 107,
+   "failed_to_failed_72h": 9,
+   "by_cause": {
+    "edit_or_test_fail": 56,
+    "other_transport_error": 16,
+    "timeout_status_0": 13,
+    "http_403": 12,
+    "no_joined_call": 6,
+    "rate_limit_429": 4
+   }
+  },
+  "experiments_count": 42
+ },
+ "views": {
+  "graph_q_bytes": 606,
+  "graph_q_ok": true,
+  "shift_brief_bytes": 1062,
+  "shift_brief_ok": true,
+  "snapshot_ok": true,
+  "snapshot": {
+   "available": true,
+   "status": "degraded",
+   "contradictions_total": 0,
+   "checks_ok": {
+    "split_tier": true,
+    "classify_backlog": true,
+    "touch_piles": true,
+    "slots_ledger": true,
+    "event_spine": true,
+    "pool_health": false
+   },
+   "touch_piles": 28,
+   "max_touch_pile": 7,
+   "failed_to_failed_72h": 9,
+   "degraded_pools": [
+    "openrouter_paid"
+   ]
+  }
+ },
+ "joints": {
+  "s1_01_evaluated": 1000,
+  "s1_01_verdict": "SWITCH",
+  "s1_02_ok": true,
+  "s1_05_ok": true
+ },
+ "live_spine": {
+  "status": "degraded",
+  "contradictions_total": 0,
+  "checks": {
+   "split_tier": {
+    "ok": true,
+    "prompt_has_guidance": true,
+    "active_code_items": 2,
+    "missing_lane": [
+     "S1-07"
+    ],
+    "lane_mismatch": [],
+    "owner_only_in_auto": []
+   },
+   "classify_backlog": {
+    "ok": true,
+    "schema_aligned": true,
+    "unknown_work_types": [],
+    "not_now_in_splitter": [],
+    "owner_wait_orphans": [],
+    "contradictions": [],
+    "orphans_total": 1,
+    "stale_total": 94,
+    "untyped_open": 1,
+    "lane_counts": {
+     "blocked": 19,
+     "claude": 70,
+     "in progress": 1,
+     "orphan": 1,
+     "owner-only": 9,
+     "parked": 64,
+     "review": 9,
+     "scheduled": 1
+    }
+   },
+   "touch_piles": {
+    "ok": true,
+    "pile_count": 28,
+    "max_pile_size": 7,
+    "top_piles": [
+     [
+      "worker/research_job.py",
+      7,
+      [
+       "P26a",
+       "P26g",
+       "P7b",
+       "P7c",
+       "P7d"
+      ]
+     ],
+     [
+      "router/engines.py",
+      6,
+      [
+       "P20",
+       "P20a",
+       "P20c",
+       "P20e",
+       "P33"
+      ]
+     ],
+     [
+      ".github/workflows/worker.yml",
+      5,
+      [
+       "P20e",
+       "P33",
+       "P38",
+       "P7b",
+       "P7c"
+      ]
+     ],
+     [
+      "loop/",
+      5,
+      [
+       "Q65",
+       "Q69",
+       "Q71",
+       "Q78",
+       "Q81"
+      ]
+     ],
+     [
+      "experiments/",
+      4,
+      [
+       "P26a",
+       "P26c",
+       "P26e",
+       "P26g"
+      ]
+     ]
+    ],
+    "concurrent_in_progress": []
+   },
+   "slots_ledger": {
+    "ok": true,
+    "missing_caps": [],
+    "empty_slots": [],
+    "slot_count": 5,
+    "pool_count": 5
+   },
+   "event_spine": {
+    "ok": true,
+    "provenance_cutover": "2026-12-16T04:18:07Z",
+    "total_events": 2996,
+    "missing_from_to": 1310,
+    "missing_run_id": 1470,
+    "invalid_states": [],
+    "recent_events": 756,
+    "recent_missing_from_to": 121,
+    "recent_missing_run_id": 378,
+    "recent_missing_by_tier": {
+     "interactive_or_shift": {
+      "events": 39,
+      "missing_from_to": 0,
+      "missing_run_id": 39
+     },
+     "migrated_automated": {
+      "events": 578,
+      "missing_from_to": 66,
+      "missing_run_id": 200
+     },
+     "pending_owner_guard": {
+      "events": 139,
+      "missing_from_to": 55,
+      "missing_run_id": 139
+     }
+    },
+    "post_cutover_events": 0,
+    "post_cutover_missing_from_to": 0,
+    "post_cutover_migrated_missing_run_id": 0,
+    "post_cutover_guard_pending_from_to": 0,
+    "post_cutover_guard_pending_run_id": 0
+   },
+   "pool_health": {
+    "ok": false,
+    "calls_total": 12305,
+    "calls_72h": 951,
+    "failed_to_failed_all": 107,
+    "failed_to_failed_72h": 9,
+    "degraded_pools": [
+     {
+      "pool": "openrouter_paid",
+      "calls": 33,
+      "ok": 0,
+      "ok_rate": 0.0
+     }
+    ],
+    "store_loops": [
+     {
+      "loop": "loop:proposer",
+      "status": "SWITCH",
+      "value": 0.0
+     },
+     {
+      "loop": "loop:worker",
+      "status": "degraded",
+      "value": 9.58
+     }
+    ],
+    "store_actors_72h": 9
+   }
+  }
+ }
+}
