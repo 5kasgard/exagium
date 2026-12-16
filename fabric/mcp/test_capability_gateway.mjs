@@ -1,0 +1,31 @@
+import { readGateway, connectorAdapters } from "./capability_gateway.mjs";
+async function fixtureTests(make, adapt) {
+  let current={revision:"fixture-r1",manifest:{version:1,entries:[{id:"queue.search",adapter:"queue_search",title:"Search",state:"active",fixed:{}}]}};
+  let calls=0;
+  const a=adapt({queue_search:{run:async v=>{calls++;return v.text==="large"?"x".repeat(2100):[{id:"R10",status:v.status||"open"}];}}});
+  const g=make(async()=>JSON.parse(JSON.stringify(current)),a);
+  const results=[];
+  const check=(name,condition)=>{if(!condition)throw Error("failed: "+name);results.push(name);};
+  const d=await g.discover();check("initial discovery",d.entries.length===1&&d.revision==="fixture-r1");
+  check("describe read contract",(await g.describe({id:"queue.search",revision:d.revision})).contract.effect==="read_only");
+  check("query existing adapter",(await g.query({id:"queue.search",revision:d.revision,arguments:{}})).result[0].id==="R10"&&calls===1);
+  current={revision:"fixture-r2",manifest:{version:1,entries:[...current.manifest.entries,{id:"history.parked",adapter:"queue_search",title:"Parked historical work",state:"active",fixed:{status:"parked"}},{id:"unsafe.shell",adapter:"shell",title:"Unapproved adapter",state:"active",fixed:{}}]}};
+  check("discover new alias without changing tools",(await g.discover({text:"history"})).entries[0].id==="history.parked");
+  check("stale revision rejected before execution",(await g.query({id:"queue.search",revision:"fixture-r1",arguments:{}})).error==="stale_catalog"&&calls===1);
+  check("fixed argument cannot be overridden",(await g.query({id:"history.parked",revision:"fixture-r2",arguments:{status:"open"}})).error==="invalid_or_fixed_arguments"&&calls===1);
+  check("new alias reaches existing adapter",(await g.query({id:"history.parked",revision:"fixture-r2",arguments:{}})).result[0].status==="parked"&&calls===2);
+  check("unknown adapter not available",(await g.describe({id:"unsafe.shell"})).available===false);
+  check("unknown adapter cannot execute",(await g.query({id:"unsafe.shell",revision:"fixture-r2",arguments:{}})).error==="unavailable_capability"&&calls===2);
+  check("extra input refused",(await g.query({id:"queue.search",revision:"fixture-r2",arguments:{command:"echo"}})).error==="invalid_or_fixed_arguments"&&calls===2);
+  check("oversize output explicit",(await g.query({id:"queue.search",revision:"fixture-r2",arguments:{text:"large"}})).error==="response_too_large"&&calls===3);
+  check("pagination pins revision",(await g.discover({offset:1,limit:1})).error==="revision_required");
+  const p=await g.discover({limit:1});check("pagination works",(await g.discover({offset:p.next_offset,limit:1,revision:p.revision})).entries.length===1);
+  current.revision="fixture-r3";current.manifest.entries[1].state="retired";
+  check("retired capabilities visible but unavailable",(await g.describe({id:"history.parked"})).available===false);
+  check("retired capability cannot execute",(await g.query({id:"history.parked",revision:"fixture-r3",arguments:{}})).error==="unavailable_capability"&&calls===3);
+  current.manifest.entries.push(current.manifest.entries[0]);
+  check("duplicate capability fails closed",(await g.discover()).error==="catalog_or_adapter_unavailable");
+  return results;
+}
+const checked = await fixtureTests(readGateway, connectorAdapters);
+console.log(`capability gateway: ${checked.length} fixture assertions passed`);
