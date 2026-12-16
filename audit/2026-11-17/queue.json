@@ -55737,7 +55737,7 @@
    "id": "K288",
    "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55766,7 +55766,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T13:03:10Z",
+     "worker": "generator-run49802736925",
+     "result": "decision model p=0.522; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K289",
