@@ -57428,7 +57428,7 @@
    "id": "K311",
    "title": "Run experiment aim_kinds (P42)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57450,7 +57450,17 @@
    "blocked_by": [
     "K310"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T17:37:05Z",
+     "worker": "generator-run49860917433",
+     "result": "decision model p=0.857; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K312",
