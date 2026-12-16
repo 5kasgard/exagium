@@ -54150,7 +54150,7 @@
    "next": "Create store/external_index.py: index(root) walks a fetched source tree (for RabbitHole, first unzip product-upload.zip into a temp dir) and returns worker/repo_index.py-style records per Python file: path prefixed with the source name, module docstring's first line, function names with their first docstring line, and test files covering it. Plain text only; no code is run. Test on a tiny fixture tree. Under 70 lines."
   },
   {
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P20",
    "generated_at": "2026-12-16T09:56:12Z",
@@ -54195,11 +54195,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49772209629",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49772209629",
+     "edits": 0,
+     "why": [
+      "experiments/test_experiments.py rc 1"
+     ],
+     "worker": "worker-49772209629",
+     "at": "2026-12-16T10:16:45Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-49772209629",
-   "claimed_at": "2026-12-16T10:12:31Z",
-   "lease_until": "2026-12-16T12:12:31Z"
+   ]
   },
   {
    "status": "open",
