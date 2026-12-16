@@ -1,0 +1,880 @@
+{
+ "total_calls": 12305,
+ "joined_worker_runs": 930,
+ "triage_since_dec12": {
+  "since": "2026-12-12",
+  "total_pairs": 12,
+  "unique_items": 8,
+  "by_cause": {
+   "http_403": 10,
+   "timeout_status_0": 2
+  },
+  "by_date": {
+   "2026-12-12": 3,
+   "2026-12-13": 7,
+   "2026-12-15": 2
+  },
+  "recent": [
+   {
+    "day": "2026-12-12",
+    "id": "K231",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K237",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K238",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K238",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K242",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K242",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K243",
+    "status": "done",
+    "cause": "timeout_status_0"
+   },
+   {
+    "day": "2026-12-13",
+    "id": "K243",
+    "status": "done",
+    "cause": "timeout_status_0"
+   },
+   {
+    "day": "2026-12-15",
+    "id": "K252",
+    "status": "done",
+    "cause": "http_403"
+   },
+   {
+    "day": "2026-12-15",
+    "id": "K252",
+    "status": "done",
+    "cause": "http_403"
+   }
+  ]
+ },
+ "slots": {
+  "coder": {
+   "candidates": [
+    [
+     "openrouter_paid",
+     "deepseek/deepseek-v4.1-flash-1017"
+    ],
+    [
+     "nvidia",
+     "nvidia/nemotron-3-ultra-550b-a55b"
+    ]
+   ],
+   "paired_rounds": 535,
+   "verified_pass": {
+    "static": {
+     "rounds": 535,
+     "seeds": 1,
+     "pass_rate": 0.5102803738317757,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.045461642570842085,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.009201247987216117,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 228.36278388278376,
+     "tokens_per_pass": 51614.64835164835,
+     "mean_calls_per_round": 1.644859813084112,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 535.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 535,
+     "seeds": 20,
+     "pass_rate": 0.5102803738317757,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.03533209621040282,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.006878599638864469,
+     "usd_per_pass_sd": 8.898943666030574e-19,
+     "mean_latency_s_per_pass": 293.9696703296704,
+     "tokens_per_pass": 53553.47619047619,
+     "mean_calls_per_round": 1.7476635514018692,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.15,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 533.85
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 535,
+     "seeds": 20,
+     "pass_rate": 0.5102803738317757,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.03645748699626359,
+     "cap_share_per_pass_sd": 0.0003803945158978464,
+     "usd_per_pass": 0.0071696834160989,
+     "usd_per_pass_sd": 9.0760937470677e-05,
+     "mean_latency_s_per_pass": 279.94921245421244,
+     "tokens_per_pass": 52825.74597069596,
+     "mean_calls_per_round": 1.710093457943925,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 84.55,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 450.45
+     }
+    },
+    "per_candidate": {
+     "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+      "n": 535,
+      "passes": 190,
+      "pass_rate": 0.35514018691588783,
+      "wilson_ci95": [
+       0.3158,
+       0.3966
+      ],
+      "cap_share_per_pass": 0.06350541274652632,
+      "usd_per_pass": 0.013220740529
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 535,
+      "passes": 135,
+      "pass_rate": 0.2523364485981308,
+      "wilson_ci95": [
+       0.2174,
+       0.2908
+      ],
+      "cap_share_per_pass": 0.003962962962962963,
+      "usd_per_pass": 0.0
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "stationary_ts"
+    ]
+   },
+   "api_ok": {
+    "static": {
+     "rounds": 535,
+     "seeds": 1,
+     "pass_rate": 0.9682242990654205,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.02358692745528939,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.004849306371640927,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 74.27376447876439,
+     "tokens_per_pass": 21864.447876447877,
+     "mean_calls_per_round": 1.2841121495327104,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 535.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 535,
+     "seeds": 20,
+     "pass_rate": 0.9682242990654204,
+     "pass_rate_sd": 1.1390647892519134e-16,
+     "cap_share_per_pass": 0.004072487298918856,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.0006405056709845558,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 133.29054054054055,
+     "tokens_per_pass": 17731.009652509652,
+     "mean_calls_per_round": 1.125233644859813,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 534.0
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 535,
+     "seeds": 20,
+     "pass_rate": 0.9682242990654204,
+     "pass_rate_sd": 1.1390647892519134e-16,
+     "cap_share_per_pass": 0.00417104859212349,
+     "cap_share_per_pass_sd": 7.736250550916802e-05,
+     "usd_per_pass": 0.0006655718813137065,
+     "usd_per_pass_sd": 2.001563644056705e-05,
+     "mean_latency_s_per_pass": 131.8401245173745,
+     "tokens_per_pass": 17744.742084942085,
+     "mean_calls_per_round": 1.1221495327102802,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 6.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 529.0
+     }
+    },
+    "per_candidate": {
+     "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+      "n": 535,
+      "passes": 383,
+      "pass_rate": 0.7158878504672898,
+      "wilson_ci95": [
+       0.6762,
+       0.7525
+      ],
+      "cap_share_per_pass": 0.031503990657545694,
+      "usd_per_pass": 0.006558591907336814
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 535,
+      "passes": 469,
+      "pass_rate": 0.8766355140186916,
+      "wilson_ci95": [
+       0.8461,
+       0.9018
+      ],
+      "cap_share_per_pass": 0.001140724946695096,
+      "usd_per_pass": 0.0
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "stationary_ts",
+     "static"
+    ]
+   }
+  },
+  "coder_dec13": {
+   "candidates": [
+    [
+     "openrouter_paid",
+     "deepseek/deepseek-v4.1-flash-1017"
+    ],
+    [
+     "nvidia",
+     "nvidia/nemotron-3-ultra-550b-a55b"
+    ]
+   ],
+   "paired_rounds": 58,
+   "verified_pass": {
+    "static": {
+     "rounds": 58,
+     "seeds": 1,
+     "pass_rate": 0.20689655172413793,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.10149999999999997,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 785.8133333333329,
+     "tokens_per_pass": 76683.66666666667,
+     "mean_calls_per_round": 2.0,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 58.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 58,
+     "seeds": 20,
+     "pass_rate": 0.20689655172413796,
+     "pass_rate_sd": 2.8476619731297836e-17,
+     "cap_share_per_pass": 0.08158333333333337,
+     "cap_share_per_pass_sd": 0.0003726779962499643,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 785.6380416666664,
+     "tokens_per_pass": 76683.66666666667,
+     "mean_calls_per_round": 1.7939655172413793,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.05,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 56.95
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 58,
+     "seeds": 20,
+     "pass_rate": 0.20689655172413796,
+     "pass_rate_sd": 2.8476619731297836e-17,
+     "cap_share_per_pass": 0.08333333333333337,
+     "cap_share_per_pass_sd": 0.0015198491768816495,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 785.653458333333,
+     "tokens_per_pass": 76683.66666666667,
+     "mean_calls_per_round": 1.8120689655172413,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 6.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 52.0
+     }
+    },
+    "per_candidate": {
+     "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+      "n": 58,
+      "passes": 0,
+      "pass_rate": 0.0,
+      "wilson_ci95": [
+       0.0,
+       0.0621
+      ],
+      "cap_share_per_pass": null,
+      "usd_per_pass": null
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 58,
+      "passes": 12,
+      "pass_rate": 0.20689655172413793,
+      "wilson_ci95": [
+       0.1225,
+       0.3277
+      ],
+      "cap_share_per_pass": 0.004833333333333334,
+      "usd_per_pass": 0.0
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "stationary_ts"
+    ]
+   },
+   "api_ok": {
+    "static": {
+     "rounds": 58,
+     "seeds": 1,
+     "pass_rate": 0.8448275862068966,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.02485714285714285,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 192.44408163265297,
+     "tokens_per_pass": 18779.673469387755,
+     "mean_calls_per_round": 2.0,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 58.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 58,
+     "seeds": 20,
+     "pass_rate": 0.8448275862068966,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.00526530612244898,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 192.18836734693872,
+     "tokens_per_pass": 18779.673469387755,
+     "mean_calls_per_round": 1.1724137931034482,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 57.0
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 58,
+     "seeds": 20,
+     "pass_rate": 0.8448275862068966,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.005326530612244898,
+     "cap_share_per_pass_sd": 0.00014952961164592805,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 192.1887653061224,
+     "tokens_per_pass": 18779.673469387755,
+     "mean_calls_per_round": 1.175,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.15,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 56.85
+     }
+    },
+    "per_candidate": {
+     "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+      "n": 58,
+      "passes": 0,
+      "pass_rate": 0.0,
+      "wilson_ci95": [
+       0.0,
+       0.0621
+      ],
+      "cap_share_per_pass": null,
+      "usd_per_pass": null
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 58,
+      "passes": 49,
+      "pass_rate": 0.8448275862068966,
+      "wilson_ci95": [
+       0.7307,
+       0.9162
+      ],
+      "cap_share_per_pass": 0.0011836734693877551,
+      "usd_per_pass": 0.0
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b"
+    ]
+   }
+  },
+  "reader": {
+   "candidates": [
+    [
+     "cloudflare",
+     "@cf/openai/gpt-oss-120b"
+    ],
+    [
+     "nvidia",
+     "nvidia/nemotron-3-ultra-550b-a55b"
+    ]
+   ],
+   "paired_rounds": 100,
+   "verified_pass": {
+    "static": {
+     "rounds": 100,
+     "seeds": 1,
+     "pass_rate": 0.59,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.12094369561146909,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 87.94152542372879,
+     "tokens_per_pass": 13909.864406779661,
+     "mean_calls_per_round": 1.7,
+     "first_choice_counts": {
+      "cloudflare:@cf/openai/gpt-oss-120b": 100.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 100,
+     "seeds": 20,
+     "pass_rate": 0.59,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.06735275328038086,
+     "cap_share_per_pass_sd": 0.0012425973366446356,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 87.72753389830504,
+     "tokens_per_pass": 10620.668644067797,
+     "mean_calls_per_round": 1.5305,
+     "first_choice_counts": {
+      "cloudflare:@cf/openai/gpt-oss-120b": 1.85,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 98.15
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 100,
+     "seeds": 20,
+     "pass_rate": 0.59,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.06807346269510545,
+     "cap_share_per_pass_sd": 0.0019751151422015816,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 87.53582203389827,
+     "tokens_per_pass": 10606.559322033898,
+     "mean_calls_per_round": 1.5290000000000001,
+     "first_choice_counts": {
+      "cloudflare:@cf/openai/gpt-oss-120b": 3.9,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 96.1
+     }
+    },
+    "per_candidate": {
+     "cloudflare:@cf/openai/gpt-oss-120b": {
+      "n": 100,
+      "passes": 30,
+      "pass_rate": 0.3,
+      "wilson_ci95": [
+       0.2189,
+       0.3958
+      ],
+      "cap_share_per_pass": 0.235522601369222,
+      "usd_per_pass": 0.0
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 100,
+      "passes": 47,
+      "pass_rate": 0.47,
+      "wilson_ci95": [
+       0.3751,
+       0.5671
+      ],
+      "cap_share_per_pass": 0.002127659574468085,
+      "usd_per_pass": 0.0
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "stationary_ts"
+    ]
+   },
+   "api_ok": {
+    "static": {
+     "rounds": 100,
+     "seeds": 1,
+     "pass_rate": 1.0,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.07075678041076665,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 28.909000000000002,
+     "tokens_per_pass": 6360.45,
+     "mean_calls_per_round": 1.1,
+     "first_choice_counts": {
+      "cloudflare:@cf/openai/gpt-oss-120b": 100.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 100,
+     "seeds": 20,
+     "pass_rate": 1.0,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.00416866879272461,
+     "cap_share_per_pass_sd": 0.00015887424025070915,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 36.41051,
+     "tokens_per_pass": 3226.992,
+     "mean_calls_per_round": 1.04,
+     "first_choice_counts": {
+      "cloudflare:@cf/openai/gpt-oss-120b": 1.05,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 98.95
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 100,
+     "seeds": 20,
+     "pass_rate": 1.0,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.004239719512939454,
+     "cap_share_per_pass_sd": 0.0002602925717217821,
+     "usd_per_pass": 0.0,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 36.348530000000004,
+     "tokens_per_pass": 3230.8360000000002,
+     "mean_calls_per_round": 1.04,
+     "first_choice_counts": {
+      "cloudflare:@cf/openai/gpt-oss-120b": 1.15,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 98.85
+     }
+    },
+    "per_candidate": {
+     "cloudflare:@cf/openai/gpt-oss-120b": {
+      "n": 100,
+      "passes": 90,
+      "pass_rate": 0.9,
+      "wilson_ci95": [
+       0.8256,
+       0.9448
+      ],
+      "cap_share_per_pass": 0.07850753378974067,
+      "usd_per_pass": 0.0
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 100,
+      "passes": 96,
+      "pass_rate": 0.96,
+      "wilson_ci95": [
+       0.9016,
+       0.9843
+      ],
+      "cap_share_per_pass": 0.0010416666666666667,
+      "usd_per_pass": 0.0
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "stationary_ts"
+    ]
+   }
+  },
+  "coder_3way": {
+   "candidates": [
+    [
+     "openrouter_paid",
+     "deepseek/deepseek-v4.1-flash-1017"
+    ],
+    [
+     "nvidia",
+     "nvidia/nemotron-3-ultra-550b-a55b"
+    ],
+    [
+     "openrouter_paid",
+     "z-ai/glm-5.3-flash"
+    ]
+   ],
+   "paired_rounds": 36,
+   "verified_pass": {
+    "static": {
+     "rounds": 36,
+     "seeds": 1,
+     "pass_rate": 0.1111111111111111,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.4797813189999997,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.09146105920000001,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 2975.9300000000007,
+     "tokens_per_pass": 440762.75,
+     "mean_calls_per_round": 2.9722222222222223,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 36.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0,
+      "openrouter_paid:z-ai/glm-5.3-flash": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 36,
+     "seeds": 20,
+     "pass_rate": 0.11111111111111112,
+     "pass_rate_sd": 1.4238309865648918e-17,
+     "cap_share_per_pass": 0.4523082589999997,
+     "cap_share_per_pass_sd": 0.008446900347115809,
+     "usd_per_pass": 0.08459021670000001,
+     "usd_per_pass_sd": 0.002112341345787896,
+     "mean_latency_s_per_pass": 2904.7445000000002,
+     "tokens_per_pass": 413808.25,
+     "mean_calls_per_round": 2.8944444444444444,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.25,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 34.2,
+      "openrouter_paid:z-ai/glm-5.3-flash": 0.55
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 36,
+     "seeds": 20,
+     "pass_rate": 0.11111111111111112,
+     "pass_rate_sd": 1.4238309865648918e-17,
+     "cap_share_per_pass": 0.44958275899999967,
+     "cap_share_per_pass_sd": 0.006832020218323331,
+     "usd_per_pass": 0.08394743670000002,
+     "usd_per_pass_sd": 0.0017120677972829877,
+     "mean_latency_s_per_pass": 2830.5683750000003,
+     "tokens_per_pass": 410528.975,
+     "mean_calls_per_round": 2.868055555555556,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 2.8,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 22.6,
+      "openrouter_paid:z-ai/glm-5.3-flash": 10.6
+     }
+    },
+    "per_candidate": {
+     "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+      "n": 36,
+      "passes": 0,
+      "pass_rate": 0.0,
+      "wilson_ci95": [
+       0.0,
+       0.0964
+      ],
+      "cap_share_per_pass": null,
+      "usd_per_pass": null
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 36,
+      "passes": 1,
+      "pass_rate": 0.027777777777777776,
+      "wilson_ci95": [
+       0.0049,
+       0.1417
+      ],
+      "cap_share_per_pass": 0.036000000000000004,
+      "usd_per_pass": 0.0
+     },
+     "openrouter_paid:z-ai/glm-5.3-flash": {
+      "n": 36,
+      "passes": 4,
+      "pass_rate": 0.1111111111111111,
+      "wilson_ci95": [
+       0.0441,
+       0.2531
+      ],
+      "cap_share_per_pass": 0.149219023,
+      "usd_per_pass": 0.0236649652
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "openrouter_paid:z-ai/glm-5.3-flash",
+     "discounted_multifactor_ts"
+    ]
+   },
+   "api_ok": {
+    "static": {
+     "rounds": 36,
+     "seeds": 1,
+     "pass_rate": 0.8611111111111112,
+     "pass_rate_sd": 0.0,
+     "cap_share_per_pass": 0.05112138638709674,
+     "cap_share_per_pass_sd": 0.0,
+     "usd_per_pass": 0.010405509822580648,
+     "usd_per_pass_sd": 0.0,
+     "mean_latency_s_per_pass": 299.9922580645161,
+     "tokens_per_pass": 46804.967741935485,
+     "mean_calls_per_round": 2.1944444444444446,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 36.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 0.0,
+      "openrouter_paid:z-ai/glm-5.3-flash": 0.0
+     }
+    },
+    "stationary_ts": {
+     "rounds": 36,
+     "seeds": 20,
+     "pass_rate": 0.861111111111111,
+     "pass_rate_sd": 1.1390647892519134e-16,
+     "cap_share_per_pass": 0.022596914103225816,
+     "cap_share_per_pass_sd": 0.004338869235630985,
+     "usd_per_pass": 0.004425974643225807,
+     "usd_per_pass_sd": 0.0011325307822143418,
+     "mean_latency_s_per_pass": 319.75770967741937,
+     "tokens_per_pass": 31312.933870967747,
+     "mean_calls_per_round": 1.7902777777777779,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.0,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 35.0,
+      "openrouter_paid:z-ai/glm-5.3-flash": 0.0
+     }
+    },
+    "discounted_multifactor_ts": {
+     "rounds": 36,
+     "seeds": 20,
+     "pass_rate": 0.861111111111111,
+     "pass_rate_sd": 1.1390647892519134e-16,
+     "cap_share_per_pass": 0.021234078838709685,
+     "cap_share_per_pass_sd": 0.002047602095061439,
+     "usd_per_pass": 0.003868151249354839,
+     "usd_per_pass_sd": 0.00048579251380304853,
+     "mean_latency_s_per_pass": 262.67258064516136,
+     "tokens_per_pass": 28494.354838709678,
+     "mean_calls_per_round": 1.6736111111111112,
+     "first_choice_counts": {
+      "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.15,
+      "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 25.85,
+      "openrouter_paid:z-ai/glm-5.3-flash": 9.0
+     }
+    },
+    "per_candidate": {
+     "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+      "n": 36,
+      "passes": 7,
+      "pass_rate": 0.19444444444444445,
+      "wilson_ci95": [
+       0.0975,
+       0.3503
+      ],
+      "cap_share_per_pass": 0.18517845485714288,
+      "usd_per_pass": 0.03903259657142857
+     },
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+      "n": 36,
+      "passes": 16,
+      "pass_rate": 0.4444444444444444,
+      "wilson_ci95": [
+       0.2954,
+       0.6042
+      ],
+      "cap_share_per_pass": 0.0022500000000000003,
+      "usd_per_pass": 0.0
+     },
+     "openrouter_paid:z-ai/glm-5.3-flash": {
+      "n": 36,
+      "passes": 23,
+      "pass_rate": 0.6388888888888888,
+      "wilson_ci95": [
+       0.4758,
+       0.7752
+      ],
+      "cap_share_per_pass": 0.02595113443478261,
+      "usd_per_pass": 0.004115646121739131
+     }
+    },
+    "pareto_front": [
+     "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+     "discounted_multifactor_ts",
+     "static"
+    ]
+   }
+  }
+ },
+ "outage_stress": {
+  "rounds": 535,
+  "outage_window": [
+   267,
+   401
+  ],
+  "recovery_window": [
+   401,
+   535
+  ],
+  "stationary_ts": {
+   "rounds": 535,
+   "seeds": 20,
+   "pass_rate": 0.7682242990654206,
+   "pass_rate_sd": 0.0,
+   "cap_share_per_pass": 0.01846099734423377,
+   "cap_share_per_pass_sd": 0.0,
+   "usd_per_pass": 0.004123329958077859,
+   "usd_per_pass_sd": 0.0,
+   "mean_latency_s_per_pass": 246.2965693430654,
+   "tokens_per_pass": 28568.61070559611,
+   "mean_calls_per_round": 1.6130841121495325,
+   "first_choice_counts": {
+    "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 1.15,
+    "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 533.85
+   },
+   "outage_wasted_primary_calls": 134.0,
+   "outage_wasted_primary_calls_sd": 0.0,
+   "outage_mean_latency_s": 340.0,
+   "recovery_primary_share": 1.0,
+   "recovery_primary_share_sd": 0.0
+  },
+  "discounted_multifactor_ts": {
+   "rounds": 535,
+   "seeds": 20,
+   "pass_rate": 0.7682242990654206,
+   "pass_rate_sd": 0.0,
+   "cap_share_per_pass": 0.018707300716253154,
+   "cap_share_per_pass_sd": 0.0002599891741601491,
+   "usd_per_pass": 0.004247213269194647,
+   "usd_per_pass_sd": 6.182132122489105e-05,
+   "mean_latency_s_per_pass": 157.5838576642336,
+   "tokens_per_pass": 28400.703406326036,
+   "mean_calls_per_round": 1.4138317757009347,
+   "first_choice_counts": {
+    "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": 143.95,
+    "nvidia:nvidia/nemotron-3-ultra-550b-a55b": 391.05
+   },
+   "outage_wasted_primary_calls": 30.95,
+   "outage_wasted_primary_calls_sd": 2.187885304412267,
+   "outage_mean_latency_s": 93.91044776119404,
+   "recovery_primary_share": 0.9582089552238806,
+   "recovery_primary_share_sd": 0.045964843961930256
+  }
+ },
+ "closed_loop_ok": true,
+ "outcomes_slots": [
+  "code_reviewer",
+  "coder",
+  "reader"
+ ],
+ "ranked_coder_top": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+ "store_experiments": 42,
+ "store_lineage_edges": 6
+}

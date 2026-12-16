@@ -1,0 +1,13 @@
+{
+ "name": "selector_nonstationary_replay",
+ "plan": "Question (queue S1-10, zero LLM calls): When wired into live router/slots.py:run(), does the non-stationary decayed multi-factor selector (decay=0.90, DEFAULT_WEIGHTS separating quota scarcity, USD, latency, and tokens) (1) retain verified_pass rate and >=10% cap/USD cost savings vs static SLOTS on recorded worker-runs telemetry, matching stationary Beta/cap-share within 1 pp, AND (2) cut wasted primary calls >=30% during a real-magnitude 340s timeout outage while recovering >=25% primary traffic share once healthy? Protocol: Load origin/worker-runs:ledger/calls.jsonl joined to origin/pilot/lgn-20261115:audit/2026-11-17/queue.json via flowmap/provenance; pair within slot (coder 2-way, reader 2-way, coder_3way, plus coder_dec13 post-2026-12-13); evaluate static, stationary_ts (decay=1.0, weights=None), and discounted_multifactor_ts (decay=0.90, DEFAULT_WEIGHTS) through live router/slots.py:run() over 20 seeds (0..19). Stress test splits coder into [0,T/2) real, [T/2,3T/4) primary 340s status=0 outage + pre-outage healthy backup, and [3T/4,T) pre-outage healthy primary+backup. Verify end-to-end closed_loop_ok (provenance.selector_outcomes -> slots.chain -> store/build -> propose.store_context). Decision rule fixed before run: invalid if data load fails, total_calls < 1000, joined_worker_runs < 100, coder < 100, reader < 50, coder_dec13 < 20, or not closed_loop_ok; holds iff on live coder & reader discounted_multifactor_ts matches static.pass_rate (-1e-9) with <=0.90x cap_share_per_pass (and <=0.90x usd_per_pass and >= stationary_ts.pass_rate - 0.01 on coder) AND on outage_stress outage_wasted_primary_calls <= 0.70 * stationary_ts.outage_wasted_primary_calls with recovery_primary_share >= 0.25; fails otherwise.",
+ "file": "experiments/selector_nonstationary_replay.py",
+ "file_commit": "ee4b41ac556f833f6ba63292068927c46de3f7ac 2026-12-15T21:25:08+10:00",
+ "content_sha256": "58cb7a077b4ef62d750a152a8de540ceee053c9bd4a08f14ddd56500d386edd5",
+ "started": "2026-12-16T04:15:17Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "coder: pass 0.5103 vs st=0.5103/stat=0.5103, cap 0.03646/0.04546, usd 0.00717/0.00920; reader: pass 0.5900 vs st=0.5900, cap 0.06807/0.12094; outage_stress: wasted 30.95 vs stat=134.00 (0.231x), recovery=0.958"
+ },
+ "finished": "2026-12-16T04:15:20Z"
+}
