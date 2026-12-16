@@ -52985,6 +52985,72 @@
    },
    "work_types_key": "f0a89628cf3f17ec",
    "work_types_at": "2026-12-16T01:51:02Z"
+  },
+  {
+   "id": "K256",
+   "title": "P20a-5: Offline replay experiment: card routing vs fixed assignment on cost per accepted item",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-16T02:41:18Z",
+   "code": {
+    "files": [
+     "experiments/card_routing_replay.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "router/workers/cards.py",
+     "router/engines.py"
+    ],
+    "new": [
+     "experiments/card_routing_replay.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/card_routing_replay.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/card_routing_replay.py with a PLAN string: replay, offline, the graded attempts against the call logs; for each attempt compare (a) the fixed assignment's pool/model with (b) the cheapest worker whose measured Wilson lower bound (cards.wilson_interval, from cards.measure_calls) clears the acceptance rate of the fixed assignment; pass rule: routing holds only if its cost per accepted item is lower and its acceptance is not lower. run() reads the calls.jsonl paths given by the ROUTER_USAGE_LOG_GLOB environment variable (default: no paths), calls cards.measure_calls, and returns a JSON-able dict with n_attempts, accepted counts and cost totals for both arms, or {'n_attempts': 0}. rule(result) returns {'verdict': 'invalid', 'why': ...} when n_attempts is 0 or the logs lack cost fields, otherwise 'holds' or 'fails' by the pass rule. Keep the file under 80 lines, stdlib only. Test in experiments/test_experiments.py: with an empty result rule() returns 'invalid'; with a synthetic result where routing is cheaper at equal acceptance it returns 'holds'; with higher routing acceptance-loss it returns 'fails'.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K257",
+   "title": "Run experiment card_routing_replay (P20)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-16T02:41:18Z",
+   "experiment": {
+    "name": "card_routing_replay"
+   },
+   "touches": [
+    "router-runs:experiments/card_routing_replay/"
+   ],
+   "next": "Runs experiments/card_routing_replay.py once K256 lands; its own rule decides.",
+   "refs": [
+    "queue K256",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K256"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
