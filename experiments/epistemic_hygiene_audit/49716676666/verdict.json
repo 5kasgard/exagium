@@ -1,0 +1,13 @@
+{
+ "name": "epistemic_hygiene_audit",
+ "plan": "Question (epistemological hygiene & closed-loop attribution audit; zero LLM calls): Across live queue.json and worker-runs:ledger/calls.jsonl, do our updated provenance and factorized non-stationary selector modules eliminate the measured measurement distortions without breaking main? Specifically: (1) closure taxonomy partitions all done items across verified/null_result/admin_drained/superseded, classifies K228 as admin_drained with 0 verified passes, and separates admin_drained from flowmap.summary finished_items and indicators.progress 7d closures; (2) strict per-call attribution separates claim_checker (>= 50 calls, 0 pass credit) from reader, counts only downstream confirmed/merged/done outcomes as verified_pass (< technical_output), enforces <= 1 credit per (run, slot), and gives 0 credit to ambiguous dual-ok arm=='two' runs lacking chosen; (3) reporting unconditional arm=='one' coder first-choice attempts (>= 100) separately from conditional fallbacks, factorized availability x conditional-quality discounted Thompson sampling (P(api_ok) * P(verified_pass | api_ok)) keeps paid deepseek primary share < 0.25 over the post-2026-12-13 outage tail while recovering >= 0.25 over a 60-step post-outage recovery tail (after a 60-step passive decay window) once deepseek succeeds; and (4) worker/spine.py catches 4/4 planted contradictions and passes live event_spine['ok'] with 0 contradictions. Decision rule fixed before run: invalid if any load fails or total_calls < 1000 or queue_items < 100 or live_outage_runs < 6 or arm_one_attempts < 100 or claim_checker_calls < 50; holds iff all four gates pass (taxonomy_ok, attribution_ok, dts_deepseek_outage_tail_share < 0.25, dts_post_outage_recovery_tail_share >= 0.25, planted 4/4 passed, and live_spine event_spine['ok'] with contradictions_total == 0); fails otherwise.",
+ "file": "experiments/epistemic_hygiene_audit.py",
+ "file_commit": "b40b3451ad975fb92c6ebefe63233c556d472e0c 2026-12-16T14:14:52+10:00",
+ "content_sha256": "ed126154a8edab93bc66cbecbc2ceb33f6e5b7eeb8b40bcc9f4164e67bf2800e",
+ "started": "2026-12-16T04:15:24Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "all 4 epistemic hygiene gates passed (vpass=145/297, checker=81, outage_tail=0.2079, recovery_tail=0.5725, planted=4/4, contra=0)"
+ },
+ "finished": "2026-12-16T04:15:25Z"
+}

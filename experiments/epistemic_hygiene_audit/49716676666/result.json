@@ -1,0 +1,157 @@
+{
+ "inputs": {
+  "total_calls": 12305,
+  "queue_items": 658
+ },
+ "taxonomy": {
+  "ok": true,
+  "closures": {
+   "open": 174,
+   "verified": 284,
+   "null_result": 61,
+   "admin_drained": 131,
+   "superseded": 8
+  },
+  "raw_done": 484,
+  "k228_ok": true,
+  "flowmap_finished": 353,
+  "flowmap_drained": 131,
+  "progress_7d": {
+   "window_days": 7,
+   "worker_attempts": 182,
+   "failed_attempts": 108,
+   "research_nulls": 17,
+   "closed": 35,
+   "closed_by_class": {
+    "code": 22,
+    "card": 12,
+    "result": 1
+   },
+   "admin_drained": 131,
+   "superseded": 1,
+   "null_results": 8,
+   "raw_done": 167,
+   "result_share": 0.029,
+   "attempts_per_closure": 5.2
+  }
+ },
+ "attribution": {
+  "ok": true,
+  "verified_pass_without_technical": 0,
+  "technical_output_runs": 297,
+  "verified_pass_runs": 145,
+  "claim_checker_calls": 81,
+  "claim_checker_credited": 0,
+  "multi_credited_run_slots": 0,
+  "ambiguous_dual_coder_runs": 34,
+  "ambiguous_dual_coder_credited": 0
+ },
+ "selector_audit": {
+  "arm_one_attempts": 571,
+  "unconditional_first_calls": {
+   "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+    "attempts": 184,
+    "api_ok": 169,
+    "tech_output": 30,
+    "strict_vpass": 5
+   },
+   "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+    "attempts": 387,
+    "api_ok": 284,
+    "tech_output": 151,
+    "strict_vpass": 24
+   }
+  },
+  "conditional_followup_calls": {
+   "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+    "attempts": 442,
+    "api_ok": 385,
+    "strict_vpass": 2
+   },
+   "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {
+    "attempts": 110,
+    "api_ok": 61,
+    "strict_vpass": 6
+   },
+   "openrouter_paid:z-ai/glm-5.3-flash": {
+    "attempts": 36,
+    "api_ok": 23,
+    "strict_vpass": 0
+   }
+  },
+  "seeds": 20,
+  "live_outage_runs": 38,
+  "live_outage_tail_runs": 19,
+  "deepseek_outage_passes": 0,
+  "static_paid_primary_share": 1.0,
+  "dts_deepseek_outage_share": 0.1605,
+  "dts_deepseek_outage_tail_share": 0.2079,
+  "recovery_warmup_steps": 60,
+  "recovery_tail_steps": 60,
+  "dts_post_outage_recovery_tail_share": 0.5725
+ },
+ "spine_gate": {
+  "planted": {
+   "caught": 4,
+   "total": 4,
+   "passed": true,
+   "cases": [
+    {
+     "case": "split_tier_mismatch",
+     "caught": true,
+     "contradictions": 2
+    },
+    {
+     "case": "classify_backlog_contradiction",
+     "caught": true,
+     "contradictions": 2
+    },
+    {
+     "case": "slots_ledger_missing_cap",
+     "caught": true,
+     "contradictions": 1
+    },
+    {
+     "case": "event_spine_provenance_gap",
+     "caught": true,
+     "contradictions": 2
+    }
+   ]
+  },
+  "event_spine": {
+   "ok": true,
+   "provenance_cutover": "2026-12-16T04:18:07Z",
+   "total_events": 2996,
+   "missing_from_to": 1310,
+   "missing_run_id": 1470,
+   "invalid_states": [],
+   "recent_events": 756,
+   "recent_missing_from_to": 121,
+   "recent_missing_run_id": 378,
+   "recent_missing_by_tier": {
+    "interactive_or_shift": {
+     "events": 39,
+     "missing_from_to": 0,
+     "missing_run_id": 39
+    },
+    "migrated_automated": {
+     "events": 578,
+     "missing_from_to": 66,
+     "missing_run_id": 200
+    },
+    "pending_owner_guard": {
+     "events": 139,
+     "missing_from_to": 55,
+     "missing_run_id": 139
+    }
+   },
+   "post_cutover_events": 0,
+   "post_cutover_missing_from_to": 0,
+   "post_cutover_migrated_missing_run_id": 0,
+   "post_cutover_guard_pending_from_to": 0,
+   "post_cutover_guard_pending_run_id": 0
+  },
+  "contradictions_total": 0,
+  "status": "degraded"
+ }
+}
