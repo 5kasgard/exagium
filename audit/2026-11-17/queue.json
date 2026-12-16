@@ -53414,7 +53414,7 @@
    "id": "K260",
    "title": "Proposer stall (S1-01 SWITCH, 0 front hits in the last 1,000): offline experiment that tells chance, validity collapse, exhaustion and a harder front apart",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "code": {
@@ -53504,6 +53504,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T09:06:08Z",
+     "worker": "worker-49759999124",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -53512,7 +53520,10 @@
     "code_change": 0.409
    },
    "work_types_key": "3aa6a4436ca5538c",
-   "work_types_at": "2026-12-16T07:03:33Z"
+   "work_types_at": "2026-12-16T07:03:33Z",
+   "claimed_by": "worker-49759999124",
+   "claimed_at": "2026-12-16T09:06:08Z",
+   "lease_until": "2026-12-16T11:06:08Z"
   },
   {
    "id": "K261",
