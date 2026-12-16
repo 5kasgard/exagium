@@ -55363,7 +55363,7 @@
    "id": "K282",
    "title": "Canary 3 grader: find E1-E5 target lines by content tokens, not fixed line numbers",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55407,16 +55407,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49793524347",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49793524347",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49793524347",
+     "at": "2026-12-16T12:31:47Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "cc24b943b3abfe17",
-   "work_types_at": "2026-12-16T10:56:33Z",
-   "claimed_by": "worker-49793524347",
-   "claimed_at": "2026-12-16T12:16:17Z",
-   "lease_until": "2026-12-16T14:16:17Z"
+   "work_types_at": "2026-12-16T10:56:33Z"
   },
   {
    "id": "K283",
