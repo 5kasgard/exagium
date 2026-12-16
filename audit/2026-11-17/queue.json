@@ -57682,7 +57682,7 @@
    "id": "K318",
    "title": "Shadow scheduler: pure list of due slots not yet recorded as would-dispatch",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57709,7 +57709,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T17:37:01Z",
+     "worker": "generator-run49860917433",
+     "result": "decision model p=0.965; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [

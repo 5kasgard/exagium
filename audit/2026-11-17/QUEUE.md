@@ -168,6 +168,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K307 | None | worker/test_worker.py |
 | Q101 | - | K316 | B3 | worker/test_worker.py |
 | Q101 | - | K317 | B3 | worker/test_worker.py |
+| Q101 | - | K318 | B3 | worker/test_worker.py |
 | S1-07 | B3 | K307 | None | worker/test_worker.py |
 | P45 | B3 | K277 | None | experiments/test_experiments.py |
 | K262 | B3 | K277 | None | experiments/test_experiments.py |
@@ -188,6 +189,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K300 | B3 | K307 | None | worker/test_worker.py |
 | K307 | None | K316 | B3 | worker/test_worker.py |
 | K307 | None | K317 | B3 | worker/test_worker.py |
+| K307 | None | K318 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -204,7 +206,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (6)
+## Can run now (7)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -214,6 +216,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K314 | B3 | 1 | minor | high | fix | P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment | Create experiments/aim_grow.py. PLAN in words: take the per-kind scores from experiments/aim_scores.py, order the kinds with worker/aim_rule.grow_order, and mark each kind 'grow', 'watch' or 'wake' with worker/aim_rule.prune_status, using the plan counts and beat-bar counts in the scores (a kind with no result beating its bar after the fixed number of plans goes to 'watch'). run() returns the ordered list of kinds with their status. rule(result) returns 'holds' when the list is sorted by expected results per free-compute hour and every kind has one status from grow/watch/wake, and 'invalid' otherwise. In experiments/test_experiments.py add a test with a two-kind fixture: a kind with zero beating results after the fixed plan count must come out 'watch', and rule() returns 'holds'. | queue P42; worker/split.py |
 | K316 | B3 |  | minor | high | fix | Shadow scheduler: pure share of slots met within tolerance | In worker/shadow_sched.py add met_share(due_list, starts, tol_min) returning the fraction of slots whose start is not None and abs(lateness_min(due, started)) <= tol_min, or None when due_list is empty. Reuse lateness_min. In worker/test_worker.py add a ShadowMetShare test class: 3 slots with starts at 0, +1 and None and tol 2 gives 2/3; an empty list gives None; a start 3 min late with tol 2 is not met. | queue Q102; worker/split.py |
 | K317 | B3 |  | minor | high | fix | Shadow scheduler: pure adoption-rule verdict from two shares | In worker/shadow_sched.py add adoption_verdict(object_met, github_late, n) returning 'adopt' when n > 0 and object_met >= 0.95 and github_late >= 0.20, 'null' when n > 0 and either threshold is not met, and 'invalid' when n == 0 or either share is None. Use the thresholds fixed in the item's TEST rule. In worker/test_worker.py add an AdoptionVerdict test class: (0.95, 0.20, 10) gives 'adopt'; (0.94, 0.5, 10) gives 'null'; (0.99, 0.19, 10) gives 'null'; (None, 0.5, 10) gives 'invalid'. | queue Q102; worker/split.py |
+| K318 | B3 |  | minor | high | fix | Shadow scheduler: pure list of due slots not yet recorded as would-dispatch | In worker/shadow_sched.py add slots_to_record(due_list, recorded, now) returning the sorted due datetimes d in due_list with d <= now (both made aware with _utc) and d not in the recorded set (compare aware datetimes). In worker/test_worker.py add a ShadowSlotsToRecord test class: with due times 10:00, 11:00, 12:00, now 11:30 and recorded {10:00}, the result is [11:00]; a naive now is read as UTC; an empty due list gives []. | queue Q102; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -375,7 +378,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (5)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -383,7 +386,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K311 | B3 |  | minor | high | test | Run experiment aim_kinds (P42) | Runs experiments/aim_kinds.py once K310 lands; its own rule decides. (blocked by K310) | queue K310; experiments/README.md |
 | K313 | B3 |  | minor | high | test | Run experiment aim_scores (P42) | Runs experiments/aim_scores.py once K312 lands; its own rule decides. (blocked by K312) | queue K312; experiments/README.md |
 | K315 | B3 |  | minor | high | test | Run experiment aim_grow (P42) | Runs experiments/aim_grow.py once K314 lands; its own rule decides. (blocked by K314) | queue K314; experiments/README.md |
-| K318 | B3 |  | minor | high | fix | Shadow scheduler: pure list of due slots not yet recorded as would-dispatch | In worker/shadow_sched.py add slots_to_record(due_list, recorded, now) returning the sorted due datetimes d in due_list with d <= now (both made aware with _utc) and d not in the recorded set (compare aware datetimes). In worker/test_worker.py add a ShadowSlotsToRecord test class: with due times 10:00, 11:00, 12:00, now 11:30 and recorded {10:00}, the result is [11:00]; a naive now is read as UTC; an empty due list gives []. | queue Q102; worker/split.py |
 
 ## Parked (67)
 
