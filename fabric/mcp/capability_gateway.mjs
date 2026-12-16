@@ -1,10 +1,11 @@
+import { diagnoseGap } from "./gap_diagnosis.mjs";
 // Read-only capability gateway pilot (P21/P36/P40). No arbitrary dispatch.
 function byteCount(s) {let n=0;for(const c of s){const k=c.codePointAt(0);n+=k<128?1:k<2048?2:k<65536?3:4;}return n;}
 export function readGateway(load, adapters) {
   const plain = x => x !== null && typeof x === "object" && !Array.isArray(x);
   const own = (x,k) => Object.prototype.hasOwnProperty.call(x,k);
   const idOK = x => typeof x==="string" && /^[a-z][a-z0-9_.-]{0,63}$/.test(x);
-  const fail = (error,extra={}) => ({error,...extra});
+  const fail = (error,extra={}) => ({error,...extra,diagnosis:diagnoseGap(error,extra.reason)});
   // 2048 bytes is the existing graph_q/shift_brief decision-response budget; this pilot
   // uses it as a hypothesis, not a measured MCP limit. No silent truncation.
   const bounded = v => byteCount(JSON.stringify(v))<=2048?v:fail("response_too_large",{bytes:byteCount(JSON.stringify(v)),hint:"Narrow the query or reduce limit."});
@@ -41,7 +42,8 @@ export function readGateway(load, adapters) {
       if(args.revision!==undefined&&args.revision!==revision)return fail("stale_catalog",{revision});
       const q=(args.text||"").toLowerCase(),offset=args.offset||0,limit=args.limit||4;
       const rows=[...map.values()].filter(e=>(e.id+" "+e.title).toLowerCase().includes(q)).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
-      return {revision,entries:rows.slice(offset,offset+limit).map(short),total:rows.length,next_offset:offset+limit<rows.length?offset+limit:null};
+      return {revision,entries:rows.slice(offset,offset+limit).map(short),total:rows.length,next_offset:offset+limit<rows.length?offset+limit:null,
+        ...(rows.length===0?{search_scope:"literal catalogue ID/title match only",diagnosis:diagnoseGap("unknown_capability","not_registered")}:{})};
     }),
     describe: (args={}) => guard(async()=>{
       if(!fields(args,["id","revision"])||!idOK(args.id))return fail("invalid_arguments");
@@ -54,7 +56,8 @@ export function readGateway(load, adapters) {
       if(!fields(args,["id","revision","arguments","expected_data_revision"])||!idOK(args.id)||typeof args.revision!=="string"||!plain(args.arguments)||("expected_data_revision" in args&&(typeof args.expected_data_revision!=="string"||!args.expected_data_revision)))return fail("invalid_arguments");
       const {revision,map}=await snapshot();
       if(args.revision!==revision)return fail("stale_catalog",{revision});
-      const e=map.get(args.id);if(!e||!e.available)return fail("unavailable_capability",{revision});
+      const e=map.get(args.id);
+      if(!e||!e.available)return fail("unavailable_capability",{revision,reason:!e?"not_registered":e.state==="retired"?"retired":"adapter_missing"});
       const a=e.adapterInfo;
       if(!validate(args.arguments,a.properties)||Object.keys(args.arguments).some(k=>own(e.fixed,k)))return fail("invalid_or_fixed_arguments");
       const input={...a.defaults,...args.arguments,...e.fixed};
@@ -62,7 +65,11 @@ export function readGateway(load, adapters) {
       const dataRevision=a.pin?await a.pin(input):null;
       if(a.pin&&(typeof dataRevision!=="string"||!dataRevision))return fail("source_revision_unavailable");
       if(args.expected_data_revision!==undefined&&args.expected_data_revision!==dataRevision)return fail("stale_data",{revision,data_revision:dataRevision});
-      return {revision,id:e.id,source:a.source,data_revision:dataRevision,result:await a.run(input,dataRevision)};
+      const result=await a.run(input,dataRevision);
+      // A returned error is an adapter-reported observation, not a verified diagnosis.
+      const reported=plain(result)&&own(result,"error")&&typeof result.error==="string";
+      return {revision,id:e.id,source:a.source,data_revision:dataRevision,result,
+        ...(reported?{diagnosis:diagnoseGap(result.error)}:{})};
     })
   };
 }

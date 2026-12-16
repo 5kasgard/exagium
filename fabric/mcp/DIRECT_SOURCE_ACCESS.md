@@ -38,3 +38,5 @@ Owner clarified that agents should be able to see all accessible records on dema
 ### Live source probe (2026-12-17 Brisbane)
 
 Through the GitHub connector, recursive tree 73a221acdc6942f4e4c610258cf74e2dab5d73d0 (main commit d080a9fb1391460a7995778eed3d5108f4e7fcb6) returned truncated=false, 1,252 entries (1,047 blobs, 205 trees), 295 .py paths, and a 300,124-character JSON response. The observed matching-refs responses returned 401 heads, 0 tags and 578 PR refs (157,655 / 2 / 196,821 characters respectively). These are observations of those responses, not a completeness or token-cost claim. Source query is live; no uploaded snapshot used. Compare exact counts/selected IDs against independent retrieval at the same immutable tree, and test changed ref inventory and record digest. Measure full costs, not just returned bytes. Existing graph_q/store are candidates for canonical server-side traversal; do not select a hypergraph or duplicate engine on this basis.
+
+See [CAPABILITY_GAPS.md](CAPABILITY_GAPS.md) for bounded diagnostic evidence, proposed P13/P40 recovery and evidence-driven storage selection.

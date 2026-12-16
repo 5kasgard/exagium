@@ -2,7 +2,7 @@ import { repositoryAdapters } from "./repository_read.mjs";
 // Fixed public sources only. Ref cache is an observation cache, not a freshness guarantee.
 import { readGateway, connectorAdapters } from "../mcp/capability_gateway.mjs";
 
-export const CONTRACT_VERSION = "read-gateway-v4";
+export const CONTRACT_VERSION = "read-gateway-v5";
 const REPO = "5kasgard/exagium";
 const REFS = new Set(["main","pilot/lgn-20261115","router-runs"]);
 const SHA = /^[a-f0-9]{40}$/;
