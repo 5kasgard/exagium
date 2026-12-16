@@ -117,6 +117,31 @@ def read_note(path: str) -> str:
     return open(full, encoding="utf-8", errors="replace").read()[:60000]
 
 
+@mcp.tool()
+def analysis_discover() -> dict:
+    """Discover canonical graph and knowledge-store query families. No arbitrary code or SQL."""
+    sys.path.insert(0, HERE)
+    import analysis_read
+    return analysis_read.discover()
+
+
+@mcp.tool()
+def analysis_query(domain: str, name: str, args: list[str] | None = None,
+                   offset: int = 0, limit: int = 4, expected_revision: str | None = None) -> dict:
+    """Run a bounded source-local analysis. Page with the returned revision.
+    Graph uses the observed STATE HEAD; store needs a host-published immutable DB.
+    A model cannot choose paths, run a build, refresh or supply SQL here."""
+    sys.path.insert(0, HERE)
+    import analysis_read
+    sys.path.insert(0, os.path.join(MAIN, "worker"))
+    import graph_q
+    root = os.environ.get("FORGE_ANALYSIS_STORE")
+    if domain == "store" and not root:
+        return {"error": "store_not_configured"}
+    return analysis_read.query(STATE, root, graph_q, domain, name, args,
+                               offset, limit, expected_revision)
+
+
 if __name__ == "__main__":
     transport = sys.argv[1] if len(sys.argv) > 1 else "stdio"
     if transport == "stdio":

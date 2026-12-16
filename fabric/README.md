@@ -68,3 +68,7 @@ Both follow the owner's run-up/run-down preference.
 - Write tools (propose a queue move as a PR, dispatch a workflow) behind the same rules as the workers: signed events,
   no secrets in the connector, owner approval for anything that merges.
 - The P33 key broker, so the chat UI and the workers draw on one key store.
+
+### Source-local analytical reads (staged pilot)
+
+See [fabric/mcp/ANALYSIS_READ.md](mcp/ANALYSIS_READ.md) for the revision-addressed graph/store adapter, operator publication and coverage limits. This is separate from the hosted public Worker, which does not execute Python. No deployment or complete-system coverage is implied.

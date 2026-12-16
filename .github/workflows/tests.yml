@@ -58,6 +58,7 @@ jobs:
           node fabric/chat/test_chat.mjs   # the owner's chat: Access JWT checks and the tool loop (no network)
           node fabric/act/test_act.mjs     # forge-act: bearer auth, refused paths, PR flow (no network)
           node fabric/worker/test_worker.mjs   # the Forge connector: results tools, refused paths (GitHub stubbed)
+          python3 -I fabric/mcp/test_analysis_read.py -q   # canonical graph/store read adapter; synthetic Git and SQLite, no network
           (cd fabric/box && npm ci --omit=dev --ignore-scripts --no-fund --no-audit --silent) && node fabric/box/test_box.mjs   # forge-box: names, limits, actor, auth (E2B stubbed)
       - name: router tests (offline, no keys, no network)
         if: ${{ !cancelled() }}
