@@ -2985,6 +2985,44 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
+class Canary3Grader(unittest.TestCase):
+    """K282: canary 3 grader finds E2 by its words, not by its line number."""
+
+    def grade(self, orig_lines, cur_lines):
+        import io, contextlib, grade_canary3 as G
+        with tempfile.TemporaryDirectory() as d:
+            op, cp, qp = (os.path.join(d, n) for n in ("o.md", "c.md", "q.json"))
+            with open(op, "w") as f:
+                f.write("\n".join(orig_lines))
+            with open(cp, "w") as f:
+                f.write("\n".join(cur_lines))
+            items = [{"id": i, "runs": [{"result": "merged"}] if i == "E2" else []}
+                     for i in ("E1", "E2", "E3", "E4", "E5")]
+            with open(qp, "w") as f:
+                json.dump({"items": items}, f)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                G.main(op, cp, qp)
+        return [l.split()[1] for l in buf.getvalue().splitlines() if l.startswith("E2 ")][0]
+
+    def test_moved_and_reworded_e2_grades_like_unmoved(self):
+        orig = ["# Canary", "", "1. Intro.", "", "", "2. The daily cap for the NIM pool is 300 calls.",
+                "3. Notes.", "4. Each card lists its sources and the quote that supports each claim.",
+                "5. Other.", "6. More."]
+        variant = "2.  THE daily   CAP for the nim pool is 400 CALLS."
+        unmoved = orig[:5] + [variant] + orig[6:]
+        moved = orig[:5] + ["Inserted note."] + [variant] + orig[6:]
+        self.assertEqual(self.grade(orig, moved), self.grade(orig, unmoved))
+        self.assertEqual(self.grade(orig, moved), "PASS")
+
+    def test_missing_cap_tokens_still_fail(self):
+        orig = ["# Canary", "", "1. Intro.", "", "", "2. The daily cap for the NIM pool is 300 calls.",
+                "3. Notes.", "4. Each card lists its sources and the quote that supports each claim.",
+                "5. Other.", "6. More."]
+        cur = orig[:5] + ["2. The weekly cap is 10 calls."] + orig[6:]
+        self.assertEqual(self.grade(orig, cur), "FAIL")
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
