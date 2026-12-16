@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
+import transitions as T
 import generate as G
 import code_job as CJ
 import tier
@@ -134,10 +135,31 @@ def check(sub, lines, tests):
             "experiment": exp, "lane": lane}, None
 
 
-def recently_tried(i):
-    import datetime as dt
+def fresh_outcome(i, q):
+    """A sub-item of i finished (done or parked) after i's last split attempt: new evidence, so the goal is re-planned now
+    instead of waiting out RETRY_DAYS. Measured 2026-12-16: 23 parents whose sub-items had all finished sat behind the
+    7-day clock, and 18 failed items with no parent had no re-plan path at all (queue.json; outcome -> goal)."""
     t = i.get("split_tried")
     if not t:
+        return False
+    return any(k.get("split_from") == i["id"] and k.get("status") in ("done", "parked")
+               and str((k.get("runs") or [{}])[-1].get("at") or "") > t for k in q["items"])
+
+
+def failed_leaf(i):
+    """An item parked for a smaller split that has no parent to re-cut it becomes its own goal: the splitter cuts it, and
+    its sub-items carry split_from = its id. Owner-held items and experiments stay where they are."""
+    last = (i.get("runs") or [{}])[-1]
+    return (i.get("status") == "parked" and not i.get("split_from") and not i.get("experiment")
+            and i.get("needs") != "the owner" and not str(i.get("parked_reason") or "").lower().startswith("owner")
+            and not T.owner_only(last.get("result"))
+            and (last.get("outcome") == "resplit" or "parked for a smaller split" in str(last.get("result") or "")))
+
+
+def recently_tried(i, q=None):
+    import datetime as dt
+    t = i.get("split_tried")
+    if not t or (q is not None and fresh_outcome(i, q)):
         return False
     return dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(t.replace("Z", "+00:00")) < dt.timedelta(days=RETRY_DAYS)
 
@@ -179,8 +201,9 @@ def candidates(q):
             kids.setdefault(i["split_from"], []).append(i.get("status"))
     # a parent is split again once every earlier sub-item is finished (done or parked): its next step, not a repeat
     busy = {p for p, ss in kids.items() if any(s not in ("done", "parked") for s in ss)}
-    out = [i for i in q["items"] if i.get("status") == "open" and splittable(i) and not Q.job_type(i)
-           and not i.get("experiment") and i["id"] not in busy and i.get("needs") != "the owner" and not recently_tried(i)
+    goal = lambda i: ((i.get("status") == "open" and splittable(i) and not Q.job_type(i) and not i.get("experiment")
+                       and i.get("needs") != "the owner") or failed_leaf(i))
+    out = [i for i in q["items"] if goal(i) and i["id"] not in busy and not recently_tried(i, q)
            and all(by.get(b, {}).get("status") == "done" for b in i.get("blocked_by", []))]
     return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), G.area_rank(i), i["id"]))
 
