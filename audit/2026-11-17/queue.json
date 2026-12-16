@@ -56803,7 +56803,7 @@
    "id": "K300",
    "title": "Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56874,6 +56874,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T20:13:35Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #564 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model: The diff adds only the two requested pure functions in a 36-line stdlib-only module (hashlib), plus the requested ProposerBoard test class with both specified cases, and it adds no network access, secrets, deletion, subprocess, or eval; the test expectations match the implementation.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
