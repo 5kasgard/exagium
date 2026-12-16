@@ -56417,7 +56417,7 @@
    "id": "R164",
    "title": "What published patterns describe deriving move and lease-expiry events from per-item structured run records filtered by a since timestamp for digest metrics?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K288",
    "generated_at": "2026-12-16T13:05:41Z",
@@ -56444,7 +56444,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T13:05:47Z",
+     "worker": "generator-run49802823343",
+     "result": "decision model p=0.466; controls 0.979/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
