@@ -52819,7 +52819,7 @@
    "id": "K255",
    "title": "Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-15T23:40:03Z",
@@ -52907,6 +52907,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T04:01:10Z",
+     "worker": "tier-claude-haiku-5-5",
+     "result": "tier (claude-haiku-5-5): PR #541 not merged: files a person merges, or not the item's own: worker/backlog.py, worker/test_backlog.py; model verdict: reject; model: The diff does not change parked_at(i) to call parked_reason(i) as the item requires, and changing lane() to use parked_reason() may alter behaviour beyond the requested fallback, since it can pick a different run than the last run.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
