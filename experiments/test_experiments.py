@@ -17,9 +17,24 @@ class Contract(unittest.TestCase):
                 import claim_roots
                 self.assertTrue(isinstance(claim_roots.PLAN, str) and len(claim_roots.PLAN) > 40, n)
                 self.assertTrue(callable(claim_roots.rule), n)
+                self.assertTrue(callable(claim_roots.run), n)
                 continue
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
+
+    def test_claim_roots_run_and_rule(self):
+        import claim_roots
+        result = claim_roots.run()
+        self.assertIsInstance(result, dict)
+        self.assertIn("claims", result)
+        self.assertIn("shared_root_claims", result)
+        verdict = claim_roots.rule(result)
+        self.assertIsInstance(verdict, dict)
+        self.assertIn("verdict", verdict)
+        self.assertIn(verdict["verdict"], ("holds", "fails", "invalid"))
+        self.assertIn("why", verdict)
+        self.assertIsInstance(verdict["why"], str)
+        self.assertEqual(verdict["verdict"], "holds")
 
     def test_aim_kinds_run_and_rule(self):
         kinds = aim_kinds.run()
