@@ -55647,7 +55647,7 @@
    "id": "K286",
    "title": "pick: exit 2 when no pool has room, and paid OpenRouter is refused unless reserved",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55676,7 +55676,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T13:03:06Z",
+     "worker": "generator-run49802736925",
+     "result": "decision model p=0.148; controls 0.996/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K287",
