@@ -56169,7 +56169,7 @@
    "id": "K298",
    "title": "Run experiment retry_after_http_date (K113)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K113",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56191,7 +56191,17 @@
    "blocked_by": [
     "K297"
    ],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T13:04:11Z",
+     "worker": "generator-run49802736925",
+     "result": "decision model p=0.040; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K299",
