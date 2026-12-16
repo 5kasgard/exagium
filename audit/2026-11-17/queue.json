@@ -54036,7 +54036,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P26",
    "generated_at": "2026-12-16T09:54:49Z",
@@ -54068,7 +54068,20 @@
     "store/external_sources.py",
     "store/test_store.py"
    ],
-   "next": "Create store/external_sources.py with SOURCES = a list of {name, url, ref, sha} for the four public repos (gnomon 629d7e1, polymechania 7c2741d, mycel 81d0afa on their default branches; RabbitHole refs/pull/1/head dc6512b, whose source is product-upload.zip) and fetch(dest, run=subprocess.run) that clones each at depth 1 with no credential at all: env GIT_TERMINAL_PROMPT=0, GIT_ASKPASS=/bin/true, '-c credential.helper=' and no token in the URL; verifies the checked-out sha equals the pinned one; refuses (raises) on any non-zero git exit, which is what a private or missing repo gives. Tests with a fake run(): the command line carries no credential and the empty helper; an exit 128 (auth needed) raises; a sha mismatch raises. Under 70 lines. Axiom must never appear in SOURCES."
+   "next": "Create store/external_sources.py with SOURCES = a list of {name, url, ref, sha} for the four public repos (gnomon 629d7e1, polymechania 7c2741d, mycel 81d0afa on their default branches; RabbitHole refs/pull/1/head dc6512b, whose source is product-upload.zip) and fetch(dest, run=subprocess.run) that clones each at depth 1 with no credential at all: env GIT_TERMINAL_PROMPT=0, GIT_ASKPASS=/bin/true, '-c credential.helper=' and no token in the URL; verifies the checked-out sha equals the pinned one; refuses (raises) on any non-zero git exit, which is what a private or missing repo gives. Tests with a fake run(): the command line carries no credential and the empty helper; an exit 128 (auth needed) raises; a sha mismatch raises. Under 70 lines. Axiom must never appear in SOURCES.",
+   "runs": [
+    {
+     "at": "2026-12-16T10:06:06Z",
+     "worker": "worker-49771000063",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    }
+   ],
+   "claimed_by": "worker-49771000063",
+   "claimed_at": "2026-12-16T10:06:06Z",
+   "lease_until": "2026-12-16T12:06:06Z"
   },
   {
    "kind": "fix",
