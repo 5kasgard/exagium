@@ -54380,7 +54380,7 @@
    "id": "R161",
    "title": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle wo",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "P45",
    "generated_at": "2026-12-16T10:44:01Z",
@@ -54448,6 +54448,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T11:39:34Z",
+     "worker": "worker-49787308016",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -54466,7 +54474,10 @@
       "agent harness sandbox unit test iteration coding benchmark"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-49787308016",
+   "claimed_at": "2026-12-16T11:39:34Z",
+   "lease_until": "2026-12-16T13:39:34Z"
   },
   {
    "id": "K271",
