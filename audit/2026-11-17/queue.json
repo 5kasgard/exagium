@@ -55978,7 +55978,7 @@
    "id": "K288",
    "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56057,16 +56057,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/574",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49895352687",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49895352687",
+     "at": "2026-12-16T20:29:26Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "afce7c922d8402f4",
-   "work_types_at": "2026-12-16T20:25:01Z",
-   "claimed_by": "worker-49895352687",
-   "claimed_at": "2026-12-16T20:19:38Z",
-   "lease_until": "2026-12-16T22:19:38Z"
+   "work_types_at": "2026-12-16T20:25:01Z"
   },
   {
    "id": "K289",
