@@ -71,6 +71,30 @@ def parked_at(i):
     return since(i)
 
 
+def parked_reason(i):
+    """Return the parked reason category: 'resplit', 'owner', 'gate', or 'unknown'.
+    Uses the item's 'parked_reason' field if it is one of the known categories.
+    Otherwise derives from the last parking run's outcome/result."""
+    pr = i.get("parked_reason")
+    if pr in ("resplit", "owner", "gate", "unknown"):
+        return pr
+    # Fallback: derive from last run that parked the item
+    rs = i.get("runs") or []
+    for r in reversed(rs):
+        if r.get("to") == "parked":
+            outcome = r.get("outcome")
+            result = (r.get("result") or "").lower()
+            nxt = (i.get("next") or "").lower()
+            if outcome == "resplit":
+                return "resplit"
+            if "owner" in result or "owner" in nxt or "hold" in result:
+                return "owner"
+            if "gate" in result or "proposed" in result or "reject" in result:
+                return "gate"
+            return "unknown"
+    return "unknown"
+
+
 def wake_state(i, by, items, now):
     """For a deferred parked item: ("due", why) if a wake condition is met, ("watched", why) if all are checkable and none
     is met, ("unwatched", why) if the item cannot be watched by a script. None if the item is not deferred. Pure."""
@@ -143,8 +167,9 @@ def lanes(q, now=None):
             w = wake_state(i, by, items, now)
             if w:
                 return {"due": "wake", "watched": "parked", "unwatched": "orphan"}[w[0]], w[1]
+            reason = parked_reason(i)
             r = (i.get("runs") or [{}])[-1]
-            if r.get("outcome") == "resplit" and i.get("split_from"):
+            if reason == "resplit" and i.get("split_from"):
                 p = by.get(i["split_from"])
                 if p and p["status"] != "done":
                     return "parked", f"resplit: parent {p['id']} is {p['status']}"
@@ -211,8 +236,13 @@ def report(q, now=None):
     L = lanes(q, now)
     rows = sorted(L.items(), key=lambda kv: (kv[1]["lane"] != "orphan", not kv[1]["stale"], -(kv[1]["age_days"] or 0)))
     counts = {}
-    for v in L.values():
+    parked_by_reason = {}
+    by_id = {i["id"]: i for i in q["items"]}
+    for k, v in L.items():
         counts[v["lane"]] = counts.get(v["lane"], 0) + 1
+        if v["lane"] == "parked":
+            reason = parked_reason(by_id[k])
+            parked_by_reason[reason] = parked_by_reason.get(reason, 0) + 1
     orphans = [k for k, v in L.items() if v["lane"] == "orphan"]
     stale = [k for k, v in L.items() if v["stale"]]
     undated = [k for k, v in L.items() if v["age_days"] is None and v["lane"] != "parked"]
@@ -220,6 +250,8 @@ def report(q, now=None):
     lines = [f"lanes: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])),
              f"last {f['days']} days: {f['created']} items created, {f['finished']} finished",
              f"orphans {len(orphans)}, stale {len(stale)}, undated (no run, no filed date) {len(undated)}: {' '.join(sorted(undated))}"]
+    if parked_by_reason:
+        lines.append("parked: " + ", ".join(f"{k} {v}" for k, v in sorted(parked_by_reason.items(), key=lambda kv: -kv[1])))
     for k, v in rows:
         if v["lane"] == "orphan" or v["stale"]:
             lines.append(f"  {'ORPHAN' if v['lane'] == 'orphan' else 'WAKE  ' if v['lane'] == 'wake' else 'STALE '} {k:<6} {v['lane']:<11} {str(v['age_days']):>5}d  "

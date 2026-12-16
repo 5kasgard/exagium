@@ -127,6 +127,39 @@ class Wake(unittest.TestCase):
         self.assertEqual((L["A"]["lane"], L["B"]["lane"]), ("wake", "wake"))
 
 
+class ParkedReasonTests(unittest.TestCase):
+    """Tests for the parked_reason function (K255 Q86 step 2)."""
+
+    def test_field_overrides_result_string(self):
+        """(a) parked_reason='resplit' field wins over a result string that says otherwise."""
+        i = item("A", "parked", parked_reason="resplit",
+                 runs=[{"at": "2026-12-01T00:00:00Z", "to": "parked", "outcome": "park", "result": "something else"}])
+        self.assertEqual(B.parked_reason(i), "resplit")
+
+    def test_fallback_resplit_from_outcome(self):
+        """(b) No field: old-style resplit outcome yields 'resplit'."""
+        i = item("A", "parked",
+                 runs=[{"at": "2026-12-01T00:00:00Z", "to": "parked", "outcome": "resplit", "result": "parked for a smaller split"}])
+        self.assertEqual(B.parked_reason(i), "resplit")
+
+    def test_fallback_owner_from_result(self):
+        """(b) No field: owner wording in result/next yields 'owner'."""
+        i = item("A", "parked", next="owner hold",
+                 runs=[{"at": "2026-12-01T00:00:00Z", "to": "parked", "outcome": "park", "result": "owner decision"}])
+        self.assertEqual(B.parked_reason(i), "owner")
+
+    def test_fallback_gate_from_result(self):
+        """(b) No field: gate/reject wording yields 'gate'."""
+        i = item("A", "parked",
+                 runs=[{"at": "2026-12-01T00:00:00Z", "to": "parked", "outcome": "reject", "result": "gate rejected"}])
+        self.assertEqual(B.parked_reason(i), "gate")
+
+    def test_no_runs_no_field_returns_unknown(self):
+        """(c) Item with no runs and no parked_reason field returns 'unknown'."""
+        i = item("A", "parked", runs=[])
+        self.assertEqual(B.parked_reason(i), "unknown")
+
+
 class LongSpecs(unittest.TestCase):
     def test_spec_past_the_reviewer_window_is_named(self):
         L = {"A": {"lane": "worker", "why": "code"}, "B": {"lane": "worker", "why": "code"},
