@@ -27,3 +27,13 @@
 
 ## Spend
 - $0 paid API calls from this chat's work (agents ran inside the chat session).
+
+## Evening update (2026-12-16 ~10:10Z)
+Merged by Claude (non-guard, unit green): #546 (research stage counts; selector fail-soft), #548 (circuit breaker: pools whose recent calls all failed go last, 1-in-10 probe). Merged by the owner: #544, #547 (Haiku coder).
+Open, owner merge (guard paths), each with tests that fail without the change:
+- #549 split: outcome -> goal. Re-plan a parent as soon as a sub-item finishes; a failed item with no parent becomes its own goal. Replay on the live queue: splitter candidates 0 -> 22.
+- #550 ledger: department budgets (guarantees paced by the UTC day left, from ledger/budget.json on worker-runs = the measured status quo), a whole-system dollar cap, refused (4xx/5xx) calls not billed (openrouter_paid booked $0.15-0.24/day for 403s on 12-15 Dec), use kept by department. Independently reviewed; 3 issues fixed.
+- #551 queue_ops.save restores the queue when render refuses. Cause: my own error, a refused queue committed and pushed twice this afternoon (fixed within minutes; 3924a4b reverted by 2022ffd); other writers' saves failed for ~3-4 min.
+Queue: K260/K264 re-cut under the 80-line gate (drafts measured 98-192 lines), K265/K266 carry the rest; P26 restarted on the four public repos (Axiom excluded by construction: anonymous fetch can't read a private repo), K267 fetch, K268 index; K269/K270 budget reallocation by measured value (rule fixed before use).
+Measured: change size does not separate chat from worker success (chat median 43 lines); spec features don't predict worker success (10-15% regardless); which option answered does (paid 19% vs free 3%). Recorded in vision-capability-loop.md.
+Next, in order: (1) goal completion: nothing but a person or chat ever marks a parent done, so dependents (K261 on K260) stay blocked; (2) K269/K270; (3) P45 and R160 (research found no claims twice: the quote check dropped all 3 reader claims, stage counts in the run record).
