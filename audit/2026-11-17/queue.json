@@ -54089,7 +54089,7 @@
   },
   {
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "P26",
    "generated_at": "2026-12-16T09:54:49Z",
@@ -54121,7 +54121,7 @@
     "store/external_sources.py",
     "store/test_store.py"
    ],
-   "next": "Create store/external_sources.py with SOURCES = a list of {name, url, ref, sha} for the four public repos (gnomon 629d7e1, polymechania 7c2741d, mycel 81d0afa on their default branches; RabbitHole refs/pull/1/head dc6512b, whose source is product-upload.zip) and fetch(dest, run=subprocess.run) that clones each at depth 1 with no credential at all: env GIT_TERMINAL_PROMPT=0, GIT_ASKPASS=/bin/true, '-c credential.helper=' and no token in the URL; verifies the checked-out sha equals the pinned one; refuses (raises) on any non-zero git exit, which is what a private or missing repo gives. Tests with a fake run(): the command line carries no credential and the empty helper; an exit 128 (auth needed) raises; a sha mismatch raises. Under 70 lines. Axiom must never appear in SOURCES.",
+   "next": "Create store/external_sources.py with SOURCES = a list of {name, url, ref, sha} for the four public repos (gnomon 629d7e1, polymechania 7c2741d, mycel 81d0afa on their default branches; RabbitHole refs/pull/1/head dc6512b, whose source is product-upload.zip) and fetch(dest, run=subprocess.run) that clones each at depth 1 with no credential at all: env GIT_TERMINAL_PROMPT=0, GIT_ASKPASS=/bin/true, '-c credential.helper=' and no token in the URL; verifies the checked-out sha equals the pinned one; refuses (raises) on any non-zero git exit, which is what a private or missing repo gives. Tests with a fake run(): the command line carries no credential and the empty helper; an exit 128 (auth needed) raises; a sha mismatch raises. Under 70 lines. Axiom must never appear in SOURCES. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/external_sources.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "runs": [
     {
      "at": "2026-12-16T10:06:06Z",
@@ -54155,6 +54155,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T11:34:04Z",
+     "worker": "tier-claude-haiku-5-5-run49786835839",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #554 not merged: files a person merges, or not the item's own: store/external_sources.py, store/test_store.py; model verdict: reject; model: ENV starts from the full os.environ, so an inherited credential such as a GIT_CONFIG_* http.extraheader or token variable would reach git, which breaks the 'no credential ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
