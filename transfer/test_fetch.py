@@ -5,6 +5,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(__file__))
 import tasks  # noqa: E402
 import meter  # noqa: E402
+import decide  # noqa: E402
 
 GOOD = b"pinned bytes\n"
 
@@ -66,6 +67,19 @@ class MeterTimeout(unittest.TestCase):
             meter.wall_ns("prog", "w", "x", 0, 0)
         self.assertIn("timeout", calls[0])
         self.assertEqual(calls[0]["timeout"], meter.TIMEOUT_S)
+
+
+class DecideFailure(unittest.TestCase):
+    def test_main_exits_3_on_unexpected_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.json")
+            with open(p, "w") as f:
+                f.write('{"task": "t", "artifacts": {}, "problems": []}')
+            with mock.patch.object(decide, "task_summary", side_effect=RuntimeError("boom")), \
+                    mock.patch.object(sys, "argv", ["decide.py", p]):
+                with self.assertRaises(SystemExit) as cm:
+                    decide.main()
+        self.assertEqual(cm.exception.code, 3)
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ def orders(s):
     return o
 
 
-def main():
+def run():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+")
     ap.add_argument("--out")
@@ -114,6 +114,14 @@ def main():
         print("  ", json.dumps(f))
     print("VERDICT:", verdict, "" if not problems else "(INVALID: problems listed)")
     sys.exit(1 if problems else 0)
+
+
+def main():
+    try:
+        run()
+    except Exception as e:
+        print(f"FAILURE {e}", file=sys.stderr)
+        sys.exit(3)
 
 
 if __name__ == "__main__":
