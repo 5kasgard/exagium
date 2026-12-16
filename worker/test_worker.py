@@ -2675,6 +2675,45 @@ class AimRule(unittest.TestCase):
         self.assertEqual(AR.prune_status({}, plans_after_bar=3, beat_bar=True, new_outside_evidence=True), 'grow')
 
 
+class AimBeatCount(unittest.TestCase):
+    """K250: pure counter of measured results that beat the best-known bar."""
+
+    def test_beat_count_basic(self):
+        import aim
+        results = [{'kind': 'sat', 'score': 0.9}, {'kind': 'sat', 'score': 0.5}]
+        bar = {'sat': 0.8, 'lean': 0.7}
+        self.assertEqual(aim.beat_count(results, bar), {'sat': 1, 'lean': 0})
+
+    def test_beat_count_empty_results(self):
+        import aim
+        results = []
+        bar = {'sat': 0.8, 'lean': 0.7}
+        self.assertEqual(aim.beat_count(results, bar), {'sat': 0, 'lean': 0})
+
+    def test_beat_count_multiple_kinds(self):
+        import aim
+        results = [
+            {'kind': 'sat', 'score': 0.9},
+            {'kind': 'sat', 'score': 0.85},
+            {'kind': 'lean', 'score': 0.6},
+            {'kind': 'lean', 'score': 0.8},
+        ]
+        bar = {'sat': 0.8, 'lean': 0.7}
+        self.assertEqual(aim.beat_count(results, bar), {'sat': 2, 'lean': 1})
+
+    def test_beat_count_exact_bar_not_counted(self):
+        import aim
+        results = [{'kind': 'sat', 'score': 0.8}]
+        bar = {'sat': 0.8}
+        self.assertEqual(aim.beat_count(results, bar), {'sat': 0})
+
+    def test_beat_count_ignores_unknown_kinds(self):
+        import aim
+        results = [{'kind': 'unknown', 'score': 0.9}, {'kind': 'sat', 'score': 0.9}]
+        bar = {'sat': 0.8}
+        self.assertEqual(aim.beat_count(results, bar), {'sat': 1})
+
+
 class AimCardQuoteCheck(unittest.TestCase):
     """K225: script check that card quotes appear verbatim in their source."""
 
