@@ -163,7 +163,8 @@
    "worker-49770309429": "ef6821cd157d3a9903f9571bb2c45f11a3480b0b19e70a68abbd590d173bb616",
    "worker-49771000063": "55c8e3c66cdf1d410e00d9c8eec1968f51f0816d5add85c3bc6618df9d375b5b",
    "worker-49772209629": "66e9c13b91e4d3e1d44825735f049d81ce6b1833774beeb160d2977a5b62334e",
-   "worker-49775004857": "be163b3901099c4140ecb1005aa256919e36ef112cd9f89fdead18431987d6be"
+   "worker-49775004857": "be163b3901099c4140ecb1005aa256919e36ef112cd9f89fdead18431987d6be",
+   "worker-49778302613": "6940431a5e9bc986fa4d4aca0bfe73484a5ffe86c6322ae78603a25a94258580"
   }
  },
  "anthropic": {
@@ -270,12 +271,8 @@
   "calls": 5,
   "neurons": 974.865062713623,
   "neurons_reserved": 3000,
-  "pending": {
-   "worker-49778302613": 600
-  },
-  "pending_calls": {
-   "worker-49778302613": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 5,
   "runs": [
    "worker-49696362736",
@@ -327,15 +324,14 @@
  "nvidia": {
   "by_dept": {
    "worker": {
-    "calls": 6,
+    "calls": 7,
     "neurons": 0.0
    }
   },
-  "calls": 53,
+  "calls": 54,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-49778302613": 1,
    "worker-49778754736": 2,
    "worker-49778758516": 2
   },
@@ -371,7 +367,7 @@
    "worker-49778758516",
    "worker-49778754736"
   ],
-  "tokens": 836047
+  "tokens": 845475
  },
  "openrouter": {
   "by_dept": {
@@ -386,14 +382,16 @@
    "split": {
     "calls": 1,
     "neurons": 0.0
+   },
+   "worker": {
+    "calls": 4,
+    "neurons": 0.0
    }
   },
-  "calls": 38,
+  "calls": 42,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-49778302613": 4
-  },
+  "pending_calls": {},
   "reserved": 407,
   "runs": [
    "gen-49679134765",
@@ -544,12 +542,10 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-49778302613": 3,
    "worker-49778754736": 3,
    "worker-49778758516": 3
   },
   "pending_usd": {
-   "worker-49778302613": 0.024,
    "worker-49778754736": 0.024,
    "worker-49778758516": 0.024
   },
