@@ -1,0 +1,32 @@
+{
+ "_why": "Department guarantees per pool = 0.8 x each department's share of that pool's run reservations over 2026-12-03..2026-12-16 (ledger), floor 0.05: the measured status quo, so switching budgets on changes no allocation by itself. The other 20% and any unused guarantee (released as the UTC day passes) are common. system.usd = the sum of the paid pools' caps (0.25 + 0.30). Reallocation by measured value: queue item for worker/budget.py, with its rule fixed before it is used. Written by the claude.ai chat 2026-12-16.",
+ "set_at": "2026-12-16T09:52:56Z",
+ "shares": {
+  "anthropic": {
+   "split": 0.734,
+   "tier": 0.064
+  },
+  "cloudflare": {
+   "worker": 0.8
+  },
+  "groq": {
+   "worker": 0.8
+  },
+  "nvidia": {
+   "propose": 0.589,
+   "worker": 0.211
+  },
+  "openrouter": {
+   "classify": 0.263,
+   "gen": 0.263,
+   "split": 0.263,
+   "worker": 0.05
+  },
+  "openrouter_paid": {
+   "worker": 0.8
+  }
+ },
+ "system": {
+  "usd": 0.55
+ }
+}
