@@ -53435,7 +53435,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py with a PLAN string and a rule() fixed before any run (zero LLM calls). Data: the proposals branch results as read by runner/proposals/judge.py (fronts(), rolling_verdict()). Measure in blocks of 500 proposals, in order: valid share, front or beats_bar hits, duplicate share (dup_of set), task mix. Base rate: 13 front entries in 4,694 proposals (judge.py comment), so P(0 hits in 1,000) is about 0.06 by chance alone. Rule: invalid if fewer than 3,000 proposals load. H0 chance: last-1,000 hits are consistent with the earlier rate (one-sided binomial p >= 0.05) -> verdict 'chance'. H1 validity collapse: last-1,000 valid share <= 0.75 x the earlier valid share -> 'validity'. H2 exhaustion: duplicate share in the last 1,000 >= 1.5 x earlier and H1 false -> 'exhaustion'. H3 harder front: hits fell but the share beating the original fixed bar (beats_bar) did not -> 'harder_front'. Report every verdict that holds; 'holds' if exactly one of H1-H3 holds or H0 holds alone, else 'fails' (mixed causes). Unit test with a synthetic results list for each branch. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
+   "next": "Create experiments/proposer_stall.py with a PLAN string, a pure blocks(results, size=500) -> per block {n, valid, hits} (hits = proposals that entered the front or beat the fixed bar, as runner/proposals/judge.py counts them), and rule(r): invalid if fewer than 3,000 proposals; 'chance' holds if the last 1,000 hits are consistent with the earlier rate (one-sided binomial p >= 0.05; base rate 13 in 4,694 per judge.py, so P(0 in 1,000) is about 0.06); 'validity' holds if the last-1,000 valid share is <= 0.75 x the earlier share; holds if exactly one of the two holds, else fails. One test with a synthetic list per verdict. Exhaustion and harder-front checks are K265, after this lands. [2026-12-16 09:40Z, Claude chat: re-cut smaller. Measured: drafts for this spec were 192, 112 and 98 changed lines (draft artifact, worker run 49749607183) against the 80-line gate, and a Haiku reply hit its 12,000-token limit (run 49759999124). Do only what this next step says.]",
    "refs": [
     "queue S1-01",
     "queue P5d",
@@ -53749,7 +53749,7 @@
     "worker/provenance.py",
     "claude.ai chat 2026-12-16 (audit/notes/2026-12-16/vision-capability-loop.md; reviewed by a separate agent)"
    ],
-   "next": "Create experiments/coder_register_data.py (a helper module: no PLAN or rule) with load_stats(repo_root) -> {'windows': {'before': stats, 'after': stats}, 'n_calls', 'n_runs'}, stats = {option: {calls, api_ok, runs, passes, cost_per_call or None}}. Load origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does (git fetch/show; it already reads both branches on CI). Join with worker/provenance.py: classify_worker_runs for each code run's verified_pass and attribute_run_calls for per-call credit, so a pass is credited to the filler whose draft was accepted, not to every model in the fallback chain. Options = router/slots.py SLOTS['coder']; windows: before / from 2026-12-12T00:00Z by the run's first queue event. Factor the join as a pure function credit(runs, calls) and test it on a tiny fixture (3 runs, 6 calls): credit goes to the accepted filler only. Under 70 lines. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
+   "next": "Create experiments/coder_register_data.py with one pure function credit(runs, calls) -> {option: {calls, api_ok, runs, passes}}: runs = [{run, verified_pass, accepted: 'pool:model' or None}], calls = [{run, engine, model, ok}]; a pass is credited only to the accepted filler of its run. Test on a 3-run, 6-call fixture. No git or file loading here: K266 adds load_stats() after this lands. [2026-12-16 09:40Z, Claude chat: re-cut smaller. Measured: drafts for this spec were 192, 112 and 98 changed lines (draft artifact, worker run 49749607183) against the 80-line gate, and a Haiku reply hit its 12,000-token limit (run 49759999124). Do only what this next step says.]",
    "runs": [
     {
      "at": "2026-12-16T07:47:53Z",
@@ -53846,7 +53846,7 @@
     "experiments/test_experiments.py"
    ],
    "blocked_by": [
-    "K264"
+    "K266"
    ],
    "refs": [
     "queue P40",
@@ -53896,6 +53896,80 @@
    },
    "work_types_key": "1dffffa9501d719e",
    "work_types_at": "2026-12-16T08:08:43Z"
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "generated_at": "2026-12-16T09:20:19Z",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "id": "K265",
+   "split_from": "K260",
+   "title": "Proposer stall, part 2: exhaustion and harder-front checks in experiments/proposer_stall.py",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "blocked_by": [
+    "K260"
+   ],
+   "refs": [
+    "queue K260"
+   ],
+   "next": "Add to experiments/proposer_stall.py: per block the duplicate share (dup_of set) and the share beating the original fixed bar; extend rule(): 'exhaustion' if the last-1,000 duplicate share >= 1.5 x earlier and 'validity' does not hold; 'harder_front' if hits fell but the fixed-bar share did not. One synthetic test per new verdict. Under 60 changed lines."
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "generated_at": "2026-12-16T09:20:19Z",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "id": "K266",
+   "split_from": "P40",
+   "title": "Coder register data, part 2: load_stats() reads the ledger and queue and calls credit()",
+   "code": {
+    "files": [
+     "experiments/coder_register_data.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/system_spine_audit.py",
+     "worker/provenance.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/coder_register_data.py",
+    "experiments/test_experiments.py"
+   ],
+   "blocked_by": [
+    "K264"
+   ],
+   "refs": [
+    "queue K264",
+    "queue P40"
+   ],
+   "next": "Add load_stats(repo_root) to experiments/coder_register_data.py: read origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does; build the runs list with worker/provenance.py (classify_worker_runs for verified_pass, attribute_run_calls for the accepted filler); split by the run's first queue event before / from 2026-12-12T00:00Z; return {'windows': {'before': credit(...), 'after': credit(...)}, 'n_calls', 'n_runs'}. Test with a monkeypatched loader. Under 60 changed lines."
   }
  ],
  "batches": [
