@@ -48798,7 +48798,7 @@
   {
    "id": "S1-08",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48904,6 +48904,14 @@
      "outcome": "decide_open",
      "from": "parked",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T05:01:21Z",
+     "worker": "worker-49722861605",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -48912,7 +48920,10 @@
     "doc_change": 0.437
    },
    "work_types_key": "22e15fc0af9f683e",
-   "work_types_at": "2026-12-11T23:11:08Z"
+   "work_types_at": "2026-12-11T23:11:08Z",
+   "claimed_by": "worker-49722861605",
+   "claimed_at": "2026-12-16T05:01:21Z",
+   "lease_until": "2026-12-16T07:01:21Z"
   },
   {
    "id": "S1-09",
