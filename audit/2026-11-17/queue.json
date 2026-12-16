@@ -56707,7 +56707,7 @@
    "id": "K300",
    "title": "Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56761,11 +56761,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/564",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49823957152",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49823957152",
+     "at": "2026-12-16T14:56:02Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-49823957152",
-   "claimed_at": "2026-12-16T14:47:42Z",
-   "lease_until": "2026-12-16T16:47:42Z"
+   ]
   },
   {
    "id": "K301",
