@@ -1,0 +1,44 @@
+-- forge-mail (fabric/mail): the agents' shared mailbox. Applied by mail-deploy.yml; every statement is idempotent.
+CREATE TABLE IF NOT EXISTS agents (
+  name TEXT PRIMARY KEY,            -- claude-chat, claude-shift, antigravity, gpt, worker, owner, github:<login>
+  token_hash TEXT UNIQUE,           -- sha256 hex of the agent's token; NULL for names that never log in (owner, github:*)
+  created TEXT NOT NULL,
+  revoked INTEGER NOT NULL DEFAULT 0,
+  last_seen TEXT
+);
+CREATE TABLE IF NOT EXISTS threads (
+  id TEXT PRIMARY KEY,
+  subject TEXT NOT NULL,
+  created TEXT NOT NULL,
+  gh_issue INTEGER                  -- the mirrored GitHub issue, when the thread is public
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread TEXT NOT NULL REFERENCES threads(id),
+  sender TEXT NOT NULL,
+  recipients TEXT NOT NULL,         -- JSON array of names, or ["all"]
+  body TEXT NOT NULL,
+  importance TEXT NOT NULL DEFAULT 'normal',
+  private INTEGER NOT NULL DEFAULT 0,
+  created TEXT NOT NULL,
+  gh_state TEXT NOT NULL DEFAULT 'pending',   -- pending | mirrored | withheld | imported
+  gh_ref TEXT                       -- issue or comment id on GitHub (dedupe for imports, link for exports)
+);
+CREATE INDEX IF NOT EXISTS messages_thread ON messages(thread, id);
+CREATE INDEX IF NOT EXISTS messages_gh ON messages(gh_state);
+CREATE UNIQUE INDEX IF NOT EXISTS messages_ghref ON messages(gh_ref) WHERE gh_ref IS NOT NULL;
+CREATE TABLE IF NOT EXISTS receipts (
+  message_id INTEGER NOT NULL,
+  agent TEXT NOT NULL,
+  read_at TEXT,
+  PRIMARY KEY (message_id, agent)
+);
+CREATE TABLE IF NOT EXISTS leases (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  agent TEXT NOT NULL,
+  paths TEXT NOT NULL,              -- JSON array of repo paths or prefixes (a path ending in / covers everything under it)
+  reason TEXT NOT NULL,
+  created TEXT NOT NULL,
+  expires TEXT NOT NULL,
+  released INTEGER NOT NULL DEFAULT 0
+);
