@@ -104,22 +104,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -157,6 +161,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | S1-07 | B3 | worker/test_worker.py |
 | Q101 | - | K250 | B3 | worker/test_worker.py |
 | Q101 | - | K253 | B3 | worker/test_worker.py |
+| P45 | B3 | K277 | None | experiments/test_experiments.py |
+| K262 | B3 | K277 | None | experiments/test_experiments.py |
+| K265 | B3 | K277 | None | experiments/test_experiments.py |
+| K266 | B3 | K277 | None | experiments/test_experiments.py |
+| K269 | B3 | K277 | None | experiments/test_experiments.py |
+| K271 | B3 | K277 | None | experiments/test_experiments.py |
+| K273 | B3 | K277 | None | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -173,13 +184,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K271 | B3 | 1 | minor | high | fix | P20e: pre-registered lanes-and-routing test harness (experiment) | Create experiments/p20e_lanes_test.py. PLAN: from the ledger/<day>.json files in the repo, compare two windows of days, a control window before lanes and routing landed (before 2026-11-24) and a treatment window after, on items finished plus valid proposals per day, and on worker acceptance and P5 valid rate, each with a Wilson 95% interval. Pass rule, fixed now: adopt only if the treatment rate is at least 2x the control rate and the intervals of acceptance and valid rate overlap or the treatment is higher. run() reads only the repo files (no secrets, no network) and returns a JSON-able dict of per-day counts per pool, plus the window totals; if a window has fewer than 2 days or a field is missing, it records that. rule(result) returns {"verdict": "holds"|"fails"|"invalid", "why": ...} and returns "invalid" on missing data. Add tests in experiments/test_experiments.py: rule() returns invalid on empty input, holds on a synthetic doubled-output case with overlapping intervals, and fails when the treatment is not at least double the control. Use the ledger field names as router/pick.py reads them. | queue P20e; worker/split.py |
 | K273 | B3 | 1 | minor | high | fix | Experiment: check that every job type has a second free pool or a clean stop | Create experiments/pool_redundancy.py (under 80 lines) with a PLAN string saying: list the free pools declared in router/workers/cards.py and the job types the workers run (generate, research, split, classify, digest, tier review). For each job type, count the distinct free pools that can serve it. run() reads the cards file statically and returns a JSON-able dict {job_type: [pool names], ...} plus {job_type: clean_stop_declared}. rule(result) returns 'holds' when every job type has at least 2 pools or a declared clean stop, 'fails' with the list of job types that have only one pool and no clean stop, and 'invalid' when the cards file yields no pools. Add a test in experiments/test_experiments.py that calls rule() on a hand-built result: one case that holds, one that fails, one that is invalid. | queue P9; worker/split.py |
 | K275 | B3 |  | minor | high | fix | Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks | In router/slots.py, change the coder slot's chain so nvidia/moonshotai/kimi-k3.1-pro is first and nvidia/stepfun-ai/step-5 is second, with the existing coder fillers after them in their current order. Keep the Haiku entry from PR #547 in place, in its position after the leads, if it is already on main. Leave the code_reviewer chain unchanged: the latest re-spec says code review stays on gpt-oss-120b, which overrides the Step 5 lead in the item text, so flag that conflict in the PR description. Keep the circuit breaker in chain() working: a tripped filler still goes to the end. Add a test to router/test_router.py (SlotsChainOrder, named test_s108_coder_chain_leads) that calls chain('coder', ...) with empty outcomes and asserts the first two fillers are the Kimi and Step 5 models in that order, and that the existing fillers follow. Also assert that both lead models have entries in router/workers/cards.py DECLARED_LIMITS, so worker_guard does not refuse them before the call. If either model has no entry, the test should fail and the PR should add the entry in the same change. | queue S1-08; worker/split.py |
+| K277 | None |  | minor | medium | fix | claim_roots: add a run() that returns the rule's verdict on a fixed input | In experiments/claim_roots.py, add run() with no arguments. It takes no data and returns a JSON-able dict built from a fixed known answer (for example a small claims list whose shared-root share is known by hand), and it passes that dict to the existing rule(result). Keep rule() unchanged. In experiments/test_experiments.py, add a test that calls claim_roots.run() directly and asserts the result is a dict and that rule(run()) returns a verdict in {holds, fails, invalid} with a 'why' string. Leave the existing special case in the test in place so every current test still passes. | queue K112; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -327,12 +339,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (6)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (5)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K278 | B3 | 1 | minor | medium | fix | Experiment: replay recorded worker calls, fixed fallback chains vs routing by calibrated success | Create experiments/calibrated_route_replay.py (under 80 lines, stdlib only) with a module-level PLAN string: replay the recorded calls.jsonl outcomes (per pool and model, in time order) and compare the fixed fallback chain order against an order by calibrated success so far, scored with cards.wilson_interval as the lower bound, over the second half of the calls. run() reads the calls.jsonl paths from the workflow's usual location and returns a JSON-able dict with n_calls, the second-half accepted items per call for the fixed chain, and the same for the calibrated order. rule(result) returns {"verdict": "invalid", "why": ...} when there is no data or fewer than 200 calls, {"verdict": "holds", ...} when the calibrated rate is at least 1.10 times the fixed rate, otherwise {"verdict": "fails", ...}. In experiments/test_experiments.py add a test that rule({"n_calls": 0, ...}) is invalid, and a test that a synthetic result where calibrated is 1.2 times fixed gives holds and one at 1.05 times gives fails. | queue P26c; worker/split.py |
-| K277 | None |  | minor | medium | fix | claim_roots: add a run() that returns the rule's verdict on a fixed input | In experiments/claim_roots.py, add run() with no arguments. It takes no data and returns a JSON-able dict built from a fixed known answer (for example a small claims list whose shared-root share is known by hand), and it passes that dict to the existing rule(result). Keep rule() unchanged. In experiments/test_experiments.py, add a test that calls claim_roots.run() directly and asserts the result is a dict and that rule(run()) returns a verdict in {holds, fails, invalid} with a 'why' string. Leave the existing special case in the test in place so every current test still passes. | queue K112; worker/split.py |
 | K279 | B3 |  | minor | medium | test | Run experiment calibrated_route_replay (P26c) | Runs experiments/calibrated_route_replay.py once K278 lands; its own rule decides. (blocked by K278) | queue K278; experiments/README.md |
 | K280 | B3 |  | minor | medium | fix | Batch mode reads p_yes through the shape-tolerant walker (decisions_probe.py) | In router/decisions_probe.py ask_batch, replace the hard-coded `a.get("noul") if isinstance(a, dict) else None` with a call to the existing p_yes() walker on each answer `a`, so batch mode matches per-item mode. Keep the `status`, `latency_s` and result-record fields unchanged. In router/test_router.py, add a class (e.g. DecisionsBatchShape) that monkeypatches the HTTP call used by ask_batch to return a batch response whose answers use a different probability key that p_yes() recognises (not 'noul'), and asserts that every returned record has the expected p_yes value and not None. This test must fail on the current code (p_yes is None) and pass after the fix. Also assert that an answer with no recognised probability key yields p_yes None with the parse failure visible, as in per-item mode. Change nothing else. | queue G10; worker/split.py |
 | K281 | B3 |  | minor | medium | fix | decide.py: exit 3 on unexpected failure, with a test | In transfer/decide.py, make main() catch Exception around its work and exit with sys.exit(3) after printing the error to stderr, copying the except-Exception -> sys.exit(3) pattern in transfer/meter.py. Keep the 0 and 1 exit paths unchanged, and change nothing else. In transfer/test_fetch.py, add a test that makes the decide.py work path raise (for example by monkeypatching a function main() calls to raise RuntimeError), runs main(), and asserts SystemExit with code 3. The test fails on the current code, where the exception propagates, and passes after the fix. | queue G12; worker/split.py |

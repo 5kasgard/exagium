@@ -54770,7 +54770,7 @@
    "id": "K277",
    "title": "claim_roots: add a run() that returns the rule's verdict on a fixed input",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -54799,7 +54799,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T10:56:14Z",
+     "worker": "generator-run49779844690",
+     "result": "decision model p=0.586; controls 0.994/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K278",
