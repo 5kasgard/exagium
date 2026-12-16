@@ -57598,7 +57598,7 @@
    "id": "K315",
    "title": "Run experiment aim_grow (P42)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57620,7 +57620,17 @@
    "blocked_by": [
     "K314"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T17:37:09Z",
+     "worker": "generator-run49860917433",
+     "result": "decision model p=0.791; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K316",
