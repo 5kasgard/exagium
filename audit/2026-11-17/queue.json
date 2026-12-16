@@ -53638,7 +53638,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -53673,7 +53673,20 @@
     "worker/provenance.py",
     "claude.ai chat 2026-12-16 (audit/notes/2026-12-16/vision-capability-loop.md; reviewed by a separate agent)"
    ],
-   "next": "Create experiments/coder_register_data.py (a helper module: no PLAN or rule) with load_stats(repo_root) -> {'windows': {'before': stats, 'after': stats}, 'n_calls', 'n_runs'}, stats = {option: {calls, api_ok, runs, passes, cost_per_call or None}}. Load origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does (git fetch/show; it already reads both branches on CI). Join with worker/provenance.py: classify_worker_runs for each code run's verified_pass and attribute_run_calls for per-call credit, so a pass is credited to the filler whose draft was accepted, not to every model in the fallback chain. Options = router/slots.py SLOTS['coder']; windows: before / from 2026-12-12T00:00Z by the run's first queue event. Factor the join as a pure function credit(runs, calls) and test it on a tiny fixture (3 runs, 6 calls): credit goes to the accepted filler only. Under 70 lines."
+   "next": "Create experiments/coder_register_data.py (a helper module: no PLAN or rule) with load_stats(repo_root) -> {'windows': {'before': stats, 'after': stats}, 'n_calls', 'n_runs'}, stats = {option: {calls, api_ok, runs, passes, cost_per_call or None}}. Load origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does (git fetch/show; it already reads both branches on CI). Join with worker/provenance.py: classify_worker_runs for each code run's verified_pass and attribute_run_calls for per-call credit, so a pass is credited to the filler whose draft was accepted, not to every model in the fallback chain. Options = router/slots.py SLOTS['coder']; windows: before / from 2026-12-12T00:00Z by the run's first queue event. Factor the join as a pure function credit(runs, calls) and test it on a tiny fixture (3 runs, 6 calls): credit goes to the accepted filler only. Under 70 lines.",
+   "runs": [
+    {
+     "at": "2026-12-16T07:47:53Z",
+     "worker": "worker-49746955117",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    }
+   ],
+   "claimed_by": "worker-49746955117",
+   "claimed_at": "2026-12-16T07:47:53Z",
+   "lease_until": "2026-12-16T09:47:53Z"
   },
   {
    "kind": "fix",
