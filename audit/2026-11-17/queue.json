@@ -52927,7 +52927,7 @@
    "id": "R159",
    "title": "What anomaly magnitude scaling factor s and positional constraints do published experiments report as improving detection over a baseline?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K202",
    "generated_at": "2026-12-16T01:50:50Z",
@@ -52992,6 +52992,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier (claude-haiku-5-5, controls passed): redo: The search turned up no readable sources, and the compound question (scale factor plus positional constraints) likely needs narrowing to synthetic anomaly-injection studies that report an ablation over magnitude and placement."
+    },
+    {
+     "at": "2026-12-16T04:01:39Z",
+     "worker": "worker-49714766955",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -53010,7 +53018,10 @@
       "anomaly scale factor supervised unsupervised detection published results"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-49714766955",
+   "claimed_at": "2026-12-16T04:01:39Z",
+   "lease_until": "2026-12-16T06:01:39Z"
   },
   {
    "id": "K256",
