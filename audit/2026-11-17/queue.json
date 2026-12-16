@@ -54090,6 +54090,70 @@
     "K267"
    ],
    "next": "Create store/external_index.py: index(root) walks a fetched source tree (for RabbitHole, first unzip product-upload.zip into a temp dir) and returns worker/repo_index.py-style records per Python file: path prefixed with the source name, module docstring's first line, function names with their first docstring line, and test files covering it. Plain text only; no code is run. Test on a tiny fixture tree. Under 70 lines."
+  },
+  {
+   "origin": "follow-up",
+   "split_from": "P20",
+   "generated_at": "2026-12-16T09:55:43Z",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue P20",
+    "PR #550 (department budgets)",
+    "arXiv 2605.20485 (ZEBRA)",
+    "arXiv 2609.02889 (budget-splitting trap)"
+   ],
+   "id": "K269",
+   "kind": "fix",
+   "title": "Budget reallocation: propose department shares from measured value per unit of each resource (offline)",
+   "code": {
+    "files": [
+     "experiments/budget_shares.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/ledger.py",
+     "worker/provenance.py"
+    ],
+    "new": [
+     "experiments/budget_shares.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/budget_shares.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/budget_shares.py (zero LLM calls): a pure propose(value, use, floor=0.05) that, per pool, sets each department's share proportional to its measured value per unit used (water-filling on one price, as ZEBRA does across phases), with every department that used the pool keeping the floor (exploration), shares summing to at most 0.8; and rule(r). Value per department per pool, from data only: verified outcomes (provenance.py) of the runs it reserved, credited to the run's department; departments with no outcome measure of their own (gates such as tier, classify) keep their current share, stated as such. rule: invalid if under 14 ledger days; holds if, replayed on the last 14 days, the proposed shares would have kept every department that produced a verified outcome at or above its realised use, and moved at least 10% of a pool's guarantee from a department with zero verified outcomes per 1,000 calls to one with more; else fails. Unit tests on hand-made value/use tables. Under 70 lines."
+  },
+  {
+   "origin": "follow-up",
+   "split_from": "P20",
+   "generated_at": "2026-12-16T09:55:43Z",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue K269"
+   ],
+   "id": "K270",
+   "kind": "test",
+   "title": "Run experiment budget_shares (K269)",
+   "experiment": {
+    "name": "budget_shares"
+   },
+   "touches": [
+    "router-runs:experiments/budget_shares/"
+   ],
+   "blocked_by": [
+    "K269"
+   ],
+   "next": "Runs experiments/budget_shares.py once K269 lands; its own rule decides. holds -> write its shares to ledger/budget.json on worker-runs with the run id in _why (a data change, no code); fails -> keep the status-quo shares and record why."
   }
  ],
  "batches": [
