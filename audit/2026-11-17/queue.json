@@ -58229,6 +58229,38 @@
    },
    "work_types_key": "82541e1e4fb861df",
    "work_types_at": "2026-12-16T18:50:26Z"
+  },
+  {
+   "id": "R165",
+   "title": "How does replication redundancy in a homogeneous worker pool affect tail latency and resource utilization under stochastic task durations?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K274",
+   "generated_at": "2026-12-16T20:24:31Z",
+   "research": {
+    "question": "How does replication redundancy in a homogeneous worker pool affect tail latency and resource utilization under stochastic task durations?",
+    "queries": [
+     "worker pool redundancy tail latency",
+     "task replication straggler mitigation",
+     "N-copy redundancy queueing resource utilization",
+     "optimal redundancy factor scheduler queueing theory"
+    ]
+   },
+   "touches": [
+    "research/cards/R165.md"
+   ],
+   "refs": [
+    "queue K274",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K274. Why: Published queueing and scheduling studies establish the latency-cost trade-off needed to set redundancy parameters before running pool_redundancy.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
