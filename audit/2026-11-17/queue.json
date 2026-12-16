@@ -54542,7 +54542,7 @@
    "id": "K276",
    "title": "claim_roots: add run() and drop the test's special case (Z1-F018)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54571,7 +54571,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T10:45:03Z",
+     "worker": "generator-run49777800756",
+     "result": "decision model p=0.461; controls 0.996/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
