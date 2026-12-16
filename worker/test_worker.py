@@ -56,6 +56,30 @@ class ShadowLateness(unittest.TestCase):
         self.assertEqual(S.late_slots([d1, d2, d3], starts), 2)
 
 
+class AdoptionVerdict(unittest.TestCase):
+    """K317: pure adoption-rule verdict from two shares."""
+
+    def test_adopt(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.95, 0.20, 10), 'adopt')
+
+    def test_null_object_met_below(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.94, 0.5, 10), 'null')
+
+    def test_null_github_late_below(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.99, 0.19, 10), 'null')
+
+    def test_invalid_none_share(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(None, 0.5, 10), 'invalid')
+
+    def test_invalid_zero_n(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.95, 0.20, 0), 'invalid')
+
+
 class ShadowWatchdog(unittest.TestCase):
     """K253: pure watchdog staleness alert."""
 
