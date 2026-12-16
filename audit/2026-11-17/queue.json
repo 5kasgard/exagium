@@ -58308,7 +58308,7 @@
    "id": "R165",
    "title": "How does replication redundancy in a homogeneous worker pool affect tail latency and resource utilization under stochastic task durations?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K274",
    "generated_at": "2026-12-16T20:24:31Z",
@@ -58343,6 +58343,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T20:57:25Z",
+     "worker": "drain-script-run49902862270",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.295; controls 0.984/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
