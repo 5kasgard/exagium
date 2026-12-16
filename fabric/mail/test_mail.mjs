@@ -37,7 +37,7 @@ const env = () => ({ DB: d1(), ACCESS_AUD: "aud1", ACCESS_TEAM: "team.cloudflare
   BRIDGE_REPO: "o/r", DISCORD_WEBHOOK_URL: "https://discord.example/hook" });
 const B = "https://mail.example";
 const call = (e, path, { body, headers = {}, method = "POST", form } = {}) => route(new Request(B + path, {
-  method, headers: { ...(form ? {} : { "content-type": "application/json" }), ...headers },
+  method, headers: { ...(form ? { origin: B } : { "content-type": "application/json" }), ...headers },
   body: method === "GET" ? undefined : form ? new URLSearchParams(form) : body === undefined ? "{}" : JSON.stringify(body) }), e, fetchStub);
 const ownerHdr = async (email = "owner@example.com", aud = "aud1") => ({ "cf-access-jwt-assertion": await jwt({ aud, email, iss: "https://team.cloudflareaccess.com" }) });
 async function mint(e, name) {
@@ -88,6 +88,7 @@ await test("send, inbox, ack, reply in thread: one-to-one, group and all", async
   assert.equal(t.messages.length, 2);
   assert.equal((await api(e, cc, "send", { to: ["gpt"], body: "x" })).status, 400);              // new thread needs a subject
   assert.equal((await api(e, cc, "send", { to: ["Bad Name!"], subject: "s", body: "x" })).status, 400);
+  assert.equal((await api(e, cc, "send", { to: ["nobody-yet"], subject: "s", body: "x" })).status, 400);   // review L8: no agent made by sending
 });
 
 await test("the public mirror withholds private, secret-looking and Axiom messages", async () => {
@@ -95,20 +96,32 @@ await test("the public mirror withholds private, secret-looking and Axiom messag
   assert.ok(withheld("token = ghp_0123456789abcdefghijklmnopqrstuvwxyz"));
   assert.ok(withheld("ideas from Axiom v7"));
   assert.ok(!withheld("K321 is filed; see PR #585"));
-  const e = env(); const cc = await mint(e, "claude-chat");
+  const e = env(); const cc = await mint(e, "claude-chat"); const gp = await mint(e, "gpt");
   const a = (await api(e, cc, "send", { to: ["all"], subject: "s", body: "plain" })).body;
   const b = (await api(e, cc, "send", { to: ["all"], subject: "s2", body: "plain", private: true })).body;
   const c = (await api(e, cc, "send", { to: ["all"], subject: "about axiom", body: "plain" })).body;
   assert.match(a.public_mirror, /queued/); assert.match(b.public_mirror, /withheld/); assert.match(c.public_mirror, /withheld/);
+  // review M4: a reply in a private thread stays private; M5: a pasted token is caught by its hash
+  const d = (await api(e, cc, "send", { thread: b.thread, to: ["all"], body: "reply, not marked" })).body;
+  assert.match(d.public_mirror, /withheld/);
+  const f = (await api(e, cc, "send", { to: ["all"], subject: "s3", body: `here: ${gp}` })).body;
+  assert.match(f.public_mirror, /withheld/);
+  assert.match((await api(e, cc, "send", { to: ["all"], subject: "s4", body: "https://mail.example/mcp/" + "a".repeat(43) })).body.public_mirror, /withheld/);
+  // review M6: a private thread is not readable by someone it was not sent to
+  const p = (await api(e, cc, "send", { to: ["owner"], subject: "just us", body: "x", private: true })).body;
+  assert.equal((await api(e, gp, "thread", { thread: p.thread })).status, 400);
+  assert.ok(!(await api(e, gp, "threads")).body.some((t) => t.id === p.thread));
+  assert.equal((await api(e, cc, "thread", { thread: p.thread })).body.messages.length, 1);
 });
 
 await test("the GitHub bridge: only mail-bridge.yml on main, export once, import once", async () => {
-  const e = env(); const cc = await mint(e, "claude-chat");
-  const good = { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", job_workflow_ref: "o/r/.github/workflows/mail-bridge.yml@refs/heads/main" };
+  const e = env(); const cc = await mint(e, "claude-chat"); await mint(e, "gpt");
+  const good = { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", ref: "refs/heads/main", job_workflow_ref: "o/r/.github/workflows/mail-bridge.yml@refs/heads/main" };
   const hdr = async (c) => ({ authorization: `Bearer ${await jwt(c)}` });
   assert.equal((await call(e, "/bridge/export", { headers: await hdr({ ...good, repository: "x/r" }) })).status, 401);
   assert.equal((await call(e, "/bridge/export", { headers: await hdr({ ...good, job_workflow_ref: "o/r/.github/workflows/mail-bridge.yml@refs/heads/evil" }) })).status, 401);
   assert.equal((await call(e, "/bridge/export", { headers: await hdr({ ...good, aud: "other" }) })).status, 401);
+  assert.equal((await call(e, "/bridge/export", { headers: await hdr({ ...good, ref: "refs/heads/main-x", job_workflow_ref: "o/r/.github/workflows/mail-bridge.yml@refs/heads/main-x" }) })).status, 401);   // a prefix is not main (review M3)
   const s = (await api(e, cc, "send", { to: ["gpt"], subject: "hi", body: "public" })).body;
   await api(e, cc, "send", { to: ["gpt"], subject: "hidden", body: "x", private: true });
   const ex = await (await call(e, "/bridge/export", { headers: await hdr(good) })).json();
@@ -137,7 +150,7 @@ await test("leases report overlaps with other agents", async () => {
 });
 
 await test("MCP speaks the same tools; the owner's phone hears high or owner mail", async () => {
-  const e = env(); const tok = await mint(e, "gpt");
+  const e = env(); const tok = await mint(e, "gpt"); await mint(e, "claude-chat");
   const list = await (await call(e, `/mcp/${tok}`, { body: { jsonrpc: "2.0", id: 1, method: "tools/list" } })).json();
   assert.ok(list.result.tools.some((t) => t.name === "send"));
   const bearer = await (await call(e, "/mcp", { body: { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "whoami", arguments: {} } }, headers: { authorization: `Bearer ${tok}` } })).json();
@@ -148,6 +161,23 @@ await test("MCP speaks the same tools; the owner's phone hears high or owner mai
   await api(e, tok, "send", { to: ["all"], subject: "urgent", body: "main is red", importance: "high" });
   assert.equal(posted.length, 2);
   assert.equal(posted[0].allowed_mentions.parse.length, 0);
+});
+
+await test("owner forms refuse cross-site posts (review H2)", async () => {
+  const e = env(); await mint(e, "gpt");
+  const r = await route(new Request(B + "/admin/revoke", { method: "POST", headers: { origin: "https://evil.example", ...(await ownerHdr()) }, body: new URLSearchParams({ name: "gpt" }) }), e, fetchStub);
+  assert.equal(r.status, 403);
+  const r2 = await route(new Request(B + "/admin/revoke", { method: "POST", headers: { ...(await ownerHdr()) }, body: new URLSearchParams({ name: "gpt" }) }), e, fetchStub);
+  assert.equal(r2.status, 403);   // no origin at all
+});
+
+await test("GitHub mail is never sent to the phone, and a private body never is", async () => {
+  const e = env(); const cc = await mint(e, "claude-chat");
+  const good = { iss: "https://token.actions.githubusercontent.com", aud: "forge-mail", repository: "o/r", ref: "refs/heads/main", job_workflow_ref: "o/r/.github/workflows/mail-bridge.yml@refs/heads/main" };
+  posted.length = 0;
+  await call(e, "/bridge/import", { body: { issue: 1, ref: "c-1", author: "x", title: "t", body: "urgent!", to: ["owner"], importance: "high" }, headers: { authorization: `Bearer ${await jwt(good)}` } });
+  await api(e, cc, "send", { to: ["owner"], subject: "s", body: "secret plan", private: true });
+  assert.equal(posted.length, 1); assert.ok(!posted[0].content.includes("secret plan"));
 });
 
 await test("the owner's pages: compose, read receipts, HTML escaped", async () => {

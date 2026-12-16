@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS threads (
   id TEXT PRIMARY KEY,
   subject TEXT NOT NULL,
   created TEXT NOT NULL,
-  gh_issue INTEGER                  -- the mirrored GitHub issue, when the thread is public
+  gh_issue INTEGER,                 -- the mirrored GitHub issue, when the thread is public
+  private INTEGER NOT NULL DEFAULT 0 -- set by its first private message; every later message in it is private too
 );
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
