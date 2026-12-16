@@ -55051,7 +55051,7 @@
    "id": "K281",
    "title": "decide.py: exit 3 on unexpected failure, with a test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55070,7 +55070,7 @@
     "transfer/decide.py",
     "transfer/test_fetch.py"
    ],
-   "next": "In transfer/decide.py, make main() catch Exception around its work and exit with sys.exit(3) after printing the error to stderr, copying the except-Exception -> sys.exit(3) pattern in transfer/meter.py. Keep the 0 and 1 exit paths unchanged, and change nothing else. In transfer/test_fetch.py, add a test that makes the decide.py work path raise (for example by monkeypatching a function main() calls to raise RuntimeError), runs main(), and asserts SystemExit with code 3. The test fails on the current code, where the exception propagates, and passes after the fix.",
+   "next": "In transfer/decide.py, make main() catch Exception around its work and exit with sys.exit(3) after printing the error to stderr, copying the except-Exception -> sys.exit(3) pattern in transfer/meter.py. Keep the 0 and 1 exit paths unchanged, and change nothing else. In transfer/test_fetch.py, add a test that makes the decide.py work path raise (for example by monkeypatching a function main() calls to raise RuntimeError), runs main(), and asserts SystemExit with code 3. The test fails on the current code, where the exception propagates, and passes after the fix. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G12",
     "worker/split.py"
@@ -55114,6 +55114,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T11:34:21Z",
+     "worker": "tier-claude-haiku-5-5-run49786835839",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #556 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff renames the existing main() to run() and adds a new main() wrapper, which goes beyond the item's request to make main() itself catch Exception, and it changes the fun",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
