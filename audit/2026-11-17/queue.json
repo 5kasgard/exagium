@@ -55996,7 +55996,7 @@
    "id": "K290",
    "title": "Keep calls == 0 as 0.0 in design_variance row building, with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56068,11 +56068,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49814223896",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49814223896",
+     "edits": 0,
+     "why": [
+      "router/test_router.py rc 1"
+     ],
+     "worker": "worker-49814223896",
+     "at": "2026-12-16T14:10:25Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-49814223896",
-   "claimed_at": "2026-12-16T14:01:38Z",
-   "lease_until": "2026-12-16T16:01:38Z"
+   ]
   },
   {
    "id": "K291",
