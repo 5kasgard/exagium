@@ -76,12 +76,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20c | B3 | Q98 | - | worker/split.py |
 | P20c | B3 | Q99 | - | worker/code_job.py, worker/tier.py |
 | P20c | B3 | Q101 | - | worker/dispatch_experiments.py, worker/gpu_route.py, worker/test_worker.py |
+| P20c | B3 | K307 | None | worker/reader_bake.py, worker/test_worker.py |
 | P20d | B3 | P33 | - | worker/ledger.py |
 | P20d | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20d | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
 | P20d | B3 | Q98 | - | worker/split.py |
 | P20d | B3 | Q99 | - | worker/code_job.py, worker/tier.py |
 | P20d | B3 | Q101 | - | worker/dispatch_experiments.py, worker/gpu_route.py, worker/test_worker.py |
+| P20d | B3 | K307 | None | worker/reader_bake.py, worker/test_worker.py |
 | P20e | B3 | P33 | - | .github/workflows/worker.yml, router/engines.py, worker/ledger.py |
 | P20e | B3 | P38 | - | .github/workflows/worker.yml |
 | P21 | B9 | Q86 | None | audit/2026-11-17/queue.json |
@@ -165,6 +167,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K288 | B3 | worker/test_worker.py |
 | Q101 | - | K289 | B3 | worker/test_worker.py |
 | Q101 | - | K300 | B3 | worker/test_worker.py |
+| Q101 | - | K307 | None | worker/test_worker.py |
+| S1-07 | B3 | K307 | None | worker/test_worker.py |
+| K250 | B3 | K307 | None | worker/test_worker.py |
+| K253 | B3 | K307 | None | worker/test_worker.py |
 | P45 | B3 | K277 | None | experiments/test_experiments.py |
 | K262 | B3 | K277 | None | experiments/test_experiments.py |
 | K265 | B3 | K277 | None | experiments/test_experiments.py |
@@ -174,6 +180,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K273 | B3 | K277 | None | experiments/test_experiments.py |
 | K277 | None | K305 | B3 | experiments/test_experiments.py |
 | K281 | B3 | K303 | None | transfer/test_fetch.py |
+| K282 | B3 | K307 | None | worker/test_worker.py |
+| K288 | B3 | K307 | None | worker/test_worker.py |
+| K289 | B3 | K307 | None | worker/test_worker.py |
+| K300 | B3 | K307 | None | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -190,13 +200,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K305 | B3 | 1 | minor | medium | fix | Q93 evidence experiment: workflow triggers and code references, no secrets | Create experiments/workflow_refs.py (under 80 lines) with PLAN: for each .github/workflows/*.yml in the repo, record its file name, its name: field, its on: triggers (push, pull_request, schedule, workflow_dispatch, workflow_call), and the number of references to it in code files (.py, .toml, fabric/act/discord.js dispatch lists, other workflows) found by a plain text search that excludes the workflow file itself. Run() resolves paths from the repo root via __file__, uses only the standard library, and returns {"workflows": [{"file", "name", "triggers", "refs": [paths]}]}. No gh api, no tokens, so it runs with no secrets. rule(result) returns "holds" when exactly 54 workflows are listed, every row has at least one trigger, and the deploy-named files (*-deploy.yml) each have refs as recorded or are listed as having none; "invalid" when the workflow directory cannot be read; otherwise "fails" with the count. Add to experiments/test_experiments.py one test that calls rule() on a hand-made result of two rows (one with refs, one without) and checks the verdict is "holds" when the count is 2 and "fails" when it is not 54. Last-run age stays out of this sub-item; it is a separate step that needs gh api. | queue Q93; worker/split.py |
 | K300 | B3 |  | minor | medium | fix | Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py | Create worker/proposer_board.py (under 80 lines, stdlib only) with two pure functions. design_key(train_bytes, infer_bytes) returns the sha256 hex of the two byte strings joined with a separator. board(designs) takes a list of dicts with keys 'train', 'infer', 'valid' (bool) and 'beat_label_linear' (bool), dedupes by design_key, and returns {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs, 'beat_label_linear': unique designs that beat it}. In worker/test_worker.py add class ProposerBoard with a test that two rows with identical train and infer bytes count as proposals=2, unique=1, and a test that a non-identical row is counted separately. Both tests must pass with python3 -m unittest worker/test_worker.py. | queue G21; worker/split.py |
 | K303 | None |  | minor | medium | fix | K110b: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, catch subprocess.TimeoutExpired around the measured call at about line 111 and exit with code 3, using the same message path the existing timeout handling uses. Keep the change as small as possible. The test added in K110a must now PASS, and every existing test in transfer/test_fetch.py and worker/test_worker.py must still pass (run python3 -m unittest transfer/test_fetch.py and python3 -m unittest worker/test_worker.py). | queue K110; worker/split.py |
+| K307 | None |  | minor | medium | fix | K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py) | In worker/reader_bake.py, read the qualification test near line 45 (the comparison of each reader's score against the baseline). If a zero baseline lets every reader qualify, add a guard so a reader qualifies only when the baseline is greater than zero and the reader beats it by the existing margin, and change nothing else. In worker/test_worker.py, add a test (in a class for reader_bake) that calls main or the qualification function with a baseline of 0 and a reader with an ordinary score, and asserts that the reader is not qualified. If a expectedFailure marker already sits on a matching test, remove the marker so the test runs normally. Verify that the new test fails on the current code before the change and passes after it, and that python3 -m unittest worker/test_worker.py still passes. If the test already passes on the current code, the finding no longer holds: say so in the note and change no code. | queue K116; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -355,12 +366,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K306 | B3 |  | minor | medium | test | Run experiment workflow_refs (Q93) | Runs experiments/workflow_refs.py once K305 lands; its own rule decides. (blocked by K305) | queue K305; experiments/README.md |
-| K307 | None |  | minor | medium | fix | K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py) | In worker/reader_bake.py, read the qualification test near line 45 (the comparison of each reader's score against the baseline). If a zero baseline lets every reader qualify, add a guard so a reader qualifies only when the baseline is greater than zero and the reader beats it by the existing margin, and change nothing else. In worker/test_worker.py, add a test (in a class for reader_bake) that calls main or the qualification function with a baseline of 0 and a reader with an ordinary score, and asserts that the reader is not qualified. If a expectedFailure marker already sits on a matching test, remove the marker so the test runs normally. Verify that the new test fails on the current code before the change and passes after it, and that python3 -m unittest worker/test_worker.py still passes. If the test already passes on the current code, the finding no longer holds: say so in the note and change no code. | queue K116; worker/split.py |
 
 ## Parked (70)
 

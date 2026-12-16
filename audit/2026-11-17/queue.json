@@ -57044,7 +57044,7 @@
    "id": "K307",
    "title": "K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T14:46:46Z",
@@ -57073,7 +57073,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T14:46:49Z",
+     "worker": "generator-run49823478632",
+     "result": "decision model p=0.661; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
