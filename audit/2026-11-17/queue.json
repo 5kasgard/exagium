@@ -57639,7 +57639,7 @@
    "id": "K317",
    "title": "Shadow scheduler: pure adoption-rule verdict from two shares",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57666,7 +57666,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T17:36:59Z",
+     "worker": "generator-run49860917433",
+     "result": "decision model p=0.950; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K318",
