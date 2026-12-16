@@ -56076,7 +56076,7 @@
    "id": "K296",
    "title": "G2-F132: catch TimeoutExpired in meter.py and exit 3, with a failing-then-passing test",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56105,7 +56105,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T13:04:05Z",
+     "worker": "generator-run49802736925",
+     "result": "decision model p=0.334; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K297",
