@@ -1,10 +1,11 @@
 {
- "_why": "Department guarantees per pool = 0.8 x each department's share of that pool's run reservations over 2026-12-03..2026-12-16 (ledger), floor 0.05: the measured status quo, so switching budgets on changes no allocation by itself. The other 20% and any unused guarantee (released as the UTC day passes) are common. system.usd = the sum of the paid pools' caps (0.25 + 0.30). Reallocation by measured value: queue item for worker/budget.py, with its rule fixed before it is used. Written by the claude.ai chat 2026-12-16.",
- "set_at": "2026-12-16T09:52:56Z",
+ "_why": "Department guarantees per pool = 0.8 x each department's share of that pool's run reservations over 2026-12-03..2026-12-16 (ledger), floor 0.05: the measured status quo, so switching budgets on changes no allocation by itself. The other 20% and any unused guarantee (released as the UTC day passes) are common. system.usd = the sum of the paid pools' caps (0.25 + 0.30). Reallocation by measured value: queue item for worker/budget.py, with its rule fixed before it is used. Written by the claude.ai chat 2026-12-16. | 2026-12-16T19:55Z (claude.ai chat): anthropic shares re-sized from measured daily spend, not reservations. The reservation shares gave tier 0.064 of the $0.30 cap; after Haiku became the coder (#547, worker $0.160 on 12-16) and the splitter spent $0.068, tier (the only automated finisher) was refused from 11:34Z (runs 49796770907..49871522031: 'would use capacity held for other departments'). Rule: the finishing stage first, guaranteed 1.5x its measured max day (tier max $0.0215/day 12-03..12-16 -> 0.11); the remaining 0.69 split by measured 12-16 spend worker:split = 0.160:0.068 -> 0.48/0.21. The cap itself (0.30) is unchanged: raising it is the owner's spend decision.",
+ "set_at": "2026-12-16T19:55:00Z",
  "shares": {
   "anthropic": {
-   "split": 0.734,
-   "tier": 0.064
+   "tier": 0.11,
+   "worker": 0.48,
+   "split": 0.21
   },
   "cloudflare": {
    "worker": 0.8
