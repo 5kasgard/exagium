@@ -16,6 +16,33 @@ ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "li
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
+class DigestMovesFromRuns(unittest.TestCase):
+    """K288: moves_from_runs extracts moves and lease expiries from run records."""
+
+    def test_moves_and_expiries_with_since_filter(self):
+        q = {"items": [
+            {"id": "Q1", "title": "move item", "runs": [
+                {"at": "2026-12-10T10:00:00Z", "outcome": "move", "result": "open -> in progress", "worker": "worker-1"},
+                {"at": "2026-12-12T12:00:00Z", "outcome": "move", "result": "in progress -> done", "worker": "worker-2"},
+            ]},
+            {"id": "Q2", "title": "expiry item", "runs": [
+                {"at": "2026-12-11T08:00:00Z", "outcome": "claim", "result": "claimed", "worker": "worker-3"},
+                {"at": "2026-12-12T14:00:00Z", "outcome": "lease_expiry", "result": "lease expired", "worker": "worker-3"},
+            ]},
+            {"id": "Q3", "title": "old item", "runs": [
+                {"at": "2026-12-09T10:00:00Z", "outcome": "move", "result": "open -> in progress", "worker": "worker-4"},
+            ]},
+        ]}
+        since = "2026-12-12T00:00:00Z"
+        moves, expiries = digest.moves_from_runs(q, since)
+        self.assertEqual(len(moves), 1)
+        self.assertEqual(moves[0][0], "Q1")
+        self.assertEqual(moves[0][1]["result"], "in progress -> done")
+        self.assertEqual(len(expiries), 1)
+        self.assertEqual(expiries[0][0], "Q2")
+        self.assertEqual(expiries[0][1]["result"], "lease expired")
+
+
 class DigestOwnerShare(unittest.TestCase):
     """S1-03: the share of new code items that land on the owner's merge list."""
 

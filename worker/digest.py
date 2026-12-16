@@ -123,6 +123,22 @@ def owner_share(q, since):
     return owner, total
 
 
+def moves_from_runs(q, since):
+    """Build queue-move and lease-expiry events from each item's runs, filtered by run time >= since.
+    Returns (moves, expiries) where each is a list of (item_id, run_dict) for the matching runs."""
+    moves = []
+    expiries = []
+    for i in q.get("items", []):
+        for r in i.get("runs", []):
+            if r.get("at", "") >= since:
+                outcome = r.get("outcome")
+                if outcome == "move":
+                    moves.append((i["id"], r))
+                elif outcome == "lease_expiry":
+                    expiries.append((i["id"], r))
+    return moves, expiries
+
+
 def metrics(queue_wt, since, q):
     """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
     releases, expired leases; and from the items' run notes: results by kind and job type."""
