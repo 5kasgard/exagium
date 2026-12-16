@@ -52131,7 +52131,7 @@
    "id": "K250",
    "title": "P42 step 1c: pure counter of measured results that beat the best-known bar, for the aim score's (d) term",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-15T17:43:45Z",
@@ -52201,6 +52201,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-16T17:32:53Z",
+     "worker": "claude-shift-session_01DdaGfziWs3wm6TbfrnvP8X",
+     "result": "PR #538 merged c87ea653a by the Claude shift: diff matches spec (strict >, 0 for kinds without results), tests green (unit 49858915448)",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
