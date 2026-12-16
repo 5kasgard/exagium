@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-16-chatgpt-openai-adaptive-transport",
+  "started_at": "2026-12-16T21:55:26Z",
+  "finished_at": "2026-12-16T22:02:54.554Z",
+  "harness": "ChatGPT",
+  "context_segment": "adaptive-mcp-transport",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "P21/P36/P40 follow-up: staged hosted read-only capability transport, per-query commit pins, expected-data revision guard, compact item projection and CI fixture wiring. Existing 16 and 9 new synthetic checks passed in JS code-mode; Worker syntax/initialization passed. Full Node/CI, independent review, graph bridge and deployment pending. No queue moves, permission changes or paid compute.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "pr:576",
+        "item:P21",
+        "item:P36",
+        "item:P40"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/capability_gateway.mjs",
+    "fabric/worker/worker.js",
+    "fabric/worker/test_worker.mjs",
+    "fabric/mcp/CAPABILITY_GATEWAY.md",
+    "fabric/mcp/capabilities.v1.json",
+    "fabric/worker/capability_transport.mjs",
+    "fabric/worker/test_capability_transport.mjs",
+    "authors/log/2026-12-16-chatgpt-openai-adaptive-transport.json"
+  ]
+}

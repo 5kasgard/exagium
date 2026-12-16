@@ -48,10 +48,10 @@ export function readGateway(load, adapters) {
       const {revision,map}=await snapshot();
       if(args.revision!==undefined&&args.revision!==revision)return fail("stale_catalog",{revision});
       const e=map.get(args.id);if(!e)return fail("unknown_capability",{revision});
-      return {revision,...short(e),contract:{effect:"read_only",adapter:e.adapter,properties:e.adapterInfo?.properties||null,required:e.adapterInfo?.required||[],fixed:e.fixed,source:e.adapterInfo?.source||null,data_revision:"not pinned by this pilot"}};
+      return {revision,...short(e),contract:{effect:"read_only",adapter:e.adapter,properties:e.adapterInfo?.properties||null,required:e.adapterInfo?.required||[],fixed:e.fixed,source:e.adapterInfo?.source||null,data_revision:e.adapterInfo?.pin?"observed source commit; query may require same commit":"not pinned"}};
     }),
     query: (args={}) => guard(async()=>{
-      if(!fields(args,["id","revision","arguments"])||!idOK(args.id)||typeof args.revision!=="string"||!plain(args.arguments))return fail("invalid_arguments");
+      if(!fields(args,["id","revision","arguments","expected_data_revision"])||!idOK(args.id)||typeof args.revision!=="string"||!plain(args.arguments)||("expected_data_revision" in args&&(typeof args.expected_data_revision!=="string"||!args.expected_data_revision)))return fail("invalid_arguments");
       const {revision,map}=await snapshot();
       if(args.revision!==revision)return fail("stale_catalog",{revision});
       const e=map.get(args.id);if(!e||!e.available)return fail("unavailable_capability",{revision});
@@ -59,19 +59,26 @@ export function readGateway(load, adapters) {
       if(!validate(args.arguments,a.properties)||Object.keys(args.arguments).some(k=>own(e.fixed,k)))return fail("invalid_or_fixed_arguments");
       const input={...a.defaults,...args.arguments,...e.fixed};
       if(!validate(input,a.properties)||a.required.some(k=>!own(input,k)))return fail("invalid_arguments");
-      return {revision,id:e.id,source:a.source,data_revision:null,result:await a.run(input)};
+      const dataRevision=a.pin?await a.pin():null;
+      if(a.pin&&(typeof dataRevision!=="string"||!dataRevision))return fail("source_revision_unavailable");
+      if(args.expected_data_revision!==undefined&&args.expected_data_revision!==dataRevision)return fail("stale_data",{revision,data_revision:dataRevision});
+      return {revision,id:e.id,source:a.source,data_revision:dataRevision,result:await a.run(input,dataRevision)};
     })
   };
 }
-export function connectorAdapters(tools) {
+export function connectorAdapters(tools, resolveRef) {
   // The catalog cannot install adapters, change argument rules, add secrets, invoke
   // a shell, or grant authority. New execution mechanisms require reviewed code.
   const str=(maxLength)=>({type:"string",maxLength});
   const lim={type:"integer",minimum:1,maximum:10}; // proposed pilot bound, not an MCP protocol limit
-  const make=(name,source,properties,defaults={},required=[])=>({source,properties,defaults,required,run:args=>tools[name].run(args)});
+  const make=(name,source,properties,defaults={},required=[])=>({
+    source,properties,defaults,required,
+    pin:resolveRef?()=>resolveRef(source.split(":")[0]):null,
+    run:(args,revision)=>tools[name].run(args,revision||undefined)
+  });
   return Object.freeze({
     queue_search:make("queue_search","pilot/lgn-20261115:audit/2026-11-17/queue.json",{text:str(160),status:str(64),limit:lim},{limit:3}),
-    queue_item:make("queue_item","pilot/lgn-20261115:audit/2026-11-17/queue.json",{item_id:str(64)},{},["item_id"]),
+    queue_item:make("queue_item_brief","pilot/lgn-20261115:audit/2026-11-17/queue.json",{item_id:str(64)},{},["item_id"]),
     findings:make("findings","pilot/lgn-20261115:audit/findings/register.jsonl",{status:str(64),series:str(64),limit:lim},{limit:3}),
     latest_results:make("latest_results","router-runs:commit log",{lane:{...str(32),enum:["","experiment","kaggle","modal"]},limit:lim},{limit:3})
   });

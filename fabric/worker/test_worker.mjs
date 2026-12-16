@@ -47,4 +47,28 @@ const list = await W.fetch(new Request("https://x/mcp", { method: "POST",
 const names = (await list.json()).result.tools.map((t) => t.name);
 for (const n of ["queue_summary", "queue_item", "queue_search", "recent_events", "findings", "read_note", "latest_results", "read_result"])
   assert.ok(names.includes(n), n);
+for (const n of ["capability_discover","capability_describe","capability_query"]) assert.ok(names.includes(n), n);
+
+// Full Worker JSON-RPC path with fixed GitHub responses; no real network.
+const mainSha="a".repeat(40), pilotSha="b".repeat(40);
+const currentCatalog=JSON.stringify({version:1,entries:[{id:"queue.search",adapter:"queue_search",title:"Queue search",state:"active",fixed:{}}]});
+const wireSeen=[];
+globalThis.fetch=async url=>{
+  const u=String(url);wireSeen.push(u);
+  if(u.endsWith("/git/ref/heads/main"))return Response.json({ref:"refs/heads/main",object:{type:"commit",sha:mainSha}});
+  if(u.endsWith("/git/ref/heads/pilot/lgn-20261115"))return Response.json({ref:"refs/heads/pilot/lgn-20261115",object:{type:"commit",sha:pilotSha}});
+  if(u.endsWith(mainSha+"/fabric/mcp/capabilities.v1.json"))return new Response(currentCatalog);
+  if(u.endsWith(pilotSha+"/audit/2026-11-17/queue.json"))return Response.json({items:[{id:"R10",status:"parked",title:"Temporal graph",blocked_by:[],touches:[]}]});
+  throw Error("unexpected fetch: "+u);
+};
+const discovered=JSON.parse(await call("capability_discover",{}));
+assert.equal(discovered.entries[0].id,"queue.search");
+assert.match(discovered.revision,/^read-gateway-v2:[a-f0-9]{40}:[a-f0-9]{64}$/);
+const observed=JSON.parse(await call("capability_query",{id:"queue.search",revision:discovered.revision,arguments:{text:"Temporal"}}));
+assert.equal(observed.data_revision,pilotSha);
+assert.equal(observed.result[0].id,"R10");
+assert.ok(wireSeen.includes("https://raw.githubusercontent.com/5kasgard/exagium/"+pilotSha+"/audit/2026-11-17/queue.json"));
+
+await import("../mcp/test_capability_gateway.mjs");
+await import("./test_capability_transport.mjs");
 console.log("worker tests: ok");
