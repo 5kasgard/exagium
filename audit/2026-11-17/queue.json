@@ -54726,7 +54726,7 @@
    "id": "R162",
    "title": "What fault-tolerance patterns do distributed job queue systems use to provide redundant worker pools or clean job termination when a pool becomes unavailable?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K273",
    "generated_at": "2026-12-16T10:55:26Z",
@@ -54753,7 +54753,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T10:55:28Z",
+     "worker": "generator-run49779844690",
+     "result": "decision model p=0.343; controls 0.986/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
