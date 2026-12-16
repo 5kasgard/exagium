@@ -53157,7 +53157,7 @@
    "id": "K258",
    "title": "Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53179,7 +53179,7 @@
     "experiments/resplit_tried.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/resplit_tried.py with PLAN: over the queue file that worker/backlog.py loads, take the items parked with a last parking run that moved them to 'resplit' (54 expected). For each, record whether it carries split_tried (set by split.mark_tried), and whether any sub-items exist that were filed from it (its pieces). run() returns a JSON-able dict with the counts: resplit_total, with_split_tried, with_pieces, and the ids of items with split_tried but no pieces. rule(result) returns 'invalid' if resplit_total is not 54 or the queue could not be read, 'holds' if every resplit item has either pieces or split_tried recorded (so each can be reopened or closed by that record), and 'fails' otherwise, with the count of unexplained items in 'why'. Test in experiments/test_experiments.py: rule() on a hand-built result returns 'holds' when all items are covered, 'fails' when one has neither field, and 'invalid' when resplit_total is 53.",
+   "next": "Create experiments/resplit_tried.py with PLAN: over the queue file that worker/backlog.py loads, take the items parked with a last parking run that moved them to 'resplit' (54 expected). For each, record whether it carries split_tried (set by split.mark_tried), and whether any sub-items exist that were filed from it (its pieces). run() returns a JSON-able dict with the counts: resplit_total, with_split_tried, with_pieces, and the ids of items with split_tried but no pieces. rule(result) returns 'invalid' if resplit_total is not 54 or the queue could not be read, 'holds' if every resplit item has either pieces or split_tried recorded (so each can be reopened or closed by that record), and 'fails' otherwise, with the count of unexplained items in 'why'. Test in experiments/test_experiments.py: rule() on a hand-built result returns 'holds' when all items are covered, 'fails' when one has neither field, and 'invalid' when resplit_total is 53. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue Q86",
     "worker/split.py"
@@ -53246,6 +53246,12 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T04:38:00Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #543 not merged: model verdict: reject; model: The run() selection uses `any()` over all runs rather than checking the item's last parking run as specified, and it reads queue.json directly instead of through the loader in worker/backlog.py, with an unrequested QUEUE_JSON env override and an unused queue_ops im"
     }
    ],
    "work_types": {
