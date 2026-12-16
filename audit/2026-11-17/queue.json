@@ -57026,7 +57026,7 @@
    "id": "K305",
    "title": "Q93 evidence experiment: workflow triggers and code references, no secrets",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57105,11 +57105,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49826264364",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49826264364",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49826264364",
+     "at": "2026-12-16T15:03:21Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-49826264364",
-   "claimed_at": "2026-12-16T14:58:22Z",
-   "lease_until": "2026-12-16T16:58:22Z"
+   ]
   },
   {
    "id": "K306",
