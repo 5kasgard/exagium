@@ -57596,7 +57596,7 @@
    "id": "K316",
    "title": "Shadow scheduler: pure share of slots met within tolerance",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57623,7 +57623,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T17:36:57Z",
+     "worker": "generator-run49860917433",
+     "result": "decision model p=0.961; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K317",
