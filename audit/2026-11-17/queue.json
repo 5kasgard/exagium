@@ -57894,7 +57894,7 @@
    "id": "K318",
    "title": "Shadow scheduler: pure list of due slots not yet recorded as would-dispatch",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57961,11 +57961,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/571",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49875267210",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-49875267210",
+     "at": "2026-12-16T18:48:45Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-49875267210",
-   "claimed_at": "2026-12-16T18:43:39Z",
-   "lease_until": "2026-12-16T20:43:39Z"
+   ]
   }
  ],
  "batches": [
