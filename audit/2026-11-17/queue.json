@@ -57754,7 +57754,7 @@
    "id": "K317",
    "title": "Shadow scheduler: pure adoption-rule verdict from two shares",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57798,11 +57798,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/569",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49864752819",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49864752819",
+     "at": "2026-12-16T17:58:57Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-49864752819",
-   "claimed_at": "2026-12-16T17:53:54Z",
-   "lease_until": "2026-12-16T19:53:54Z"
+   ]
   },
   {
    "id": "K318",
