@@ -50,3 +50,13 @@ def late_slots(due_list, starts, threshold_min=10):
         if late is None or late > threshold_min:
             n += 1
     return n
+
+
+def watchdog_stale(last_tick, now, max_gap_min=2):
+    """Return True if last_tick is None or the whole-minute gap now - last_tick exceeds max_gap_min."""
+    if last_tick is None:
+        return True
+    last_tick = _utc(last_tick)
+    now = _utc(now)
+    gap_min = int((now - last_tick).total_seconds() // 60)
+    return gap_min > max_gap_min
