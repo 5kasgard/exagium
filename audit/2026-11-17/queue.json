@@ -54342,18 +54342,18 @@
    "id": "R161",
    "title": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle wo",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "P45",
    "generated_at": "2026-12-16T10:44:01Z",
    "research": {
-    "question": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle workers cannot?",
+    "question": "Do agents that run tests and iterate with execution feedback resolve more repository-level issues than single-pass generation under the same model and budget?",
     "queries": [
-     "agentic coding agent iterative sandbox vs single pass benchmark",
-     "SWE-bench multi-turn agent software engineering success rate",
-     "autonomous software engineer exploration test iteration product tasks",
-     "single-pass code generation versus multi-turn agent coding",
-     "agent harness sandbox unit test iteration coding benchmark"
+     "execution feedback iterative agent vs single-pass repository issue resolution",
+     "ablation agent test feedback loop SWE-bench resolve rate",
+     "single-pass patch generation baseline versus agent SWE-bench",
+     "multi-turn coding agent controlled comparison no iteration",
+     "agent unit test execution feedback ablation code generation"
     ]
    },
    "touches": [
@@ -54402,13 +54402,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T11:33:51Z",
+     "worker": "tier-claude-haiku-5-5-run49786835839",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources are on-topic but mostly describe multi-turn agents without a controlled single-pass baseline, and the broad 'product-sized' framing spans several unanswered parts, so a narrower comparative question with targeted searches may find usable evidence.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "f87d53135c3b55f3",
-   "work_types_at": "2026-12-16T10:45:18Z"
+   "work_types_at": "2026-12-16T10:45:18Z",
+   "research_history": [
+    {
+     "question": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle workers cannot?",
+     "queries": [
+      "agentic coding agent iterative sandbox vs single pass benchmark",
+      "SWE-bench multi-turn agent software engineering success rate",
+      "autonomous software engineer exploration test iteration product tasks",
+      "single-pass code generation versus multi-turn agent coding",
+      "agent harness sandbox unit test iteration coding benchmark"
+     ]
+    }
+   ]
   },
   {
    "id": "K271",
