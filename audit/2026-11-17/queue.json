@@ -54420,7 +54420,7 @@
    "id": "K273",
    "title": "Experiment: check that every job type has a second free pool or a clean stop",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54452,7 +54452,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T10:44:59Z",
+     "worker": "generator-run49777800756",
+     "result": "decision model p=0.552; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K274",
