@@ -4,6 +4,7 @@ import glob, json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
+import resplit_tried  # noqa: E402
 
 
 class Contract(unittest.TestCase):
@@ -1815,6 +1816,25 @@ class TestEpistemicHygieneAudit(unittest.TestCase):
             os.unlink(fpath)
         v = E.rule(res)
         self.assertEqual(v["verdict"], "holds", v)
+
+
+class TestResplitTried(unittest.TestCase):
+    def test_holds(self):
+        r = {"resplit_total": 54, "with_split_tried": 24, "with_pieces": 34, "split_tried_no_pieces": [f"K{i}" for i in range(1, 21)]}
+        self.assertEqual(resplit_tried.rule(r)["verdict"], "holds")
+
+    def test_fails(self):
+        r = {"resplit_total": 54, "with_split_tried": 20, "with_pieces": 33, "split_tried_no_pieces": [f"K{i}" for i in range(1, 21)]}
+        v = resplit_tried.rule(r)
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("1 resplit items have neither", v["why"])
+
+    def test_invalid_count(self):
+        r = {"resplit_total": 53, "with_split_tried": 20, "with_pieces": 33, "split_tried_no_pieces": []}
+        self.assertEqual(resplit_tried.rule(r)["verdict"], "invalid")
+
+    def test_invalid_error(self):
+        self.assertEqual(resplit_tried.rule({"error": "x"})["verdict"], "invalid")
 
 
 if __name__ == "__main__":
