@@ -55207,7 +55207,7 @@
    "id": "K277",
    "title": "claim_roots: add a run() that returns the rule's verdict on a fixed input",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55284,6 +55284,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/579",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49919251324",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49919251324",
+     "at": "2026-12-16T22:25:39Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -55292,10 +55309,7 @@
     "experiment": 0.26
    },
    "work_types_key": "0ebe99ac982bb3b8",
-   "work_types_at": "2026-12-16T10:56:33Z",
-   "claimed_by": "worker-49919251324",
-   "claimed_at": "2026-12-16T22:19:35Z",
-   "lease_until": "2026-12-17T00:19:35Z"
+   "work_types_at": "2026-12-16T10:56:33Z"
   },
   {
    "id": "K278",
