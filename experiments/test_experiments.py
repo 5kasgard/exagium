@@ -1826,5 +1826,17 @@ class TestEpistemicHygieneAudit(unittest.TestCase):
         self.assertEqual(v["verdict"], "holds", v)
 
 
+class TestPoolRedundancy(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import pool_redundancy as P
+        two = {j: ["anthropic", "cloudflare"] for j in P.JOBS}
+        self.assertEqual(P.rule({"pools": two, "clean_stop": {}})["verdict"], "holds")
+        one = dict(two, split=["groq"])
+        v = P.rule({"pools": one, "clean_stop": {}})
+        self.assertEqual((v["verdict"], v["failing"]), ("fails", ["split"]))
+        self.assertEqual(P.rule({"pools": one, "clean_stop": {"split": True}})["verdict"], "holds")
+        self.assertEqual(P.rule({"pools": {}, "clean_stop": {}})["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
