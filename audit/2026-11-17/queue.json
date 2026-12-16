@@ -57291,6 +57291,365 @@
    },
    "work_types_key": "a107227fc80b1ae4",
    "work_types_at": "2026-12-16T14:46:58Z"
+  },
+  {
+   "id": "K308",
+   "title": "Create experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string stating the measurement: proposer stall, 0 front hits in the last 1,000, tested as chance vs validity collapse, with the 3,000-proposal minimum and the 0.75 validity ratio. Add pure blocks(results, size=500) that walks results in run-id order and returns, per block, {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar, using the same definitions judge.py uses. Do not add run() or rule() yet. Add one test in experiments/test_experiments.py: 1,200 synthetic results with known valid and hit flags give three blocks (500, 500, 200) with the expected counts.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K309",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K308 lands; its own rule decides.",
+   "refs": [
+    "queue K308",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K308"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K310",
+   "title": "P42 step 2 prep: list the named non-seeded problem kinds with evaluability flags, no scores",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/aim.py"
+    ],
+    "new": [
+     "experiments/aim_kinds.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/aim_kinds.py with PLAN in words: list the kinds not in the 60 store seeds (Metamath, Lean, SAT, C kernels, SWE-rebench, closed-loop control, reduced-order PDE/ODE surrogates, noisy streaming prediction, distillation to code, uncontaminated agent evals, hardware-cost frontiers, hybrids) as a list of dicts with name, source of the problem, and a boolean evaluable_by_verifier flag, with no scores. run() returns that list as JSON. rule(result) returns 'holds' when there are at least 12 kinds, each with a non-empty name and a boolean flag, and 'invalid' otherwise. In experiments/test_experiments.py add a test that run() gives at least 12 kinds and rule(run()) is 'holds'.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K311",
+   "title": "Run experiment aim_kinds (P42)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "experiment": {
+    "name": "aim_kinds"
+   },
+   "touches": [
+    "router-runs:experiments/aim_kinds/"
+   ],
+   "next": "Runs experiments/aim_kinds.py once K310 lands; its own rule decides.",
+   "refs": [
+    "queue K310",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K310"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K312",
+   "title": "P42 step 2 (measurement): script-score the seeded and named kinds on evaluability, our record, and card cost",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "experiments/aim_scores.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/aim.py"
+    ],
+    "new": [
+     "experiments/aim_scores.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_scores.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/aim_scores.py. PLAN in words: for every kind in the seeded store kinds plus experiments/aim_kinds.py, compute the script parts of the aim score from worker/aim.py: (b) evaluability, (d) count of measured results beating the best-known bar, (e) cost to add a task card; leave (a) headroom and (c) contamination as null, to be filled by research cards. run() returns a dict keyed by kind. rule(result) returns 'holds' when every kind has (b), (d), (e) as numbers or booleans and (a) and (c) are null or filled, 'invalid' when any kind lacks (b), (d) or (e), and 'fails' otherwise. In experiments/test_experiments.py add a test that rule() returns 'invalid' on a result with one kind missing (d), and 'holds' on a complete small fixture.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K313",
+   "title": "Run experiment aim_scores (P42)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "experiment": {
+    "name": "aim_scores"
+   },
+   "touches": [
+    "router-runs:experiments/aim_scores/"
+   ],
+   "next": "Runs experiments/aim_scores.py once K312 lands; its own rule decides.",
+   "refs": [
+    "queue K312",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K312"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K314",
+   "title": "P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "experiments/aim_grow.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/aim_rule.py"
+    ],
+    "new": [
+     "experiments/aim_grow.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_grow.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/aim_grow.py. PLAN in words: take the per-kind scores from experiments/aim_scores.py, order the kinds with worker/aim_rule.grow_order, and mark each kind 'grow', 'watch' or 'wake' with worker/aim_rule.prune_status, using the plan counts and beat-bar counts in the scores (a kind with no result beating its bar after the fixed number of plans goes to 'watch'). run() returns the ordered list of kinds with their status. rule(result) returns 'holds' when the list is sorted by expected results per free-compute hour and every kind has one status from grow/watch/wake, and 'invalid' otherwise. In experiments/test_experiments.py add a test with a two-kind fixture: a kind with zero beating results after the fixed plan count must come out 'watch', and rule() returns 'holds'.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K315",
+   "title": "Run experiment aim_grow (P42)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "experiment": {
+    "name": "aim_grow"
+   },
+   "touches": [
+    "router-runs:experiments/aim_grow/"
+   ],
+   "next": "Runs experiments/aim_grow.py once K314 lands; its own rule decides.",
+   "refs": [
+    "queue K314",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K314"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K316",
+   "title": "Shadow scheduler: pure share of slots met within tolerance",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/shadow_sched.py add met_share(due_list, starts, tol_min) returning the fraction of slots whose start is not None and abs(lateness_min(due, started)) <= tol_min, or None when due_list is empty. Reuse lateness_min. In worker/test_worker.py add a ShadowMetShare test class: 3 slots with starts at 0, +1 and None and tol 2 gives 2/3; an empty list gives None; a start 3 min late with tol 2 is not met.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K317",
+   "title": "Shadow scheduler: pure adoption-rule verdict from two shares",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/shadow_sched.py add adoption_verdict(object_met, github_late, n) returning 'adopt' when n > 0 and object_met >= 0.95 and github_late >= 0.20, 'null' when n > 0 and either threshold is not met, and 'invalid' when n == 0 or either share is None. Use the thresholds fixed in the item's TEST rule. In worker/test_worker.py add an AdoptionVerdict test class: (0.95, 0.20, 10) gives 'adopt'; (0.94, 0.5, 10) gives 'null'; (0.99, 0.19, 10) gives 'null'; (None, 0.5, 10) gives 'invalid'.",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K318",
+   "title": "Shadow scheduler: pure list of due slots not yet recorded as would-dispatch",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q102",
+   "generated_at": "2026-12-16T17:36:47Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/shadow_sched.py add slots_to_record(due_list, recorded, now) returning the sorted due datetimes d in due_list with d <= now (both made aware with _utc) and d not in the recorded set (compare aware datetimes). In worker/test_worker.py add a ShadowSlotsToRecord test class: with due times 10:00, 11:00, 12:00, now 11:30 and recorded {10:00}, the result is [11:00]; a naive now is read as UTC; an empty due list gives [].",
+   "refs": [
+    "queue Q102",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
