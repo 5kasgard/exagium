@@ -53412,7 +53412,7 @@
    "id": "K260",
    "title": "Proposer stall (S1-01 SWITCH, 0 front hits in the last 1,000): offline experiment that tells chance, validity collapse, exhaustion and a harder front apart",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "code": {
@@ -53478,11 +53478,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49738871181",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49738871181",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49738871181",
+     "at": "2026-12-16T07:02:10Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-49738871181",
-   "claimed_at": "2026-12-16T06:54:25Z",
-   "lease_until": "2026-12-16T08:54:25Z"
+   ]
   },
   {
    "id": "K261",
