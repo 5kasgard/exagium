@@ -54392,7 +54392,7 @@
    "id": "R161",
    "title": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle wo",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "P45",
    "generated_at": "2026-12-16T10:44:01Z",
@@ -54468,6 +54468,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49787308016",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49787308016",
+     "edits": 0,
+     "why": [
+      "relevance filter failed: batch 1 of 3: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-49787308016",
+     "at": "2026-12-16T11:46:23Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -54486,10 +54501,7 @@
       "agent harness sandbox unit test iteration coding benchmark"
      ]
     }
-   ],
-   "claimed_by": "worker-49787308016",
-   "claimed_at": "2026-12-16T11:39:34Z",
-   "lease_until": "2026-12-16T13:39:34Z"
+   ]
   },
   {
    "id": "K271",
