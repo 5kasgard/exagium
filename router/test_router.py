@@ -572,6 +572,33 @@ class WorkerCardPreCallGuard(unittest.TestCase):
         self.assertEqual(sent, [])
 
 
+class SlotsPaidReservation(unittest.TestCase):
+    """2026-12-16: Haiku joins the coder chain, used only when the run reserved Anthropic calls and has the key."""
+    HAIKU = ("anthropic", "claude-haiku-5-5")
+
+    def test_haiku_dropped_without_reservation_or_key(self):
+        import slots
+        for env in ({"PAID_FALLBACK": "0", "ROUTER_PAID_CALLS": "", "CLAUDE_API_KEY": "k"},
+                    {"PAID_FALLBACK": "0", "ROUTER_PAID_CALLS": "anthropic:3", "CLAUDE_API_KEY": ""},
+                    {"PAID_FALLBACK": "1", "ROUTER_PAID_CALLS": "openrouter_paid:3", "CLAUDE_API_KEY": "k"}):
+            with mock.patch.dict(os.environ, env):
+                self.assertNotIn(self.HAIKU, slots.chain("coder"), env)
+
+    def test_haiku_first_when_reserved_and_openrouter_paid_still_gated(self):
+        import slots
+        with mock.patch.dict(os.environ, {"PAID_FALLBACK": "0", "ROUTER_PAID_CALLS": "anthropic:3", "CLAUDE_API_KEY": "k"}):
+            c = slots.chain("coder")
+            self.assertEqual(c[0], self.HAIKU)
+            self.assertFalse(any(p == "openrouter_paid" for p, _ in c))   # no OpenRouter reservation, no paid OpenRouter
+
+    def test_anthropic_filler_routes_to_anthropic_call(self):
+        import slots
+        eng = mock.Mock()
+        eng.anthropic_call.return_value = {"ok": True, "text": "x"}
+        slots.call(eng, "anthropic", "claude-haiku-5-5", "p")
+        eng.anthropic_call.assert_called_once_with("claude-haiku-5-5", "p", max_tokens=12000)
+
+
 class SlotsSelectorIntegration(unittest.TestCase):
     def test_bad_shaped_outcomes_fall_back_to_static_order(self):
         """Valid JSON of the wrong shape (PR #544 review) falls back to the static fillers instead of crashing a draft."""
