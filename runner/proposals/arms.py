@@ -114,6 +114,13 @@ def _cost(r):
     return r.get("ir_per_item")   # marginal, comparable with the family tables
 
 
+def _covered(p, b):
+    """judge._beaten with cost ties counted: something already measured at least as accurate (within p's SE) and no
+    dearer. A copy of a reference family is not a gain (the CI dry run of 2026-12-17, run 49889019184: the example
+    candidate re-submitted scored label-linear's exact accuracy and Ir/item, and the strict test called it a gain)."""
+    return b is not p and b["task"] == p["task"] and b["mean"] >= p["mean"] - p["se"] and b["_c"] <= p["_c"]
+
+
 def histories(results, arms, root=ROOT):
     """{task: [0/1 reward per scored proposal, in run order]} and the reference used per task."""
     rs = sorted((r for r in results if r.get("extract") != "not scored" and r.get("task") in arms),
@@ -128,7 +135,7 @@ def histories(results, arms, root=ROOT):
         if r.get("valid") and _cost(r) and "mean" in r and "se" in r:
             p = dict(r, _c=_cost(r))
             # no measured family on the task: nothing to beat is not a gain (an empty front is extended by anything)
-            hit = int(bool(base[t]) and not any(judge._beaten(p, b, "_c") for b in seen[t]))
+            hit = int(bool(base[t]) and not any(_covered(p, b) for b in seen[t]))
             seen[t].append(p)
         hist[t].append(hit)
     return hist, basis

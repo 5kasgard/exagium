@@ -560,6 +560,13 @@ class Arms(unittest.TestCase):
             self.assertEqual(hist["a"], [1, 0, 0, 1, 0])
             self.assertIn("fam", basis["a"])
 
+    def test_a_copy_of_a_reference_is_not_a_gain(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.fake_root(d, {"a": self.LABEL})
+            refs = {"label-linear": {"mean": 0.924, "se": 0.0059, "ir_per_item": 1920.2}}
+            rs = [dict(self.prop(1, "a", 0.924, 1920.2, se=0.0059), refs=refs), self.prop(2, "a", 0.95, 1500)]
+            self.assertEqual(self.arms.histories(rs, ["a"], root)[0]["a"], [0, 1])
+
     def test_no_measured_reference_means_no_gain(self):
         with tempfile.TemporaryDirectory() as d:
             root = self.fake_root(d, {"a": self.LABEL})
