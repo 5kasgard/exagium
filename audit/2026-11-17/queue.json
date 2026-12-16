@@ -57554,7 +57554,7 @@
    "id": "K312",
    "title": "P42 step 2 (measurement): script-score the seeded and named kinds on evaluability, our record, and card cost",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57602,11 +57602,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49871540197",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49871540197",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added tests import aim_scores as a top‑level module, but the file is placed in experiments/aim_scores.py, so the import will fail and the change does not meet the item requirements."
+     ],
+     "worker": "worker-49871540197",
+     "at": "2026-12-16T18:39:38Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-49871540197",
-   "claimed_at": "2026-12-16T18:25:47Z",
-   "lease_until": "2026-12-16T20:25:47Z"
+   ]
   },
   {
    "id": "K313",
