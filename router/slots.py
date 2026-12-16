@@ -15,7 +15,7 @@ every read they make still passes the same script quote check and decision model
 Error policy (any of these moves to the next filler): HTTP 429 (allowance spent or rate-limited upstream), 404/410
 (model gone), 5xx or no status (provider or network), a 200 whose reply is empty or not the asked JSON.
 """
-import json, os, random
+import json, os, random, tempfile
 
 try:
     from router import selector as _selector
@@ -59,6 +59,44 @@ def call(engines, pool, model, prompt):
     return engines.compat_call(pool, model, prompt, max_tokens=16000)
 
 
+def _json_safe_outcomes(outcomes):
+    out = {}
+    for k, v in (outcomes or {}).items():
+        if isinstance(k, tuple) and len(k) == 3 and isinstance(v, dict):
+            out.setdefault(str(k[0]), {})[f"{k[1]}:{k[2]}"] = v
+        elif isinstance(v, dict) and all(isinstance(sv, dict) for sv in v.values()):
+            slot_map = out.setdefault(str(k), {})
+            for sk, sv in v.items():
+                sk_str = f"{sk[0]}:{sk[1]}" if isinstance(sk, tuple) and len(sk) == 2 else str(sk)
+                slot_map[sk_str] = sv
+        else:
+            out[str(k)] = v
+    return out
+
+
+def save_outcomes(outcomes, path=None):
+    """Persist outcomes dict to ROUTER_OUTCOMES_JSON (or path) atomically when configured."""
+    p = path or os.environ.get("ROUTER_OUTCOMES_JSON")
+    if not p or not isinstance(outcomes, dict):
+        return False
+    parent = os.path.dirname(os.path.abspath(p)) or "."
+    tmp = None
+    try:
+        os.makedirs(parent, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", dir=parent, delete=False, encoding="utf-8") as fh:
+            tmp = fh.name
+            json.dump(_json_safe_outcomes(outcomes), fh, indent=2)
+        os.replace(tmp, p)
+        return True
+    except OSError:
+        if tmp and os.path.exists(tmp):
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+        return False
+
+
 def load_outcomes(path=None):
     """Load recorded per-(slot, pool:model) outcomes from ROUTER_OUTCOMES_JSON if present."""
     p = path or os.environ.get("ROUTER_OUTCOMES_JSON")
@@ -95,39 +133,55 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
 def run(slot, prompt, ask, parse, override=None, registry=None, outcomes=None, rng=None, weights=None, decay=None):
     """Try each filler until one returns a reply that parses. Returns (parsed or None, last reply, tries list).
     If registry is provided, record via registry.record(actor, slot_family, ok). If outcomes is provided
-    (or loaded non-empty from ROUTER_OUTCOMES_JSON), rank with selector.order and update outcomes online."""
+    (or ROUTER_OUTCOMES_JSON is set), rank with selector.order, update outcomes online, and persist back to disk."""
     tries, last = [], None
-    eff_outcomes = outcomes
+    eff_outcomes, persist = outcomes, False
     if eff_outcomes is None and override is None:
         loaded = load_outcomes()
-        if loaded:
-            eff_outcomes = loaded
-    for pool, model in chain(slot, override, outcomes=eff_outcomes, rng=rng, weights=weights, decay=decay):
-        try:
-            last = ask(pool, model, prompt)
-        except Exception as e:   # GLM review F036: a missing key or unknown pool aborted the whole chain; it is a failure like any other
-            last = {"ok": False, "status": None, "text": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
-        got = parse(last.get("text")) if last.get("ok") else None
-        ok = got is not None
-        tries.append({"pool": pool, "model": model, "status": last.get("status"), "ok": ok,
-                      **({"error": str(last.get("error"))[:200]} if last.get("error") and not ok else {})})
-        if registry is not None:
-            registry.record(f"{pool}:{model}", slot, ok)
-        if isinstance(eff_outcomes, dict):
-            u = last.get("usage") if isinstance(last.get("usage"), dict) else {}
-            toks = u.get("total_tokens")
-            if toks is None:
-                pt = u.get("prompt_tokens") if u.get("prompt_tokens") is not None else u.get("input_tokens")
-                ct = u.get("completion_tokens") if u.get("completion_tokens") is not None else u.get("output_tokens")
-                toks = (int(pt or 0) + int(ct or 0)) if (pt is not None or ct is not None) else None
-            _selector.update_outcome(
-                eff_outcomes, slot, pool, model, ok,
-                decay=0.90 if decay is None else decay,
-                latency_s=last.get("latency_s"),
-                usd=u.get("cost"),
-                neurons=u.get("neurons"),
-                tokens=toks,
-            )
-        if ok:
-            return got, last, tries
-    return None, last, tries
+        if loaded is not None:
+            eff_outcomes, persist = loaded, True
+        elif os.environ.get("ROUTER_OUTCOMES_JSON"):
+            eff_outcomes, persist = {}, True
+    chain_outcomes = eff_outcomes if eff_outcomes else None
+    try:
+        for pool, model in chain(slot, override, outcomes=chain_outcomes, rng=rng, weights=weights, decay=decay):
+            try:
+                last = ask(pool, model, prompt)
+            except Exception as e:   # GLM review F036: a missing key or unknown pool aborted the whole chain; it is a failure like any other
+                last = {"ok": False, "status": None, "text": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+            got = parse(last.get("text")) if last.get("ok") else None
+            ok = got is not None
+            if isinstance(last, dict):
+                last.setdefault("slot", slot)
+                last["parse_ok"] = ok
+            tries.append({"pool": pool, "model": model, "slot": slot, "status": last.get("status"), "ok": ok, "parse_ok": ok,
+                          **({"error": str(last.get("error"))[:200]} if last.get("error") and not ok else {})})
+            if registry is not None:
+                registry.record(f"{pool}:{model}", slot, ok)
+            if isinstance(eff_outcomes, dict):
+                u = last.get("usage") if isinstance(last.get("usage"), dict) else {}
+                toks = u.get("total_tokens")
+                if toks is None:
+                    pt = u.get("prompt_tokens") if u.get("prompt_tokens") is not None else u.get("input_tokens")
+                    ct = u.get("completion_tokens") if u.get("completion_tokens") is not None else u.get("output_tokens")
+                    toks = (int(pt or 0) + int(ct or 0)) if (pt is not None or ct is not None) else None
+                smap = eff_outcomes.get(slot) if isinstance(eff_outcomes.get(slot), dict) else {}
+                slot_vals = list(smap.values()) + [
+                    v for tk, v in eff_outcomes.items() if isinstance(tk, tuple) and len(tk) == 3 and tk[0] == slot
+                ]
+                factorized = any(isinstance(v, dict) and ("api_passes" in v or "api_fails" in v) for v in slot_vals)
+                _selector.update_outcome(
+                    eff_outcomes, slot, pool, model, None if factorized else ok,
+                    decay=0.90 if decay is None else decay,
+                    api_ok=ok if factorized else None,
+                    latency_s=last.get("latency_s"),
+                    usd=u.get("cost"),
+                    neurons=u.get("neurons"),
+                    tokens=toks,
+                )
+            if ok:
+                return got, last, tries
+        return None, last, tries
+    finally:
+        if persist and tries and isinstance(eff_outcomes, dict):
+            save_outcomes(eff_outcomes)

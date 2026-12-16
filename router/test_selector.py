@@ -124,6 +124,29 @@ class TestSelectOrder(unittest.TestCase):
             slot_select.update_outcome(out, "coder", good[0], good[1], True, decay=0.80, latency_s=12.0)
         self.assertGreater(out[("coder", "nvidia", "nim")]["passes"], out[("coder", "nvidia", "nim")]["fails"])
 
+    def test_unselected_degraded_arm_recovers_under_partial_feedback(self):
+        out = {}
+        good, alt = ("nvidia", "nim"), ("groq", "alt")
+        for _ in range(8):
+            slot_select.update_outcome(out, "coder", good[0], good[1], False, decay=0.80, latency_s=340.0)
+            slot_select.update_outcome(out, "coder", alt[0], alt[1], True, decay=0.80, latency_s=10.0)
+        for _ in range(80):
+            slot_select.update_outcome(out, "coder", alt[0], alt[1], True, decay=0.80, latency_s=10.0)
+        rec = out[("coder", "nvidia", "nim")]
+        self.assertLess(rec["fails"], 0.1)
+        self.assertLessEqual(rec["latency_s"], slot_select.LATENCY_REF_S + 0.01)
+
+    def test_factorized_api_failure_preserves_task_quality_and_low_latency(self):
+        out = {}
+        for _ in range(4):
+            slot_select.update_outcome(out, "coder", "openrouter_paid", "ds", True, api_ok=True, decay=0.80, latency_s=25.0)
+        slot_select.update_outcome(out, "coder", "openrouter_paid", "ds", False, api_ok=False, decay=0.80, latency_s=0.16)
+        rec = out[("coder", "openrouter_paid", "ds")]
+        self.assertGreater(rec["passes"], 2.0)
+        self.assertEqual(rec["fails"], 0.0)
+        self.assertAlmostEqual(rec["api_fails"], 1.0)
+        self.assertAlmostEqual(rec["latency_s"], 25.0)
+
 
 if __name__ == "__main__":
     unittest.main()

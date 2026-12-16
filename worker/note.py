@@ -32,5 +32,8 @@ if __name__ == "__main__":
         note = {"result": a[1], "where": " ".join(str(a[2]).split())[:300], "run": a[3],   # where: our own value (a URL, a sha), not model text
                 "edits": int(r.get("edits") or 0) if str(r.get("edits", "0")).isdigit() else 0,
                 "why": [clean(x, 300) for x in (r.get("why") or []) if isinstance(x, str)][:6]}
+        for k in ("arm", "chosen"):
+            if r.get(k) is not None:
+                note[k] = clean(r[k], 120) if isinstance(r[k], str) else r[k]
         json.dump(note, open(a[0], "w"), indent=1)
         print(json.dumps(note))

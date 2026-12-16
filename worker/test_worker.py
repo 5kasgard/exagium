@@ -2679,6 +2679,61 @@ class GenerateSpineEvents(unittest.TestCase):
         self.assertEqual(ev["worker"], "generator-run4242")
 
 
+class NoteAndCallMetadata(unittest.TestCase):
+    """Preserve arm/chosen in note.py and slot/parse_ok across research_job and ledger."""
+
+    def test_note_preserves_arm_and_chosen(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            res_p = os.path.join(d, "result.json")
+            out_p = os.path.join(d, "note.json")
+            json.dump({"edits": 2, "why": ["ok"], "arm": "two", "chosen": "second"}, open(res_p, "w"))
+            subprocess.run(
+                [sys.executable, "worker/note.py", out_p, "pr", "https://github.com/o/r/pull/1", "https://run/1", res_p],
+                cwd=_REPO_ROOT, check=True, stdout=subprocess.PIPE,
+            )
+            note = json.load(open(out_p))
+        self.assertEqual((note["arm"], note["chosen"]), ("two", "second"))
+
+    def test_ledger_and_research_preserve_slot_and_parse_ok(self):
+        import ledger as LG
+        with tempfile.TemporaryDirectory() as wt, unittest.mock.patch.object(LG, "sync"), \
+                unittest.mock.patch.object(LG, "push", return_value=True):
+            p = LG.day_path(wt)
+            os.makedirs(os.path.dirname(p))
+            json.dump({}, open(p, "w"))
+            cp = os.path.join(wt, "in.jsonl")
+            json.dump({"t": "2026-12-15T00:00:00Z", "engine": "nvidia", "model": "nim", "ok": True,
+                       "status": 200, "slot": "claim_checker", "parse_ok": False}, open(cp, "w"))
+            open(cp, "a").write("\n")
+            LG.record(wt, "worker-1", cp)
+            row = json.loads(open(os.path.join(wt, "ledger", "calls.jsonl")).readline())
+            self.assertEqual((row["slot"], row["parse_ok"]), ("claim_checker", False))
+
+        with tempfile.TemporaryDirectory() as d:
+            src = {"sid": "s1", "kind": "paper", "via": "arxiv", "title": "T", "year": 2025,
+                   "abstract": "Measurement shows 42 percent speedup on benchmark X."}
+            calls = []
+            def ask(engine, model, prompt):
+                if engine == "nvidia":
+                    c = {"ok": True, "status": 200, "text": '{"keep": [0], "notes": "good"}'}
+                else:
+                    c = {"ok": True, "status": 200, "text": json.dumps({
+                        "claims": [{"source": "s1", "evidence": sorted(R.EVIDENCE)[0], "claim": "Speedup is 42 percent.",
+                                    "quote": "Measurement shows 42 percent speedup"}],
+                        "open_questions": [],
+                    })}
+                calls.append(c)
+                return c
+            with unittest.mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("OPENROUTER_API_KEY", None)
+                R._read(d, {"sources": [src], "item": {}}, "Speedup?", calls, ask)
+        self.assertEqual(calls[0]["slot"], "reader")
+        self.assertIs(calls[0]["parse_ok"], True)
+        self.assertEqual([c["slot"] for c in calls[1:]], ["claim_checker"] * R.CHECK_CALLS)
+        self.assertEqual([c["parse_ok"] for c in calls[1:]], [True] * R.CHECK_CALLS)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

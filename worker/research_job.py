@@ -431,7 +431,7 @@ def decide_claims(q, kept, calls):
         resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
     lat = round(time.time() - t0, 2)
     calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                  "ok": st == 200, "status": st, "latency_s": lat, "usage": resp.get("usage") or {}})
+                  "slot": "decider", "ok": st == 200, "status": st, "latency_s": lat, "usage": resp.get("usage") or {}})
     ps = [((resp.get("answers") or {}).get(f"c{i}") or {}).get("noul") for i in range(len(kept))] if st == 200 else []
     if st != 200 or any(not isinstance(p, (int, float)) for p in ps):
         return {"keep": None, "error": f"status {st}: {str(resp.get('error', 'missing answers'))[:150]}"}
@@ -475,7 +475,7 @@ def relevance(q, pool, calls):
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
             resp, st = {"error": str(e)[:200]}, getattr(e, "code", 0)
         calls.append({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "engine": "openrouter", "model": DECIDER,
-                      "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
+                      "slot": "relevance", "ok": st == 200, "status": st, "latency_s": round(time.time() - t0, 2), "usage": resp.get("usage") or {}})
         ps = [((resp.get("answers") or {}).get(f"s{i}") or {}).get("noul") for i in range(len(docs))] if st == 200 else []
         missing = sum(not isinstance(p, (int, float)) for p in ps)
         if st != 200 or missing or not (ps[0] >= REL_KEEP and ps[1] < REL_KEEP):
@@ -512,7 +512,8 @@ def read(out):
     finally:
         with open(os.path.join(out, "calls.jsonl"), "w") as f:
             for c in calls:
-                f.write(json.dumps({k: c.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage", "error")}) + "\n")
+                extra = {k: c[k] for k in ("slot", "parse_ok") if k in c}
+                f.write(json.dumps({k: c.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage", "error")} | extra) + "\n")
     return 0
 
 
@@ -553,9 +554,14 @@ def _read(out, d, q, calls, ask):
     src = "\n\n".join(f"[{s['sid']}] ({s['kind']}, {s['via']}) {s['title']} ({s['year']}). {s['abstract'][:1500]}" for s in d["sources"])
     model_fail = []   # infrastructure, not evidence: "no claims" must mean the sources held none (review of Q60, 1)
     # the reader slot's fallback chain (router/slots.py): Cloudflare, then NIM, then paid fillers when the run reserved them
+    n0 = len(calls)
     reading, r, tries = slots.run("reader", READ_PROMPT.format(question=q, sources=src), ask,
                                   lambda t: (lambda j: j if isinstance(j, dict) else None)(parse_json(t)),
                                   override=READER if os.environ.get("READER_OVERRIDE") else None)
+    for c in calls[n0:]:
+        if isinstance(c, dict):
+            c.setdefault("slot", "reader")
+            c.setdefault("parse_ok", False)
     if reading is None:
         quota = all(t["status"] == 429 for t in tries)   # every filler's allowance spent: a budget wait, not a failure
         model_fail.append(("quota: " if quota else "") + ("reader call failed" if not (r or {}).get("ok") else "reader reply was not JSON"))
@@ -589,9 +595,18 @@ def _read(out, d, q, calls, ask):
             lines = "\n".join(f"{i}. [{c['source']}] GRADE: {c.get('evidence')} CLAIM: {c['claim']} QUOTE: \"{c['quote']}\"" for i, c in enumerate(part))
             votes, first = [], None
             for _ in range(CHECK_CALLS):
+                n1 = len(calls)
                 c2 = ask(*CHECKER, CHECK_PROMPT.format(question=q, claims=lines))
                 one = parse_json(c2["text"]) if c2["ok"] else None
-                if isinstance(one, dict) and isinstance(one.get("keep"), list):
+                ok2 = isinstance(one, dict) and isinstance(one.get("keep"), list)
+                if isinstance(c2, dict):
+                    c2["slot"] = "claim_checker"
+                    c2["parse_ok"] = ok2
+                for c in calls[n1:]:
+                    if isinstance(c, dict):
+                        c.setdefault("slot", "claim_checker")
+                        c.setdefault("parse_ok", False)
+                if ok2:
                     votes.append({i for i in one["keep"] if isinstance(i, int)})
                     first = first or one
                     notes.append(str(one.get("notes", ""))[:160])

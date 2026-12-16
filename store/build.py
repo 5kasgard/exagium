@@ -658,24 +658,19 @@ def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
     if flowmap is None or provenance is None:
         return
 
-    rid_info = {}
-    for item in queue.get("items") or []:
-        by_ev_rid = defaultdict(list)
-        for ev in item.get("runs") or []:
-            rid = flowmap.event_run_id(ev.get("worker"))
-            if rid:
-                by_ev_rid[rid].append(ev)
-        for rid, evs in by_ev_rid.items():
-            outs = [e.get("outcome") for e in evs if e.get("outcome") and e.get("outcome") != "claim"]
-            vpass = any(o in {"pr", "merged", "done"} for o in outs)
-            if rid not in rid_info or outs:
-                rid_info[rid] = {"item_id": str(item.get("id") or ""), "verified_pass": vpass}
-
+    rid_info = provenance.classify_worker_runs(queue)
     by_run = defaultdict(list)
     for c in calls:
         rn = str(c.get("run") or "")
         if rn:
             by_run[rn].append(c)
+    attr_by_id = {}
+    for rn, cs in by_run.items():
+        rid = flowmap.call_run_id(rn)
+        info = rid_info.get(rid) if rid else None
+        iid = info["item_id"] if info else ""
+        for c, attr in zip(cs, provenance.attribute_run_calls(cs, info, iid)):
+            attr_by_id[id(c)] = attr
 
     max_ts = max((_parse_iso_ts(c.get("t")) for c in calls if c.get("t")), default=0.0)
     cutoff_72h = max_ts - 72.0 * 3600.0
@@ -694,20 +689,24 @@ def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
             if not (pool and model):
                 continue
             actor_id = f"actor:{pool}:{model}"
-            rid = flowmap.call_run_id(c.get("run"))
-            info = rid_info.get(rid) if rid else None
-            cs = by_run.get(str(c.get("run") or ""), [c])
-            slot = provenance.infer_slot(c, cs, info["item_id"] if info else "")
+            attr = attr_by_id.get(id(c))
+            if attr is None:
+                rid = flowmap.call_run_id(c.get("run"))
+                info = rid_info.get(rid) if rid else None
+                cs = by_run.get(str(c.get("run") or ""), [c])
+                slot = provenance.infer_slot(c, cs, info["item_id"] if info else "")
+                credit = False
+            else:
+                slot, credit = attr["slot"], bool(attr["credit"])
             key = (actor_id, slot, pool, model)
             rec = agg.get(key)
             if rec is None:
                 rec = {"calls": 0, "ok": 0, "vp": 0, "usd": 0.0, "tok": 0, "lats": [], "last_at": ""}
                 agg[key] = rec
             rec["calls"] += 1
-            ok = bool(c.get("ok"))
-            if ok:
+            if c.get("ok"):
                 rec["ok"] += 1
-            if ok and info and info["verified_pass"]:
+            if credit:
                 rec["vp"] += 1
             u = c.get("usage") if isinstance(c.get("usage"), dict) else {}
             rec["usd"] += float(u.get("cost") or 0.0)
@@ -744,6 +743,8 @@ def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
         "calls_total": len(calls),
         "joined_calls": fm["joined_calls"],
         "finished_items": fm["finished_items"],
+        "drained_items": fm["drained_items"],
+        "raw_done_items": fm["raw_done_items"],
         "loop_count": fm["loop_count"],
         "failed_to_failed_all": tg_all["total_pairs"],
         "failed_to_failed_72h": tg_72["total_pairs"],

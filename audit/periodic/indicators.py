@@ -216,18 +216,41 @@ def closure_class(i):
     return "other"
 
 
+_SUP_RE = re.compile(r"(?:^|\W)(?:superseded\s+by\b|superseded:)", re.I)
+_NULL_RE = re.compile(r"\b(?:null result|recorded null|closed without a card)\b|\bnull:\s", re.I)
+
+
+def _closure_kind(i, ends):
+    """Canonical closure taxonomy mirroring worker/provenance.classify_closure."""
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from worker.provenance import classify_closure
+        return classify_closure(i)
+    except Exception:
+        last = ends[-1] if ends else ((i.get("runs") or [])[-1] if i.get("runs") else {})
+        w = str(last.get("worker") or "")
+        txt = " ".join(str(x or "") for x in (i.get("where"), last.get("result"), last.get("reason")))
+        if w.startswith("drain-script") or "closed by rule:" in txt.lower():
+            return "admin_drained"
+        if _SUP_RE.search(txt):
+            return "superseded"
+        if _NULL_RE.search(txt):
+            return "null_result"
+        return "verified"
+
+
 def progress(queue, days=7, now=None):
     """Activity against progress over the window. Activity, from every item's run log: worker attempts (claims), the
     attempts that failed (failed, guard-blocked, lease expired) and research nulls (no claims kept). Tier retries
-    (redo) are decisions about attempts already counted, not attempts. Progress: items whose last move to done falls in
-    the window, classed by closure_class. result_share = result closures / all closures (a lower bound, see RESULT);
-    attempts_per_closure = claims / closures. Week-on-week signals; no thresholds until weeks of data.
-    Structured run logs start 2026-11-24 (queue P37b), so a window reaching before that undercounts attempts."""
+    (redo) are decisions about attempts already counted, not attempts. Progress: substantive items whose last move to
+    done falls in the window, excluding admin_drained and superseded closures, while counting null_results separately."""
     if queue is None:
         return None
     now = now or dt.datetime.now(dt.timezone.utc).timestamp()
     since = now - days * 86400
-    attempts = failed = nulls = 0
+    attempts = failed = nulls = admin_drained = superseded = null_results = 0
     closed = collections.Counter()
     for i in queue["items"]:
         runs = [r for r in i.get("runs", []) if _ts(r.get("at")) is not None]
@@ -240,10 +263,21 @@ def progress(queue, days=7, now=None):
         ends = [r for r in runs if r.get("to") == "done"] or [r for r in runs if r.get("outcome") in DONE_OUT]
         if not ends or _ts(ends[-1]["at"]) < since:
             continue
+        ck = _closure_kind(i, ends)
+        if ck == "admin_drained":
+            admin_drained += 1
+            continue
+        if ck == "superseded":
+            superseded += 1
+            continue
+        if ck == "null_result":
+            null_results += 1
         closed[closure_class(i)] += 1
     n = sum(closed.values())
     return {"window_days": days, "worker_attempts": attempts, "failed_attempts": failed, "research_nulls": nulls,
-            "closed": n, "closed_by_class": dict(closed), "result_share": round(closed["result"] / n, 3) if n else None,
+            "closed": n, "closed_by_class": dict(closed), "admin_drained": admin_drained, "superseded": superseded,
+            "null_results": null_results, "raw_done": n + admin_drained + superseded,
+            "result_share": round(closed["result"] / n, 3) if n else None,
             "attempts_per_closure": round(attempts / n, 2) if n else None}
 
 

@@ -1709,5 +1709,113 @@ class TestSystemSpineAudit(unittest.TestCase):
         self.assertEqual(A.rule(bad_spine)["verdict"], "fails")
 
 
+class TestEpistemicHygieneAudit(unittest.TestCase):
+    def _ok_res(self):
+        return {
+            "inputs": {"total_calls": 1200, "queue_items": 150},
+            "taxonomy": {"ok": True},
+            "attribution": {
+                "ok": True, "claim_checker_calls": 60, "technical_output_runs": 100, "verified_pass_runs": 40,
+            },
+            "selector_audit": {
+                "arm_one_attempts": 110, "live_outage_runs": 12,
+                "dts_deepseek_outage_tail_share": 0.05, "dts_post_outage_recovery_tail_share": 0.70,
+            },
+            "spine_gate": {
+                "planted": {"caught": 4, "total": 4, "passed": True},
+                "event_spine": {"ok": True},
+                "contradictions_total": 0,
+            },
+        }
+
+    def test_plan_and_rule_verdicts(self):
+        import epistemic_hygiene_audit as E
+        self.assertIn("Question", E.PLAN)
+        self.assertEqual(E.rule({"error": "missing"})["verdict"], "invalid")
+        low = self._ok_res(); low["inputs"]["total_calls"] = 10
+        self.assertEqual(E.rule(low)["verdict"], "invalid")
+        self.assertEqual(E.rule(self._ok_res())["verdict"], "holds")
+        bad_att = self._ok_res(); bad_att["attribution"]["ok"] = False
+        self.assertEqual(E.rule(bad_att)["verdict"], "fails")
+        bad_rec = self._ok_res(); bad_rec["selector_audit"]["dts_post_outage_recovery_tail_share"] = 0.12
+        self.assertEqual(E.rule(bad_rec)["verdict"], "fails")
+        bad_sp = self._ok_res(); bad_sp["spine_gate"]["contradictions_total"] = 1
+        self.assertEqual(E.rule(bad_sp)["verdict"], "fails")
+
+    def test_offline_fixture_run_and_rule_holds(self):
+        import epistemic_hygiene_audit as E
+        items, calls, rid = [], [], 800000
+        # K228 admin-drained item + clean verified research runs with claim_checker + unambiguous coder & outage runs
+        items.append({"id": "K228", "status": "done", "runs": [
+            {"at": "2026-12-10T01:00:00Z", "worker": "worker-799998", "outcome": "failed"},
+            {"at": "2026-12-12T01:00:00Z", "worker": "drain-script", "outcome": "decide_done", "to": "done", "result": "closed by rule: failed sub-item"},
+        ]})
+        calls.append({"t": "2026-12-10T01:00:01Z", "run": "worker-799998", "engine": "openrouter_paid",
+                      "model": "deepseek/deepseek-v4.1-flash-1017", "ok": False, "status": 403, "latency_s": 0.2})
+        # 55 research runs with claim_checker calls
+        for i in range(55):
+            r = rid; rid += 1
+            t = f"2026-12-10T02:{i % 60:02d}:00Z"
+            items.append({"id": f"R{i+1}", "status": "done", "where": f"research/cards/R{i+1}.md",
+                          "runs": [{"at": t, "worker": f"worker-{r}", "outcome": "done", "to": "done"}]})
+            calls.extend([
+                {"t": t, "run": f"worker-{r}", "engine": "cloudflare", "model": "@cf/openai/gpt-oss-120b", "ok": True, "status": 200, "latency_s": 3.0},
+                {"t": t, "run": f"worker-{r}", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": False, "status": 429, "latency_s": 1.0},
+                {"t": t, "run": f"worker-{r}", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "status": 200, "latency_s": 4.0},
+                {"t": t, "run": f"worker-{r}", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "status": 200, "latency_s": 4.0},
+            ])
+        # 120 unambiguous coder runs: first 90 pre-Dec-13 mix (deepseek + nvidia), last 30 Dec-13+ deepseek 403 outage
+        for i in range(120):
+            r = rid; rid += 1
+            day = "2026-12-11" if i < 90 else "2026-12-14"
+            t0 = f"{day}T{i // 60:02d}:{i % 60:02d}:00Z"
+            t1 = f"{day}T{i // 60:02d}:{i % 60:02d}:10Z"
+            if i < 90:
+                if i % 3 == 0:
+                    ok_nv = (i % 18 == 0)
+                    items.append({"id": f"K{i+300}", "status": "done" if ok_nv else "open", "where": f"PR #{i}" if ok_nv else None, "runs": [
+                        {"at": t0, "worker": f"worker-{r}", "outcome": "pr" if ok_nv else "failed"},
+                        *([{"at": t1, "worker": "tier-claude-haiku-5-5", "outcome": "confirm"}] if ok_nv else []),
+                    ]})
+                    calls.append({"t": t0, "run": f"worker-{r}", "engine": "nvidia",
+                                  "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "status": 200, "latency_s": 30.0})
+                else:
+                    ok_pr = (i % 4 == 1)
+                    items.append({"id": f"K{i+300}", "status": "done" if ok_pr else "open", "where": f"PR #{i}" if ok_pr else None, "runs": [
+                        {"at": t0, "worker": f"worker-{r}", "outcome": "pr"},
+                        {"at": t1, "worker": "tier-claude-haiku-5-5", "outcome": "confirm" if ok_pr else "redo"},
+                    ]})
+                    calls.append({"t": t0, "run": f"worker-{r}", "engine": "openrouter_paid",
+                                  "model": "deepseek/deepseek-v4.1-flash-1017", "ok": True, "status": 200,
+                                  "latency_s": 20.0, "usage": {"cost": 0.005, "total_tokens": 8000}})
+            else:
+                items.append({"id": f"K{i+300}", "status": "open", "runs": [
+                    {"at": t0, "worker": f"worker-{r}", "outcome": "failed"},
+                ]})
+                calls.extend([
+                    {"t": t0, "run": f"worker-{r}", "engine": "openrouter_paid",
+                     "model": "deepseek/deepseek-v4.1-flash-1017", "ok": False, "status": 403, "latency_s": 0.2},
+                    {"t": t1, "run": f"worker-{r}", "engine": "nvidia",
+                     "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "status": 200, "latency_s": 80.0},
+                ])
+        while len(calls) < 1050:
+            calls.append({"t": "2026-12-03T00:00:00Z", "run": "propose-1", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True})
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+            json.dump({"queue": {"items": items}, "calls": calls}, tf)
+            fpath = tf.name
+        old = os.environ.get("EPISTEMIC_AUDIT_FIXTURE")
+        try:
+            os.environ["EPISTEMIC_AUDIT_FIXTURE"] = fpath
+            res = E.run()
+        finally:
+            if old is None:
+                os.environ.pop("EPISTEMIC_AUDIT_FIXTURE", None)
+            else:
+                os.environ["EPISTEMIC_AUDIT_FIXTURE"] = old
+            os.unlink(fpath)
+        v = E.rule(res)
+        self.assertEqual(v["verdict"], "holds", v)
+
+
 if __name__ == "__main__":
     unittest.main()

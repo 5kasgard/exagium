@@ -31,6 +31,11 @@ NOTE_MAX = 400
 MACHINE = ("tier", "generator", "gen", "split", "gate", "worker")   # actor prefixes of automated writers in run logs
 
 
+def _actor():
+    rid = str(os.environ.get("GITHUB_RUN_ID") or "").strip()
+    return f"{ACTOR}-run{rid}" if rid.isdigit() else ACTOR
+
+
 def _last(i):
     return (i.get("runs") or [{}])[-1]
 
@@ -72,6 +77,7 @@ def plan(q, wake=None):
 def apply(wt, closes):
     """One commit: each close through the transition table. Returns the number closed, 0 with no commit when nothing
     is left to close, -1 if every push lost the race."""
+    act = _actor()
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
@@ -82,13 +88,13 @@ def apply(wt, closes):
             if i is None or i["status"] != "parked":   # moved since the plan: leave it
                 continue
             to = T.next_status(i["status"], "decide_done")
-            Q.event(i, ACTOR, "decide_done", i["status"], to, reason)
+            Q.event(i, act, "decide_done", i["status"], to, reason)
             i["status"] = to
             done += 1
         if not done:
             return 0
         Q.save(wt, q)
-        if Q.commit_push(wt, f"{ACTOR}: closed {done} machine-parked items by rule (worker/drain.py)"):
+        if Q.commit_push(wt, f"{act}: closed {done} machine-parked items by rule (worker/drain.py)"):
             return done
     return -1
 

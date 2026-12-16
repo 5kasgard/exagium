@@ -661,6 +661,62 @@ class ActorsAndLoops(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_actor_attribution_separates_claim_checker_and_unconfirmed_pr(self):
+        with tempfile.TemporaryDirectory() as r:
+            git(r, "init", "-q", "-b", "main")
+            git(r, "config", "user.email", "t@t")
+            git(r, "config", "user.name", "t")
+            write(r, "store/seeds.json", {"problems": []})
+            write(r, "README.md", "ok\n")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "init")
+
+            git(r, "checkout", "-q", "--orphan", "pilot/lgn-20261115")
+            git(r, "rm", "-rqf", ".")
+            write(r, "audit/2026-11-17/queue.json", {"items": [
+                {"id": "K99", "status": "open", "touches": ["a.py"], "runs": [
+                    {"at": "2026-12-14T10:00:00Z", "worker": "worker-900", "outcome": "pr", "result": "PR #900"},
+                    {"at": "2026-12-14T10:10:00Z", "worker": "tier-claude-haiku-5-5", "outcome": "redo", "result": "bad"},
+                ]},
+                {"id": "K98", "status": "done", "touches": ["b.py"], "runs": [
+                    {"at": "2026-12-14T11:00:00Z", "worker": "drain-script-run77", "outcome": "decide_done", "to": "done", "result": "closed by rule"},
+                ]},
+                {"id": "R90", "status": "done", "where": "research/cards/R90.md", "touches": ["research/cards/R90.md"], "runs": [
+                    {"at": "2026-12-14T12:00:00Z", "worker": "worker-901", "outcome": "done", "to": "done"},
+                ]},
+            ]})
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "pilot")
+
+            git(r, "checkout", "-q", "--orphan", "worker-runs")
+            git(r, "rm", "-rqf", ".")
+            calls = [
+                {"t": "2026-12-14T10:01:00Z", "engine": "openrouter_paid", "model": "deepseek/deepseek-v4.1-flash-1017",
+                 "ok": True, "status": 200, "latency_s": 5.0, "usage": {"cost": 0.005}, "run": "worker-900"},
+                {"t": "2026-12-14T12:00:10Z", "engine": "cloudflare", "model": "@cf/openai/gpt-oss-120b",
+                 "ok": True, "status": 200, "latency_s": 3.0, "usage": {}, "run": "worker-901"},
+                {"t": "2026-12-14T12:00:20Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free",
+                 "ok": True, "status": 200, "latency_s": 1.0, "usage": {}, "run": "worker-901"},
+                {"t": "2026-12-14T12:00:30Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b",
+                 "ok": True, "status": 200, "latency_s": 2.0, "usage": {}, "run": "worker-901"},
+            ]
+            write(r, "ledger/calls.jsonl", "\n".join(json.dumps(c) for c in calls) + "\n")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "worker-runs")
+            git(r, "checkout", "-q", "main")
+
+            db = build.build(r, os.path.join(r, "forge.db"))
+            try:
+                rows = {(x["slot"], x["actor"]): x for x in query.actors(db) if x["window"] == "all"}
+                self.assertEqual(rows[("coder", "actor:openrouter_paid:deepseek/deepseek-v4.1-flash-1017")]["verified_passes"], 0)
+                self.assertEqual(rows[("reader", "actor:cloudflare:@cf/openai/gpt-oss-120b")]["verified_passes"], 1)
+                self.assertIn(("claim_checker", "actor:nvidia:nvidia/nemotron-3-ultra-550b-a55b"), rows)
+                self.assertEqual(rows[("claim_checker", "actor:nvidia:nvidia/nemotron-3-ultra-550b-a55b")]["verified_passes"], 0)
+                lp = {x["loop"]: x for x in query.loops(db)}["loop:worker"]
+                self.assertEqual((lp["detail"]["finished_items"], lp["detail"]["drained_items"]), (1, 1))
+            finally:
+                db.close()
+
 
 if __name__ == "__main__":
     unittest.main()

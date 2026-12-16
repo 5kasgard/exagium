@@ -18,7 +18,99 @@ from worker import flowmap  # noqa: E402
 
 _PR_RE = re.compile(r"#(\d+)\b")
 _SHA_RE = re.compile(r"\bas ([0-9a-f]{7,40})\b")
-_PASS_OUTCOMES = frozenset({"pr", "merged", "done"})
+_SUP_RE = re.compile(r"(?:^|\W)(?:superseded\s+by\b|superseded:)", re.I)
+_NULL_RE = re.compile(r"\b(?:null result|recorded null|closed without a card)\b|\bnull:\s", re.I)
+_DIRECT_PASS = frozenset({"merged", "done"})
+_PR_CONFIRM = frozenset({"confirm", "merged"})
+_PR_REJECT = frozenset({"redo", "resplit", "decide_open", "park", "failed", "pr"})
+_HELPER_SLOTS = frozenset({"claim_checker", "decider", "relevance"})
+
+
+def classify_closure(item):
+    """Classify a queue item closure: verified | admin_drained | superseded | null_result | open."""
+    if not item or item.get("status") != "done":
+        return "open"
+    runs = item.get("runs") or []
+    ends = [r for r in runs if r.get("to") == "done" or r.get("outcome") in ("merged", "solved", "confirm", "decide_done", "done")]
+    last = ends[-1] if ends else (runs[-1] if runs else {})
+    w = str(last.get("worker") or "")
+    txt = " ".join(str(x or "") for x in (item.get("where"), last.get("result"), last.get("reason")))
+    if w.startswith("drain-script") or "closed by rule:" in txt.lower():
+        return "admin_drained"
+    if _SUP_RE.search(txt):
+        return "superseded"
+    if _NULL_RE.search(txt):
+        return "null_result"
+    return "verified"
+
+
+def classify_worker_runs(queue):
+    """Classify each worker-* run on queue items with technical_output vs strict verified_pass."""
+    out = {}
+    for item in (queue or {}).get("items") or []:
+        iid = str(item.get("id") or "")
+        closure_cls = classify_closure(item)
+        runs = item.get("runs") or []
+        spans = {}
+        order = []
+        for idx, ev in enumerate(runs):
+            w = str(ev.get("worker") or "")
+            if not w.startswith("worker-"):
+                continue
+            rid = flowmap.event_run_id(w)
+            if not rid:
+                continue
+            if rid not in spans:
+                spans[rid] = {"first": idx, "last": idx, "evs": [ev]}
+                order.append(rid)
+            else:
+                spans[rid]["last"] = idx
+                spans[rid]["evs"].append(ev)
+        for rid in order:
+            sp = spans[rid]
+            evs = sp["evs"]
+            outs = [e.get("outcome") for e in evs if e.get("outcome") and e.get("outcome") != "claim"]
+            w_out = outs[-1] if outs else "claim_only"
+            tech = w_out in ("pr", "merged", "done")
+            arm = next((e.get("arm") for e in evs if e.get("arm") is not None), None)
+            chosen = next((e.get("chosen") for e in evs if e.get("chosen") is not None), None)
+            vpass, vkind = False, w_out
+            if w_out in _DIRECT_PASS:
+                vpass, vkind = True, w_out
+            elif w_out == "pr":
+                vpass, vkind = False, "unconfirmed_pr"
+                for nxt in runs[sp["last"] + 1:]:
+                    o2 = nxt.get("outcome")
+                    if o2 in _PR_CONFIRM:
+                        vpass, vkind = True, ("confirmed" if o2 == "confirm" else "merged")
+                        break
+                    if o2 == "decide_done":
+                        w2 = str(nxt.get("worker") or "")
+                        r2 = str(nxt.get("result") or nxt.get("reason") or "").lower()
+                        if w2.startswith("drain-script") or "closed by rule:" in r2:
+                            vpass, vkind = False, "admin_drained"
+                        else:
+                            vpass, vkind = True, "decide_done"
+                        break
+                    if o2 in _PR_REJECT:
+                        vpass, vkind = False, ("superseded_pr" if o2 == "pr" else o2)
+                        break
+                else:
+                    later_pr = any(r.get("outcome") in ("pr", "merged") for r in runs[sp["last"] + 1:])
+                    if not later_pr and closure_cls == "verified" and "merged" in str(item.get("where") or "").lower():
+                        vpass, vkind = True, "where_merged"
+            if rid not in out or w_out != "claim_only":
+                out[rid] = {
+                    "item_id": iid,
+                    "worker_outcome": w_out,
+                    "technical_output": tech,
+                    "verified_pass": vpass,
+                    "verification_kind": vkind,
+                    "closure_class": closure_cls,
+                    "arm": arm,
+                    "chosen": chosen,
+                }
+    return out
 
 
 def classify_call(call):
@@ -37,8 +129,41 @@ def classify_call(call):
     return "other_error"
 
 
+def _infer_research_slot(call, run_calls, reader_set):
+    ordered = [c for _, c in sorted(enumerate(run_calls), key=lambda ic: (_parse_ts(ic[1].get("t")), ic[0]))]
+    cf_ok_idx = next((i for i, c in enumerate(ordered) if c.get("engine") == "cloudflare" and c.get("ok")), None)
+    nv_pm = ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b")
+    nv_after_cf = [c for c in (ordered[cf_ok_idx + 1:] if cf_ok_idx is not None else [])
+                   if (c.get("engine"), c.get("model")) == nv_pm]
+    nv_ok_after_cf = sum(1 for c in nv_after_cf if c.get("ok"))
+    prior_reader = False
+    post_reader_decider = False
+    prior_cf_ok = False
+    prior_nv_ok = False
+    for i, c in enumerate(ordered):
+        cur_pm = (c.get("engine"), c.get("model"))
+        if c is call or (c.get("t") == call.get("t") and cur_pm == (call.get("engine"), call.get("model")) and i == next((j for j, x in enumerate(ordered) if x == call), -1)):
+            if cur_pm == nv_pm:
+                if post_reader_decider:
+                    return "claim_checker"
+                if prior_cf_ok and (prior_nv_ok or nv_ok_after_cf >= 2 or len(nv_after_cf) >= 3):
+                    return "claim_checker"
+            return "reader"
+        if cur_pm[1] == "perplexity/pplx-decider-v1.3:free" and prior_reader:
+            post_reader_decider = True
+        if cur_pm in reader_set:
+            prior_reader = True
+            if cur_pm[0] == "cloudflare" and c.get("ok"):
+                prior_cf_ok = True
+            if cur_pm == nv_pm and c.get("ok"):
+                prior_nv_ok = True
+    return "reader"
+
+
 def infer_slot(call, run_calls, item_id=""):
-    """Infer slots.SLOTS role for a ledger call using run context and item prefix."""
+    """Infer slots.SLOTS role (or claim_checker) for a ledger call using explicit slot, run order, and item prefix."""
+    if call.get("slot"):
+        return str(call["slot"])
     pm = (call.get("engine"), call.get("model"))
     if pm[1] == "perplexity/pplx-decider-v1.3:free":
         return "decider"
@@ -52,7 +177,7 @@ def infer_slot(call, run_calls, item_id=""):
     has_decider = any(c.get("model") == "perplexity/pplx-decider-v1.3:free" for c in run_calls)
     if has_decider or str(item_id or "").startswith("R"):
         if pm in reader_set:
-            return "reader"
+            return _infer_research_slot(call, run_calls, reader_set)
     has_coder = any((c.get("engine"), c.get("model")) in coder_set for c in run_calls)
     has_crev = any((c.get("engine"), c.get("model")) in crev_set for c in run_calls)
     if has_coder or (pm in coder_set and not any((c.get("engine"), c.get("model")) in drafter_set - coder_set for c in run_calls)):
@@ -67,6 +192,48 @@ def infer_slot(call, run_calls, item_id=""):
         if pm in sset:
             return name
     return "unknown"
+
+
+def attribute_run_calls(run_calls, run_info, item_id=""):
+    """Assign per-call slot, parse_ok, strict verified credit, and ambiguity across a run's calls."""
+    ordered = sorted(range(len(run_calls)), key=lambda idx: (_parse_ts(run_calls[idx].get("t")), idx))
+    iid = item_id or (run_info or {}).get("item_id") or ""
+    per_idx = {}
+    by_slot = defaultdict(list)
+    for idx in ordered:
+        c = run_calls[idx]
+        slot = infer_slot(c, run_calls, iid)
+        api_ok = bool(c.get("ok"))
+        parse_ok = c.get("parse_ok")
+        entry = {"slot": slot, "api_ok": api_ok, "parse_ok": parse_ok, "credit": False, "ambiguous": False}
+        per_idx[idx] = entry
+        by_slot[slot].append(idx)
+    if run_info and run_info.get("verified_pass"):
+        arm = run_info.get("arm")
+        chosen = run_info.get("chosen")
+        for slot, idxs in by_slot.items():
+            if slot in _HELPER_SLOTS:
+                continue
+            usable = [i for i in idxs if per_idx[i]["api_ok"] and per_idx[i]["parse_ok"] is not False]
+            if not usable:
+                continue
+            if slot == "coder":
+                if len(usable) == 1:
+                    per_idx[usable[0]]["credit"] = True
+                elif chosen == "first":
+                    per_idx[usable[0]]["credit"] = True
+                elif chosen == "second":
+                    per_idx[usable[-1]]["credit"] = True
+                elif len({(run_calls[i].get("engine"), run_calls[i].get("model")) for i in usable}) == 1 or arm == "one":
+                    per_idx[usable[-1]]["credit"] = True
+                else:
+                    for i in usable:
+                        per_idx[i]["ambiguous"] = True
+            elif slot == "code_reviewer" and chosen == "first" and len(usable) >= 2:
+                per_idx[usable[0]]["credit"] = True
+            else:
+                per_idx[usable[-1]]["credit"] = True
+    return [per_idx[i] for i in range(len(run_calls))]
 
 
 def _parse_ts(t):
@@ -131,6 +298,8 @@ def trace_item(item_id, queue, calls, db=None):
     item = next((it for it in (queue or {}).get("items") or [] if it.get("id") == item_id), None)
     if not item:
         return {"item_id": item_id, "found": False, "breaks": ["item_missing"]}
+    run_cls = classify_worker_runs(queue)
+    closure_cls = classify_closure(item)
     by_rid = _by_run_id(calls)
     runs_out, prs, shas, breaks = [], [], [], []
     seen_worker_rids = set()
@@ -152,29 +321,34 @@ def trace_item(item_id, queue, calls, db=None):
                 shas.append(s)
         rid = flowmap.event_run_id(worker)
         joined = []
+        rinfo = run_cls.get(rid) if rid else None
         if rid and rid not in seen_worker_rids and out != "claim":
             seen_worker_rids.add(rid)
             cs = by_rid.get(rid, [])
             if worker.startswith("worker-") and not cs:
                 unjoined_workers += 1
-            for c in cs:
-                if "slot" not in c or "pr" not in c:
+            attrs = attribute_run_calls(cs, rinfo, item_id)
+            for c, attr in zip(cs, attrs):
+                if "slot" not in c or ("pr" not in c and "parse_ok" not in c):
                     any_call_missing_meta = True
                 u = c.get("usage") if isinstance(c.get("usage"), dict) else {}
                 joined.append({
-                    "slot": infer_slot(c, cs, item_id),
+                    "slot": attr["slot"],
                     "engine": c.get("engine"),
                     "model": c.get("model"),
                     "class": classify_call(c),
+                    "parse_ok": attr["parse_ok"],
+                    "credit": attr["credit"],
+                    "ambiguous": attr["ambiguous"],
                     "status": c.get("status"),
                     "latency_s": c.get("latency_s"),
                     "tokens": flowmap.call_tokens(c),
                     "usd": float(u.get("cost") or 0.0) if u else 0.0,
                 })
         runs_out.append({"at": ev.get("at"), "worker": worker, "run_id": rid, "outcome": out,
-                         "prs": ev_prs, "calls": joined})
+                         "run_classification": rinfo, "prs": ev_prs, "calls": joined})
     store_info = _store_links(db, item_id, prs, item.get("touches") or [])
-    if item.get("status") == "done" and not item.get("where"):
+    if item.get("status") == "done" and closure_cls not in ("admin_drained", "superseded", "null_result") and not item.get("where"):
         breaks.append("missing_where_on_done")
     if unjoined_workers:
         breaks.append("unjoined_worker_runs")
@@ -182,12 +356,14 @@ def trace_item(item_id, queue, calls, db=None):
         breaks.append("missing_slot_or_pr_on_call")
     if any(a == "failed" and b == "failed" for a, b in zip(outs_seq, outs_seq[1:])):
         breaks.append("failed_to_failed_loop")
-    if item.get("status") == "done" and store_info["available"] and not (store_info["edges"] or store_info["contributions"]):
+    if (item.get("status") == "done" and closure_cls not in ("admin_drained", "superseded", "null_result")
+            and store_info["available"] and not (store_info["edges"] or store_info["contributions"])):
         breaks.append("missing_store_lineage_or_contribution")
     return {
         "item_id": item_id,
         "found": True,
         "status": item.get("status"),
+        "closure_class": closure_cls,
         "origin": item.get("origin"),
         "touches": item.get("touches") or [],
         "where": item.get("where"),
@@ -245,19 +421,8 @@ def triage_loops(queue, calls, since=None):
 
 
 def selector_outcomes(queue, calls, decay=0.90):
-    """Build JSON-serializable outcomes dict per (slot, pool:model) via decayed causal join."""
-    rid_info = {}
-    for item in (queue or {}).get("items") or []:
-        by_ev_rid = defaultdict(list)
-        for ev in item.get("runs") or []:
-            rid = flowmap.event_run_id(ev.get("worker"))
-            if rid:
-                by_ev_rid[rid].append(ev)
-        for rid, evs in by_ev_rid.items():
-            outs = [e.get("outcome") for e in evs if e.get("outcome") and e.get("outcome") != "claim"]
-            vpass = any(o in _PASS_OUTCOMES for o in outs)
-            if rid not in rid_info or outs:
-                rid_info[rid] = {"item_id": str(item.get("id") or ""), "verified_pass": vpass}
+    """Build JSON-serializable outcomes dict per (slot, pool:model) from strict verified_pass attribution."""
+    rid_info = classify_worker_runs(queue)
     by_run = defaultdict(list)
     for c in calls or []:
         rn = str(c.get("run") or "")
@@ -269,17 +434,20 @@ def selector_outcomes(queue, calls, decay=0.90):
         info = rid_info.get(rid) if rid else None
         if not info:
             continue
-        for c in cs:
+        attrs = attribute_run_calls(cs, info, info["item_id"])
+        for c, attr in zip(cs, attrs):
             pool, model = c.get("engine"), c.get("model")
             if not (pool and model):
                 continue
-            slot = infer_slot(c, cs, info["item_id"])
-            if slot not in slots.SLOTS:
+            slot = attr["slot"]
+            if slot not in slots.SLOTS or attr["ambiguous"]:
                 continue
             u = c.get("usage") if isinstance(c.get("usage"), dict) else {}
-            ok = bool(c.get("ok")) and bool(info["verified_pass"])
+            ok = bool(attr["credit"])
+            api_ok = bool(attr["api_ok"] and attr["parse_ok"] is not False)
             selector.update_outcome(
                 raw_out, slot, pool, model, ok, decay=decay,
+                api_ok=api_ok,
                 latency_s=c.get("latency_s"),
                 usd=u.get("cost"),
                 neurons=u.get("neurons"),

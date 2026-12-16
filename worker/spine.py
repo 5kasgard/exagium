@@ -17,6 +17,18 @@ from router import slots  # noqa: E402
 from worker import backlog, classify, flowmap, ledger, provenance, split, tier, transitions, workflow_guard  # noqa: E402
 
 _ACTIVE_STATUSES = frozenset({"open", "in progress", "proposed", "escalated"})
+PROVENANCE_CUTOVER = "2026-12-16T04:18:07Z"
+MIGRATED_AUTOMATED_PREFIXES = ("worker-", "generator", "drain-script", "pr-sync")
+PENDING_OWNER_GUARD_PREFIXES = ("tier-", "experiment")
+
+
+def _event_actor_tier(worker):
+    w = str(worker or "")
+    if w.startswith(MIGRATED_AUTOMATED_PREFIXES):
+        return "migrated_automated"
+    if w.startswith(PENDING_OWNER_GUARD_PREFIXES):
+        return "pending_owner_guard"
+    return "interactive_or_shift"
 
 
 def _parse_ts(t):
@@ -115,7 +127,7 @@ def _query_store(db):
             con.close()
 
 
-def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_map=None, caps_map=None):
+def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_map=None, caps_map=None, provenance_cutover=None):
     """Run deterministic cross-stage invariant checks over queue, calls, routing slots, and store."""
     items = (queue or {}).get("items") or []
     calls = calls or []
@@ -240,20 +252,27 @@ def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_m
         "pool_count": len(slot_pools),
     }
 
-    # 5. event spine completeness (S1-05)
+    # 5. event spine completeness (S1-05 + post-cutover automated provenance gate)
     valid_states = set(transitions.STATES)
     ev_timestamps = [_parse_ts(ev.get("at")) for it in items for ev in (it.get("runs") or []) if ev.get("at")]
     max_ev_ts = max(ev_timestamps, default=0.0)
     rec_cut = _parse_ts(recent_since) if recent_since else (max_ev_ts - 7.0 * 86400.0 if max_ev_ts > 0 else 0.0)
+    cut_label = provenance_cutover or PROVENANCE_CUTOVER
+    cut_ts = _parse_ts(cut_label)
     total_events = missing_ft = missing_rid = recent_events = rec_missing_ft = rec_missing_rid = 0
+    post_cutover_events = post_cutover_missing_ft = post_cutover_guard_pending_ft = 0
+    post_cutover_migrated_missing_rid = post_cutover_guard_pending_rid = 0
+    rec_missing_by_tier = defaultdict(lambda: {"events": 0, "missing_from_to": 0, "missing_run_id": 0})
     invalid_states = []
     for it in items:
         for ev in it.get("runs") or []:
             total_events += 1
+            w = str(ev.get("worker") or "")
+            tier_cls = _event_actor_tier(w)
             has_ft = ("from" in ev and "to" in ev)
             if not has_ft:
                 missing_ft += 1
-            rid = flowmap.event_run_id(ev.get("worker"))
+            rid = flowmap.event_run_id(w)
             if not rid:
                 missing_rid += 1
             for side in ("from", "to"):
@@ -262,12 +281,28 @@ def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_m
             ev_ts = _parse_ts(ev.get("at"))
             if rec_cut > 0 and ev_ts >= rec_cut:
                 recent_events += 1
+                rec_missing_by_tier[tier_cls]["events"] += 1
                 if not has_ft:
                     rec_missing_ft += 1
+                    rec_missing_by_tier[tier_cls]["missing_from_to"] += 1
                 if not rid:
                     rec_missing_rid += 1
+                    rec_missing_by_tier[tier_cls]["missing_run_id"] += 1
+            if cut_ts > 0 and ev_ts >= cut_ts:
+                post_cutover_events += 1
+                if not has_ft:
+                    if w.startswith("tier-"):
+                        post_cutover_guard_pending_ft += 1
+                    else:
+                        post_cutover_missing_ft += 1
+                if not rid:
+                    if tier_cls == "migrated_automated":
+                        post_cutover_migrated_missing_rid += 1
+                    elif tier_cls == "pending_owner_guard":
+                        post_cutover_guard_pending_rid += 1
     event_spine = {
-        "ok": not invalid_states,
+        "ok": bool(not invalid_states and post_cutover_missing_ft == 0 and post_cutover_migrated_missing_rid == 0),
+        "provenance_cutover": cut_label,
         "total_events": total_events,
         "missing_from_to": missing_ft,
         "missing_run_id": missing_rid,
@@ -275,6 +310,12 @@ def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_m
         "recent_events": recent_events,
         "recent_missing_from_to": rec_missing_ft,
         "recent_missing_run_id": rec_missing_rid,
+        "recent_missing_by_tier": {k: dict(v) for k, v in sorted(rec_missing_by_tier.items())},
+        "post_cutover_events": post_cutover_events,
+        "post_cutover_missing_from_to": post_cutover_missing_ft,
+        "post_cutover_migrated_missing_run_id": post_cutover_migrated_missing_rid,
+        "post_cutover_guard_pending_from_to": post_cutover_guard_pending_ft,
+        "post_cutover_guard_pending_run_id": post_cutover_guard_pending_rid,
     }
 
     # 6. live 72h pool health + failed->failed loop triage
@@ -318,6 +359,8 @@ def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_m
         + len(missing_caps)
         + len(empty_slots)
         + len(invalid_states)
+        + post_cutover_missing_ft
+        + post_cutover_migrated_missing_rid
     )
     status = "contradiction" if contradictions_total > 0 else ("degraded" if not pool_health["ok"] else "ok")
     return {
@@ -335,7 +378,7 @@ def audit(queue, calls, repo=None, db=None, now=None, recent_since=None, slots_m
 
 
 def planted_contradiction_check():
-    """Verify audit() catches 3 synthetic cross-stage contradictions with zero global monkeypatching."""
+    """Verify audit() catches 4 synthetic cross-stage contradictions with zero global monkeypatching."""
     cases = []
 
     q1 = {"items": [{
@@ -359,6 +402,14 @@ def planted_contradiction_check():
     sl3 = r3["checks"]["slots_ledger"]
     ok3 = (not sl3["ok"]) and ("ghost_pool" in sl3["missing_caps"])
     cases.append({"case": "slots_ledger_missing_cap", "caught": ok3, "contradictions": r3["contradictions_total"]})
+
+    q4 = {"items": [{"id": "C4", "status": "done", "runs": [
+        {"at": "2099-01-01T00:00:00Z", "worker": "drain-script", "outcome": "decide_done", "result": "closed"},
+    ]}]}
+    r4 = audit(q4, [])
+    es4 = r4["checks"]["event_spine"]
+    ok4 = (not es4["ok"]) and es4["post_cutover_missing_from_to"] == 1 and es4["post_cutover_migrated_missing_run_id"] == 1
+    cases.append({"case": "event_spine_provenance_gap", "caught": ok4, "contradictions": r4["contradictions_total"]})
 
     caught = sum(1 for c in cases if c["caught"])
     return {"caught": caught, "total": len(cases), "passed": caught == len(cases), "cases": cases}
@@ -398,7 +449,7 @@ def format_brief(report, max_bytes=2048):
         f"- slots_ledger: ok={sl['ok']} slots={sl['slot_count']} pools={sl['pool_count']} "
         f"missing_caps={sl['missing_caps']} empty_slots={sl['empty_slots']}",
         f"- event_spine: ok={es['ok']} events={es['total_events']} missing_ft={es['missing_from_to']} "
-        f"missing_rid={es['missing_run_id']} recent_7d={es['recent_events']}(ft_gap={es['recent_missing_from_to']})",
+        f"missing_rid={es['missing_run_id']} post_ft={es['post_cutover_missing_from_to']} post_rid={es['post_cutover_migrated_missing_run_id']}",
         f"- pool_health: ok={ph['ok']} calls={ph['calls_total']} calls_72h={ph['calls_72h']} "
         f"f2f_all={ph['failed_to_failed_all']} f2f_72h={ph['failed_to_failed_72h']} "
         f"degraded={[d['pool'] for d in ph['degraded_pools']]}",

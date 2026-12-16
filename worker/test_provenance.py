@@ -106,7 +106,11 @@ class TestProvenance(unittest.TestCase):
             queue["items"].append({
                 "id": f"K{rid_num}",
                 "status": "done",
-                "runs": [{"at": f"2026-12-14T00:0{rid_num-400}:00Z", "worker": f"worker-{rid_num}", "outcome": "pr"}],
+                "where": f"PR #{rid_num}",
+                "runs": [
+                    {"at": f"2026-12-14T00:0{rid_num-400}:00Z", "worker": f"worker-{rid_num}", "outcome": "pr"},
+                    {"at": f"2026-12-14T00:1{rid_num-400}:00Z", "worker": "tier-claude-haiku-5-5-run99", "outcome": "confirm"},
+                ],
             })
             calls.append({
                 "t": f"2026-12-14T00:0{rid_num-400}:00Z",
@@ -121,6 +125,7 @@ class TestProvenance(unittest.TestCase):
         out = provenance.selector_outcomes(queue, calls, decay=0.80)
         self.assertIn("coder", out)
         self.assertIn("nvidia:nvidia/nemotron-3-ultra-550b-a55b", out["coder"])
+        self.assertGreater(out["coder"]["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]["passes"], 2.0)
         prev = os.environ.get("PAID_FALLBACK")
         os.environ["PAID_FALLBACK"] = "1"
         try:
@@ -131,6 +136,55 @@ class TestProvenance(unittest.TestCase):
                 os.environ.pop("PAID_FALLBACK", None)
             else:
                 os.environ["PAID_FALLBACK"] = prev
+
+    def test_closure_taxonomy_claim_checker_and_strict_attribution(self):
+        # 1. Closure taxonomy separates admin_drained, superseded, null_result, verified
+        q = {"items": [
+            {"id": "K228", "status": "done", "runs": [{"worker": "worker-1", "outcome": "failed"}, {"worker": "drain-script-run99", "outcome": "decide_done", "result": "closed by rule: failed sub-item"}]},
+            {"id": "K195", "status": "done", "runs": [{"worker": "claude-shift", "outcome": "solved", "result": "Superseded by PR #438"}]},
+            {"id": "R102", "status": "done", "runs": [{"worker": "tier-claude-haiku-5-5", "outcome": "solved", "result": "null result: 0 claims"}]},
+            {"id": "K50", "status": "done", "where": "PR #50", "runs": [{"worker": "worker-50", "outcome": "pr"}, {"worker": "tier-claude-haiku-5-5", "outcome": "confirm"}]},
+            {"id": "K51", "status": "done", "runs": [{"worker": "worker-51", "outcome": "pr"}, {"worker": "tier-claude-haiku-5-5", "outcome": "redo"}, {"worker": "drain-script", "outcome": "decide_done", "result": "closed by rule: redo"}]},
+            {"id": "K52", "status": "done", "where": "PR #52", "runs": [{"worker": "worker-52", "outcome": "pr", "arm": "two", "chosen": "second"}, {"worker": "tier-claude-haiku-5-5", "outcome": "merged"}]},
+            {"id": "K53", "status": "done", "where": "PR #53", "runs": [{"worker": "worker-53", "outcome": "pr"}, {"worker": "tier-claude-haiku-5-5", "outcome": "merged"}]},
+        ]}
+        self.assertEqual(provenance.classify_closure(q["items"][0]), "admin_drained")
+        self.assertEqual(provenance.classify_closure(q["items"][1]), "superseded")
+        self.assertEqual(provenance.classify_closure(q["items"][2]), "null_result")
+        self.assertEqual(provenance.classify_closure(q["items"][3]), "verified")
+        rcls = provenance.classify_worker_runs(q)
+        self.assertTrue(rcls["50"]["verified_pass"])
+        self.assertFalse(rcls["51"]["verified_pass"])
+        self.assertTrue(rcls["51"]["technical_output"])
+        self.assertEqual(rcls["52"]["chosen"], "second")
+
+        # 2. Separate claim_checker from reader on research runs
+        rcalls = [
+            {"t": "2026-12-14T01:00:00Z", "engine": "cloudflare", "model": "@cf/openai/gpt-oss-120b", "ok": True, "run": "worker-60"},
+            {"t": "2026-12-14T01:00:10Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": False, "run": "worker-60"},
+            {"t": "2026-12-14T01:00:20Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "run": "worker-60"},
+            {"t": "2026-12-14T01:00:30Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "run": "worker-60"},
+        ]
+        self.assertEqual([provenance.infer_slot(c, rcalls, "R60") for c in rcalls],
+                         ["reader", "decider", "claim_checker", "claim_checker"])
+
+        # 3. Attribution respects chosen='second' and skips ambiguous dual-ok arm='two' without chosen
+        cs_52 = [
+            {"t": "2026-12-14T02:00:00Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "run": "worker-52"},
+            {"t": "2026-12-14T02:01:00Z", "engine": "openrouter_paid", "model": "deepseek/deepseek-v4.1-flash-1017", "ok": True, "run": "worker-52"},
+        ]
+        a52 = provenance.attribute_run_calls(cs_52, rcls["52"], "K52")
+        self.assertEqual([x["credit"] for x in a52], [False, True])
+        cs_53 = [
+            {"t": "2026-12-14T03:00:00Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": True, "run": "worker-53"},
+            {"t": "2026-12-14T03:01:00Z", "engine": "openrouter_paid", "model": "deepseek/deepseek-v4.1-flash-1017", "ok": True, "run": "worker-53"},
+        ]
+        a53 = provenance.attribute_run_calls(cs_53, rcls["53"], "K53")
+        self.assertEqual([x["credit"] for x in a53], [False, False])
+        self.assertEqual([x["ambiguous"] for x in a53], [True, True])
+        out = provenance.selector_outcomes(q, cs_52 + cs_53, decay=1.0)
+        self.assertAlmostEqual(out["coder"]["openrouter_paid:deepseek/deepseek-v4.1-flash-1017"]["passes"], 1.0)
+        self.assertAlmostEqual(out["coder"]["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]["fails"], 1.0)
 
     def test_cli_under_2kb(self):
         queue, calls = self._fixture()

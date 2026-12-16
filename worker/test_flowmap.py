@@ -102,6 +102,18 @@ class TestFlowmap(unittest.TestCase):
         self.assertEqual(out["calls_per_finished_item"], 1.0)
         self.assertIn(["failed->failed", 1], out["top_transitions"])
 
+    def test_summary_separates_drained_items_from_finished(self):
+        q = {"items": [
+            {"id": "X1", "status": "done", "runs": [{"outcome": "merged", "to": "done", "worker": "tier-claude"}]},
+            {"id": "K228", "status": "done", "runs": [{"outcome": "failed", "worker": "worker-1"},
+                                                      {"outcome": "decide_done", "to": "done", "worker": "drain-script-run99", "result": "closed by rule"}]},
+        ]}
+        s = flowmap.summary(q, [{"run": "worker-1", "usage": {"total_tokens": 100}}])
+        self.assertEqual(s["finished_items"], 1)
+        self.assertEqual(s["drained_items"], 1)
+        self.assertEqual(s["raw_done_items"], 2)
+        self.assertEqual(s["calls_per_finished_item"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
