@@ -56502,7 +56502,7 @@
    "id": "R163",
    "title": "What are the recommended defenses against path traversal and symlink attacks when a Python CLI reads user-supplied file paths before opening them?",
    "kind": "test",
-   "status": "in progress",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K287",
    "generated_at": "2026-12-16T13:05:41Z",
@@ -56569,16 +56569,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "merged",
+     "where": "https://github.com/5kasgard/exagium/pull/563",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49806913028",
+     "edits": 1,
+     "why": [],
+     "worker": "worker-49806913028",
+     "at": "2026-12-16T13:39:10Z",
+     "lost_lease": false,
+     "outcome": "merged",
+     "from": "in progress",
+     "to": "done"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "29d9db69095ad6a6",
-   "work_types_at": "2026-12-16T13:07:00Z",
-   "claimed_by": "worker-49806913028",
-   "claimed_at": "2026-12-16T13:27:24Z",
-   "lease_until": "2026-12-16T15:27:24Z"
+   "work_types_at": "2026-12-16T13:07:00Z"
   },
   {
    "id": "R164",
