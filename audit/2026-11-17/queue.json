@@ -55875,7 +55875,7 @@
    "id": "K290",
    "title": "Keep calls == 0 as 0.0 in design_variance row building, with a failing-then-passing test",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55907,7 +55907,17 @@
     "code_change": 0.995
    },
    "work_types_key": "380a103050eeb413",
-   "work_types_at": "2026-12-16T13:04:19Z"
+   "work_types_at": "2026-12-16T13:04:19Z",
+   "runs": [
+    {
+     "at": "2026-12-16T13:05:58Z",
+     "worker": "generator-run49802823343",
+     "result": "decision model p=0.981; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K291",
