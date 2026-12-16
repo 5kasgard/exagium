@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-16-chatgpt-openai-capability-gateway",
+  "started_at": "2026-12-16T21:55:26Z",
+  "finished_at": "2026-12-16T21:57:11.233Z",
+  "harness": "ChatGPT",
+  "context_segment": "adaptive-mcp-pilot",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "P21/P36/P40 follow-up: staged read-only capability catalog and bounded adapter gateway; 16 fixture assertions passed in JS execution environment. No deployment, merge, queue changes, permissions or compute startup. Independent review and integration tests pending. Onboarding card/log included unchanged from open PR #575. Runtime register remains read-only; no Forge Act writes.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "item:P21",
+        "item:P36",
+        "item:P40",
+        "fabric/mcp/capability_gateway.mjs",
+        "fabric/mcp/capabilities.v1.json",
+        "fabric/mcp/test_capability_gateway.mjs",
+        "fabric/mcp/CAPABILITY_GATEWAY.md"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/capability_gateway.mjs",
+    "fabric/mcp/capabilities.v1.json",
+    "fabric/mcp/test_capability_gateway.mjs",
+    "fabric/mcp/CAPABILITY_GATEWAY.md",
+    "authors/cards/chatgpt-openai.json",
+    "authors/log/2026-12-16-chatgpt-openai-onboarding.json",
+    "authors/log/2026-12-16-chatgpt-openai-capability-gateway.json"
+  ]
+}

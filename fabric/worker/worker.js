@@ -1,3 +1,4 @@
+import { gatewayTools } from "./capability_transport.mjs";
 // Forge connector on Cloudflare Workers (queue P36): a read-only remote MCP server (Streamable HTTP, JSON responses)
 // over the Forge's public state. No secrets: it reads the public repo's raw files. Add the URL ending in /mcp as a
 // custom connector in any MCP client (Claude, ChatGPT, LibreChat, Open WebUI, opencode).
@@ -27,7 +28,7 @@ async function get(path, ref = STATE) {
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.text();
 }
-const queue = async () => JSON.parse(await get(QUEUE));
+const queue = async (ref = STATE) => JSON.parse(await get(QUEUE, ref));
 const brief = (i) => ({ id: i.id, status: i.status, kind: i.kind, title: i.title, severity: i.severity, value: i.value,
   blocked_by: i.blocked_by, touches: i.touches });
 // A path is plain segments of [A-Za-z0-9_.-], none "." or "..": no %-escapes, control characters, ? or #, which the
@@ -53,14 +54,14 @@ const TOOLS = {
   queue_item: {
     description: "One queue item in full, with its run and event log.",
     schema: { type: "object", properties: { item_id: { type: "string" } }, required: ["item_id"] },
-    run: async ({ item_id }) => (await queue()).items.find((i) => i.id === item_id) || { error: `no item ${item_id}` },
+    run: async ({ item_id }, ref = STATE) => (await queue(ref)).items.find((i) => i.id === item_id) || { error: `no item ${item_id}` },
   },
   queue_search: {
     description: "Items whose id, title or next step contains text (case-insensitive), optionally of one status.",
     schema: { type: "object", properties: { text: { type: "string" }, status: { type: "string" }, limit: { type: "integer" } } },
-    run: async ({ text = "", status = "", limit = 25 }) => {
+    run: async ({ text = "", status = "", limit = 25 }, ref = STATE) => {
       const t = String(text).toLowerCase();
-      return (await queue()).items.filter((i) => (!status || i.status === status) &&
+      return (await queue(ref)).items.filter((i) => (!status || i.status === status) &&
         [i.id, i.title || "", i.next || ""].some((s) => s.toLowerCase().includes(t))).slice(0, clamp(limit, 1, 100, 25)).map(brief);
     },
   },
@@ -78,17 +79,17 @@ const TOOLS = {
   findings: {
     description: "The findings register (audit/findings/register.jsonl), filtered by status and id prefix.",
     schema: { type: "object", properties: { status: { type: "string" }, series: { type: "string" }, limit: { type: "integer" } } },
-    run: async ({ status = "", series = "", limit = 50 }) =>
-      (await get("audit/findings/register.jsonl")).split("\n").filter(Boolean).map((l) => JSON.parse(l))
+    run: async ({ status = "", series = "", limit = 50 }, ref = STATE) =>
+      (await get("audit/findings/register.jsonl", ref)).split("\n").filter(Boolean).map((l) => JSON.parse(l))
         .filter((f) => (!status || f.status === status) && (!series || String(f.id || "").startsWith(series))).slice(0, clamp(limit, 1, 500, 50)),
   },
   latest_results: {
     description: "The newest measured results saved to branch router-runs (experiments with their verdict, Kaggle and Modal lane runs): lane, name, verdict, run id, time and the folder to pass to read_result.",
     schema: { type: "object", properties: { limit: { type: "integer" }, lane: { type: "string" } } },
-    run: async ({ limit = 15, lane = "" }) => {
+    run: async ({ limit = 15, lane = "" }, ref = RESULTS) => {
       // Unauthenticated GitHub API (60 requests an hour per IP, GitHub REST docs); cached 5 minutes at the edge so one
       // call serves every chat. Hypothesis, not yet measured: Cloudflare's shared egress IPs may hit that limit.
-      const r = await fetch(`https://api.github.com/repos/${REPO}/commits?sha=${RESULTS}&per_page=100`, {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/commits?sha=${ref}&per_page=100`, {
         headers: { "User-Agent": "forge-connector", Accept: "application/vnd.github+json" }, cf: { cacheTtl: 300 } });
       if (!r.ok) throw new Error(`GitHub API: HTTP ${r.status} (rate limit or outage; read_result still works for a known path)`);
       return (await r.json()).map((c) => parseResultCommit(c.commit && c.commit.message, c.commit && c.commit.committer && c.commit.committer.date))
@@ -117,6 +118,13 @@ const TOOLS = {
   },
 };
 
+// Reuse the existing lookup and brief projection; full history stays in queue_item.
+const adapters = {...TOOLS,queue_item_brief:{run:async (args,ref)=>{
+  const i=await TOOLS.queue_item.run(args,ref);
+  return i.error?i:{...brief(i),history_omitted:true};
+}}};
+Object.assign(TOOLS,gatewayTools(adapters));
+
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result });
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 
@@ -124,7 +132,7 @@ async function handle(msg) {
   const { id, method, params = {} } = msg;
   if (method === "initialize")
     return rpc(id, { protocolVersion: params.protocolVersion || "2025-06-18", capabilities: { tools: {} },
-      serverInfo: { name: "forge", version: "0.2.0" },
+      serverInfo: { name: "forge", version: "0.3.0" },
       instructions: "Read-only view of the Forge's queue, events, findings, notes and measured results (latest_results, read_result). Each record names who made it; you are not that recorder. Cite item ids and paths." });
   if (method === "notifications/initialized" || (method || "").startsWith("notifications/")) return null;
   if (method === "ping") return rpc(id, {});

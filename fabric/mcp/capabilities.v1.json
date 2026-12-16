@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "queue.search",
+      "adapter": "queue_search",
+      "title": "Search queue records, including historical statuses",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "queue.parked",
+      "adapter": "queue_search",
+      "title": "Find parked work for reconsideration",
+      "state": "active",
+      "fixed": {
+        "status": "parked"
+      }
+    },
+    {
+      "id": "queue.item",
+      "adapter": "queue_item",
+      "title": "Compact queue item (full history omitted)",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "evidence.findings",
+      "adapter": "findings",
+      "title": "Find recorded claims and findings",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "evidence.results",
+      "adapter": "latest_results",
+      "title": "Discover recent measured results",
+      "state": "active",
+      "fixed": {}
+    }
+  ]
+}
