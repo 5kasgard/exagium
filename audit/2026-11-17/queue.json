@@ -53755,7 +53755,7 @@
   },
   {
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -53893,6 +53893,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T10:17:54Z",
+     "worker": "tier-claude-haiku-5-5-run49773083463",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
