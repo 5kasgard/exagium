@@ -57,13 +57,21 @@ def load(wt):
 
 
 def save(wt, q):
+    """Write the queue only if render.py accepts it. A refused queue is never left on disk: on 2026-12-16 a refused
+    queue stayed written, a caller that did not stop on the exception committed and pushed it, and every other writer's
+    render then failed against that HEAD until it was reverted (pilot 3924a4b, reverted in 2022ffd)."""
     p = os.path.join(wt, QUEUE)
+    before = open(p).read() if os.path.exists(p) else None
     with open(p, "w") as f:
         json.dump(q, f, indent=1, ensure_ascii=False)
         f.write("\n")
     env = dict(os.environ, EXAGIUM_TRANSITIONS=os.path.join(os.path.dirname(os.path.abspath(__file__)), "transitions.py"))
     r = subprocess.run([sys.executable, "-I", os.path.join(wt, RENDER), p], capture_output=True, text=True, env=env)
     if r.returncode:
+        if before is None:
+            os.remove(p)
+        else:
+            open(p, "w").write(before)
         raise RuntimeError(f"render.py refused the queue: {r.stderr[-500:]}")
     open(os.path.join(wt, QUEUE_MD), "w").write(r.stdout)
 

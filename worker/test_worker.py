@@ -343,6 +343,20 @@ class Digest(unittest.TestCase):
         self.assertEqual(digest.flag(s), ["It saved 30 percent."])
 
 
+class QueueSave(unittest.TestCase):
+    def test_refused_queue_is_not_left_on_disk(self):
+        """2026-12-16: a refused queue stayed written; a caller that ignored the exception committed it (pilot 3924a4b)."""
+        import queue_ops as QO
+        with tempfile.TemporaryDirectory() as wt:
+            os.makedirs(os.path.join(wt, "audit", "2026-11-17"))
+            open(os.path.join(wt, QO.RENDER), "w").write("import sys\nsys.exit(1)\n")   # a render that refuses everything
+            p = os.path.join(wt, QO.QUEUE)
+            open(p, "w").write('{"items": []}\n')
+            with self.assertRaises(RuntimeError):
+                QO.save(wt, {"items": [{"id": "X1"}]})
+            self.assertEqual(open(p).read(), '{"items": []}\n')
+
+
 class Ledger(unittest.TestCase):
     """Reserved calls are held until the run records, then only calls made count (2026-11-19 fallback-cap fault)."""
 
