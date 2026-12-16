@@ -55497,7 +55497,7 @@
    "id": "K283",
    "title": "Add a pure proposer-leaderboard summary with design dedupe",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55543,6 +55543,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.181; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55550,7 +55558,7 @@
    "id": "K284",
    "title": "pick: pending reservations count against the pool cap (F037), and a missing ledger file reads as empty",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55593,6 +55601,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.212; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55600,7 +55616,7 @@
    "id": "K285",
    "title": "pick: rolling-neurons term in used_fraction and deterministic tie-breaking",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55641,6 +55657,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.122; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55648,7 +55672,7 @@
    "id": "K286",
    "title": "pick: exit 2 when no pool has room, and paid OpenRouter is refused unless reserved",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55686,6 +55710,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.148; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55871,7 +55903,7 @@
    "id": "K291",
    "title": "Pure proposer-leaderboard summary that dedupes identical designs by hash",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -55911,6 +55943,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.310; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55918,7 +55958,7 @@
    "id": "K292",
    "title": "Indicator flags README proposer drift against the leaderboard",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -55954,6 +55994,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.145; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55961,7 +56009,7 @@
    "id": "K293",
    "title": "pick: a missing ledger file is an error, not an empty ledger",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -55999,6 +56047,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.169; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56006,7 +56062,7 @@
    "id": "K294",
    "title": "pick: pending reservations count against a pool's cap (F037)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56044,6 +56100,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.155; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56051,7 +56115,7 @@
    "id": "K295",
    "title": "pick: exit 2 when no pool has room",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56089,6 +56153,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.192; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56096,7 +56168,7 @@
    "id": "K296",
    "title": "G2-F132: catch TimeoutExpired in meter.py and exit 3, with a failing-then-passing test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56134,6 +56206,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.334; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56141,7 +56221,7 @@
    "id": "K297",
    "title": "Known-answer experiment for Z1-F025: does an HTTP-date Retry-After still parse as 21 seconds?",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K113",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56182,6 +56262,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.040; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56189,7 +56277,7 @@
    "id": "K298",
    "title": "Run experiment retry_after_http_date (K113)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K113",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56220,6 +56308,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.040; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56227,7 +56323,7 @@
    "id": "K299",
    "title": "K116: zero baseline must not qualify every reader (test first, then fix reader_bake.py)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56263,6 +56359,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T13:05:01Z",
+     "worker": "drain-script-run49802823343",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.286; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
