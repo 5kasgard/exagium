@@ -55196,7 +55196,7 @@
    "id": "K277",
    "title": "claim_roots: add a run() that returns the rule's verdict on a fixed input",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55215,7 +55215,7 @@
     "experiments/claim_roots.py",
     "experiments/test_experiments.py"
    ],
-   "next": "In experiments/claim_roots.py, add run() with no arguments. It takes no data and returns a JSON-able dict built from a fixed known answer (for example a small claims list whose shared-root share is known by hand), and it passes that dict to the existing rule(result). Keep rule() unchanged. In experiments/test_experiments.py, add a test that calls claim_roots.run() directly and asserts the result is a dict and that rule(run()) returns a verdict in {holds, fails, invalid} with a 'why' string. Leave the existing special case in the test in place so every current test still passes.",
+   "next": "In experiments/claim_roots.py, add run() with no arguments. It takes no data and returns a JSON-able dict built from a fixed known answer (for example a small claims list whose shared-root share is known by hand), and it passes that dict to the existing rule(result). Keep rule() unchanged. In experiments/test_experiments.py, add a test that calls claim_roots.run() directly and asserts the result is a dict and that rule(run()) returns a verdict in {holds, fails, invalid} with a 'why' string. Leave the existing special case in the test in place so every current test still passes. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K112",
     "worker/split.py"
@@ -55257,6 +55257,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T22:17:12Z",
+     "worker": "tier-claude-haiku-5-5-run49918556506",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
