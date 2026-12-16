@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import query  # noqa: E402
 import seed  # noqa: E402
+import external_sources  # noqa: E402
 
 
 def write(root, path, obj):
@@ -716,6 +717,44 @@ class ActorsAndLoops(unittest.TestCase):
                 self.assertEqual((lp["detail"]["finished_items"], lp["detail"]["drained_items"]), (1, 1))
             finally:
                 db.close()
+
+
+class ExternalSources(unittest.TestCase):
+    """P26: pinned public sources, fetched with no credential; a fake run() stands in for git."""
+
+    def fake(self, code=0, sha=None):
+        calls = []
+
+        def run(cmd, **kw):
+            calls.append((cmd, kw))
+            pinned = next(s["sha"] for s in external_sources.SOURCES
+                          if s["name"] == os.path.basename(cmd[cmd.index("-C") + 1]))
+            out = (sha or pinned) if "rev-parse" in cmd else ""
+            return subprocess.CompletedProcess(cmd, code, out, "")
+        return run, calls
+
+    def test_no_credential_on_any_command(self):
+        run, calls = self.fake()
+        with tempfile.TemporaryDirectory() as d:
+            external_sources.fetch(d, run)
+        self.assertEqual(len(calls), 4 * len(external_sources.SOURCES))
+        for cmd, kw in calls:
+            self.assertEqual(cmd[:3], ["git", "-c", "credential.helper="])
+            self.assertFalse(any("@" in a or "token" in a.lower() for a in cmd))
+            self.assertEqual(kw["env"]["GIT_TERMINAL_PROMPT"], "0")
+            self.assertEqual(kw["env"]["GIT_ASKPASS"], "/bin/true")
+
+    def test_auth_needed_raises(self):
+        run, _ = self.fake(code=128)
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(RuntimeError):
+                external_sources.fetch(d, run)
+
+    def test_sha_mismatch_raises(self):
+        run, _ = self.fake(sha="0" * 40)
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(RuntimeError):
+                external_sources.fetch(d, run)
 
 
 if __name__ == "__main__":
