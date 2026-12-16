@@ -1,0 +1,6 @@
+FAILED: prop-49903510115-1 on anomaly: train.py exited 1:
+  File "/w/train.py", line 89
+    dconv_w[:, k] = (x[:, k:k + conv_out.shape[2]].T @ dconv_out[:, :, k]).sum(axis=0)? Wait, dconv_out[:, :, k] is wrong indexing.
+                                                                                      ^
+SyntaxError: invalid syntax
+
