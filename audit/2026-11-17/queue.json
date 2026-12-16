@@ -56707,7 +56707,7 @@
    "id": "K300",
    "title": "Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56753,8 +56753,19 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T14:47:42Z",
+     "worker": "worker-49823957152",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-49823957152",
+   "claimed_at": "2026-12-16T14:47:42Z",
+   "lease_until": "2026-12-16T16:47:42Z"
   },
   {
    "id": "K301",
