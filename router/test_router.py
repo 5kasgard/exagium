@@ -573,6 +573,16 @@ class WorkerCardPreCallGuard(unittest.TestCase):
 
 
 class SlotsSelectorIntegration(unittest.TestCase):
+    def test_bad_shaped_outcomes_fall_back_to_static_order(self):
+        """Valid JSON of the wrong shape (PR #544 review) falls back to the static fillers instead of crashing a draft."""
+        import random
+        import slots
+        with mock.patch.dict(os.environ, {"PAID_FALLBACK": "0"}, clear=False):
+            static = slots.chain("coder")
+            for bad in ({"coder": None}, {"coder": {"nvidia:nvidia/nemotron-3-ultra-550b-a55b": {"passes": "x"}}},
+                        {"coder": {"nvidia:nvidia/nemotron-3-ultra-550b-a55b": None}}):
+                self.assertEqual(slots.chain("coder", outcomes=bad, rng=random.Random(0)), static, bad)
+
     def test_chain_and_run_use_outcomes_and_env_file_with_online_update(self):
         import random, tempfile
         import slots
