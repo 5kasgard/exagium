@@ -55787,7 +55787,7 @@
    "id": "K288",
    "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -55825,13 +55825,24 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T13:11:42Z",
+     "worker": "worker-49804570630",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "2058b6117907ff65",
-   "work_types_at": "2026-12-16T13:04:19Z"
+   "work_types_at": "2026-12-16T13:04:19Z",
+   "claimed_by": "worker-49804570630",
+   "claimed_at": "2026-12-16T13:11:42Z",
+   "lease_until": "2026-12-16T15:11:42Z"
   },
   {
    "id": "K289",
