@@ -5361,20 +5361,13 @@
     "skill: earned-parts-audit",
     "memory: owner's consolidation plan (carry knowledge, not debt)"
    ],
-   "next": "2026-12-11 INCIDENT and fix: S3's judge prompts included cards from the owner's PRIVATE repos (file paths and top-level names, no secret values) and were pushed to a public branch, sent through review.yml to two free providers, and saved under router-runs/reviews. On the owner's order: branch sweep/p26 deleted; the 25 review runs (and their logs) deleted; router-runs history rewritten without the 25 review folders and force-pushed (e574b64 -> bb95ed7; all 25 commits were the sweep's own). The public record (audit/parts-2026-12) holds public repos only. Not reversible from here: the two providers received the prompts; GitHub may keep the old commits reachable by SHA until its own cleanup (support can purge). RULE from now: nothing from a private repo goes into this public repo, its branches, a workflow log or a third-party model prompt; a sweep reads private repos only in a private workspace and publishes nothing from them.2026-12-11 RESULT S1-S4 (audit/parts-2026-12/ on pilot, public repos only). Two free model families (openrouter nemotron-3.5-super-vl:free, cloudflare gpt-oss-120b) judged 104 open items x top-20 BM25 cards; all 4 known-answer controls picked by both. 71 item-module pairs both chose, 48 modules (public repos). Most reached: polymechania cards.py (6 items: P20, P20a, P20c, P3, P42, P9), polymechania plan.py (4: P20, P20c, P38, P7e), rabbithole portfolio.py (P24, P26c, P42), gnomon checkers.py (P13, P7f, Q100), gnomon ledger.rs (P25, P33, Q89); 33 of 50 kept modules have tests in their own repo. NEXT: S5 a pre-registered port test per kept module, most-reached first; the reverse sweep (modules no item asked for). rabbithole/ir.py (owner's graph=matrix=vector=file recollection) never reached a top 20: kept for P24 by the owner's pointer.2026-12-11 owner: full sweep of all his repos for what could be integrated or tested, by free agents and smart task organisation; he recalls RabbitHole representing graph = matrix = vector = tensor = file. Found: RabbitHole's code is only in product-upload.zip on branch agent/field-product-0.18.0rc3 (main is a README); the closest module is rabbithole/ir.py, an intermediate-representation registry where each representation declares what it preserves and loses, and selection vetoes any loss of a required distinction (not literally adjacency<->tensor). audit/parts-2026-11 never landed, so P26's November read is unverified. PLAN (cheapest first): S1 cards by script (done, 1111 cards: rabbithole 98 modules, gnomon 75, polymechania 672 of which 661 under bench/, mycel 26, axiom 106 js/ts, ottsel-cloud none). S2 candidates by script: BM25 (worker/repo_index.rank_bm25) from each open Forge item to the cards. S3 a free model judges only the top candidates, with known-answer controls; S4 a model of another family checks each kept match; S5 each surviving match becomes an item with its own pre-registered port test. S2 RULE (fixed now): the candidate step is trusted if, with RabbitHole file and module names removed from the item text, the known match is in the top 5 for >=3 of 4 controls (P26a -> tether.py, P26c -> calibration.py or routing.py, P26e -> experiment.py, P26g -> provenance.py); else S3 judges a wider top 20.First read (Claude, 2026-11-19, unverified): gnomon -> P11/P7f/P21 store and recheck; mycel -> a bitmask-nuclei family for Q54, a Horowitz 45 nm energy model for P14, bit-flip fault tests, a parallel jobs.json runner; axiom -> Cloudflare Durable Object alarms + 1-minute cron watchdog at $0 (a scheduler if keeper.yml fails); polymechania -> routing by price and record, cascades, 'copies of one model count as one witness' (its own audits: apparatus large, no task run end to end). Method: one part card per mechanism with its evidence; every claim checked by a separate agent or free model; blind grouping against the Forge's open items; output: carry (knowledge or code, with the test that would earn it), leave, or retest. Free models do the card drafting; Claude integrates. Blind review 44518590882 (gpt-oss-120b, sources stripped): KEEP. Added 2026-11-21 (owner): RabbitHole (5kasgard/Rabbithole; source only in PR #1's product-upload.zip, about 30k lines of Python). First mapping by Claude, unverified: P26a-P26f filed (source ledger, drift, calibration and routing, provenance and revocation, test planner, provider failures); BM25 ported and under test (experiments/retrieval_bm25.py). Interval and dimensional propagation (core.py, field.py) is an analogy to Q54's constraint-propagation family, not a port: numeric intervals, not boolean classifiers.",
+   "next": "[2026-12-16 restart, owner in the claude.ai chat: keep going on the public repos; Axiom excluded (private, read-only, and the 2026-12-11 incident). Approach chosen by data, not by tool: all four public repos clone anonymously (no token): gnomon 629d7e1 (4.8 MB, 17k Python lines, Rust crates, 21 test files), polymechania 7c2741d (6.1 MB, 36k Python lines), mycel 81d0afa (18 MB, mostly data; 2.9k Python lines), RabbitHole: source only in draft PR #1's product-upload.zip (dc6512b; 130 Python files, 29.6k lines, 34 tests). Reading needs no sandbox: an anonymous clone in a no-secret job is free, and it fails closed on any private repo by construction (no credential, so Axiom can't be reached even by mistake). E2B is only worth its cost if running their code needs isolation the runner jail can't give: not shown yet. Steps: K267 pinned sources and the anonymous fetch; K268 their parts indexed into the store so the splitter and coder can see them; then the open ports (P26a, P26c, P26e, P26g) are cut against that index. Nothing from these repos is sent to a third-party model beyond what the item itself needs.] 2026-12-11 INCIDENT and fix: S3's judge prompts included cards from the owner's PRIVATE repos (file paths and top-level names, no secret values) and were pushed to a public branch, sent through review.yml to two free providers, and saved under router-runs/reviews. On the owner's order: branch sweep/p26 deleted; the 25 review runs (and their logs) deleted; router-runs history rewritten without the 25 review folders and force-pushed (e574b64 -> bb95ed7; all 25 commits were the sweep's own). The public record (audit/parts-2026-12) holds public repos only. Not reversible from here: the two providers received the prompts; GitHub may keep the old commits reachable by SHA until its own cleanup (support can purge). RULE from now: nothing from a private repo goes into this public repo, its branches, a workflow log or a third-party model prompt; a sweep reads private repos only in a private workspace and publishes nothing from them.2026-12-11 RESULT S1-S4 (audit/parts-2026-12/ on pilot, public repos only). Two free model families (openrouter nemotron-3.5-super-vl:free, cloudflare gpt-oss-120b) judged 104 open items x top-20 BM25 cards; all 4 known-answer controls picked by both. 71 item-module pairs both chose, 48 modules (public repos). Most reached: polymechania cards.py (6 items: P20, P20a, P20c, P3, P42, P9), polymechania plan.py (4: P20, P20c, P38, P7e), rabbithole portfolio.py (P24, P26c, P42), gnomon checkers.py (P13, P7f, Q100), gnomon ledger.rs (P25, P33, Q89); 33 of 50 kept modules have tests in their own repo. NEXT: S5 a pre-registered port test per kept module, most-reached first; the reverse sweep (modules no item asked for). rabbithole/ir.py (owner's graph=matrix=vector=file recollection) never reached a top 20: kept for P24 by the owner's pointer.2026-12-11 owner: full sweep of all his repos for what could be integrated or tested, by free agent",
    "severity": "minor",
    "status": "open",
    "needs": "free",
    "cost": 0,
    "value": "high",
    "origin": "new",
-   "work_types": {
-    "owner_action": 0.534,
-    "review": 0.352,
-    "already_done": 0.324
-   },
-   "work_types_key": "378dbd15138d1718",
-   "work_types_at": "2026-12-10T20:50:31Z",
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
@@ -54021,6 +54014,82 @@
     "queue P40"
    ],
    "next": "Add load_stats(repo_root) to experiments/coder_register_data.py: read origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does; build the runs list with worker/provenance.py (classify_worker_runs for verified_pass, attribute_run_calls for the accepted filler); split by the run's first queue event before / from 2026-12-12T00:00Z; return {'windows': {'before': credit(...), 'after': credit(...)}, 'n_calls', 'n_runs'}. Test with a monkeypatched loader. Under 60 changed lines."
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "P26",
+   "generated_at": "2026-12-16T09:54:49Z",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue P26",
+    "audit/notes/2026-12-11 incident (private repos)"
+   ],
+   "id": "K267",
+   "title": "P26: pinned public sources and an anonymous, fail-closed fetch (no credentials, so a private repo can't be read)",
+   "code": {
+    "files": [
+     "store/external_sources.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "store/build.py"
+    ],
+    "new": [
+     "store/external_sources.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "store/external_sources.py",
+    "store/test_store.py"
+   ],
+   "next": "Create store/external_sources.py with SOURCES = a list of {name, url, ref, sha} for the four public repos (gnomon 629d7e1, polymechania 7c2741d, mycel 81d0afa on their default branches; RabbitHole refs/pull/1/head dc6512b, whose source is product-upload.zip) and fetch(dest, run=subprocess.run) that clones each at depth 1 with no credential at all: env GIT_TERMINAL_PROMPT=0, GIT_ASKPASS=/bin/true, '-c credential.helper=' and no token in the URL; verifies the checked-out sha equals the pinned one; refuses (raises) on any non-zero git exit, which is what a private or missing repo gives. Tests with a fake run(): the command line carries no credential and the empty helper; an exit 128 (auth needed) raises; a sha mismatch raises. Under 70 lines. Axiom must never appear in SOURCES."
+  },
+  {
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "P26",
+   "generated_at": "2026-12-16T09:54:49Z",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "batch": "B3",
+   "refs": [
+    "queue P26",
+    "audit/notes/2026-12-11 incident (private repos)"
+   ],
+   "id": "K268",
+   "title": "P26: index the pinned public sources' parts into the store so the splitter and coder can find them",
+   "code": {
+    "files": [
+     "store/external_index.py"
+    ],
+    "test": "store/test_store.py",
+    "context": [
+     "store/external_sources.py",
+     "worker/repo_index.py"
+    ],
+    "new": [
+     "store/external_index.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "store/external_index.py",
+    "store/test_store.py"
+   ],
+   "blocked_by": [
+    "K267"
+   ],
+   "next": "Create store/external_index.py: index(root) walks a fetched source tree (for RabbitHole, first unzip product-upload.zip into a temp dir) and returns worker/repo_index.py-style records per Python file: path prefixed with the source name, module docstring's first line, function names with their first docstring line, and test files covering it. Plain text only; no code is run. Test on a tiny fixture tree. Under 70 lines."
   }
  ],
  "batches": [
