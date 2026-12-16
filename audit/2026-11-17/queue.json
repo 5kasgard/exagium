@@ -43844,7 +43844,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "scheduled",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43879,6 +43879,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-16T01:50:07Z",
+     "worker": "expiry",
+     "result": "no experiment result within 8 h",
+     "outcome": "lost",
+     "from": "scheduled",
+     "to": "open"
     }
    ]
   },
