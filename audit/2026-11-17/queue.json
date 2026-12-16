@@ -52803,7 +52803,7 @@
    "id": "K255",
    "title": "Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-15T23:40:03Z",
@@ -52876,16 +52876,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/541",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49688459319",
+     "edits": 4,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "worker": "worker-49688459319",
+     "at": "2026-12-16T01:15:42Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "7b12f20ebdd18104",
-   "work_types_at": "2026-12-15T23:40:13Z",
-   "claimed_by": "worker-49688459319",
-   "claimed_at": "2026-12-16T00:59:07Z",
-   "lease_until": "2026-12-16T02:59:07Z"
+   "work_types_at": "2026-12-15T23:40:13Z"
   }
  ],
  "batches": [
