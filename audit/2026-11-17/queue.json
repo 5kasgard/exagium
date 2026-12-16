@@ -53038,7 +53038,7 @@
    "id": "K257",
    "title": "Run experiment card_routing_replay (P20)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-16T02:41:18Z",
@@ -53060,7 +53060,17 @@
    "blocked_by": [
     "K256"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T02:41:22Z",
+     "worker": "generator-run49703512177",
+     "result": "decision model p=0.101; controls 0.996/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
