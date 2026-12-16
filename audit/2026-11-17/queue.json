@@ -54241,7 +54241,7 @@
    "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P20",
    "generated_at": "2026-12-16T09:56:12Z",
@@ -54357,6 +54357,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T12:07:50Z",
+     "worker": "worker-49792790163",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -54365,7 +54373,10 @@
     "experiment": 0.241
    },
    "work_types_key": "5492a1becf0bcbfe",
-   "work_types_at": "2026-12-16T10:45:18Z"
+   "work_types_at": "2026-12-16T10:45:18Z",
+   "claimed_by": "worker-49792790163",
+   "claimed_at": "2026-12-16T12:07:50Z",
+   "lease_until": "2026-12-16T14:07:50Z"
   },
   {
    "status": "open",
