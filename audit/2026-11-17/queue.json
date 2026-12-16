@@ -58393,7 +58393,7 @@
    "id": "K319",
    "title": "Experiment: how many top arXiv sources yield a results section",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-16T22:04:23Z",
@@ -58424,7 +58424,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-16T22:04:26Z",
+     "worker": "generator-run49916065947",
+     "result": "decision model p=0.867; controls 0.994/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K320",
