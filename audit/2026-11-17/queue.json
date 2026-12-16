@@ -54182,7 +54182,7 @@
    "next": "Create store/external_index.py: index(root) walks a fetched source tree (for RabbitHole, first unzip product-upload.zip into a temp dir) and returns worker/repo_index.py-style records per Python file: path prefixed with the source name, module docstring's first line, function names with their first docstring line, and test files covering it. Plain text only; no code is run. Test on a tiny fixture tree. Under 70 lines."
   },
   {
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "split_from": "P20",
    "generated_at": "2026-12-16T09:56:12Z",
@@ -54242,8 +54242,19 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T10:27:37Z",
+     "worker": "worker-49775004857",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-49775004857",
+   "claimed_at": "2026-12-16T10:27:37Z",
+   "lease_until": "2026-12-16T12:27:37Z"
   },
   {
    "status": "open",
