@@ -54815,7 +54815,7 @@
    "id": "K278",
    "title": "Experiment: replay recorded worker calls, fixed fallback chains vs routing by calibrated success",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -54847,7 +54847,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T10:56:16Z",
+     "worker": "generator-run49779844690",
+     "result": "decision model p=0.246; controls 0.994/0.004",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K279",
