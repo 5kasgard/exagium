@@ -1,0 +1,71 @@
+{
+  "kind": "model-output/author-run deterministic measurement",
+  "source_commit": "44e90d8047fe22d5122878a60342994bd5fa4d6f",
+  "source_blob": "d513128d5d869e8d943e282a4194e4eb67b1ef9f",
+  "source_path": "audit/2026-11-17/queue.json",
+  "plan_commit": "038a79ad14884b0280c08f9bb399437b2e23e336",
+  "plan_blob": "2bece5152c6bb309c11f2a32519ad7396ec38d42",
+  "environment": "ChatGPT code-mode V8; GitHub connector read; no hosted deployment or local snapshot",
+  "synthetic_controls": {
+    "cyclic_graph_and_duplicate_edge": "passed",
+    "duplicate_id_rejected": true
+  },
+  "observed": {
+    "scope": "queue ID/status/prerequisite projection only",
+    "items": 726,
+    "unique_edges": 141,
+    "missing_blocker_ids": 0,
+    "roots": [
+      "P11",
+      "P13",
+      "P20",
+      "P24",
+      "P36",
+      "P40"
+    ],
+    "correctness": {
+      "comparisons": 4383,
+      "all_equal": true
+    },
+    "workloads": {
+      "lookup_queries": 727,
+      "direct_queries": 727,
+      "closure_queries": 6
+    },
+    "representation_bytes": {
+      "rows": 14485,
+      "columns": 13067,
+      "indexes_only": 13395,
+      "columns_plus_indexes": 26462
+    },
+    "operations": {
+      "rows": {
+        "status_reads": 726,
+        "id_comparisons": 264627,
+        "edge_checks": 104110,
+        "index_lookups": 0,
+        "index_entries_read": 0
+      },
+      "columns": {
+        "status_reads": 726,
+        "id_comparisons": 264627,
+        "edge_checks": 104110,
+        "index_lookups": 0,
+        "index_entries_read": 0
+      },
+      "indexed": {
+        "status_reads": 726,
+        "id_comparisons": 0,
+        "edge_checks": 0,
+        "index_lookups": 1466,
+        "index_entries_read": 147
+      },
+      "index_build": {
+        "item_entries": 726,
+        "edge_entries": 141
+      }
+    },
+    "limitations": "File contents, event history, other relation types, concurrency, disk I/O, compression, SQL engines, update/maintenance cost and unknown graph edges are not tested."
+  },
+  "independent_review": "pending"
+}
