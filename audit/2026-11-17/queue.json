@@ -53407,6 +53407,134 @@
    },
    "work_types_key": "52f4e7b3d2623c26",
    "work_types_at": "2026-12-16T04:11:18Z"
+  },
+  {
+   "id": "K260",
+   "title": "Proposer stall (S1-01 SWITCH, 0 front hits in the last 1,000): offline experiment that tells chance, validity collapse, exhaustion and a harder front apart",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "generated_at": "2026-12-16T06:33:43Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "experiments/system_spine_audit.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py with a PLAN string and a rule() fixed before any run (zero LLM calls). Data: the proposals branch results as read by runner/proposals/judge.py (fronts(), rolling_verdict()). Measure in blocks of 500 proposals, in order: valid share, front or beats_bar hits, duplicate share (dup_of set), task mix. Base rate: 13 front entries in 4,694 proposals (judge.py comment), so P(0 hits in 1,000) is about 0.06 by chance alone. Rule: invalid if fewer than 3,000 proposals load. H0 chance: last-1,000 hits are consistent with the earlier rate (one-sided binomial p >= 0.05) -> verdict 'chance'. H1 validity collapse: last-1,000 valid share <= 0.75 x the earlier valid share -> 'validity'. H2 exhaustion: duplicate share in the last 1,000 >= 1.5 x earlier and H1 false -> 'exhaustion'. H3 harder front: hits fell but the share beating the original fixed bar (beats_bar) did not -> 'harder_front'. Report every verdict that holds; 'holds' if exactly one of H1-H3 holds or H0 holds alone, else 'fails' (mixed causes). Unit test with a synthetic results list for each branch.",
+   "refs": [
+    "queue S1-01",
+    "queue P5d",
+    "queue P5e",
+    "runner/proposals/judge.py rolling_verdict",
+    "claude.ai chat 2026-12-16 (whole-pipeline loss count; audit/notes/2026-12-16/)"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K261",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "generated_at": "2026-12-16T06:33:43Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K260 lands; its own rule decides. Act on it: chance -> keep the proposer and record that the 1,000 window cannot detect a stall at this base rate (S1-01 window needs about 2,500 for P<0.001); validity -> fix the prompt/compile path first; exhaustion -> P5e (staged selection) and the agent-harness pilot (P45) come before more one-call proposals; harder_front -> report it as progress and judge the proposer against the fixed bar.",
+   "refs": [
+    "queue K260",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K260"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "R160",
+   "title": "Which open-source coding-agent harnesses report the best published resolve rates with low-cost or open-weight models, and can they run headless in CI?",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "generated_at": "2026-12-16T06:33:43Z",
+   "research": {
+    "question": "Which open-source coding-agent harnesses (e.g. OpenHands, SWE-agent, mini-SWE-agent, Aider, OpenCode, Goose) report the highest resolve rates on SWE-bench Verified or Lite when driven by low-cost or open-weight models, and which run headless in CI with a per-task step or cost cap?",
+    "queries": [
+     "SWE-bench Verified open-weight model agent harness resolve rate",
+     "mini-SWE-agent bash only results open models",
+     "OpenHands CodeAct SWE-bench open model results",
+     "Aider benchmark leaderboard edit format models",
+     "coding agent headless CI GitHub Actions cost cap"
+    ]
+   },
+   "touches": [
+    "research/cards/R160.md"
+   ],
+   "refs": [
+    "queue P45",
+    "claude.ai chat 2026-12-16 (whole-pipeline loss count; audit/notes/2026-12-16/)"
+   ],
+   "next": "Worker job (research): literature card for P45. Why: picks the harness for the agentic-worker pilot from published results instead of spending credit to test candidates (owner rule: published comparisons first).",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "P45",
+   "title": "Agentic worker pilot: does a worker that explores, runs tests and iterates in a sandbox finish product-sized items the single-pass worker cannot?",
+   "kind": "build",
+   "status": "open",
+   "origin": "follow-up",
+   "generated_at": "2026-12-16T06:33:43Z",
+   "touches": [
+    "agent/harness/",
+    "experiments/agentic_worker_pilot.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Measured basis (claude.ai chat 2026-12-16, scripts on queue.json + ledger): of 259 worker code items ever made, 8 touch product code (distill/, compose/, runner/candidates, tasks/), 157 the system's own machinery; 94 open items have no job type and 70 sit in the claude lane (oldest 25 days, incl. P3, P5d, P5e) because 'split tried: not worker-sized'. The single-pass worker (<= 80 lines, one repair round, a fixed file bundle, no test runs) verified 71 of 591 code runs; the product results of 12-14..16 (P12, P19) came from chat agents that explore, run and iterate. judge.py already names the fallback for a stalled proposer: 'SWITCH to an agent harness'. Follow-up of that path and of the loss count, not a new direction. Hypothesis H-A: an agentic harness (chosen by R160) finishes product-sized items that the current worker cannot. Test, rule fixed before any run: pick 4 product items of the P12/P19 kind with a pre-registered experiment gate; run each through (a) the current worker, (b) the harness on a free model, (c) the harness on Haiku 5.5 (about $0.004 per call at the median coder prompt, ledger 2026-12-16), each capped at 40 steps and $0.25. Score only by the item's own experiment gate and the unit check. H-A holds if (b) or (c) passes >= 2 of 4 and (a) passes <= 1; fails if (b) and (c) pass <= 1. Spend beyond free pools is owner-only (spend): (c) runs only with the owner's go-ahead. Executor: needs a keyed workflow path, so a person merges it.",
+   "refs": [
+    "queue R160",
+    "queue P5d",
+    "queue P5e",
+    "runner/proposals/judge.py",
+    "claude.ai chat 2026-12-16 (whole-pipeline loss count; audit/notes/2026-12-16/)"
+   ],
+   "severity": "major",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "R160"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
