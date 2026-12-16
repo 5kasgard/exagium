@@ -57039,6 +57039,41 @@
    },
    "work_types_key": "cb9b756e476cb78e",
    "work_types_at": "2026-12-16T13:07:00Z"
+  },
+  {
+   "id": "K307",
+   "title": "K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K116",
+   "generated_at": "2026-12-16T14:46:46Z",
+   "code": {
+    "files": [
+     "worker/reader_bake.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/reader_bake.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/reader_bake.py, read the qualification test near line 45 (the comparison of each reader's score against the baseline). If a zero baseline lets every reader qualify, add a guard so a reader qualifies only when the baseline is greater than zero and the reader beats it by the existing margin, and change nothing else. In worker/test_worker.py, add a test (in a class for reader_bake) that calls main or the qualification function with a baseline of 0 and a reader with an ordinary score, and asserts that the reader is not qualified. If a expectedFailure marker already sits on a matching test, remove the marker so the test runs normally. Verify that the new test fails on the current code before the change and passes after it, and that python3 -m unittest worker/test_worker.py still passes. If the test already passes on the current code, the finding no longer holds: say so in the note and change no code.",
+   "refs": [
+    "queue K116",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
