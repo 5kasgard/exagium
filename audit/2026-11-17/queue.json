@@ -56121,7 +56121,7 @@
    "id": "K297",
    "title": "Known-answer experiment for Z1-F025: does an HTTP-date Retry-After still parse as 21 seconds?",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K113",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56153,7 +56153,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T13:04:07Z",
+     "worker": "generator-run49802736925",
+     "result": "decision model p=0.040; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K298",
