@@ -58621,6 +58621,41 @@
    },
    "work_types_key": "75b7804eeb12f61b",
    "work_types_at": "2026-12-16T22:04:36Z"
+  },
+  {
+   "id": "K321",
+   "title": "Contract: every experiment's rule() returns {verdict, why}; fix aim_kinds' bare-string rule",
+   "kind": "fix",
+   "status": "open",
+   "value": "high",
+   "batch": "B3",
+   "blocked_by": [],
+   "origin": "follow-up",
+   "filed_at": "2026-12-16T23:22:00Z",
+   "needs": "free",
+   "severity": "major",
+   "cost": 0,
+   "refs": [
+    "experiment run 49896624391 (aim_kinds: rule gave no valid verdict: holds)",
+    "PR #585",
+    "experiments/run_one.py VERDICTS"
+   ],
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/test_experiments.py"
+   ],
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "next": "experiments/run_one.py accepts only a dict {verdict in (holds, fails, invalid), why: str} from rule(). K310's aim_kinds.rule returns bare strings ('holds'/'invalid'), so its run 49896624391 was recorded invalid; K202 returned 'H1' the same way. The item specs told the coder to return a string. Change experiments/aim_kinds.py's rule to return {'verdict': ..., 'why': <one line>} for each case. In experiments/test_experiments.py add a test that, for every experiments/*.py except run_one.py, every return statement inside rule() is a dict literal with a 'verdict' key (checked with ast), so a string-returning rule fails the suite. The new test must fail on the current aim_kinds.py and pass after the fix."
   }
  ],
  "batches": [

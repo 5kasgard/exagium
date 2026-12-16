@@ -186,6 +186,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K277 | None | K312 | B3 | experiments/test_experiments.py |
 | K277 | None | K314 | B3 | experiments/test_experiments.py |
 | K277 | None | K319 | B7 | experiments/test_experiments.py |
+| K277 | None | K321 | B3 | experiments/test_experiments.py |
 | K282 | B3 | K307 | None | worker/test_worker.py |
 | K288 | B3 | K307 | None | worker/test_worker.py |
 | K289 | B3 | K307 | None | worker/test_worker.py |
@@ -197,6 +198,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K308 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K312 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K314 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K319 | B7 | K321 | B3 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -213,9 +215,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K321 | B3 |  | major | high | fix | Contract: every experiment's rule() returns {verdict, why}; fix aim_kinds' bare-string rule | experiments/run_one.py accepts only a dict {verdict in (holds, fails, invalid), why: str} from rule(). K310's aim_kinds.rule returns bare strings ('holds'/'invalid'), so its run 49896624391 was recorded invalid; K202 returned 'H1' the same way. The item specs told the coder to return a string. Change experiments/aim_kinds.py's rule to return {'verdict': ..., 'why': <one line>} for each case. In experiments/test_experiments.py add a test that, for every experiments/*.py except run_one.py, every return statement inside rule() is a dict literal with a 'verdict' key (checked with ast), so a string-returning rule fails the suite. The new test must fail on the current aim_kinds.py and pass after the fix. | experiment run 49896624391 (aim_kinds: rule gave no valid verdict: holds); PR #585; experiments/run_one.py VERDICTS |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
