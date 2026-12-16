@@ -102,26 +102,22 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26a | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26c | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26e | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26g | B3 | K258 | None | experiments/resplit_tried.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -292,11 +288,10 @@ No open item has a job a worker can claim.
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (5)
+## Escalated (a check failed; the next tier takes it) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K258 | None | 1 | minor | high | fix | Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items | Create experiments/resplit_tried.py with PLAN: over the queue file that worker/backlog.py loads, take the items parked with a last parking run that moved them to 'resplit' (54 expected). For each, record whether it carries split_tried (set by split.mark_tried), and whether any sub-items exist that were filed from it (its pieces). run() returns a JSON-able dict with the counts: resplit_total, with_split_tried, with_pieces, and the ids of items with split_tried but no pieces. rule(result) returns 'invalid' if resplit_total is not 54 or the queue could not be read, 'holds' if every resplit item has either pieces or split_tried recorded (so each can be reopened or closed by that record), and 'fails' otherwise, with the count of unexplained items in 'why'. Test in experiments/test_experiments.py: rule() on a hand-built result returns 'holds' when all items are covered, 'fails' when one has neither field, and 'invalid' when resplit_total is 53. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q86; worker/split.py |
 | Q97 |  | 1 | none | medium | test | Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens. | Q94; Q96 |
 | K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
@@ -317,10 +312,11 @@ No open item has a job a worker can claim.
 |---|---|---|---|---|---|---|---|---|
 | K202 |  |  | none | medium | test | Run anomaly_scale (K201's experiment) and act on its fixed rule | Experiment item: dispatch_experiments.py starts experiments/anomaly_scale.py once K201 is done and the module is on main. Kept apart from K201 because a merged code item closes as done, and a done item is never dispatched (K199 needed a hand decide_open on 2026-12-10). Act on the verdict: H1 -> change tasks/anomaly.py sizes by the answer s and rebuild the card (tasks/build.py --only anomaly), then rerun anomaly_baseline; H2 -> restrict positions likewise; neither -> record the null result on P3. | K201 |
 
-## Parked (64)
+## Parked (65)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K258 | None | 1 | minor | high | fix | Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items | Create experiments/resplit_tried.py with PLAN: over the queue file that worker/backlog.py loads, take the items parked with a last parking run that moved them to 'resplit' (54 expected). For each, record whether it carries split_tried (set by split.mark_tried), and whether any sub-items exist that were filed from it (its pieces). run() returns a JSON-able dict with the counts: resplit_total, with_split_tried, with_pieces, and the ids of items with split_tried but no pieces. rule(result) returns 'invalid' if resplit_total is not 54 or the queue could not be read, 'holds' if every resplit item has either pieces or split_tried recorded (so each can be reopened or closed by that record), and 'fails' otherwise, with the count of unexplained items in 'why'. Test in experiments/test_experiments.py: rule() on a hand-built result returns 'holds' when all items are covered, 'fails' when one has neither field, and 'invalid' when resplit_total is 53. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q86; worker/split.py |
 | S1-04 | B3 | 1 | minor | high | fix | Tier: every queue event through queue_ops.event, with the run id in the actor (S1-F008) | _redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. PR #544 (head e467b1871, green unit/workflow-audit run 49722195432) adds tier._actor() (-run<GITHUB_RUN_ID>), Q.event() redo logging in _redo_with_reason/retry_code/redo, and TierSpineEvents tests; awaiting owner review/merge. | audit/findings/register.jsonl S1-F008 |
 | K167 | B3 | 1 | minor | medium | fix | Experiment: does domain credibility beat source kind for kept claims? | Create experiments/source_domain_credibility.py with PLAN text: from the research runs in the worker-runs artifacts, score each source domain by kept/offered claims (worker/source_ledger.py score) using only runs dated before a fixed cut date; predict whether each claim after the cut is kept; compare AUC of the domain score against AUC of source kind alone (paper/forum/Q&A). Pass rule, fixed before running: the domain score must beat kind by at least 0.05 AUC. run() returns {auc_kind, auc_domain, n_claims, n_domains} (or {'missing': true} if no run artifacts are readable); rule(result) returns 'invalid' when missing or n_claims is under 50, 'holds' when auc_domain - auc_kind >= 0.05, else 'fails' with the numbers as why. Add to experiments/test_experiments.py: rule({'missing': True}) is 'invalid', and rule with auc_domain 0.70 vs auc_kind 0.62 on 200 claims is 'fails' (difference under 0.05). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P26a; worker/split.py |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
