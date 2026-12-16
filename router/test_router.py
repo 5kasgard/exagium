@@ -599,6 +599,36 @@ class SlotsPaidReservation(unittest.TestCase):
         eng.anthropic_call.assert_called_once_with("claude-haiku-5-5", "p", max_tokens=12000)
 
 
+class SlotsCircuitBreaker(unittest.TestCase):
+    """Outcomes copied from worker run 49759999124's router_outcomes.json (2026-12-16): both paid OpenRouter fillers
+    had only API failures (403, credit spent) yet were tried before Haiku."""
+    OUT = {"coder": {
+        "anthropic:claude-haiku-5-5": {"api_passes": 0.83, "api_fails": 1.0, "passes": 0.0, "fails": 0.93, "usd_per_call": 0.01},
+        "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {"api_passes": 7.34, "api_fails": 0.96, "passes": 0.0, "fails": 8.18},
+        "openrouter_paid:deepseek/deepseek-v4.1-flash-1017": {"api_passes": 0.0, "api_fails": 6.11, "passes": 0.0, "fails": 0.1},
+        "openrouter_paid:z-ai/glm-5.3-flash": {"api_passes": 0.0, "api_fails": 2.12, "passes": 0.0, "fails": 0.0}}}
+    ENV = {"PAID_FALLBACK": "1", "ROUTER_PAID_CALLS": "openrouter_paid:3,anthropic:3", "CLAUDE_API_KEY": "k"}
+
+    def test_dead_pools_go_last_unless_probed(self):
+        import random
+        import slots
+        with mock.patch.dict(os.environ, self.ENV):
+            probes = 0
+            for seed in range(200):
+                c = slots.chain("coder", outcomes=self.OUT, rng=random.Random(seed))
+                live = [f for f in c if f[0] != "openrouter_paid"]
+                self.assertEqual(len(c), 4)
+                if c[:2] != live:   # a dead pool ahead of a live one: only on a probe
+                    probes += 1
+            self.assertLess(probes, 60)   # each of 2 dead pools is probed about 1 time in 10
+
+    def test_live_pool_with_failures_is_not_tripped(self):
+        import random
+        import slots
+        rec = {"coder": {"nvidia:nvidia/nemotron-3-ultra-550b-a55b": {"api_passes": 1.0, "api_fails": 9.0}}}
+        self.assertFalse(slots._tripped("coder", ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"), rec, random.Random(0)))
+
+
 class SlotsSelectorIntegration(unittest.TestCase):
     def test_bad_shaped_outcomes_fall_back_to_static_order(self):
         """Valid JSON of the wrong shape (PR #544 review) falls back to the static fillers instead of crashing a draft."""
