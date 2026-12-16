@@ -53157,7 +53157,7 @@
    "id": "K258",
    "title": "Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53252,6 +53252,14 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #543 not merged: model verdict: reject; model: The run() selection uses `any()` over all runs rather than checking the item's last parking run as specified, and it reads queue.json directly instead of through the loader in worker/backlog.py, with an unrequested QUEUE_JSON env override and an unused queue_ops im"
+    },
+    {
+     "at": "2026-12-16T04:49:04Z",
+     "worker": "worker-49721231928",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -53260,7 +53268,10 @@
     "code_change": 0.409
    },
    "work_types_key": "c8cabc398c41c40a",
-   "work_types_at": "2026-12-16T04:38:36Z"
+   "work_types_at": "2026-12-16T04:38:36Z",
+   "claimed_by": "worker-49721231928",
+   "claimed_at": "2026-12-16T04:49:04Z",
+   "lease_until": "2026-12-16T06:49:04Z"
   },
   {
    "id": "K259",
