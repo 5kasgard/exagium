@@ -11,6 +11,7 @@ import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
 import aim_rule as AR  # noqa: E402
+import proposer_board as PB  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -2983,6 +2984,34 @@ class TierSpineEvents(unittest.TestCase):
             C.draft(d)
         chain_m.assert_called_once_with("coder")
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
+
+
+
+
+class ProposerBoard(unittest.TestCase):
+    """K300: pure proposer-board counts with design dedupe by hash."""
+
+    def test_identical_rows_count_as_one_unique(self):
+        designs = [
+            {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+            {"train": b"train1", "infer": b"infer1", "valid": False, "beat_label_linear": False},
+        ]
+        result = PB.board(designs)
+        self.assertEqual(result["proposals"], 2)
+        self.assertEqual(result["unique"], 1)
+        self.assertEqual(result["valid"], 1)
+        self.assertEqual(result["beat_label_linear"], 1)
+
+    def test_non_identical_row_counted_separately(self):
+        designs = [
+            {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+            {"train": b"train2", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+        ]
+        result = PB.board(designs)
+        self.assertEqual(result["proposals"], 2)
+        self.assertEqual(result["unique"], 2)
+        self.assertEqual(result["valid"], 2)
+        self.assertEqual(result["beat_label_linear"], 2)
 
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
