@@ -56905,7 +56905,7 @@
    "id": "K304",
    "title": "K116b: fix the zero-baseline qualification in worker/reader_bake.py and drop the expectedFailure marker",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56937,7 +56937,17 @@
     "code_change": 0.993
    },
    "work_types_key": "d50fdf1b7816b0d9",
-   "work_types_at": "2026-12-16T13:07:00Z"
+   "work_types_at": "2026-12-16T13:07:00Z",
+   "runs": [
+    {
+     "at": "2026-12-16T14:46:27Z",
+     "worker": "generator-run49823478632",
+     "result": "decision model p=0.336; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K305",
