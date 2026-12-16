@@ -2756,51 +2756,69 @@ class SplitLane(unittest.TestCase):
 
 class GoalCompletion(unittest.TestCase):
     """2026-12-16: nothing but a person or a chat ever closed a goal, so its dependents stayed blocked. The splitter may
-    now say a goal's sub-items achieved it; a decision model of another family must agree with both controls right, and at
-    least one sub-item must be verified (provenance.classify_closure)."""
+    now say a goal's sub-items achieved it; a decision model of another family, shown EVERY sub-item with its state and the
+    full next step, must say yes with three known-answer controls right (done: yes; nothing merged: no; partly done: no),
+    and at least one sub-item must be verified (provenance.classify_closure)."""
 
-    def _queue(self, child):
+    def _queue(self, *children):
         return {"items": [
             {"id": "P901", "title": "Count closures", "kind": "build", "status": "open", "value": "high", "batch": "B3",
              "blocked_by": [], "touches": ["worker/digest.py"], "split_tried": "2026-12-01T00:00:00Z",
-             "next": "Add count_closed(items) to worker/digest.py with a test."},
-            child,
+             "next": "Add count_closed(items) to worker/digest.py with a test." + " Pass rule: X." * 80},
+            *children,
             {"id": "K903", "title": "Use it", "kind": "test", "status": "open", "blocked_by": ["P901"], "touches": ["x"]}]}
 
-    def _run(self, q, ps):
+    def _run(self, q, ps, seen=None):
         import split
         from unittest import mock
         reply = json.dumps({"subitems": [], "achieved": True, "why": "K902 added it with its test"})
+        def decide(pairs):
+            if seen is not None:
+                seen.extend(pairs)
+            if isinstance(ps, Exception):
+                raise ps
+            return ps[:len(pairs)], None
+        tried = []
         with tempfile.TemporaryDirectory() as out, \
              mock.patch.object(split.Q, "sync"), \
              mock.patch.object(split.Q, "load", side_effect=lambda _wt: q), \
              mock.patch.object(split.Q, "save"), \
              mock.patch.object(split.Q, "commit_push", return_value=True), \
+             mock.patch.object(split, "mark_tried", side_effect=lambda _wt, ids: tried.extend(ids)), \
              mock.patch.object(split, "repo_files", return_value=({"worker/digest.py": 40}, ["worker/test_worker.py"])):
-            split.run(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))), out,
-                      ask=lambda _p: reply, decide_fn=lambda pairs: (ps[:len(pairs)], None))
-        return {i["id"]: i for i in q["items"]}
+            split.run(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))), out, ask=lambda _p: reply, decide_fn=decide)
+        return {i["id"]: i for i in q["items"]}, tried
 
     MERGED = {"id": "K902", "title": "Add count_closed", "status": "done", "split_from": "P901", "where": "merged PR #1",
               "runs": [{"at": "2026-12-15T00:00:00Z", "worker": "tier-x", "outcome": "confirm", "from": "review", "to": "done",
                         "result": "merged PR #1"}]}
+    FAILED = {"id": "K904", "title": "Add count_open", "status": "parked", "split_from": "P901",
+              "runs": [{"at": "2026-12-15T01:00:00Z", "worker": "tier-x", "outcome": "resplit", "result": "no accepted edit"}]}
 
-    def test_goal_closed_when_gate_agrees_and_a_subitem_is_verified(self):
-        by = self._run(self._queue(dict(self.MERGED)), [0.99, 0.01, 0.9])
-        self.assertEqual(by["P901"]["status"], "done")
-        self.assertEqual(by["P901"]["runs"][-1]["outcome"], "achieved")
+    def test_goal_closed_when_judge_agrees_with_three_controls_right(self):
+        by, tried = self._run(self._queue(dict(self.MERGED)), [0.99, 0.01, 0.01, 0.9])
+        self.assertEqual((by["P901"]["status"], by["P901"]["runs"][-1]["outcome"]), ("done", "achieved"))
         import provenance as P
         self.assertEqual(P.classify_closure(by["P901"]), "achieved")   # never counted as verified work of its own
+        self.assertNotIn("P901", tried)
 
-    def test_goal_stays_open_when_controls_fail_or_gate_says_no(self):
-        for ps in ([0.2, 0.01, 0.9], [0.99, 0.01, 0.3]):
-            by = self._run(self._queue(dict(self.MERGED)), ps)
+    def test_judge_sees_failed_siblings_and_the_full_next_step(self):
+        seen = []
+        self._run(self._queue(dict(self.MERGED), dict(self.FAILED)), [0.99, 0.01, 0.01, 0.2], seen)
+        outcomes, _title, nxt = seen[-1]
+        self.assertIn("K904 [parked]", outcomes)
+        self.assertGreater(len(nxt), 600)
+
+    def test_no_closure_on_a_wrong_control_a_no_or_a_broken_judge_and_the_goal_waits(self):
+        for ps in ([0.2, 0.01, 0.01, 0.9], [0.99, 0.01, 0.8, 0.9], [0.99, 0.01, 0.01, 0.3], RuntimeError("down")):
+            by, tried = self._run(self._queue(dict(self.MERGED)), ps)
             self.assertEqual(by["P901"]["status"], "open", ps)
+            self.assertIn("P901", tried, ps)   # not re-asked every run; a new sub-item outcome reopens it
 
     def test_claim_without_a_verified_subitem_is_not_evidence(self):
         drained = dict(self.MERGED, where=None, runs=[{"at": "2026-12-15T00:00:00Z", "worker": "drain-script", "outcome": "decide_done",
                                                        "from": "parked", "to": "done", "result": "closed by rule: failed sub-item"}])
-        by = self._run(self._queue(drained), [0.99, 0.01, 0.9])
+        by, _ = self._run(self._queue(drained), [0.99, 0.01, 0.01, 0.9])
         self.assertEqual(by["P901"]["status"], "open")
 
 

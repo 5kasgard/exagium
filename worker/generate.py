@@ -129,9 +129,9 @@ ASK_RESEARCH = ("Pair {k}: would published research that answers its QUESTION di
                 "Off-topic, too vague to search, or about something the item does not need: no.")
 
 
-def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION"):
+def decide(pairs, calls, ask=ASK_RESEARCH, label="QUESTION", next_len=600):
     """One Decisions API request: one yes/no question per (candidate, item title, item next) pair. Returns p per pair."""
-    state = "\n\n".join(f"PAIR {k}:\n{label}: {qq}\nITEM: {t}\nNEXT STEP: {nx[:600]}" for k, (qq, t, nx) in enumerate(pairs))
+    state = "\n\n".join(f"PAIR {k}:\n{label}: {qq}\nITEM: {t}\nNEXT STEP: {nx[:next_len]}" for k, (qq, t, nx) in enumerate(pairs))
     body = {"model": DECIDER, "state": state,
             "questions": {f"p{k}": {"type": "noul", "instructions": ask.format(k=k)} for k in range(len(pairs))}}
     req = urllib.request.Request("https://openrouter.ai/api/alpha/decisions", data=json.dumps(body).encode(), method="POST",
