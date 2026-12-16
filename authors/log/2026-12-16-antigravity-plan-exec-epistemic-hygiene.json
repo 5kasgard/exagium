@@ -1,0 +1,73 @@
+{
+  "id": "2026-12-16-antigravity-plan-exec-epistemic-hygiene",
+  "started_at": "2026-12-16T02:48:40Z",
+  "finished_at": "2026-12-16T05:05:11Z",
+  "harness": "Antigravity",
+  "session_ref": "232f3655-b972-4407-bd42-1c9c214f40f7",
+  "context_segment": "epistemic-hygiene",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "Landed PR #542 (b40b3451a) fixing closure taxonomy, strict causal attribution (claim_checker vs reader, ambiguous dual-coder exclusion), factorized partial-feedback dTS recovery, slot persistence, drain/pr_sync run-ID stamping, and post-cutover spine gating; verified all 3 live experiment.yml audits hold on main (49716668553, 49716676666, 49716686039); opened separate green owner-review guard PR #544 (e467b1871, run 49722195432).",
+  "participants": [
+    {
+      "author": "author:antigravity-plan-exec",
+      "role": "integrator",
+      "targets": [
+        "router/selector.py",
+        "router/slots.py",
+        "worker/provenance.py",
+        "worker/flowmap.py",
+        "worker/spine.py",
+        "worker/drain.py",
+        "worker/pr_sync.py",
+        "worker/research_job.py",
+        "worker/ledger.py",
+        "worker/note.py",
+        "worker/split.py",
+        "worker/digest.py",
+        "fabric/dash/snapshot.py",
+        "audit/periodic/indicators.py",
+        "store/build.py",
+        "experiments/epistemic_hygiene_audit.py",
+        "worker/tier.py",
+        "worker/code_job.py",
+        "worker/doc_job.py",
+        "worker/dispatch_experiments.py",
+        ".github/workflows/worker.yml",
+        ".github/workflows/experiment.yml",
+        "README.md"
+      ]
+    }
+  ],
+  "commits": [
+    "b40b3451ad975fb92c6ebefe63233c556d472e0c",
+    "0faeb07c6de1ea013f368058cb99b924d6954310",
+    "e467b187122e628fb5a0ca3bcfc8b4901469b890"
+  ],
+  "files": [
+    "router/selector.py",
+    "router/slots.py",
+    "worker/provenance.py",
+    "worker/flowmap.py",
+    "worker/spine.py",
+    "worker/drain.py",
+    "worker/pr_sync.py",
+    "worker/research_job.py",
+    "worker/ledger.py",
+    "worker/note.py",
+    "worker/split.py",
+    "worker/digest.py",
+    "fabric/dash/snapshot.py",
+    "audit/periodic/indicators.py",
+    "store/build.py",
+    "experiments/epistemic_hygiene_audit.py",
+    "worker/tier.py",
+    "worker/code_job.py",
+    "worker/doc_job.py",
+    "worker/dispatch_experiments.py",
+    ".github/workflows/worker.yml",
+    ".github/workflows/experiment.yml",
+    "README.md",
+    "authors/log/2026-12-16-antigravity-plan-exec-epistemic-hygiene.json"
+  ]
+}
