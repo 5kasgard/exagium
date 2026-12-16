@@ -57663,7 +57663,7 @@
    "id": "K316",
    "title": "Shadow scheduler: pure share of slots met within tolerance",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57707,11 +57707,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/568",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49862205732",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-49862205732",
+     "at": "2026-12-16T17:49:10Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-49862205732",
-   "claimed_at": "2026-12-16T17:41:36Z",
-   "lease_until": "2026-12-16T19:41:36Z"
+   ]
   },
   {
    "id": "K317",
