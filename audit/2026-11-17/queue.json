@@ -54863,7 +54863,7 @@
    "id": "K279",
    "title": "Run experiment calibrated_route_replay (P26c)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -54885,7 +54885,17 @@
    "blocked_by": [
     "K278"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T10:56:25Z",
+     "worker": "generator-run49779844690",
+     "result": "decision model p=0.246; controls 0.994/0.004",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K280",
