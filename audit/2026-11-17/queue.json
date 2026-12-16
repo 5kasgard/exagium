@@ -58388,6 +58388,71 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K319",
+   "title": "Experiment: how many top arXiv sources yield a results section",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-16T22:04:23Z",
+   "code": {
+    "files": [
+     "experiments/fulltext_yield.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/fulltext.py"
+    ],
+    "new": [
+     "experiments/fulltext_yield.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/fulltext_yield.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "PLAN: take a fixed list of about 30 arXiv ids from a stored query pool (hard-coded in the file, so the run needs no secrets), fetch each arXiv HTML page with the helper in worker/fulltext.py, and count how many yield a non-empty results section and how many results-section characters they carry. run() returns those counts and the median section length as JSON. rule(result) returns 'holds' when at least 60% of papers yield a results section with at least 500 characters, 'fails' when fewer do, and 'invalid' when fewer than 20 papers were fetched. Test in experiments/test_experiments.py: rule() returns each of the three verdicts for hand-made result dicts, and run() works with the fetch stubbed.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K320",
+   "title": "Run experiment fulltext_yield (P7f)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-16T22:04:23Z",
+   "experiment": {
+    "name": "fulltext_yield"
+   },
+   "touches": [
+    "router-runs:experiments/fulltext_yield/"
+   ],
+   "next": "Runs experiments/fulltext_yield.py once K319 lands; its own rule decides.",
+   "refs": [
+    "queue K319",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K319"
+   ],
+   "batch": "B7"
   }
  ],
  "batches": [
