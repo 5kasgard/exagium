@@ -57691,7 +57691,7 @@
    "id": "K311",
    "title": "Run experiment aim_kinds (P42)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57722,6 +57722,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T20:25:11Z",
+     "worker": "experiment-dispatch-run49895348254",
+     "result": "experiment aim_kinds started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
