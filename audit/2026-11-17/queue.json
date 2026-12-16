@@ -5368,7 +5368,13 @@
    "cost": 0,
    "value": "high",
    "origin": "new",
-   "aged_from": "2026-11-25T22:00:00Z"
+   "aged_from": "2026-11-25T22:00:00Z",
+   "work_types": {
+    "review": 0.929,
+    "analysis": 0.38
+   },
+   "work_types_key": "ef71e8fb44ba6bfd",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "P27",
@@ -53951,12 +53957,10 @@
    ],
    "next": "In experiments/coder_register.py (K264, K266 landed), add a small wilson(k, n) (95%) and a pure decide(stats), call decide() per window at the end of run(), and replace rule(r) and PLAN with the rule below. decide(), rule fixed here and labelled a starting hypothesis (thresholds are priors to tune; hysteresis later): 'no_data' if calls == 0 (reverse: first 10 calls); 'unavailable' if calls >= 10 and api_ok/calls < 0.2 (reverse: api_ok >= 0.5 over 10 calls); 'explore' if runs < 20; 'prune_candidate' if both costs are known and its pass interval's upper bound is below another usable option's lower bound at equal or lower cost (a missing cost never prunes); else 'use'. Each decision carries its reversal string. rule(r): invalid if windows 'before' and 'after' are missing or n_runs < 100; holds only if the exact counts measured on 2026-12-16 are reproduced (before: 258 code runs, 34 verified, 32 of those runs used openrouter_paid:deepseek/deepseek-v4.1-flash-1017; after: 59 runs, 1 verified; deepseek 'unavailable' after; anthropic:claude-haiku-5-5 'no_data' or 'explore'), else fails. Per-filler credit by accepted draft (K264) may give fewer than 32 for deepseek: report both counts with why. Tests with hand-made dicts: each decide() branch incl. missing cost, rule() for each verdict. Under 70 lines. [2026-12-16 10:15Z, Claude chat: re-cut again. The 09:44 attempt's draft was clean and approved, then the repo's contract test failed (experiments/test_experiments.py requires PLAN, run() and rule() in every experiments/*.py; run 49767072761): my spec asked for a helper module there without them. All three slices now edit one experiment file in turn.]",
    "work_types": {
-    "code_change": 0.95,
-    "analysis": 0.64,
-    "experiment": 0.466
+    "code_change": 0.99
    },
-   "work_types_key": "617267323c200b0f",
-   "work_types_at": "2026-12-16T08:08:43Z"
+   "work_types_key": "ff0165edf97e2c09",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "kind": "test",
@@ -54029,7 +54033,12 @@
    "refs": [
     "queue K260"
    ],
-   "next": "Add to experiments/proposer_stall.py: per block the duplicate share (dup_of set) and the share beating the original fixed bar; extend rule(): 'exhaustion' if the last-1,000 duplicate share >= 1.5 x earlier and 'validity' does not hold; 'harder_front' if hits fell but the fixed-bar share did not. One synthetic test per new verdict. Under 60 changed lines."
+   "next": "Add to experiments/proposer_stall.py: per block the duplicate share (dup_of set) and the share beating the original fixed bar; extend rule(): 'exhaustion' if the last-1,000 duplicate share >= 1.5 x earlier and 'validity' does not hold; 'harder_front' if hits fell but the fixed-bar share did not. One synthetic test per new verdict. Under 60 changed lines.",
+   "work_types": {
+    "code_change": 0.989
+   },
+   "work_types_key": "ad9333b285d79f9a",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "kind": "fix",
@@ -54069,7 +54078,13 @@
     "queue K264",
     "queue P40"
    ],
-   "next": "In experiments/coder_register.py, replace run() with: read origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does; build the runs list with worker/provenance.py (classify_worker_runs for verified_pass; the accepted filler from attribute_run_calls); split by the run's first queue event before / from 2026-12-12T00:00Z; return {'windows': {'before': credit(...), 'after': credit(...)}, 'n_calls', 'n_runs'}. Test with a monkeypatched loader. Leave rule() as it is. Under 60 changed lines. [2026-12-16 10:15Z, Claude chat: re-cut again. The 09:44 attempt's draft was clean and approved, then the repo's contract test failed (experiments/test_experiments.py requires PLAN, run() and rule() in every experiments/*.py; run 49767072761): my spec asked for a helper module there without them. All three slices now edit one experiment file in turn.]"
+   "next": "In experiments/coder_register.py, replace run() with: read origin/worker-runs:ledger/calls.jsonl and origin/pilot/lgn-20261115:audit/2026-11-17/queue.json the way experiments/system_spine_audit.py does; build the runs list with worker/provenance.py (classify_worker_runs for verified_pass; the accepted filler from attribute_run_calls); split by the run's first queue event before / from 2026-12-12T00:00Z; return {'windows': {'before': credit(...), 'after': credit(...)}, 'n_calls', 'n_runs'}. Test with a monkeypatched loader. Leave rule() as it is. Under 60 changed lines. [2026-12-16 10:15Z, Claude chat: re-cut again. The 09:44 attempt's draft was clean and approved, then the repo's contract test failed (experiments/test_experiments.py requires PLAN, run() and rule() in every experiments/*.py; run 49767072761): my spec asked for a helper module there without them. All three slices now edit one experiment file in turn.]",
+   "work_types": {
+    "code_change": 0.992,
+    "analysis": 0.763
+   },
+   "work_types_key": "86178548a6b779ba",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "kind": "fix",
@@ -54140,7 +54155,13 @@
      "from": "review",
      "to": "review"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.99,
+    "data": 0.204
+   },
+   "work_types_key": "f6de072e04d684f7",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "kind": "fix",
@@ -54180,7 +54201,12 @@
    "blocked_by": [
     "K267"
    ],
-   "next": "Create store/external_index.py: index(root) walks a fetched source tree (for RabbitHole, first unzip product-upload.zip into a temp dir) and returns worker/repo_index.py-style records per Python file: path prefixed with the source name, module docstring's first line, function names with their first docstring line, and test files covering it. Plain text only; no code is run. Test on a tiny fixture tree. Under 70 lines."
+   "next": "Create store/external_index.py: index(root) walks a fetched source tree (for RabbitHole, first unzip product-upload.zip into a temp dir) and returns worker/repo_index.py-style records per Python file: path prefixed with the source name, module docstring's first line, function names with their first docstring line, and test files covering it. Plain text only; no code is run. Test on a tiny fixture tree. Under 70 lines.",
+   "work_types": {
+    "code_change": 0.989
+   },
+   "work_types_key": "461b948d55fbef17",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "status": "review",
@@ -54269,7 +54295,14 @@
      "from": "in progress",
      "to": "review"
     }
-   ]
+   ],
+   "work_types": {
+    "analysis": 0.923,
+    "code_change": 0.885,
+    "experiment": 0.241
+   },
+   "work_types_key": "5492a1becf0bcbfe",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "status": "open",
@@ -54296,7 +54329,13 @@
    "blocked_by": [
     "K269"
    ],
-   "next": "Runs experiments/budget_shares.py once K269 lands; its own rule decides. holds -> write its shares to ledger/budget.json on worker-runs with the run id in _why (a data change, no code); fails -> keep the status-quo shares and record why."
+   "next": "Runs experiments/budget_shares.py once K269 lands; its own rule decides. holds -> write its shares to ledger/budget.json on worker-runs with the run id in _why (a data change, no code); fails -> keep the status-quo shares and record why.",
+   "work_types": {
+    "experiment": 0.793,
+    "analysis": 0.72
+   },
+   "work_types_key": "2c01b11107e151d6",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "R161",
@@ -54339,7 +54378,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.993
+   },
+   "work_types_key": "f87d53135c3b55f3",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "K271",
@@ -54386,7 +54430,14 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "experiment": 0.978,
+    "analysis": 0.956,
+    "code_change": 0.649
+   },
+   "work_types_key": "52ee5a6df44ac808",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "K272",
@@ -54424,7 +54475,14 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "experiment": 0.981,
+    "analysis": 0.768,
+    "held": 0.211
+   },
+   "work_types_key": "149b065d02032c8b",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "K273",
@@ -54472,7 +54530,14 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "experiment": 0.971,
+    "analysis": 0.961,
+    "code_change": 0.432
+   },
+   "work_types_key": "a332b1a7064f5733",
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "id": "K274",
