@@ -52911,7 +52911,7 @@
    "id": "R159",
    "title": "What anomaly magnitude scaling factor s and positional constraints do published experiments report as improving detection over a baseline?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K202",
    "generated_at": "2026-12-16T01:50:50Z",
@@ -52938,7 +52938,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T01:50:52Z",
+     "worker": "generator-run49696132197",
+     "result": "decision model p=0.881; controls 0.990/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
