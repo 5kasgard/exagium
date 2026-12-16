@@ -53640,7 +53640,7 @@
   },
   {
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -53707,11 +53707,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49749607183",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49749607183",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49749607183",
+     "at": "2026-12-16T08:12:53Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
-   "claimed_by": "worker-49749607183",
-   "claimed_at": "2026-12-16T08:04:49Z",
-   "lease_until": "2026-12-16T10:04:49Z",
    "work_types": {
     "code_change": 0.973,
     "analysis": 0.669
