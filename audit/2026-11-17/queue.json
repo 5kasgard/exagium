@@ -52803,7 +52803,7 @@
    "id": "K255",
    "title": "Q86 step 2 (part 1): backlog.py reads a parked_reason field, falling back to the old result-string parse",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-15T23:40:03Z",
@@ -52868,13 +52868,24 @@
      "worker": "tier-claude-haiku-5-5",
      "outcome": "redo",
      "result": "tier: one retry with the rejection reason in the next step: no accepted edit"
+    },
+    {
+     "at": "2026-12-16T00:59:07Z",
+     "worker": "worker-49688459319",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "7b12f20ebdd18104",
-   "work_types_at": "2026-12-15T23:40:13Z"
+   "work_types_at": "2026-12-15T23:40:13Z",
+   "claimed_by": "worker-49688459319",
+   "claimed_at": "2026-12-16T00:59:07Z",
+   "lease_until": "2026-12-16T02:59:07Z"
   }
  ],
  "batches": [
