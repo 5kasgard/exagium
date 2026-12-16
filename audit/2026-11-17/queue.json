@@ -53415,7 +53415,7 @@
    "id": "K260",
    "title": "Proposer stall (S1-01 SWITCH, 0 front hits in the last 1,000): offline experiment that tells chance, validity collapse, exhaustion and a harder front apart",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "code": {
@@ -53552,6 +53552,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T10:17:52Z",
+     "worker": "tier-claude-haiku-5-5-run49773083463",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
