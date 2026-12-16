@@ -54340,6 +54340,208 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K271",
+   "title": "P20e: pre-registered lanes-and-routing test harness (experiment)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20e",
+   "generated_at": "2026-12-16T10:44:54Z",
+   "code": {
+    "files": [
+     "experiments/p20e_lanes_test.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "router/pick.py"
+    ],
+    "new": [
+     "experiments/p20e_lanes_test.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/p20e_lanes_test.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/p20e_lanes_test.py. PLAN: from the ledger/<day>.json files in the repo, compare two windows of days, a control window before lanes and routing landed (before 2026-11-24) and a treatment window after, on items finished plus valid proposals per day, and on worker acceptance and P5 valid rate, each with a Wilson 95% interval. Pass rule, fixed now: adopt only if the treatment rate is at least 2x the control rate and the intervals of acceptance and valid rate overlap or the treatment is higher. run() reads only the repo files (no secrets, no network) and returns a JSON-able dict of per-day counts per pool, plus the window totals; if a window has fewer than 2 days or a field is missing, it records that. rule(result) returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": ...} and returns \"invalid\" on missing data. Add tests in experiments/test_experiments.py: rule() returns invalid on empty input, holds on a synthetic doubled-output case with overlapping intervals, and fails when the treatment is not at least double the control. Use the ledger field names as router/pick.py reads them.",
+   "refs": [
+    "queue P20e",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K272",
+   "title": "Run experiment p20e_lanes_test (P20e)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20e",
+   "generated_at": "2026-12-16T10:44:54Z",
+   "experiment": {
+    "name": "p20e_lanes_test"
+   },
+   "touches": [
+    "router-runs:experiments/p20e_lanes_test/"
+   ],
+   "next": "Runs experiments/p20e_lanes_test.py once K271 lands; its own rule decides.",
+   "refs": [
+    "queue K271",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K271"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K273",
+   "title": "Experiment: check that every job type has a second free pool or a clean stop",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-16T10:44:54Z",
+   "code": {
+    "files": [
+     "experiments/pool_redundancy.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "router/workers/cards.py",
+     "router/workers/__init__.py"
+    ],
+    "new": [
+     "experiments/pool_redundancy.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/pool_redundancy.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/pool_redundancy.py (under 80 lines) with a PLAN string saying: list the free pools declared in router/workers/cards.py and the job types the workers run (generate, research, split, classify, digest, tier review). For each job type, count the distinct free pools that can serve it. run() reads the cards file statically and returns a JSON-able dict {job_type: [pool names], ...} plus {job_type: clean_stop_declared}. rule(result) returns 'holds' when every job type has at least 2 pools or a declared clean stop, 'fails' with the list of job types that have only one pool and no clean stop, and 'invalid' when the cards file yields no pools. Add a test in experiments/test_experiments.py that calls rule() on a hand-built result: one case that holds, one that fails, one that is invalid.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K274",
+   "title": "Run experiment pool_redundancy (P9)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-16T10:44:54Z",
+   "experiment": {
+    "name": "pool_redundancy"
+   },
+   "touches": [
+    "router-runs:experiments/pool_redundancy/"
+   ],
+   "next": "Runs experiments/pool_redundancy.py once K273 lands; its own rule decides.",
+   "refs": [
+    "queue K273",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K273"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K275",
+   "title": "Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-08",
+   "generated_at": "2026-12-16T10:44:54Z",
+   "code": {
+    "files": [
+     "router/slots.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/workers/cards.py",
+     "router/selector.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/slots.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/slots.py, change the coder slot's chain so nvidia/moonshotai/kimi-k3.1-pro is first and nvidia/stepfun-ai/step-5 is second, with the existing coder fillers after them in their current order. Keep the Haiku entry from PR #547 in place, in its position after the leads, if it is already on main. Leave the code_reviewer chain unchanged: the latest re-spec says code review stays on gpt-oss-120b, which overrides the Step 5 lead in the item text, so flag that conflict in the PR description. Keep the circuit breaker in chain() working: a tripped filler still goes to the end. Add a test to router/test_router.py (SlotsChainOrder, named test_s108_coder_chain_leads) that calls chain('coder', ...) with empty outcomes and asserts the first two fillers are the Kimi and Step 5 models in that order, and that the existing fillers follow. Also assert that both lead models have entries in router/workers/cards.py DECLARED_LIMITS, so worker_guard does not refuse them before the call. If either model has no entry, the test should fail and the PR should add the entry in the same change.",
+   "refs": [
+    "queue S1-08",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K276",
+   "title": "claim_roots: add run() and drop the test's special case (Z1-F018)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K112",
+   "generated_at": "2026-12-16T10:44:54Z",
+   "code": {
+    "files": [
+     "experiments/claim_roots.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/claim_roots.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/test_experiments.py, first add a test that calls claim_roots.run() and checks that it returns a JSON-able dict, and that rule(run()) returns a verdict in {\"holds\",\"fails\",\"invalid\"} with a 'why' string. Also remove or narrow the existing special case that exempts claim_roots from the run() contract. Run the test and confirm it fails on today's code with AttributeError or the contract check. Then, in experiments/claim_roots.py, add a run() function that returns a small JSON-able dict (for example {\"claims\": int, \"shared_root_claims\": int} from fixed inputs stated in the module docstring, with no data read) and change nothing else. Keep the rule() logic unchanged. The new test must pass, and every existing test in experiments/test_experiments.py must still pass. If the test cannot be made to fail on today's code, do not change any code and say in the note that the finding no longer holds.",
+   "refs": [
+    "queue K112",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
