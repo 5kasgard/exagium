@@ -25,6 +25,11 @@ import transitions as T  # noqa: E402
 ACTOR = "pr-sync"
 WATCH = ("waiting on the owner", "escalated")
 PR_URL = re.compile(r"/pull/(\d+)")
+
+
+def _actor():
+    rid = str(os.environ.get("GITHUB_RUN_ID") or "").strip()
+    return f"{ACTOR}-run{rid}" if rid.isdigit() else ACTOR
 # events after which an earlier PR no longer speaks for the item (worker outcomes, a new claim, a tier or owner reopen)
 LATER = set(T.WORKER) | {"claim", "redo", "decide_open", "resplit"}
 
@@ -83,6 +88,7 @@ def plan(q, get=fetch):
 def apply(wt, item_id, n, outcome, reason):
     """One move with the rule re-checked on the freshest queue (review 2026-11-25: plan-to-write gap). True if written,
     None if the item changed meanwhile (not a failure), False if the push kept losing."""
+    act = _actor()
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
@@ -91,10 +97,10 @@ def apply(wt, item_id, n, outcome, reason):
             print(f"{item_id}: changed since the plan, left alone")
             return None
         to = T.next_status(i["status"], outcome)
-        Q.event(i, ACTOR, outcome, i["status"], to, reason)
+        Q.event(i, act, outcome, i["status"], to, reason)
         i["status"] = to
         Q.save(wt, q)
-        if Q.commit_push(wt, f"{ACTOR}: {item_id} {outcome} -> {to} (PR #{n})"):
+        if Q.commit_push(wt, f"{act}: {item_id} {outcome} -> {to} (PR #{n})"):
             return True
     return False
 

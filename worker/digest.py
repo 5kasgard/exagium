@@ -168,13 +168,14 @@ def actor(w):
     w = str(w or "")
     return ("free worker" if w.startswith("worker-") else "Claude API tier" if w.startswith("tier-")
             else "generator" if w.startswith("generator") else "experiment job" if w.startswith("experiment")
+            else "drain script" if w.startswith("drain-script") else "PR sync" if w.startswith("pr-sync")
             else "Claude session" if w.startswith("claude") else "owner or chat")
 
 
 # Actors that run with no person present (P9: the share of work done with no human). "Claude session" is left out: it
 # covers both scheduled shifts and chats with the owner (worker names claude-shift, chat-claude-...), so it cannot be
 # counted either way; "experiment" runs were labelled "owner or chat" before 2026-12-03.
-NO_HUMAN = ("free worker", "Claude API tier", "generator", "experiment job")
+NO_HUMAN = ("free worker", "Claude API tier", "generator", "experiment job", "drain script", "PR sync")
 
 
 def no_human_count(actors):

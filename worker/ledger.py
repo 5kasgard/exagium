@@ -208,8 +208,9 @@ def record(wt, run, calls_path):
         json.dump(led, open(p, "w"), indent=1, sort_keys=True)
         with open(log, "a") as f:
             for c in calls:
+                extra = {k: c[k] for k in ("slot", "parse_ok") if k in c}
                 f.write(json.dumps({k: c.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}
-                                   | {"run": run}) + "\n")
+                                   | {"run": run} | extra) + "\n")
         if push(wt, [p, log], f"ledger: {run} used {len(calls)} call(s)"):
             return 0
     return 1

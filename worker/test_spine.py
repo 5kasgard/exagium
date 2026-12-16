@@ -45,10 +45,10 @@ class TestSpine(unittest.TestCase):
         self.assertTrue(one.startswith("Spine: "))
         self.assertLessEqual(len(one.encode("utf-8")), 180)
 
-    def test_planted_contradiction_check_catches_all_three(self):
+    def test_planted_contradiction_check_catches_all_four(self):
         res = spine.planted_contradiction_check()
-        self.assertEqual(res["caught"], 3)
-        self.assertEqual(res["total"], 3)
+        self.assertEqual(res["caught"], 4)
+        self.assertEqual(res["total"], 4)
         self.assertTrue(res["passed"])
 
     def test_concurrent_in_progress_invalid_state_and_degraded_pool(self):
@@ -72,6 +72,51 @@ class TestSpine(unittest.TestCase):
         self.assertEqual(len(rep["checks"]["event_spine"]["invalid_states"]), 1)
         self.assertFalse(rep["checks"]["pool_health"]["ok"])
         self.assertEqual(rep["checks"]["pool_health"]["degraded_pools"][0]["pool"], "openrouter")
+
+    def test_actor_stamping_and_post_cutover_provenance_gate(self):
+        from unittest import mock
+        from worker import digest, drain, pr_sync
+        from fabric.dash import snapshot
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "9876"}):
+            self.assertEqual(drain._actor(), "drain-script-run9876")
+            self.assertEqual(pr_sync._actor(), "pr-sync-run9876")
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GITHUB_RUN_ID", None)
+            self.assertEqual(drain._actor(), "drain-script")
+            self.assertEqual(pr_sync._actor(), "pr-sync")
+        self.assertEqual(digest.actor("drain-script-run99"), "drain script")
+        self.assertEqual(digest.actor("pr-sync-run99"), "PR sync")
+        self.assertEqual(digest.no_human_count([digest.actor("drain-script-run99"), digest.actor("pr-sync-run99")]), (2, 2))
+        self.assertEqual(snapshot.who("drain-script-run99"), "drain script")
+        self.assertEqual(snapshot.who("tier-claude-haiku-5-5-run99"), "tier (claude-haiku-5-5)")
+
+        cut = "2026-12-16T00:00:00Z"
+        # Pre-cutover gaps + post-cutover interactive/pending_owner_guard stay tolerated; post-cutover migrated gaps fail.
+        q_ok = {"items": [
+            {"id": "K1", "status": "done", "runs": [
+                {"at": "2026-12-15T23:00:00Z", "worker": "drain-script", "outcome": "decide_done"},
+                {"at": "2026-12-16T01:00:00Z", "worker": "claude-shift", "from": "open", "to": "done", "outcome": "decide_done"},
+                {"at": "2026-12-16T01:05:00Z", "worker": "tier-claude-haiku-5-5", "outcome": "redo"},
+                {"at": "2026-12-16T02:00:00Z", "worker": "drain-script-run42", "from": "parked", "to": "done", "outcome": "decide_done"},
+            ]},
+        ]}
+        r_ok = spine.audit(q_ok, [], provenance_cutover=cut)
+        es_ok = r_ok["checks"]["event_spine"]
+        self.assertTrue(es_ok["ok"], es_ok)
+        self.assertEqual(es_ok["post_cutover_guard_pending_from_to"], 1)
+        self.assertEqual(es_ok["post_cutover_guard_pending_run_id"], 1)
+
+        q_bad = {"items": [
+            {"id": "K2", "status": "done", "runs": [
+                {"at": "2026-12-16T02:00:00Z", "worker": "pr-sync", "outcome": "decide_done"},
+            ]},
+        ]}
+        r_bad = spine.audit(q_bad, [], provenance_cutover=cut)
+        es_bad = r_bad["checks"]["event_spine"]
+        self.assertFalse(es_bad["ok"])
+        self.assertEqual(es_bad["post_cutover_missing_from_to"], 1)
+        self.assertEqual(es_bad["post_cutover_migrated_missing_run_id"], 1)
+        self.assertGreaterEqual(r_bad["contradictions_total"], 2)
 
     def test_load_helpers_handle_missing_repo_gracefully(self):
         self.assertEqual(spine.load_queue(None), {"items": []})

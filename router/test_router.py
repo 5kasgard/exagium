@@ -613,8 +613,57 @@ class SlotsSelectorIntegration(unittest.TestCase):
         self.assertEqual(got, {"ok": 1})
         self.assertEqual(tries[0]["pool"], "nvidia")
         self.assertEqual(tries[0]["ok"], False)
+        self.assertEqual(tries[0]["slot"], "coder")
+        self.assertEqual(tries[0]["parse_ok"], False)
         self.assertGreater(live_out["coder"]["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]["fails"], 0.9)
         self.assertGreater(live_out["coder"]["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]["latency_s"], 50.0)
+
+    def test_run_persists_env_outcomes_and_stamps_slot_parse_ok(self):
+        import random, tempfile
+        import slots
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "outcomes.json")
+            with mock.patch.dict(os.environ, {"ROUTER_OUTCOMES_JSON": p, "PAID_FALLBACK": "0"}):
+                got, last, tries = slots.run(
+                    "reader",
+                    "prompt",
+                    lambda pool, model, pr: {"ok": True, "status": 200, "latency_s": 4.0, "text": '{"claims": []}'},
+                    lambda t: json.loads(t),
+                    rng=random.Random(0),
+                )
+            self.assertEqual(got, {"claims": []})
+            self.assertEqual(last["slot"], "reader")
+            self.assertIs(last["parse_ok"], True)
+            self.assertEqual(tries[0]["slot"], "reader")
+            saved = json.load(open(p, encoding="utf-8"))
+            self.assertIn("reader", saved)
+            first_key = next(iter(saved["reader"]))
+            self.assertGreater(saved["reader"][first_key]["passes"], 0.9)
+
+            # Factorized outcomes update api_passes/api_fails while leaving verified passes/fails untouched
+            init_f = {
+                "reader": {
+                    "cloudflare:@cf/openai/gpt-oss-120b": {
+                        "passes": 10.0, "fails": 0.0, "api_passes": 2.0, "api_fails": 0.0, "latency_s": 5.0,
+                    },
+                    "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+                        "passes": 0.0, "fails": 8.0, "api_passes": 1.0, "api_fails": 8.0, "latency_s": 50.0,
+                    },
+                }
+            }
+            json.dump(init_f, open(p, "w", encoding="utf-8"))
+            with mock.patch.dict(os.environ, {"ROUTER_OUTCOMES_JSON": p, "PAID_FALLBACK": "0"}):
+                _, _, f_tries = slots.run(
+                    "reader",
+                    "prompt",
+                    lambda pool, model, pr: {"ok": True, "status": 200, "latency_s": 4.0, "text": '{"claims": []}'},
+                    lambda t: json.loads(t),
+                    rng=random.Random(0),
+                )
+            ran_key = f"{f_tries[0]['pool']}:{f_tries[0]['model']}"
+            saved_f = json.load(open(p, encoding="utf-8"))["reader"][ran_key]
+            self.assertEqual(saved_f["passes"], init_f["reader"][ran_key]["passes"])
+            self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
 
 
 if __name__ == "__main__":

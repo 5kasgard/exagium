@@ -94,6 +94,22 @@ class Progress(unittest.TestCase):
         r = I.progress({"items": [{"id": "O", "status": "open", "runs": []}]}, now=self.NOW)
         self.assertEqual((r["closed"], r["result_share"], r["attempts_per_closure"]), (0, None, None))
 
+    def test_excludes_admin_drained_and_superseded_and_counts_null_results(self):
+        a = self.at
+        items = [
+            {"id": "K228", "status": "done", "code": {}, "touches": ["x.py"],
+             "runs": [{"at": a(2), "worker": "drain-script", "outcome": "decide_done", "to": "done", "result": "closed by rule: failed sub-item"}]},
+            {"id": "K195", "status": "done", "code": {}, "touches": ["x.py"],
+             "runs": [{"at": a(2), "worker": "claude-shift", "outcome": "solved", "to": "done", "result": "Superseded by PR #438"}]},
+            {"id": "R10", "status": "done", "touches": ["research/cards/R10.md"],
+             "runs": [{"at": a(2), "worker": "tier-claude", "outcome": "solved", "to": "done", "result": "null result: narrowed"}]},
+            {"id": "E1", "status": "done", "experiment": {"file": "experiments/e.py"}, "touches": ["experiments/e.py"],
+             "runs": [{"at": a(2), "worker": "claude-shift", "outcome": "solved", "to": "done", "result": "holds"}]},
+        ]
+        r = I.progress({"items": items}, days=7, now=self.NOW)
+        self.assertEqual((r["closed"], r["admin_drained"], r["superseded"], r["null_results"], r["raw_done"]), (2, 1, 1, 1, 4))
+        self.assertEqual(r["result_share"], 0.5)
+
 class Autonomy(unittest.TestCase):
     """Owner 2026-12-09: a number for how often the system needs the owner and what it waits on now."""
     NOW = 1_800_000_000

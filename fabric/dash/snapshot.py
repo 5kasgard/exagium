@@ -26,10 +26,11 @@ def who(worker):
     """Worker classes, from the worker field's own prefix (free runs are named worker-<run id>)."""
     w = str(worker or "")
     if w.startswith("worker-"): return "free worker"
-    if w.startswith("tier-"): return "tier (" + w[5:].split("-20")[0] + ")"
+    if w.startswith("tier-"): return "tier (" + w[5:].split("-run")[0].split("-20")[0] + ")"
     if w.startswith("generator"): return "generator"
     if w.startswith(("claude", "chat")): return "Claude (chat/shift)"
     if w.startswith("pr-"): return "PR sync"
+    if w.startswith("drain-script"): return "drain script"
     return w.split("-")[0] or "unknown"
 
 
