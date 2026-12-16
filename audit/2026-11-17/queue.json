@@ -53197,7 +53197,7 @@
    "id": "K259",
    "title": "Run experiment resplit_tried (Q86)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53219,7 +53219,17 @@
    "blocked_by": [
     "K258"
    ],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-16T04:11:11Z",
+     "worker": "generator-run49715417475",
+     "result": "decision model p=0.859; controls 0.993/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
