@@ -86,6 +86,27 @@
       "title": "Read revision-checked chunks of a public GitHub metadata record",
       "state": "active",
       "fixed": {}
+    },
+    {
+      "id": "repo.tree_query",
+      "adapter": "repo_tree_query",
+      "title": "Filter and summarize an entire immutable tree; return only selected paths",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.ref_inventory",
+      "adapter": "repo_ref_inventory",
+      "title": "Summarize and page visible branch, tag or PR refs with digest consistency",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.record_field",
+      "adapter": "repo_record_field",
+      "title": "Navigate public runtime and review records by JSON pointer without loading full objects",
+      "state": "active",
+      "fixed": {}
     }
   ]
 }
