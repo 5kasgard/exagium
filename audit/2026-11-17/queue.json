@@ -54975,7 +54975,7 @@
    "id": "R162",
    "title": "What fault-tolerance patterns do distributed job queue systems use to provide redundant worker pools or clean job termination when a pool becomes unavailable?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K273",
    "generated_at": "2026-12-16T10:55:26Z",
@@ -55011,6 +55011,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T12:30:15Z",
+     "worker": "drain-script-run49796782782",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.343; controls 0.986/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55070,7 +55078,7 @@
    "id": "K278",
    "title": "Experiment: replay recorded worker calls, fixed fallback chains vs routing by calibrated success",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55111,6 +55119,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T12:30:15Z",
+     "worker": "drain-script-run49796782782",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.246; controls 0.994/0.004",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -55118,7 +55134,7 @@
    "id": "K279",
    "title": "Run experiment calibrated_route_replay (P26c)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26c",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55149,6 +55165,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T12:30:15Z",
+     "worker": "drain-script-run49796782782",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.246; controls 0.994/0.004",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
