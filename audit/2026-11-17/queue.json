@@ -57691,7 +57691,7 @@
    "id": "K311",
    "title": "Run experiment aim_kinds (P42)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57730,6 +57730,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-16T20:25:59Z",
+     "worker": "experiment-run49896624391",
+     "result": "experiment aim_kinds: invalid: rule gave no valid verdict: holds (https://github.com/5kasgard/exagium/actions/runs/49896624391; router-runs experiments/aim_kinds/49896624391)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
