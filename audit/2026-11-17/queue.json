@@ -54089,7 +54089,7 @@
   },
   {
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "split_from": "P26",
    "generated_at": "2026-12-16T09:54:49Z",
@@ -54171,6 +54171,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49786846331",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49786846331",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The test expects the error message to contain \"exit 128\" but the code raises \"exited 128\", causing the auth‑failure test to fail"
+     ],
+     "worker": "worker-49786846331",
+     "at": "2026-12-16T11:45:04Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -54178,10 +54193,7 @@
     "data": 0.204
    },
    "work_types_key": "f6de072e04d684f7",
-   "work_types_at": "2026-12-16T10:45:18Z",
-   "claimed_by": "worker-49786846331",
-   "claimed_at": "2026-12-16T11:34:49Z",
-   "lease_until": "2026-12-16T13:34:49Z"
+   "work_types_at": "2026-12-16T10:45:18Z"
   },
   {
    "kind": "fix",
