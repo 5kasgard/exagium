@@ -4,6 +4,7 @@ import glob, json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
+import aim_kinds  # noqa: E402
 
 
 class Contract(unittest.TestCase):
@@ -19,6 +20,23 @@ class Contract(unittest.TestCase):
                 continue
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
+
+    def test_aim_kinds_run_and_rule(self):
+        kinds = aim_kinds.run()
+        self.assertIsInstance(kinds, list)
+        self.assertGreaterEqual(len(kinds), 12)
+        for k in kinds:
+            self.assertIn("name", k)
+            self.assertIn("source", k)
+            self.assertIn("evaluable_by_verifier", k)
+            self.assertIsInstance(k["name"], str)
+            self.assertTrue(k["name"].strip())
+            self.assertIsInstance(k["evaluable_by_verifier"], bool)
+        self.assertEqual(aim_kinds.rule(kinds), "holds")
+        self.assertEqual(aim_kinds.rule([]), "invalid")
+        self.assertEqual(aim_kinds.rule([{"name": "", "source": "x", "evaluable_by_verifier": True}]), "invalid")
+        self.assertEqual(aim_kinds.rule([{"name": "x", "source": "x", "evaluable_by_verifier": "notbool"}]), "invalid")
+        self.assertEqual(aim_kinds.rule("not a list"), "invalid")
 
     def test_minif2f_task_checker_guards(self):
         import importlib.util
