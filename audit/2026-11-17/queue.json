@@ -52990,7 +52990,7 @@
    "id": "K256",
    "title": "P20a-5: Offline replay experiment: card routing vs fixed assignment on cost per accepted item",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-16T02:41:18Z",
@@ -53022,7 +53022,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T02:41:20Z",
+     "worker": "generator-run49703512177",
+     "result": "decision model p=0.101; controls 0.996/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K257",
