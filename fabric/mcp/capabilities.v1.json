@@ -37,6 +37,55 @@
       "title": "Discover recent measured results",
       "state": "active",
       "fixed": {}
+    },
+    {
+      "id": "repo.resolve",
+      "adapter": "repo_resolve",
+      "title": "Resolve any public Git branch, tag or pull-request ref",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.commit",
+      "adapter": "repo_commit",
+      "title": "Read Git commit tree and parent links by immutable object ID",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.tag",
+      "adapter": "repo_tag",
+      "title": "Read an annotated tag and its target by object ID",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.tree",
+      "adapter": "repo_tree",
+      "title": "Page one Git tree by immutable object ID (directories, files and submodules)",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.blob",
+      "adapter": "repo_blob",
+      "title": "Read bounded exact byte slices of a public Git blob",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.records",
+      "adapter": "repo_records",
+      "title": "List public GitHub refs, issues, pull requests, workflows, runs, artifacts, jobs and reviews",
+      "state": "active",
+      "fixed": {}
+    },
+    {
+      "id": "repo.record",
+      "adapter": "repo_record",
+      "title": "Read revision-checked chunks of a public GitHub metadata record",
+      "state": "active",
+      "fixed": {}
     }
   ]
 }

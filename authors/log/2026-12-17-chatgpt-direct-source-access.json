@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-17-chatgpt-direct-source-access",
+  "started_at": "2026-12-16T22:43:15.326Z",
+  "finished_at": "2026-12-16T22:43:15.326Z",
+  "harness": "ChatGPT",
+  "context_segment": "direct-source-mcp",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Owner clarified native direct source access without uploaded snapshots. Added public Git object and GitHub metadata read adapters under merged adaptive gateway. 13 injected code-mode assertions passed; real Node HTTP/crypto/blob fixtures and CI pending. No production deployment, queue moves, permission changes or paid compute. Start time not captured; timestamps mark record assembly.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "item:P21",
+        "item:P36",
+        "item:P40"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/capability_gateway.mjs",
+    "fabric/worker/capability_transport.mjs",
+    "fabric/mcp/capabilities.v1.json",
+    "fabric/worker/test_worker.mjs",
+    "fabric/worker/test_capability_transport.mjs",
+    "fabric/worker/repository_read.mjs",
+    "fabric/worker/test_repository_read.mjs",
+    "fabric/mcp/DIRECT_SOURCE_ACCESS.md",
+    "authors/log/2026-12-17-chatgpt-direct-source-access.json"
+  ]
+}
