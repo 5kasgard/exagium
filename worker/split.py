@@ -156,7 +156,11 @@ def evidence(parent, q):
     a cleanup script made, superseded ones and nulls don't count), and EVERY sub-item with its state, failed and parked
     ones included, so the judge sees what was not done as well as what was (review 2026-12-16: shown only the verified
     ones, partial work read as complete)."""
-    import provenance as P
+    # by path: CI runs facts/test_check.py in the same process, and its facts/provenance.py can be loaded under the
+    # same name first (run 49772198449: "module 'provenance' has no attribute 'classify_closure'")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("worker_provenance", os.path.join(os.path.dirname(os.path.abspath(__file__)), "provenance.py"))
+    P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
     verified, lines = [], []
     for k in q["items"]:
         if k.get("split_from") != parent["id"]:

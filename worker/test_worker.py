@@ -2798,7 +2798,9 @@ class GoalCompletion(unittest.TestCase):
     def test_goal_closed_when_judge_agrees_with_three_controls_right(self):
         by, tried = self._run(self._queue(dict(self.MERGED)), [0.99, 0.01, 0.01, 0.9])
         self.assertEqual((by["P901"]["status"], by["P901"]["runs"][-1]["outcome"]), ("done", "achieved"))
-        import provenance as P
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("worker_provenance_t", os.path.join(os.path.dirname(os.path.abspath(__file__)), "provenance.py"))
+        P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
         self.assertEqual(P.classify_closure(by["P901"]), "achieved")   # never counted as verified work of its own
         self.assertNotIn("P901", tried)
 
