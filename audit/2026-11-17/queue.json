@@ -53173,7 +53173,7 @@
    "id": "K258",
    "title": "Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53276,6 +53276,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49721231928",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49721231928",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: Missing required test file and rule() output format does not match the specification"
+     ],
+     "worker": "worker-49721231928",
+     "at": "2026-12-16T05:00:41Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -53284,10 +53299,7 @@
     "code_change": 0.409
    },
    "work_types_key": "c8cabc398c41c40a",
-   "work_types_at": "2026-12-16T04:38:36Z",
-   "claimed_by": "worker-49721231928",
-   "claimed_at": "2026-12-16T04:49:04Z",
-   "lease_until": "2026-12-16T06:49:04Z"
+   "work_types_at": "2026-12-16T04:38:36Z"
   },
   {
    "id": "K259",
