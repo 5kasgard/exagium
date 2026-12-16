@@ -58064,7 +58064,7 @@
    "id": "K318",
    "title": "Shadow scheduler: pure list of due slots not yet recorded as would-dispatch",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58148,6 +58148,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T20:14:14Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #571 not merged: files a person merges, or not the item's own: worker/shadow_sched.py, worker/test_worker.py; model: The diff adds only the requested slots_to_record function (aware-UTC due filter, recorded-set exclusion, sorted output) and a ShadowSlotsToRecord test class covering the specified basic, naive-now, and empty-list cases, with no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
