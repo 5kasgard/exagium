@@ -1,0 +1,15 @@
+FAILED: prop-49687863516-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 196, in <module>
+    main()
+  File "/w/train.py", line 159, in main
+    acc, params = train_eval(X_tr, y_tr, X_va, y_va, d, C, E, H, lr, sub_rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 86, in train_eval
+    logits, h, a, h_relu = forward(xb, params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 61, in forward
+    h += emb[j * 256 + X[:, j]]
+             ~~~~~~~~^~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
