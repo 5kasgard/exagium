@@ -36,6 +36,32 @@ class DigestOwnerShare(unittest.TestCase):
         self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
 
 
+class DigestMovesFromRuns(unittest.TestCase):
+    """K288: moves_from_runs extracts moves and lease expiries from run records."""
+
+    def test_moves_and_lease_expiries(self):
+        since = "2026-12-12T10:00:00Z"
+        q = {"items": [
+            {"id": "Q1", "title": "item 1", "runs": [
+                {"at": "2026-12-12T09:00:00Z", "worker": "worker-1", "from": "open", "to": "in progress", "outcome": "claim", "result": "claim"},
+                {"at": "2026-12-12T11:00:00Z", "worker": "worker-1", "from": "in progress", "to": "review", "outcome": "pr", "result": "PR #123"},
+            ]},
+            {"id": "Q2", "title": "item 2", "runs": [
+                {"at": "2026-12-12T12:00:00Z", "worker": "expire", "from": "in progress", "to": "open", "outcome": "lease expired", "result": "lease expired"},
+            ]},
+        ]}
+        events = digest.moves_from_runs(q, since)
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["item_id"], "Q1")
+        self.assertEqual(events[0]["from"], "in progress")
+        self.assertEqual(events[0]["to"], "review")
+        self.assertEqual(events[0]["outcome"], "pr")
+        self.assertEqual(events[1]["item_id"], "Q2")
+        self.assertEqual(events[1]["outcome"], "lease expired")
+        self.assertEqual(events[1]["from"], "in progress")
+        self.assertEqual(events[1]["to"], "open")
+
+
 class ShadowLateness(unittest.TestCase):
     """K226: pure lateness of a started run against its due time."""
 
