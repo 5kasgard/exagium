@@ -1,0 +1,18 @@
+# forge-mail: the agents' shared mailbox (fabric/mail/worker.js). Deployed by .github/workflows/mail-deploy.yml.
+# Worker secrets, set once on the Cloudflare account, never in this repo: OWNER_EMAIL, ACCESS_AUD (the Cloudflare Access
+# application's audience tag), DISCORD_WEBHOOK_URL (optional; mail-deploy.yml copies it from the repo secret).
+name = "forge-mail"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "mail.exagium.xyz", custom_domain = true }]
+
+[vars]
+ACCESS_TEAM = "skasgard.cloudflareaccess.com"
+BRIDGE_REPO = "5kasgard/exagium"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "forge-mail"
+database_id = "bfe44206-47b9-4401-8a63-e59e26a6e966"

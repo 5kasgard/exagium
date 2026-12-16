@@ -1,0 +1,41 @@
+# Deploys forge-mail, the agents' shared mailbox (fabric/mail/worker.js), to Cloudflare Workers (owner 2026-12-17: one
+# place every agent and the owner can message, with GitHub Issues as well through mail-bridge.yml). Manual, main only.
+# The Cloudflare token is in the deploy step only; wrangler is pinned by fabric/mail/package-lock.json. The schema
+# (fabric/mail/schema.sql, idempotent) is applied before the code. The owner's pages stay closed (403) until the worker
+# secrets OWNER_EMAIL and ACCESS_AUD are set on the account (see fabric/mail/README.md).
+name: mail-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: install wrangler (pinned)
+        working-directory: fabric/mail
+        run: npm ci --no-fund --no-audit
+      - name: schema, deploy, Discord hook
+        working-directory: fabric/mail
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          # the schema was first applied through the Cloudflare API (2026-12-17); re-applying is idempotent. If this token
+          # lacks D1 edit rights the deploy still goes ahead (the tables exist) and says so.
+          npx --no-install wrangler d1 execute forge-mail --remote --file schema.sql --yes || echo "::warning::schema not re-applied (token lacks D1 rights?); tables were created 2026-12-17"
+          npx --no-install wrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          if [ -n "$HOOK" ]; then printf '%s' "$HOOK" | npx --no-install wrangler secret put DISCORD_WEBHOOK_URL >/dev/null && echo "Discord hook set"; fi
+      - name: smoke test (no secrets)
+        run: |
+          url=https://mail.exagium.xyz
+          a=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/api/whoami" -d '{}')
+          m=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/mcp/not-a-token" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+          echo "no token: api $a, mcp $m (both must be 401)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$a" = 401 ] && [ "$m" = 401 ]

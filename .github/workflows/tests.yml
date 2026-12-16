@@ -58,6 +58,8 @@ jobs:
           node fabric/chat/test_chat.mjs   # the owner's chat: Access JWT checks and the tool loop (no network)
           node fabric/act/test_act.mjs     # forge-act: bearer auth, refused paths, PR flow (no network)
           node fabric/worker/test_worker.mjs   # the Forge connector: results tools, refused paths (GitHub stubbed)
+          node --version && node fabric/mail/test_mail.mjs   # forge-mail: every door's identity, threads, the public-mirror filter, leases, bridge (D1 = node:sqlite, needs Node 22+)
+          python3 -m unittest fabric/mail/test_bridge.py   # mail-bridge: imports, exports, no echo (GitHub and the mailbox stubbed)
           (cd fabric/box && npm ci --omit=dev --ignore-scripts --no-fund --no-audit --silent) && node fabric/box/test_box.mjs   # forge-box: names, limits, actor, auth (E2B stubbed)
       - name: router tests (offline, no keys, no network)
         if: ${{ !cancelled() }}
