@@ -55395,7 +55395,7 @@
    "id": "K281",
    "title": "decide.py: exit 3 on unexpected failure, with a test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G12",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55499,6 +55499,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T20:23:43Z",
+     "worker": "drain-script-run49895348254",
+     "result": "closed by rule: failed sub-item of G12 (parent live); last: tier (claude-haiku-5-5): PR #558 not merged: files a person merges, or not the item's own: transfer/decide.py, transfer/test_fetch.py; model verdict: reject; model: The diff matches the item's stated changes, but the test patches decide.task_summary without any evidence that the function exists or that work() calls it, so the test could e",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
