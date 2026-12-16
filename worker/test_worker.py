@@ -56,6 +56,31 @@ class ShadowLateness(unittest.TestCase):
         self.assertEqual(S.late_slots([d1, d2, d3], starts), 2)
 
 
+class ShadowSlotsToRecord(unittest.TestCase):
+    """K318: pure list of due slots not yet recorded as would-dispatch."""
+
+    def t(self, hour, minute=0):
+        return dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.timezone.utc)
+
+    def test_basic(self):
+        import worker.shadow_sched as S
+        due = [self.t(10), self.t(11), self.t(12)]
+        recorded = {self.t(10)}
+        now = self.t(11, 30)
+        self.assertEqual(S.slots_to_record(due, recorded, now), [self.t(11)])
+
+    def test_naive_now_read_as_utc(self):
+        import worker.shadow_sched as S
+        due = [self.t(10), self.t(11)]
+        recorded = set()
+        now = dt.datetime(2024, 1, 1, 10, 30)  # naive
+        self.assertEqual(S.slots_to_record(due, recorded, now), [self.t(10)])
+
+    def test_empty_due_list(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.slots_to_record([], set(), self.t(12)), [])
+
+
 class ShadowWatchdog(unittest.TestCase):
     """K253: pure watchdog staleness alert."""
 
