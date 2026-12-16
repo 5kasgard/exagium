@@ -1122,6 +1122,19 @@ class Split(unittest.TestCase):
         self.assertEqual(sorted(i["id"] for i in SP.candidates(q)), ["K3", "P1"])
         q["items"].append({"id": "K7", "status": "open", "split_from": "K3"})   # the leaf's own sub-item still running
         self.assertEqual(sorted(i["id"] for i in SP.candidates(q)), ["P1"])
+        q["items"][-1]["blocked_by"] = ["K3"]   # ... unless it waits on the parked leaf itself (an orphan): K3 re-plans
+        self.assertEqual(sorted(i["id"] for i in SP.candidates(q)), ["K3", "P1"])
+
+    def test_orphan_does_not_hold_parent(self):
+        """Shift 2026-12-16: a sub-item blocked by a parked sibling never moves, so it must not keep the parent from its
+        re-split (Q86/K258/K259); a live, unblocked sibling still does (P40/K262)."""
+        import split as SP
+        q = {"items": [{"id": "Q1", "status": "open", "kind": "build"},
+                       {"id": "K1", "status": "parked", "split_from": "Q1"},
+                       {"id": "K2", "status": "open", "split_from": "Q1", "blocked_by": ["K1"]}]}
+        self.assertEqual([i["id"] for i in SP.candidates(q)], ["Q1"])
+        q["items"].append({"id": "K3", "status": "open", "split_from": "Q1"})
+        self.assertEqual(SP.candidates(q), [])
 
 
 class GeminiReview20261120(unittest.TestCase):
