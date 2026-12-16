@@ -16,7 +16,7 @@ const fetcher=async url=>{
 const t=buildTransport({queue_search:{run:async (args,ref)=>{calls.push({args,ref});return [{id:"R10"}]}}},fetcher,async()=>digest);
 const d=await t.discover();
 assert.equal(d.entries[0].id,"queue.search");
-assert.equal(d.revision,"read-gateway-v2:"+main+":"+digest);
+assert.equal(d.revision,"read-gateway-v3:"+main+":"+digest);
 const a=await t.query({id:"queue.search",revision:d.revision,arguments:{}});
 assert.equal(a.data_revision,state1);
 assert.equal(calls[0].ref,state1);

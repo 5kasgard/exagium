@@ -48,7 +48,7 @@ export function readGateway(load, adapters) {
       const {revision,map}=await snapshot();
       if(args.revision!==undefined&&args.revision!==revision)return fail("stale_catalog",{revision});
       const e=map.get(args.id);if(!e)return fail("unknown_capability",{revision});
-      return {revision,...short(e),contract:{effect:"read_only",adapter:e.adapter,properties:e.adapterInfo?.properties||null,required:e.adapterInfo?.required||[],fixed:e.fixed,source:e.adapterInfo?.source||null,data_revision:e.adapterInfo?.pin?"observed source commit; query may require same commit":"not pinned"}};
+      return {revision,...short(e),contract:{effect:"read_only",adapter:e.adapter,properties:e.adapterInfo?.properties||null,required:e.adapterInfo?.required||[],fixed:e.fixed,source:e.adapterInfo?.source||null,data_revision:e.adapterInfo?.pin?"source Git object or observed commit; query may require same revision":"not pinned"}};
     }),
     query: (args={}) => guard(async()=>{
       if(!fields(args,["id","revision","arguments","expected_data_revision"])||!idOK(args.id)||typeof args.revision!=="string"||!plain(args.arguments)||("expected_data_revision" in args&&(typeof args.expected_data_revision!=="string"||!args.expected_data_revision)))return fail("invalid_arguments");
@@ -59,7 +59,7 @@ export function readGateway(load, adapters) {
       if(!validate(args.arguments,a.properties)||Object.keys(args.arguments).some(k=>own(e.fixed,k)))return fail("invalid_or_fixed_arguments");
       const input={...a.defaults,...args.arguments,...e.fixed};
       if(!validate(input,a.properties)||a.required.some(k=>!own(input,k)))return fail("invalid_arguments");
-      const dataRevision=a.pin?await a.pin():null;
+      const dataRevision=a.pin?await a.pin(input):null;
       if(a.pin&&(typeof dataRevision!=="string"||!dataRevision))return fail("source_revision_unavailable");
       if(args.expected_data_revision!==undefined&&args.expected_data_revision!==dataRevision)return fail("stale_data",{revision,data_revision:dataRevision});
       return {revision,id:e.id,source:a.source,data_revision:dataRevision,result:await a.run(input,dataRevision)};
