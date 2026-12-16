@@ -56785,7 +56785,7 @@
    "id": "K301",
    "title": "Indicator flags README proposer numbers that differ from the rendered board",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56826,6 +56826,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T15:17:30Z",
+     "worker": "drain-script-run49828719979",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.475; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56833,7 +56841,7 @@
    "id": "K302",
    "title": "pick: best_pool breaks used_fraction ties deterministically (test that fails before the fix)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -56876,6 +56884,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T15:17:30Z",
+     "worker": "drain-script-run49828719979",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.358; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56978,7 +56994,7 @@
    "id": "K304",
    "title": "K116b: fix the zero-baseline qualification in worker/reader_bake.py and drop the expectedFailure marker",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57019,6 +57035,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-16T15:17:30Z",
+     "worker": "drain-script-run49828719979",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.336; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
