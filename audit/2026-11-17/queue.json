@@ -57529,7 +57529,7 @@
    "id": "K310",
    "title": "P42 step 2 prep: list the named non-seeded problem kinds with evaluability flags, no scores",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -57594,6 +57594,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-16T20:13:56Z",
+     "worker": "tier-claude-haiku-5-5-run49893768868",
+     "result": "tier (claude-haiku-5-5): PR #570 merged; model: The diff adds only experiments/aim_kinds.py with a PLAN string, a run() returning 12 name/source/bool dicts with no scores, and a rule() matching the item, plus one test for them; it adds no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
