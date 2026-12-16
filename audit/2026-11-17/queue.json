@@ -48200,7 +48200,7 @@
     ],
     "new": []
    },
-   "next": "_redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f\"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
+   "next": "_redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f\"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}\" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. PR #544 (head e467b1871, green unit/workflow-audit run 49722195432) adds tier._actor() (-run<GITHUB_RUN_ID>), Q.event() redo logging in _redo_with_reason/retry_code/redo, and TierSpineEvents tests; awaiting owner review/merge.",
    "refs": [
     "audit/findings/register.jsonl S1-F008"
    ],
