@@ -53149,7 +53149,7 @@
    "id": "K258",
    "title": "Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53213,6 +53213,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T04:30:04Z",
+     "worker": "worker-49718672713",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -53220,7 +53228,10 @@
     "experiment": 0.664
    },
    "work_types_key": "e8835cbc2bd8cb19",
-   "work_types_at": "2026-12-16T04:11:18Z"
+   "work_types_at": "2026-12-16T04:11:18Z",
+   "claimed_by": "worker-49718672713",
+   "claimed_at": "2026-12-16T04:30:04Z",
+   "lease_until": "2026-12-16T06:30:04Z"
   },
   {
    "id": "K259",
