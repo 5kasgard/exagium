@@ -43844,7 +43844,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43887,6 +43887,14 @@
      "outcome": "lost",
      "from": "scheduled",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T01:51:07Z",
+     "worker": "experiment-dispatch",
+     "result": "experiment anomaly_scale started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ]
   },
