@@ -54721,6 +54721,39 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "R162",
+   "title": "What fault-tolerance patterns do distributed job queue systems use to provide redundant worker pools or clean job termination when a pool becomes unavailable?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K273",
+   "generated_at": "2026-12-16T10:55:26Z",
+   "research": {
+    "question": "What fault-tolerance patterns do distributed job queue systems use to provide redundant worker pools or clean job termination when a pool becomes unavailable?",
+    "queries": [
+     "distributed job queue redundant worker pool failover pattern",
+     "clean stop graceful shutdown worker queue job termination",
+     "second free pool redundancy task scheduler distributed system",
+     "worker pool exhaustion clean stop message queue best practice",
+     "site:stackoverflow.com distributed task queue worker pool redundancy"
+    ]
+   },
+   "touches": [
+    "research/cards/R162.md"
+   ],
+   "refs": [
+    "queue K273",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K273. Why: The answer identifies established redundancy and clean-stop patterns that the pool_redundancy.py experiment should check for in the cards file.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
