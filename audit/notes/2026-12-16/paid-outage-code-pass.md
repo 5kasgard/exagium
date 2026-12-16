@@ -1,4 +1,4 @@
-<!-- recorded_by: author:claude-opus-5-5 (claude.ai chat, The Forge project) · when: 2026-12-16T05:30Z · kind: analysis (read-only; no code or queue changed) -->
+<!-- recorded_by: author:claude-opus-5-5 (claude.ai chat, The Forge project) · when: 2026-12-16T05:30Z, corrected 06:50Z · kind: analysis (read-only; no code or queue changed) -->
 # Paid OpenRouter key outage vs code-worker verified passes
 
 Question: is losing the paid OpenRouter fallback (HTTP 403 on every call since 2026-12-12) the main cause of the drop in free code-worker success?
@@ -21,13 +21,13 @@ Data (fetched 2026-12-16 05:16Z): worker-runs:ledger/calls.jsonl (12,336 calls),
 
 ## Independent review (separate Haiku agent) — limits
 - Censoring: 2 AFTER runs are unconfirmed PRs (K250 #538, K253 #539, waiting on the owner). If one passes, the drop is 9.8 pp and (b) fails; the verdict flips to "fails" by the letter of the rule.
-- (c) is weak: 69% of all BEFORE runs made a paid call. Better reading: BEFORE pass rate was 18% (32/178) for runs with a paid call vs 2.5% (2/80) without. Free-only success is about 2-5% in both windows. The paid model is a fallback (reached after free fillers fail), which if anything biases against it.
+- (c) is weak: 69% of all BEFORE runs made a paid call. Better reading: BEFORE pass rate was 18% (32/178) for runs with a paid call vs 2.5% (2/80) without. Free-only success is about 2-5% in both windows. Correction (06:50Z): the static coder chain in router/slots.py puts the paid DeepSeek filler FIRST, so this is not a fallback-only effect; runs without a paid call are mostly those where the paid call was not reserved or failed.
 - Selection: 51 of 59 AFTER runs sit on items later closed by the drain script (102 of 258 BEFORE). filed_at is null on 204 of 259 code items, so the size/mix confound check could not be done.
 
 ## Cost side (ledger usage.cost)
-openrouter_paid spent $2.61 in total since 2026-11-25; BEFORE window $1.33, about $0.04 per paid-assisted verified pass, about $0.12/day. The 403 starts 2026-12-12 with the ledger total far below the $10 credit bought in November, so the limit is probably a per-key cap or credit used outside this ledger: owner to check on OpenRouter (owner-only: spend).
+openrouter_paid spent $2.61 in total since 2026-11-25 in the Forge's own calls; BEFORE window $1.33, about $0.04 per paid-assisted verified pass, about $0.12/day. Cause of the 403 (owner, 2026-12-16): the shared $10 OpenRouter credit ran out, mostly on an interactive Claude session through OpenRouter outside the Forge. Owner intends to add $5-10 later; a separate, capped key for the Forge would keep chat use from starving the workers (owner-only: credentials, spend).
 
 ## Next
-- Owner-only (spend): restore the paid fallback (raise the key's limit) or accept free-only coding at ~2-5% verified pass.
+- Owner-only (spend): restore the paid fallback, or use existing credit (Anthropic key for Haiku 5.5 at about $0.004 per coder call at the median 10.4k in / 6.3k out tokens; or the Cerebras/Gemini/xAI pools already wired with caps) via queue item S1-08, with code review on a different model family.
 - Re-run this script after K250/K253 resolve; replace (c) with with/without-paid pass rates by slot in any rerun.
-- Separately: guard_blocked is 52 of 258 BEFORE and 12 of 59 AFTER code runs (~20%) — free workers keep drafting edits on guard paths; the splitter should not cut those as worker items.
+- Correction (06:50Z): `guard_blocked` is NOT edits on guard paths. In worker/transitions.py it means a script guard or the code reviewer refused every edit; of the 142 guard_blocked run records, the ones with reasons are almost all code-reviewer rejections. It is 138 of 591 code runs (14% of all worker calls) and belongs with code-quality losses, not with the splitter.
