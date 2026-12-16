@@ -733,5 +733,42 @@ class SlotsSelectorIntegration(unittest.TestCase):
             self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
 
 
+class DecisionsBatchShape(unittest.TestCase):
+    """K280: batch mode reads p_yes through the same walker as per-item mode."""
+    def test_batch_answers_use_p_yes_walker(self):
+        import tempfile, urllib.request
+        import decisions_probe
+        body = {"answers": {"I01": {"p_yes": 0.9}, "I02": {"probability": 0.2}, "I03": {"weird": 1}}}
+
+        class FakeResp:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def read(self):
+                return json.dumps(body).encode()
+
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "set.md")
+            with open(md, "w") as f:
+                f.write("### I01\nfirst item\n### I02\nsecond item\n### I03\nthird item\n")
+            out = os.path.join(d, "out.json")
+            with mock.patch.object(urllib.request, "urlopen", lambda req, timeout=None: FakeResp()), \
+                 mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                decisions_probe.main("m", md, out, "batch")
+            res = {r["id"]: r for r in json.load(open(out, encoding="utf-8"))["results"]}
+        expected = {"I01": 0.9, "I02": 0.2, "I03": None}
+        for iid, p in expected.items():
+            self.assertEqual(res[iid]["p_yes"], p, iid)
+        for iid in ("I01", "I02"):
+            self.assertIsNotNone(res[iid]["p_yes"], iid)
+        self.assertEqual(res["I01"]["verdict"], "ACCEPTABLE")
+        self.assertEqual(res["I02"]["verdict"], "NOT")
+        # no recognised probability key: p_yes None, verdict None, the raw answer stays visible
+        self.assertIsNone(res["I03"]["verdict"])
+        self.assertIn("weird", res["I03"]["raw"])
+
+
 if __name__ == "__main__":
     unittest.main()
