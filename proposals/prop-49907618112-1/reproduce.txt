@@ -1,0 +1,9 @@
+FAILED: prop-49907618112-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 153, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    grad_W_conv[h, :, k] = x_pad[:, k:k+d, :].transpose(0, 2, 1).reshape(B*E, d) @ grad_conv[:, :, h].reshape(B*d, 1) / B  # Wrong shape
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 4096 is different from 64)
+
