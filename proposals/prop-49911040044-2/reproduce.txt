@@ -1,0 +1,12 @@
+FAILED: prop-49911040044-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 48, in main
+    Z = extract_features(X_bytes)  # (n, 193)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 36, in extract_features
+    f[:, 191] = X.max(axis=1, dtype=np.float32) - X.min(axis=1, dtype=np.float32)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _amax() got an unexpected keyword argument 'dtype'
+
