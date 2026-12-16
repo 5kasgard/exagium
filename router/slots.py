@@ -35,8 +35,14 @@ SLOTS = {
     # 2026-11-20 data: of 6 free Nemotron code attempts only the trivial canary passed the tier's review (K2, K4, K5 lacked
     # tests the job could not then write; K7 did part of the item; K10 edited the sandbox's argument path), so the paid coder
     # goes first when the run reserved paid budget; the tier's acceptance per coder model decides whether it stays
-    "coder": [("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"), ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
-              ("openrouter_paid", "z-ai/glm-5.3-flash")],
+    # 2026-12-16 (owner: use Haiku while the OpenRouter credit is empty; order by data): Claude Haiku 5.5 first when the run
+    # reserved Anthropic calls. Evidence: verified code passes 34 of 258 runs 1-11 Dec, 32 of them with paid DeepSeek, then
+    # 1 of 59 on free Nemotron alone after the OpenRouter credit ran out on 12 Dec (audit/notes/2026-12-16/paid-outage-code-
+    # pass.md, pilot branch); published coding scores put Haiku 5.5 and DeepSeek V4.1 Flash level (Vals coding 57.1 vs 54.6;
+    # vals.ai comparison, Dec 2026) at about the same cost per coder call (~$0.004 at the median 10.4k in / 6.3k out). The
+    # selector (ROUTER_OUTCOMES_JSON) reorders by measured verified passes per cost once it has outcomes.
+    "coder": [("anthropic", "claude-haiku-5-5"), ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"),
+              ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"), ("openrouter_paid", "z-ai/glm-5.3-flash")],
     # code reviewer of another family than the first coder: gpt-oss-120b (Groq, Cloudflare), then paid GLM-5.3 Flash
     "code_reviewer": [("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
                       ("openrouter_paid", "z-ai/glm-5.3-flash")],
@@ -54,6 +60,8 @@ def call(engines, pool, model, prompt):
         # low reasoning effort and room to answer: on code jobs both paid models spent all 8,000 tokens reasoning (2026-11-20)
         return dict(engines.call("openrouter", model, prompt, max_tokens=12000, allow_paid=True, reasoning={"effort": "low"}),
                     engine="openrouter_paid")
+    if pool == "anthropic":   # allowed only when the run reserved Anthropic calls (ROUTER_PAID_CALLS; engines.paid_slot)
+        return engines.anthropic_call(model, prompt, max_tokens=12000)
     if pool in ("cloudflare", "openrouter"):
         return engines.call(pool, model, prompt, max_tokens=8000 if pool == "openrouter" else 6000)
     return engines.compat_call(pool, model, prompt, max_tokens=16000)
@@ -110,14 +118,25 @@ def load_outcomes(path=None):
         return None
 
 
+def allowed(pool):
+    """Paid pools only when this run reserved them: openrouter_paid via PAID_FALLBACK=1 (the claim's reservation);
+    anthropic when ROUTER_PAID_CALLS names it and the key is present. Unreserved paid fillers are dropped, not tried and
+    failed, so they cost nothing and don't count as outages in the selector's outcomes."""
+    if pool == "openrouter_paid":
+        return os.environ.get("PAID_FALLBACK") == "1"
+    if pool == "anthropic":
+        names = {x.strip().partition(":")[0] for x in os.environ.get("ROUTER_PAID_CALLS", "").split(",")}
+        return "anthropic" in names and bool(os.environ.get("CLAUDE_API_KEY"))
+    return True
+
+
 def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weights=None, decay=None):
     """The fillers to try, in order. override (pool, model) pins one filler (arm tests).
     When outcomes (or non-empty ROUTER_OUTCOMES_JSON) is provided, fillers are ranked by selector.order().
     Otherwise, if calibration is provided ((actor, slot_family) -> score), fillers are sorted descending."""
     if override:
         return [tuple(override)]
-    paid = os.environ.get("PAID_FALLBACK") == "1"
-    fillers = [f for f in SLOTS[slot] if paid or f[0] != "openrouter_paid"]
+    fillers = [f for f in SLOTS[slot] if allowed(f[0])]
     if outcomes is None and calibration is None:
         loaded = load_outcomes()
         if loaded:

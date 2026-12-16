@@ -90,7 +90,7 @@ class TestModelsInUse(unittest.TestCase):
     def test_discover_in_use_finds_slots_tier_and_split(self):
         specs = models.discover_in_use(REPO)
         found = {(s["pool"], s["model"]): s["used_in"] for s in specs}
-        self.assertEqual(found[("anthropic", "claude-haiku-5-5")], ["split", "tier"])
+        self.assertEqual(found[("anthropic", "claude-haiku-5-5")], ["coder", "split", "tier"])   # coder since 2026-12-16 (router/slots.py)
         for pool, model in (
             ("groq", "openai/gpt-oss-120b"),
             ("cloudflare", "@cf/openai/gpt-oss-120b"),
