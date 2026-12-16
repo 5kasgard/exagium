@@ -54296,6 +54296,39 @@
     "K269"
    ],
    "next": "Runs experiments/budget_shares.py once K269 lands; its own rule decides. holds -> write its shares to ledger/budget.json on worker-runs with the run id in _why (a data change, no code); fails -> keep the status-quo shares and record why."
+  },
+  {
+   "id": "R161",
+   "title": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle wo",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "P45",
+   "generated_at": "2026-12-16T10:44:01Z",
+   "research": {
+    "question": "Do agentic coding workers that explore repositories, run tests, and iterate in a sandbox complete product-sized software tasks that single-pass, fixed-bundle workers cannot?",
+    "queries": [
+     "agentic coding agent iterative sandbox vs single pass benchmark",
+     "SWE-bench multi-turn agent software engineering success rate",
+     "autonomous software engineer exploration test iteration product tasks",
+     "single-pass code generation versus multi-turn agent coding",
+     "agent harness sandbox unit test iteration coding benchmark"
+    ]
+   },
+   "touches": [
+    "research/cards/R161.md"
+   ],
+   "refs": [
+    "queue P45",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for P45. Why: Published evidence on agentic versus single-pass coding workers will justify the pre-registered harness comparison for the stalled product items.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
