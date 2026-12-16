@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-17-chatgpt-source-local-analysis",
+  "started_at": "2026-12-16T23:09:46.822Z",
+  "finished_at": "2026-12-16T23:09:46.822Z",
+  "harness": "ChatGPT",
+  "context_segment": "source-local-analytics",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Canonical graph and store adapter, named economic/evidence/lineage queries, immutable DB publication, local MCP wiring, fixture tests wired into CI. Five local synthetic tests passed; full build, runtime MCP, CI and independent review pending. No production deployment, paid compute, queue or permission changes. Timestamps mark record assembly; start not captured.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "item:P11",
+        "item:P21",
+        "item:P36",
+        "item:P40"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/analysis_read.py",
+    "fabric/mcp/publish_analysis_store.py",
+    "fabric/mcp/test_analysis_read.py",
+    "fabric/mcp/forge_mcp.py",
+    ".github/workflows/tests.yml",
+    "fabric/mcp/ANALYSIS_READ.md",
+    "fabric/README.md",
+    "authors/log/2026-12-17-chatgpt-source-local-analysis.json"
+  ]
+}
