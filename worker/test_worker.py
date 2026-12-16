@@ -152,6 +152,38 @@ class GradeSampleChecks(unittest.TestCase):
             GS.blind_sample([{"id": "1", "text": "t"}], 2, 1)
 
 
+class MeasuredReservation(unittest.TestCase):
+    """2026-12-17: hand-written per-call estimates held 15x the tier's measured spend and refused the only automated
+    finisher from 11:34Z on 12-16 while $0.06 of the day's cap was free. A department with a record reserves at its
+    measured worst call."""
+
+    def write(self, d, rows):
+        os.makedirs(os.path.join(d, "ledger"))
+        with open(os.path.join(d, "ledger", "calls.jsonl"), "w") as f:
+            for run, cost, t in rows:
+                f.write(json.dumps({"t": t, "engine": "anthropic", "run": run, "usage": {"cost": cost}}) + "\n")
+
+    NOW = __import__("datetime").datetime(2026, 12, 17, tzinfo=__import__("datetime").timezone.utc)
+
+    def test_measured_worst_call_replaces_the_estimate(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, [("tier-%d" % i, 0.0002 + i * 0.00005, "2026-12-16T00:00:00Z") for i in range(12)]
+                       + [("worker-1", 0.009, "2026-12-16T00:00:00Z")])
+            got = L.measured(d, "tier-9", {"anthropic": (19, 4), "nvidia": (3, 1000)}, now=self.NOW)
+            self.assertEqual(got, {"anthropic": (19, 1), "nvidia": (3, 1000)})   # worst 0.00075 -> 1 thousandth; free pool kept
+
+    def test_too_few_or_too_old_calls_keep_the_estimate(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, [("tier-%d" % i, 0.0003, "2026-12-16T00:00:00Z") for i in range(9)]
+                       + [("tier-x%d" % i, 0.0003, "2026-11-01T00:00:00Z") for i in range(20)])
+            self.assertEqual(L.measured(d, "tier-1", {"anthropic": (19, 4)}, now=self.NOW), {"anthropic": (19, 4)})
+
+    def test_an_underestimate_is_raised_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, [("worker-%d" % i, 0.008 if i == 3 else 0.004, "2026-12-15T00:00:00Z") for i in range(10)])
+            self.assertEqual(L.measured(d, "worker-7", {"anthropic": (3, 4)}, now=self.NOW), {"anthropic": (3, 8)})
+
+
 class LedgerRecordIdempotency(unittest.TestCase):
     def test_recorded_payload_is_idempotent_and_immutable(self):
         led, calls = {}, [{"engine": "groq", "usage": {"requests": 1}}]
