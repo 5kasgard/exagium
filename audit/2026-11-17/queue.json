@@ -55061,7 +55061,7 @@
    "id": "K280",
    "title": "Batch mode reads p_yes through the shape-tolerant walker (decisions_probe.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G10",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55099,13 +55099,24 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T11:42:05Z",
+     "worker": "worker-49788300683",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "8fe9d9ca7be7db4b",
-   "work_types_at": "2026-12-16T10:56:33Z"
+   "work_types_at": "2026-12-16T10:56:33Z",
+   "claimed_by": "worker-49788300683",
+   "claimed_at": "2026-12-16T11:42:05Z",
+   "lease_until": "2026-12-16T13:42:05Z"
   },
   {
    "id": "K281",
