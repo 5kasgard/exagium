@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-49925333389-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:56:34: error: 'M_PI' undeclared (first use in this function)
+   56 |             double angle = 2.0 * M_PI * k * n / 64.0;
+      |                                  ^~~~
+/w/infer.c:56:34: note: each undeclared identifier is reported only once for each function it appears in
+
