@@ -23154,12 +23154,14 @@
    ],
    "generated_at": "2026-11-25T04:52:31Z",
    "work_types": {
-    "owner_action": 0.728,
-    "sandbox_or_workflow": 0.608,
-    "decision": 0.206
+    "owner_action": 0.563,
+    "sandbox_or_workflow": 0.364,
+    "decision": 0.317,
+    "doc_change": 0.245,
+    "analysis": 0.203
    },
-   "work_types_key": "7b0959e9b428ad2a",
-   "work_types_at": "2026-12-09T10:07:25Z"
+   "work_types_key": "d645625ad3fb414d",
+   "work_types_at": "2026-12-16T08:08:43Z"
   },
   {
    "id": "Q85",
@@ -53709,7 +53711,13 @@
    ],
    "claimed_by": "worker-49749607183",
    "claimed_at": "2026-12-16T08:04:49Z",
-   "lease_until": "2026-12-16T10:04:49Z"
+   "lease_until": "2026-12-16T10:04:49Z",
+   "work_types": {
+    "code_change": 0.973,
+    "analysis": 0.669
+   },
+   "work_types_key": "170d5346bba3a39e",
+   "work_types_at": "2026-12-16T08:08:43Z"
   },
   {
    "kind": "fix",
@@ -53750,7 +53758,14 @@
     "queue P20",
     "claude.ai chat 2026-12-16 (audit/notes/2026-12-16/vision-capability-loop.md; reviewed by a separate agent)"
    ],
-   "next": "Create experiments/coder_register.py with a PLAN string, a small wilson(k, n) (95%), a pure decide(stats), run() = coder_register_data.load_stats() plus decide() per window, and rule(r). decide(), rule fixed here and labelled a starting hypothesis (thresholds are priors to tune; hysteresis later): 'no_data' if calls == 0 (reverse: first 10 calls); 'unavailable' if calls >= 10 and api_ok/calls < 0.2 (reverse: api_ok >= 0.5 over 10 calls); 'explore' if runs < 20; 'prune_candidate' if both costs are known and its pass interval's upper bound is below another usable option's lower bound at equal or lower cost (a missing cost never prunes); else 'use'. Each decision carries its reversal string. rule(r): invalid if windows 'before' and 'after' are missing or n_runs < 100; holds only if the exact counts measured on 2026-12-16 are reproduced (before: 258 code runs, 34 verified, 32 of those runs used openrouter_paid:deepseek/deepseek-v4.1-flash-1017; after: 59 runs, 1 verified; deepseek 'unavailable' after; anthropic:claude-haiku-5-5 'no_data' or 'explore'), else fails. Per-filler credit by accepted draft (K264) may give fewer than 32 for deepseek: report both counts with why. Tests with hand-made dicts: each decide() branch incl. missing cost, rule() for each verdict. Under 70 lines."
+   "next": "Create experiments/coder_register.py with a PLAN string, a small wilson(k, n) (95%), a pure decide(stats), run() = coder_register_data.load_stats() plus decide() per window, and rule(r). decide(), rule fixed here and labelled a starting hypothesis (thresholds are priors to tune; hysteresis later): 'no_data' if calls == 0 (reverse: first 10 calls); 'unavailable' if calls >= 10 and api_ok/calls < 0.2 (reverse: api_ok >= 0.5 over 10 calls); 'explore' if runs < 20; 'prune_candidate' if both costs are known and its pass interval's upper bound is below another usable option's lower bound at equal or lower cost (a missing cost never prunes); else 'use'. Each decision carries its reversal string. rule(r): invalid if windows 'before' and 'after' are missing or n_runs < 100; holds only if the exact counts measured on 2026-12-16 are reproduced (before: 258 code runs, 34 verified, 32 of those runs used openrouter_paid:deepseek/deepseek-v4.1-flash-1017; after: 59 runs, 1 verified; deepseek 'unavailable' after; anthropic:claude-haiku-5-5 'no_data' or 'explore'), else fails. Per-filler credit by accepted draft (K264) may give fewer than 32 for deepseek: report both counts with why. Tests with hand-made dicts: each decide() branch incl. missing cost, rule() for each verdict. Under 70 lines.",
+   "work_types": {
+    "code_change": 0.95,
+    "analysis": 0.64,
+    "experiment": 0.466
+   },
+   "work_types_key": "617267323c200b0f",
+   "work_types_at": "2026-12-16T08:08:43Z"
   },
   {
    "kind": "test",
@@ -53780,7 +53795,12 @@
     "queue K264",
     "experiments/README.md"
    ],
-   "next": "Runs experiments/coder_register.py once K264 and K262 land; its own rule decides. holds -> P40 slice 2: write the register to the store and let router/slots.py read 'unavailable' and 'prune_candidate' from it (a failed pool stops being tried until its reversal condition is met; the 12-12 OpenRouter outage ran four days unnoticed); fails -> fix the counting first."
+   "next": "Runs experiments/coder_register.py once K264 and K262 land; its own rule decides. holds -> P40 slice 2: write the register to the store and let router/slots.py read 'unavailable' and 'prune_candidate' from it (a failed pool stops being tried until its reversal condition is met; the 12-12 OpenRouter outage ran four days unnoticed); fails -> fix the counting first.",
+   "work_types": {
+    "experiment": 0.974
+   },
+   "work_types_key": "1dffffa9501d719e",
+   "work_types_at": "2026-12-16T08:08:43Z"
   }
  ],
  "batches": [
