@@ -52919,18 +52919,18 @@
    "id": "R159",
    "title": "What anomaly magnitude scaling factor s and positional constraints do published experiments report as improving detection over a baseline?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K202",
    "generated_at": "2026-12-16T01:50:50Z",
    "research": {
-    "question": "What anomaly magnitude scaling factor s and positional constraints do published experiments report as improving detection over a baseline?",
+    "question": "In published synthetic anomaly-injection studies for time series or images, which papers vary an anomaly magnitude scale factor and report detection gains over a baseline?",
     "queries": [
-     "anomaly detection scale magnitude sensitivity baseline experiment",
-     "anomaly detection position restriction spatial temporal constraint performance",
-     "optimal anomaly size scaling factor synthetic benchmark",
-     "restricting anomaly positions improves detection F1 score",
-     "anomaly scale factor supervised unsupervised detection published results"
+     "synthetic anomaly injection magnitude scale factor ablation",
+     "anomaly injection amplitude detection performance time series",
+     "synthetic anomaly generation position constraint segmentation",
+     "anomaly size sensitivity synthetic anomalies F1 baseline",
+     "CutPaste-style anomaly synthesis scale parameter ablation"
     ]
    },
    "touches": [
@@ -52978,13 +52978,31 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-16T04:01:00Z",
+     "worker": "tier-claude-haiku-5-5",
+     "outcome": "redo",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The search turned up no readable sources, and the compound question (scale factor plus positional constraints) likely needs narrowing to synthetic anomaly-injection studies that report an ablation over magnitude and placement."
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "f0a89628cf3f17ec",
-   "work_types_at": "2026-12-16T01:51:02Z"
+   "work_types_at": "2026-12-16T01:51:02Z",
+   "research_history": [
+    {
+     "question": "What anomaly magnitude scaling factor s and positional constraints do published experiments report as improving detection over a baseline?",
+     "queries": [
+      "anomaly detection scale magnitude sensitivity baseline experiment",
+      "anomaly detection position restriction spatial temporal constraint performance",
+      "optimal anomaly size scaling factor synthetic benchmark",
+      "restricting anomaly positions improves detection F1 score",
+      "anomaly scale factor supervised unsupervised detection published results"
+     ]
+    }
+   ]
   },
   {
    "id": "K256",
