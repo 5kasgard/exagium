@@ -58626,7 +58626,7 @@
    "id": "K321",
    "title": "Contract: every experiment's rule() returns {verdict, why}; fix aim_kinds' bare-string rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "value": "high",
    "batch": "B3",
    "blocked_by": [],
@@ -58687,11 +58687,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49933985416",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49933985416",
+     "edits": 0,
+     "why": [
+      "experiments/test_experiments.py rc 1"
+     ],
+     "worker": "worker-49933985416",
+     "at": "2026-12-16T23:48:46Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-49933985416",
-   "claimed_at": "2026-12-16T23:41:45Z",
-   "lease_until": "2026-12-17T01:41:45Z"
+   ]
   }
  ],
  "batches": [
