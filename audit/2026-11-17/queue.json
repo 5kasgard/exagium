@@ -56031,7 +56031,7 @@
    "id": "K295",
    "title": "pick: exit 2 when no pool has room",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-16T13:03:51Z",
@@ -56060,7 +56060,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-16T13:04:02Z",
+     "worker": "generator-run49802736925",
+     "result": "decision model p=0.192; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K296",
