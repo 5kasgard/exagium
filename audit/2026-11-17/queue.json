@@ -54727,7 +54727,7 @@
    "id": "K275",
    "title": "Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54798,16 +54798,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49784894596",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49784894596",
+     "edits": 0,
+     "why": [
+      "router/test_router.py rc 1",
+      "worker/test_worker.py rc 1"
+     ],
+     "worker": "worker-49784894596",
+     "at": "2026-12-16T11:41:20Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "328b9ce3d359b167",
-   "work_types_at": "2026-12-16T10:56:33Z",
-   "claimed_by": "worker-49784894596",
-   "claimed_at": "2026-12-16T11:22:33Z",
-   "lease_until": "2026-12-16T13:22:33Z"
+   "work_types_at": "2026-12-16T10:56:33Z"
   },
   {
    "id": "K276",
