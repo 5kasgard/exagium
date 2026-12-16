@@ -57401,7 +57401,7 @@
    "id": "K307",
    "title": "K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T14:46:46Z",
@@ -57472,13 +57472,24 @@
      "outcome": "redo",
      "from": "review",
      "to": "open"
+    },
+    {
+     "at": "2026-12-16T20:51:00Z",
+     "worker": "worker-49901692806",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "a5b0e742fb79028e",
-   "work_types_at": "2026-12-16T20:25:01Z"
+   "work_types_at": "2026-12-16T20:25:01Z",
+   "claimed_by": "worker-49901692806",
+   "claimed_at": "2026-12-16T20:51:00Z",
+   "lease_until": "2026-12-16T22:51:00Z"
   },
   {
    "id": "K308",
