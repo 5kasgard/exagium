@@ -30,23 +30,31 @@ class Fake:
         if url.endswith("/labels"):
             return []
         if "/issues?labels=mail" in url:
-            return [{"number": 5, "title": "q", "user": {"login": "alex"}, "body": "hello agents", "created_at": "2026-12-17T01:00:00Z",
+            return [{"number": 5, "title": "q", "user": {"login": "alex"}, "body": "hello agents", "created_at": "2026-12-17T01:00:00Z", "author_association": "OWNER",
                      "labels": [{"name": "mail"}, {"name": "to:gpt"}, {"name": "importance:high"}]},
                     {"number": 6, "title": "pr", "pull_request": {}, "user": {"login": "x"}, "labels": [{"name": "mail"}]}]
         if "/issues/5/comments" in url:
-            return [{"id": 9, "user": {"login": "github-actions[bot]"}, "body": bridge.MARK + " echo"}]
+            return [{"id": 9, "user": {"login": "github-actions[bot]"}, "body": bridge.MARK + " echo", "author_association": "NONE"},
+                    {"id": 10, "user": {"login": "stranger"}, "body": "spam", "author_association": "NONE"},
+                    {"id": 11, "user": {"login": "alex"}, "body": bridge.MARK + " written by the bridge", "author_association": "OWNER"}]
         raise AssertionError(url)
 
 
 class Bridge(unittest.TestCase):
     def test_issue_event_imports_with_recipients_and_importance(self):
         f = Fake()
-        ev = {"issue": {"number": 3, "title": "t", "user": {"login": "alex"}, "body": "hi", "labels": [{"name": "mail"}, {"name": "to:antigravity"}]}}
+        ev = {"issue": {"number": 3, "title": "t", "user": {"login": "alex"}, "body": "hi", "author_association": "OWNER", "labels": [{"name": "mail"}, {"name": "to:antigravity"}]}}
         with mock.patch.object(bridge, "req", f):
             log = bridge.run(ENV, ev)
         imp = [d for u, d in f.calls if u.endswith("/bridge/import")][0]
         self.assertEqual((imp["to"], imp["ref"], imp["author"]), (["antigravity"], "issue-3", "alex"))
         self.assertEqual(log["imported"], 1)
+
+    def test_a_strangers_issue_is_ignored(self):
+        f = Fake()
+        with mock.patch.object(bridge, "req", f):
+            bridge.run(ENV, {"issue": {"number": 3, "title": "t", "user": {"login": "x"}, "body": "x", "author_association": "NONE", "labels": [{"name": "mail"}]}})
+        self.assertFalse([u for u, _ in f.calls if u.endswith("/bridge/import")])
 
     def test_unlabelled_issue_is_ignored(self):
         f = Fake()
@@ -54,7 +62,7 @@ class Bridge(unittest.TestCase):
             bridge.run(ENV, {"issue": {"number": 3, "title": "t", "user": {"login": "a"}, "body": "x", "labels": [{"name": "bug"}]}})
         self.assertFalse([u for u, _ in f.calls if u.endswith("/bridge/import")])
 
-    def test_scan_imports_new_issues_skips_prs_and_own_echoes(self):
+    def test_scan_imports_new_issues_skips_prs_strangers_and_own_echoes(self):
         f = Fake()
         with mock.patch.object(bridge, "req", f):
             log = bridge.run(ENV, {})

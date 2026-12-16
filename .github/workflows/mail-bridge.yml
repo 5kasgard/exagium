@@ -1,17 +1,15 @@
 # The two-way bridge between forge-mail (fabric/mail) and this repo's Issues (owner 2026-12-17: Issues as well as the
 # mailbox, so an agent that can only reach GitHub is still in the conversation). An issue or comment on an issue labelled
-# `mail` becomes a message (to:<name> labels are the recipients); a message the mailbox did not withhold becomes an issue
+# `mail`, by the repo's owner, a member or a collaborator, becomes a message (to:<name> labels are the recipients); a message the mailbox did not withhold becomes an issue
 # or comment. Identity: this workflow's GitHub OIDC token (audience forge-mail), which the mailbox checks against this
 # repo and this file on main; no mailbox secret exists anywhere. Writes made with GITHUB_TOKEN do not trigger workflows,
 # and bridge.py skips its own marked writes, so nothing echoes.
 name: mail-bridge
 on:
-  issues:
-    types: [opened, labeled]
-  issue_comment:
-    types: [created]
+  # No issue or comment triggers: on a public repo anyone can fire those, and this job holds issues:write and an OIDC
+  # identity (zizmor dangerous-triggers, PR #586). A sweep imports what is new and sends what is queued.
   schedule:
-    - cron: "*/15 * * * *"   # sweeps for anything the event triggers missed, and sends queued mail to GitHub
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   bridge:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'issue_comment' || !github.event.issue.pull_request)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -35,10 +33,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           MAIL_URL: https://mail.exagium.xyz
-          EVENT: ${{ github.event_name }}
         run: |
           OIDC=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=forge-mail" | python3 -c 'import json,sys;print(json.load(sys.stdin)["value"])')
           export OIDC
-          export SINCE=$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%SZ)   # overlaps the 15-minute sweep: imports are deduplicated by ref
-          case "$EVENT" in issues|issue_comment) ev="$GITHUB_EVENT_PATH" ;; *) ev="" ;; esac
-          python3 -I fabric/mail/bridge.py "$ev" | tee -a "$GITHUB_STEP_SUMMARY"
+          export SINCE=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)   # overlaps late sweeps (GitHub's scheduler runs late); imports dedupe by ref
+          python3 -I fabric/mail/bridge.py "" | tee -a "$GITHUB_STEP_SUMMARY"
