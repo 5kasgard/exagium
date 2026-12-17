@@ -58647,7 +58647,7 @@
    "id": "K319",
    "title": "Experiment: how many top arXiv sources yield a results section",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-16T22:04:23Z",
@@ -58776,6 +58776,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T00:35:52Z",
+     "worker": "tier-claude-haiku-5-5-run49942631646",
+     "result": "tier (claude-haiku-5-5): PR #588 not merged: model verdict: reject; model: The run fetches pages through research_job.get instead of the fetch helper in worker/fulltext.py that the item specifies, and that module may add network access or credentials the item did not ask for.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {

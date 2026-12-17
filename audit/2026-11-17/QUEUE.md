@@ -105,7 +105,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26a | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26a | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
@@ -113,21 +112,18 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26c | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26c | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26e | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26e | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26g | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26g | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
@@ -173,31 +169,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K317 | B3 | worker/test_worker.py |
 | Q101 | - | K318 | B3 | worker/test_worker.py |
 | S1-07 | B3 | K307 | None | worker/test_worker.py |
-| P45 | B3 | K319 | B7 | experiments/test_experiments.py |
 | P45 | B3 | K323 | None | experiments/test_experiments.py |
-| K262 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K262 | B3 | K323 | None | experiments/test_experiments.py |
-| K265 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K265 | B3 | K323 | None | experiments/test_experiments.py |
-| K266 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K266 | B3 | K323 | None | experiments/test_experiments.py |
 | K282 | B3 | K307 | None | worker/test_worker.py |
 | K288 | B3 | K307 | None | worker/test_worker.py |
 | K289 | B3 | K307 | None | worker/test_worker.py |
 | K300 | B3 | K307 | None | worker/test_worker.py |
-| K305 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K305 | B3 | K323 | None | experiments/test_experiments.py |
 | K307 | None | K316 | B3 | worker/test_worker.py |
 | K307 | None | K317 | B3 | worker/test_worker.py |
 | K307 | None | K318 | B3 | worker/test_worker.py |
-| K308 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K308 | B3 | K323 | None | experiments/test_experiments.py |
-| K312 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K312 | B3 | K323 | None | experiments/test_experiments.py |
-| K314 | B3 | K319 | B7 | experiments/test_experiments.py |
 | K314 | B3 | K323 | None | experiments/test_experiments.py |
-| K319 | B7 | K321 | B3 | experiments/test_experiments.py |
-| K319 | B7 | K323 | None | experiments/test_experiments.py |
 | K321 | B3 | K323 | None | experiments/test_experiments.py |
 
 ## Batches (related items done together)
@@ -340,11 +326,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q97) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (7)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (6)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K319 | B7 | 1 | minor | high | fix | Experiment: how many top arXiv sources yield a results section | PLAN: take a fixed list of about 30 arXiv ids from a stored query pool (hard-coded in the file, so the run needs no secrets), fetch each arXiv HTML page with the helper in worker/fulltext.py, and count how many yield a non-empty results section and how many results-section characters they carry. run() returns those counts and the median section length as JSON. rule(result) returns 'holds' when at least 60% of papers yield a results section with at least 500 characters, 'fails' when fewer do, and 'invalid' when fewer than 20 papers were fetched. Test in experiments/test_experiments.py: rule() returns each of the three verdicts for hand-made result dicts, and run() works with the fetch stubbed. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P7f; worker/split.py |
 | K322 | B3 |  | minor | high | fix | code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after | In router/slots.py, change only the code_reviewer chain so its leads are nvidia stepfun-ai/step-5 first and nvidia moonshotai/kimi-k3.1-pro second, followed by the existing models in their current order. Leave the coder chain unchanged: PR #547 and the selector's measured outcomes govern it, and it is not fixed by hand here. Add test_s108_code_reviewer_chain_leads in router/test_router.py asserting that slots.chain('code_reviewer', ...) with no override and empty outcomes starts with (nvidia, stepfun-ai/step-5) then (nvidia, moonshotai/kimi-k3.1-pro), that the two leads are from different families, and that the previous code_reviewer fillers still appear after them. Existing router tests must still pass. | queue S1-08; worker/split.py |
 | R152 | B3 |  | minor | high | test | What published evidence exists on GitHub Actions scheduled-cron lateness and missed runs, and on idempotent reconcile watchdog or external stateful-timer patter | Worker job (research): literature card for Q102. Why: It surfaces documented cron failure modes and reconciliation patterns needed to justify the shadow-test metrics and go/null thresholds. | queue Q102; queue P27 (generator) |
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
@@ -392,7 +377,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 |---|---|---|---|---|---|---|---|---|
 | K274 | B3 |  | minor | high | test | Run experiment pool_redundancy (P9) | Runs experiments/pool_redundancy.py once K273 lands; its own rule decides. | queue K273; experiments/README.md |
 
-## Parked (70)
+## Parked (71)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -402,6 +387,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K267 | B3 | 1 | minor | high | fix | P26: pinned public sources and an anonymous, fail-closed fetch (no credentials, so a private repo can't be read) | Create store/external_sources.py with SOURCES = a list of {name, url, ref, sha} for the four public repos (gnomon 629d7e1, polymechania 7c2741d, mycel 81d0afa on their default branches; RabbitHole refs/pull/1/head dc6512b, whose source is product-upload.zip) and fetch(dest, run=subprocess.run) that clones each at depth 1 with no credential at all: env GIT_TERMINAL_PROMPT=0, GIT_ASKPASS=/bin/true, '-c credential.helper=' and no token in the URL; verifies the checked-out sha equals the pinned one; refuses (raises) on any non-zero git exit, which is what a private or missing repo gives. Tests with a fake run(): the command line carries no credential and the empty helper; an exit 128 (auth needed) raises; a sha mismatch raises. Under 70 lines. Axiom must never appear in SOURCES. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: store/external_sources.py, store/test_store.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P26; audit/notes/2026-12-11 incident (private repos) |
 | K269 | B3 | 1 | minor | high | fix | Budget reallocation: propose department shares from measured value per unit of each resource (offline) | Create experiments/budget_shares.py (zero LLM calls): a pure propose(value, use, floor=0.05) that, per pool, sets each department's share proportional to its measured value per unit used (water-filling on one price, as ZEBRA does across phases), with every department that used the pool keeping the floor (exploration), shares summing to at most 0.8; and rule(r). Value per department per pool, from data only: verified outcomes (provenance.py) of the runs it reserved, credited to the run's department; departments with no outcome measure of their own (gates such as tier, classify) keep their current share, stated as such. rule: invalid if under 14 ledger days; holds if, replayed on the last 14 days, the proposed shares would have kept every department that produced a verified outcome at or above its realised use, and moved at least 10% of a pool's guarantee from a department with zero verified outcomes per 1,000 calls to one with more; else fails. Unit tests on hand-made value/use tables. Under 70 lines. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P20; PR #550 (department budgets); arXiv 2605.20485 (ZEBRA); arXiv 2609.02889 (budget-splitting trap) |
 | K271 | B3 | 1 | minor | high | fix | P20e: pre-registered lanes-and-routing test harness (experiment) | Create experiments/p20e_lanes_test.py. PLAN: from the ledger/<day>.json files in the repo, compare two windows of days, a control window before lanes and routing landed (before 2026-11-24) and a treatment window after, on items finished plus valid proposals per day, and on worker acceptance and P5 valid rate, each with a Wilson 95% interval. Pass rule, fixed now: adopt only if the treatment rate is at least 2x the control rate and the intervals of acceptance and valid rate overlap or the treatment is higher. run() reads only the repo files (no secrets, no network) and returns a JSON-able dict of per-day counts per pool, plus the window totals; if a window has fewer than 2 days or a field is missing, it records that. rule(result) returns {"verdict": "holds"|"fails"|"invalid", "why": ...} and returns "invalid" on missing data. Add tests in experiments/test_experiments.py: rule() returns invalid on empty input, holds on a synthetic doubled-output case with overlapping intervals, and fails when the treatment is not at least double the control. Use the ledger field names as router/pick.py reads them. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P20e; worker/split.py |
+| K319 | B7 | 1 | minor | high | fix | Experiment: how many top arXiv sources yield a results section | PLAN: take a fixed list of about 30 arXiv ids from a stored query pool (hard-coded in the file, so the run needs no secrets), fetch each arXiv HTML page with the helper in worker/fulltext.py, and count how many yield a non-empty results section and how many results-section characters they carry. run() returns those counts and the median section length as JSON. rule(result) returns 'holds' when at least 60% of papers yield a results section with at least 500 characters, 'fails' when fewer do, and 'invalid' when fewer than 20 papers were fetched. Test in experiments/test_experiments.py: rule() returns each of the three verdicts for hand-made result dicts, and run() works with the fetch stubbed. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P7f; worker/split.py |
 | S1-04 | B3 | 1 | minor | high | fix | Tier: every queue event through queue_ops.event, with the run id in the actor (S1-F008) | _redo_with_reason appends its run by hand (it.setdefault('runs', []).append(...)), so 49 redo events since 5 Dec have no from/to. Write it with Q.event(it, ACTOR, 'redo', it['status'], <new status>, result) instead. Also set the actor of every tier move to f"tier-{MODEL}-run{os.environ.get('GITHUB_RUN_ID', 'local')}" (one module constant), so events join ledger/calls.jsonl, whose run keys are 'tier-<run id>'; today the actor names only the model. Test: _redo_with_reason on a review item writes one run with from 'review', to 'open' and a worker containing 'run'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. PR #544 (head e467b1871, green unit/workflow-audit run 49722195432) adds tier._actor() (-run<GITHUB_RUN_ID>), Q.event() redo logging in _redo_with_reason/retry_code/redo, and TierSpineEvents tests; awaiting owner review/merge. | audit/findings/register.jsonl S1-F008 |
 | K167 | B3 | 1 | minor | medium | fix | Experiment: does domain credibility beat source kind for kept claims? | Create experiments/source_domain_credibility.py with PLAN text: from the research runs in the worker-runs artifacts, score each source domain by kept/offered claims (worker/source_ledger.py score) using only runs dated before a fixed cut date; predict whether each claim after the cut is kept; compare AUC of the domain score against AUC of source kind alone (paper/forum/Q&A). Pass rule, fixed before running: the domain score must beat kind by at least 0.05 AUC. run() returns {auc_kind, auc_domain, n_claims, n_domains} (or {'missing': true} if no run artifacts are readable); rule(result) returns 'invalid' when missing or n_claims is under 50, 'holds' when auc_domain - auc_kind >= 0.05, else 'fails' with the numbers as why. Add to experiments/test_experiments.py: rule({'missing': True}) is 'invalid', and rule with auc_domain 0.70 vs auc_kind 0.62 on 200 claims is 'fails' (difference under 0.05). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P26a; worker/split.py |
 | Q42 |  | 1 | minor | medium | fix | linear/thermo infer.c do not validate N: negative N writes out of bounds, huge N crashes (frozen by plan 2) | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Fix in the next plan's baselines (frozen by plan 2; harness supplies N; F finding 2, ASan). | F finding 2 |
