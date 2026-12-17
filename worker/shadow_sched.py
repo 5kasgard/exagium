@@ -9,6 +9,15 @@ def _utc(t):
     return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(UTC)
 
 
+def slots_to_record(due_list, recorded, now):
+    """Sorted due datetimes d in due_list with d <= now (both aware via _utc) and d not in recorded."""
+    now = _utc(now)
+    recorded_aware = {_utc(d) for d in recorded}
+    out = [d for d in due_list if _utc(d) <= now and _utc(d) not in recorded_aware]
+    out.sort()
+    return out
+
+
 def due_times(spec, start, end):
     """Sorted aware UTC slot datetimes in [start, end) for ('hourly', minute) or ('daily', hour, minute)."""
     start, end = _utc(start), _utc(end)
