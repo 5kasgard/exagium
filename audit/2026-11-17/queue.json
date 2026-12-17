@@ -62894,7 +62894,7 @@
    "id": "R170",
    "title": "In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K351",
    "generated_at": "2026-12-17T19:56:22Z",
@@ -62921,7 +62921,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T19:56:25Z",
+     "worker": "generator-run50141865040",
+     "result": "decision model p=0.505; controls 0.982/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
