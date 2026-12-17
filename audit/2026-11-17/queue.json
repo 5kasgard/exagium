@@ -58631,7 +58631,7 @@
    "id": "K319",
    "title": "Experiment: how many top arXiv sources yield a results section",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-16T22:04:23Z",
@@ -58743,6 +58743,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/588",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49939734693",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-49939734693",
+     "at": "2026-12-17T00:28:22Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -58751,10 +58768,7 @@
     "analysis": 0.228
    },
    "work_types_key": "f1f3c47a91359b24",
-   "work_types_at": "2026-12-17T00:25:25Z",
-   "claimed_by": "worker-49939734693",
-   "claimed_at": "2026-12-17T00:21:04Z",
-   "lease_until": "2026-12-17T02:21:04Z"
+   "work_types_at": "2026-12-17T00:25:25Z"
   },
   {
    "id": "K320",
