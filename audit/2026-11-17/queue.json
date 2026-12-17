@@ -61457,6 +61457,109 @@
    },
    "work_types_key": "378d2bed2ae1e0fe",
    "work_types_at": "2026-12-17T13:35:15Z"
+  },
+  {
+   "id": "K340",
+   "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T16:15:18Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines, standard library only) with a PLAN string stating in words what is measured (proposer hits and validity per block of consecutive proposals, in run order) and the pass rule (the rule in the next sub-item). Add blocks(results, size=500) that splits the results list, in run order, into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}. A proposal is valid as judge.py decides it. A hit is a proposal that entered the front or beat the fixed bar, counted as runner/proposals/judge.py counts them (reuse its functions or match its logic exactly, and say which in a comment). Test: add a test to experiments/test_experiments.py with a synthetic list of 1,100 results where the last 100 are invalid and some hits fall in each block; check n, valid and hits for each returned block. Do not add run() or rule() in this step.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K341",
+   "title": "Canary 3: add a token-based line finder (no change to grading yet)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G20",
+   "generated_at": "2026-12-17T16:15:18Z",
+   "code": {
+    "files": [
+     "worker/grade_canary3.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/grade_canary3.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet.",
+   "refs": [
+    "queue G20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K342",
+   "title": "Canary 3: grade E1-E5 by key tokens, not fixed line numbers or exact strings",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G20",
+   "generated_at": "2026-12-17T16:15:18Z",
+   "code": {
+    "files": [
+     "worker/grade_canary3.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/grade_canary3.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/grade_canary3.py remove the LINES dict. In main(), locate each of E1-E5 in ORIGINAL_FILE with line_for(lines, KEY_TOKENS[item]) using the key tokens of that item's cap sentence, and fail closed (grade as not-found) if it returns None. In ok(), replace exact full-line string equality with a check that every key token is present in the current line, so a reworded line that keeps the key tokens passes and a missing token fails. In worker/test_worker.py add a test that writes a temp ORIGINAL file with the E2 line moved down by three blank lines and asserts the E2 grade is unchanged; the current fixed-line code fails this test, and the new code passes it.",
+   "refs": [
+    "queue G20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
