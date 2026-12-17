@@ -58537,7 +58537,7 @@
    "id": "K313",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58576,6 +58576,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-17T05:55:45Z",
+     "worker": "experiment-run49987520183",
+     "result": "experiment aim_scores: invalid: rule gave no valid verdict: invalid (https://github.com/5kasgard/exagium/actions/runs/49987520183; router-runs experiments/aim_scores/49987520183)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
