@@ -31331,7 +31331,7 @@
    "title": "Finding Z1-F018 in experiments/claim_roots.py: claim_roots has no run(); test special-cases it",
    "kind": "fix",
    "severity": "minor",
-   "status": "parked",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -31425,6 +31425,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:26:23Z",
+     "worker": "split-49975471625",
+     "result": "achieved by its sub-items (verified: K323); splitter: Sub-item K323 (done, PR #590 merged) already did the change this item asks for. It added run() to experiments/claim_roots.py on a fixed input and removed the test's special case for claim_roots in experiments/test_experiments.py. The defect Z1-F018 described (claim_roots has no run(), and the test s; decision model p=0.741, controls 0.995/0.003/0.004 (yes/no/partly)",
+     "outcome": "achieved",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
