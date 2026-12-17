@@ -49,13 +49,13 @@ def rule(result):
     """'holds' when every kind has evaluable, record and card_cost as numbers/booleans and headroom/clean
     are null or numbers in [0, 1]; 'invalid' when any kind lacks evaluable, record or card_cost; 'fails' otherwise."""
     if not isinstance(result, dict) or not result:
-        return "invalid"
+        return {"verdict": "invalid", "why": "result is not a non-empty dict of kinds"}
     for v in result.values():
         if not all(_num(v.get(f)) for f in ("evaluable", "record", "card_cost")):
-            return "invalid"
+            return {"verdict": "invalid", "why": "a kind lacks evaluable, record or card_cost as a number"}
     for v in result.values():
         for f in ("headroom", "clean"):
             x = v.get(f)
             if x is not None and not (_num(x) and 0 <= x <= 1):
-                return "fails"
-    return "holds"
+                return {"verdict": "fails", "why": f"{f} is outside [0, 1]"}
+    return {"verdict": "holds", "why": f"{len(result)} kinds with numeric scores and headroom/clean in [0, 1] or null"}
