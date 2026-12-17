@@ -1,0 +1,12 @@
+FAILED: prop-49986199723-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 147, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    logits, pooled, relu_out, col = forward(X_batch)
+                                    ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 77, in forward
+    conv_out = col @ conv_w.reshape(-1, OUT_CH).T + conv_b  # (B, L_out, OUT_CH)
+               ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 8 is different from 3)
+
