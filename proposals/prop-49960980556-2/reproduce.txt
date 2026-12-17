@@ -1,0 +1,9 @@
+FAILED: prop-49960980556-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    emb = embed[xb]      # uses advanced indexing, (B, d, E)
+          ~~~~~^^^^
+IndexError: index 129 is out of bounds for axis 0 with size 64
+
