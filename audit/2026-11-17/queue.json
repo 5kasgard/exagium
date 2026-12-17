@@ -61899,7 +61899,7 @@
    "id": "K343",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T16:39:55Z",
@@ -61920,7 +61920,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured (the proposer's front hits and valid share per 500-proposal block, over the last 3,000+ proposals) and the pass rule in words. Add pure blocks(results, size=500) that returns, per block in run order, {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {'blocks': blocks(results)} using the same loader judge.py uses. Add a stub rule(r) returning {'verdict': 'invalid', 'why': 'not yet implemented'} so the experiment loads. Test in experiments/test_experiments.py with a synthetic list of 1,200 results: blocks gives 3 blocks of sizes 500, 500, 200 with the right valid and hits counts.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured (the proposer's front hits and valid share per 500-proposal block, over the last 3,000+ proposals) and the pass rule in words. Add pure blocks(results, size=500) that returns, per block in run order, {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {'blocks': blocks(results)} using the same loader judge.py uses. Add a stub rule(r) returning {'verdict': 'invalid', 'why': 'not yet implemented'} so the experiment loads. Test in experiments/test_experiments.py with a synthetic list of 1,200 results: blocks gives 3 blocks of sizes 500, 500, 200 with the right valid and hits counts. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -61971,6 +61971,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T17:57:36Z",
+     "worker": "tier-claude-haiku-5-5-run50119854898",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #605 not merged: model verdict: reject; model: run() uses its own glob/json loader instead of the one judge.py uses, as the item requires, and the test's expected hit counts depend on judge.front() over synthetic records that lack whatever fields it needs, so those counts are unverified.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
