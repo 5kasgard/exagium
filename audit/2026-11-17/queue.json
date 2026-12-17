@@ -59206,7 +59206,7 @@
    "id": "K321",
    "title": "Contract: every experiment's rule() returns {verdict, why}; fix aim_kinds' bare-string rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "value": "high",
    "batch": "B3",
    "blocked_by": [],
@@ -59235,7 +59235,7 @@
     "new": [],
     "lane": "auto"
    },
-   "next": "experiments/run_one.py accepts only a dict {verdict in (holds, fails, invalid), why: str} from rule(). K310's aim_kinds.rule returns bare strings ('holds'/'invalid'), so its run 49896624391 was recorded invalid; K202 returned 'H1' the same way. The item specs told the coder to return a string. Change experiments/aim_kinds.py's rule to return {'verdict': ..., 'why': <one line>} for each case. In experiments/test_experiments.py add a test that, for every experiments/*.py except run_one.py, every return statement inside rule() is a dict literal with a 'verdict' key (checked with ast), so a string-returning rule fails the suite. The new test must fail on the current aim_kinds.py and pass after the fix.",
+   "next": "experiments/run_one.py accepts only a dict {verdict in (holds, fails, invalid), why: str} from rule(). K310's aim_kinds.rule returns bare strings ('holds'/'invalid'), so its run 49896624391 was recorded invalid; K202 returned 'H1' the same way. The item specs told the coder to return a string. Change experiments/aim_kinds.py's rule to return {'verdict': ..., 'why': <one line>} for each case. In experiments/test_experiments.py add a test that, for every experiments/*.py except run_one.py, every return statement inside rule() is a dict literal with a 'verdict' key (checked with ast), so a string-returning rule fails the suite. The new test must fail on the current aim_kinds.py and pass after the fix. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "runs": [
     {
      "at": "2026-12-16T23:23:55Z",
@@ -59283,6 +59283,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T04:58:13Z",
+     "worker": "tier-claude-haiku-5-5-run49979679119",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
