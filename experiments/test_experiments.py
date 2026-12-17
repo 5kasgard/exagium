@@ -1844,6 +1844,30 @@ class TestEpistemicHygieneAudit(unittest.TestCase):
         self.assertEqual(v["verdict"], "holds", v)
 
 
+class TestFulltextYield(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import fulltext_yield as F
+        self.assertEqual(F.rule({"fetched": 19, "qualifying": 19}), "invalid")
+        self.assertEqual(F.rule({"fetched": 20, "qualifying": 0}), "fails")
+        self.assertEqual(F.rule({"fetched": 20, "qualifying": 12}), "holds")
+        self.assertEqual(F.rule({"fetched": 30, "qualifying": 17}), "fails")
+
+    def test_run_with_stub(self):
+        import fulltext_yield as F
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        page = "<h2>Results</h2><p>" + "x" * 600 + "</p><h2>Discussion</h2>"
+
+        def fake_get(url, as_json=False):
+            text = page if url.endswith("2301.08727") else "<h1>Title</h1><p>none</p>"
+            return SimpleNamespace(ok=True, text=text)
+
+        with patch("fulltext_yield.get", side_effect=fake_get):
+            r = F.run()
+        self.assertEqual((r["fetched"], r["qualifying"]), (len(F.ARXIV_IDS), 1))
+        self.assertGreaterEqual(r["median_length"], 500)
+
+
 class TestPoolRedundancy(unittest.TestCase):
     def test_rule_verdicts(self):
         import pool_redundancy as P
