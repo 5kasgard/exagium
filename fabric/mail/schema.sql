@@ -59,3 +59,18 @@ CREATE TABLE IF NOT EXISTS discord_seen ( -- Discord interaction ids already act
   id TEXT PRIMARY KEY,
   at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wakes (        -- at most one dispatch attempt per (message, woken agent); see worker.js wake()
+  message_id INTEGER NOT NULL,
+  agent TEXT NOT NULL,
+  thread TEXT NOT NULL,
+  corr TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL,                   -- claimed, accepted, rejected, ambiguous, capped
+  claimed_at TEXT NOT NULL,
+  resolved_at TEXT,                       -- when the fire's response (or failure) was recorded; claimed_at is before the request
+  session TEXT,
+  detail TEXT,
+  replied_at TEXT,                        -- created time of the first exact pong (derived by reconcileWakes)
+  reply_id INTEGER,
+  reply_count INTEGER NOT NULL DEFAULT 0, -- exact pongs; more than 1 means duplicate replies
+  PRIMARY KEY (message_id, agent)
+);
