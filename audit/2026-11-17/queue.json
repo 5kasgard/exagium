@@ -56245,7 +56245,7 @@
    "id": "K289",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56264,7 +56264,7 @@
     "worker/digest.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/digest.py, make metrics() and facts() take move and lease-expiry counts from moves_from_runs(q, since) instead of `git(main_wt, \"log\", ...)` with a regex over the `--format=%h %s` subjects; remove that git log call and its regex. In worker/test_worker.py, add a test in the Digest class that builds a queue with a run record for a move and a lease expiry, plus a commit subject that would have miscounted under the old regex (for example a subject mentioning 'moved' with no real move), and asserts the digest's move count and escalation history match the run records only. Confirm the test fails on the old code before the change and passes after; keep the existing Digest tests passing.",
+   "next": "In worker/digest.py, make metrics() and facts() take move and lease-expiry counts from moves_from_runs(q, since) instead of `git(main_wt, \"log\", ...)` with a regex over the `--format=%h %s` subjects; remove that git log call and its regex. In worker/test_worker.py, add a test in the Digest class that builds a queue with a run record for a move and a lease expiry, plus a commit subject that would have miscounted under the old regex (for example a subject mentioning 'moved' with no real move), and asserts the digest's move count and escalation history match the run records only. Confirm the test fails on the old code before the change and passes after; keep the existing Digest tests passing. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue G7",
     "worker/split.py"
@@ -56335,6 +56335,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T00:02:50Z",
+     "worker": "tier-claude-haiku-5-5-run49937246581",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
