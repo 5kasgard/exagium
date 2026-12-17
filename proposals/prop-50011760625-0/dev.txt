@@ -1,0 +1,9 @@
+anomaly / dev (2000 items, accuracy; floor majority = 0.8950; jail bwrap)
+  label-mlp2l    0.9405 ± 0.0053  Ir/item    33831.2  ns/item    4299.6  above floor: True
+  label-mlp16    0.9290 ± 0.0057  Ir/item     7724.7  ns/item    1302.6  above floor: True
+  prop-50011760625-0 0.9245 ± 0.0059  Ir/item    48192.3  ns/item    6244.6  above floor: True
+  label-linear   0.9240 ± 0.0059  Ir/item     1920.2  ns/item     362.6  above floor: True
+  label-gbdt     0.9240 ± 0.0059  Ir/item     3043.6  ns/item     551.0  above floor: True
+  label-knn      0.9215 ± 0.0060  Ir/item  3121057.2  ns/item  211949.0  above floor: True
+  label-wisard   0.9030 ± 0.0066  Ir/item    28265.8  ns/item    1939.2  above floor: True
+  majority       0.8950 ± 0.0069  Ir/item      320.0  ns/item     127.0  above floor: None
