@@ -62731,7 +62731,7 @@
    "id": "K353",
    "title": "Pure README proposer-row renderer from the deduped proposer board, with a test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-17T19:07:54Z",
@@ -62808,16 +62808,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50138007460",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50138007460",
+     "edits": 0,
+     "why": [
+      "worker/test_worker.py rc 1"
+     ],
+     "worker": "worker-50138007460",
+     "at": "2026-12-17T19:36:44Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "d64d47119d9474b4",
-   "work_types_at": "2026-12-17T19:34:34Z",
-   "claimed_by": "worker-50138007460",
-   "claimed_at": "2026-12-17T19:26:35Z",
-   "lease_until": "2026-12-17T21:26:35Z"
+   "work_types_at": "2026-12-17T19:34:34Z"
   }
  ],
  "batches": [
