@@ -63130,6 +63130,39 @@
      ]
     }
    ]
+  },
+  {
+   "id": "R171",
+   "title": "What decision rules determine whether a downstream code-reference tracking workflow experiment should run once its upstream dependency lands?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K350",
+   "generated_at": "2026-12-17T22:58:33Z",
+   "research": {
+    "question": "What decision rules determine whether a downstream code-reference tracking workflow experiment should run once its upstream dependency lands?",
+    "queries": [
+     "downstream workflow experiment trigger after upstream dependency lands",
+     "code reference tracking computational workflow reproducibility",
+     "workflow dependency gating execution rule",
+     "scientific workflow code references experiment condition",
+     "when to rerun workflow code reference analysis after dependency update"
+    ]
+   },
+   "touches": [
+    "research/cards/R171.md"
+   ],
+   "refs": [
+    "queue K350",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K350. Why: Published decision rules for gating downstream experiments on dependency completion will determine whether and when the next step proceeds.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
