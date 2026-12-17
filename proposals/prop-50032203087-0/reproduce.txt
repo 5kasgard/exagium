@@ -1,0 +1,12 @@
+FAILED: prop-50032203087-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    d_emb_x, d_W_conv, d_b_conv = conv1d_backward(d_conv, emb_x, W_conv)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 53, in conv1d_backward
+    dW += d_out_i.T @ window                    # (C_out, E*K)
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (16,8,3) (16,24) (16,8,3) 
+
