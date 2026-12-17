@@ -59358,7 +59358,7 @@
    "id": "K326",
    "title": "Extract the calls expression into a helper in design_variance.py and pin its current behaviour",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59435,16 +59435,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/595",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49970365080",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-49970365080",
+     "at": "2026-12-17T03:55:18Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "059b9032c1168955",
-   "work_types_at": "2026-12-17T00:36:44Z",
-   "claimed_by": "worker-49970365080",
-   "claimed_at": "2026-12-17T03:47:05Z",
-   "lease_until": "2026-12-17T05:47:05Z"
+   "work_types_at": "2026-12-17T00:36:44Z"
   },
   {
    "id": "K327",
