@@ -59191,7 +59191,7 @@
    "id": "K326",
    "title": "Extract the calls expression into a helper in design_variance.py and pin its current behaviour",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59218,7 +59218,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T00:36:31Z",
+     "worker": "generator-run49942640351",
+     "result": "decision model p=0.833; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K327",
