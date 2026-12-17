@@ -61149,7 +61149,7 @@
    "id": "K338",
    "title": "aim_kinds.rule returns a {verdict, why} dict for each case",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T12:06:44Z",
@@ -61178,7 +61178,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T12:06:48Z",
+     "worker": "generator-run50048689441",
+     "result": "decision model p=0.946; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [

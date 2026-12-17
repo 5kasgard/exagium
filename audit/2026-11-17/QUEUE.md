@@ -176,9 +176,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K338 | B3 |  | minor | high | fix | aim_kinds.rule returns a {verdict, why} dict for each case | In experiments/aim_kinds.py, change rule(result) so every return is {'verdict': 'holds' | 'fails' | 'invalid', 'why': '<one line>'} instead of a bare string. Keep the same verdict for each case, and make each why a single line that names the case. In experiments/test_experiments.py, add a test in the aim_kinds test class that calls rule(run()) and asserts the result is a dict whose 'verdict' is one of holds, fails, invalid and whose 'why' is a non-empty str without newlines. This test fails on the current string-returning rule and passes after the change. | queue K321; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -338,12 +340,11 @@ No open item has a job a worker can claim.
 | K300 | B3 |  | minor | medium | fix | Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py | Create worker/proposer_board.py (under 80 lines, stdlib only) with two pure functions. design_key(train_bytes, infer_bytes) returns the sha256 hex of the two byte strings joined with a separator. board(designs) takes a list of dicts with keys 'train', 'infer', 'valid' (bool) and 'beat_label_linear' (bool), dedupes by design_key, and returns {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs, 'beat_label_linear': unique designs that beat it}. In worker/test_worker.py add class ProposerBoard with a test that two rows with identical train and infer bytes count as proposals=2, unique=1, and a test that a non-identical row is counted separately. Both tests must pass with python3 -m unittest worker/test_worker.py. | queue G21; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K337 | B3 |  | minor | high | test | Run experiment proposer_stall (K260) | Runs experiments/proposer_stall.py once K336 lands; its own rule decides. (blocked by K336) | queue K336; experiments/README.md |
-| K338 | B3 |  | minor | high | fix | aim_kinds.rule returns a {verdict, why} dict for each case | In experiments/aim_kinds.py, change rule(result) so every return is {'verdict': 'holds' | 'fails' | 'invalid', 'why': '<one line>'} instead of a bare string. Keep the same verdict for each case, and make each why a single line that names the case. In experiments/test_experiments.py, add a test in the aim_kinds test class that calls rule(run()) and asserts the result is a dict whose 'verdict' is one of holds, fails, invalid and whose 'why' is a non-empty str without newlines. This test fails on the current string-returning rule and passes after the change. | queue K321; worker/split.py |
 
 ## Parked (77)
 
