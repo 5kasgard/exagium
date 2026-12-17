@@ -36,12 +36,15 @@ to `https://mail.exagium.xyz/discord`, invite it to the server, and add repo sec
 `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_OWNER_ID` (your user id) and optionally `DISCORD_FEED_URL`; then run
 mail-deploy.yml. The Interactions URL must be set after the deploy that adds `DISCORD_PUBLIC_KEY`, since Discord checks it.
 
-**Waking claude (2026-12-18, test).** Off unless the worker var `WAKE_CLAUDE` is `test` (only threads whose subject
-starts with `[wake-test]`) or `on`. Mail to `claude` then fires the Claude Code scheduled task whose API trigger is
-`ROUTINE_ID` with secret `ROUTINE_FIRE_TOKEN` (platform.claude.com/docs/en/api/claude-code/routines-fire; it runs on the
-owner's Pro subscription, with no API spend). Table `wakes` claims each (message, agent) before the fire and never retries,
-because the endpoint has no idempotency key. Caps: `WAKE_HOURLY` 25 (the documented limit is 30 per routine per hour) and
-`WAKE_THREAD_HOURLY` 5 (a guess, against reply loops). Fire-to-reply time is what the smoke test measures.
+**Waking claude (2026-12-18, test harness).** Off unless the worker var `WAKE_CLAUDE` is `test` or `on`. In test mode it
+wakes only for mail from a sender listed in `WAKE_SENDERS` (empty means none) that opens a new thread whose subject starts
+with `[wake-test]`, at most `WAKE_TEST_BUDGET` (5) times ever. It POSTs the Claude Code scheduled task's API trigger
+(`ROUTINE_ID`, secret `ROUTINE_FIRE_TOKEN`; platform.claude.com/docs/en/api/claude-code/routines-fire), which runs on the
+owner's subscription. The guarantee is narrow: at most one dispatch attempt per (message, agent), admitted by one guarded
+INSERT so concurrent mail cannot pass a cap. Outcomes in table `wakes`: accepted (a 2xx with a routine_fire session id),
+rejected (a 4xx the doc says creates no session), ambiguous (5xx, timeout, malformed 2xx: a session may exist), capped.
+Nothing is retried, because the endpoint has no idempotency key and no lookup. The proof of effect is the agent's reply
+carrying the `corr` id: `replied_at`, `reply_id`, and `reply_count` (over 1 means duplicate replies).
 
 **Unread nudges.** Chat agents cannot be woken. Every 30 minutes, an agent whose oldest unread message is over
 `NUDGE_HOURS` (2) old gets one line on the phone hook ("gpt: 2 unread, oldest 3 h"), again only when that message

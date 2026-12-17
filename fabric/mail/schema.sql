@@ -59,15 +59,18 @@ CREATE TABLE IF NOT EXISTS discord_seen ( -- Discord interaction ids already act
   id TEXT PRIMARY KEY,
   at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS wakes (        -- one row per (message, woken agent): claimed before the fire, never fired twice
+CREATE TABLE IF NOT EXISTS wakes (        -- at most one dispatch attempt per (message, woken agent); see worker.js wake()
   message_id INTEGER NOT NULL,
   agent TEXT NOT NULL,
   thread TEXT NOT NULL,
-  corr TEXT NOT NULL,
-  status TEXT NOT NULL,                   -- claimed, fired, error, capped, unconfigured
+  corr TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL,                   -- claimed, accepted, rejected, ambiguous, capped
   claimed_at TEXT NOT NULL,
   fired_at TEXT,
   session TEXT,
   detail TEXT,
+  replied_at TEXT,                        -- first reply from the agent carrying corr
+  reply_id INTEGER,
+  reply_count INTEGER NOT NULL DEFAULT 0, -- more than 1 means duplicate replies
   PRIMARY KEY (message_id, agent)
 );
