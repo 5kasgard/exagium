@@ -3101,6 +3101,23 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
+class ClaudeTokensPerFinding(unittest.TestCase):
+    """Pure helper: Claude-tier tokens per landed item, ignoring other pools."""
+
+    def test_two_claude_records_over_three_landed(self):
+        ledgers = {"2026-12-01": {"anthropic": {"tokens": 1500}},
+                   "2026-12-02": {"anthropic": {"tokens": 2250}}}
+        self.assertEqual(digest.claude_tokens_per_landed(ledgers, 3), 1250.0)
+
+    def test_none_when_nothing_landed(self):
+        ledgers = {"2026-12-01": {"anthropic": {"tokens": 1500}}}
+        self.assertIsNone(digest.claude_tokens_per_landed(ledgers, 0))
+
+    def test_non_claude_pool_is_ignored(self):
+        ledgers = {"2026-12-01": {"anthropic": {"tokens": 1500}, "openrouter_paid": {"tokens": 9999}}}
+        self.assertEqual(digest.claude_tokens_per_landed(ledgers, 1), 1500.0)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

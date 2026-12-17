@@ -164,6 +164,16 @@ LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 
 
+def claude_tokens_per_landed(ledgers, landed_count):
+    """Claude-tier tokens per landed item: the 'anthropic' pool's recorded tokens over all ledger days, divided by
+    landed_count; None when nothing landed. Pure: reads no network and no files."""
+    if not landed_count:
+        return None
+    total = sum(int((v or {}).get("tokens", 0) or 0) for l in (ledgers or {}).values()
+                for k, v in l.items() if k == "anthropic")
+    return total / landed_count
+
+
 def actor(w):
     w = str(w or "")
     return ("free worker" if w.startswith("worker-") else "Claude API tier" if w.startswith("tier-")
