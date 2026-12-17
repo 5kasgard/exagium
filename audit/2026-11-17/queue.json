@@ -55219,7 +55219,7 @@
    "id": "K277",
    "title": "claim_roots: add a run() that returns the rule's verdict on a fixed input",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55313,6 +55313,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T00:02:17Z",
+     "worker": "tier-claude-haiku-5-5-run49937246581",
+     "result": "tier (claude-haiku-5-5): PR #579 not merged: model verdict: reject; model: The item's title says run() should return the rule's verdict on a fixed input, but the diff returns the raw input dict, and the test's rule(run()) call then checks the wrong thing.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {

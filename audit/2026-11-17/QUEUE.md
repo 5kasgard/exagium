@@ -105,7 +105,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26a | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26a | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
@@ -113,21 +112,18 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26c | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26c | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26e | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26e | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26g | B3 | K277 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26g | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
@@ -173,20 +169,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K317 | B3 | worker/test_worker.py |
 | Q101 | - | K318 | B3 | worker/test_worker.py |
 | S1-07 | B3 | K307 | None | worker/test_worker.py |
-| P45 | B3 | K277 | None | experiments/test_experiments.py |
 | P45 | B3 | K319 | B7 | experiments/test_experiments.py |
-| K262 | B3 | K277 | None | experiments/test_experiments.py |
 | K262 | B3 | K319 | B7 | experiments/test_experiments.py |
-| K265 | B3 | K277 | None | experiments/test_experiments.py |
 | K265 | B3 | K319 | B7 | experiments/test_experiments.py |
-| K266 | B3 | K277 | None | experiments/test_experiments.py |
 | K266 | B3 | K319 | B7 | experiments/test_experiments.py |
-| K277 | None | K305 | B3 | experiments/test_experiments.py |
-| K277 | None | K308 | B3 | experiments/test_experiments.py |
-| K277 | None | K312 | B3 | experiments/test_experiments.py |
-| K277 | None | K314 | B3 | experiments/test_experiments.py |
-| K277 | None | K319 | B7 | experiments/test_experiments.py |
-| K277 | None | K321 | B3 | experiments/test_experiments.py |
 | K282 | B3 | K307 | None | worker/test_worker.py |
 | K288 | B3 | K307 | None | worker/test_worker.py |
 | K289 | B3 | K307 | None | worker/test_worker.py |
@@ -338,7 +324,7 @@ No open item has a job a worker can claim.
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q97) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (8)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (7)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -346,7 +332,6 @@ No open item has a job a worker can claim.
 | R152 | B3 |  | minor | high | test | What published evidence exists on GitHub Actions scheduled-cron lateness and missed runs, and on idempotent reconcile watchdog or external stateful-timer patter | Worker job (research): literature card for Q102. Why: It surfaces documented cron failure modes and reconciliation patterns needed to justify the shadow-test metrics and go/null thresholds. | queue Q102; queue P27 (generator) |
 | R155 | B3 |  | minor | high | test | What are published patterns for writing accept/reject state-transition audit events that capture actor, previous status, new status, outcome, and result for gen | Worker job (research): literature card for S1-05. Why: These sources define how to structure ledger events for gate accept/reject moves so the implementation can record from/to statuses and the generator-run actor before adding the test. | queue S1-05; queue P27 (generator) |
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
-| K277 | None |  | minor | medium | fix | claim_roots: add a run() that returns the rule's verdict on a fixed input | In experiments/claim_roots.py, add run() with no arguments. It takes no data and returns a JSON-able dict built from a fixed known answer (for example a small claims list whose shared-root share is known by hand), and it passes that dict to the existing rule(result). Keep rule() unchanged. In experiments/test_experiments.py, add a test that calls claim_roots.run() directly and asserts the result is a dict and that rule(run()) returns a verdict in {holds, fails, invalid} with a 'why' string. Leave the existing special case in the test in place so every current test still passes. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K112; worker/split.py |
 | K280 | B3 |  | minor | medium | fix | Batch mode reads p_yes through the shape-tolerant walker (decisions_probe.py) | In router/decisions_probe.py ask_batch, replace the hard-coded `a.get("noul") if isinstance(a, dict) else None` with a call to the existing p_yes() walker on each answer `a`, so batch mode matches per-item mode. Keep the `status`, `latency_s` and result-record fields unchanged. In router/test_router.py, add a class (e.g. DecisionsBatchShape) that monkeypatches the HTTP call used by ask_batch to return a batch response whose answers use a different probability key that p_yes() recognises (not 'noul'), and asserts that every returned record has the expected p_yes value and not None. This test must fail on the current code (p_yes is None) and pass after the fix. Also assert that an answer with no recognised probability key yields p_yes None with the parse failure visible, as in per-item mode. Change nothing else. | queue G10; worker/split.py |
 | K282 | B3 |  | minor | medium | fix | Canary 3 grader: find E1-E5 target lines by content tokens, not fixed line numbers | In worker/grade_canary3.py, replace the fixed LINES = {"E1": 5, ..., "E5": 9} lookup with a search: for each target, locate the line in ORIGINAL_FILE and in the current file that contains that target's key tokens (for example the cap sentence's distinctive words, matched case-insensitively and ignoring whitespace and punctuation), instead of reading a fixed index and comparing the whole line exactly. Keep the same ok(item, before, after, result) and main(orig, cur, queue) signatures and the same expected outcomes; if a target is not found, grade it as not-verified rather than crashing. Add a test class in worker/test_worker.py that (a) builds a temporary original and current file where the E2 line has moved down by one line and differs only in case and spacing, and asserts main grades E2 as the same result as the unmoved case; and (b) asserts a file where the cap sentence's key tokens are actually missing is still graded as failing. The test (a) must fail on the current fixed-line code and pass after the change. Change nothing else; keep the diff under 80 changed lines. | queue G20; worker/split.py |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
@@ -391,7 +376,7 @@ No open item has a job a worker can claim.
 |---|---|---|---|---|---|---|---|---|
 | K274 | B3 |  | minor | high | test | Run experiment pool_redundancy (P9) | Runs experiments/pool_redundancy.py once K273 lands; its own rule decides. | queue K273; experiments/README.md |
 
-## Parked (70)
+## Parked (71)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -462,6 +447,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | K169 | B3 |  | minor | medium | fix | Experiment: arm64 retrain reproduces the x86 weight bytes (rule fixed before running) | Create experiments/arm64_weights.py with a module-level PLAN string: on an arm64 host, retrain every candidate under runner/candidates/ twice (using run.py's train() via q55.py's pattern), record each run's weights sha256, and compare them with the x86 reference sha256 values from the Q55 results. run() returns a JSON-able dict with platform.machine(), the per-candidate sha256 pairs and the match flags. rule(result) returns {"verdict": "invalid", "why": ...} when the host is not aarch64/arm64 or a candidate has no x86 reference, "fails" when any weights file differs from its x86 bytes or the two arm64 runs disagree, and "holds" only when every weights file matches the x86 bytes. Add a test in experiments/test_experiments.py that feeds rule() a fabricated result for each of the three verdicts and checks the returned verdict and that 'why' is non-empty. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue Q75; worker/split.py |
 | K198 | B3 |  | minor | medium | fix | Record known-answer control outcomes into the calibration registry after each grading run | In worker/tier.py, after a grading run finishes in run(), call the registry's record function from router/slots.py once per pair returned by control_outcomes(run), so the model's controls feed its calibrated score. Keep qualifies() and choose() behaviour unchanged. Add a test in class Tier in worker/test_worker.py that uses a recording stub for the registry and asserts it received exactly 5 calls with the expected keys and correct flags for a fixed fake run, and that qualifies() returns the same result as before. | queue P26c; worker/split.py |
 | K24 | B3 |  | minor | medium | fix | F041: refuse paid Anthropic calls at the engines level | In anthropic_call (and in call() for engine 'anthropic'), run paid_guard(engine, prompt_chars, max_tokens) before any request is built, and raise Refused when allow_paid is false or the cap is reached. Test: with allow_paid=False, anthropic_call and call('anthropic', ...) raise Refused and the injected _send is never called. | queue Q67; worker/split.py |
+| K277 | None |  | minor | medium | fix | claim_roots: add a run() that returns the rule's verdict on a fixed input | In experiments/claim_roots.py, add run() with no arguments. It takes no data and returns a JSON-able dict built from a fixed known answer (for example a small claims list whose shared-root share is known by hand), and it passes that dict to the existing rule(result). Keep rule() unchanged. In experiments/test_experiments.py, add a test that calls claim_roots.run() directly and asserts the result is a dict and that rule(run()) returns a verdict in {holds, fails, invalid} with a 'why' string. Leave the existing special case in the test in place so every current test still passes. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K112; worker/split.py |
 | P26f | B3 |  | minor | medium | fix | Research search keeps each provider's failure explicitly (RabbitHole search.py CompositeProvider) | RabbitHole (5kasgard/Rabbithole, source in PR #1 product-upload.zip) rabbithole/search.py CompositeProvider runs independent providers and keeps provider failures as records, not silence. Forge worker/research_job.py queries OpenAlex, arXiv, Semantic Scholar and others; check whether a provider's failure is recorded in the run, and if not, record it (provider, status, error) in the run's search.json, with a test. | queue P26; https://github.com/5kasgard/Rabbithole/pull/1 |
 | P41 | None |  | none | medium | decision | n8n (free self-hosted Community) and n8n Labs' Nod as mechanisms for some Forge parts: what each should and should not do, alternatives, and whether the debt is worth it | When woken, run the system's own evaluation (no paid tier of n8n is in scope). Steps, cheapest first, rules in the note: (0) key gate: list the keys each candidate job would need; if any needs a provider key, a broad GitHub token or the ledger app, n8n is out for that job (Community has no external secrets; keys sit in n8n's own encrypted DB). (1) T1 demand count (no calls): queued jobs that are approvals, browser work, frequently changed glue or outside apps, marked built / owner's Composio covers it / not built. (2) T2 hosting on a basic Cloudflare Container + Neon, 7 days, within $10/month (computed $7.24-9.21 always-on). (3) T3 n8n vs a Worker on one job, preferably the approval gate. (4) T4 Nod as the owner's agent on a server install with its default connection service off. Alternatives to weigh in each step: Cloudflare Workflows waitForApproval, Cloudflare Browser Rendering, E2B, copying Nod's approval and saved-steps designs into forge-agent (Apache 2.0). | audit/notes/2026-12-03/n8n-nod-fit.md; audit/notes/2026-11-25/forge-os.md (n8n out of scope for now as the OS: Git sync paid, licence); audit/fabric/owner-requirements.md:35; owner chat 2026-12-03 (claude.ai, Forge project); https://docs.n8n.io/deploy/host-n8n/community-edition-features/; https://github.com/n8n-io/nod; https://nod.n8n.io/docs/connect/mcp-api-cli/ |
 | Q05 |  |  | major | medium | fix | Third-party code by mutable reference in key-holding steps (OpenHands SDK tag, agent-server image tag, uv) | Parked 2026-11-18 (owner: an ideal construction order where each step feeds the next). no bench is planned; fix before any new bench run (decided: bench-4 design, key only in the host meter). Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). Decided: pin the SDK, agent-server image and uv by commit/digest in the next bench (A M4). | A-security M4 |
