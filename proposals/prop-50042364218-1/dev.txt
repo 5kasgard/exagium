@@ -1,0 +1,10 @@
+FAILED: prop-50042364218-1 on anomaly: train.py exited 1:
+Best val acc: 0.9275 at epoch 7
+Traceback (most recent call last):
+  File "/w/train.py", line 303, in <module>
+    main()
+  File "/w/train.py", line 278, in main
+    header = struct.pack("<iiiiiiiiiii",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 11 items for packing (got 13)
+
