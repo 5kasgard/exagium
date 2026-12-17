@@ -58565,7 +58565,7 @@
    "id": "K314",
    "title": "P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58659,6 +58659,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T05:12:04Z",
+     "worker": "worker-49981637244",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -58667,7 +58675,10 @@
     "code_change": 0.596
    },
    "work_types_key": "1c18dfd2380547e8",
-   "work_types_at": "2026-12-17T04:58:35Z"
+   "work_types_at": "2026-12-17T04:58:35Z",
+   "claimed_by": "worker-49981637244",
+   "claimed_at": "2026-12-17T05:12:04Z",
+   "lease_until": "2026-12-17T07:12:04Z"
   },
   {
    "id": "K315",
