@@ -58581,7 +58581,7 @@
    "id": "K314",
    "title": "P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58699,6 +58699,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T05:48:18Z",
+     "worker": "tier-claude-haiku-5-5-run49986434692",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
