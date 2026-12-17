@@ -62471,7 +62471,7 @@
    "id": "K349",
    "title": "Q93 grep-only experiment: code and config references for each workflow file",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62615,6 +62615,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T22:49:03Z",
+     "worker": "tier-claude-haiku-5-5-run50176519528",
+     "result": "tier (claude-haiku-5-5): PR #618 merged; model: The diff creates the requested experiments/workflow_code_refs.py (about 50 lines) with PLAN, run() and rule() matching the spec, adds the requested test that checks holds and invalid cases, and uses only local file reads with no network, gh api, secrets, deletion, subprocess or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
