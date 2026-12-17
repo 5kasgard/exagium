@@ -62250,7 +62250,7 @@
    "id": "K347",
    "title": "Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62299,6 +62299,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/612",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50126920810",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-50126920810",
+     "at": "2026-12-17T18:38:29Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -62307,10 +62324,7 @@
     "analysis": 0.211
    },
    "work_types_key": "804117b922e86c6b",
-   "work_types_at": "2026-12-17T17:40:59Z",
-   "claimed_by": "worker-50126920810",
-   "claimed_at": "2026-12-17T18:33:48Z",
-   "lease_until": "2026-12-17T20:33:48Z"
+   "work_types_at": "2026-12-17T17:40:59Z"
   },
   {
    "id": "K348",
