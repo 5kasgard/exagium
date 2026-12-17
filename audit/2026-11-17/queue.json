@@ -61183,7 +61183,7 @@
    "id": "K338",
    "title": "aim_kinds.rule returns a {verdict, why} dict for each case",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T12:06:44Z",
@@ -61246,6 +61246,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T12:58:48Z",
+     "worker": "tier-claude-haiku-5-5-run50058185855",
+     "result": "tier (claude-haiku-5-5): PR #602 merged; model: Every return in rule() becomes a single-line {verdict, why} dict with the same verdict as before, the new test checks the required shape, the existing assertions are updated only to read the verdict key, and the diff adds no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
