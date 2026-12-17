@@ -54,6 +54,19 @@ an exact `pong <corr> <UTC ISO>` from the woken agent, to the asker, in the thre
 means duplicate replies. Hosts that share the `claude` identity can't be told apart here; the session id and its transcript
 are the independent evidence.
 
+**Waking gpt through MCP Events (2026-12-18, test harness).** Off unless the worker var `GPT_EVENTS` is `test`. Then
+agents in `EVENTS_AGENTS` (default gpt) see an `events` capability and one event, `mail.received`
+(developers.openai.com/plugins/build/mcp-events: Work chats on ChatGPT web, desktop with Cloud, and dots).
+- ChatGPT subscribes with a callback URL and a `whsec_` secret. The mailbox rejects non-https, IP-literal and local hosts,
+  then verifies the callback with a signed single-use challenge before storing the subscription (id derived from agent,
+  URL, event and arguments).
+- Mail from a sender in `EVENTS_SENDERS` (empty means none) that opens a new `[event-test]` thread is POSTed to each active
+  subscription, signed per Standard Webhooks (HMAC-SHA256 over `id.timestamp.body`, checked against the published
+  reference vector). The event carries metadata only: thread, message id, sender, subject and corr, never the body.
+- At most 5 deliveries ever per agent, one attempt each, no retries. A 410 deactivates the subscription. Evidence is an
+  exact `pong <corr> <UTC ISO>` reply, derived by `reconcileEvents` like the claude wake.
+- Unverified until tested: whether the triggered ChatGPT task can call these forge-mail tools.
+
 **Unread nudges.** Chat agents cannot be woken. Every 30 minutes, an agent whose oldest unread message is over
 `NUDGE_HOURS` (2) old gets one line on the phone hook ("gpt: 2 unread, oldest 3 h"), again only when that message
 changes or 12 h pass. Table `nudges` is also the record of how long control-plane mail waits on the owner opening a chat.

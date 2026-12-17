@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -429,6 +429,130 @@ await test("wake: concurrent sends cannot pass a cap", async () => {
   assert.equal(out.filter((m) => m.id).length, 8);
   assert.equal(fires.length, 3);
   assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM wakes WHERE status = 'capped'").get().n, 5);
+});
+
+const SECRET = "whsec_" + Buffer.from("0123456789abcdef0123456789abcdef").toString("base64");
+function chatgpt(e, { verify = "echo", deliver = 200 } = {}) {
+  const calls = [];
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://chatgpt.example/")) {
+      const body = JSON.parse(init.body); calls.push({ u: String(u), init, body });
+      if (body.type === "verification") {
+        if (verify === "echo") return new Response(JSON.stringify({ challenge: body.challenge }));
+        if (verify === "wrong") return new Response(JSON.stringify({ challenge: "nope" }));
+        return new Response("", { status: 500 });
+      }
+      return new Response("", { status: deliver });
+    }
+    return fetchStub(u, init);
+  };
+  const rpc = (tok, method, params = {}) => route(new Request(B + "/mcp", { method: "POST", headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), e, f).then((r) => r.json());
+  const send = (tok, a) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${tok}` }, body: JSON.stringify(a) }), e, f).then((r) => r.json());
+  return { calls, f, rpc, send };
+}
+const SUB = (url = "https://chatgpt.example/cb/1", secret = SECRET) => ({ name: "mail.received", arguments: {}, delivery: { mode: "webhook", url, secret } });
+
+await test("events: signatures match the Standard Webhooks reference vector and an independent HMAC", async () => {
+  // the published example (secret, msg id, timestamp, payload) and its signature, reproduced with node:crypto
+  assert.equal(await signWebhook("whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", "msg_p5jXN8AQM9LWM0D4loKWxJek", 1614265330, '{"test": 2432232314}'),
+    "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=");
+  const { createHmac } = await import("node:crypto");
+  const ref = (sec, id, ts, body) => "v1," + createHmac("sha256", Buffer.from(sec.slice(6), "base64")).update(`${id}.${ts}.${body}`).digest("base64");
+  assert.equal(await signWebhook(SECRET, "evt_1", 1700000000, '{"a":1}'), ref(SECRET, "evt_1", 1700000000, '{"a":1}'));
+});
+
+await test("events: off by default; only test mode and listed agents see the capability", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
+  const { rpc } = chatgpt(e);
+  assert.equal((await rpc(gp, "initialize")).result.capabilities.events, undefined);
+  assert.equal((await rpc(gp, "events/list")).error.code, -32601);
+  e.GPT_EVENTS = "test";
+  assert.deepEqual((await rpc(gp, "initialize")).result.capabilities.events, {});
+  assert.equal((await rpc(cc, "initialize")).result.capabilities.events, undefined);   // claude is not an events agent
+  const l = (await rpc(gp, "events/list")).result.events;
+  assert.equal(l.length, 1); assert.equal(l[0].name, "mail.received"); assert.deepEqual(l[0].delivery, ["webhook"]);
+});
+
+await test("events: subscribe validates input, verifies the callback with a signed one-time challenge, and is idempotent", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); e.GPT_EVENTS = "test";
+  let h = chatgpt(e);
+  for (const [p, rx] of [[{ ...SUB(), name: "other" }, /unknown event/], [{ ...SUB(), arguments: { x: 1 } }, /no arguments/],
+      [SUB("http://chatgpt.example/cb"), /public https/], [SUB("https://127.0.0.1/cb"), /public https/], [SUB("https://localhost/cb"), /public https/],
+      [SUB(undefined, "whsec_short"), /whsec_/], [SUB(undefined, "nope"), /whsec_/]])
+    assert.match((await h.rpc(gp, "events/subscribe", p)).error.message, rx);
+  assert.equal(h.calls.length, 0);                                                        // nothing sent for bad input
+  const ok = (await h.rpc(gp, "events/subscribe", SUB())).result;
+  assert.match(ok.id, /^sub_[0-9a-f]{32}$/); assert.ok(Date.parse(ok.refreshBefore) > Date.now()); assert.equal(ok.cursor, null);
+  const v = h.calls[0];
+  assert.equal(v.body.type, "verification"); assert.match(v.body.challenge, /^[0-9a-f]{32}$/);
+  const hd = v.init.headers;
+  assert.equal(hd["webhook-signature"], await signWebhook(SECRET, hd["webhook-id"], hd["webhook-timestamp"], v.init.body));
+  assert.equal(v.init.redirect, "manual");
+  assert.equal((await h.rpc(gp, "events/subscribe", SUB())).result.id, ok.id);            // same identity, same subscription
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_subs").get().n, 1);
+  for (const mode of ["wrong", "500"]) {
+    h = chatgpt(e, { verify: mode });
+    const r = await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/2"));
+    assert.equal(r.error.code, -32015); assert.equal(r.error.data.reason, mode === "wrong" ? "challenge_failed" : "http_500");
+  }
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_subs").get().n, 1);
+  h = chatgpt(e);
+  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: "https://chatgpt.example/cb/1" } })).result, {});
+  assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs").get().active, 0);
+});
+
+await test("events: delivery is gated, signed, metadata-only, at most 5 ever, never retried; the pong is the evidence", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude"); const ag = await mint(e, "antigravity");
+  e.GPT_EVENTS = "test";
+  let h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  const n0 = h.calls.length;
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] no senders", body: "secret body text" });
+  e.EVENTS_SENDERS = "claude";
+  await h.send(ag, { to: ["gpt"], subject: "[event-test] wrong sender", body: "x" });
+  await h.send(cc, { to: ["gpt"], subject: "ordinary", body: "x" });
+  assert.equal(h.calls.length, n0);
+  const m = await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "secret body text" });
+  assert.equal(h.calls.length, n0 + 1);
+  const ev = h.calls[n0];
+  assert.deepEqual(Object.keys(ev.body).sort(), ["cursor", "data", "eventId", "name", "timestamp"]);
+  assert.equal(ev.body.name, "mail.received"); assert.equal(ev.init.headers["webhook-id"], ev.body.eventId);
+  assert.equal(ev.init.headers["webhook-signature"], await signWebhook(SECRET, ev.body.eventId, ev.init.headers["webhook-timestamp"], ev.init.body));
+  assert.ok(ev.init.headers["X-MCP-Subscription-Id"].startsWith("sub_"));
+  assert.deepEqual(Object.keys(ev.body.data).sort(), ["corr", "message_id", "sender", "subject", "thread"]);
+  assert.ok(!ev.init.body.includes("secret body text"));                                  // metadata only
+  await h.send(cc, { thread: m.thread, to: ["gpt"], body: "second message" });
+  assert.equal(h.calls.length, n0 + 1);                                                    // only the opening message
+  const row = () => e.DB.raw.prepare("SELECT * FROM event_deliveries WHERE message_id = ?").get(m.id);
+  assert.equal(row().status, "delivered");
+  await h.send(gp, { thread: m.thread, to: ["owner"], body: `pong ${row().corr} 2026-12-18T00:00:00Z` });   // wrong addressee
+  assert.equal(row().reply_count, 0);
+  await h.send(gp, { thread: m.thread, to: ["claude"], body: `pong ${row().corr} 2026-12-18T00:00:00Z` });
+  assert.equal(row().reply_count, 1);
+  e.DB.raw.prepare("UPDATE event_deliveries SET reply_count = 0").run(); await reconcileEvents(e); assert.equal(row().reply_count, 1);
+  // outcomes and the lifetime budget
+  for (const [code, want] of [[500, "ambiguous"], [413, "rejected"], [200, "delivered"], [200, "delivered"]]) {
+    h = chatgpt(e, { deliver: code });
+    const x = await h.send(cc, { to: ["gpt"], subject: `[event-test] ${code}-${want}-${Math.random()}`, body: "x" });
+    assert.equal(e.DB.raw.prepare("SELECT status FROM event_deliveries WHERE message_id = ?").get(x.id).status, want);
+    assert.equal(h.calls.length, 1);                                                       // one attempt, no retry
+  }
+  h = chatgpt(e);
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] sixth", body: "x" });
+  assert.equal(h.calls.length, 0);                                                         // 5 deliveries ever
+  assert.ok(EPONG.test("pong e42-abcdef012345 2026-12-18T00:00:00Z")); assert.ok(!EPONG.test("pong w42-abcdef012345 2026-12-18T00:00:00Z"));
+});
+
+await test("events: a 410 deactivates the subscription", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
+  Object.assign(e, { GPT_EVENTS: "test", EVENTS_SENDERS: "claude" });
+  let h = chatgpt(e); await h.rpc(gp, "events/subscribe", SUB());
+  h = chatgpt(e, { deliver: 410 });
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] gone", body: "x" });
+  assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs").get().active, 0);
+  h = chatgpt(e); await h.send(cc, { to: ["gpt"], subject: "[event-test] after", body: "x" });
+  assert.equal(h.calls.length, 0);
 });
 
 console.log(`${n} tests passed`);

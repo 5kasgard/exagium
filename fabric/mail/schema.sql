@@ -74,3 +74,30 @@ CREATE TABLE IF NOT EXISTS wakes (        -- at most one dispatch attempt per (m
   reply_count INTEGER NOT NULL DEFAULT 0, -- exact pongs; more than 1 means duplicate replies
   PRIMARY KEY (message_id, agent)
 );
+CREATE TABLE IF NOT EXISTS event_subs (   -- MCP Events subscriptions (ChatGPT Work chats / dots); id is deterministic
+  id TEXT PRIMARY KEY,
+  agent TEXT NOT NULL,
+  name TEXT NOT NULL,
+  args TEXT NOT NULL,                     -- canonical JSON
+  url TEXT NOT NULL,
+  secret TEXT NOT NULL,                   -- whsec_ signing secret supplied by the subscriber
+  created TEXT NOT NULL,
+  refresh_before TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS event_deliveries ( -- at most one delivery attempt per (message, subscription); budget 5 per agent
+  message_id INTEGER NOT NULL,
+  sub_id TEXT NOT NULL,
+  agent TEXT NOT NULL,
+  thread TEXT NOT NULL,
+  corr TEXT NOT NULL UNIQUE,
+  event_id TEXT NOT NULL,
+  status TEXT NOT NULL,                   -- claimed, delivered, rejected (410/413), ambiguous
+  claimed_at TEXT NOT NULL,
+  resolved_at TEXT,
+  detail TEXT,
+  replied_at TEXT,
+  reply_id INTEGER,
+  reply_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (message_id, sub_id)
+);
