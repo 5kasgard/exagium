@@ -1,0 +1,11 @@
+FAILED: prop-49938861693-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 176, in <module>
+    main()
+  File "/w/train.py", line 128, in main
+    grads = loss_and_grad(logits, yb, cache)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 92, in loss_and_grad
+    drelu *= (conv > 0)
+ValueError: non-broadcastable output operand with shape (64,8,1) doesn't match the broadcast shape (64,8,64)
+
