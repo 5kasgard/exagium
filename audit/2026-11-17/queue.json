@@ -56302,7 +56302,7 @@
    "id": "K289",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56423,6 +56423,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T00:36:01Z",
+     "worker": "tier-claude-haiku-5-5-run49942631646",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
