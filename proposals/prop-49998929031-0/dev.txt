@@ -1,0 +1,9 @@
+FAILED: prop-49998929031-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    grad_h[h == 0] = 0                    # ReLU gradient
+    ~~~~~~^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 60
+
