@@ -62556,6 +62556,104 @@
    },
    "work_types_key": "c5d7ecde514c2961",
    "work_types_at": "2026-12-17T17:40:59Z"
+  },
+  {
+   "id": "K351",
+   "title": "Create experiments/proposer_stall.py with PLAN, run() and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T19:07:54Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py with a PLAN string saying what is measured (proposer results in run order: whether each proposal is valid, and whether it is a front hit, meaning it entered the front or beat the fixed bar as runner/proposals/judge.py counts them) and the pass rule in words. Add run(), which loads the committed proposer results with the same reader judge.py uses and returns {\"blocks\": blocks(results)}; it reads JSON only and needs no secrets. Add blocks(results, size=500), a pure function that splits the results, in run order, into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}. Count hits exactly as judge.py does (entered the front or beat the bar). Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (some invalid, hits placed known positions) that checks the block count and each block's n, valid and hits. Do not add rule() yet.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K352",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T19:07:54Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K351 lands; its own rule decides.",
+   "refs": [
+    "queue K351",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K351"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K353",
+   "title": "Pure README proposer-row renderer from the deduped proposer board, with a test",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-17T19:07:54Z",
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/proposer_board.py, add one pure function readme_proposer_row(board) that takes the board counts K300 already produces (proposals, valid, valid rate with Wilson 95% interval, beat label-linear, free calls per valid, first-20 KEEP count, after dedupe by train.py+infer.c hash) and returns the README proposer table row text in the exact format of README.md line 111, with no file I/O. In worker/test_worker.py, add a test class ProposerReadmeRow with a fixture board of 245 proposals, 156 valid, 44 beat label-linear, and duplicate designs that the dedupe removes. Assert the rendered row contains '245 proposals', '156 valid', '44 beat label-linear' and does not contain the stale '104 proposals' or '66 valid'. The test must fail before the function exists (ImportError or AttributeError counts) and pass after. Run python3 -m unittest worker/test_worker.py and confirm it is green. Do not edit README.md in this sub-item.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
