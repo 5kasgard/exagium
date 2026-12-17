@@ -1,0 +1,12 @@
+FAILED: prop-50132983790-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 181, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    logits, cache = forward(xb)
+                    ^^^^^^^^^^^
+  File "/w/train.py", line 62, in forward
+    x_emb = emb[x_batch]                    # (B, d, E)
+            ~~~^^^^^^^^^
+IndexError: index 139 is out of bounds for axis 0 with size 8
+

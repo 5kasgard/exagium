@@ -1,0 +1,14 @@
+FAILED: prop-50132983790-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 172, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    build_tree(X, y, train_idx, 0, max_depth, min_samples, nodes)
+  File "/w/train.py", line 103, in build_tree
+    left_child = build_tree(X, y, left_indices, depth + 1, max_depth, min_samples, nodes)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 65, in build_tree
+    v = vals[idx] if isinstance(vals, np.ndarray) else vals  # but vals is already indexed
+        ~~~~^^^^^
+IndexError: index 3182 is out of bounds for axis 0 with size 3182
+
