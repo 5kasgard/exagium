@@ -61679,7 +61679,7 @@
    "id": "K343",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T16:39:55Z",
@@ -61717,7 +61717,17 @@
     "experiment": 0.53
    },
    "work_types_key": "a083ace1401a7347",
-   "work_types_at": "2026-12-17T16:40:03Z"
+   "work_types_at": "2026-12-17T16:40:03Z",
+   "runs": [
+    {
+     "at": "2026-12-17T16:51:17Z",
+     "worker": "generator-run50105959168",
+     "result": "decision model p=0.677; controls 0.996/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K344",
