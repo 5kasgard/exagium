@@ -61674,6 +61674,71 @@
    },
    "work_types_key": "7acbc4a872e07a10",
    "work_types_at": "2026-12-17T16:15:33Z"
+  },
+  {
+   "id": "K343",
+   "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T16:39:55Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured (the proposer's front hits and valid share per 500-proposal block, over the last 3,000+ proposals) and the pass rule in words. Add pure blocks(results, size=500) that returns, per block in run order, {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {'blocks': blocks(results)} using the same loader judge.py uses. Add a stub rule(r) returning {'verdict': 'invalid', 'why': 'not yet implemented'} so the experiment loads. Test in experiments/test_experiments.py with a synthetic list of 1,200 results: blocks gives 3 blocks of sizes 500, 500, 200 with the right valid and hits counts.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K344",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T16:39:55Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K343 lands; its own rule decides.",
+   "refs": [
+    "queue K343",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K343"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
