@@ -58875,6 +58875,76 @@
    },
    "work_types_key": "2f829434ce655158",
    "work_types_at": "2026-12-16T23:50:14Z"
+  },
+  {
+   "id": "K322",
+   "title": "code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-08",
+   "generated_at": "2026-12-17T00:25:12Z",
+   "code": {
+    "files": [
+     "router/slots.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/workers/cards.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/slots.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/slots.py, change only the code_reviewer chain so its leads are nvidia stepfun-ai/step-5 first and nvidia moonshotai/kimi-k3.1-pro second, followed by the existing models in their current order. Leave the coder chain unchanged: PR #547 and the selector's measured outcomes govern it, and it is not fixed by hand here. Add test_s108_code_reviewer_chain_leads in router/test_router.py asserting that slots.chain('code_reviewer', ...) with no override and empty outcomes starts with (nvidia, stepfun-ai/step-5) then (nvidia, moonshotai/kimi-k3.1-pro), that the two leads are from different families, and that the previous code_reviewer fillers still appear after them. Existing router tests must still pass.",
+   "refs": [
+    "queue S1-08",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K323",
+   "title": "claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K112",
+   "generated_at": "2026-12-17T00:25:12Z",
+   "code": {
+    "files": [
+     "experiments/claim_roots.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/claim_roots.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/test_experiments.py, remove the special case for claim_roots so the contract check requires run() in every experiment module that defines rule(). Run it: it must fail today because claim_roots has no run(). Then, in experiments/claim_roots.py, add run() that takes a hand-fixed example (for example claims=10, shared_root_claims=2, written in the docstring as fixed before any data is read) and returns that dict as JSON-able output, leaving rule() unchanged. The contract test and the existing rule tests must then pass. Keep the change under 40 lines.",
+   "refs": [
+    "queue K112",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
