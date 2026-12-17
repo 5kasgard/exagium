@@ -57651,7 +57651,7 @@
    "id": "K305",
    "title": "Q93 evidence experiment: workflow triggers and code references, no secrets",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57801,6 +57801,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T04:27:57Z",
+     "worker": "tier-claude-haiku-5-5-run49975708771",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
