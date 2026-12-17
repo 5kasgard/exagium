@@ -55751,7 +55751,7 @@
    "id": "K282",
    "title": "Canary 3 grader: find E1-E5 target lines by content tokens, not fixed line numbers",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55971,6 +55971,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T16:04:38Z",
+     "worker": "tier-claude-haiku-5-5-run50095827615",
+     "result": "tier (claude-haiku-5-5): PR #598 not judged: no verdict from the reviewing model; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
