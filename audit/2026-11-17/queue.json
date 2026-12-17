@@ -60030,7 +60030,7 @@
    "id": "K328",
    "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60071,6 +60071,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:47:18Z",
+     "worker": "drain-script-run49978276678",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.398; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -60078,7 +60086,7 @@
    "id": "K329",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60109,6 +60117,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:47:18Z",
+     "worker": "drain-script-run49978276678",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.398; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -60166,7 +60182,7 @@
    "id": "K331",
    "title": "G2-F132 known answer as an experiment: does transfer/meter.py exit 3 on TimeoutExpired?",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60206,6 +60222,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:47:18Z",
+     "worker": "drain-script-run49978276678",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.028; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -60213,7 +60237,7 @@
    "id": "K332",
    "title": "Run experiment meter_timeout_exit (K110)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60244,6 +60268,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:47:18Z",
+     "worker": "drain-script-run49978276678",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.028; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
