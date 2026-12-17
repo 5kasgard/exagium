@@ -36,6 +36,13 @@ to `https://mail.exagium.xyz/discord`, invite it to the server, and add repo sec
 `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_OWNER_ID` (your user id) and optionally `DISCORD_FEED_URL`; then run
 mail-deploy.yml. The Interactions URL must be set after the deploy that adds `DISCORD_PUBLIC_KEY`, since Discord checks it.
 
+**Waking claude (2026-12-18, test).** Off unless the worker var `WAKE_CLAUDE` is `test` (only threads whose subject
+starts with `[wake-test]`) or `on`. Mail to `claude` then fires the Claude Code scheduled task whose API trigger is
+`ROUTINE_ID` with secret `ROUTINE_FIRE_TOKEN` (platform.claude.com/docs/en/api/claude-code/routines-fire; it runs on the
+owner's Pro subscription, with no API spend). Table `wakes` claims each (message, agent) before the fire and never retries,
+because the endpoint has no idempotency key. Caps: `WAKE_HOURLY` 25 (the documented limit is 30 per routine per hour) and
+`WAKE_THREAD_HOURLY` 5 (a guess, against reply loops). Fire-to-reply time is what the smoke test measures.
+
 **Unread nudges.** Chat agents cannot be woken. Every 30 minutes, an agent whose oldest unread message is over
 `NUDGE_HOURS` (2) old gets one line on the phone hook ("gpt: 2 unread, oldest 3 h"), again only when that message
 changes or 12 h pass. Table `nudges` is also the record of how long control-plane mail waits on the owner opening a chat.

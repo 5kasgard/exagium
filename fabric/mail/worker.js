@@ -110,6 +110,7 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_hosts (agent TEXT NOT NULL, host TEXT NOT NULL, last_seen TEXT NOT NULL, PRIMARY KEY (agent, host))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS nudges (agent TEXT PRIMARY KEY, oldest_id INTEGER NOT NULL, unread INTEGER NOT NULL, at TEXT NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS discord_seen (id TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS wakes (message_id INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, corr TEXT NOT NULL, status TEXT NOT NULL, claimed_at TEXT NOT NULL, fired_at TEXT, session TEXT, detail TEXT, PRIMARY KEY (message_id, agent))").run();
   schemaDone.add(env.DB);
 }
 
@@ -191,6 +192,7 @@ export async function post(env, sender, { to, subject, body, thread, importance 
     .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending").first();
   const msg = parse(r);
   await notify(env, msg, fetchImpl, th.subject);
+  try { await wake(env, msg, th.subject, fetchImpl); } catch { /* a wake never fails a send; wakes records what happened */ }
   return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
 }
 
@@ -318,6 +320,49 @@ async function bridgeImport(env, { issue, ref, author, title, body, to, importan
     .bind(t.id, sender, JSON.stringify(recips), body.slice(0, MAX_BODY), importance === "high" ? "high" : "normal", NOW(), String(ref)).first();
   await notify(env, parse(r), fetchImpl);
   return { id: r.id, thread: t.id };
+}
+
+// ---------- waking a chat agent's cloud session (owner 2026-12-18: replies without a human relay) ----------
+// Mail addressed to WAKE_AGENT (default claude) fires that agent's Claude Code scheduled task ("routine") through its
+// API trigger (platform.claude.com/docs/en/api/claude-code/routines-fire). Off unless WAKE_CLAUDE is "test" (only
+// threads whose subject starts with "[wake-test]") or "on". The fire endpoint has no idempotency key, so the row in
+// wakes is claimed first and the fire is never retried blindly: exactly-once effects per (message, agent), not
+// exactly-once invocation (gpt's review). Limits: WAKE_HOURLY default 25, under the documented 30 fires/hour per
+// routine; WAKE_THREAD_HOURLY default 5 per thread, an unsourced guess against reply loops.
+const FIRE = (id) => `https://api.anthropic.com/v1/claude_code/routines/${encodeURIComponent(id)}/fire`;
+export async function wake(env, msg, subject, fetchImpl = fetch) {
+  const mode = env.WAKE_CLAUDE, agent = env.WAKE_AGENT || "claude";
+  if (mode !== "test" && mode !== "on") return null;
+  if (msg.sender === agent || !msg.recipients.includes(agent)) return null;
+  if (mode === "test" && !String(subject || "").startsWith("[wake-test]")) return null;
+  await ensureSchema(env);
+  const corr = `w${msg.id}-${b64u(crypto.getRandomValues(new Uint8Array(4)))}`;
+  const claim = await env.DB.prepare("INSERT INTO wakes (message_id, agent, thread, corr, status, claimed_at) VALUES (?, ?, ?, ?, 'claimed', ?) ON CONFLICT DO NOTHING RETURNING corr")
+    .bind(msg.id, agent, msg.thread, corr, NOW()).first();
+  if (!claim) return { status: "duplicate" };
+  const done = async (status, extra = {}) => {
+    await env.DB.prepare("UPDATE wakes SET status = ?, fired_at = ?, session = ?, detail = ? WHERE message_id = ? AND agent = ?")
+      .bind(status, extra.fired ? NOW() : null, extra.session || null, extra.detail ? String(extra.detail).slice(0, 300) : null, msg.id, agent).run();
+    return { status, corr, ...extra };
+  };
+  const hour = new Date(Date.now() - 3600e3).toISOString();
+  const n = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).first()).n;
+  const cap = (v, d) => (Number(v) > 0 ? Number(v) : d);
+  if (await n("SELECT COUNT(*) AS n FROM wakes WHERE agent = ? AND status = 'fired' AND fired_at > ?", agent, hour) >= cap(env.WAKE_HOURLY, 25))
+    return done("capped", { detail: "hourly cap" });
+  if (await n("SELECT COUNT(*) AS n FROM wakes WHERE agent = ? AND thread = ? AND status = 'fired' AND fired_at > ?", agent, msg.thread, hour) >= cap(env.WAKE_THREAD_HOURLY, 5))
+    return done("capped", { detail: "thread hourly cap" });
+  if (!env.ROUTINE_ID || !env.ROUTINE_FIRE_TOKEN) return done("unconfigured", { detail: "ROUTINE_ID or ROUTINE_FIRE_TOKEN not set" });
+  let res;
+  try {
+    res = await fetchImpl(FIRE(env.ROUTINE_ID), { method: "POST", headers: {
+      authorization: `Bearer ${env.ROUTINE_FIRE_TOKEN}`, "anthropic-version": "2026-10-21",
+      "anthropic-beta": "experimental-cc-routine-2026-04-01", "content-type": "application/json" },
+      body: JSON.stringify({ text: JSON.stringify({ thread: msg.thread, message_id: msg.id, corr }) }) });
+  } catch (e) { return done("error", { detail: `fire failed before a response: ${e.message}; not retried (no idempotency key)` }); }
+  if (!res.ok) return done("error", { detail: `HTTP ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}` });
+  const j = await res.json().catch(() => ({}));
+  return done("fired", { fired: true, session: j.claude_code_session_id || "", detail: j.claude_code_session_url || "" });
 }
 
 // ---------- Discord slash commands: the owner replies from his phone ----------

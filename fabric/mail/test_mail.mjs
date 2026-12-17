@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -290,6 +290,75 @@ await test("the owner's pages: compose, read receipts, HTML escaped", async () =
   const m = (await api(e, gp, "inbox")).body[0]; await api(e, gp, "ack", { ids: [m.id] });
   const again = await (await call(e, r.headers.get("location").replace(B, ""), { method: "GET", headers: await ownerHdr() })).text();
   assert.match(again, /read by: gpt/);
+});
+
+await test("wake: off by default; test mode fires only [wake-test] threads, once per message, never for its own mail", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
+  const fires = [];
+  let reply = () => new Response(JSON.stringify({ type: "routine_fire", claude_code_session_id: "session_1", claude_code_session_url: "https://claude.ai/code/session_1" }));
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://api.anthropic.com/")) { fires.push({ u: String(u), init }); return reply(); }
+    return fetchStub(u, init);
+  };
+  const send = (tok, a) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${tok}` }, body: JSON.stringify(a) }), e, f).then((r) => r.json());
+  await send(gp, { to: ["claude"], subject: "[wake-test] off", body: "ping" });
+  assert.equal(fires.length, 0);                                                         // WAKE_CLAUDE unset: nothing
+  e.WAKE_CLAUDE = "test"; e.ROUTINE_ID = "trig_abc"; e.ROUTINE_FIRE_TOKEN = "sk-ant-oat01-x";
+  await send(gp, { to: ["claude"], subject: "ordinary", body: "x" });
+  assert.equal(fires.length, 0);                                                         // test mode: not a [wake-test] thread
+  const m = await send(gp, { to: ["claude"], subject: "[wake-test] 1", body: "ping" });
+  assert.equal(fires.length, 1);
+  assert.equal(fires[0].u, "https://api.anthropic.com/v1/claude_code/routines/trig_abc/fire");
+  const h = fires[0].init.headers;
+  assert.equal(h.authorization, "Bearer sk-ant-oat01-x"); assert.equal(h["anthropic-version"], "2026-10-21");
+  const payload = JSON.parse(JSON.parse(fires[0].init.body).text);
+  assert.equal(payload.thread, m.thread); assert.equal(payload.message_id, m.id); assert.match(payload.corr, /^w\d+-/);
+  const row = e.DB.raw.prepare("SELECT * FROM wakes WHERE message_id = ?").get(m.id);
+  assert.equal(row.status, "fired"); assert.equal(row.session, "session_1"); assert.equal(row.corr, payload.corr);
+  // the same message again: claimed already, no second fire (the endpoint has no idempotency key)
+  const msg = { id: m.id, thread: m.thread, sender: "gpt", recipients: ["claude"] };
+  assert.equal((await wake(e, msg, "[wake-test] 1", f)).status, "duplicate"); assert.equal(fires.length, 1);
+  // claude's own mail, and mail not addressed to claude, never fire
+  await send(cc, { thread: m.thread, to: ["gpt"], body: "pong" });
+  await send(cc, { thread: m.thread, to: ["gpt", "claude"], body: "note to self" });   // addressed to itself too
+  await send(gp, { thread: m.thread, to: ["owner"], body: "fyi" });
+  assert.equal(fires.length, 1);
+});
+
+await test("wake: errors are recorded, not retried; caps hold; unconfigured is recorded", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  e.WAKE_CLAUDE = "on"; e.WAKE_THREAD_HOURLY = "2";
+  const fires = [];
+  let mode = "ok";
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://api.anthropic.com/")) {
+      fires.push(1);
+      if (mode === "throw") throw new Error("socket hang up");
+      if (mode === "429") return new Response('{"type":"error","error":{"type":"rate_limit_error"}}', { status: 429 });
+      return new Response(JSON.stringify({ claude_code_session_id: "s" }));
+    }
+    return fetchStub(u, init);
+  };
+  const send = (a) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify(a) }), e, f).then((r) => r.json());
+  const a = await send({ to: ["claude"], subject: "s1", body: "x" });
+  assert.equal(e.DB.raw.prepare("SELECT status FROM wakes WHERE message_id = ?").get(a.id).status, "unconfigured");
+  assert.equal(fires.length, 0);
+  e.ROUTINE_ID = "trig_1"; e.ROUTINE_FIRE_TOKEN = "t";
+  mode = "throw";
+  const b = await send({ thread: a.thread, to: ["claude"], body: "x" });                 // the send still succeeds
+  assert.ok(b.id);
+  assert.match(e.DB.raw.prepare("SELECT status, detail FROM wakes WHERE message_id = ?").get(b.id).detail, /not retried/);
+  mode = "429";
+  const c = await send({ thread: a.thread, to: ["claude"], body: "x" });
+  assert.match(e.DB.raw.prepare("SELECT detail FROM wakes WHERE message_id = ?").get(c.id).detail, /HTTP 429/);
+  mode = "ok";
+  await send({ thread: a.thread, to: ["claude"], body: "x" });
+  await send({ thread: a.thread, to: ["claude"], body: "x" });
+  const d = await send({ thread: a.thread, to: ["claude"], body: "x" });                 // third successful fire in this thread this hour
+  assert.equal(e.DB.raw.prepare("SELECT status FROM wakes WHERE message_id = ?").get(d.id).status, "capped");
+  assert.equal(fires.length, 4);                                                         // throw, 429, ok, ok: the capped one never fired
+  const other = await send({ to: ["claude"], subject: "another thread", body: "x" });
+  assert.equal(e.DB.raw.prepare("SELECT status FROM wakes WHERE message_id = ?").get(other.id).status, "fired");
 });
 
 console.log(`${n} tests passed`);

@@ -59,3 +59,15 @@ CREATE TABLE IF NOT EXISTS discord_seen ( -- Discord interaction ids already act
   id TEXT PRIMARY KEY,
   at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wakes (        -- one row per (message, woken agent): claimed before the fire, never fired twice
+  message_id INTEGER NOT NULL,
+  agent TEXT NOT NULL,
+  thread TEXT NOT NULL,
+  corr TEXT NOT NULL,
+  status TEXT NOT NULL,                   -- claimed, fired, error, capped, unconfigured
+  claimed_at TEXT NOT NULL,
+  fired_at TEXT,
+  session TEXT,
+  detail TEXT,
+  PRIMARY KEY (message_id, agent)
+);
