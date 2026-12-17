@@ -7,6 +7,20 @@ import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 
 
+class TestFulltextYield(unittest.TestCase):
+    def test_rule_and_run(self):
+        import fulltext_yield as FY
+        # rule verdicts
+        self.assertEqual(FY.rule({"fetched":20,"with_results":12})["verdict"], "holds")
+        self.assertEqual(FY.rule({"fetched":20,"with_results":8})["verdict"], "fails")
+        self.assertEqual(FY.rule({"fetched":9,"with_results":5})["verdict"], "invalid")
+        # run with fake fetch → holds, no network
+        FY.PINNED_IDS = [f"2401.{i:05d}" for i in range(20)]
+        res = FY.run(fetch=lambda u: "<h2>Results</h2><p>x</p>" if int(u.split(".")[-1])<12 else "<h1>Abs</h1>")
+        self.assertEqual((res["fetched"], res["with_results"]), (20, 12))
+        self.assertEqual(FY.rule(res)["verdict"], "holds")
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
