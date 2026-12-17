@@ -60278,6 +60278,39 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "R168",
+   "title": "How do published LLM cost-attribution systems compute average input-plus-output tokens per successfully landed item when records span multiple model pools and t",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K330",
+   "generated_at": "2026-12-17T04:47:39Z",
+   "research": {
+    "question": "How do published LLM cost-attribution systems compute average input-plus-output tokens per successfully landed item when records span multiple model pools and the denominator can be zero?",
+    "queries": [
+     "LLM cost attribution average tokens per landed finding input output",
+     "Claude tokens per successful result ledger multiple pools",
+     "LLM observability zero landed count token average edge case",
+     "site:github.com LLM cost ledger tokens per finding",
+     "site:news.ycombinator.com LLM token accounting landed findings"
+    ]
+   },
+   "touches": [
+    "research/cards/R168.md"
+   ],
+   "refs": [
+    "queue K330",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K330. Why: It establishes the standard averaging formula and zero-denominator handling for a pure helper that filters Claude records and divides by landed_count.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
