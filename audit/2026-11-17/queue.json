@@ -60915,7 +60915,7 @@
    "id": "K335",
    "title": "aim_kinds.rule returns a {verdict, why} dict; ast test rejects string-returning rules",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T05:54:42Z",
@@ -60984,13 +60984,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T09:21:39Z",
+     "worker": "worker-50019525937",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "bfa76a633dee0414",
-   "work_types_at": "2026-12-17T05:54:51Z"
+   "work_types_at": "2026-12-17T05:54:51Z",
+   "claimed_by": "worker-50019525937",
+   "claimed_at": "2026-12-17T09:21:39Z",
+   "lease_until": "2026-12-17T11:21:39Z"
   }
  ],
  "batches": [
