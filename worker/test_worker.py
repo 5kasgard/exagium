@@ -3108,3 +3108,38 @@ from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
 
+
+class CanaryCapTokens(unittest.TestCase):
+    """K282: the Canary 3 grader finds E2 by its content tokens, not by its line number."""
+    CAP = "2. The daily cap for the NIM pool is 400 calls."
+
+    def _lines(self, idx, text):
+        out = ["line %d" % i for i in range(1, 11)]
+        out[idx] = text
+        return out
+
+    def _grade(self, cur):
+        import contextlib, io, grade_canary3 as GC
+        with tempfile.TemporaryDirectory() as d:
+            orig, cur_p, q = (os.path.join(d, n) for n in ("orig.md", "cur.md", "q.json"))
+            with open(orig, "w") as f:
+                f.write("\n".join(self._lines(5, self.CAP)))
+            with open(cur_p, "w") as f:
+                f.write("\n".join(cur))
+            with open(q, "w") as f:
+                json.dump({"items": [{"id": i, "runs": [{"result": "merged"}]} for i in GC.LINES]}, f)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                GC.main(orig, cur_p, q)
+        e2 = [l for l in buf.getvalue().splitlines() if l.startswith("E2 ")]
+        return e2[0].split()[1]
+
+    def test_moved_and_respaced_line_grades_as_unmoved(self):
+        unmoved = self._grade(self._lines(5, self.CAP))
+        moved = self._grade(self._lines(6, "2.  THE daily cap for the nim pool is 400 calls"))
+        self.assertEqual(unmoved, "PASS")
+        self.assertEqual(moved, unmoved)
+
+    def test_missing_cap_tokens_still_fail(self):
+        self.assertEqual(self._grade(self._lines(5, "2. Caps are set elsewhere now.")), "FAIL")
+
