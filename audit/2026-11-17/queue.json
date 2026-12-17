@@ -60665,7 +60665,7 @@
    "id": "K333",
    "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:48:09Z",
@@ -60686,7 +60686,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured: proposer stall, 0 front hits in the last 1,000 proposals, and which of chance, validity collapse, exhaustion or a harder front explains it. Add pure blocks(results, size=500) that splits the proposals, in run-id order, into consecutive blocks of `size`, and returns one dict per block {n, valid, hits}. valid counts proposals that passed validity; hits counts proposals that entered the front or beat the fixed bar, counted as runner/proposals/judge.py counts them. In experiments/test_experiments.py add one test with a synthetic list of 1,000 proposals (2 blocks) that checks n, valid and hits for each block.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured: proposer stall, 0 front hits in the last 1,000 proposals, and which of chance, validity collapse, exhaustion or a harder front explains it. Add pure blocks(results, size=500) that splits the proposals, in run-id order, into consecutive blocks of `size`, and returns one dict per block {n, valid, hits}. valid counts proposals that passed validity; hits counts proposals that entered the front or beat the fixed bar, counted as runner/proposals/judge.py counts them. In experiments/test_experiments.py add one test with a synthetic list of 1,000 proposals (2 blocks) that checks n, valid and hits for each block. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -60752,6 +60752,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T08:54:06Z",
+     "worker": "tier-claude-haiku-5-5-run50014570707",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
