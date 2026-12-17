@@ -204,6 +204,26 @@ class Drain(unittest.TestCase):
         for kept in ("Q1", "Q2", "K4", "K5", "K6", "K7", "K8", "K9"):
             self.assertNotIn(kept, closes)
 
+    def test_orphan_sibling_closes_with_its_failed_blocker(self):
+        """2026-12-17: drain kept a failed sub-item while its unstarted sibling waited on it, so the sibling could never
+        start and each re-split of the parent cut a new pair (orphans 6 -> 15 in a day). Both now close together; a
+        waiter that is started, from another split, or also blocked by a live item still keeps the blocker parked."""
+        import drain as D
+        tier = {"worker": "tier-claude-haiku-5-5", "outcome": "resplit", "result": "tier: failed after its retry, parked for a smaller split"}
+        def it(id, st, runs=(), **k):
+            return dict({"id": id, "status": st, "title": id, "next": "x", "runs": list(runs)}, **k)
+        q = {"items": [
+            it("P1", "open"), it("L1", "in progress"),
+            it("A", "parked", [tier], split_from="P1"), it("A2", "open", blocked_by=["A"], split_from="P1"),
+            it("B", "parked", [tier], split_from="P1"), it("B2", "open", blocked_by=["B", "L1"], split_from="P1"),
+            it("C", "parked", [tier], split_from="P1"), it("C2", "open", blocked_by=["C"], split_from="P9"),
+            it("D", "parked", [tier], split_from="P1"), it("D2", "in progress", blocked_by=["D"], split_from="P1"),
+            it("E", "parked", [tier], split_from="P1"), it("E2", "open", blocked_by=["E"], split_from="P1"),
+            it("E3", "open", blocked_by=["E"], split_from="P1")]}
+        closes = dict(D.plan(q))
+        self.assertEqual(set(closes), {"A", "A2", "E", "E2", "E3"})
+        self.assertIn("waited on A", closes["A2"])
+
     def test_closes_go_through_the_table(self):
         import transitions as T
         self.assertEqual(T.next_status("parked", "decide_done"), "done")
