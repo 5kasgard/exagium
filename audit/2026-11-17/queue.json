@@ -61961,6 +61961,204 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K345",
+   "title": "P20e: pre-registered lanes-and-routing test rule (experiment, returns invalid until data exists)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20e",
+   "generated_at": "2026-12-17T17:40:36Z",
+   "code": {
+    "files": [
+     "experiments/p20e_lanes_test.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "router/pick.py",
+     "experiments/route_select.py"
+    ],
+    "new": [
+     "experiments/p20e_lanes_test.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/p20e_lanes_test.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/p20e_lanes_test.py with a module docstring PLAN: over two consecutive days, count finished items and valid proposals per day, for the baseline days (no lanes, no routing) and the treatment days (lanes and routing), and compare worker acceptance and P5 valid rate with Wilson intervals. Pass rule, fixed now: treatment per-day finished-plus-valid-proposals is at least 2x baseline AND worker acceptance and P5 valid rate are not lower (Wilson intervals overlap or better). run() reads the day-labelled ledger files in ledger/ (per-day JSON already written by the shared ledger) and the arm labels, and returns a JSON-able dict of counts per day and arm; if either arm has no days or P5 has fewer than 20 valid results, run() reports that. rule(result) returns {\"verdict\": \"invalid\", \"why\": ...} when data is missing or the arms are unlabelled, otherwise holds or fails by the pass rule above. Test in experiments/test_experiments.py: rule() returns invalid on an empty result, holds when treatment doubles throughput with equal acceptance, and fails when acceptance drops below baseline with overlapping intervals not met.",
+   "refs": [
+    "queue P20e",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K346",
+   "title": "Run experiment p20e_lanes_test (P20e)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20e",
+   "generated_at": "2026-12-17T17:40:36Z",
+   "experiment": {
+    "name": "p20e_lanes_test"
+   },
+   "touches": [
+    "router-runs:experiments/p20e_lanes_test/"
+   ],
+   "next": "Runs experiments/p20e_lanes_test.py once K345 lands; its own rule decides.",
+   "refs": [
+    "queue K345",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K345"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K347",
+   "title": "Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-17T17:40:36Z",
+   "code": {
+    "files": [
+     "experiments/fulltext_yield.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/fulltext.py",
+     "experiments/retrieval_bm25.py"
+    ],
+    "new": [
+     "experiments/fulltext_yield.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/fulltext_yield.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/fulltext_yield.py with a PLAN string: fetch the results section of 20 pinned arXiv ids (a constant list in the file, each a paper with a results table), and pass if at least half yield a non-empty results section. run(fetch=None) calls the results-section function in worker/fulltext.py directly (read that file for its name and signature; do not go through worker/research_job.get, which failed twice before) and takes fetch as an injectable argument so tests need no network. run() returns a JSON-able dict with per-id yield, count fetched, and count with a results section. rule(result) returns {\"verdict\": \"holds\" if yield >= 0.5, \"fails\" if yield < 0.5, \"invalid\" if fewer than 10 ids returned a fetch result (fetch errors, not empty sections), \"why\": ...}. In experiments/test_experiments.py add a test that rule() gives holds, fails, and invalid on three hand-written result dicts, and that run() with a fake fetch returning a results section for 12 of 20 ids gives holds with no network call. Keep the new file under 80 lines.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K348",
+   "title": "Run experiment fulltext_yield (P7f)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-17T17:40:36Z",
+   "experiment": {
+    "name": "fulltext_yield"
+   },
+   "touches": [
+    "router-runs:experiments/fulltext_yield/"
+   ],
+   "next": "Runs experiments/fulltext_yield.py once K347 lands; its own rule decides.",
+   "refs": [
+    "queue K347",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K347"
+   ],
+   "batch": "B7"
+  },
+  {
+   "id": "K349",
+   "title": "Q93 grep-only experiment: code and config references for each workflow file",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-17T17:40:36Z",
+   "code": {
+    "files": [
+     "experiments/workflow_code_refs.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/claim_roots.py"
+    ],
+    "new": [
+     "experiments/workflow_code_refs.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_code_refs.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/workflow_code_refs.py (under 80 lines) with PLAN text: for every .github/workflows/*.yml file, count references to its file name and stem in code and config outside .github/workflows (*.py, *.toml, fabric/act/discord.js dispatch lists, *.md skipped), and record its trigger keys (on:). No gh api, no secrets. run() returns {\"workflows\": {name: {\"refs\": [paths], \"triggers\": [keys]}}, \"count\": N}. rule(result) returns holds if count equals the number of workflow files found and every entry has a refs list, invalid if the workflows directory is missing or empty, fails otherwise. In experiments/test_experiments.py add a test that calls rule() on a hand-built result with one workflow with refs and one with none, expecting holds, and on an empty workflows dict, expecting invalid. The last-run ages (gh api) and the keep/merge/archive verdict are left for a later step that has GH_TOKEN.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K350",
+   "title": "Run experiment workflow_code_refs (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-17T17:40:36Z",
+   "experiment": {
+    "name": "workflow_code_refs"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_code_refs/"
+   ],
+   "next": "Runs experiments/workflow_code_refs.py once K349 lands; its own rule decides.",
+   "refs": [
+    "queue K349",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K349"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
