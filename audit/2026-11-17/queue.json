@@ -57443,7 +57443,7 @@
    "id": "K303",
    "title": "K110b: make meter.py catch TimeoutExpired and exit 3",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57572,6 +57572,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T04:27:32Z",
+     "worker": "tier-claude-haiku-5-5-run49975708771",
+     "result": "tier (claude-haiku-5-5): PR #593 not merged: files a person merges, or not the item's own: transfer/meter.py, transfer/test_fetch.py; model verdict: reject; model: The diff invents a `print(\"FAILURE\", ...)` message instead of demonstrably reusing the existing timeout handling's message path, `sys` may not be imported in meter.py, and there is no evidence the two required test suites were run, so the change cannot be confirmed to match the item.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
