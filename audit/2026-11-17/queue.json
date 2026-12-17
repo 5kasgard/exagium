@@ -58337,7 +58337,7 @@
    "id": "K312",
    "title": "P42 step 2 (measurement): script-score the seeded and named kinds on evaluability, our record, and card cost",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58358,7 +58358,7 @@
     "experiments/aim_scores.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/aim_scores.py. PLAN in words: for every kind in the seeded store kinds plus experiments/aim_kinds.py, compute the script parts of the aim score from worker/aim.py: (b) evaluability, (d) count of measured results beating the best-known bar, (e) cost to add a task card; leave (a) headroom and (c) contamination as null, to be filled by research cards. run() returns a dict keyed by kind. rule(result) returns 'holds' when every kind has (b), (d), (e) as numbers or booleans and (a) and (c) are null or filled, 'invalid' when any kind lacks (b), (d) or (e), and 'fails' otherwise. In experiments/test_experiments.py add a test that rule() returns 'invalid' on a result with one kind missing (d), and 'holds' on a complete small fixture.",
+   "next": "Create experiments/aim_scores.py. PLAN in words: for every kind in the seeded store kinds plus experiments/aim_kinds.py, compute the script parts of the aim score from worker/aim.py: (b) evaluability, (d) count of measured results beating the best-known bar, (e) cost to add a task card; leave (a) headroom and (c) contamination as null, to be filled by research cards. run() returns a dict keyed by kind. rule(result) returns 'holds' when every kind has (b), (d), (e) as numbers or booleans and (a) and (c) are null or filled, 'invalid' when any kind lacks (b), (d) or (e), and 'fails' otherwise. In experiments/test_experiments.py add a test that rule() returns 'invalid' on a result with one kind missing (d), and 'holds' on a complete small fixture. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P42",
     "worker/split.py"
@@ -58400,6 +58400,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T04:28:01Z",
+     "worker": "tier-claude-haiku-5-5-run49975708771",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
