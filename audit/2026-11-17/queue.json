@@ -62390,7 +62390,7 @@
    "id": "K349",
    "title": "Q93 grep-only experiment: code and config references for each workflow file",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62454,6 +62454,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T18:56:35Z",
+     "worker": "worker-50131930260",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -62462,7 +62470,10 @@
     "code_change": 0.684
    },
    "work_types_key": "66fbdccd05d685a0",
-   "work_types_at": "2026-12-17T17:40:59Z"
+   "work_types_at": "2026-12-17T17:40:59Z",
+   "claimed_by": "worker-50131930260",
+   "claimed_at": "2026-12-17T18:56:35Z",
+   "lease_until": "2026-12-17T20:56:35Z"
   },
   {
    "id": "K350",
