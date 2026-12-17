@@ -59127,7 +59127,7 @@
    "id": "K324",
    "title": "Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59175,6 +59175,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/591",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49942849925",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-49942849925",
+     "at": "2026-12-17T00:43:30Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -59182,10 +59199,7 @@
     "experiment": 0.858
    },
    "work_types_key": "4451516f07a4b7e1",
-   "work_types_at": "2026-12-17T00:36:44Z",
-   "claimed_by": "worker-49942849925",
-   "claimed_at": "2026-12-17T00:38:57Z",
-   "lease_until": "2026-12-17T02:38:57Z"
+   "work_types_at": "2026-12-17T00:36:44Z"
   },
   {
    "id": "K325",
