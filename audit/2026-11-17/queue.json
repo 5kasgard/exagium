@@ -59234,7 +59234,7 @@
    "id": "K327",
    "title": "Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59261,7 +59261,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T00:36:33Z",
+     "worker": "generator-run49942640351",
+     "result": "decision model p=0.987; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
