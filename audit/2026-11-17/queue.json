@@ -61159,7 +61159,7 @@
    "id": "K338",
    "title": "aim_kinds.rule returns a {verdict, why} dict for each case",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T12:06:44Z",
@@ -61205,16 +61205,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/602",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50049015570",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-50049015570",
+     "at": "2026-12-17T12:15:35Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.996
    },
    "work_types_key": "d7be3e2f0afc0334",
-   "work_types_at": "2026-12-17T12:06:57Z",
-   "claimed_by": "worker-50049015570",
-   "claimed_at": "2026-12-17T12:07:37Z",
-   "lease_until": "2026-12-17T14:07:37Z"
+   "work_types_at": "2026-12-17T12:06:57Z"
   }
  ],
  "batches": [
