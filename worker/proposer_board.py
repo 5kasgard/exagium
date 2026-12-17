@@ -34,3 +34,34 @@ def board(designs: list[dict]) -> dict:
         "valid": len(valid_unique),
         "beat_label_linear": len(beat_linear),
     }
+
+
+def readme_proposer_row(board: dict) -> str:
+    """Return README proposer table row text from board counts.
+
+    Expects board dict with keys: proposals, unique, valid, beat_label_linear,
+    free_calls_per_valid, first_20_keep.
+    """
+    proposals = board["proposals"]
+    unique = board["unique"]
+    valid = board["valid"]
+    beat_linear = board["beat_label_linear"]
+    free_calls = board.get("free_calls_per_valid", "N/A")
+    first_20 = board.get("first_20_keep", "N/A")
+
+    # Valid rate with Wilson 95% interval
+    if unique > 0:
+        rate = valid / unique
+        z = 1.96  # 95% confidence
+        denom = 1 + z**2 / unique
+        centre = (rate + z**2 / (2 * unique)) / denom
+        half = z * (rate * (1 - rate) / unique + z**2 / (4 * unique**2))**0.5 / denom
+        wilson_low = centre - half
+        wilson_high = centre + half
+        wilson_str = f"{rate*100:.1f}% ({wilson_low*100:.1f}–{wilson_high*100:.1f}%)"
+    else:
+        wilson_str = "N/A"
+
+    return (f"| {proposals} proposals | {unique} unique | {valid} valid | "
+            f"{wilson_str} | {beat_linear} beat label-linear | "
+            f"{free_calls} | {first_20} |")
