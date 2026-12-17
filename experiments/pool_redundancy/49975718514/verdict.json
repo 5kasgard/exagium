@@ -1,0 +1,14 @@
+{
+ "name": "pool_redundancy",
+ "plan": "List the free pools declared in router/workers/cards.py (POOL_CAPS keys) and the job types the workers run (generate, research, split, classify, digest, tier review). For each job type, count the distinct free pools that can serve it. The cards file maps no job types to pools, so every declared pool with a model in DECLARED_LIMITS counts as able to serve each job type. Holds when every job type has at least 2 pools or a declared clean stop; fails listing the job types with one pool and no clean stop; invalid when the cards file yields no pools.",
+ "file": "experiments/pool_redundancy.py",
+ "file_commit": "8c8292d9c004387c1e863607d2d448d058a86029 2026-12-16T20:12:35Z",
+ "content_sha256": "5a497a3582dadd09bf876e7444ffcc86e6550c1c5d07334a9f99ea0fe96975fe",
+ "started": "2026-12-17T04:27:15Z",
+ "verdict": {
+  "verdict": "holds",
+  "failing": [],
+  "why": "every job type has 2+ pools or a clean stop"
+ },
+ "finished": "2026-12-17T04:27:15Z"
+}
