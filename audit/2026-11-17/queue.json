@@ -62100,7 +62100,7 @@
    "id": "K348",
    "title": "Run experiment fulltext_yield (P7f)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62122,7 +62122,17 @@
    "blocked_by": [
     "K347"
    ],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-17T17:40:48Z",
+     "worker": "generator-run50116248902",
+     "result": "decision model p=0.970; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K349",
