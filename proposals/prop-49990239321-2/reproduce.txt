@@ -1,0 +1,12 @@
+FAILED: prop-49990239321-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 153, in <module>
+    main()
+  File "/w/train.py", line 119, in main
+    grads = backward(cache, grad_logits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 91, in backward
+    grad_W_conv = grad_conv.transpose(0, 2, 1).reshape(B * F, -1).T @ col.reshape(B * (d - K + 1), K * E)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 3840 is different from 1024)
+
