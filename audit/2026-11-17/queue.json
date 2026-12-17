@@ -54984,7 +54984,7 @@
    "id": "K275",
    "title": "Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -55111,6 +55111,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T00:24:49Z",
+     "worker": "drain-script-run49940332089",
+     "result": "closed by rule: failed sub-item of S1-08 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -55227,7 +55235,7 @@
    "id": "K277",
    "title": "claim_roots: add a run() that returns the rule's verdict on a fixed input",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55329,6 +55337,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T00:24:49Z",
+     "worker": "drain-script-run49940332089",
+     "result": "closed by rule: failed sub-item of K112 (parent live); last: tier (claude-haiku-5-5): PR #579 not merged: model verdict: reject; model: The item's title says run() should return the rule's verdict on a fixed input, but the diff returns the raw input dict, and the test's rule(run()) call then checks the wrong thing.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
