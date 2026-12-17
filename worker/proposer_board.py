@@ -2,6 +2,7 @@
 python3 -m unittest worker/test_worker.py
 """
 import hashlib
+import math
 
 
 def design_key(train_bytes: bytes, infer_bytes: bytes) -> str:
@@ -11,6 +12,25 @@ def design_key(train_bytes: bytes, infer_bytes: bytes) -> str:
     h.update(b"|")
     h.update(infer_bytes)
     return h.hexdigest()
+
+
+def wilson95(k: int, n: int) -> tuple[float, float]:
+    """Wilson 95% interval for k successes out of n trials."""
+    z = 1.959964
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return centre - half, centre + half
+
+
+def readme_proposer_row(b: dict) -> str:
+    """Render the README proposer table row from board() counts. Pure: no file I/O."""
+    n = b["unique"]
+    rate = b["valid"] / n if n else 0.0
+    lo, hi = wilson95(b["valid"], n) if n else (0.0, 0.0)
+    return (f"| proposer board | {b['proposals']} proposals | {b['valid']} valid | "
+            f"{rate:.1%} (95% CI {lo:.1%}-{hi:.1%}) | {b['beat_label_linear']} beat label-linear |")
 
 
 def board(designs: list[dict]) -> dict:

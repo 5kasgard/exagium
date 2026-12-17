@@ -3179,6 +3179,23 @@ class ProposerBoard(unittest.TestCase):
         self.assertEqual(result["beat_label_linear"], 2)
 
 
+class ProposerReadmeRow(unittest.TestCase):
+    """K353: pure README proposer row rendered from the deduped board counts."""
+
+    def test_row_uses_deduped_counts(self):
+        designs = [{"train": f"t{i}".encode(), "infer": b"i", "valid": True, "beat_label_linear": i < 44}
+                   for i in range(156)]
+        designs += [{"train": f"x{i}".encode(), "infer": b"i", "valid": False, "beat_label_linear": False}
+                    for i in range(44)]
+        designs += [dict(designs[i]) for i in range(45)]  # duplicates removed by dedupe
+        row = PB.readme_proposer_row(PB.board(designs))
+        self.assertIn("245 proposals", row)
+        self.assertIn("156 valid", row)
+        self.assertIn("44 beat label-linear", row)
+        self.assertNotIn("104 proposals", row)
+        self.assertNotIn("66 valid", row)
+
+
 class ShadowMetShare(unittest.TestCase):
     """K316: pure share of slots started within tolerance."""
 
