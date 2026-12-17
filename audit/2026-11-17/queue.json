@@ -60183,7 +60183,7 @@
    "id": "K330",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60202,7 +60202,7 @@
     "worker/digest.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/digest.py add a pure function claude_tokens_per_landed(ledgers, landed_count) that sums the input and output tokens recorded for the Claude tier (the ClaudeCost records in the ledgers, as read by loop_metrics) and returns total tokens divided by landed_count, or None when landed_count is 0. Do not read the network or files inside it. In worker/test_worker.py add a unittest class ClaudeTokensPerFinding with three cases: (a) two Claude records of 1000+500 and 2000+250 tokens with landed_count 3 gives 1250.0; (b) landed_count 0 gives None; (c) a non-Claude pool record is ignored. Run python3 -m unittest worker/test_worker.py and check it passes. Do not wire it into loop_metrics in this sub-item.",
+   "next": "In worker/digest.py add a pure function claude_tokens_per_landed(ledgers, landed_count) that sums the input and output tokens recorded for the Claude tier (the ClaudeCost records in the ledgers, as read by loop_metrics) and returns total tokens divided by landed_count, or None when landed_count is 0. Do not read the network or files inside it. In worker/test_worker.py add a unittest class ClaudeTokensPerFinding with three cases: (a) two Claude records of 1000+500 and 2000+250 tokens with landed_count 3 gives 1250.0; (b) landed_count 0 gives None; (c) a non-Claude pool record is ignored. Run python3 -m unittest worker/test_worker.py and check it passes. Do not wire it into loop_metrics in this sub-item. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P9",
     "worker/split.py"
@@ -60246,6 +60246,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T04:58:09Z",
+     "worker": "tier-claude-haiku-5-5-run49979679119",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #599 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper reads a single 'tokens' field from the 'anthropic' pool instead of summing input and output tokens from ClaudeCost records, and test case (a) uses pre-summed values (1",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
