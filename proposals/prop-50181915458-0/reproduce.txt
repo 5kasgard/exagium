@@ -1,0 +1,9 @@
+FAILED: prop-50181915458-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 114, in main
+    grad_W_conv[oc, k, :] = x_slice.transpose(0, 2, 1).reshape(b * EMB_DIM, -1) @ gh.reshape(-1)  # (16, 60) @ (60,) -> (16,)
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 3840 is different from 60)
+
