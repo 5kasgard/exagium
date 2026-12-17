@@ -61509,7 +61509,7 @@
    "id": "K341",
    "title": "Canary 3: add a token-based line finder (no change to grading yet)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61570,6 +61570,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T16:39:19Z",
+     "worker": "tier-claude-haiku-5-5-run50103482080",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #603 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model: The diff adds only the requested pure line_for function and the three specified Canary3LineFor tests, leaves LINES, main() and ok() untouched, and introduces no network access, secrets, file deletion, subprocess or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
