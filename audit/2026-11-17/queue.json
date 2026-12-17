@@ -60013,6 +60013,172 @@
    },
    "work_types_key": "f198237a5f792eb6",
    "work_types_at": "2026-12-17T04:26:35Z"
+  },
+  {
+   "id": "K328",
+   "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T04:45:40Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "experiments/queue_drift.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured (the proposer's front hits and valid share in consecutive 500-proposal blocks of its results, in run order) and the pass rule in words. Add blocks(results, size=500) returning one dict per block {n, valid, hits}, where valid counts proposals that passed the validity check and hits counts proposals that entered the front or beat the fixed bar, as runner/proposals/judge.py counts them. Add a test in experiments/test_experiments.py that passes a synthetic list of 1,200 results (the last 200 with hits) and checks that blocks returns three blocks with the expected n, valid and hits values.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K329",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T04:45:40Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K328 lands; its own rule decides.",
+   "refs": [
+    "queue K328",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K328"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K330",
+   "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-17T04:45:40Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add a pure function claude_tokens_per_landed(ledgers, landed_count) that sums the input and output tokens recorded for the Claude tier (the ClaudeCost records in the ledgers, as read by loop_metrics) and returns total tokens divided by landed_count, or None when landed_count is 0. Do not read the network or files inside it. In worker/test_worker.py add a unittest class ClaudeTokensPerFinding with three cases: (a) two Claude records of 1000+500 and 2000+250 tokens with landed_count 3 gives 1250.0; (b) landed_count 0 gives None; (c) a non-Claude pool record is ignored. Run python3 -m unittest worker/test_worker.py and check it passes. Do not wire it into loop_metrics in this sub-item.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K331",
+   "title": "G2-F132 known answer as an experiment: does transfer/meter.py exit 3 on TimeoutExpired?",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K110",
+   "generated_at": "2026-12-17T04:45:40Z",
+   "code": {
+    "files": [
+     "experiments/meter_timeout_exit.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "transfer/meter.py"
+    ],
+    "new": [
+     "experiments/meter_timeout_exit.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/meter_timeout_exit.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Write experiments/meter_timeout_exit.py (under 80 lines, stdlib only, offline, no model calls). PLAN: import transfer.meter, make the subprocess call that wall_ns/main() makes raise subprocess.TimeoutExpired (copy how MeterTimeout and the fake opener in transfer/test_fetch.py force a timeout, or monkeypatch subprocess.run), call main() and catch SystemExit to read the exit code. Pass rule: the finding G2-F132 is confirmed if the exit code is 1 (the uncaught-timeout defect); it is refuted if the exit code is 3. run() returns {\"exit_code\": int, \"raised\": str or null}. rule(result) returns {\"verdict\": \"fails\" if exit_code == 1, \"holds\" if exit_code == 3, else \"invalid\", \"why\": \"...\"}; the why must say the defect is present when verdict is fails. Add a test in experiments/test_experiments.py that rule() returns each verdict for a fake result dict. Do not edit transfer/meter.py in this sub-item.",
+   "refs": [
+    "queue K110",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K332",
+   "title": "Run experiment meter_timeout_exit (K110)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K110",
+   "generated_at": "2026-12-17T04:45:40Z",
+   "experiment": {
+    "name": "meter_timeout_exit"
+   },
+   "touches": [
+    "router-runs:experiments/meter_timeout_exit/"
+   ],
+   "next": "Runs experiments/meter_timeout_exit.py once K331 lands; its own rule decides.",
+   "refs": [
+    "queue K331",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K331"
+   ],
+   "batch": null
   }
  ],
  "batches": [
