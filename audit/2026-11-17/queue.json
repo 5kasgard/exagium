@@ -59181,7 +59181,7 @@
    "id": "K324",
    "title": "Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59202,7 +59202,7 @@
     "experiments/fulltext_yield.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/fulltext_yield.py. PLAN: fetch the arXiv HTML for a fixed list of 20 arXiv ids of ML papers with results tables (hardcode them in the file) using the results-section extraction in worker/fulltext.py, and count how many yield a non-empty results section and how many results-table rows (numbers) they contain. Do not fetch through research_job.get; use the fulltext helper only. Pass rule, in words: 'holds' when at least 10 of the 20 papers were fetched and at least half of the fetched papers yield a results section; 'invalid' when fewer than 10 papers were fetched (network or HTML unavailable); otherwise 'fails'. run() returns a JSON-able dict with per-paper yes/no, the results-section character count, and the row count; rule(result) returns {\"verdict\": ..., \"why\": ...}. Add a test in experiments/test_experiments.py that calls rule() on synthetic results: 12 fetched with 7 yielding gives holds, 8 fetched gives invalid, 12 fetched with 3 yielding gives fails. The test must not touch the network.",
+   "next": "Create experiments/fulltext_yield.py. PLAN: fetch the arXiv HTML for a fixed list of 20 arXiv ids of ML papers with results tables (hardcode them in the file) using the results-section extraction in worker/fulltext.py, and count how many yield a non-empty results section and how many results-table rows (numbers) they contain. Do not fetch through research_job.get; use the fulltext helper only. Pass rule, in words: 'holds' when at least 10 of the 20 papers were fetched and at least half of the fetched papers yield a results section; 'invalid' when fewer than 10 papers were fetched (network or HTML unavailable); otherwise 'fails'. run() returns a JSON-able dict with per-paper yes/no, the results-section character count, and the row count; rule(result) returns {\"verdict\": ..., \"why\": ...}. Add a test in experiments/test_experiments.py that calls rule() on synthetic results: 12 fetched with 7 yielding gives holds, 8 fetched gives invalid, 12 fetched with 3 yielding gives fails. The test must not touch the network. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P7f",
     "worker/split.py"
@@ -59246,6 +59246,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T03:43:22Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #591 not merged: model verdict: reject; model: The item says to use the fulltext helper only, but _fetch() makes its own urllib.request call instead of going through worker/fulltext.py, adding network access the helper doesn't provide. The rest matches the spec (rule thresholds, test cases, no network in the te",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
