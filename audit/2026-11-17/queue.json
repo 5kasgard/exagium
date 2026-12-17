@@ -60823,6 +60823,41 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K335",
+   "title": "aim_kinds.rule returns a {verdict, why} dict; ast test rejects string-returning rules",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K321",
+   "generated_at": "2026-12-17T05:54:42Z",
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/aim_kinds.py, change rule(result) so every return gives a dict {'verdict': 'holds'|'fails'|'invalid', 'why': '<one line>'} (no bare strings). Keep the verdict logic the same, only the return shape changes. In experiments/test_experiments.py add a unittest class (e.g. RuleReturnsDict) that, for each experiments/*.py except run_one.py, parses the file with ast, finds each function named rule, and asserts every Return node inside it has a value that is an ast.Dict literal containing the string key 'verdict'. The test must fail on the current aim_kinds.py (bare strings) and pass after the fix. Before merging, confirm that every other experiments/*.py rule() already returns a dict literal with 'verdict'; if one does not, the test will fail on it, so fix that file's return shape too within this change, or narrow the change and say so. Run python3 -m unittest experiments/test_experiments.py to confirm the suite passes.",
+   "refs": [
+    "queue K321",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
