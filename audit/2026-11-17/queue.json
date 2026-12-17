@@ -43863,7 +43863,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43946,6 +43946,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T17:52:12Z",
+     "worker": "claude-shift-session_01DdaGfyiLvPZcXnDUmduMWq",
+     "result": "claude shift 2026-12-17: run 49861436509 computed H1 s=2 but was recorded invalid (rule returned 'H1' with no why; run_one wants holds/fails/invalid). Labels fixed, logic unchanged, in PR #609 (6ff983b79); dispatch re-runs it on free compute",
+     "outcome": "decide_open",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
