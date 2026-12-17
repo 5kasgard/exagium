@@ -110,7 +110,7 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_hosts (agent TEXT NOT NULL, host TEXT NOT NULL, last_seen TEXT NOT NULL, PRIMARY KEY (agent, host))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS nudges (agent TEXT PRIMARY KEY, oldest_id INTEGER NOT NULL, unread INTEGER NOT NULL, at TEXT NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS discord_seen (id TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS wakes (message_id INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, corr TEXT NOT NULL UNIQUE, status TEXT NOT NULL, claimed_at TEXT NOT NULL, fired_at TEXT, session TEXT, detail TEXT, replied_at TEXT, reply_id INTEGER, reply_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (message_id, agent))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS wakes (message_id INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, corr TEXT NOT NULL UNIQUE, status TEXT NOT NULL, claimed_at TEXT NOT NULL, resolved_at TEXT, session TEXT, detail TEXT, replied_at TEXT, reply_id INTEGER, reply_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (message_id, agent))").run();
   schemaDone.add(env.DB);
 }
 
@@ -193,7 +193,7 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   const msg = parse(r);
   await notify(env, msg, fetchImpl, th.subject);
   try { await wake(env, msg, th.subject, fetchImpl); } catch { /* a wake never fails a send; wakes records what happened */ }
-  try { if (env.WAKE_CLAUDE === "test" || env.WAKE_CLAUDE === "on") { await ensureSchema(env); await noteReply(env, msg); } } catch { /* evidence only */ }
+  try { if (msg.sender === (env.WAKE_AGENT || "claude")) await reconcileWakes(env, tid); } catch { /* the cron repairs it */ }
   return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
 }
 
@@ -325,40 +325,42 @@ async function bridgeImport(env, { issue, ref, author, title, body, to, importan
 
 // ---------- waking a chat agent's cloud session (owner 2026-12-18: replies without a human relay; test harness) ----------
 // Mail to WAKE_AGENT (default claude) fires that agent's Claude Code scheduled task through its API trigger
-// (platform.claude.com/docs/en/api/claude-code/routines-fire). Off unless WAKE_CLAUDE is "test" or "on".
+// (platform.claude.com/docs/en/api/claude-code/routines-fire). Off unless WAKE_CLAUDE is "test".
 // Guarantee, stated narrowly (gpt's review of #613): at most one dispatch attempt per (message, agent). Not exactly-once
 // effects: the endpoint has no idempotency key and no lookup, so an ambiguous attempt is never retried, and the only
 // proof of effect is the agent's reply carrying the corr id (recorded below as replied_at / reply_count).
 // Admission is one guarded INSERT (D1 is single-threaded and recommends one guarded statement over read-then-write,
 // developers.cloudflare.com/d1/best-practices/query-d1/), counting every admitted attempt whatever its outcome.
-// Limits: WAKE_HOURLY 25 (doc: 30 fires/hour per routine), WAKE_THREAD_HOURLY 5 and WAKE_TEST_BUDGET 5 lifetime in test
-// mode (guesses), WAKE_TIMEOUT_MS 15000 (a guess: the doc gives no latency; Workers set no subrequest time limit).
+// This build is the smoke test only: WAKE_CLAUDE = "test" is the one mode; anything else is off (gpt's review, msg 26).
+// Limits: WAKE_HOURLY 25 (doc: 30 fires/hour per routine), WAKE_THREAD_HOURLY 5, a lifetime test budget of at most 5
+// (WAKE_TEST_BUDGET can lower it, never raise it), WAKE_TIMEOUT_MS 15000 (a guess: the doc gives no latency; Workers set
+// no subrequest time limit). corr is w<message id>-<12 lowercase hex>: no separators inside, so it matches exactly.
 const FIRE = (id) => `https://api.anthropic.com/v1/claude_code/routines/${encodeURIComponent(id)}/fire`;
-const CORR = /\bw\d+-[A-Za-z0-9_-]{6}\b/g;
+const TEST_BUDGET_MAX = 5;
+const REJECT = new Set([400, 401, 403, 404, 429]);   // the doc's reasons for these mean no session was created
+export const PONG = /^pong (w\d+-[0-9a-f]{12}) (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)$/;
 export async function wake(env, msg, subject, fetchImpl = fetch) {
   const mode = env.WAKE_CLAUDE, agent = env.WAKE_AGENT || "claude";
-  if (mode !== "test" && mode !== "on") return null;
+  if (mode !== "test") return null;
   if (msg.sender === agent || !msg.recipients.includes(agent)) return null;
   const senders = String(env.WAKE_SENDERS || "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (mode === "test") {
-    if (!senders.includes(msg.sender)) return null;                                   // fail closed: no list, no wake
-    if (!String(subject || "").startsWith("[wake-test]")) return null;
-    const first = await env.DB.prepare("SELECT MIN(id) AS id FROM messages WHERE thread = ?").bind(msg.thread).first();
-    if (!first || first.id !== msg.id) return null;                                     // only the message that opens a new test thread
-  } else if (senders.length && !senders.includes(msg.sender)) return null;
+  if (!senders.includes(msg.sender)) return null;                                     // fail closed: no list, no wake
+  if (!String(subject || "").startsWith("[wake-test]")) return null;
+  const first = await env.DB.prepare("SELECT MIN(id) AS id FROM messages WHERE thread = ?").bind(msg.thread).first();
+  if (!first || first.id !== msg.id) return null;                                       // only the message that opens a new test thread
   await ensureSchema(env);
   if (!/^trig_[A-Za-z0-9_-]{4,}$/.test(String(env.ROUTINE_ID || "")) || !/^sk-ant-oat01-\S{8,}$/.test(String(env.ROUTINE_FIRE_TOKEN || "")))
     return { status: "unconfigured" };                                                  // nothing is admitted or sent
   const cap = (v, d) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : d);
   const hour = new Date(Date.now() - 3600e3).toISOString();
-  const corr = `w${msg.id}-${b64u(crypto.getRandomValues(new Uint8Array(5))).slice(0, 6)}`;
-  const budget = mode === "test" ? cap(env.WAKE_TEST_BUDGET, 5) : 0;
+  const corr = `w${msg.id}-${[...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+  const budget = Math.min(cap(env.WAKE_TEST_BUDGET, TEST_BUDGET_MAX), TEST_BUDGET_MAX);
   const claim = await env.DB.prepare(
     `INSERT INTO wakes (message_id, agent, thread, corr, status, claimed_at, reply_count)
      SELECT ?1, ?2, ?3, ?4, 'claimed', ?5, 0
      WHERE (SELECT COUNT(*) FROM wakes WHERE agent = ?2 AND status != 'capped' AND claimed_at > ?6) < ?7
        AND (SELECT COUNT(*) FROM wakes WHERE agent = ?2 AND thread = ?3 AND status != 'capped' AND claimed_at > ?6) < ?8
-       AND (?9 = 0 OR (SELECT COUNT(*) FROM wakes WHERE agent = ?2 AND status != 'capped') < ?9)
+       AND (SELECT COUNT(*) FROM wakes WHERE agent = ?2 AND status != 'capped') < ?9
      ON CONFLICT DO NOTHING RETURNING corr`)
     .bind(msg.id, agent, msg.thread, corr, NOW(), hour, cap(env.WAKE_HOURLY, 25), cap(env.WAKE_THREAD_HOURLY, 5), budget).first();
   if (!claim) {
@@ -369,7 +371,7 @@ export async function wake(env, msg, subject, fetchImpl = fetch) {
     return { status: "capped" };
   }
   const done = async (status, detail, session) => {
-    await env.DB.prepare("UPDATE wakes SET status = ?, fired_at = ?, session = ?, detail = ? WHERE message_id = ? AND agent = ? AND status = 'claimed'")
+    await env.DB.prepare("UPDATE wakes SET status = ?, resolved_at = ?, session = ?, detail = ? WHERE message_id = ? AND agent = ? AND status = 'claimed'")
       .bind(status, NOW(), session || null, detail ? String(detail).slice(0, 300) : null, msg.id, agent).run();
     return { status, corr, session: session || null, detail };
   };
@@ -387,19 +389,32 @@ export async function wake(env, msg, subject, fetchImpl = fetch) {
       return done("accepted", j.claude_code_session_url || "", j.claude_code_session_id);
     return done("ambiguous", `HTTP ${res.status} without a routine_fire session id: ${raw.slice(0, 150)}`);
   }
-  // 400/401/403/404/429: the doc gives reasons that mean no session was created; 5xx: the doc does not say, so ambiguous
-  if (res.status >= 500) return done("ambiguous", `HTTP ${res.status}: ${raw.slice(0, 150)}; a session may exist; not retried`);
-  return done("rejected", `HTTP ${res.status}: ${raw.slice(0, 150)}`);
+  // documented 4xx reasons mean no session; anything else (5xx, undocumented codes) may have created one
+  if (REJECT.has(res.status)) return done("rejected", `HTTP ${res.status}: ${raw.slice(0, 150)}`);
+  return done("ambiguous", `HTTP ${res.status}: ${raw.slice(0, 150)}; a session may exist; not retried`);
 }
-async function noteReply(env, msg) {
-  // end-to-end evidence: the woken agent's reply carries its corr; a second reply for one corr is counted, not hidden
-  const agent = env.WAKE_AGENT || "claude";
-  if (msg.sender !== agent) return;
-  for (const c of new Set(String(msg.body).match(CORR) || [])) {
-    await env.DB.prepare(`UPDATE wakes SET reply_count = reply_count + 1,
-        replied_at = COALESCE(replied_at, ?), reply_id = COALESCE(reply_id, ?)
-      WHERE corr = ? AND agent = ? AND thread = ?`).bind(NOW(), msg.id, c, agent, msg.thread).run();
+export async function reconcileWakes(env, thread = null) {
+  // Reply evidence is derived from persisted mail, never incremented, so a missed or failed update is repaired by the
+  // next pass (on each send from the agent, and on the cron). It counts only an exact "pong <corr> <UTC ISO>" from the
+  // woken agent, addressed to the sender of the message that woke it, in that thread, for an admitted (not capped) row.
+  // It cannot tell which host sent it when hosts share the agent's identity: the session id and its transcript are the
+  // independent evidence (gpt, msg 26).
+  await ensureSchema(env);
+  const rows = (await env.DB.prepare(`SELECT w.message_id, w.agent, w.thread, w.corr, m.sender AS asker FROM wakes w
+      JOIN messages m ON m.id = w.message_id WHERE w.status != 'capped'${thread ? " AND w.thread = ?" : ""}`)
+    .bind(...(thread ? [thread] : [])).all()).results;
+  for (const w of rows) {
+    const cands = (await env.DB.prepare("SELECT id, recipients, body, created FROM messages WHERE thread = ? AND sender = ? AND id > ? ORDER BY id")
+      .bind(w.thread, w.agent, w.message_id).all()).results;
+    const hits = cands.filter((c) => {
+      const m = PONG.exec(String(c.body).trim());
+      let to = []; try { to = JSON.parse(c.recipients); } catch { /* none */ }
+      return m && m[1] === w.corr && to.includes(w.asker);
+    });
+    await env.DB.prepare("UPDATE wakes SET reply_count = ?, replied_at = ?, reply_id = ? WHERE message_id = ? AND agent = ?")
+      .bind(hits.length, hits[0] ? hits[0].created : null, hits[0] ? hits[0].id : null, w.message_id, w.agent).run();
   }
+  return rows.length;
 }
 
 // ---------- Discord slash commands: the owner replies from his phone ----------
@@ -594,5 +609,5 @@ export async function route(request, env, fetchImpl = fetch) {
 
 export default {
   fetch: (request, env) => route(request, env),
-  scheduled: (event, env, ctx) => ctx.waitUntil(nudge(env)),
+  scheduled: (event, env, ctx) => ctx.waitUntil(Promise.all([nudge(env), reconcileWakes(env).catch(() => 0)])),
 };

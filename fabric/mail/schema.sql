@@ -66,11 +66,11 @@ CREATE TABLE IF NOT EXISTS wakes (        -- at most one dispatch attempt per (m
   corr TEXT NOT NULL UNIQUE,
   status TEXT NOT NULL,                   -- claimed, accepted, rejected, ambiguous, capped
   claimed_at TEXT NOT NULL,
-  fired_at TEXT,
+  resolved_at TEXT,                       -- when the fire's response (or failure) was recorded; claimed_at is before the request
   session TEXT,
   detail TEXT,
-  replied_at TEXT,                        -- first reply from the agent carrying corr
+  replied_at TEXT,                        -- created time of the first exact pong (derived by reconcileWakes)
   reply_id INTEGER,
-  reply_count INTEGER NOT NULL DEFAULT 0, -- more than 1 means duplicate replies
+  reply_count INTEGER NOT NULL DEFAULT 0, -- exact pongs; more than 1 means duplicate replies
   PRIMARY KEY (message_id, agent)
 );
