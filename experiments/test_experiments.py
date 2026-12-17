@@ -1851,5 +1851,20 @@ class TestPoolRedundancy(unittest.TestCase):
         self.assertEqual(P.rule({"pools": {}, "clean_stop": {}})["verdict"], "invalid")
 
 
+class TestAimScores(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import aim_scores as S
+        self.assertIn("aim", S.PLAN)
+        full = {
+            "k1": {"headroom": None, "evaluable": True, "clean": None, "record": 2, "card_cost": 1.5},
+            "k2": {"headroom": None, "evaluable": False, "clean": None, "record": 0, "card_cost": 3.0},
+        }
+        self.assertEqual(S.rule(full), "holds")
+        missing = {k: dict(v) for k, v in full.items()}
+        del missing["k2"]["record"]
+        self.assertEqual(S.rule(missing), "invalid")
+        self.assertEqual(S.rule({}), "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
