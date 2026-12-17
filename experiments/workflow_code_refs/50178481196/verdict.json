@@ -1,0 +1,13 @@
+{
+ "name": "workflow_code_refs",
+ "plan": "For every .github/workflows/*.yml file, count references to its file name and stem in code and config outside\n.github/workflows (*.py, *.toml, discord.js; *.md skipped), and record its trigger keys (on:). No network, no secrets.\nHolds when every workflow has a refs list and the count matches the number of workflow files found.",
+ "file": "experiments/workflow_code_refs.py",
+ "file_commit": "4e934524ed06cefb6a64d3e13ac712f7e6ea5106 2026-12-17T22:49:02Z",
+ "content_sha256": "515e48c38450d0fc55780dc3469a2fade31d168d2a4517e4f9d3b9445ded982f",
+ "started": "2026-12-17T22:59:50Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "58 workflow files, each with a refs list"
+ },
+ "finished": "2026-12-17T22:59:55Z"
+}

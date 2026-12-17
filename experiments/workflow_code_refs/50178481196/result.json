@@ -1,0 +1,1212 @@
+{
+ "workflows": {
+  "act-deploy.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "agent-deploy.yml": {
+   "refs": [
+    "fabric/agent/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "anchor-test.yml": {
+   "refs": [
+    "record/experiments/anchors/verifier1/scripts/repro_sigstore.py",
+    "tests/test_workflows.py",
+    "worker/test_worker.py"
+   ],
+   "triggers": [
+    "workflow_dispatch",
+    "push"
+   ]
+  },
+  "app-probe.yml": {
+   "refs": [],
+   "triggers": [
+    "pull_request",
+    "workflow_dispatch"
+   ]
+  },
+  "bench.yml": {
+   "refs": [
+    "router/analysis/design_variance.py",
+    "router/bench2/measure.py",
+    "router/bench3/measure.py",
+    "router/review/audit-20261113/build.py",
+    "router/scrub_key.py",
+    "tests/test_workflows.py",
+    "worker/tier.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "bench2.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "bench3.yml": {
+   "refs": [
+    "router/bench5/decide.py",
+    "router/review/audit-20261113/build.py",
+    "tests/test_workflows.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "bench4.yml": {
+   "refs": [
+    "experiments/provenance_cascade.py",
+    "router/bench4/attempt.py",
+    "router/bench4/measure.py",
+    "router/bench4/meter.py",
+    "router/bench6/pilot/agent_attempt.py",
+    "router/review/audit-20261113/build.py",
+    "worker/test_worker.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "bench5.yml": {
+   "refs": [
+    "tests/test_workflows.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "bench6-env.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "bench6.yml": {
+   "refs": [
+    "router/bench6/illusion/test_illusion.py",
+    "tests/test_workflows.py",
+    "worker/test_worker.py",
+    "worker/tier.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "box-deploy.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/box/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "box-sizes.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "cfbox-deploy.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/discord/test_post.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "chat-deploy.yml": {
+   "refs": [
+    "fabric/chat/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "claude-key.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "confirm.yml": {
+   "refs": [
+    "audit/periodic/indicators.py",
+    "experiments/test_experiments.py",
+    "record/experiments/anchors/verifier1/scripts/repro_ots.py",
+    "router/decisions_route.py",
+    "router/test_router.py",
+    "runner/proposals/confirm/decide_p5d.py",
+    "runner/proposals/judge.py",
+    "store/build.py",
+    "store/test_store.py",
+    "worker/code_job.py",
+    "worker/digest.py",
+    "worker/flowmap.py",
+    "worker/intake_review.py",
+    "worker/provenance.py",
+    "worker/queue_ops.py",
+    "worker/test_provenance.py",
+    "worker/test_transitions.py",
+    "worker/test_worker.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "connector-deploy.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "counter.yml": {
+   "refs": [
+    "compose/optdigits.py",
+    "counter/count.py",
+    "distill/optdigits.py",
+    "experiments/compose_cascade.py",
+    "experiments/distill_optdigits.py",
+    "experiments/distill_text.py",
+    "experiments/packaging_count.py",
+    "loop/loop.py",
+    "loop/test_loop.py",
+    "router/review/audit-20261113/build.py",
+    "runner/jail.py",
+    "runner/proposals/packet.py",
+    "runner/proposals/peritem.py",
+    "runner/run.py",
+    "runner/test_runner.py",
+    "worker/indicators.py",
+    "worker/intake_review.py",
+    "worker/repo_index.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch",
+    "push"
+   ]
+  },
+  "dash-snapshot.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/dash/snapshot.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "decisions-probe.yml": {
+   "refs": [
+    "router/review/claim-control/probe.py",
+    "router/review/k191-reviewer-context/probe.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "digest.yml": {
+   "refs": [
+    "counter/count.py",
+    "counter/test_count.py",
+    "experiments/arm64_repro.py",
+    "experiments/pool_redundancy.py",
+    "loop/loop.py",
+    "probe/probe.py",
+    "probe/test_probe.py",
+    "record/experiments/anchors/ots_check.py",
+    "record/experiments/anchors/verifier1/scripts/jcs_demo.py",
+    "record/experiments/anchors/verifier1/scripts/repro_ots.py",
+    "record/experiments/anchors/verifier1/scripts/repro_sigstore.py",
+    "record/record.py",
+    "runner/run.py",
+    "tests/test_workflows.py",
+    "worker/digest.py",
+    "worker/ledger.py",
+    "worker/shift_brief.py",
+    "worker/split.py",
+    "worker/test_spine.py",
+    "worker/test_worker.py",
+    "worker/tier.py",
+    "worker/transitions.py"
+   ],
+   "triggers": [
+    "schedule",
+    "workflow_dispatch"
+   ]
+  },
+  "experiment.yml": {
+   "refs": [
+    "audit/periodic/indicators.py",
+    "audit/periodic/test_indicators.py",
+    "experiments/claim_roots.py",
+    "experiments/compose_cascade.py",
+    "experiments/distill_optdigits.py",
+    "experiments/distill_text.py",
+    "experiments/drift_online.py",
+    "experiments/epistemic_hygiene_audit.py",
+    "experiments/feedback_cut_cost.py",
+    "experiments/graph_truth.py",
+    "experiments/lane_framework.py",
+    "experiments/lean_arm.py",
+    "experiments/minif2f_lean_goedel2_shim.py",
+    "experiments/p20e_lanes_test.py",
+    "experiments/provenance_cascade.py",
+    "experiments/queue_drift.py",
+    "experiments/redo_arms.py",
+    "experiments/route_select.py",
+    "experiments/run_one.py",
+    "experiments/s1_10_selector_replay.py",
+    "experiments/selector_nonstationary_replay.py",
+    "experiments/staged_replay.py",
+    "experiments/staged_replay_v2.py",
+    "experiments/system_spine_audit.py",
+    "experiments/test_experiments.py",
+    "runner/run.py",
+    "store/build.py",
+    "store/test_store.py",
+    "tasks/build.py",
+    "tests/test_workflows.py",
+    "worker/backlog.py",
+    "worker/classify.py",
+    "worker/digest.py",
+    "worker/dispatch_experiments.py",
+    "worker/fulltext.py",
+    "worker/generate.py",
+    "worker/queue_ops.py",
+    "worker/spine.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "gate.yml": {
+   "refs": [
+    "experiments/epistemic_hygiene_audit.py",
+    "experiments/lean_arm.py",
+    "experiments/lean_arm_elaborate.py",
+    "experiments/system_spine_audit.py",
+    "loop/loop.py",
+    "runner/proposals/confirm/decide_p5d.py",
+    "runner/results/2026-12-03-k144/decide.py",
+    "runner/run.py",
+    "runner/test_runner.py",
+    "tasks/build.py",
+    "tests/test_workflows.py",
+    "tests/workflow_audit.py",
+    "worker/backlog.py",
+    "worker/code_job.py",
+    "worker/drain.py",
+    "worker/generate.py",
+    "worker/intake_review.py",
+    "worker/research_job.py",
+    "worker/spine.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_worker.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "kaggle.yml": {
+   "refs": [
+    "experiments/minif2f_lean_goedel1.py",
+    "experiments/minif2f_lean_goedel2_shim.py",
+    "kaggle/jobs/hello/script.py",
+    "kaggle/jobs/prover_batch/prepare.py",
+    "kaggle/jobs/prover_batch/script.py",
+    "kaggle/jobs/prover_timing/prepare.py",
+    "kaggle/jobs/prover_timing/script.py",
+    "kaggle/lane.py",
+    "kaggle/test_lane.py",
+    "router/keys_probe.py",
+    "tests/test_workflows.py",
+    "worker/test_workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "keeper.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "keys-probe.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "router/test_keys_probe.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "loop.yml": {
+   "refs": [
+    "counter/count.py",
+    "counter/test_count.py",
+    "experiments/feedback_cut_cost.py",
+    "experiments/lane_framework.py",
+    "experiments/packet_pilot.py",
+    "experiments/selector_nonstationary_replay.py",
+    "experiments/system_spine_audit.py",
+    "experiments/test_experiments.py",
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/agent/wrangler.toml",
+    "fabric/mail/bridge.py",
+    "loop/loop.py",
+    "loop/results/plan2/verifier-recompute.py",
+    "loop/scale.py",
+    "loop/test_loop.py",
+    "loop/test_scale.py",
+    "router/bench2/run_agent.py",
+    "router/bench3/decide.py",
+    "router/bench3/run_agent.py",
+    "router/bench4/run_openhands.py",
+    "router/review/audit-20261113/build.py",
+    "router/review/audit-20261113/catalog.py",
+    "runner/jail.py",
+    "runner/proposals/arms.py",
+    "runner/proposals/judge.py",
+    "runner/proposals/packet.py",
+    "runner/run.py",
+    "runner/test_framework_lane.py",
+    "store/build.py",
+    "store/query.py",
+    "store/test_store.py",
+    "tasks/build.py",
+    "tasks/minif2f_lean/check.py",
+    "transfer/tasks.py",
+    "worker/code_job.py",
+    "worker/provenance.py",
+    "worker/repo_index.py",
+    "worker/spine.py",
+    "worker/test_context_econ.py",
+    "worker/test_provenance.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch",
+    "push"
+   ]
+  },
+  "mail-bridge.yml": {
+   "refs": [
+    "fabric/mail/bridge.py"
+   ],
+   "triggers": [
+    "schedule",
+    "workflow_dispatch"
+   ]
+  },
+  "mail-deploy.yml": {
+   "refs": [
+    "fabric/mail/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "make-work.yml": {
+   "refs": [
+    "tests/test_workflows.py",
+    "worker/backlog.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "modal.yml": {
+   "refs": [
+    "modal_lane/jobs/hello.py",
+    "modal_lane/test_jobs.py",
+    "worker/dispatch_experiments.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "models-rank.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/dash/models.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "notify.yml": {
+   "refs": [
+    "fabric/act/discord.js"
+   ],
+   "triggers": [
+    "workflow_run"
+   ]
+  },
+  "opencode.yml": {
+   "refs": [
+    "agent/oc_pick.py",
+    "agent/test_pick.py",
+    "agent/test_workflow_keys.py",
+    "fabric/dash/models.py",
+    "fabric/mcp/forge_mcp.py",
+    "router/bench4/decide.py",
+    "router/keys_probe.py",
+    "tests/test_workflows.py"
+   ],
+   "triggers": [
+    "issue_comment"
+   ]
+  },
+  "or-key.yml": {
+   "refs": [
+    "worker/ledger.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "pick-arm.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "probe-youtube.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "propose.yml": {
+   "refs": [
+    "experiments/selector_nonstationary_replay.py",
+    "fabric/act/discord.js",
+    "record/test_record.py",
+    "runner/proposals/arms.py",
+    "runner/proposals/judge.py",
+    "runner/proposals/propose.py",
+    "runner/proposals/test_proposals.py",
+    "runner/test_runner.py",
+    "store/build.py",
+    "worker/ledger.py",
+    "worker/test_worker.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "reader-bake.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "record-e2e.yml": {
+   "refs": [
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "push",
+    "workflow_dispatch"
+   ]
+  },
+  "record.yml": {
+   "refs": [
+    "audit/periodic/indicators.py",
+    "compose/linear_gbdt.py",
+    "counter/count.py",
+    "counter/test_count.py",
+    "distill/optdigits.py",
+    "distill/text.py",
+    "experiments/aim_scores.py",
+    "experiments/graph_grade.py",
+    "experiments/graph_truth.py",
+    "experiments/lean_arm_elaborate.py",
+    "experiments/minif2f_lean_check3.py",
+    "experiments/minif2f_lean_rerun.py",
+    "experiments/minif2f_lean_spoof5.py",
+    "experiments/model_drift.py",
+    "experiments/packaging_count.py",
+    "experiments/provenance_cascade.py",
+    "experiments/test_experiments.py",
+    "experiments/workflow_code_refs.py",
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/agent/wrangler.toml",
+    "fabric/dash/snapshot.py",
+    "fabric/mcp/forge_mcp.py",
+    "fabric/sandbox/cf_eval.py",
+    "fabric/sandbox/e2b_eval.py",
+    "fabric/sandbox/e2b_sizes.py",
+    "fabric/workbench/cf_dns.py",
+    "fabric/workbench/setup.py",
+    "kaggle/jobs/hello/script.py",
+    "loop/loop.py",
+    "loop/test_loop.py",
+    "modal_lane/test_jobs.py",
+    "probe/probe.py",
+    "record/experiments/anchors/verifier1/scripts/jcs_demo.py",
+    "record/experiments/anchors/verifier1/scripts/repro_ots.py",
+    "record/record.py",
+    "record/test_record.py",
+    "router/bench/grade.py",
+    "router/bench3/decide.py",
+    "router/bench3/measure.py",
+    "router/bench3/run_agent.py",
+    "router/bench4/attempt.py",
+    "router/bench4/measure.py",
+    "router/bench5/decide.py",
+    "router/bench6/illusion/illusion.py",
+    "router/bench6/pilot/agent_attempt.py",
+    "router/bench6/pilot/grade_pilot.py",
+    "router/decisions_probe.py",
+    "router/decisions_route.py",
+    "router/engines.py",
+    "router/pick.py",
+    "router/probe.py",
+    "router/review.py",
+    "router/review/audit-20261113/build.py",
+    "router/review/claim-control/freeze.py",
+    "router/review/k191-reviewer-context/freeze.py",
+    "router/slots.py",
+    "router/test_router.py",
+    "runner/checkers/label.py",
+    "runner/proposals/arms.py",
+    "runner/proposals/packet.py",
+    "runner/proposals/propose.py",
+    "runner/proposals/test_proposals.py",
+    "runner/records.py",
+    "runner/run.py",
+    "store/build.py",
+    "store/gnomon-trial/answers.py",
+    "store/test_store.py",
+    "tasks/build.py",
+    "tasks/minif2f/check.py",
+    "tasks/minif2f_lean/check.py",
+    "tasks/sat/check.py",
+    "tests/test_workflows.py",
+    "tests/workflow_audit.py",
+    "worker/aim.py",
+    "worker/code_job.py",
+    "worker/digest.py",
+    "worker/dispatch_experiments.py",
+    "worker/drain.py",
+    "worker/generate.py",
+    "worker/graph_q.py",
+    "worker/indicators.py",
+    "worker/intake_review.py",
+    "worker/ledger.py",
+    "worker/provenance.py",
+    "worker/queue_ops.py",
+    "worker/repo_index.py",
+    "worker/research_job.py",
+    "worker/source_ledger.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_transitions.py",
+    "worker/test_worker.py",
+    "worker/tier.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "push",
+    "schedule",
+    "workflow_dispatch"
+   ]
+  },
+  "rerank-arm.yml": {
+   "refs": [
+    "facts/test_check.py",
+    "worker/test_worker.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "review.yml": {
+   "refs": [
+    "agent/scrub.py",
+    "counter/count.py",
+    "counter/test_count.py",
+    "experiments/lane_framework.py",
+    "experiments/minif2f_lean_check2.py",
+    "experiments/minif2f_lean_goedel2_shim.py",
+    "experiments/pool_redundancy.py",
+    "experiments/provenance_cascade.py",
+    "experiments/redo_arms.py",
+    "experiments/retrieval_bm25.py",
+    "experiments/run_one.py",
+    "experiments/test_experiments.py",
+    "fabric/act/discord.js",
+    "fabric/sandbox/cf_eval.py",
+    "fabric/workbench/patch_lobehub.py",
+    "kaggle/jobs/prover_batch/prepare.py",
+    "kaggle/test_lane.py",
+    "loop/loop.py",
+    "loop/test_loop.py",
+    "loop/test_scale.py",
+    "probe/probe.py",
+    "probe/test_probe.py",
+    "record/record.py",
+    "record/test_record.py",
+    "router/bench/grade.py",
+    "router/bench4/measure.py",
+    "router/bench5/decide.py",
+    "router/bench6/pilot/envcheck.py",
+    "router/decisions_checker_probe.py",
+    "router/decisions_route.py",
+    "router/keys_probe.py",
+    "router/pick.py",
+    "router/probe.py",
+    "router/review.py",
+    "router/review/audit-20261113/build.py",
+    "router/review/claim-control/probe.py",
+    "router/review/k191-reviewer-context/freeze.py",
+    "router/review/k191-reviewer-context/probe.py",
+    "router/review/relevance-control/instr.py",
+    "router/review/relevance-control/replay.py",
+    "router/review/search-breadth/breadth.py",
+    "router/scrub_key.py",
+    "router/slots.py",
+    "router/test_router.py",
+    "router/test_scrub_key.py",
+    "router/workers/cards.py",
+    "runner/candidates/label-kn/train.py",
+    "runner/jail.py",
+    "runner/proposals/judge.py",
+    "runner/proposals/test_proposals.py",
+    "tasks/minif2f_lean/check.py",
+    "tasks/minif2f_lean/lean_source.py",
+    "tests/test_workflows.py",
+    "worker/backlog.py",
+    "worker/classify.py",
+    "worker/code_job.py",
+    "worker/diagnose.py",
+    "worker/digest.py",
+    "worker/doc_job.py",
+    "worker/drain.py",
+    "worker/generate.py",
+    "worker/grade_canary3.py",
+    "worker/graph_q.py",
+    "worker/intake_review.py",
+    "worker/ledger.py",
+    "worker/note.py",
+    "worker/pr_sync.py",
+    "worker/queue_ops.py",
+    "worker/rerank_arm.py",
+    "worker/research_job.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_transitions.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "router.yml": {
+   "refs": [
+    "experiments/epistemic_hygiene_audit.py",
+    "experiments/pool_redundancy.py",
+    "experiments/provenance_cascade.py",
+    "experiments/route_select.py",
+    "experiments/s1_10_selector_replay.py",
+    "experiments/selector_nonstationary_replay.py",
+    "experiments/test_experiments.py",
+    "fabric/dash/models.py",
+    "fabric/dash/test_models.py",
+    "router/bench2/measure.py",
+    "router/bench3/measure.py",
+    "router/bench5/decide.py",
+    "router/bench6/illusion/test_illusion.py",
+    "router/decisions_checker_probe.py",
+    "router/decisions_probe.py",
+    "router/decisions_route.py",
+    "router/engines.py",
+    "router/keys_probe.py",
+    "router/pick.py",
+    "router/review.py",
+    "router/review/audit-20261113/build.py",
+    "router/review/claim-control/probe.py",
+    "router/review/k191-reviewer-context/freeze.py",
+    "router/review/k191-reviewer-context/probe.py",
+    "router/review/relevance-control/instr.py",
+    "router/review/relevance-control/replay.py",
+    "router/review/search-breadth/breadth.py",
+    "router/scrub_key.py",
+    "router/slots.py",
+    "router/test_keys_probe.py",
+    "router/test_pick.py",
+    "router/test_router.py",
+    "router/test_selector.py",
+    "router/workers/cards.py",
+    "router/workers/test_workers.py",
+    "runner/proposals/arms.py",
+    "runner/proposals/propose.py",
+    "tests/test_workflows.py",
+    "worker/code_job.py",
+    "worker/diagnose.py",
+    "worker/digest.py",
+    "worker/doc_job.py",
+    "worker/generate.py",
+    "worker/indicators.py",
+    "worker/intake_review.py",
+    "worker/provenance.py",
+    "worker/repo_index.py",
+    "worker/research_job.py",
+    "worker/spine.py",
+    "worker/split.py",
+    "worker/test_provenance.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py"
+   ],
+   "triggers": [
+    "push",
+    "workflow_dispatch"
+   ]
+  },
+  "runner.yml": {
+   "refs": [
+    "audit/periodic/indicators.py",
+    "audit/periodic/test_indicators.py",
+    "compose/test_compose.py",
+    "distill/test_distill.py",
+    "distill/text.py",
+    "experiments/arm64_repro.py",
+    "experiments/complement.py",
+    "experiments/compose_cascade.py",
+    "experiments/distill_optdigits.py",
+    "experiments/distill_text.py",
+    "experiments/drift_online.py",
+    "experiments/feedback_cut_cost.py",
+    "experiments/feedback_mode.py",
+    "experiments/lane_framework.py",
+    "experiments/lean_arm_elaborate.py",
+    "experiments/minif2f_lean_rerun.py",
+    "experiments/minif2f_lean_safeverify.py",
+    "experiments/minif2f_lean_task.py",
+    "experiments/minif2f_task.py",
+    "experiments/minif2f_train.py",
+    "experiments/packaging_count.py",
+    "experiments/packet_pilot.py",
+    "experiments/route_select.py",
+    "experiments/selector_nonstationary_replay.py",
+    "experiments/staged_replay.py",
+    "experiments/staged_replay_v2.py",
+    "experiments/test_experiments.py",
+    "fabric/dash/snapshot.py",
+    "fabric/workbench/setup.py",
+    "loop/scale.py",
+    "router/bench/grade.py",
+    "router/bench2/measure.py",
+    "router/bench3/measure.py",
+    "runner/checkers/label.py",
+    "runner/jail.py",
+    "runner/proposals/arms.py",
+    "runner/proposals/confirm/decide.py",
+    "runner/proposals/confirm/decide_p5d.py",
+    "runner/proposals/confirm/split.py",
+    "runner/proposals/judge.py",
+    "runner/proposals/packet.py",
+    "runner/proposals/peritem.py",
+    "runner/proposals/propose.py",
+    "runner/proposals/test_proposals.py",
+    "runner/q55.py",
+    "runner/records.py",
+    "runner/results/2026-11-19-p3-step1/decide.py",
+    "runner/results/2026-11-20-p5a/decide.py",
+    "runner/run.py",
+    "runner/test_feedback.py",
+    "runner/test_framework_lane.py",
+    "runner/test_runner.py",
+    "store/build.py",
+    "store/gnomon-trial/answers.py",
+    "store/test_store.py",
+    "tasks/build.py",
+    "tasks/minif2f/check.py",
+    "tasks/minif2f/source.py",
+    "tasks/minif2f_lean/check.py",
+    "tasks/sat/check.py",
+    "tests/test_workflows.py",
+    "transfer/meter.py",
+    "worker/code_job.py",
+    "worker/diagnose.py",
+    "worker/indicators.py",
+    "worker/intake_review.py",
+    "worker/repo_index.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_context_econ.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "sandbox-eval.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/sandbox/e2b_eval.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "schedules.yml": {
+   "refs": [
+    "experiments/run_one.py",
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/workbench/manage.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "search-probe.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "tests.yml": {
+   "refs": [
+    "compose/test_compose.py",
+    "distill/test_distill.py",
+    "experiments/graph_grade.py",
+    "experiments/test_complement.py",
+    "experiments/test_experiments.py",
+    "fabric/act/discord.js",
+    "fabric/mail/bridge.py",
+    "facts/test_check.py",
+    "kaggle/test_lane.py",
+    "loop/test_scale.py",
+    "probe/probe.py",
+    "probe/test_probe.py",
+    "record/experiments/anchors/verifier1/scripts/repro_sigstore.py",
+    "router/bench/grade.py",
+    "router/bench3/measure.py",
+    "router/bench4/attempt.py",
+    "router/bench4/meter.py",
+    "router/bench5/decide.py",
+    "router/bench6/illusion/test_illusion.py",
+    "router/bench6/pilot/agent_attempt.py",
+    "router/bench6/pilot/envcheck.py",
+    "router/bench6/pilot/test_envcheck.py",
+    "router/review/k191-reviewer-context/freeze.py",
+    "router/slots.py",
+    "router/test_keys_probe.py",
+    "router/test_router.py",
+    "router/workers/test_workers.py",
+    "runner/proposals/test_proposals.py",
+    "runner/run.py",
+    "runner/test_framework_lane.py",
+    "store/test_store.py",
+    "tests/test_workflows.py",
+    "tests/workflow_audit.py",
+    "worker/classify.py",
+    "worker/code_job.py",
+    "worker/diagnose.py",
+    "worker/doc_job.py",
+    "worker/grade_canary3.py",
+    "worker/graph_q.py",
+    "worker/queue_ops.py",
+    "worker/repo_index.py",
+    "worker/research_job.py",
+    "worker/split.py",
+    "worker/test_context_econ.py",
+    "worker/test_spine.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "push",
+    "pull_request",
+    "workflow_dispatch"
+   ]
+  },
+  "tier.yml": {
+   "refs": [
+    "audit/periodic/test_indicators.py",
+    "compose/cascade.py",
+    "compose/test_compose.py",
+    "counter/count.py",
+    "experiments/packaging_count.py",
+    "experiments/pool_redundancy.py",
+    "experiments/system_spine_audit.py",
+    "experiments/test_experiments.py",
+    "fabric/dash/models.py",
+    "fabric/dash/snapshot.py",
+    "fabric/dash/test_models.py",
+    "probe/probe.py",
+    "probe/test_probe.py",
+    "router/decisions_route.py",
+    "router/engines.py",
+    "router/keys_probe.py",
+    "router/probe.py",
+    "router/review/k191-reviewer-context/probe.py",
+    "router/slots.py",
+    "tests/test_workflows.py",
+    "worker/backlog.py",
+    "worker/classify.py",
+    "worker/closeout.py",
+    "worker/code_job.py",
+    "worker/digest.py",
+    "worker/dispatch_experiments.py",
+    "worker/doc_job.py",
+    "worker/drain.py",
+    "worker/intake_review.py",
+    "worker/ledger.py",
+    "worker/pr_sync.py",
+    "worker/queue_ops.py",
+    "worker/rerank_arm.py",
+    "worker/research_job.py",
+    "worker/spine.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_spine.py",
+    "worker/test_transitions.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "schedule",
+    "workflow_dispatch"
+   ]
+  },
+  "transfer.yml": {
+   "refs": [
+    "facts/test_check.py",
+    "runner/candidates/label-linear/train.py",
+    "runner/candidates/label-mlp16/train.py",
+    "runner/results/2026-12-02-p5c/overlap.py",
+    "store/gnomon-trial/answers.py",
+    "tasks/build.py",
+    "tests/test_workflows.py",
+    "transfer/decide.py",
+    "transfer/families.py",
+    "transfer/meter.py",
+    "transfer/tasks.py",
+    "worker/diagnose.py",
+    "worker/dispatch_experiments.py",
+    "worker/intake_review.py",
+    "worker/repo_index.py",
+    "worker/split.py",
+    "worker/test_worker.py",
+    "worker/tier.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "whole-audit.yml": {
+   "refs": [],
+   "triggers": [
+    "schedule",
+    "workflow_dispatch"
+   ]
+  },
+  "wiring.yml": {
+   "refs": [
+    "facts/check.py",
+    "tests/test_workflows.py",
+    "worker/diagnose.py"
+   ],
+   "triggers": [
+    "schedule",
+    "workflow_dispatch"
+   ]
+  },
+  "workbench-deploy.yml": {
+   "refs": [],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "workbench-logs.yml": {
+   "refs": [
+    "fabric/act/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "workbench-manage.yml": {
+   "refs": [
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml"
+   ],
+   "triggers": [
+    "workflow_dispatch"
+   ]
+  },
+  "worker.yml": {
+   "refs": [
+    "audit/periodic/indicators.py",
+    "audit/periodic/test_indicators.py",
+    "experiments/aim_scores.py",
+    "experiments/epistemic_hygiene_audit.py",
+    "experiments/graph_grade.py",
+    "experiments/p20e_lanes_test.py",
+    "experiments/packaging_count.py",
+    "experiments/provenance_cascade.py",
+    "experiments/queue_drift.py",
+    "experiments/retrieval_bm25.py",
+    "experiments/s1_10_selector_replay.py",
+    "experiments/selector_nonstationary_replay.py",
+    "experiments/system_spine_audit.py",
+    "experiments/test_experiments.py",
+    "fabric/act/discord.js",
+    "fabric/act/wrangler.toml",
+    "fabric/agent/wrangler.toml",
+    "fabric/box/wrangler.toml",
+    "fabric/chat/wrangler.toml",
+    "fabric/dash/models.py",
+    "fabric/dash/snapshot.py",
+    "fabric/mail/bridge.py",
+    "fabric/mail/wrangler.toml",
+    "fabric/mcp/forge_mcp.py",
+    "fabric/sandbox/cf_eval.py",
+    "fabric/worker/wrangler.toml",
+    "facts/check.py",
+    "facts/provenance.py",
+    "facts/test_check.py",
+    "investigations/inference-economics-2026-11/analyse.py",
+    "kaggle/jobs/prover_batch/prepare.py",
+    "kaggle/jobs/prover_batch/script.py",
+    "kaggle/jobs/prover_timing/script.py",
+    "router/bench4/meter.py",
+    "router/bench5/decide.py",
+    "router/bench6/illusion/illusion.py",
+    "router/decisions_route.py",
+    "router/engines.py",
+    "router/pick.py",
+    "router/review/claim-control/freeze.py",
+    "router/review/claim-control/probe.py",
+    "router/review/k191-reviewer-context/freeze.py",
+    "router/review/k191-reviewer-context/probe.py",
+    "router/review/relevance-control/instr.py",
+    "router/review/relevance-control/replay.py",
+    "router/review/search-breadth/breadth.py",
+    "router/selector.py",
+    "router/slots.py",
+    "router/test_router.py",
+    "router/workers/cards.py",
+    "router/workers/test_workers.py",
+    "runner/proposals/propose.py",
+    "runner/test_runner.py",
+    "store/build.py",
+    "store/test_store.py",
+    "tasks/minif2f_lean/check.py",
+    "tests/test_workflows.py",
+    "worker/aim_rule.py",
+    "worker/backlog.py",
+    "worker/classify.py",
+    "worker/closeout.py",
+    "worker/code_job.py",
+    "worker/diagnose.py",
+    "worker/digest.py",
+    "worker/dispatch_experiments.py",
+    "worker/doc_job.py",
+    "worker/drain.py",
+    "worker/flowmap.py",
+    "worker/generate.py",
+    "worker/grade_canary3.py",
+    "worker/graph_q.py",
+    "worker/indicators.py",
+    "worker/intake_review.py",
+    "worker/lanes.py",
+    "worker/ledger.py",
+    "worker/note.py",
+    "worker/pick_arm.py",
+    "worker/pr_sync.py",
+    "worker/proposer_board.py",
+    "worker/provenance.py",
+    "worker/queue_ops.py",
+    "worker/reader_bake.py",
+    "worker/repo_index.py",
+    "worker/rerank_arm.py",
+    "worker/research_job.py",
+    "worker/shift_brief.py",
+    "worker/spine.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_context_econ.py",
+    "worker/test_flowmap.py",
+    "worker/test_provenance.py",
+    "worker/test_spine.py",
+    "worker/test_transitions.py",
+    "worker/test_worker.py",
+    "worker/test_workflow_guard.py",
+    "worker/tier.py",
+    "worker/transitions.py",
+    "worker/workflow_guard.py"
+   ],
+   "triggers": [
+    "schedule",
+    "workflow_dispatch"
+   ]
+  }
+ },
+ "count": 58
+}
