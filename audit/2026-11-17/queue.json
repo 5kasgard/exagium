@@ -59317,7 +59317,7 @@
    "id": "K321",
    "title": "Contract: every experiment's rule() returns {verdict, why}; fix aim_kinds' bare-string rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "value": "high",
    "batch": "B3",
    "blocked_by": [],
@@ -59457,6 +59457,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T13:35:08Z",
+     "worker": "split-50064999616",
+     "result": "achieved by its sub-items (verified: K338); splitter: Sub-item K338 (done, PR #602 merged) changed experiments/aim_kinds.py so every return in rule() is a single-line {verdict, why} dict with the same verdict as before. Its test in experiments/test_experiments.py checks that shape with ast, so a string-returning rule fails the suite. That is the change; decision model p=0.792, controls 0.993/0.005/0.009 (yes/no/partly)",
+     "outcome": "achieved",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
