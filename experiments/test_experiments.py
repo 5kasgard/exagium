@@ -1856,5 +1856,18 @@ class TestPoolRedundancy(unittest.TestCase):
         self.assertEqual(P.rule({"pools": {}, "clean_stop": {}})["verdict"], "invalid")
 
 
+class TestFulltextYield(unittest.TestCase):
+    def _res(self, fetched, yielding):
+        return {"papers": [{"id": str(i), "fetched": i < fetched, "yes": i < yielding, "chars": 0, "rows": 0}
+                           for i in range(20)]}
+
+    def test_rule_verdicts(self):
+        import fulltext_yield as F
+        self.assertIn("results", F.PLAN)
+        self.assertEqual(F.rule(self._res(12, 7))["verdict"], "holds")
+        self.assertEqual(F.rule(self._res(8, 8))["verdict"], "invalid")
+        self.assertEqual(F.rule(self._res(12, 3))["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()
