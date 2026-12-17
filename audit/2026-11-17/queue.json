@@ -60930,7 +60930,7 @@
    "id": "K335",
    "title": "aim_kinds.rule returns a {verdict, why} dict; ast test rejects string-returning rules",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T05:54:42Z",
@@ -61054,6 +61054,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T12:06:17Z",
+     "worker": "drain-script-run50048689441",
+     "result": "closed by rule: failed sub-item of K321 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
