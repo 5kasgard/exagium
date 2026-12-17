@@ -58969,7 +58969,7 @@
    "id": "K323",
    "title": "claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59007,6 +59007,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T00:29:03Z",
+     "worker": "worker-49941651277",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -59015,7 +59023,10 @@
     "experiment": 0.255
    },
    "work_types_key": "95f5fb62fc1cc5a4",
-   "work_types_at": "2026-12-17T00:25:25Z"
+   "work_types_at": "2026-12-17T00:25:25Z",
+   "claimed_by": "worker-49941651277",
+   "claimed_at": "2026-12-17T00:29:03Z",
+   "lease_until": "2026-12-17T02:29:03Z"
   }
  ],
  "batches": [
