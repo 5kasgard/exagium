@@ -59471,7 +59471,7 @@
    "id": "K324",
    "title": "Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59567,6 +59567,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T04:58:15Z",
+     "worker": "tier-claude-haiku-5-5-run49979679119",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
