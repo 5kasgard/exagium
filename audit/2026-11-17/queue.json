@@ -60359,7 +60359,7 @@
    "id": "R168",
    "title": "How do published LLM cost-attribution systems compute average input-plus-output tokens per successfully landed item when records span multiple model pools and t",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K330",
    "generated_at": "2026-12-17T04:47:39Z",
@@ -60395,6 +60395,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:58:06Z",
+     "worker": "drain-script-run49979687283",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.482; controls 0.978/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
