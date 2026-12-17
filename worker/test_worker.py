@@ -3104,6 +3104,30 @@ class TierSpineEvents(unittest.TestCase):
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
+class CanaryGradeByTokens(unittest.TestCase):
+    """K342: canary 3 finds E2 by its key tokens, so moving the line does not change its grade."""
+
+    def test_moved_e2_line_grades_the_same(self):
+        import grade_canary3 as G3
+        e2 = "2. The daily cap for the NIM pool is 400 calls."
+        moved = ["filler"] * 4 + ["", "", ""] + [e2]
+        items = [{"id": k, "runs": [{"result": "merged"}] if k == "E2" else []}
+                 for k in ("E1", "E2", "E3", "E4", "E5")]
+        with tempfile.TemporaryDirectory() as d:
+            orig, cur, qp = (os.path.join(d, f) for f in ("orig.md", "cur.md", "queue.json"))
+            with open(orig, "w") as f:
+                f.write("\n".join(moved))
+            with open(cur, "w") as f:
+                f.write("\n".join(moved))
+            with open(qp, "w") as f:
+                json.dump({"items": items}, f)
+            import contextlib, io
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                G3.main(orig, cur, qp)
+        self.assertIn("E2 PASS", out.getvalue())
+
+
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
