@@ -62654,7 +62654,7 @@
    "id": "K350",
    "title": "Run experiment workflow_code_refs (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62685,6 +62685,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T22:59:14Z",
+     "worker": "experiment-dispatch-run50177894633",
+     "result": "experiment workflow_code_refs started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
