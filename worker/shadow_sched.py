@@ -4,6 +4,20 @@ import datetime as dt
 UTC = dt.timezone.utc
 
 
+def adoption_verdict(object_met, github_late, n):
+    """
+    Pure adoption-rule verdict from two shares.
+    Returns 'adopt' when n > 0 and object_met >= 0.95 and github_late >= 0.20.
+    Returns 'null' when n > 0 and either threshold is not met.
+    Returns 'invalid' when n == 0 or either share is None.
+    """
+    if n == 0 or object_met is None or github_late is None:
+        return 'invalid'
+    if object_met >= 0.95 and github_late >= 0.20:
+        return 'adopt'
+    return 'null'
+
+
 def _utc(t):
     """An aware UTC datetime; a naive time is read as UTC (as backlog.ts does)."""
     return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(UTC)
