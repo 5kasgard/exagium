@@ -59039,7 +59039,7 @@
    "id": "K323",
    "title": "claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59085,6 +59085,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/590",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49941651277",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49941651277",
+     "at": "2026-12-17T00:36:22Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -59093,10 +59110,7 @@
     "experiment": 0.255
    },
    "work_types_key": "95f5fb62fc1cc5a4",
-   "work_types_at": "2026-12-17T00:25:25Z",
-   "claimed_by": "worker-49941651277",
-   "claimed_at": "2026-12-17T00:29:03Z",
-   "lease_until": "2026-12-17T02:29:03Z"
+   "work_types_at": "2026-12-17T00:25:25Z"
   }
  ],
  "batches": [
