@@ -56295,7 +56295,7 @@
    "id": "K287",
    "title": "review.py: reject prompt paths outside router/review/, symlinks and non-files, with a test",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "G5",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56397,6 +56397,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-17T17:51:55Z",
+     "worker": "claude-shift-session_01DdaGfyiLvPZcXnDUmduMWq",
+     "result": "claude shift 2026-12-17: reviewed the diff against the spec; unit 153460302089 green; not a guard path; merged PR #562 as bdb41c721",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
