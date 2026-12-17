@@ -52,6 +52,18 @@ def late_slots(due_list, starts, threshold_min=10):
     return n
 
 
+def met_share(due_list, starts, tol_min):
+    """Fraction of slots whose start is not None and within tol_min of due, or None if due_list is empty."""
+    if not due_list:
+        return None
+    met = 0
+    for due in due_list:
+        late = lateness_min(due, starts.get(due))
+        if late is not None and abs(late) <= tol_min:
+            met += 1
+    return met / len(due_list)
+
+
 def watchdog_stale(last_tick, now, max_gap_min=2):
     """Return True if last_tick is None or the whole-minute gap now - last_tick exceeds max_gap_min."""
     if last_tick is None:
