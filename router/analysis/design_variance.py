@@ -9,6 +9,17 @@ not results). For each bench and measure it prints:
 """
 import glob, json, math, os, sys, itertools, collections, statistics as st
 
+
+def calls_value(d: dict) -> float | None:
+    """Return the first non-None value from (calls, llm_calls, actions) as float, else None.
+    Unlike an `or` chain, this preserves 0 as a valid value."""
+    for k in ("calls", "llm_calls", "actions"):
+        v = d.get(k)
+        if v is not None:
+            return float(v)
+    return None
+
+
 R = sys.argv[1]
 rows = []
 for p in glob.glob(os.path.join(R, "bench/bench[234]*/**/result.json"), recursive=True):
@@ -21,9 +32,9 @@ for p in glob.glob(os.path.join(R, "bench/bench[234]*/**/result.json"), recursiv
     bench = p.split("/bench/")[1].split("/")[0].split("-")[0]
     t = d.get("tokens") or {}
     tok = t.get("total") or ((t.get("prompt_tokens") or 0) + (t.get("completion_tokens") or 0)) or None
-    calls = d.get("calls") or d.get("llm_calls") or d.get("actions")
+    calls = calls_value(d)
     rows.append({"bench": bench, "task": d["task"], "arm": d["arm"], "passed": float(bool(d.get("passed"))),
-                 "log_tokens": math.log10(tok) if tok else None, "calls": float(calls) if calls else None})
+                 "log_tokens": math.log10(tok) if tok else None, "calls": calls})
 
 def shares(rs, m):
     rs = [r for r in rs if r[m] is not None]

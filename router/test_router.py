@@ -7,6 +7,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decisions_route, engines, probe  # noqa: E402
+from analysis import design_variance  # noqa: E402
 
 
 def rec(engine, model, exact=None, ok=True, **kw):
@@ -19,6 +20,24 @@ def rec(engine, model, exact=None, ok=True, **kw):
 
 OR = ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free")
 CF = ("cloudflare", "@cf/meta/llama-4-scout-17b-16e-instruct")
+
+
+class CallsValue(unittest.TestCase):
+    def test_zero_calls_kept_as_zero(self):
+        self.assertEqual(design_variance.calls_value({"calls": 0}), 0.0)
+        self.assertEqual(design_variance.calls_value({"calls": 0, "llm_calls": 5}), 0.0)
+
+    def test_none_when_all_absent(self):
+        self.assertIsNone(design_variance.calls_value({}))
+        self.assertIsNone(design_variance.calls_value({"other": 1}))
+
+    def test_llm_calls_used_when_calls_absent(self):
+        self.assertEqual(design_variance.calls_value({"llm_calls": 3}), 3.0)
+        self.assertEqual(design_variance.calls_value({"llm_calls": 0}), 0.0)
+
+    def test_actions_used_when_calls_and_llm_calls_absent(self):
+        self.assertEqual(design_variance.calls_value({"actions": 7}), 7.0)
+        self.assertEqual(design_variance.calls_value({"actions": 0}), 0.0)
 
 
 class Verdict(unittest.TestCase):
