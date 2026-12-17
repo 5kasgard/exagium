@@ -1399,10 +1399,19 @@ class AnomalyScaleRule(unittest.TestCase):
     def test_rule(self):
         import anomaly_scale as S
         r = S.rule({"control": True, "cells": self.cells({(2, 0), (3, 0)})})
-        self.assertEqual((r["verdict"], r["answer"]), ("H1", 2))
-        self.assertEqual(S.rule({"control": True, "cells": self.cells({(3, 8)})})["verdict"], "H2")
-        self.assertEqual(S.rule({"control": True, "cells": self.cells(set())})["verdict"], "neither")
+        self.assertEqual((r["verdict"], r["hypothesis"], r["answer"]), ("holds", "H1", 2))
+        self.assertEqual(S.rule({"control": True, "cells": self.cells({(3, 8)})})["hypothesis"], "H2")
+        self.assertEqual(S.rule({"control": True, "cells": self.cells(set())})["verdict"], "fails")
         self.assertEqual(S.rule({"control": False, "cells": self.cells({(2, 0)})})["verdict"], "invalid")
+
+    def test_every_verdict_meets_run_one(self):
+        """2026-12-17: run 49861436509 was recorded invalid because the rule returned 'H1' with no why."""
+        import anomaly_scale as S
+        for holds in ({(2, 0)}, {(3, 8)}, set()):
+            for control in (True, False):
+                v = S.rule({"control": control, "cells": self.cells(holds)})
+                self.assertIn(v["verdict"], run_one.VERDICTS)
+                self.assertIsInstance(v["why"], str)
 
 
 class RedoArmsRule(unittest.TestCase):
