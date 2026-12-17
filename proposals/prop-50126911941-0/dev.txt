@@ -1,0 +1,9 @@
+FAILED: prop-50126911941-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    max_pos = h[b, :, f].argmax()
+              ~^^^^^^^^^
+IndexError: index 32 is out of bounds for axis 0 with size 32
+
