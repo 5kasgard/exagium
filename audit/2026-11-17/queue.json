@@ -62014,7 +62014,7 @@
    "id": "K345",
    "title": "P20e: pre-registered lanes-and-routing test rule (experiment, returns invalid until data exists)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62063,6 +62063,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/610",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50116741876",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-50116741876",
+     "at": "2026-12-17T17:56:23Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -62071,10 +62088,7 @@
     "code_change": 0.522
    },
    "work_types_key": "e78e70698b68ed40",
-   "work_types_at": "2026-12-17T17:40:59Z",
-   "claimed_by": "worker-50116741876",
-   "claimed_at": "2026-12-17T17:41:38Z",
-   "lease_until": "2026-12-17T19:41:38Z"
+   "work_types_at": "2026-12-17T17:40:59Z"
   },
   {
    "id": "K346",
