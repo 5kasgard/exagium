@@ -1,0 +1,9 @@
+FAILED: prop-50184050892-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 46, in main
+    Z = T[X]  # (n, d) float32
+        ~^^^
+IndexError: index 91 is out of bounds for axis 0 with size 64
+
