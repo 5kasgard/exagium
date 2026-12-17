@@ -385,6 +385,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K300 | B3 |  | minor | medium | fix | Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py | Create worker/proposer_board.py (under 80 lines, stdlib only) with two pure functions. design_key(train_bytes, infer_bytes) returns the sha256 hex of the two byte strings joined with a separator. board(designs) takes a list of dicts with keys 'train', 'infer', 'valid' (bool) and 'beat_label_linear' (bool), dedupes by design_key, and returns {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs, 'beat_label_linear': unique designs that beat it}. In worker/test_worker.py add class ProposerBoard with a test that two rows with identical train and infer bytes count as proposals=2, unique=1, and a test that a non-identical row is counted separately. Both tests must pass with python3 -m unittest worker/test_worker.py. | queue G21; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
+
 ## Scheduled (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |

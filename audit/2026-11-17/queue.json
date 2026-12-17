@@ -59367,6 +59367,38 @@
    },
    "work_types_key": "475e2fcccd4ec199",
    "work_types_at": "2026-12-17T00:36:44Z"
+  },
+  {
+   "id": "R166",
+   "title": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K327",
+   "generated_at": "2026-12-17T00:44:59Z",
+   "research": {
+    "question": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `or` operator's truthiness pitfall?",
+    "queries": [
+     "Python or operator falsy zero default dictionary fallback",
+     "is not None versus or default value missing key Python",
+     "Python truthiness pitfall valid zero fallback chain",
+     "best practices extracting optional dictionary values zero default"
+    ]
+   },
+   "touches": [
+    "research/cards/R166.md"
+   ],
+   "refs": [
+    "queue K327",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
