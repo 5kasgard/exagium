@@ -369,6 +369,8 @@ async function discordInteraction(env, i, fetchImpl) {
 // Every agent with a token whose oldest unread message is older than NUDGE_HOURS (default 2) gets one line on the
 // phone hook; again only when that oldest message changes or 12 h pass. The nudges table is also the record of how
 // long control-plane mail waits on a human opening a chat.
+// Limits, all unsourced guesses to be tuned from the nudges table (AGENTS.md): NUDGE_HOURS 2, repeat after 12 h, the
+// 30-minute cron (wrangler.toml), and the 300 s Discord timestamp window (Discord documents no window; 5 min is a guess).
 export async function nudge(env, fetchImpl = fetch) {
   await ensureSchema(env);
   const hrs = Number(env.NUDGE_HOURS) > 0 ? Number(env.NUDGE_HOURS) : 2;
