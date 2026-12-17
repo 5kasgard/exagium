@@ -1,0 +1,11 @@
+FAILED: prop-49944365684-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 98, in main
+    logits, pool, conv = forward(xb)
+                         ^^^^^^^^^^^
+  File "/w/train.py", line 53, in forward
+    conv[:, f, :] += x[:, k:k+L].reshape(B, 1, L) * Wc[f, k]
+ValueError: non-broadcastable output operand with shape (64,60) doesn't match the broadcast shape (64,64,60)
+
