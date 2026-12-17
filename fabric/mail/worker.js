@@ -194,11 +194,12 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
     .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending").first();
   const msg = parse(r);
-  await notify(env, msg, fetchImpl, th.subject);
+  // both wake paths run before the Discord feed, so a slow or failing webhook cannot delay or stop them (gpt review of #619)
   try { await wake(env, msg, th.subject, fetchImpl); } catch { /* a wake never fails a send; wakes records what happened */ }
   try { if (msg.sender === (env.WAKE_AGENT || "claude")) await reconcileWakes(env, tid); } catch { /* the cron repairs it */ }
+  try { await reconcileEvents(env, tid); } catch { /* the cron repairs it */ }   // before delivery: the stop rule reads pongs
   try { await deliverEvents(env, msg, th.subject, fetchImpl); } catch { /* a delivery never fails a send */ }
-  try { await reconcileEvents(env, tid); } catch { /* the cron repairs it */ }
+  try { await notify(env, msg, fetchImpl, th.subject); } catch { /* the feed never fails a send */ }
   return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
 }
 
@@ -288,10 +289,12 @@ async function inbox(env, me, { unread_only = true, limit = 20 } = {}) {
 //   The event carries opaque ids only (thread, message id, corr); the recipient reads the mail with forge-mail tools.
 // - No retries and no replay (cursor null); the evidence is an exact pong, as for the claude wake.
 const EVENT_NAME = "mail.received", EVENTS_BUDGET_MAX = 5, SUB_TTL_MS = 24 * 3600e3, VERIFY_PER_HOUR = 5;   // TTL, rate: guesses
-const TEST_SUBJECT = /^\[event-test\] \d{1,2}$/;
+const TEST_SUBJECT = /^\[event-test\] ([1-5])$/;   // exactly tests 1..5, in order (gpt review of #620)
 const list = (v, d = "") => String(v == null ? d : v).split(",").map((x) => x.trim()).filter(Boolean);
 const eventsOn = (env) => env.GPT_EVENTS === "test" && !!eventsKeyBytes(env);
-const eventsFor = (env, me) => eventsOn(env) && list(env.EVENTS_AGENTS, "gpt").includes(me);
+// Fixed scope: only gpt can subscribe; the test budget and stop rule are global across all deliveries (gpt review).
+const EVENTS_AGENTS = ["gpt"];
+const eventsFor = (env, me) => eventsOn(env) && EVENTS_AGENTS.includes(me);
 const evErr = (message, code = -32602, data) => Object.assign(new Error(message), { code, data });
 const canon = (v) => (v && typeof v === "object" && !Array.isArray(v)
   ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}`
@@ -323,7 +326,7 @@ export function callbackCheck(env, u) {
   const shape = url.protocol === "https:" && !url.username && !url.password && !url.port && !h.endsWith(".") && h.includes(".")
     && !/^[\d.]+$/.test(h) && !h.includes(":") && !["localhost"].includes(h) && !/\.(localhost|local|internal)$/.test(h);
   if (!shape) return { origin: null };
-  return list(env.EVENTS_CALLBACK_ORIGINS).includes(url.origin) ? { url: url.toString() } : { origin: url.origin };
+  return list(env.EVENTS_CALLBACK_ORIGINS).includes(url.origin) ? { url: url.toString() } : { origin: url.origin, shaped: url.toString() };
 }
 async function postSigned(url, secret, id, bodyObj, extraHeaders, fetchImpl, timeoutMs) {
   const body = JSON.stringify(bodyObj), ts = Math.floor(Date.now() / 1000);
@@ -331,15 +334,33 @@ async function postSigned(url, secret, id, bodyObj, extraHeaders, fetchImpl, tim
     "content-type": "application/json", "webhook-id": id, "webhook-timestamp": String(ts),
     "webhook-signature": await signWebhook(secret, id, ts, body), ...extraHeaders } });
 }
+export async function readCapped(res, max) {
+  // reads at most max bytes of a response body, cancelling the stream past it; null if the body is longer (gpt review: a
+  // length check after res.text() is not a bound, since the whole body is buffered first)
+  if (!res.body) return "";
+  const reader = res.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { try { await reader.cancel(); } catch { /* already closed */ } return null; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function subId(me, url, name, args) { return `sub_${(await sha256(`${me}\n${url}\n${name}\n${canon(args)}`)).slice(0, 32)}`; }
-function subParams(env, p, needSecret) {
+function subParams(env, p, needSecret, anyOrigin = false) {
   if (p.name !== EVENT_NAME) throw evErr("unknown event; see events/list");
   const args = p.arguments == null ? {} : p.arguments;
   if (typeof args !== "object" || Array.isArray(args) || Object.keys(args).length) throw evErr(`${EVENT_NAME} takes no arguments`);
   const d = p.delivery || {};
   if (d.mode !== "webhook") throw evErr("delivery.mode must be webhook");
   const c = callbackCheck(env, d.url);
+  if (anyOrigin && c.shaped) return { args, url: c.shaped };   // unsubscribe still works after the owner revokes an origin
   if (!c.url) throw evErr(c.origin ? "callback origin is not approved by the owner" : "delivery.url must be an https URL on a public hostname, default port",
     -32015, { reason: c.origin ? "origin_not_allowed" : "invalid_url", ...(c.origin ? { origin: c.origin } : {}) });
   if (needSecret && !secretBytes(d.secret)) throw evErr("delivery.secret must be whsec_ followed by base64 of 24-64 bytes");
@@ -358,55 +379,61 @@ const EVENTS = {
     const refreshBefore = new Date(Date.now() + ttl).toISOString();
     const cur = await env.DB.prepare("SELECT secret_hash, verified, active FROM event_subs WHERE id = ?").bind(id).first();
     if (!(cur && cur.verified && cur.secret_hash === secretHash)) {                   // verification is cached per id + secret
-      const recent = (await env.DB.prepare("SELECT COUNT(*) AS n FROM event_verifications WHERE agent = ? AND at > ?").bind(me, new Date(Date.now() - 3600e3).toISOString()).first()).n;
-      if (recent >= VERIFY_PER_HOUR) throw evErr("too many callback verifications this hour", -32015, { reason: "rate_limited" });
-      await env.DB.prepare("INSERT INTO event_verifications (agent, at) VALUES (?, ?)").bind(me, NOW()).run();
+      // one guarded INSERT counts and takes the slot together, so concurrent subscribes cannot both pass (gpt review)
+      const slot = await env.DB.prepare(`INSERT INTO event_verifications (agent, at) SELECT ?1, ?2
+          WHERE (SELECT COUNT(*) FROM event_verifications WHERE agent = ?1 AND at > ?3) < ?4 RETURNING agent`)
+        .bind(me, NOW(), new Date(Date.now() - 3600e3).toISOString(), VERIFY_PER_HOUR).first();
+      if (!slot) throw evErr("too many callback verifications this hour", -32015, { reason: "rate_limited" });
       const challenge = hex(16);
       let res, got = null;
       try {
         res = await postSigned(url, secret, `msg_verify_${hex(8)}`, { type: "verification", challenge }, { "X-MCP-Subscription-Id": id }, fetchImpl, 10000);
-        if (res.ok) { const t = await res.text(); if (t.length <= 4096) { try { got = JSON.parse(t).challenge; } catch { /* not json */ } } }
+        if (res.ok) { const t = await readCapped(res, 4096); if (t !== null) { try { got = JSON.parse(t).challenge; } catch { /* not json */ } } }
       } catch (e) { throw evErr("callback verification failed", -32015, { reason: e && e.name === "TimeoutError" ? "timeout" : "unreachable" }); }
       const same = typeof got === "string" && got.length === challenge.length && [...got].reduce((a, c, i) => a | (c.charCodeAt(0) ^ challenge.charCodeAt(i)), 0) === 0;
       if (!res.ok || !same) throw evErr("callback verification failed", -32015, { reason: res.ok ? "challenge_failed" : `http_${res.status}` });
     }
-    // one active subscription per agent: this one supersedes any other, with a new generation
-    const gen = ((await env.DB.prepare("SELECT MAX(generation) AS g FROM event_subs WHERE agent = ?").bind(me).first()).g || 0) + 1;
+    // one active subscription per agent: this one supersedes any other. The generation is taken inside the same
+    // transaction (a read before the batch let two refreshes of one id share a generation, so a stale 410 could purge the
+    // newer one: gpt review). The callback URL is sealed at rest like the secret: it may itself act as a bearer.
     await env.DB.batch([
-      env.DB.prepare("UPDATE event_subs SET active = 0, secret = '' WHERE agent = ? AND id != ?").bind(me, id),
+      env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE agent = ? AND id != ?").bind(me, id),
       env.DB.prepare(`INSERT INTO event_subs (id, agent, name, args, url, secret, secret_hash, verified, created, refresh_before, active, generation)
-          VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 1, ?)
-        ON CONFLICT(id) DO UPDATE SET secret = excluded.secret, secret_hash = excluded.secret_hash, verified = 1,
+          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8, ?9, 1, (SELECT COALESCE(MAX(generation), 0) + 1 FROM event_subs WHERE agent = ?2))
+        ON CONFLICT(id) DO UPDATE SET url = excluded.url, secret = excluded.secret, secret_hash = excluded.secret_hash, verified = 1,
           refresh_before = excluded.refresh_before, active = 1, generation = excluded.generation`)
-        .bind(id, me, EVENT_NAME, canon(args), url, await seal(env, secret), secretHash, NOW(), refreshBefore, gen),
+        .bind(id, me, EVENT_NAME, canon(args), await seal(env, url), await seal(env, secret), secretHash, NOW(), refreshBefore),
     ]);
     return { id, refreshBefore, cursor: null, truncated: false };
   },
   "events/unsubscribe": async (env, me, p) => {
     await ensureSchema(env);
-    const { args, url } = subParams(env, p, false);
-    await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '' WHERE id = ? AND agent = ?").bind(await subId(me, url, EVENT_NAME, args), me).run();
+    const { args, url } = subParams(env, p, false, true);
+    await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE id = ? AND agent = ?").bind(await subId(me, url, EVENT_NAME, args), me).run();
     return {};
   },
 };
 export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
   if (!eventsOn(env)) return [];
-  if (!list(env.EVENTS_SENDERS).includes(msg.sender) || !TEST_SUBJECT.test(String(subject || ""))) return [];
+  // private or withheld mail never triggers an outbound event, even one carrying ids only (as agreed in review)
+  if (msg.private || msg.gh_state === "withheld") return [];
+  const test = TEST_SUBJECT.exec(String(subject || ""));
+  if (!list(env.EVENTS_SENDERS).includes(msg.sender) || !test) return [];
   const first = await env.DB.prepare("SELECT MIN(id) AS id FROM messages WHERE thread = ?").bind(msg.thread).first();
   if (!first || first.id !== msg.id) return [];
   await ensureSchema(env);
   const out = [];
-  for (const agent of list(env.EVENTS_AGENTS, "gpt").filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
+  for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
     const corr = `e${msg.id}-${hex(6)}`, eventId = `evt_${hex(12)}`;
     const claim = await env.DB.prepare(`INSERT INTO event_deliveries (message_id, sub_id, generation, agent, thread, corr, event_id, status, claimed_at, reply_count)
         SELECT ?1, s.id, s.generation, ?2, ?3, ?4, ?5, 'claimed', ?6, 0 FROM event_subs s
         WHERE s.agent = ?2 AND s.active = 1 AND s.refresh_before > ?6 AND s.secret != ''
           AND s.generation = (SELECT MAX(generation) FROM event_subs WHERE agent = ?2)
-          AND (SELECT COUNT(*) FROM event_deliveries WHERE agent = ?2) < ?7
-          AND NOT EXISTS (SELECT 1 FROM event_deliveries WHERE agent = ?2 AND status IN ('ambiguous', 'claimed'))
+          AND (SELECT COUNT(*) FROM event_deliveries) = ?8 - 1 AND ?8 <= ?7
+          AND NOT EXISTS (SELECT 1 FROM event_deliveries WHERE status != 'delivered' OR reply_count != 1)
         LIMIT 1
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
-      .bind(msg.id, agent, msg.thread, corr, eventId, NOW(), EVENTS_BUDGET_MAX).first();
+      .bind(msg.id, agent, msg.thread, corr, eventId, NOW(), EVENTS_BUDGET_MAX, Number(test[1])).first();
     if (!claim) { out.push({ agent, status: "not_admitted" }); continue; }
     const sub = await env.DB.prepare("SELECT url, secret FROM event_subs WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).first();
     const done = async (status, detail) => {
@@ -414,16 +441,25 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
         .bind(status, NOW(), detail, msg.id, claim.sub_id).run();
       out.push({ agent, status, corr });
     };
-    let secret;
-    try { secret = await unseal(env, sub.secret); } catch { await done("rejected", "stored secret unreadable; not sent"); continue; }
+    let secret, url;
+    try { secret = await unseal(env, sub.secret); url = await unseal(env, sub.url); } catch { await done("rejected", "stored subscription unreadable; not sent"); continue; }
+    // the owner's allowlist is checked again at send time: revoking an origin stops a stored subscription from sending.
+    // Nothing went out, so the claim is withdrawn rather than counted, and the subscription is purged.
+    if (!callbackCheck(env, url).url) {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM event_deliveries WHERE message_id = ? AND sub_id = ? AND status = 'claimed'").bind(msg.id, claim.sub_id),
+        env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation),
+      ]);
+      out.push({ agent, status: "origin_revoked" }); continue;
+    }
     let res;
     try {
-      res = await postSigned(sub.url, secret, eventId, { eventId, name: EVENT_NAME, timestamp: NOW(),
+      res = await postSigned(url, secret, eventId, { eventId, name: EVENT_NAME, timestamp: NOW(),
         data: { thread: msg.thread, message_id: msg.id, corr }, cursor: null }, { "X-MCP-Subscription-Id": claim.sub_id }, fetchImpl, 10000);
     } catch (e) { await done("ambiguous", `no response (${String(e && e.name || "Error").replace(/[^A-Za-z]/g, "")}); not retried; deliveries stop`); continue; }
     if (res.ok) { await done("delivered", `HTTP ${res.status}`); continue; }
     if (res.status === 410)
-      await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '' WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).run();
+      await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).run();
     await done(res.status === 410 || res.status === 413 ? "rejected" : "ambiguous", `HTTP ${res.status}; not retried`);
   }
   return out;
@@ -431,7 +467,7 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
 export async function reconcileEvents(env, thread = null) {
   // as reconcileWakes: an exact "pong <corr> <UTC ISO>" from the agent, to the sender of the triggering message
   await ensureSchema(env);
-  await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '' WHERE refresh_before <= ? AND secret != ''").bind(NOW()).run();   // purge expired
+  await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE refresh_before <= ? AND secret != ''").bind(NOW()).run();   // purge expired
   const rows = (await env.DB.prepare(`SELECT d.message_id, d.sub_id, d.agent, d.thread, d.corr, m.sender AS asker FROM event_deliveries d
       JOIN messages m ON m.id = d.message_id${thread ? " WHERE d.thread = ?" : ""}`).bind(...(thread ? [thread] : [])).all()).results;
   for (const w of rows) {
@@ -464,7 +500,8 @@ export async function mcp(env, me, msg, fetchImpl) {
   if (method && method.startsWith("events/")) {
     if (!eventsFor(env, me) || !Object.hasOwn(EVENTS, method)) return rpcErr(id, -32601, `method not found: ${method}`);
     try { return rpc(id, await EVENTS[method](env, me, params, fetchImpl)); }
-    catch (e) { return { jsonrpc: "2.0", id, error: { code: e.code || -32602, message: e.message, ...(e.data ? { data: e.data } : {}) } }; }
+    catch (e) { return { jsonrpc: "2.0", id, error: e.code ? { code: e.code, message: e.message, ...(e.data ? { data: e.data } : {}) }
+      : { code: -32603, message: "internal error" } }; }   // our own errors only; never a raw platform message (gpt review)
   }
   if (method === "tools/list") return rpc(id, { tools: Object.entries(TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.schema })) });
   if (method === "tools/call") {
@@ -572,7 +609,7 @@ export async function wake(env, msg, subject, fetchImpl = fetch) {
       "anthropic-beta": "experimental-cc-routine-2026-04-01", "content-type": "application/json" },
       body: JSON.stringify({ text: JSON.stringify({ thread: msg.thread, message_id: msg.id, corr }) }) });
   } catch (e) { return done("ambiguous", `no response (${e.name || "error"}: ${e.message}); a session may exist; not retried`); }
-  const raw = await res.text().catch(() => "");
+  const raw = (await readCapped(res, 8192).catch(() => "")) ?? "";
   if (res.ok) {
     let j = null; try { j = JSON.parse(raw); } catch { /* malformed */ }
     if (j && j.type === "routine_fire" && typeof j.claude_code_session_id === "string" && j.claude_code_session_id)
