@@ -56270,7 +56270,7 @@
    "id": "K289",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56376,11 +56376,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49937780514",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49937780514",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The change still uses the git log call and does not remove the move‑count regex nor update facts() to use moves_from_runs, so it does not fully meet the item requirements."
+     ],
+     "worker": "worker-49937780514",
+     "at": "2026-12-17T00:20:03Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-49937780514",
-   "claimed_at": "2026-12-17T00:05:13Z",
-   "lease_until": "2026-12-17T02:05:13Z"
+   ]
   },
   {
    "id": "K290",
