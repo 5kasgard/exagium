@@ -61074,7 +61074,7 @@
    "id": "K336",
    "title": "Create experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T12:06:44Z",
@@ -61114,6 +61114,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T12:17:01Z",
+     "worker": "drain-script-run50050608249",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.469; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -61121,7 +61129,7 @@
    "id": "K337",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T12:06:44Z",
@@ -61152,6 +61160,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T12:17:01Z",
+     "worker": "drain-script-run50050608249",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.469; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
