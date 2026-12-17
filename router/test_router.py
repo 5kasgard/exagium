@@ -733,5 +733,19 @@ class SlotsSelectorIntegration(unittest.TestCase):
             self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
 
 
+class SlotsCodeReviewerLeads(unittest.TestCase):
+    def test_s108_code_reviewer_chain_leads(self):
+        import slots
+        with mock.patch.dict(os.environ, {"PAID_FALLBACK": "1"}):
+            os.environ.pop("ROUTER_OUTCOMES_JSON", None)
+            c = slots.chain("code_reviewer")
+        self.assertEqual(c[0], ("nvidia", "stepfun-ai/step-5"))
+        self.assertEqual(c[1], ("nvidia", "moonshotai/kimi-k3.1-pro"))
+        self.assertNotEqual(c[0][1].split("/")[0], c[1][1].split("/")[0])
+        for f in [("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
+                  ("openrouter_paid", "z-ai/glm-5.3-flash")]:
+            self.assertIn(f, c[2:])
+
+
 if __name__ == "__main__":
     unittest.main()
