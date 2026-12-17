@@ -58565,7 +58565,7 @@
    "id": "K314",
    "title": "P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58586,7 +58586,7 @@
     "experiments/aim_grow.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/aim_grow.py. PLAN in words: take the per-kind scores from experiments/aim_scores.py, order the kinds with worker/aim_rule.grow_order, and mark each kind 'grow', 'watch' or 'wake' with worker/aim_rule.prune_status, using the plan counts and beat-bar counts in the scores (a kind with no result beating its bar after the fixed number of plans goes to 'watch'). run() returns the ordered list of kinds with their status. rule(result) returns 'holds' when the list is sorted by expected results per free-compute hour and every kind has one status from grow/watch/wake, and 'invalid' otherwise. In experiments/test_experiments.py add a test with a two-kind fixture: a kind with zero beating results after the fixed plan count must come out 'watch', and rule() returns 'holds'.",
+   "next": "Create experiments/aim_grow.py. PLAN in words: take the per-kind scores from experiments/aim_scores.py, order the kinds with worker/aim_rule.grow_order, and mark each kind 'grow', 'watch' or 'wake' with worker/aim_rule.prune_status, using the plan counts and beat-bar counts in the scores (a kind with no result beating its bar after the fixed number of plans goes to 'watch'). run() returns the ordered list of kinds with their status. rule(result) returns 'holds' when the list is sorted by expected results per free-compute hour and every kind has one status from grow/watch/wake, and 'invalid' otherwise. In experiments/test_experiments.py add a test with a two-kind fixture: a kind with zero beating results after the fixed plan count must come out 'watch', and rule() returns 'holds'. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P42",
     "worker/split.py"
@@ -58628,6 +58628,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T04:58:11Z",
+     "worker": "tier-claude-haiku-5-5-run49979679119",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
