@@ -62431,7 +62431,7 @@
    "id": "K349",
    "title": "Q93 grep-only experiment: code and config references for each workflow file",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62453,7 +62453,7 @@
     "experiments/workflow_code_refs.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/workflow_code_refs.py (under 80 lines) with PLAN text: for every .github/workflows/*.yml file, count references to its file name and stem in code and config outside .github/workflows (*.py, *.toml, fabric/act/discord.js dispatch lists, *.md skipped), and record its trigger keys (on:). No gh api, no secrets. run() returns {\"workflows\": {name: {\"refs\": [paths], \"triggers\": [keys]}}, \"count\": N}. rule(result) returns holds if count equals the number of workflow files found and every entry has a refs list, invalid if the workflows directory is missing or empty, fails otherwise. In experiments/test_experiments.py add a test that calls rule() on a hand-built result with one workflow with refs and one with none, expecting holds, and on an empty workflows dict, expecting invalid. The last-run ages (gh api) and the keep/merge/archive verdict are left for a later step that has GH_TOKEN.",
+   "next": "Create experiments/workflow_code_refs.py (under 80 lines) with PLAN text: for every .github/workflows/*.yml file, count references to its file name and stem in code and config outside .github/workflows (*.py, *.toml, fabric/act/discord.js dispatch lists, *.md skipped), and record its trigger keys (on:). No gh api, no secrets. run() returns {\"workflows\": {name: {\"refs\": [paths], \"triggers\": [keys]}}, \"count\": N}. rule(result) returns holds if count equals the number of workflow files found and every entry has a refs list, invalid if the workflows directory is missing or empty, fails otherwise. In experiments/test_experiments.py add a test that calls rule() on a hand-built result with one workflow with refs and one with none, expecting holds, and on an empty workflows dict, expecting invalid. The last-run ages (gh api) and the keep/merge/archive verdict are left for a later step that has GH_TOKEN. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q93",
     "worker/split.py"
@@ -62519,6 +62519,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T19:25:16Z",
+     "worker": "tier-claude-haiku-5-5-run50137587184",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
