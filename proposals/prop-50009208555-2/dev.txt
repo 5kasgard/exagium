@@ -1,0 +1,9 @@
+FAILED: prop-50009208555-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 197, in <module>
+    main()
+  File "/w/train.py", line 129, in main
+    print(f"Training on {n_train} samples, validating on {n_val} samples", file=sys.stderr)
+                                                          ^^^^^
+NameError: name 'n_val' is not defined. Did you mean: 'X_val'?
+
