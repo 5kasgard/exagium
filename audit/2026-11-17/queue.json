@@ -63174,6 +63174,72 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K354",
+   "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-17T22:58:58Z",
+   "code": {
+    "files": [
+     "experiments/fulltext_reach.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/fulltext.py",
+     "experiments/feedback_mode.py"
+    ],
+    "new": [
+     "experiments/fulltext_reach.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/fulltext_reach.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/fulltext_reach.py (under 80 lines) with a PLAN docstring: on a pinned list of 10 arXiv IDs (hard-coded in the file), fetch each arXiv HTML page directly with urllib (not research_job.get), pass the HTML to the results-section extractor in worker/fulltext.py, and count papers that yield a non-empty results section. run() returns {'n': 10, 'with_results': k, 'ids': {id: bool}}, with no network calls skipped silently (a fetch error counts as no results and is recorded). rule(result) returns 'holds' when with_results >= 6, 'fails' when it is below 6, and 'invalid' when n is not 10 or any id is missing from the result. Add a test to experiments/test_experiments.py that calls rule() on two hand-made results (7 of 10 holds, 3 of 10 fails) and on a malformed one (invalid), with no network. Do not call results_text with a hand-picked limit; use the extractor's default.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K355",
+   "title": "Run experiment fulltext_reach (P7f)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-17T22:58:58Z",
+   "experiment": {
+    "name": "fulltext_reach"
+   },
+   "touches": [
+    "router-runs:experiments/fulltext_reach/"
+   ],
+   "next": "Runs experiments/fulltext_reach.py once K354 lands; its own rule decides.",
+   "refs": [
+    "queue K354",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K354"
+   ],
+   "batch": "B7"
   }
  ],
  "batches": [
