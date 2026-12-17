@@ -54984,7 +54984,7 @@
    "id": "K275",
    "title": "Coder chain: Kimi K3.1 Pro first, Step 5 second, current models as fallbacks",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -55103,6 +55103,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T00:02:47Z",
+     "worker": "tier-claude-haiku-5-5-run49937246581",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
