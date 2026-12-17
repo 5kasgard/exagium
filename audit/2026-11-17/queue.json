@@ -57485,7 +57485,7 @@
    "id": "K303",
    "title": "K110b: make meter.py catch TimeoutExpired and exit 3",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57622,6 +57622,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:44:58Z",
+     "worker": "drain-script-run49977353242",
+     "result": "closed by rule: failed sub-item of K110 (parent live); last: tier (claude-haiku-5-5): PR #593 not merged: files a person merges, or not the item's own: transfer/meter.py, transfer/test_fetch.py; model verdict: reject; model: The diff invents a `print(\"FAILURE\", ...)` message instead of demonstrably reusing the existing timeout handling's message path, `sys` may not be imported in meter.py, and the",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -59556,7 +59564,7 @@
    "id": "K326",
    "title": "Extract the calls expression into a helper in design_variance.py and pin its current behaviour",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59658,6 +59666,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:44:58Z",
+     "worker": "drain-script-run49977353242",
+     "result": "closed by rule: failed sub-item of G9 (parent live); last: tier (claude-haiku-5-5): PR #595 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: design_variance.py is a script whose module-level code reads sys.argv[1] and globs bench files, so `import router.analysis.design_variance` in test_router.py wou",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -59670,7 +59686,7 @@
    "id": "K327",
    "title": "Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59772,6 +59788,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:44:58Z",
+     "worker": "drain-script-run49977353242",
+     "result": "closed by rule: failed sub-item of G9 (parent live); last: tier (claude-haiku-5-5): PR #596 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: Importing design_variance from test_router.py runs its module-level script body, which reads sys.argv[1] and globs the filesystem, so the test suite will likely ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
