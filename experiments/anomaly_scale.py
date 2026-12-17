@@ -63,7 +63,11 @@ def rule(r):
     cells = r.get("cells", [])
     h1 = [c for c in cells if c.get("lo") == 0 and c.get("hi") == 64 and c.get("verdict") == "holds"]
     if h1:
-        m = min(c["s"] for c in h1); return {"verdict": "H1", "s": m, "answer": m}
+        m = min(c["s"] for c in h1)
+        return {"verdict": "holds", "hypothesis": "H1", "s": m, "answer": m,
+                "why": f"H1: the smallest (0,64) scale that holds is s={m}"}
     if any(c.get("lo") == 8 and c.get("hi") == 56 and c.get("verdict") == "holds" for c in cells):
-        return {"verdict": "H2"}
-    return {"verdict": "neither", "why": "no grid cell holds"}
+        return {"verdict": "holds", "hypothesis": "H2", "why": "H2: no (0,64) cell holds, an (8,56) cell does"}
+    return {"verdict": "fails", "hypothesis": "neither", "why": "neither: no grid cell holds"}
+# The decision is unchanged since K201; only the labels: run_one accepts holds/fails/invalid plus a why, and the
+# first run (49861436509) was recorded invalid for {'verdict': 'H1', 's': 2} (2026-12-17 shift).
