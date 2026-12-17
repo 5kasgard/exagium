@@ -1883,6 +1883,15 @@ class TestAimScores(unittest.TestCase):
         self.assertEqual(S.rule({}), "invalid")
 
 
+class TestWorkflowCodeRefs(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import workflow_code_refs as W
+        one = {"workflows": {"a.yml": {"refs": ["x.py"], "triggers": ["push"]},
+                             "b.yml": {"refs": [], "triggers": []}}, "count": 2}
+        self.assertEqual(W.rule(one)["verdict"], "holds")
+        self.assertEqual(W.rule({"workflows": {}, "count": 0})["verdict"], "invalid")
+
+
 class TestP20eLanes(unittest.TestCase):
     def test_rule(self):
         import p20e_lanes_test as P
