@@ -56302,7 +56302,7 @@
    "id": "K289",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56431,6 +56431,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T00:44:42Z",
+     "worker": "drain-script-run49944048309",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -56438,7 +56446,7 @@
    "id": "K290",
    "title": "Keep calls == 0 as 0.0 in design_variance row building, with a failing-then-passing test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56565,6 +56573,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T00:44:42Z",
+     "worker": "drain-script-run49944048309",
+     "result": "closed by rule: failed sub-item of G9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
