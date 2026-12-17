@@ -1,0 +1,9 @@
+FAILED: prop-50045387643-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 143, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    g_conv_out[conv_out <= 0] = 0.0
+    ~~~~~~~~~~^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 2; size of axis is 1 but size of corresponding boolean axis is 62
+
