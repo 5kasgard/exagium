@@ -62654,7 +62654,7 @@
    "id": "K350",
    "title": "Run experiment workflow_code_refs (Q93)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62693,6 +62693,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-17T23:00:20Z",
+     "worker": "experiment-run50178481196",
+     "result": "experiment workflow_code_refs: holds: 58 workflow files, each with a refs list (https://github.com/5kasgard/exagium/actions/runs/50178481196; router-runs experiments/workflow_code_refs/50178481196)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "work_types": {
