@@ -62014,7 +62014,7 @@
    "id": "K346",
    "title": "Run experiment p20e_lanes_test (P20e)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62036,7 +62036,17 @@
    "blocked_by": [
     "K345"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T17:40:46Z",
+     "worker": "generator-run50116248902",
+     "result": "decision model p=0.792; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K347",
