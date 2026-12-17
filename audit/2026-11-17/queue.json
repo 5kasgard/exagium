@@ -55460,7 +55460,7 @@
    "id": "K280",
    "title": "Batch mode reads p_yes through the shape-tolerant walker (decisions_probe.py)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G10",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55572,6 +55572,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T00:35:35Z",
+     "worker": "tier-claude-haiku-5-5-run49942631646",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #587 not merged: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model: The one-line change routes each batch answer through p_yes() as the item asks, the new test fails on the current noul lookup and checks both the recognised-key and no-key cases, and the diff touches only the two named files with no new network, secret, deletion, subprocess or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
