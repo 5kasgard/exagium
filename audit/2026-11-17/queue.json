@@ -43863,7 +43863,7 @@
   {
    "id": "K202",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -43962,6 +43962,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-17T18:10:12Z",
+     "worker": "experiment-run50122469876",
+     "result": "experiment anomaly_scale: holds: H1: the smallest (0,64) scale that holds is s=2 (https://github.com/5kasgard/exagium/actions/runs/50122469876; router-runs experiments/anomaly_scale/50122469876)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   },
