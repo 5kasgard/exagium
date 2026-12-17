@@ -1,0 +1,9 @@
+FAILED: prop-50023899919-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 151, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    dW_conv = dcol_flat.T @ col_flat + L2 * W_conv   # (F, K) after transpose? Wait shapes.
+                            ^^^^^^^^
+NameError: name 'col_flat' is not defined. Did you mean: 'dcol_flat'?
+
