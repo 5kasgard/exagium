@@ -61266,7 +61266,7 @@
    "id": "K339",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T12:17:25Z",
@@ -61287,7 +61287,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying: measure the proposer's last 1,000 scored proposals against the earlier ones, on hits (proposals that entered the front or beat the fixed bar, as judge.py counts them) and valid share; pass rule given in rule(). Add blocks(results, size=500) that takes the scored results in run order and returns a list of {n, valid, hits} per block of `size`, where valid counts valid proposals and hits counts proposals that entered the front or beat the fixed bar, using the same test judge.py uses. Add one test in experiments/test_experiments.py with a synthetic list of 1,000 results (the last 500 all invalid, the first 500 with 2 hits) asserting blocks returns two entries with the right n, valid and hits.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying: measure the proposer's last 1,000 scored proposals against the earlier ones, on hits (proposals that entered the front or beat the fixed bar, as judge.py counts them) and valid share; pass rule given in rule(). Add blocks(results, size=500) that takes the scored results in run order and returns a list of {n, valid, hits} per block of `size`, where valid counts valid proposals and hits counts proposals that entered the front or beat the fixed bar, using the same test judge.py uses. Add one test in experiments/test_experiments.py with a synthetic list of 1,000 results (the last 500 all invalid, the first 500 with 2 hits) asserting blocks returns two entries with the right n, valid and hits. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -61353,6 +61353,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T12:58:51Z",
+     "worker": "tier-claude-haiku-5-5-run50058185855",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
