@@ -57757,7 +57757,7 @@
    "id": "K307",
    "title": "K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T14:46:46Z",
@@ -57874,6 +57874,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T03:43:41Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
