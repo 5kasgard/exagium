@@ -105,7 +105,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26a | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26a | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
@@ -113,21 +112,18 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26c | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26c | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26e | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26e | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
-| P26g | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26g | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
@@ -172,31 +168,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K317 | B3 | worker/test_worker.py |
 | Q101 | - | K318 | B3 | worker/test_worker.py |
 | S1-07 | B3 | K307 | None | worker/test_worker.py |
-| P45 | B3 | K323 | None | experiments/test_experiments.py |
 | P45 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K262 | B3 | K323 | None | experiments/test_experiments.py |
 | K262 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K265 | B3 | K323 | None | experiments/test_experiments.py |
 | K265 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K266 | B3 | K323 | None | experiments/test_experiments.py |
 | K266 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K282 | B3 | K307 | None | worker/test_worker.py |
 | K288 | B3 | K307 | None | worker/test_worker.py |
 | K300 | B3 | K307 | None | worker/test_worker.py |
-| K305 | B3 | K323 | None | experiments/test_experiments.py |
 | K305 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K307 | None | K316 | B3 | worker/test_worker.py |
 | K307 | None | K317 | B3 | worker/test_worker.py |
 | K307 | None | K318 | B3 | worker/test_worker.py |
-| K308 | B3 | K323 | None | experiments/test_experiments.py |
 | K308 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K312 | B3 | K323 | None | experiments/test_experiments.py |
 | K312 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K314 | B3 | K323 | None | experiments/test_experiments.py |
 | K314 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K321 | B3 | K323 | None | experiments/test_experiments.py |
 | K321 | B3 | K324 | B7 | experiments/test_experiments.py |
-| K323 | None | K324 | B7 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -339,7 +325,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 | Q96 |  |  | minor | medium | build | Make the measuring core installable and time an outsider's first task run from a clean machine | After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. (blocked by Q97) | outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md); queue Q94 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (10)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (9)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -349,7 +335,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | K282 | B3 |  | minor | medium | fix | Canary 3 grader: find E1-E5 target lines by content tokens, not fixed line numbers | In worker/grade_canary3.py, replace the fixed LINES = {"E1": 5, ..., "E5": 9} lookup with a search: for each target, locate the line in ORIGINAL_FILE and in the current file that contains that target's key tokens (for example the cap sentence's distinctive words, matched case-insensitively and ignoring whitespace and punctuation), instead of reading a fixed index and comparing the whole line exactly. Keep the same ok(item, before, after, result) and main(orig, cur, queue) signatures and the same expected outcomes; if a target is not found, grade it as not-verified rather than crashing. Add a test class in worker/test_worker.py that (a) builds a temporary original and current file where the E2 line has moved down by one line and differs only in case and spacing, and asserts main grades E2 as the same result as the unmoved case; and (b) asserts a file where the cap sentence's key tokens are actually missing is still graded as failing. The test (a) must fail on the current fixed-line code and pass after the change. Change nothing else; keep the diff under 80 changed lines. | queue G20; worker/split.py |
 | K303 | None |  | minor | medium | fix | K110b: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, catch subprocess.TimeoutExpired around the measured call at about line 111 and exit with code 3, using the same message path the existing timeout handling uses. Keep the change as small as possible. The test added in K110a must now PASS, and every existing test in transfer/test_fetch.py and worker/test_worker.py must still pass (run python3 -m unittest transfer/test_fetch.py and python3 -m unittest worker/test_worker.py). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K110; worker/split.py |
-| K323 | None |  | minor | medium | fix | claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018) | In experiments/test_experiments.py, remove the special case for claim_roots so the contract check requires run() in every experiment module that defines rule(). Run it: it must fail today because claim_roots has no run(). Then, in experiments/claim_roots.py, add run() that takes a hand-fixed example (for example claims=10, shared_root_claims=2, written in the docstring as fixed before any data is read) and returns that dict as JSON-able output, leaving rule() unchanged. The contract test and the existing rule tests must then pass. Keep the change under 40 lines. | queue K112; worker/split.py |
 | K326 | B3 |  | minor | medium | fix | Extract the calls expression into a helper in design_variance.py and pin its current behaviour | In router/analysis/design_variance.py, move the expression `calls = d.get("calls") or d.get("llm_calls") or d.get("actions")` and the `float(calls) if calls else None` conversion into a module-level function `calls_value(d)` that returns exactly what the current code returns (no behaviour change). Call it from the row-building loop. In router/test_router.py, add a class `CallsValue` with a test that `calls_value({"calls": 3}) == 3.0` and `calls_value({}) is None`. Both pass on current code. Do not change the zero case yet. | queue G9; worker/split.py |
 | K327 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test | First add to the CallsValue class in router/test_router.py: `calls_value({"calls": 0}) == 0.0`, and `calls_value({"calls": 0, "llm_calls": 5}) == 0.0`, and check it fails on the current code. Then fix calls_value in router/analysis/design_variance.py: iterate over ("calls", "llm_calls", "actions") and return float of the first value that is `is not None`, else None. This matters because the current `or` chain falls through a 0 to the next key, so the proposed `is not None` change alone would not keep a zero when llm_calls is absent. Then confirm the whole test_router.py passes. | queue G9; worker/split.py |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
@@ -484,7 +469,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (519)
+## Done (520)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -922,6 +907,7 @@ same artifact scores differently through the runner than through a direct run (t
 | K301 | B3 |  | minor | medium | fix | Indicator flags README proposer numbers that differ from the rendered board | In worker/indicators.py add a pure function proposer_drift(readme_text, board_row) that returns True when the README line for runner/proposals/ does not contain render_row(board_row) (imported from worker/proposer_board.py). In worker/test_worker.py add class ProposerDrift with one test that a README containing the stale numbers '104 proposals, 66 valid' returns True against a board with 245 proposals and 156 valid, and one test that the README containing the rendered row returns False. Tests must pass. | queue G21; worker/split.py |
 | K302 | B3 |  | minor | medium | fix | pick: best_pool breaks used_fraction ties deterministically (test that fails before the fix) | In router/pick.py, make best_pool choose among pools with equal used_fraction by a fixed order (for example the sorted pool name, so the same ledger always gives the same pick), and keep the lowest-used_fraction rule and the room check unchanged. In router/test_pick.py, add a test to class Pick that builds a ledger where two pools have identical used_fraction (for example groq and nvidia at the same calls over their caps), calls best_pool twice with the same arguments, and asserts the same pool both times and that it is the alphabetically first of the tied pools. Confirm the new test fails on the current code if ties currently depend on dict order, and passes after the change. Change nothing else. | queue G4; worker/split.py |
 | K304 | None |  | minor | medium | fix | K116b: fix the zero-baseline qualification in worker/reader_bake.py and drop the expectedFailure marker | In worker/reader_bake.py, change the qualification check near line 45 with the smallest edit so that a zero (or non-positive) baseline does not qualify every reader: for example require a positive baseline before comparing, or require the reader's score to exceed the baseline strictly, whichever matches the existing rule. In worker/test_worker.py, remove the @unittest.expectedFailure decorator from the zero-baseline test added by K116a, so it must pass. Run python3 -m unittest worker/test_worker.py and confirm every existing test and the zero-baseline test pass; keep the diff under 80 changed lines. | queue K116; worker/split.py |
+| K323 | None |  | minor | medium | fix | claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018) | In experiments/test_experiments.py, remove the special case for claim_roots so the contract check requires run() in every experiment module that defines rule(). Run it: it must fail today because claim_roots has no run(). Then, in experiments/claim_roots.py, add run() that takes a hand-fixed example (for example claims=10, shared_root_claims=2, written in the docstring as fixed before any data is read) and returns that dict as JSON-able output, leaving rule() unchanged. The contract test and the existing rule tests must then pass. Keep the change under 40 lines. | queue K112; worker/split.py |
 | K35 | B3 |  | minor | medium | fix | Add a calibration registry: record outcomes per actor and task family, with a Wilson lower bound as the score | Create router/calibration.py (under 80 lines, standard library only) with class Registry: record(actor, family, ok) adds one event; counts(actor, family) returns (successes, n); cap(actor, family, z=1.96) returns the Wilson lower bound of the success rate, or 0.0 when n is 0; load(path) and save(path) keep events as JSON lines. Add tests to router/test_router.py: after 3 successes and 1 failure the cap equals the Wilson lower bound computed by hand (about 0.4); an unseen actor gives 0.0; save then load gives the same counts; events for one actor do not change another actor's counts. PREVIOUS ATTEMPT REJECTED: no edits. Do the whole item, with a test. | queue P26c; worker/split.py |
 | K36 | B3 |  | minor | medium | fix | Order each slot's fillers by calibrated cap, keeping the pinned override | In router/slots.py chain(slot, override), when no override is given, sort the slot's fillers by Registry.cap(pool+model, slot family), highest first, with the existing order as the tie-break; the fallback chain is otherwise unchanged. When override is given, return only that (pool, model) pair as before. Add a test to router/test_router.py that builds a Registry with one filler that has failed repeatedly and checks it moves to the end of chain(), and that a pinned override still returns only the pinned filler. | queue P26c; worker/split.py |
 | K37 | B3 |  | minor | medium | fix | P26g-1: experiment measuring independent roots per research claim, rule fixed before running | Create experiments/claim_roots.py with a PLAN string stating: on the landed research cards, for each claim count the distinct roots (provenance roots as RabbitHole defines them, with a claim whose sources share a root counting once), and measure the share of claims that rest on one root which a second source repeats. run() reads the landed cards (find where research_job.py writes them) and returns a JSON-able dict with the claim count and that share. rule(result) returns {"verdict": "holds" if the share is at least 0.20, "fails" if it is below 0.20, "invalid" if there are no claims or the cards lack source data, "why": ...}. Add a test in experiments/test_experiments.py that rule() gives holds at exactly 0.20, fails at 0.19, and invalid for zero claims. The threshold 0.20 must not change after this lands. PREVIOUS ATTEMPT REJECTED: reviewer: reject: The change adds claim_roots.py but does not add the required tests in experiments/test_experiments.py as specified in the item.. Do the whole item, with a test. | queue P26g; worker/split.py |

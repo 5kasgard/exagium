@@ -59096,7 +59096,7 @@
    "id": "K323",
    "title": "claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59159,6 +59159,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T03:43:14Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier (claude-haiku-5-5): PR #590 merged; model: The diff adds a run() that returns a hand-fixed dict, leaves rule() unchanged, removes only the claim_roots special case in the test, and uses no network, secrets, deletion, subprocess, or eval, though the claimed test runs are not shown in the diff.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
