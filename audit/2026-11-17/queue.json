@@ -59745,7 +59745,7 @@
    "id": "R167",
    "title": "Which published methods exist for automatically extracting results sections and experimental tables from arXiv HTML full text, and what extraction yields have t",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K324",
    "generated_at": "2026-12-17T04:26:05Z",
@@ -59771,7 +59771,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-17T04:26:08Z",
+     "worker": "generator-run49975471625",
+     "result": "decision model p=0.905; controls 0.986/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
