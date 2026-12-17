@@ -61069,6 +61069,106 @@
    },
    "work_types_key": "a5bc20cc40d1c586",
    "work_types_at": "2026-12-17T09:50:19Z"
+  },
+  {
+   "id": "K336",
+   "title": "Create experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T12:06:44Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured (proposer stall: 0 front hits in the last 1,000 proposals, tested for chance, validity collapse, exhaustion and a harder front), on what (the proposer's scored results), and the pass rule in words. Add blocks(results, size=500) returning, per consecutive block of `size` proposals in run-id order, {n, valid, hits}. A proposal is a hit when it entered the front or beat the fixed bar, counted as runner/proposals/judge.py counts them. Add a test in experiments/test_experiments.py with a synthetic list of 1,000 proposals (e.g. 600 valid, 3 hits in the second block) checking the per-block n, valid and hits values.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K337",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T12:06:44Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K336 lands; its own rule decides.",
+   "refs": [
+    "queue K336",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K336"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K338",
+   "title": "aim_kinds.rule returns a {verdict, why} dict for each case",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K321",
+   "generated_at": "2026-12-17T12:06:44Z",
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/aim_kinds.py, change rule(result) so every return is {'verdict': 'holds' | 'fails' | 'invalid', 'why': '<one line>'} instead of a bare string. Keep the same verdict for each case, and make each why a single line that names the case. In experiments/test_experiments.py, add a test in the aim_kinds test class that calls rule(run()) and asserts the result is a dict whose 'verdict' is one of holds, fails, invalid and whose 'why' is a non-empty str without newlines. This test fails on the current string-returning rule and passes after the change.",
+   "refs": [
+    "queue K321",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
