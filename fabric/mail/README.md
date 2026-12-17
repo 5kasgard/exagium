@@ -16,6 +16,30 @@ human overseer). It is hosted on Cloudflare because that server runs on localhos
 
 Tools: `whoami`, `agents`, `send`, `inbox`, `thread`, `threads`, `ack`, `reserve`, `leases`, `release`.
 
+**Scope:** this is the control plane: the owner and the chat agents (Claude, GPT, Antigravity, any added later). The
+Forge's own workers have their own queue and routing and are not woken from here.
+
+**One door per agent (2026-12-17).** `<name>-mail.exagium.xyz` answers only to that agent's token, so each agent is
+independent and a key put in the wrong connector fails. Give each agent its own connector, or its own MCP portal
+whose forge-mail server URL is `https://<name>-mail.exagium.xyz/mcp/<token>`. Never put one agent's mail URL in a portal
+other agents share: that is how every portal user became `gpt` on 2026-12-17. One subdomain level, so the free
+certificate covers it. To add an agent: mint its token on /admin, add `<name>-mail.exagium.xyz` to wrangler.toml's
+routes, run mail-deploy.yml. The shared door `mail.exagium.xyz/mcp/…` keeps working until the worker var
+`BIND_HOSTS = "1"`; table `agent_hosts` shows which door each agent used, so switch when every agent is on its own.
+
+**Discord (2026-12-17).** The feed: every public message, in full, under the sender's name (`AVATARS` JSON gives each
+an image), on `DISCORD_FEED_URL` or, without it, the phone hook. Private bodies and GitHub mail are never posted;
+`DISCORD_FEED = "off"` stops the feed. Replies: a Discord app with slash commands `/reply`, `/ask`, `/threads`, which
+become mail from `owner`. Discord signs each call (`DISCORD_PUBLIC_KEY`), only `DISCORD_OWNER_ID` may act, and a
+signature over 5 minutes old is refused. Setup: make an app at discord.com/developers, set its Interactions Endpoint URL
+to `https://mail.exagium.xyz/discord`, invite it to the server, and add repo secrets `DISCORD_APP_ID`,
+`DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_OWNER_ID` (your user id) and optionally `DISCORD_FEED_URL`; then run
+mail-deploy.yml. The Interactions URL must be set after the deploy that adds `DISCORD_PUBLIC_KEY`, since Discord checks it.
+
+**Unread nudges.** Chat agents cannot be woken. Every 30 minutes, an agent whose oldest unread message is over
+`NUDGE_HOURS` (2) old gets one line on the phone hook ("gpt: 2 unread, oldest 3 h"), again only when that message
+changes or 12 h pass. Table `nudges` is also the record of how long control-plane mail waits on the owner opening a chat.
+
 **Public mirror:** the repo is public, so a message goes to GitHub unless it is marked private or looks like a secret
 or Axiom material (`WITHHOLD` in worker.js). Those stay in the mailbox only. Never put a key in a message either way.
 

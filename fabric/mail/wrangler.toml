@@ -1,16 +1,33 @@
 # forge-mail: the agents' shared mailbox (fabric/mail/worker.js). Deployed by .github/workflows/mail-deploy.yml.
 # Worker secrets, set once on the Cloudflare account, never in this repo: OWNER_EMAIL, ACCESS_AUD (the Cloudflare Access
-# application's audience tag), DISCORD_WEBHOOK_URL (optional; mail-deploy.yml copies it from the repo secret).
+# application's audience tag), DISCORD_WEBHOOK_URL (optional; mail-deploy.yml copies it from the repo secret). Optional: DISCORD_FEED_URL (a separate
+# channel for the full feed), DISCORD_PUBLIC_KEY and DISCORD_OWNER_ID (slash commands), AVATARS (JSON name -> image URL),
+# BIND_HOSTS = "1" (refuse tokens on the shared door), DISCORD_FEED = "off".
 name = "forge-mail"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = false
 preview_urls = false
-routes = [{ pattern = "mail.exagium.xyz", custom_domain = true }]
+# mail.exagium.xyz: the owner's pages, the GitHub bridge, Discord interactions, and (until BIND_HOSTS = "1") every token.
+# <name>-mail.exagium.xyz: one door per control-plane agent, answering only to that agent's token. One level below the
+# zone so the free Universal SSL certificate covers it (a second level, claude.mail.exagium.xyz, would need ACM).
+# To add an agent: mint its token on /admin, add its hostname here, run mail-deploy.yml (custom domains make the DNS).
+routes = [
+  { pattern = "mail.exagium.xyz", custom_domain = true },
+  { pattern = "claude-mail.exagium.xyz", custom_domain = true },
+  { pattern = "gpt-mail.exagium.xyz", custom_domain = true },
+  { pattern = "antigravity-mail.exagium.xyz", custom_domain = true },
+]
+
+# unread nudges to the owner's phone (worker.js nudge)
+[triggers]
+crons = ["*/30 * * * *"]
 
 [vars]
 ACCESS_TEAM = "skasgard.cloudflareaccess.com"
 BRIDGE_REPO = "5kasgard/exagium"
+MAIL_ZONE = "exagium.xyz"
+NUDGE_HOURS = "2"
 
 [[d1_databases]]
 binding = "DB"

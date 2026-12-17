@@ -43,3 +43,15 @@ CREATE TABLE IF NOT EXISTS leases (
   expires TEXT NOT NULL,
   released INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS agent_hosts (  -- which door each agent used: the data for switching BIND_HOSTS on
+  agent TEXT NOT NULL,
+  host TEXT NOT NULL,
+  last_seen TEXT NOT NULL,
+  PRIMARY KEY (agent, host)
+);
+CREATE TABLE IF NOT EXISTS nudges (       -- the last unread nudge per agent (worker.js nudge)
+  agent TEXT PRIMARY KEY,
+  oldest_id INTEGER NOT NULL,
+  unread INTEGER NOT NULL,
+  at TEXT NOT NULL
+);

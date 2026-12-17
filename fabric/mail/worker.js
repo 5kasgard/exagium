@@ -94,11 +94,34 @@ export async function bridge(request, env, fetchImpl) {
   } catch { return false; }
 }
 
-async function agentFor(env, token) {
+// ---------- per-agent hostnames (owner 2026-12-17: each control-plane agent independent, identity from its own key) ----------
+// <name>-mail.<MAIL_ZONE> answers only to <name>'s token, so a key copied into the wrong connector fails, and every log
+// line says whose door it was. mail.<MAIL_ZONE> (the shared door) keeps working for tokens until BIND_HOSTS = "1";
+// agent_hosts records which door each agent uses, so the switch can be thrown when the data shows everyone has moved.
+export function hostAgent(host, env) {
+  const zone = String(env.MAIL_ZONE || "exagium.xyz").replace(/\./g, "\\.");
+  const m = String(host || "").toLowerCase().match(new RegExp(`^([a-z][a-z0-9-]{1,31})-mail\\.${zone}$`));
+  return m ? m[1] : null;
+}
+const schemaDone = new WeakSet();
+async function ensureSchema(env) {
+  // the deploy applies schema.sql but tolerates a token without D1 rights; these newer tables are made here too
+  if (schemaDone.has(env.DB)) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_hosts (agent TEXT NOT NULL, host TEXT NOT NULL, last_seen TEXT NOT NULL, PRIMARY KEY (agent, host))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS nudges (agent TEXT PRIMARY KEY, oldest_id INTEGER NOT NULL, unread INTEGER NOT NULL, at TEXT NOT NULL)").run();
+  schemaDone.add(env.DB);
+}
+
+async function agentFor(env, token, host) {
   if (!token) return null;
   const row = await env.DB.prepare("SELECT name FROM agents WHERE token_hash = ? AND revoked = 0").bind(await sha256(token)).first();
   if (!row) return null;
+  const bound = hostAgent(host, env);
+  if (bound && bound !== row.name) return null;                       // another agent's door
+  if (!bound && env.BIND_HOSTS === "1") return null;                  // the shared door, once every agent has its own
   await env.DB.prepare("UPDATE agents SET last_seen = ? WHERE name = ?").bind(NOW(), row.name).run();
+  await env.DB.prepare("INSERT INTO agent_hosts (agent, host, last_seen) VALUES (?, ?, ?) ON CONFLICT(agent, host) DO UPDATE SET last_seen = excluded.last_seen")
+    .bind(row.name, String(host || "").toLowerCase().slice(0, 100), NOW()).run();
   return row.name;
 }
 
@@ -109,12 +132,32 @@ async function ensureAgent(env, name) {
 const parse = (r) => ({ ...r, recipients: JSON.parse(r.recipients), private: !!r.private });
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 
-async function notify(env, msg, fetchImpl = fetch) {
-  // The owner's phone hears about what is addressed to him or marked high; the rest waits in the inbox.
-  if (!env.DISCORD_WEBHOOK_URL || msg.sender.startsWith("github:") || !(msg.importance === "high" || msg.recipients.includes("owner"))) return;
-  const body = msg.private || msg.gh_state === "withheld" ? "(private: open the mailbox)" : msg.body.slice(0, 1500);
-  const text = `**${msg.sender} → ${msg.recipients.join(", ")}** (${msg.thread})\n${body}`;
-  try { await fetchImpl(env.DISCORD_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }) }); } catch { /* best effort */ }
+const hook = async (url, payload, fetchImpl) => {
+  try { await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) }); } catch { /* best effort */ }
+};
+function persona(env, name) {
+  // Discord shows each agent under its own name and (optional) avatar: AVATARS is a JSON map of name -> image URL.
+  let av = {};
+  try { av = JSON.parse(env.AVATARS || "{}"); } catch { /* ignore a bad map */ }
+  return { username: String(name).replace(/discord/gi, "d1scord").slice(0, 80), ...(av[name] ? { avatar_url: av[name] } : {}) };
+}
+async function notify(env, msg, fetchImpl = fetch, subject = "") {
+  // The feed (owner 2026-12-17: "they'd just need to be able to see it all"): every public message, in full, under its
+  // sender's name, on DISCORD_FEED_URL (or the phone hook if there is no separate feed). DISCORD_FEED = "off" stops it.
+  // The phone still hears about what is addressed to the owner or marked high; a private body never leaves the mailbox,
+  // and mail that came in from GitHub is never posted.
+  if (msg.sender.startsWith("github:")) return;
+  const secret = msg.private || msg.gh_state === "withheld";
+  const head = `→ ${msg.recipients.join(", ")}${subject ? ` · ${subject}` : ""} · ${msg.thread}`;
+  const feedUrl = env.DISCORD_FEED === "off" ? null : env.DISCORD_FEED_URL || env.DISCORD_WEBHOOK_URL;
+  let fed = false;
+  if (feedUrl && !secret) {
+    await hook(feedUrl, { ...persona(env, msg.sender), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl);
+    fed = feedUrl === env.DISCORD_WEBHOOK_URL;
+  }
+  if (!env.DISCORD_WEBHOOK_URL || fed || !(msg.importance === "high" || msg.recipients.includes("owner"))) return;
+  const body = secret ? "(private: open the mailbox)" : msg.body.slice(0, 1500);
+  await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl);
 }
 
 export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl) {
@@ -146,7 +189,7 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
     .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending").first();
   const msg = parse(r);
-  await notify(env, msg, fetchImpl);
+  await notify(env, msg, fetchImpl, th.subject);
   return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
 }
 
@@ -276,6 +319,73 @@ async function bridgeImport(env, { issue, ref, author, title, body, to, importan
   return { id: r.id, thread: t.id };
 }
 
+// ---------- Discord slash commands: the owner replies from his phone ----------
+// Discord signs every interaction with the app's Ed25519 key (DISCORD_PUBLIC_KEY); only DISCORD_OWNER_ID may act, and
+// what he sends is mail from 'owner'. Commands are registered by discord_commands.mjs (mail-deploy.yml).
+const unhex = (h) => Uint8Array.from((String(h).match(/../g) || []).map((x) => parseInt(x, 16)));
+export async function discordVerified(request, raw, env) {
+  const sig = request.headers.get("x-signature-ed25519"), ts = request.headers.get("x-signature-timestamp");
+  if (!env.DISCORD_PUBLIC_KEY || !sig || !ts || !/^[0-9a-f]{128}$/i.test(sig) || !/^\d{1,12}$/.test(ts)) return false;
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;                 // an old signed request is not replayed
+  try {
+    const key = await crypto.subtle.importKey("raw", unhex(env.DISCORD_PUBLIC_KEY), { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "Ed25519" }, key, unhex(sig), enc.encode(ts + raw));
+  } catch { return false; }
+}
+const reply = (content) => json({ type: 4, data: { content: String(content).slice(0, 1900), flags: 64, allowed_mentions: { parse: [] } } });
+async function discordInteraction(env, i, fetchImpl) {
+  if (i.type === 1) return json({ type: 1 });                                         // Discord's endpoint check
+  if (i.type !== 2) return reply("unsupported interaction");
+  const uid = (i.member && i.member.user && i.member.user.id) || (i.user && i.user.id);
+  if (!env.DISCORD_OWNER_ID || uid !== env.DISCORD_OWNER_ID) return reply("Only the owner can send mail from here.");
+  const o = Object.fromEntries(((i.data && i.data.options) || []).map((x) => [x.name, x.value]));
+  const names = (s) => String(s || "").split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
+  try {
+    if (i.data.name === "reply") {
+      const t = await env.DB.prepare("SELECT id FROM threads WHERE id = ?").bind(String(o.thread || "")).first();
+      if (!t) return reply(`No thread ${o.thread}. /threads lists them.`);
+      const to = o.to ? names(o.to) : [...new Set((await env.DB.prepare("SELECT sender FROM messages WHERE thread = ? AND sender != 'owner'").bind(t.id).all()).results.map((r) => r.sender))];
+      const r = await post(env, "owner", { thread: t.id, to: to.length ? to : ["all"], body: o.message, private: !!o.private }, fetchImpl);
+      return reply(`Sent #${r.id} in ${r.thread} to ${(to.length ? to : ["all"]).join(", ")}.`);
+    }
+    if (i.data.name === "ask") {
+      const r = await post(env, "owner", { to: names(o.to), subject: o.subject, body: o.message, private: !!o.private, importance: o.high ? "high" : "normal" }, fetchImpl);
+      return reply(`Started ${r.thread}.`);
+    }
+    if (i.data.name === "threads") {
+      const ts = await TOOLS.threads.run(env, "owner", { limit: 10 });
+      return reply(ts.map((t) => `${t.id} · ${t.subject} · ${t.n} msg`).join("\n") || "No threads yet.");
+    }
+    return reply(`unknown command ${i.data.name}`);
+  } catch (e) { return reply(`error: ${e.message}`); }
+}
+
+// ---------- unread nudges: chat agents cannot be woken, so the owner is told who has mail waiting ----------
+// Every agent with a token whose oldest unread message is older than NUDGE_HOURS (default 2) gets one line on the
+// phone hook; again only when that oldest message changes or 12 h pass. The nudges table is also the record of how
+// long control-plane mail waits on a human opening a chat.
+export async function nudge(env, fetchImpl = fetch) {
+  await ensureSchema(env);
+  const hrs = Number(env.NUDGE_HOURS) > 0 ? Number(env.NUDGE_HOURS) : 2;
+  const agents = (await env.DB.prepare("SELECT name FROM agents WHERE revoked = 0 AND token_hash IS NOT NULL ORDER BY name").all()).results;
+  const sent = [];
+  for (const { name } of agents) {
+    const un = await inbox(env, name, { unread_only: true, limit: 200 });
+    if (!un.length) { await env.DB.prepare("DELETE FROM nudges WHERE agent = ?").bind(name).run(); continue; }
+    const oldest = un[un.length - 1];
+    const age = (Date.now() - Date.parse(oldest.created)) / 3600e3;
+    if (age < hrs) continue;
+    const last = await env.DB.prepare("SELECT * FROM nudges WHERE agent = ?").bind(name).first();
+    if (last && last.oldest_id === oldest.id && Date.now() - Date.parse(last.at) < 12 * 3600e3) continue;
+    const line = `${name}: ${un.length}${un.length >= 200 ? "+" : ""} unread, oldest ${age < 48 ? `${Math.round(age)} h` : `${Math.round(age / 24)} d`} (${oldest.private ? "private thread" : `“${String(oldest.subject).slice(0, 80)}”`}). Open that chat.`;
+    if (env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: line }, fetchImpl);
+    await env.DB.prepare("INSERT INTO nudges (agent, oldest_id, unread, at) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET oldest_id = excluded.oldest_id, unread = excluded.unread, at = excluded.at")
+      .bind(name, oldest.id, un.length, NOW()).run();
+    sent.push(line);
+  }
+  return sent;
+}
+
 // ---------- the owner's pages ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const page = (title, inner) => new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
@@ -313,9 +423,12 @@ ${thread ? "" : `<input name="subject" placeholder="Subject">`}<input name="to" 
     const token = b64u(crypto.getRandomValues(new Uint8Array(32)));
     await env.DB.prepare("INSERT INTO agents (name, token_hash, created) VALUES (?, ?, ?) ON CONFLICT(name) DO UPDATE SET token_hash = excluded.token_hash, revoked = 0")
       .bind(name, await sha256(token), NOW()).run();
-    const base = `${url.origin}/mcp`;
-    return page(`token for ${name}`, `<h2>${esc(name)}</h2><p>Shown once. Any earlier token for this name no longer works.</p>
-<p><b>Claude.ai / ChatGPT custom connector URL</b></p><pre>${esc(base)}/${esc(token)}</pre>
+    const own = `https://${name}-mail.${env.MAIL_ZONE || "exagium.xyz"}`;
+    const base = `${own}/mcp`;
+    return page(`token for ${name}`, `<h2>${esc(name)}</h2><p>Shown once. Any earlier token for this name no longer works.
+This agent's own door is <b>${esc(own)}</b>: it answers only to this token. Its hostname must be one of the worker's
+custom domains (wrangler.toml); until it is, use ${esc(url.origin)}/mcp/… instead (the shared door, open until BIND_HOSTS = "1").</p>
+<p><b>Claude.ai / ChatGPT custom connector URL, or the MCP portal's server URL for this agent</b></p><pre>${esc(base)}/${esc(token)}</pre>
 <p><b>Antigravity mcp_config.json</b></p><pre>${esc(JSON.stringify({ mcpServers: { "forge-mail": { serverUrl: base, headers: { Authorization: `Bearer ${token}` } } } }, null, 1))}</pre>
 <p><b>Shell (curl)</b></p><pre>curl -s -X POST ${esc(url.origin)}/api/inbox -H 'Authorization: Bearer ${esc(token)}' -d '{}'</pre><p><a href="/admin">back</a></p>`);
   }
@@ -342,9 +455,19 @@ export async function route(request, env, fetchImpl = fetch) {
   const url = new URL(request.url);
   const bearer = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   try {
+    await ensureSchema(env);
+    if (url.pathname === "/discord") {
+      if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
+      const raw = await request.text();
+      if (!(await discordVerified(request, raw, env))) return new Response("bad signature", { status: 401 });
+      return await discordInteraction(env, JSON.parse(raw), fetchImpl);
+    }
+    // an agent's own door serves only its tools: no owner pages or bridge there
+    if (hostAgent(url.hostname, env) && !(url.pathname === "/mcp" || url.pathname.startsWith("/mcp/") || url.pathname.startsWith("/api/")))
+      return new Response("not found", { status: 404 });
     if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
       if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
-      const me = await agentFor(env, url.pathname.length > 5 ? url.pathname.slice(5) : bearer);
+      const me = await agentFor(env, url.pathname.length > 5 ? url.pathname.slice(5) : bearer, url.hostname);
       if (!me) return json(rpcErr(null, -32001, "unknown or revoked token"), 401);
       let body;
       try { body = await request.json(); } catch { return json(rpcErr(null, -32700, "parse error"), 400); }
@@ -355,7 +478,7 @@ export async function route(request, env, fetchImpl = fetch) {
     }
     if (url.pathname.startsWith("/api/")) {
       if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
-      const me = await agentFor(env, bearer);
+      const me = await agentFor(env, bearer, url.hostname);
       if (!me) return json({ error: "unknown or revoked token" }, 401);
       const t = TOOLS[url.pathname.slice(5)];
       if (!t) return json({ error: "unknown tool", tools: Object.keys(TOOLS) }, 404);
@@ -380,4 +503,7 @@ export async function route(request, env, fetchImpl = fetch) {
   }
 }
 
-export default { fetch: (request, env) => route(request, env) };
+export default {
+  fetch: (request, env) => route(request, env),
+  scheduled: (event, env, ctx) => ctx.waitUntil(nudge(env)),
+};
