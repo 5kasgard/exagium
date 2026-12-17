@@ -60018,7 +60018,7 @@
    "id": "K328",
    "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60050,7 +60050,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T04:45:42Z",
+     "worker": "generator-run49977353242",
+     "result": "decision model p=0.398; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K329",
