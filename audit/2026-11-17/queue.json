@@ -55436,7 +55436,7 @@
    "id": "K280",
    "title": "Batch mode reads p_yes through the shape-tolerant walker (decisions_probe.py)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G10",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55455,7 +55455,7 @@
     "router/decisions_probe.py",
     "router/test_router.py"
    ],
-   "next": "In router/decisions_probe.py ask_batch, replace the hard-coded `a.get(\"noul\") if isinstance(a, dict) else None` with a call to the existing p_yes() walker on each answer `a`, so batch mode matches per-item mode. Keep the `status`, `latency_s` and result-record fields unchanged. In router/test_router.py, add a class (e.g. DecisionsBatchShape) that monkeypatches the HTTP call used by ask_batch to return a batch response whose answers use a different probability key that p_yes() recognises (not 'noul'), and asserts that every returned record has the expected p_yes value and not None. This test must fail on the current code (p_yes is None) and pass after the fix. Also assert that an answer with no recognised probability key yields p_yes None with the parse failure visible, as in per-item mode. Change nothing else.",
+   "next": "In router/decisions_probe.py ask_batch, replace the hard-coded `a.get(\"noul\") if isinstance(a, dict) else None` with a call to the existing p_yes() walker on each answer `a`, so batch mode matches per-item mode. Keep the `status`, `latency_s` and result-record fields unchanged. In router/test_router.py, add a class (e.g. DecisionsBatchShape) that monkeypatches the HTTP call used by ask_batch to return a batch response whose answers use a different probability key that p_yes() recognises (not 'noul'), and asserts that every returned record has the expected p_yes value and not None. This test must fail on the current code (p_yes is None) and pass after the fix. Also assert that an answer with no recognised probability key yields p_yes None with the parse failure visible, as in per-item mode. Change nothing else. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G10",
     "worker/split.py"
@@ -55515,6 +55515,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T00:02:25Z",
+     "worker": "tier-claude-haiku-5-5-run49937246581",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #557 not merged: files a person merges, or not the item's own: router/decisions_probe.py, router/test_router.py; model verdict: reject; model: The diff wraps each answer in an invented `{\"answers\": {\"acceptable\": a}}` dict before calling p_yes(), which only works if the walker accepts that shape, and the walker",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
