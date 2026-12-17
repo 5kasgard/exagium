@@ -59974,17 +59974,18 @@
    "id": "R167",
    "title": "Which published methods exist for automatically extracting results sections and experimental tables from arXiv HTML full text, and what extraction yields have t",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K324",
    "generated_at": "2026-12-17T04:26:05Z",
    "research": {
-    "question": "Which published methods exist for automatically extracting results sections and experimental tables from arXiv HTML full text, and what extraction yields have they reported?",
+    "question": "Which published methods extract experimental result tables from arXiv LaTeXML HTML papers, and what precision or recall did they report?",
     "queries": [
-     "automatic extraction results sections arXiv HTML machine learning",
-     "extracting experimental tables from academic full text HTML",
-     "arXiv full text parser results section benchmark yield",
-     "published evaluation of results table extraction from ML papers"
+     "arXiv LaTeXML HTML table extraction",
+     "extracting result tables from arXiv HTML papers",
+     "AxCell leaderboard extraction evaluation precision recall",
+     "LaTeXML HTML scientific table parsing accuracy",
+     "machine learning results table extraction benchmark F1"
     ]
    },
    "touches": [
@@ -60033,13 +60034,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T04:57:41Z",
+     "worker": "tier-claude-haiku-5-5-run49979679119",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources cover general table extraction and PDF-based AxCell but none evaluate results-section or table extraction specifically from arXiv HTML, so a narrower question about HTML-based methods and their reported yields is needed.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "f198237a5f792eb6",
-   "work_types_at": "2026-12-17T04:26:35Z"
+   "work_types_at": "2026-12-17T04:26:35Z",
+   "research_history": [
+    {
+     "question": "Which published methods exist for automatically extracting results sections and experimental tables from arXiv HTML full text, and what extraction yields have they reported?",
+     "queries": [
+      "automatic extraction results sections arXiv HTML machine learning",
+      "extracting experimental tables from academic full text HTML",
+      "arXiv full text parser results section benchmark yield",
+      "published evaluation of results table extraction from ML papers"
+     ]
+    }
+   ]
   },
   {
    "id": "K328",
