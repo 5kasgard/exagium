@@ -1,0 +1,12 @@
+FAILED: prop-49984013422-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    conv_out = np.einsum('bdk,kfe->bdf', windows, conv_w.reshape(K*E, F)) + conv_b
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: einstein sum subscripts string contains too many subscripts for operand 1
+
