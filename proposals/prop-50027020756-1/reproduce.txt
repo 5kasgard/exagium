@@ -1,0 +1,11 @@
+FAILED: prop-50027020756-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    logits, pooled, h = forward(xb)
+                        ^^^^^^^^^^^
+  File "/w/train.py", line 63, in forward
+    conv_out[:, :, f] += xb[:, idx][:, :, None] * W_conv[f, k]
+ValueError: non-broadcastable output operand with shape (64,64) doesn't match the broadcast shape (64,64,64)
+
