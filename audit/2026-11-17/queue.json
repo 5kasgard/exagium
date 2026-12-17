@@ -60322,6 +60322,71 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K333",
+   "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T04:48:09Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying what is measured: proposer stall, 0 front hits in the last 1,000 proposals, and which of chance, validity collapse, exhaustion or a harder front explains it. Add pure blocks(results, size=500) that splits the proposals, in run-id order, into consecutive blocks of `size`, and returns one dict per block {n, valid, hits}. valid counts proposals that passed validity; hits counts proposals that entered the front or beat the fixed bar, counted as runner/proposals/judge.py counts them. In experiments/test_experiments.py add one test with a synthetic list of 1,000 proposals (2 blocks) that checks n, valid and hits for each block.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K334",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-17T04:48:09Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K333 lands; its own rule decides.",
+   "refs": [
+    "queue K333",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K333"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
