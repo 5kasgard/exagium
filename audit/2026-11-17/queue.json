@@ -62307,7 +62307,7 @@
    "id": "K347",
    "title": "Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62406,6 +62406,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T22:48:51Z",
+     "worker": "tier-claude-haiku-5-5-run50176519528",
+     "result": "tier (claude-haiku-5-5): PR #615 not merged: model verdict: reject; model: The diff calls results_text(html, 5000) without showing that worker/fulltext.py defines that function or signature, as the item required reading it first, and the ARXIV_IDS list looks like placeholder sequential numbers rather than verified pinned papers with results tables.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
