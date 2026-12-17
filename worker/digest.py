@@ -228,6 +228,19 @@ def loop_metrics(q, since, ledgers):
             "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by))]
 
 
+def claude_tokens_per_landed(ledgers, landed_count):
+    """Claude-tier tokens (input plus output) per landed item. Pure: reads only its arguments. `ledgers` is shaped as
+    facts() builds it (day -> pool -> record); only the "anthropic" pool is Claude. None when nothing landed."""
+    if not landed_count:
+        return None
+    total = 0
+    for l in ledgers.values():
+        for k, v in l.items():
+            if k == "anthropic":
+                total += int((v or {}).get("input_tokens", 0) or 0) + int((v or {}).get("output_tokens", 0) or 0)
+    return total / landed_count
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
