@@ -2,7 +2,7 @@
 
 Run: python3 -m unittest -v router/test_router.py   (from the repo root)
 """
-import json, os, sys, unittest
+import json, os, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -731,6 +731,51 @@ class SlotsSelectorIntegration(unittest.TestCase):
             saved_f = json.load(open(p, encoding="utf-8"))["reader"][ran_key]
             self.assertEqual(saved_f["passes"], init_f["reader"][ran_key]["passes"])
             self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
+
+
+class ReviewPromptPaths(unittest.TestCase):
+    """K287: review.py reads only regular, non-symlink files under router/review/. The engine spec is nonexistent, so this runs offline."""
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    REVIEW = os.path.join(HERE, "review")
+
+    def run_review(self, prompt, out):
+        return subprocess.run([sys.executable, os.path.join(self.HERE, "review.py"), prompt, out, "nosuch:model"],
+                              capture_output=True, text=True, timeout=120)
+
+    def test_refused_paths_exit_nonzero_and_create_nothing(self):
+        os.makedirs(self.REVIEW, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = os.path.join(tmp, "prompt.md")
+            with open(outside, "w") as f:
+                f.write("outside")
+            link = os.path.join(self.REVIEW, "k287-link.md")
+            os.symlink(outside, link)
+            cases = {"traversal": os.path.join(self.REVIEW, "..", "test_router.py"),
+                     "absolute": outside, "symlink": link}
+            try:
+                for name, p in cases.items():
+                    with self.subTest(case=name):
+                        out = os.path.join(tmp, "out-" + name)
+                        r = self.run_review(p, out)
+                        self.assertNotEqual(r.returncode, 0)
+                        self.assertIn("refused", r.stderr)
+                        self.assertFalse(os.path.exists(out))
+            finally:
+                os.unlink(link)
+
+    def test_regular_file_under_review_is_accepted(self):
+        os.makedirs(self.REVIEW, exist_ok=True)
+        fd, p = tempfile.mkstemp(dir=self.REVIEW, suffix=".md")
+        with os.fdopen(fd, "w") as f:
+            f.write("prompt")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, "out")
+                r = self.run_review(p, out)
+                self.assertNotIn("refused", r.stderr)
+                self.assertTrue(os.path.isdir(out))   # reached the engine step
+        finally:
+            os.unlink(p)
 
 
 if __name__ == "__main__":
