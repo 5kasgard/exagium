@@ -16,6 +16,42 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_every_rule_returns_a_verdict_dict(self):
+        # K321: experiments/run_one.py accepts only {verdict, why} from rule(). Every return in a rule() is a dict literal
+        # with a 'verdict' key, or a delegation `return M.rule(...)` to an imported experiments module whose rule passes
+        # the same check (resolved, not assumed: gpt's review of K321, 2026-12-17).
+        import ast
+        here = os.path.dirname(os.path.abspath(__file__))
+        def imports(tree):
+            out = {}
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Import):
+                    for a in n.names: out[a.asname or a.name] = a.name
+            return out
+        def bad(name, seen):
+            if name in seen: return []
+            seen.add(name)
+            path = os.path.join(here, name + ".py")
+            if not os.path.isfile(path): return [f"{name}: delegated module not in experiments/"]
+            with open(path, encoding="utf-8") as fh: tree = ast.parse(fh.read())
+            mods, out = imports(tree), []
+            for f in [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "rule"]:
+                for r in [n for n in ast.walk(f) if isinstance(n, ast.Return)]:
+                    v = r.value
+                    if isinstance(v, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "verdict" for k in v.keys):
+                        continue
+                    if (isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and v.func.attr == "rule"
+                            and isinstance(v.func.value, ast.Name) and v.func.value.id in mods):
+                        out += bad(mods[v.func.value.id], seen); continue
+                    out.append(f"{name}.py:{r.lineno}")
+            return out
+        problems = []
+        for p in sorted(glob.glob(os.path.join(here, "*.py"))):
+            n = os.path.basename(p)[:-3]
+            if n == "run_one" or n.startswith("test_"): continue
+            problems += bad(n, set())
+        self.assertEqual(problems, [], "rule() must return {'verdict': ..., 'why': ...} (or delegate to a rule that does)")
+
     def test_aim_kinds_run_and_rule(self):
         kinds = aim_kinds.run()
         self.assertIsInstance(kinds, list)
@@ -27,11 +63,11 @@ class Contract(unittest.TestCase):
             self.assertIsInstance(k["name"], str)
             self.assertTrue(k["name"].strip())
             self.assertIsInstance(k["evaluable_by_verifier"], bool)
-        self.assertEqual(aim_kinds.rule(kinds), "holds")
-        self.assertEqual(aim_kinds.rule([]), "invalid")
-        self.assertEqual(aim_kinds.rule([{"name": "", "source": "x", "evaluable_by_verifier": True}]), "invalid")
-        self.assertEqual(aim_kinds.rule([{"name": "x", "source": "x", "evaluable_by_verifier": "notbool"}]), "invalid")
-        self.assertEqual(aim_kinds.rule("not a list"), "invalid")
+        self.assertEqual(aim_kinds.rule(kinds)["verdict"], "holds")
+        self.assertEqual(aim_kinds.rule([])["verdict"], "invalid")
+        self.assertEqual(aim_kinds.rule([{"name": "", "source": "x", "evaluable_by_verifier": True}])["verdict"], "invalid")
+        self.assertEqual(aim_kinds.rule([{"name": "x", "source": "x", "evaluable_by_verifier": "notbool"}])["verdict"], "invalid")
+        self.assertEqual(aim_kinds.rule("not a list")["verdict"], "invalid")
 
     def test_minif2f_task_checker_guards(self):
         import importlib.util
@@ -1859,11 +1895,11 @@ class TestAimScores(unittest.TestCase):
             "k1": {"headroom": None, "evaluable": True, "clean": None, "record": 2, "card_cost": 1.5},
             "k2": {"headroom": None, "evaluable": False, "clean": None, "record": 0, "card_cost": 3.0},
         }
-        self.assertEqual(S.rule(full), "holds")
+        self.assertEqual(S.rule(full)["verdict"], "holds")
         missing = {k: dict(v) for k, v in full.items()}
         del missing["k2"]["record"]
-        self.assertEqual(S.rule(missing), "invalid")
-        self.assertEqual(S.rule({}), "invalid")
+        self.assertEqual(S.rule(missing)["verdict"], "invalid")
+        self.assertEqual(S.rule({})["verdict"], "invalid")
 
 
 if __name__ == "__main__":
