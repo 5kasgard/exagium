@@ -59352,7 +59352,7 @@
    "id": "K327",
    "title": "Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59396,16 +59396,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/594",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49944601581",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-49944601581",
+     "at": "2026-12-17T00:55:42Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "475e2fcccd4ec199",
-   "work_types_at": "2026-12-17T00:36:44Z",
-   "claimed_by": "worker-49944601581",
-   "claimed_at": "2026-12-17T00:50:25Z",
-   "lease_until": "2026-12-17T02:50:25Z"
+   "work_types_at": "2026-12-17T00:36:44Z"
   },
   {
    "id": "R166",
