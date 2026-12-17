@@ -1,0 +1,9 @@
+FAILED: prop-50158692862-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 166, in <module>
+    main()
+  File "/w/train.py", line 116, in main
+    grad_a2 = grad_a2_3d.transpose(0, 2, 1).reshape(B * d, C2)  # (B*d, C2)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 2048 into shape (4096,32)
+
