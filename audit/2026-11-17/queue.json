@@ -59519,7 +59519,7 @@
    "id": "R166",
    "title": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K327",
    "generated_at": "2026-12-17T00:44:59Z",
@@ -59587,6 +59587,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T03:50:16Z",
+     "worker": "worker-49970367996",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -59604,7 +59612,10 @@
       "best practices extracting optional dictionary values zero default"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-49970367996",
+   "claimed_at": "2026-12-17T03:50:16Z",
+   "lease_until": "2026-12-17T05:50:16Z"
   }
  ],
  "batches": [
