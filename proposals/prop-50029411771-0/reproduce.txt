@@ -1,0 +1,15 @@
+FAILED: prop-50029411771-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 214, in <module>
+    main()
+  File "/w/train.py", line 181, in main
+    params = train_model(X_train, y_train, lr, epochs, np.random.default_rng(SEED))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 131, in train_model
+    grad_x_emb, dW1, db1 = conv1d_backward(grad_conv, x_emb, W1)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 60, in conv1d_backward
+    dx_col = dout @ W_row.T  # (N, L_out, E*K)
+             ~~~~~^~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 6 is different from 4)
+

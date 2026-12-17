@@ -1,0 +1,9 @@
+FAILED: prop-50029411771-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 259, in <module>
+    main()
+  File "/w/train.py", line 191, in main
+    total_F = sum(FILTERS_PER_KERNEL)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'int' object is not iterable
+
