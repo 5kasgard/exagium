@@ -1,0 +1,16 @@
+{
+ "name": "anomaly_scale",
+ "plan": "Anomaly scale: gen is tasks/anomaly.generate with spike/shift sizes scaled by s and pos from [lo,hi). Train 4000, dev 2000; majority and two learners. Control must match; H1 smallest (0,64) s that holds; else H2 if a (8,56) holds; else neither.",
+ "file": "experiments/anomaly_scale.py",
+ "file_commit": "6ff983b799557713251d6e04510deb2043338c03 2026-12-18T03:51:30+10:00",
+ "content_sha256": "41382e97fb366491010d855860a80ce83560161e301078c432f1fd3e8c985bbc",
+ "started": "2026-12-17T18:09:43Z",
+ "verdict": {
+  "verdict": "holds",
+  "hypothesis": "H1",
+  "s": 2,
+  "answer": 2,
+  "why": "H1: the smallest (0,64) scale that holds is s=2"
+ },
+ "finished": "2026-12-17T18:09:47Z"
+}
