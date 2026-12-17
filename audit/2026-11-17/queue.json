@@ -59424,7 +59424,7 @@
    "id": "K324",
    "title": "Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59505,6 +59505,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49976984581",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49976984581",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The test imports the module incorrectly (using import fulltext_yield instead of the proper package path), causing import errors and failing the required test."
+     ],
+     "worker": "worker-49976984581",
+     "at": "2026-12-17T04:45:53Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -59512,10 +59527,7 @@
     "code_change": 0.776
    },
    "work_types_key": "b855a8a869b8b69b",
-   "work_types_at": "2026-12-17T04:26:35Z",
-   "claimed_by": "worker-49976984581",
-   "claimed_at": "2026-12-17T04:38:57Z",
-   "lease_until": "2026-12-17T06:38:57Z"
+   "work_types_at": "2026-12-17T04:26:35Z"
   },
   {
    "id": "K325",
