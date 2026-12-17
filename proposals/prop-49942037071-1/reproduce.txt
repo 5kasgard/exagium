@@ -1,0 +1,9 @@
+FAILED: prop-49942037071-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 53, in main
+    e = emb[x, np.arange(256)[None, None, :]]  # wrong: need proper indexing
+        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (64,64) (1,1,256) 
+
