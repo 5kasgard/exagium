@@ -54942,7 +54942,7 @@
    "id": "K274",
    "title": "Run experiment pool_redundancy (P9)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54997,6 +54997,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-17T04:27:40Z",
+     "worker": "experiment-run49975718514",
+     "result": "experiment pool_redundancy: holds: every job type has 2+ pools or a clean stop (https://github.com/5kasgard/exagium/actions/runs/49975718514; router-runs experiments/pool_redundancy/49975718514)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "work_types": {
