@@ -58520,7 +58520,7 @@
    "id": "K319",
    "title": "Experiment: how many top arXiv sources yield a results section",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-16T22:04:23Z",
@@ -58541,7 +58541,7 @@
     "experiments/fulltext_yield.py",
     "experiments/test_experiments.py"
    ],
-   "next": "PLAN: take a fixed list of about 30 arXiv ids from a stored query pool (hard-coded in the file, so the run needs no secrets), fetch each arXiv HTML page with the helper in worker/fulltext.py, and count how many yield a non-empty results section and how many results-section characters they carry. run() returns those counts and the median section length as JSON. rule(result) returns 'holds' when at least 60% of papers yield a results section with at least 500 characters, 'fails' when fewer do, and 'invalid' when fewer than 20 papers were fetched. Test in experiments/test_experiments.py: rule() returns each of the three verdicts for hand-made result dicts, and run() works with the fetch stubbed.",
+   "next": "PLAN: take a fixed list of about 30 arXiv ids from a stored query pool (hard-coded in the file, so the run needs no secrets), fetch each arXiv HTML page with the helper in worker/fulltext.py, and count how many yield a non-empty results section and how many results-section characters they carry. run() returns those counts and the median section length as JSON. rule(result) returns 'holds' when at least 60% of papers yield a results section with at least 500 characters, 'fails' when fewer do, and 'invalid' when fewer than 20 papers were fetched. Test in experiments/test_experiments.py: rule() returns each of the three verdicts for hand-made result dicts, and run() works with the fetch stubbed. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P7f",
     "worker/split.py"
@@ -58593,6 +58593,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T00:02:45Z",
+     "worker": "tier-claude-haiku-5-5-run49937246581",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #577 not merged: model verdict: reject; model: The item asks to fetch each page with the helper in worker/fulltext.py, but fetch_html uses its own urllib request and only borrows arxiv_html_url from fulltext, so the diff does not do exactly what was asked.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
