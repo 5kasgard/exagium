@@ -26,16 +26,34 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           HOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FEED: ${{ secrets.DISCORD_FEED_URL }}
+          DPUB: ${{ secrets.DISCORD_PUBLIC_KEY }}
+          DOWNER: ${{ secrets.DISCORD_OWNER_ID }}
         run: |
           # the schema was first applied through the Cloudflare API (2026-12-17); re-applying is idempotent. If this token
           # lacks D1 edit rights the deploy still goes ahead (the tables exist) and says so.
           npx --no-install wrangler d1 execute forge-mail --remote --file schema.sql --yes || echo "::warning::schema not re-applied (token lacks D1 rights?); tables were created 2026-12-17"
           npx --no-install wrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           if [ -n "$HOOK" ]; then printf '%s' "$HOOK" | npx --no-install wrangler secret put DISCORD_WEBHOOK_URL >/dev/null && echo "Discord hook set"; fi
+          # optional Discord parts (fabric/mail/README.md): a separate feed channel, and the slash-command app
+          if [ -n "$FEED" ]; then printf '%s' "$FEED" | npx --no-install wrangler secret put DISCORD_FEED_URL >/dev/null && echo "Discord feed set"; fi
+          if [ -n "$DPUB" ]; then printf '%s' "$DPUB" | npx --no-install wrangler secret put DISCORD_PUBLIC_KEY >/dev/null && echo "Discord public key set"; fi
+          if [ -n "$DOWNER" ]; then printf '%s' "$DOWNER" | npx --no-install wrangler secret put DISCORD_OWNER_ID >/dev/null && echo "Discord owner id set"; fi
+      - name: Discord slash commands (only when the app's secrets exist)
+        working-directory: fabric/mail
+        env:
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: node discord_commands.mjs
       - name: smoke test (no secrets)
         run: |
           url=https://mail.exagium.xyz
           a=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/api/whoami" -d '{}')
           m=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/mcp/not-a-token" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
-          echo "no token: api $a, mcp $m (both must be 401)" | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$a" = 401 ] && [ "$m" = 401 ]
+          d=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/discord" -d '{"type":1}')
+          echo "no token: api $a, mcp $m; unsigned discord $d (all must be 401)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$a" = 401 ] && [ "$m" = 401 ] && [ "$d" = 401 ]
+          for h in claude gpt antigravity; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$h-mail.exagium.xyz/api/whoami" -d '{}' || true)
+            echo "$h-mail.exagium.xyz no token: $c (401 when its custom domain is live)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

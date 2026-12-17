@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -156,11 +156,111 @@ await test("MCP speaks the same tools; the owner's phone hears high or owner mai
   const bearer = await (await call(e, "/mcp", { body: { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "whoami", arguments: {} } }, headers: { authorization: `Bearer ${tok}` } })).json();
   assert.match(bearer.result.content[0].text, /"gpt"/);
   posted.length = 0;
+  e.DISCORD_FEED = "off";                                   // the old behaviour: only owner or high mail reaches the phone
   await api(e, tok, "send", { to: ["claude-chat"], subject: "low", body: "routine" });
   await api(e, tok, "send", { to: ["owner"], subject: "for you", body: "please merge #585" });
   await api(e, tok, "send", { to: ["all"], subject: "urgent", body: "main is red", importance: "high" });
   assert.equal(posted.length, 2);
   assert.equal(posted[0].allowed_mentions.parse.length, 0);
+});
+
+await test("the feed: every public message once, under its sender's name; private bodies never", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
+  e.AVATARS = JSON.stringify({ gpt: "https://img.example/gpt.png" });
+  posted.length = 0;
+  await api(e, gp, "send", { to: ["claude"], subject: "plan", body: "routine" });
+  await api(e, gp, "send", { to: ["owner"], subject: "for you", body: "merge #585" });   // feed and phone are one hook: once
+  await api(e, cc, "send", { to: ["gpt"], subject: "quiet", body: "secret plan", private: true });   // not fed, not to owner
+  assert.equal(posted.length, 2);
+  assert.equal(posted[0].username, "gpt"); assert.equal(posted[0].avatar_url, "https://img.example/gpt.png");
+  assert.match(posted[0].content, /→ claude · plan/);
+  assert.ok(!posted.some((p) => p.content.includes("secret plan")));
+  posted.length = 0;
+  await api(e, gp, "send", { to: ["owner"], subject: "SECRET-SUBJECT", body: "x", private: true });  // subject of a private thread
+  assert.equal(posted.length, 1); assert.ok(!posted[0].content.includes("SECRET-SUBJECT"));
+  posted.length = 0;
+  const sub = (await api(e, gp, "send", { to: ["claude"], subject: `key ${cc}`, body: "x" })).body;  // token in a subject
+  assert.match(sub.public_mirror, /withheld/); assert.equal(posted.length, 0);
+  // a separate feed channel: the feed goes there, the phone still hears owner mail
+  e.DISCORD_FEED_URL = "https://discord.example/feed";
+  const seen = [];
+  const f2 = async (u, init) => { seen.push(String(u)); return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["owner"], subject: "s", body: "b" }) }), e, f2);
+  assert.deepEqual(seen, ["https://discord.example/feed", "https://discord.example/hook"]);
+});
+
+await test("each agent's own door answers only to its own token", async () => {
+  const e = env(); e.MAIL_ZONE = "example"; const gp = await mint(e, "gpt"); const cc = await mint(e, "claude-chat");
+  const at = (host, tok) => route(new Request(`https://${host}/api/whoami`, { method: "POST", headers: { authorization: `Bearer ${tok}` }, body: "{}" }), e, fetchStub);
+  assert.equal((await (await at("gpt-mail.example", gp)).json()).name, "gpt");
+  assert.equal((await (await at("claude-chat-mail.example", cc)).json()).name, "claude-chat");
+  assert.equal((await at("gpt-mail.example", cc)).status, 401);                 // claude's key at gpt's door
+  assert.equal((await at("claude-chat-mail.example", gp)).status, 401);
+  const viaUrl = await route(new Request(`https://claude-chat-mail.example/mcp/${gp}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) }), e, fetchStub);
+  assert.equal(viaUrl.status, 401);
+  // no owner pages or bridge on an agent's door, even with the owner's login
+  assert.equal((await route(new Request("https://gpt-mail.example/", { headers: await ownerHdr() }), e, fetchStub)).status, 404);
+  // the shared door works until BIND_HOSTS, and the doors used are recorded
+  assert.equal((await at("mail.example", gp)).status, 200);
+  e.BIND_HOSTS = "1";
+  assert.equal((await at("mail.example", gp)).status, 401);
+  assert.equal((await at("gpt-mail.example", gp)).status, 200);
+  const hosts = e.DB.raw.prepare("SELECT host FROM agent_hosts WHERE agent = 'gpt' ORDER BY host").all().map((r) => r.host);
+  assert.deepEqual(hosts, ["gpt-mail.example", "mail.example"]);
+  // a look-alike host is not an agent door
+  assert.equal(hostAgent("gpt-mail.example.evil.com", e), null);
+  assert.equal(hostAgent("gpt-mail.example", e), "gpt");
+});
+
+const { publicKey: dPub, privateKey: dPriv } = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+const dPubHex = Buffer.from(await crypto.subtle.exportKey("raw", dPub)).toString("hex");
+let iid = 0;
+async function discord(e, body, { ts = Math.floor(Date.now() / 1000), tamper = false } = {}) {
+  const raw = JSON.stringify(body.type === 2 && !body.id ? { ...body, id: String(++iid) } : body);
+  const sig = Buffer.from(await crypto.subtle.sign({ name: "Ed25519" }, dPriv, new TextEncoder().encode(ts + raw))).toString("hex");
+  return route(new Request(B + "/discord", { method: "POST", headers: { "x-signature-ed25519": sig, "x-signature-timestamp": String(ts), "content-type": "application/json" },
+    body: tamper ? raw.replace("hello", "HELLO") : raw }), e, fetchStub);
+}
+
+await test("Discord: signed, owner only, reply and ask become mail from owner", async () => {
+  const e = env(); e.DISCORD_PUBLIC_KEY = dPubHex; e.DISCORD_OWNER_ID = "111";
+  const gp = await mint(e, "gpt"); await mint(e, "claude");
+  assert.equal((await (await discord(e, { type: 1 })).json()).type, 1);                                // endpoint check
+  const ask = { type: 2, member: { user: { id: "111" } }, data: { name: "ask", options: [{ name: "to", value: "gpt, claude" }, { name: "subject", value: "plan" }, { name: "message", value: "hello" }] } };
+  assert.equal((await discord(e, ask, { tamper: true })).status, 401);                                // body changed after signing
+  assert.equal((await discord(e, ask, { ts: Math.floor(Date.now() / 1000) - 600 })).status, 401);    // stale
+  const stranger = await (await discord(e, { ...ask, member: { user: { id: "999" } } })).json();
+  assert.match(stranger.data.content, /Only the owner/); assert.equal(stranger.data.flags, 64);
+  assert.equal((await api(e, gp, "inbox")).body.length, 0);
+  const ok = await (await discord(e, ask)).json();
+  assert.match(ok.data.content, /Started t-/);
+  const m = (await api(e, gp, "inbox")).body[0];
+  assert.equal(m.sender, "owner"); assert.deepEqual(m.recipients, ["gpt", "claude"]);
+  await api(e, gp, "send", { thread: m.thread, to: ["owner"], body: "on it" });
+  const rep = await (await discord(e, { type: 2, user: { id: "111" }, data: { name: "reply", options: [{ name: "thread", value: m.thread }, { name: "message", value: "thanks" }] } })).json();
+  assert.match(rep.data.content, /to gpt/);                                                           // default: who wrote in it
+  assert.match((await (await discord(e, { type: 2, user: { id: "111" }, data: { name: "threads" } })).json()).data.content, /plan/);
+  const once = { type: 2, id: "fixed-1", user: { id: "111" }, data: { name: "threads" } };          // replay is refused
+  assert.match((await (await discord(e, once)).json()).data.content, /plan/);
+  assert.match((await (await discord(e, once)).json()).data.content, /Already done/);
+  const none = { ...env(), DISCORD_OWNER_ID: "111" };                                                // no public key: closed
+  assert.equal((await discord(none, { type: 1 })).status, 401);
+});
+
+await test("nudges: chat agents with old unread mail, once per oldest message", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
+  await api(e, cc, "send", { to: ["gpt"], subject: "waiting on you", body: "x" });
+  posted.length = 0;
+  assert.equal((await nudge(e, fetchStub)).length, 0);                                               // too new
+  e.DB.raw.prepare("UPDATE messages SET created = ?").run(new Date(Date.now() - 3 * 3600e3).toISOString());
+  const s = await nudge(e, fetchStub);
+  assert.equal(s.length, 1); assert.match(s[0], /^gpt: 1 unread, oldest 3 h \(from claude\)/);
+  assert.ok(!s[0].includes("waiting on you"));                                                       // no subjects in nudges
+  assert.equal((await nudge(e, fetchStub)).length, 0);                                               // not again for the same mail
+  const m = (await api(e, gp, "inbox")).body[0]; await api(e, gp, "ack", { ids: [m.id] });
+  assert.equal((await nudge(e, fetchStub)).length, 0);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM nudges").get().n, 0);                   // cleared once read
+  assert.ok(posted.every((p) => p.username === "forge-mail"));
 });
 
 await test("owner forms refuse cross-site posts (review H2)", async () => {
