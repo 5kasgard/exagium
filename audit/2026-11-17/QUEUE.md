@@ -106,6 +106,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
+| P26a | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -113,18 +114,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
+| P26c | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
+| P26e | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | K319 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
+| P26g | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -170,21 +174,31 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K318 | B3 | worker/test_worker.py |
 | S1-07 | B3 | K307 | None | worker/test_worker.py |
 | P45 | B3 | K319 | B7 | experiments/test_experiments.py |
+| P45 | B3 | K323 | None | experiments/test_experiments.py |
 | K262 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K262 | B3 | K323 | None | experiments/test_experiments.py |
 | K265 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K265 | B3 | K323 | None | experiments/test_experiments.py |
 | K266 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K266 | B3 | K323 | None | experiments/test_experiments.py |
 | K282 | B3 | K307 | None | worker/test_worker.py |
 | K288 | B3 | K307 | None | worker/test_worker.py |
 | K289 | B3 | K307 | None | worker/test_worker.py |
 | K300 | B3 | K307 | None | worker/test_worker.py |
 | K305 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K305 | B3 | K323 | None | experiments/test_experiments.py |
 | K307 | None | K316 | B3 | worker/test_worker.py |
 | K307 | None | K317 | B3 | worker/test_worker.py |
 | K307 | None | K318 | B3 | worker/test_worker.py |
 | K308 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K308 | B3 | K323 | None | experiments/test_experiments.py |
 | K312 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K312 | B3 | K323 | None | experiments/test_experiments.py |
 | K314 | B3 | K319 | B7 | experiments/test_experiments.py |
+| K314 | B3 | K323 | None | experiments/test_experiments.py |
 | K319 | B7 | K321 | B3 | experiments/test_experiments.py |
+| K319 | B7 | K323 | None | experiments/test_experiments.py |
+| K321 | B3 | K323 | None | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -201,13 +215,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K319 | B7 | 1 | minor | high | fix | Experiment: how many top arXiv sources yield a results section | PLAN: take a fixed list of about 30 arXiv ids from a stored query pool (hard-coded in the file, so the run needs no secrets), fetch each arXiv HTML page with the helper in worker/fulltext.py, and count how many yield a non-empty results section and how many results-section characters they carry. run() returns those counts and the median section length as JSON. rule(result) returns 'holds' when at least 60% of papers yield a results section with at least 500 characters, 'fails' when fewer do, and 'invalid' when fewer than 20 papers were fetched. Test in experiments/test_experiments.py: rule() returns each of the three verdicts for hand-made result dicts, and run() works with the fetch stubbed. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P7f; worker/split.py |
 | K322 | B3 |  | minor | high | fix | code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after | In router/slots.py, change only the code_reviewer chain so its leads are nvidia stepfun-ai/step-5 first and nvidia moonshotai/kimi-k3.1-pro second, followed by the existing models in their current order. Leave the coder chain unchanged: PR #547 and the selector's measured outcomes govern it, and it is not fixed by hand here. Add test_s108_code_reviewer_chain_leads in router/test_router.py asserting that slots.chain('code_reviewer', ...) with no override and empty outcomes starts with (nvidia, stepfun-ai/step-5) then (nvidia, moonshotai/kimi-k3.1-pro), that the two leads are from different families, and that the previous code_reviewer fillers still appear after them. Existing router tests must still pass. | queue S1-08; worker/split.py |
 | K290 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in design_variance row building, with a failing-then-passing test | In router/analysis/design_variance.py, on the rows.append line (about line 26), change 'float(calls) if calls else None' to 'float(calls) if calls is not None else None', so a zero call count stays 0.0 and only None excludes a row. Change nothing else in the file. Read the function that contains lines 24-26 to see how it takes its input (the result dicts it reads). In router/test_router.py, add a unittest class (for example ZeroCallsCounted) with one test that feeds that function one result dict with calls=0 (and the other fields it needs, e.g. task, arm, bench, passed, and a token count so the row is built) and asserts the resulting row's 'calls' is 0.0, not None. Add a second assertion or test that a result with no calls key still gives calls None. The zero-calls test must fail on the current code and pass after the one-line fix. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue G9; worker/split.py |
+| K323 | None |  | minor | medium | fix | claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018) | In experiments/test_experiments.py, remove the special case for claim_roots so the contract check requires run() in every experiment module that defines rule(). Run it: it must fail today because claim_roots has no run(). Then, in experiments/claim_roots.py, add run() that takes a hand-fixed example (for example claims=10, shared_root_claims=2, written in the docstring as fixed before any data is read) and returns that dict as JSON-able output, leaving rule() unchanged. The contract test and the existing rule tests must then pass. Keep the change under 40 lines. | queue K112; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -370,12 +385,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K288 | B3 |  | minor | medium | fix | Digest: read moves and lease expiries from queue run records (helper and test) | In worker/digest.py, add a pure function (for example moves_from_runs(q, since)) that builds the queue-move and lease-expiry events from each queue item's structured run records (the item's runs list, filtered by filed or run time >= since), returning the same shape metrics() uses for its counts. Do not yet change metrics() or the git log call. In worker/test_worker.py, add a class in the Digest tests with a test that builds a small queue dict with two items' run records (one move, one lease expiry) and asserts moves_from_runs returns exactly those two events with the right counts, including one run before `since` that must be excluded. This test passes on the new function and no existing test changes. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue G7; worker/split.py |
 | K300 | B3 |  | minor | medium | fix | Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py | Create worker/proposer_board.py (under 80 lines, stdlib only) with two pure functions. design_key(train_bytes, infer_bytes) returns the sha256 hex of the two byte strings joined with a separator. board(designs) takes a list of dicts with keys 'train', 'infer', 'valid' (bool) and 'beat_label_linear' (bool), dedupes by design_key, and returns {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs, 'beat_label_linear': unique designs that beat it}. In worker/test_worker.py add class ProposerBoard with a test that two rows with identical train and infer bytes count as proposals=2, unique=1, and a test that a non-identical row is counted separately. Both tests must pass with python3 -m unittest worker/test_worker.py. | queue G21; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K323 | None |  | minor | medium | fix | claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018) | In experiments/test_experiments.py, remove the special case for claim_roots so the contract check requires run() in every experiment module that defines rule(). Run it: it must fail today because claim_roots has no run(). Then, in experiments/claim_roots.py, add run() that takes a hand-fixed example (for example claims=10, shared_root_claims=2, written in the docstring as fixed before any data is read) and returns that dict as JSON-able output, leaving rule() unchanged. The contract test and the existing rule tests must then pass. Keep the change under 40 lines. | queue K112; worker/split.py |
 
 ## Scheduled (1)
 

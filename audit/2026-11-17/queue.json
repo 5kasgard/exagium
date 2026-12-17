@@ -58925,7 +58925,7 @@
    "id": "K323",
    "title": "claim_roots: add run() on a fixed input and drop the test's special case (Z1-F018)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K112",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -58954,7 +58954,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-17T00:25:16Z",
+     "worker": "generator-run49940332089",
+     "result": "decision model p=0.509; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
