@@ -62681,7 +62681,7 @@
    "id": "K351",
    "title": "Create experiments/proposer_stall.py with PLAN, run() and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T19:07:54Z",
@@ -62784,6 +62784,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50176793428",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50176793428",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The file lacks the required PLAN variable and the test likely fails to import proposer_stall due to incorrect module path"
+     ],
+     "worker": "worker-50176793428",
+     "at": "2026-12-17T22:57:09Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -62792,10 +62807,7 @@
     "experiment": 0.723
    },
    "work_types_key": "80c6ee3b91e7f1ea",
-   "work_types_at": "2026-12-17T19:08:09Z",
-   "claimed_by": "worker-50176793428",
-   "claimed_at": "2026-12-17T22:49:45Z",
-   "lease_until": "2026-12-18T00:49:45Z"
+   "work_types_at": "2026-12-17T19:08:09Z"
   },
   {
    "id": "K352",
