@@ -62699,7 +62699,7 @@
    "id": "K353",
    "title": "Pure README proposer-row renderer from the deduped proposer board, with a test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-17T19:07:54Z",
@@ -62716,7 +62716,7 @@
     "worker/proposer_board.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/proposer_board.py, add one pure function readme_proposer_row(board) that takes the board counts K300 already produces (proposals, valid, valid rate with Wilson 95% interval, beat label-linear, free calls per valid, first-20 KEEP count, after dedupe by train.py+infer.c hash) and returns the README proposer table row text in the exact format of README.md line 111, with no file I/O. In worker/test_worker.py, add a test class ProposerReadmeRow with a fixture board of 245 proposals, 156 valid, 44 beat label-linear, and duplicate designs that the dedupe removes. Assert the rendered row contains '245 proposals', '156 valid', '44 beat label-linear' and does not contain the stale '104 proposals' or '66 valid'. The test must fail before the function exists (ImportError or AttributeError counts) and pass after. Run python3 -m unittest worker/test_worker.py and confirm it is green. Do not edit README.md in this sub-item.",
+   "next": "In worker/proposer_board.py, add one pure function readme_proposer_row(board) that takes the board counts K300 already produces (proposals, valid, valid rate with Wilson 95% interval, beat label-linear, free calls per valid, first-20 KEEP count, after dedupe by train.py+infer.c hash) and returns the README proposer table row text in the exact format of README.md line 111, with no file I/O. In worker/test_worker.py, add a test class ProposerReadmeRow with a fixture board of 245 proposals, 156 valid, 44 beat label-linear, and duplicate designs that the dedupe removes. Assert the rendered row contains '245 proposals', '156 valid', '44 beat label-linear' and does not contain the stale '104 proposals' or '66 valid'. The test must fail before the function exists (ImportError or AttributeError counts) and pass after. Run python3 -m unittest worker/test_worker.py and confirm it is green. Do not edit README.md in this sub-item. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G21",
     "worker/split.py"
@@ -62760,6 +62760,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T19:25:13Z",
+     "worker": "tier-claude-haiku-5-5-run50137587184",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #614 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The row format is not shown to match README.md line 111, and the test's '245 proposals' assertion only holds if board() reports the raw count rather than the deduped coun",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
