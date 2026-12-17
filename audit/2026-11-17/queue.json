@@ -60365,7 +60365,7 @@
    "id": "K330",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60469,6 +60469,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T05:53:54Z",
+     "worker": "drain-script-run49987235902",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #600 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff identifies Claude records by a hardcoded \"anthropic\" pool key rather than the ClaudeCost records the item names, and nothing in the diff shows that key matches how facts(",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
