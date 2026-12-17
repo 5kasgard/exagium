@@ -63152,7 +63152,7 @@
    "id": "R171",
    "title": "What decision rules determine whether a downstream code-reference tracking workflow experiment should run once its upstream dependency lands?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K350",
    "generated_at": "2026-12-17T22:58:33Z",
@@ -63188,6 +63188,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T23:08:35Z",
+     "worker": "drain-script-run50179929275",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.142; controls 0.990/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
