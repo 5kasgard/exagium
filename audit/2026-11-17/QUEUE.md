@@ -102,22 +102,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K347 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K347 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K347 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K347 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -160,6 +164,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K318 | B3 | worker/test_worker.py |
 | Q101 | - | K341 | B3 | worker/test_worker.py |
 | Q101 | - | K342 | B3 | worker/test_worker.py |
+| P45 | B3 | K347 | B7 | experiments/test_experiments.py |
+| K262 | B3 | K347 | B7 | experiments/test_experiments.py |
+| K265 | B3 | K347 | B7 | experiments/test_experiments.py |
+| K266 | B3 | K347 | B7 | experiments/test_experiments.py |
+| K343 | B3 | K347 | B7 | experiments/test_experiments.py |
+| K345 | B3 | K347 | B7 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -176,11 +186,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K345 | B3 | 1 | minor | high | fix | P20e: pre-registered lanes-and-routing test rule (experiment, returns invalid until data exists) | Create experiments/p20e_lanes_test.py with a module docstring PLAN: over two consecutive days, count finished items and valid proposals per day, for the baseline days (no lanes, no routing) and the treatment days (lanes and routing), and compare worker acceptance and P5 valid rate with Wilson intervals. Pass rule, fixed now: treatment per-day finished-plus-valid-proposals is at least 2x baseline AND worker acceptance and P5 valid rate are not lower (Wilson intervals overlap or better). run() reads the day-labelled ledger files in ledger/ (per-day JSON already written by the shared ledger) and the arm labels, and returns a JSON-able dict of counts per day and arm; if either arm has no days or P5 has fewer than 20 valid results, run() reports that. rule(result) returns {"verdict": "invalid", "why": ...} when data is missing or the arms are unlabelled, otherwise holds or fails by the pass rule above. Test in experiments/test_experiments.py: rule() returns invalid on an empty result, holds when treatment doubles throughput with equal acceptance, and fails when acceptance drops below baseline with overlapping intervals not met. | queue P20e; worker/split.py |
+| K347 | B7 | 1 | minor | high | fix | Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper | Create experiments/fulltext_yield.py with a PLAN string: fetch the results section of 20 pinned arXiv ids (a constant list in the file, each a paper with a results table), and pass if at least half yield a non-empty results section. run(fetch=None) calls the results-section function in worker/fulltext.py directly (read that file for its name and signature; do not go through worker/research_job.get, which failed twice before) and takes fetch as an injectable argument so tests need no network. run() returns a JSON-able dict with per-id yield, count fetched, and count with a results section. rule(result) returns {"verdict": "holds" if yield >= 0.5, "fails" if yield < 0.5, "invalid" if fewer than 10 ids returned a fetch result (fetch errors, not empty sections), "why": ...}. In experiments/test_experiments.py add a test that rule() gives holds, fails, and invalid on three hand-written result dicts, and that run() with a fake fetch returning a results section for 12 of 20 ids gives holds with no network call. Keep the new file under 80 lines. | queue P7f; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -333,11 +344,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K341 | B3 |  | minor | medium | fix | Canary 3: add a token-based line finder (no change to grading yet) | In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (5)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K347 | B7 | 1 | minor | high | fix | Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper | Create experiments/fulltext_yield.py with a PLAN string: fetch the results section of 20 pinned arXiv ids (a constant list in the file, each a paper with a results table), and pass if at least half yield a non-empty results section. run(fetch=None) calls the results-section function in worker/fulltext.py directly (read that file for its name and signature; do not go through worker/research_job.get, which failed twice before) and takes fetch as an injectable argument so tests need no network. run() returns a JSON-able dict with per-id yield, count fetched, and count with a results section. rule(result) returns {"verdict": "holds" if yield >= 0.5, "fails" if yield < 0.5, "invalid" if fewer than 10 ids returned a fetch result (fetch errors, not empty sections), "why": ...}. In experiments/test_experiments.py add a test that rule() gives holds, fails, and invalid on three hand-written result dicts, and that run() with a fake fetch returning a results section for 12 of 20 ids gives holds with no network call. Keep the new file under 80 lines. | queue P7f; worker/split.py |
 | K349 | B3 | 1 | minor | medium | fix | Q93 grep-only experiment: code and config references for each workflow file | Create experiments/workflow_code_refs.py (under 80 lines) with PLAN text: for every .github/workflows/*.yml file, count references to its file name and stem in code and config outside .github/workflows (*.py, *.toml, fabric/act/discord.js dispatch lists, *.md skipped), and record its trigger keys (on:). No gh api, no secrets. run() returns {"workflows": {name: {"refs": [paths], "triggers": [keys]}}, "count": N}. rule(result) returns holds if count equals the number of workflow files found and every entry has a refs list, invalid if the workflows directory is missing or empty, fails otherwise. In experiments/test_experiments.py add a test that calls rule() on a hand-built result with one workflow with refs and one with none, expecting holds, and on an empty workflows dict, expecting invalid. The last-run ages (gh api) and the keep/merge/archive verdict are left for a later step that has GH_TOKEN. | queue Q93; worker/split.py |
 | K346 | B3 |  | minor | high | test | Run experiment p20e_lanes_test (P20e) | Runs experiments/p20e_lanes_test.py once K345 lands; its own rule decides. (blocked by K345) | queue K345; experiments/README.md |
 | K348 | B7 |  | minor | high | test | Run experiment fulltext_yield (P7f) | Runs experiments/fulltext_yield.py once K347 lands; its own rule decides. (blocked by K347) | queue K347; experiments/README.md |
