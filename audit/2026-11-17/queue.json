@@ -59462,7 +59462,7 @@
    "id": "K326",
    "title": "Extract the calls expression into a helper in design_variance.py and pin its current behaviour",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59556,6 +59556,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T04:27:43Z",
+     "worker": "tier-claude-haiku-5-5-run49975708771",
+     "result": "tier (claude-haiku-5-5): PR #595 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: design_variance.py is a script whose module-level code reads sys.argv[1] and globs bench files, so `import router.analysis.design_variance` in test_router.py would run that code at import time and likely fail under unittest, so the new test cannot pass as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
