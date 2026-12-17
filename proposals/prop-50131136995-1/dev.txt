@@ -1,0 +1,9 @@
+FAILED: prop-50131136995-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 133, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    dconv[np.arange(bsz), max_pos, f] = dpooled[:, f]
+                    ^^^
+NameError: name 'bsz' is not defined
+
