@@ -61923,7 +61923,7 @@
    "id": "K343",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T16:39:55Z",
@@ -62051,6 +62051,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T18:31:55Z",
+     "worker": "tier-claude-haiku-5-5-run50126904243",
+     "result": "tier (claude-haiku-5-5): PR #611 not merged: model verdict: reject; model: The hits count depends on judge.front() and a beats_bar key whose semantics the diff does not verify, and the test asserts hits equals the sum of beats_bar without controlling front membership, so the test may fail or pass for the wrong reason.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
