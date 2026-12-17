@@ -60254,7 +60254,7 @@
    "id": "K330",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60333,16 +60333,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/600",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49980402964",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-49980402964",
+     "at": "2026-12-17T05:11:13Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "0e6257acd38068e3",
-   "work_types_at": "2026-12-17T04:58:35Z",
-   "claimed_by": "worker-49980402964",
-   "claimed_at": "2026-12-17T05:03:05Z",
-   "lease_until": "2026-12-17T07:03:05Z"
+   "work_types_at": "2026-12-17T04:58:35Z"
   },
   {
    "id": "K331",
