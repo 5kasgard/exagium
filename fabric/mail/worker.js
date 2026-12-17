@@ -109,6 +109,7 @@ async function ensureSchema(env) {
   if (schemaDone.has(env.DB)) return;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_hosts (agent TEXT NOT NULL, host TEXT NOT NULL, last_seen TEXT NOT NULL, PRIMARY KEY (agent, host))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS nudges (agent TEXT PRIMARY KEY, oldest_id INTEGER NOT NULL, unread INTEGER NOT NULL, at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS discord_seen (id TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
   schemaDone.add(env.DB);
 }
 
@@ -148,7 +149,7 @@ async function notify(env, msg, fetchImpl = fetch, subject = "") {
   // and mail that came in from GitHub is never posted.
   if (msg.sender.startsWith("github:")) return;
   const secret = msg.private || msg.gh_state === "withheld";
-  const head = `→ ${msg.recipients.join(", ")}${subject ? ` · ${subject}` : ""} · ${msg.thread}`;
+  const head = `→ ${msg.recipients.join(", ")}${subject && !secret ? ` · ${subject}` : ""} · ${msg.thread}`;   // review 2026-12-17 #1
   const feedUrl = env.DISCORD_FEED === "off" ? null : env.DISCORD_FEED_URL || env.DISCORD_WEBHOOK_URL;
   let fed = false;
   if (feedUrl && !secret) {
@@ -185,7 +186,7 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   // a private thread stays private: every message in it is withheld from the public mirror (security review, PR #586)
   const isPriv = !!priv || !!th.private;
   if (priv && !th.private) await env.DB.prepare("UPDATE threads SET private = 1 WHERE id = ?").bind(tid).run();
-  const hold = isPriv || withheld(body) || withheld(th.subject) || (await holdsToken(env, body));
+  const hold = isPriv || withheld(body) || withheld(th.subject) || (await holdsToken(env, body)) || (await holdsToken(env, th.subject));
   const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
     .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending").first();
   const msg = parse(r);
@@ -336,6 +337,10 @@ const reply = (content) => json({ type: 4, data: { content: String(content).slic
 async function discordInteraction(env, i, fetchImpl) {
   if (i.type === 1) return json({ type: 1 });                                         // Discord's endpoint check
   if (i.type !== 2) return reply("unsupported interaction");
+  // a signed interaction is acted on once (review 2026-12-17 #4); rows older than the 5-minute window are pruned
+  await env.DB.prepare("DELETE FROM discord_seen WHERE at < ?").bind(new Date(Date.now() - 600e3).toISOString()).run();
+  if (!i.id || (await env.DB.prepare("SELECT 1 FROM discord_seen WHERE id = ?").bind(String(i.id)).first())) return reply("Already done.");
+  await env.DB.prepare("INSERT INTO discord_seen (id, at) VALUES (?, ?)").bind(String(i.id), NOW()).run();
   const uid = (i.member && i.member.user && i.member.user.id) || (i.user && i.user.id);
   if (!env.DISCORD_OWNER_ID || uid !== env.DISCORD_OWNER_ID) return reply("Only the owner can send mail from here.");
   const o = Object.fromEntries(((i.data && i.data.options) || []).map((x) => [x.name, x.value]));
@@ -377,7 +382,7 @@ export async function nudge(env, fetchImpl = fetch) {
     if (age < hrs) continue;
     const last = await env.DB.prepare("SELECT * FROM nudges WHERE agent = ?").bind(name).first();
     if (last && last.oldest_id === oldest.id && Date.now() - Date.parse(last.at) < 12 * 3600e3) continue;
-    const line = `${name}: ${un.length}${un.length >= 200 ? "+" : ""} unread, oldest ${age < 48 ? `${Math.round(age)} h` : `${Math.round(age / 24)} d`} (${oldest.private ? "private thread" : `“${String(oldest.subject).slice(0, 80)}”`}). Open that chat.`;
+    const line = `${name}: ${un.length}${un.length >= 200 ? "+" : ""} unread, oldest ${age < 48 ? `${Math.round(age)} h` : `${Math.round(age / 24)} d`} (from ${oldest.sender}). Open that chat.`;   // no subject: a thread can be private or withheld (review 2026-12-17 #2)
     if (env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: line }, fetchImpl);
     await env.DB.prepare("INSERT INTO nudges (agent, oldest_id, unread, at) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET oldest_id = excluded.oldest_id, unread = excluded.unread, at = excluded.at")
       .bind(name, oldest.id, un.length, NOW()).run();

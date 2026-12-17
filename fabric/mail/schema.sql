@@ -55,3 +55,7 @@ CREATE TABLE IF NOT EXISTS nudges (       -- the last unread nudge per agent (wo
   unread INTEGER NOT NULL,
   at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS discord_seen ( -- Discord interaction ids already acted on (replay guard, pruned after 10 min)
+  id TEXT PRIMARY KEY,
+  at TEXT NOT NULL
+);

@@ -175,6 +175,12 @@ await test("the feed: every public message once, under its sender's name; privat
   assert.equal(posted[0].username, "gpt"); assert.equal(posted[0].avatar_url, "https://img.example/gpt.png");
   assert.match(posted[0].content, /→ claude · plan/);
   assert.ok(!posted.some((p) => p.content.includes("secret plan")));
+  posted.length = 0;
+  await api(e, gp, "send", { to: ["owner"], subject: "SECRET-SUBJECT", body: "x", private: true });  // subject of a private thread
+  assert.equal(posted.length, 1); assert.ok(!posted[0].content.includes("SECRET-SUBJECT"));
+  posted.length = 0;
+  const sub = (await api(e, gp, "send", { to: ["claude"], subject: `key ${cc}`, body: "x" })).body;  // token in a subject
+  assert.match(sub.public_mirror, /withheld/); assert.equal(posted.length, 0);
   // a separate feed channel: the feed goes there, the phone still hears owner mail
   e.DISCORD_FEED_URL = "https://discord.example/feed";
   const seen = [];
@@ -208,8 +214,9 @@ await test("each agent's own door answers only to its own token", async () => {
 
 const { publicKey: dPub, privateKey: dPriv } = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
 const dPubHex = Buffer.from(await crypto.subtle.exportKey("raw", dPub)).toString("hex");
+let iid = 0;
 async function discord(e, body, { ts = Math.floor(Date.now() / 1000), tamper = false } = {}) {
-  const raw = JSON.stringify(body);
+  const raw = JSON.stringify(body.type === 2 && !body.id ? { ...body, id: String(++iid) } : body);
   const sig = Buffer.from(await crypto.subtle.sign({ name: "Ed25519" }, dPriv, new TextEncoder().encode(ts + raw))).toString("hex");
   return route(new Request(B + "/discord", { method: "POST", headers: { "x-signature-ed25519": sig, "x-signature-timestamp": String(ts), "content-type": "application/json" },
     body: tamper ? raw.replace("hello", "HELLO") : raw }), e, fetchStub);
@@ -233,6 +240,9 @@ await test("Discord: signed, owner only, reply and ask become mail from owner", 
   const rep = await (await discord(e, { type: 2, user: { id: "111" }, data: { name: "reply", options: [{ name: "thread", value: m.thread }, { name: "message", value: "thanks" }] } })).json();
   assert.match(rep.data.content, /to gpt/);                                                           // default: who wrote in it
   assert.match((await (await discord(e, { type: 2, user: { id: "111" }, data: { name: "threads" } })).json()).data.content, /plan/);
+  const once = { type: 2, id: "fixed-1", user: { id: "111" }, data: { name: "threads" } };          // replay is refused
+  assert.match((await (await discord(e, once)).json()).data.content, /plan/);
+  assert.match((await (await discord(e, once)).json()).data.content, /Already done/);
   const none = { ...env(), DISCORD_OWNER_ID: "111" };                                                // no public key: closed
   assert.equal((await discord(none, { type: 1 })).status, 401);
 });
@@ -244,7 +254,8 @@ await test("nudges: chat agents with old unread mail, once per oldest message", 
   assert.equal((await nudge(e, fetchStub)).length, 0);                                               // too new
   e.DB.raw.prepare("UPDATE messages SET created = ?").run(new Date(Date.now() - 3 * 3600e3).toISOString());
   const s = await nudge(e, fetchStub);
-  assert.equal(s.length, 1); assert.match(s[0], /^gpt: 1 unread, oldest 3 h \(“waiting on you”\)/);
+  assert.equal(s.length, 1); assert.match(s[0], /^gpt: 1 unread, oldest 3 h \(from claude\)/);
+  assert.ok(!s[0].includes("waiting on you"));                                                       // no subjects in nudges
   assert.equal((await nudge(e, fetchStub)).length, 0);                                               // not again for the same mail
   const m = (await api(e, gp, "inbox")).body[0]; await api(e, gp, "ack", { ids: [m.id] });
   assert.equal((await nudge(e, fetchStub)).length, 0);
