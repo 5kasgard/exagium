@@ -58953,7 +58953,7 @@
    "id": "K316",
    "title": "Shadow scheduler: pure share of slots met within tolerance",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q102",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -59022,6 +59022,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-17T17:52:02Z",
+     "worker": "claude-shift-session_01DdaGfyiLvPZcXnDUmduMWq",
+     "result": "claude shift 2026-12-17: reviewed the diff against the spec; unit 154520954323 green; not a guard path; merged PR #568 as bb0e959a0",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
