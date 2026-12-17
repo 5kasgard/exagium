@@ -733,5 +733,22 @@ class SlotsSelectorIntegration(unittest.TestCase):
             self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
 
 
+
+class CallsValue(unittest.TestCase):
+    def test_calls_value(self):
+        # Import the function from design_variance
+        import sys, os
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "analysis"))
+        from design_variance import calls_value
+
+        self.assertEqual(calls_value({"calls": 3}), 3.0)
+        self.assertEqual(calls_value({}), None)
+        self.assertEqual(calls_value({"llm_calls": 5}), 5.0)
+        self.assertEqual(calls_value({"actions": 2}), 2.0)
+        # Precedence: calls > llm_calls > actions
+        self.assertEqual(calls_value({"calls": 1, "llm_calls": 2, "actions": 3}), 1.0)
+        self.assertEqual(calls_value({"llm_calls": 2, "actions": 3}), 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()
