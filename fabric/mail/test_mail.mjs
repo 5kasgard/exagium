@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -15,7 +15,13 @@ function d1() {
     all: async () => ({ results: db.prepare(sql).all(...args) }),
     run: async () => { const r = db.prepare(sql).run(...args); return { meta: { changes: r.changes } }; },
   });
-  return { prepare: (sql) => stmt(sql), raw: db };
+  // batch(): one transaction, all or nothing, as D1 documents (developers.cloudflare.com/d1/worker-api/d1-database/#batch)
+  const batch = async (stmts) => {
+    db.exec("BEGIN");
+    try { const out = []; for (const st of stmts) out.push(await st.run()); db.exec("COMMIT"); return out; }
+    catch (e) { db.exec("ROLLBACK"); throw e; }
+  };
+  return { prepare: (sql) => stmt(sql), batch, raw: db };
 }
 
 const { publicKey, privateKey } = await crypto.subtle.generateKey(
@@ -432,7 +438,7 @@ await test("wake: concurrent sends cannot pass a cap", async () => {
 });
 
 const SECRET = "whsec_" + Buffer.from("0123456789abcdef0123456789abcdef").toString("base64");
-function chatgpt(e, { verify = "echo", deliver = 200 } = {}) {
+function chatgpt(e, { verify = "echo", deliver = 200, delayMs = 0 } = {}) {
   const calls = [];
   const f = async (u, init) => {
     if (String(u).startsWith("https://chatgpt.example/")) {
@@ -442,6 +448,7 @@ function chatgpt(e, { verify = "echo", deliver = 200 } = {}) {
         if (verify === "wrong") return new Response(JSON.stringify({ challenge: "nope" }));
         return new Response("", { status: 500 });
       }
+      if (delayMs) await new Promise((res) => setTimeout(res, delayMs));
       return new Response("", { status: deliver });
     }
     return fetchStub(u, init);
@@ -462,97 +469,187 @@ await test("events: signatures match the Standard Webhooks reference vector and 
   assert.equal(await signWebhook(SECRET, "evt_1", 1700000000, '{"a":1}'), ref(SECRET, "evt_1", 1700000000, '{"a":1}'));
 });
 
-await test("events: off by default; only test mode and listed agents see the capability", async () => {
+const EKEY = Buffer.from("k".repeat(32)).toString("base64");
+const evEnv = async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude"); const ag = await mint(e, "antigravity");
+  Object.assign(e, { GPT_EVENTS: "test", EVENTS_KEY: EKEY, EVENTS_CALLBACK_ORIGINS: "https://chatgpt.example", EVENTS_SENDERS: "claude" });
+  return { e, gp, cc, ag };
+};
+
+await test("events: off unless test mode and a key; capability only for listed agents; discover shape; unknown methods", async () => {
   const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
   const { rpc } = chatgpt(e);
   assert.equal((await rpc(gp, "initialize")).result.capabilities.events, undefined);
-  assert.equal((await rpc(gp, "events/list")).error.code, -32601);
   e.GPT_EVENTS = "test";
+  assert.equal((await rpc(gp, "initialize")).result.capabilities.events, undefined);       // no EVENTS_KEY: still off
+  e.EVENTS_KEY = Buffer.from("short").toString("base64");
+  assert.equal((await rpc(gp, "events/list")).error.code, -32601);
+  e.EVENTS_KEY = EKEY;
   assert.deepEqual((await rpc(gp, "initialize")).result.capabilities.events, {});
-  assert.equal((await rpc(cc, "initialize")).result.capabilities.events, undefined);   // claude is not an events agent
+  assert.equal((await rpc(cc, "initialize")).result.capabilities.events, undefined);
+  const d = (await rpc(gp, "server/discover")).result;
+  assert.equal(d.resultType, "complete"); assert.deepEqual(d.supportedVersions, ["2026-07-28"]); assert.deepEqual(d.capabilities.events, {});
+  for (const m of ["events/toString", "events/constructor", "events/__proto__", "events/nope"]) assert.equal((await rpc(gp, m)).error.code, -32601, m);
   const l = (await rpc(gp, "events/list")).result.events;
-  assert.equal(l.length, 1); assert.equal(l[0].name, "mail.received"); assert.deepEqual(l[0].delivery, ["webhook"]);
+  assert.equal(l.length, 1); assert.deepEqual(l[0].delivery, ["webhook"]);
+  assert.deepEqual(Object.keys(l[0].payloadSchema.properties).sort(), ["corr", "message_id", "thread"]);
 });
 
-await test("events: subscribe validates input, verifies the callback with a signed one-time challenge, and is idempotent", async () => {
-  const e = env(); const gp = await mint(e, "gpt"); e.GPT_EVENTS = "test";
+await test("events: callbacks must be owner-approved origins; refused ones are reported and nothing is sent", async () => {
+  const { e, gp } = await evEnv();
+  const h = chatgpt(e);
+  const r = await h.rpc(gp, "events/subscribe", SUB("https://other.example/cb"));
+  assert.equal(r.error.code, -32015); assert.equal(r.error.data.reason, "origin_not_allowed"); assert.equal(r.error.data.origin, "https://other.example");
+  for (const u of ["http://chatgpt.example/cb", "https://chatgpt.example:8443/cb", "https://chatgpt.example./cb", "https://127.0.0.1/cb",
+      "https://[::1]/cb", "https://localhost/cb", "https://x.internal/cb", "https://user:pw@chatgpt.example/cb", "not a url"]) {
+    const x = await h.rpc(gp, "events/subscribe", SUB(u));
+    assert.equal(x.error.data.reason, "invalid_url", u); assert.equal(x.error.data.origin, undefined, u);
+  }
+  assert.equal(h.calls.length, 0);
+  assert.equal(callbackCheck(e, "https://chatgpt.example/a/b?c=1").url, "https://chatgpt.example/a/b?c=1");
+});
+
+await test("events: subscribe verifies once per id and secret, rate-limits verifications, encrypts and purges secrets", async () => {
+  const { e, gp } = await evEnv();
   let h = chatgpt(e);
   for (const [p, rx] of [[{ ...SUB(), name: "other" }, /unknown event/], [{ ...SUB(), arguments: { x: 1 } }, /no arguments/],
-      [SUB("http://chatgpt.example/cb"), /public https/], [SUB("https://127.0.0.1/cb"), /public https/], [SUB("https://localhost/cb"), /public https/],
       [SUB(undefined, "whsec_short"), /whsec_/], [SUB(undefined, "nope"), /whsec_/]])
     assert.match((await h.rpc(gp, "events/subscribe", p)).error.message, rx);
-  assert.equal(h.calls.length, 0);                                                        // nothing sent for bad input
+  assert.equal(h.calls.length, 0);
   const ok = (await h.rpc(gp, "events/subscribe", SUB())).result;
-  assert.match(ok.id, /^sub_[0-9a-f]{32}$/); assert.ok(Date.parse(ok.refreshBefore) > Date.now()); assert.equal(ok.cursor, null);
-  const v = h.calls[0];
-  assert.equal(v.body.type, "verification"); assert.match(v.body.challenge, /^[0-9a-f]{32}$/);
-  const hd = v.init.headers;
+  assert.match(ok.id, /^sub_[0-9a-f]{32}$/); assert.equal(ok.cursor, null); assert.equal(ok.truncated, false);
+  const v = h.calls[0], hd = v.init.headers;
+  assert.equal(v.body.type, "verification");
   assert.equal(hd["webhook-signature"], await signWebhook(SECRET, hd["webhook-id"], hd["webhook-timestamp"], v.init.body));
-  assert.equal(v.init.redirect, "manual");
-  assert.equal((await h.rpc(gp, "events/subscribe", SUB())).result.id, ok.id);            // same identity, same subscription
-  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_subs").get().n, 1);
+  assert.equal(v.init.redirect, "manual"); assert.ok(v.init.signal);
+  const stored = e.DB.raw.prepare("SELECT secret FROM event_subs").get().secret;
+  assert.ok(stored && stored !== SECRET && !stored.includes(SECRET.slice(6)));            // sealed, not raw
+  assert.equal((await h.rpc(gp, "events/subscribe", SUB())).result.id, ok.id);
+  assert.equal(h.calls.length, 1);                                                        // same id + secret: no re-verification
+  const SECRET2 = "whsec_" + Buffer.from("fedcba9876543210fedcba9876543210").toString("base64");
+  await h.rpc(gp, "events/subscribe", SUB(undefined, SECRET2));
+  assert.equal(h.calls.length, 2);                                                        // new secret: verified again
   for (const mode of ["wrong", "500"]) {
     h = chatgpt(e, { verify: mode });
-    const r = await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/2"));
+    const r = await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/" + mode));
     assert.equal(r.error.code, -32015); assert.equal(r.error.data.reason, mode === "wrong" ? "challenge_failed" : "http_500");
+    assert.ok(!JSON.stringify(r).includes("whsec_"));
   }
-  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_subs").get().n, 1);
   h = chatgpt(e);
-  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: "https://chatgpt.example/cb/1" } })).result, {});
-  assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs").get().active, 0);
+  const fifth = (await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/8"))).result;   // the 5th verification
+  assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs WHERE id = ?").get(ok.id).active, 0);   // superseded
+  const lim = await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/9"));
+  assert.equal(lim.error.data.reason, "rate_limited"); assert.equal(h.calls.length, 1);
+  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: "https://chatgpt.example/cb/8" } })).result, {});
+  const row = e.DB.raw.prepare("SELECT active, secret FROM event_subs WHERE id = ?").get(fifth.id);
+  assert.equal(row.active, 0); assert.equal(row.secret, "");
 });
 
-await test("events: delivery is gated, signed, metadata-only, at most 5 ever, never retried; the pong is the evidence", async () => {
-  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude"); const ag = await mint(e, "antigravity");
-  e.GPT_EVENTS = "test";
+await test("events: one active subscription per agent; a new one supersedes and purges the old", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  const a = (await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/a"))).result;
+  const b = (await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/b"))).result;
+  const old = e.DB.raw.prepare("SELECT active, secret FROM event_subs WHERE id = ?").get(a.id);
+  assert.equal(old.active, 0); assert.equal(old.secret, "");
+  h = chatgpt(e);
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+  assert.equal(h.calls.length, 1); assert.equal(h.calls[0].u, "https://chatgpt.example/cb/b");
+  assert.equal(h.calls[0].init.headers["X-MCP-Subscription-Id"], b.id);
+});
+
+await test("events: delivery is gated, signed, ids only, serial, at most 5 ever, stops after an ambiguous outcome", async () => {
+  const { e, gp, cc, ag } = await evEnv();
   let h = chatgpt(e);
   await h.rpc(gp, "events/subscribe", SUB());
-  const n0 = h.calls.length;
-  await h.send(cc, { to: ["gpt"], subject: "[event-test] no senders", body: "secret body text" });
-  e.EVENTS_SENDERS = "claude";
-  await h.send(ag, { to: ["gpt"], subject: "[event-test] wrong sender", body: "x" });
-  await h.send(cc, { to: ["gpt"], subject: "ordinary", body: "x" });
-  assert.equal(h.calls.length, n0);
-  const m = await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "secret body text" });
-  assert.equal(h.calls.length, n0 + 1);
-  const ev = h.calls[n0];
-  assert.deepEqual(Object.keys(ev.body).sort(), ["cursor", "data", "eventId", "name", "timestamp"]);
-  assert.equal(ev.body.name, "mail.received"); assert.equal(ev.init.headers["webhook-id"], ev.body.eventId);
-  assert.equal(ev.init.headers["webhook-signature"], await signWebhook(SECRET, ev.body.eventId, ev.init.headers["webhook-timestamp"], ev.init.body));
-  assert.ok(ev.init.headers["X-MCP-Subscription-Id"].startsWith("sub_"));
-  assert.deepEqual(Object.keys(ev.body.data).sort(), ["corr", "message_id", "sender", "subject", "thread"]);
-  assert.ok(!ev.init.body.includes("secret body text"));                                  // metadata only
-  await h.send(cc, { thread: m.thread, to: ["gpt"], body: "second message" });
-  assert.equal(h.calls.length, n0 + 1);                                                    // only the opening message
-  const row = () => e.DB.raw.prepare("SELECT * FROM event_deliveries WHERE message_id = ?").get(m.id);
-  assert.equal(row().status, "delivered");
-  await h.send(gp, { thread: m.thread, to: ["owner"], body: `pong ${row().corr} 2026-12-18T00:00:00Z` });   // wrong addressee
-  assert.equal(row().reply_count, 0);
-  await h.send(gp, { thread: m.thread, to: ["claude"], body: `pong ${row().corr} 2026-12-18T00:00:00Z` });
-  assert.equal(row().reply_count, 1);
-  e.DB.raw.prepare("UPDATE event_deliveries SET reply_count = 0").run(); await reconcileEvents(e); assert.equal(row().reply_count, 1);
-  // outcomes and the lifetime budget
-  for (const [code, want] of [[500, "ambiguous"], [413, "rejected"], [200, "delivered"], [200, "delivered"]]) {
-    h = chatgpt(e, { deliver: code });
-    const x = await h.send(cc, { to: ["gpt"], subject: `[event-test] ${code}-${want}-${Math.random()}`, body: "x" });
-    assert.equal(e.DB.raw.prepare("SELECT status FROM event_deliveries WHERE message_id = ?").get(x.id).status, want);
-    assert.equal(h.calls.length, 1);                                                       // one attempt, no retry
-  }
   h = chatgpt(e);
-  await h.send(cc, { to: ["gpt"], subject: "[event-test] sixth", body: "x" });
-  assert.equal(h.calls.length, 0);                                                         // 5 deliveries ever
-  assert.ok(EPONG.test("pong e42-abcdef012345 2026-12-18T00:00:00Z")); assert.ok(!EPONG.test("pong w42-abcdef012345 2026-12-18T00:00:00Z"));
+  await h.send(ag, { to: ["gpt"], subject: "[event-test] 1", body: "x" });                // sender not listed
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] one", body: "x" });              // subject not exact
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 1 please also do X", body: "x" });
+  await h.send(cc, { to: ["owner"], subject: "[event-test] 1", body: "x" });              // not addressed to gpt
+  assert.equal(h.calls.length, 0);
+  const m = await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "secret body text" });
+  assert.equal(h.calls.length, 1);
+  const ev = h.calls[0];
+  assert.deepEqual(Object.keys(ev.body).sort(), ["cursor", "data", "eventId", "name", "timestamp"]);
+  assert.deepEqual(Object.keys(ev.body.data).sort(), ["corr", "message_id", "thread"]);
+  assert.ok(!ev.init.body.includes("secret body text") && !ev.init.body.includes("event-test"));
+  assert.equal(ev.init.headers["webhook-id"], ev.body.eventId);
+  assert.equal(ev.init.headers["webhook-signature"], await signWebhook(SECRET, ev.body.eventId, ev.init.headers["webhook-timestamp"], ev.init.body));
+  await h.send(cc, { thread: m.thread, to: ["gpt"], body: "second" });
+  assert.equal(h.calls.length, 1);
+  const row = (id) => e.DB.raw.prepare("SELECT * FROM event_deliveries WHERE message_id = ?").get(id);
+  assert.equal(row(m.id).status, "delivered");
+  await h.send(gp, { thread: m.thread, to: ["owner"], body: `pong ${row(m.id).corr} 2026-12-18T00:00:00Z` });
+  assert.equal(row(m.id).reply_count, 0);
+  await h.send(gp, { thread: m.thread, to: ["claude"], body: `pong ${row(m.id).corr} 2026-12-18T00:00:00Z` });
+  assert.equal(row(m.id).reply_count, 1);
+  e.DB.raw.prepare("UPDATE event_deliveries SET reply_count = 0").run(); await reconcileEvents(e); assert.equal(row(m.id).reply_count, 1);
+  // concurrent mail: only one delivery in flight at a time
+  h = chatgpt(e, { delayMs: 20 });
+  const many = await Promise.all([2, 3, 4].map((i) => h.send(cc, { to: ["gpt"], subject: `[event-test] ${i}`, body: "x" })));
+  assert.ok(many.every((x) => x.id));
+  assert.equal(h.calls.length, 1);                                                        // one in flight: the others are not admitted
+  // an ambiguous outcome stops all further deliveries
+  const before = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n;
+  h = chatgpt(e, { deliver: 500 });
+  const amb = await h.send(cc, { to: ["gpt"], subject: "[event-test] 7", body: "x" });
+  if (before < 5) assert.equal(row(amb.id).status, "ambiguous");
+  h = chatgpt(e);
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 8", body: "x" });
+  assert.equal(h.calls.length, 0);
+  assert.ok(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n <= 5);
 });
 
-await test("events: a 410 deactivates the subscription", async () => {
-  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
-  Object.assign(e, { GPT_EVENTS: "test", EVENTS_SENDERS: "claude" });
+await test("events: the lifetime budget is 5; expiry and 410 stop delivery and purge the secret", async () => {
+  const { e, gp, cc } = await evEnv();
   let h = chatgpt(e); await h.rpc(gp, "events/subscribe", SUB());
-  h = chatgpt(e, { deliver: 410 });
-  await h.send(cc, { to: ["gpt"], subject: "[event-test] gone", body: "x" });
-  assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs").get().active, 0);
-  h = chatgpt(e); await h.send(cc, { to: ["gpt"], subject: "[event-test] after", body: "x" });
-  assert.equal(h.calls.length, 0);
+  h = chatgpt(e);
+  for (let i = 1; i <= 7; i++) await h.send(cc, { to: ["gpt"], subject: `[event-test] ${i}`, body: "x" });
+  assert.equal(h.calls.length, 5);
+  const t = await evEnv(); let k = chatgpt(t.e); await k.rpc(t.gp, "events/subscribe", SUB());
+  t.e.DB.raw.prepare("UPDATE event_subs SET refresh_before = '2000-01-01T00:00:00Z'").run();
+  k = chatgpt(t.e); await k.send(t.cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+  assert.equal(k.calls.length, 0);
+  await reconcileEvents(t.e);
+  assert.equal(t.e.DB.raw.prepare("SELECT secret FROM event_subs").get().secret, "");
+  const g = await evEnv(); let q = chatgpt(g.e); await q.rpc(g.gp, "events/subscribe", SUB());
+  q = chatgpt(g.e, { deliver: 410 }); await q.send(g.cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+  const sub = g.e.DB.raw.prepare("SELECT active, secret FROM event_subs").get();
+  assert.equal(sub.active, 0); assert.equal(sub.secret, "");
+  q = chatgpt(g.e); await q.send(g.cc, { to: ["gpt"], subject: "[event-test] 2", body: "x" });
+  assert.equal(q.calls.length, 0);
+});
+
+await test("events: generations: a stale 410 can't deactivate a newer subscription; only the newest generation is delivered to", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  const A = (await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/A"))).result;
+  // a re-subscribe to B lands while the event to A is in flight; A then answers 410
+  let subB = null;
+  const f = async (u, init) => {
+    const body = JSON.parse(init.body || "{}");
+    if (String(u) === "https://chatgpt.example/cb/A" && body.eventId) {
+      subB = (await h2.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/B"))).result;
+      return new Response("", { status: 410 });
+    }
+    if (body.type === "verification") return new Response(JSON.stringify({ challenge: body.challenge }));
+    return fetchStub(u, init);
+  };
+  const h2 = { rpc: (tok, method, params = {}) => route(new Request(B0 + "/mcp", { method: "POST", headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), e, f).then((r) => r.json()) };
+  const B0 = B;
+  await route(new Request(B0 + "/api/send", { method: "POST", headers: { authorization: `Bearer ${cc}` }, body: JSON.stringify({ to: ["gpt"], subject: "[event-test] 1", body: "x" }) }), e, f);
+  const rowB = e.DB.raw.prepare("SELECT active, secret, generation FROM event_subs WHERE id = ?").get(subB.id);
+  assert.equal(rowB.active, 1); assert.notEqual(rowB.secret, ""); assert.equal(rowB.generation, 2);
+  assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs WHERE id = ?").get(A.id).active, 0);
+  // if two rows were ever both active, only the newest generation is admitted
+  e.DB.raw.prepare("DELETE FROM event_deliveries").run();
+  const sealedB = e.DB.raw.prepare("SELECT secret FROM event_subs WHERE id = ?").get(subB.id).secret;
+  e.DB.raw.prepare("UPDATE event_subs SET active = 1, secret = ? WHERE id = ?").run(sealedB, A.id);
+  h = chatgpt(e);
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 2", body: "x" });
+  assert.equal(h.calls.length, 1); assert.equal(h.calls[0].u, "https://chatgpt.example/cb/B");
 });
 
 console.log(`${n} tests passed`);
