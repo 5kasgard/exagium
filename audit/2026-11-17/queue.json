@@ -60066,7 +60066,7 @@
    "id": "K329",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60088,7 +60088,17 @@
    "blocked_by": [
     "K328"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T04:45:49Z",
+     "worker": "generator-run49977353242",
+     "result": "decision model p=0.398; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K330",
