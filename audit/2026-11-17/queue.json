@@ -61966,7 +61966,7 @@
    "id": "K345",
    "title": "P20e: pre-registered lanes-and-routing test rule (experiment, returns invalid until data exists)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -61998,7 +61998,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T17:40:39Z",
+     "worker": "generator-run50116248902",
+     "result": "decision model p=0.792; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K346",
