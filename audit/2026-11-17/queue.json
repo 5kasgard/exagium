@@ -62299,7 +62299,7 @@
    "id": "K347",
    "title": "Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62321,7 +62321,7 @@
     "experiments/fulltext_yield.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/fulltext_yield.py with a PLAN string: fetch the results section of 20 pinned arXiv ids (a constant list in the file, each a paper with a results table), and pass if at least half yield a non-empty results section. run(fetch=None) calls the results-section function in worker/fulltext.py directly (read that file for its name and signature; do not go through worker/research_job.get, which failed twice before) and takes fetch as an injectable argument so tests need no network. run() returns a JSON-able dict with per-id yield, count fetched, and count with a results section. rule(result) returns {\"verdict\": \"holds\" if yield >= 0.5, \"fails\" if yield < 0.5, \"invalid\" if fewer than 10 ids returned a fetch result (fetch errors, not empty sections), \"why\": ...}. In experiments/test_experiments.py add a test that rule() gives holds, fails, and invalid on three hand-written result dicts, and that run() with a fake fetch returning a results section for 12 of 20 ids gives holds with no network call. Keep the new file under 80 lines.",
+   "next": "Create experiments/fulltext_yield.py with a PLAN string: fetch the results section of 20 pinned arXiv ids (a constant list in the file, each a paper with a results table), and pass if at least half yield a non-empty results section. run(fetch=None) calls the results-section function in worker/fulltext.py directly (read that file for its name and signature; do not go through worker/research_job.get, which failed twice before) and takes fetch as an injectable argument so tests need no network. run() returns a JSON-able dict with per-id yield, count fetched, and count with a results section. rule(result) returns {\"verdict\": \"holds\" if yield >= 0.5, \"fails\" if yield < 0.5, \"invalid\" if fewer than 10 ids returned a fetch result (fetch errors, not empty sections), \"why\": ...}. In experiments/test_experiments.py add a test that rule() gives holds, fails, and invalid on three hand-written result dicts, and that run() with a fake fetch returning a results section for 12 of 20 ids gives holds with no network call. Keep the new file under 80 lines. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P7f",
     "worker/split.py"
@@ -62365,6 +62365,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T19:25:03Z",
+     "worker": "tier-claude-haiku-5-5-run50137587184",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #612 not merged: model verdict: reject; model: The diff calls arxiv_html_url and results_text from worker/fulltext.py without showing that those names and signatures exist, and the test overwrites the module-level FY.PINNED_IDS without restoring it, which leaks state into other tests.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
