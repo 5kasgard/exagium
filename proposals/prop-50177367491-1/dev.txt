@@ -1,0 +1,8 @@
+FAILED: prop-50177367491-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 171, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    dh *= (h_pre > 0).astype(np.float32)
+ValueError: non-broadcastable output operand with shape (64,1,4) doesn't match the broadcast shape (64,64,4)
+
