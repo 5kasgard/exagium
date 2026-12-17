@@ -60828,7 +60828,7 @@
    "id": "K335",
    "title": "aim_kinds.rule returns a {verdict, why} dict; ast test rejects string-returning rules",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T05:54:42Z",
@@ -60857,7 +60857,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T05:54:44Z",
+     "worker": "generator-run49987235902",
+     "result": "decision model p=0.742; controls 0.994/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
