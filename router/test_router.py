@@ -733,5 +733,17 @@ class SlotsSelectorIntegration(unittest.TestCase):
             self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
 
 
+class CallsValue(unittest.TestCase):
+    """Tests for calls_value helper in router/analysis/design_variance.py."""
+
+    def test_zero_calls_is_zero_point_zero(self):
+        from router.analysis.design_variance import calls_value
+        self.assertEqual(calls_value({"calls": 0}), 0.0)
+
+    def test_zero_calls_with_llm_calls_present_is_zero_point_zero(self):
+        from router.analysis.design_variance import calls_value
+        self.assertEqual(calls_value({"calls": 0, "llm_calls": 5}), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
