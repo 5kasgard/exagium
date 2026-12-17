@@ -7,6 +7,73 @@ import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 
 
+VERDICTS = ("holds", "fails", "invalid")
+
+
+def rule_contract_problems(here):
+    """Problems with the {verdict, why} contract of every rule() in here/*.py (not run_one.py or test_*); see K321."""
+    import ast
+    trees, state, out = {}, {}, []
+
+    def tree(name):
+        if name not in trees:
+            path = os.path.join(here, name + ".py")
+            if not os.path.isfile(path):
+                trees[name] = None
+            else:
+                with open(path, encoding="utf-8") as fh: trees[name] = ast.parse(fh.read())
+        return trees[name]
+
+    def ends(body):   # can control fall off the end of this block? (straightforward cases only)
+        if not body: return False
+        last = body[-1]
+        if isinstance(last, (ast.Return, ast.Raise)): return True
+        if isinstance(last, ast.If): return ends(last.body) and ends(last.orelse)
+        return False
+
+    def has_rule(name):
+        t = tree(name)
+        return t is not None and any(isinstance(n, ast.FunctionDef) and n.name == "rule" for n in t.body)
+
+    def check(name, via):
+        if via != name and tree(name) is not None and not has_rule(name):
+            out.append(f"{name}.py: has no rule() (delegated to via {via})")
+        st = state.get(name)
+        if st == "visiting": out.append(f"{name}.py: delegation cycle via {via}"); return
+        if st == "done": return
+        state[name] = "visiting"
+        t = tree(name)
+        if t is None:
+            out.append(f"{name}: delegated module not in experiments/ (via {via})"); state[name] = "done"; return
+        mods = {a.asname or a.name: a.name for n in t.body if isinstance(n, ast.Import) for a in n.names}
+        rules = [n for n in t.body if isinstance(n, ast.FunctionDef) and n.name == "rule"]
+        for f in rules:
+            if not ends(f.body): out.append(f"{name}.py:{f.lineno}: rule() can end without returning")
+            for r in [n for n in ast.walk(f) if isinstance(n, ast.Return)]:
+                v = r.value
+                if isinstance(v, ast.Dict) and all(isinstance(k, ast.Constant) for k in v.keys):
+                    d = {k.value: x for k, x in zip(v.keys, v.values)}
+                    if "verdict" not in d or "why" not in d:
+                        out.append(f"{name}.py:{r.lineno}: dict lacks 'verdict' or 'why'")
+                    elif isinstance(d["verdict"], ast.Constant) and d["verdict"].value not in VERDICTS:
+                        out.append(f"{name}.py:{r.lineno}: verdict {d['verdict'].value!r} not in {VERDICTS}")
+                    elif isinstance(d["why"], ast.Constant) and not isinstance(d["why"].value, str):
+                        out.append(f"{name}.py:{r.lineno}: 'why' is not a str")
+                elif (isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and v.func.attr == "rule"
+                        and isinstance(v.func.value, ast.Name) and v.func.value.id in mods):
+                    check(mods[v.func.value.id], name)
+                else:
+                    out.append(f"{name}.py:{r.lineno}: returns something other than a verdict dict or a delegation")
+        state[name] = "done"
+
+    for p in sorted(glob.glob(os.path.join(here, "*.py"))):
+        n = os.path.basename(p)[:-3]
+        if n != "run_one" and not n.startswith("test_"):
+            check(n, n)
+    return out
+
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
@@ -17,40 +84,40 @@ class Contract(unittest.TestCase):
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
     def test_every_rule_returns_a_verdict_dict(self):
-        # K321: experiments/run_one.py accepts only {verdict, why} from rule(). Every return in a rule() is a dict literal
-        # with a 'verdict' key, or a delegation `return M.rule(...)` to an imported experiments module whose rule passes
-        # the same check (resolved, not assumed: gpt's review of K321, 2026-12-17).
-        import ast
-        here = os.path.dirname(os.path.abspath(__file__))
-        def imports(tree):
-            out = {}
-            for n in ast.walk(tree):
-                if isinstance(n, ast.Import):
-                    for a in n.names: out[a.asname or a.name] = a.name
-            return out
-        def bad(name, seen):
-            if name in seen: return []
-            seen.add(name)
-            path = os.path.join(here, name + ".py")
-            if not os.path.isfile(path): return [f"{name}: delegated module not in experiments/"]
-            with open(path, encoding="utf-8") as fh: tree = ast.parse(fh.read())
-            mods, out = imports(tree), []
-            for f in [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "rule"]:
-                for r in [n for n in ast.walk(f) if isinstance(n, ast.Return)]:
-                    v = r.value
-                    if isinstance(v, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "verdict" for k in v.keys):
-                        continue
-                    if (isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and v.func.attr == "rule"
-                            and isinstance(v.func.value, ast.Name) and v.func.value.id in mods):
-                        out += bad(mods[v.func.value.id], seen); continue
-                    out.append(f"{name}.py:{r.lineno}")
-            return out
-        problems = []
-        for p in sorted(glob.glob(os.path.join(here, "*.py"))):
-            n = os.path.basename(p)[:-3]
-            if n == "run_one" or n.startswith("test_"): continue
-            problems += bad(n, set())
-        self.assertEqual(problems, [], "rule() must return {'verdict': ..., 'why': ...} (or delegate to a rule that does)")
+        # K321: experiments/run_one.py accepts only {verdict, why} from rule(). A targeted regression guard, not a proof:
+        # literal dicts must carry 'verdict' (holds|fails|invalid when literal) and 'why' (a str when literal); a
+        # `return M.rule(...)` must resolve to a top-level-imported experiments module whose rule passes the same check;
+        # cycles, missing rules and a rule that can fall off its end are reported. run_one.py stays the runtime authority.
+        # (gpt's reviews of K321, 2026-12-17.)
+        # Known violations found by this check on 2026-12-17, each to be filed as its own item (their verdict mapping
+        # is a decision for that experiment, not K321's). Exact match, so a fix must also remove its entry.
+        known = {"anomaly_scale.py", "packaging_count.py"}
+        problems = rule_contract_problems(HERE)
+        self.assertEqual(sorted(p for p in problems if p.split(":")[0] not in known), [])
+        self.assertEqual({p.split(":")[0] for p in problems}, known, "a known violation was fixed: remove it from known")
+
+    def test_rule_contract_catches_known_bad_shapes(self):
+        cases = {
+            "good": "def rule(r):\n    if r: return {'verdict': 'holds', 'why': 'x'}\n    return {'verdict': 'invalid', 'why': 'y'}\n",
+            "deleg_ok": "import good as G\ndef rule(r):\n    return G.rule(r)\n",
+            "cyc_a": "import cyc_b as B\ndef rule(r):\n    return B.rule(r)\n",
+            "cyc_b": "import cyc_a as A\ndef rule(r):\n    return A.rule(r)\n",
+            "norule": "X = 1\n",
+            "to_norule": "import norule as N\ndef rule(r):\n    return N.rule(r)\n",
+            "bare": "def rule(r):\n    return 'holds'\n",
+            "garbage": "def rule(r):\n    return {'verdict': 'garbage', 'why': 'x'}\n",
+            "no_why": "def rule(r):\n    return {'verdict': 'holds'}\n",
+            "why_int": "def rule(r):\n    return {'verdict': 'holds', 'why': 42}\n",
+            "falls_off": "def rule(r):\n    if r:\n        return {'verdict': 'holds', 'why': 'x'}\n",
+        }
+        with tempfile.TemporaryDirectory() as d:
+            for n, src in cases.items():
+                with open(os.path.join(d, n + ".py"), "w", encoding="utf-8") as fh: fh.write(src)
+            got = "\n".join(rule_contract_problems(d))
+        for n in ("cyc_a", "cyc_b", "to_norule", "bare", "garbage", "no_why", "why_int", "falls_off"):
+            self.assertIn(n, got, f"{n} should be reported")
+        for n in ("good", "deleg_ok"):
+            self.assertNotIn(n + ".py", got, f"{n} should pass")
 
     def test_aim_kinds_run_and_rule(self):
         kinds = aim_kinds.run()
