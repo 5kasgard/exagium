@@ -57812,7 +57812,7 @@
    "id": "K307",
    "title": "K116c: zero-baseline readers must not qualify (test first, then guard in reader_bake.py)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-16T14:46:46Z",
@@ -57937,6 +57937,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T04:25:49Z",
+     "worker": "drain-script-run49975471625",
+     "result": "closed by rule: failed sub-item of K116 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
