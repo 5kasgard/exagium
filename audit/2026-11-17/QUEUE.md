@@ -183,11 +183,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R170 | B3 |  | minor | high | test | In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul | Worker job (research): literature card for K351. Why: Published definitions of validity and front/threshold hits guide the PLAN wording and the exact hit-counting logic used by blocks(). | queue K351; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -315,7 +313,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K353 | B3 |  | minor | medium | fix | Pure README proposer-row renderer from the deduped proposer board, with a test | In worker/proposer_board.py, add one pure function readme_proposer_row(board) that takes the board counts K300 already produces (proposals, valid, valid rate with Wilson 95% interval, beat label-linear, free calls per valid, first-20 KEEP count, after dedupe by train.py+infer.c hash) and returns the README proposer table row text in the exact format of README.md line 111, with no file I/O. In worker/test_worker.py, add a test class ProposerReadmeRow with a fixture board of 245 proposals, 156 valid, 44 beat label-linear, and duplicate designs that the dedupe removes. Assert the rendered row contains '245 proposals', '156 valid', '44 beat label-linear' and does not contain the stale '104 proposals' or '66 valid'. The test must fail before the function exists (ImportError or AttributeError counts) and pass after. Run python3 -m unittest worker/test_worker.py and confirm it is green. Do not edit README.md in this sub-item. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue G21; worker/split.py |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (9)
+## Escalated (a check failed; the next tier takes it) (10)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -326,6 +324,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K313 | B3 |  | minor | high | test | Run experiment aim_scores (P42) | Runs experiments/aim_scores.py once K312 lands; its own rule decides. | queue K312; experiments/README.md |
 | K346 | B3 |  | minor | high | test | Run experiment p20e_lanes_test (P20e) | Runs experiments/p20e_lanes_test.py once K345 lands; its own rule decides. | queue K345; experiments/README.md |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
+| R170 | B3 |  | minor | high | test | In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul | Worker job (research): literature card for K351. Why: Published definitions of validity and front/threshold hits guide the PLAN wording and the exact hit-counting logic used by blocks(). | queue K351; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 | R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
 

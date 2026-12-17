@@ -62932,7 +62932,7 @@
    "id": "R170",
    "title": "In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K351",
    "generated_at": "2026-12-17T19:56:22Z",
@@ -62976,16 +62976,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50145238550",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50145238550",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 2, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-50145238550",
+     "at": "2026-12-17T20:08:10Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "b606de23f180b563",
-   "work_types_at": "2026-12-17T19:56:38Z",
-   "claimed_by": "worker-50145238550",
-   "claimed_at": "2026-12-17T20:03:13Z",
-   "lease_until": "2026-12-17T22:03:13Z"
+   "work_types_at": "2026-12-17T19:56:38Z"
   }
  ],
  "batches": [
