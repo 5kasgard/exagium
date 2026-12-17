@@ -58565,7 +58565,7 @@
    "id": "K314",
    "title": "P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58667,6 +58667,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/49981637244",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49981637244",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-49981637244",
+     "at": "2026-12-17T05:18:34Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -58675,10 +58691,7 @@
     "code_change": 0.596
    },
    "work_types_key": "1c18dfd2380547e8",
-   "work_types_at": "2026-12-17T04:58:35Z",
-   "claimed_by": "worker-49981637244",
-   "claimed_at": "2026-12-17T05:12:04Z",
-   "lease_until": "2026-12-17T07:12:04Z"
+   "work_types_at": "2026-12-17T04:58:35Z"
   },
   {
    "id": "K315",
