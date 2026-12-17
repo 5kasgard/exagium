@@ -62681,7 +62681,7 @@
    "id": "K351",
    "title": "Create experiments/proposer_stall.py with PLAN, run() and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T19:07:54Z",
@@ -62702,7 +62702,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py with a PLAN string saying what is measured (proposer results in run order: whether each proposal is valid, and whether it is a front hit, meaning it entered the front or beat the fixed bar as runner/proposals/judge.py counts them) and the pass rule in words. Add run(), which loads the committed proposer results with the same reader judge.py uses and returns {\"blocks\": blocks(results)}; it reads JSON only and needs no secrets. Add blocks(results, size=500), a pure function that splits the results, in run order, into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}. Count hits exactly as judge.py does (entered the front or beat the bar). Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (some invalid, hits placed known positions) that checks the block count and each block's n, valid and hits. Do not add rule() yet.",
+   "next": "Create experiments/proposer_stall.py with a PLAN string saying what is measured (proposer results in run order: whether each proposal is valid, and whether it is a front hit, meaning it entered the front or beat the fixed bar as runner/proposals/judge.py counts them) and the pass rule in words. Add run(), which loads the committed proposer results with the same reader judge.py uses and returns {\"blocks\": blocks(results)}; it reads JSON only and needs no secrets. Add blocks(results, size=500), a pure function that splits the results, in run order, into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}. Count hits exactly as judge.py does (entered the front or beat the bar). Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (some invalid, hits placed known positions) that checks the block count and each block's n, valid and hits. Do not add rule() yet. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -62768,6 +62768,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T22:49:15Z",
+     "worker": "tier-claude-haiku-5-5-run50176519528",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
