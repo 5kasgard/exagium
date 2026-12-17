@@ -62307,7 +62307,7 @@
    "id": "K347",
    "title": "Experiment fulltext_yield: how many pinned arXiv papers yield a results section via the fulltext helper",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62414,6 +62414,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T22:58:18Z",
+     "worker": "drain-script-run50177894633",
+     "result": "closed by rule: failed sub-item of P7f (parent live); last: tier (claude-haiku-5-5): PR #615 not merged: model verdict: reject; model: The diff calls results_text(html, 5000) without showing that worker/fulltext.py defines that function or signature, as the item required reading it first, and the ARXIV_IDS list looks like placeholder sequential numbers rather than verified pinned papers with resul",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -62427,7 +62435,7 @@
    "id": "K348",
    "title": "Run experiment fulltext_yield (P7f)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62458,6 +62466,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T22:58:18Z",
+     "worker": "drain-script-run50177894633",
+     "result": "closed by rule: waited on K347, a failed sub-item of P7f closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -62858,7 +62874,7 @@
    "id": "K353",
    "title": "Pure README proposer-row renderer from the deduped proposer board, with a test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-17T19:07:54Z",
@@ -62983,6 +62999,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T22:58:18Z",
+     "worker": "drain-script-run50177894633",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier (claude-haiku-5-5): PR #617 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The row format is not shown to match README.md line 111, the Wilson rate uses `unique` as its denominator without justification, the fixture does not exercise the dedupe ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
