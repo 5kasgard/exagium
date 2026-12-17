@@ -59576,7 +59576,7 @@
    "id": "K327",
    "title": "Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59670,6 +59670,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T04:27:54Z",
+     "worker": "tier-claude-haiku-5-5-run49975708771",
+     "result": "tier (claude-haiku-5-5): PR #596 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: Importing design_variance from test_router.py runs its module-level script body, which reads sys.argv[1] and globs the filesystem, so the test suite will likely fail or have side effects. The diff also adds calls_value and its tests together, so the required failing-then-passing evidence is missing.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
