@@ -62110,7 +62110,7 @@
    "id": "K345",
    "title": "P20e: pre-registered lanes-and-routing test rule (experiment, returns invalid until data exists)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62184,6 +62184,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T18:32:08Z",
+     "worker": "tier-claude-haiku-5-5-run50126904243",
+     "result": "tier (claude-haiku-5-5): PR #610 merged; model: The diff adds only the pre-registered lanes test module and its unit test, both matching the item, with no network, subprocess, eval, secrets, or deletion; the one liberty, reading arm labels from ledger/arms.json, is a reasonable reading of \"the arm labels\" and the test logic checks out.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
