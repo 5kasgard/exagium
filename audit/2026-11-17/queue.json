@@ -59392,7 +59392,7 @@
    "id": "K327",
    "title": "Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59409,7 +59409,7 @@
     "router/analysis/design_variance.py",
     "router/test_router.py"
    ],
-   "next": "First add to the CallsValue class in router/test_router.py: `calls_value({\"calls\": 0}) == 0.0`, and `calls_value({\"calls\": 0, \"llm_calls\": 5}) == 0.0`, and check it fails on the current code. Then fix calls_value in router/analysis/design_variance.py: iterate over (\"calls\", \"llm_calls\", \"actions\") and return float of the first value that is `is not None`, else None. This matters because the current `or` chain falls through a 0 to the next key, so the proposed `is not None` change alone would not keep a zero when llm_calls is absent. Then confirm the whole test_router.py passes.",
+   "next": "First add to the CallsValue class in router/test_router.py: `calls_value({\"calls\": 0}) == 0.0`, and `calls_value({\"calls\": 0, \"llm_calls\": 5}) == 0.0`, and check it fails on the current code. Then fix calls_value in router/analysis/design_variance.py: iterate over (\"calls\", \"llm_calls\", \"actions\") and return float of the first value that is `is not None`, else None. This matters because the current `or` chain falls through a 0 to the next key, so the proposed `is not None` change alone would not keep a zero when llm_calls is absent. Then confirm the whole test_router.py passes. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G9",
     "worker/split.py"
@@ -59453,6 +59453,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T03:43:37Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #594 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: Importing `calls_value` from `router.analysis.design_variance` runs that module's top-level script code, which reads `sys.argv[1]` and globs the filesystem, so ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
