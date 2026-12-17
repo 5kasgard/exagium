@@ -141,10 +141,17 @@ const hook = async (url, payload, fetchImpl, env = null, kind = "post") => {
   let status = 0, detail = "";
   try {
     const u = new URL(url); u.searchParams.set("wait", "true");
-    const res = await fetchImpl(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) });
+    const res = await fetchImpl(u.toString(), { method: "POST", redirect: "manual", signal: AbortSignal.timeout(5000),
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) });
     status = res.status;
-    if (!res.ok) detail = `${(await res.text().catch(() => "")).slice(0, 200)} retry-after=${res.headers.get("retry-after") || ""} cf-ray=${res.headers.get("cf-ray") || ""}`;
-  } catch (e) { detail = `${e.name}: ${e.message}`.slice(0, 200); }
+    if (!res.ok) {
+      // allowlisted fields only, never raw text (it could echo the URL or token): Discord's numeric error code,
+      // its global flag, retry-after, and cf-ray (gpt's review of #619)
+      let j = {}; try { j = JSON.parse(await res.text()); } catch { /* not json */ }
+      const num = (v) => (Number.isFinite(Number(v)) ? String(Number(v)) : "");
+      detail = `code=${num(j.code)} global=${j.global === true} retry-after=${num(res.headers.get("retry-after"))} cf-ray=${String(res.headers.get("cf-ray") || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40)}`;
+    }
+  } catch (e) { detail = `error=${String(e && e.name || "Error").replace(/[^A-Za-z]/g, "").slice(0, 40)}`; }
   if (env && env.DB) {
     try {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS hook_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, status INTEGER NOT NULL, detail TEXT)").run();
@@ -208,8 +215,9 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
     .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending").first();
   const msg = parse(r);
-  await notify(env, msg, fetchImpl, th.subject);
+  // the wake goes first: Discord is best effort and must not delay it (gpt's review of #619); both are bounded by timeouts
   try { await wake(env, msg, th.subject, fetchImpl); } catch { /* a wake never fails a send; wakes records what happened */ }
+  try { await notify(env, msg, fetchImpl, th.subject); } catch { /* best effort; hook_log records the outcome */ }
   try { if (msg.sender === (env.WAKE_AGENT || "claude")) await reconcileWakes(env, tid); } catch { /* the cron repairs it */ }
   return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
 }

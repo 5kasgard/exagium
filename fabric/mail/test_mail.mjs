@@ -447,8 +447,25 @@ await test("hook_log: every Discord post's outcome is recorded, never the URL", 
   await send("one"); mode = "429"; await send("two"); mode = "throw"; await send("three");
   const rows = e.DB.raw.prepare("SELECT kind, status, detail FROM hook_log ORDER BY id").all();
   assert.deepEqual(rows.map((r) => [r.kind, r.status]), [["feed", 200], ["feed", 429], ["feed", 0]]);
-  assert.match(rows[1].detail, /rate limited.*retry-after=2/); assert.match(rows[2].detail, /TypeError: fetch failed/);
+  assert.match(rows[1].detail, /^code= global=false retry-after=2 cf-ray=$/); assert.equal(rows[2].detail, "error=TypeError");
   assert.ok(!JSON.stringify(rows).includes("SECRETPART"));
+  // a provider error or exception that echoes the URL or token never reaches the log
+  mode = "echo";
+  const f2 = async (u, init) => {
+    if (String(u).startsWith("https://discord")) return new Response(JSON.stringify({ message: `bad webhook ${u}`, code: 10015 }), { status: 404 });
+    return fetchStub(u, init);
+  };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "four" }) }), e, f2);
+  const f3 = async (u, init) => { if (String(u).startsWith("https://discord")) throw new Error(`connect failed ${u}`); return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "five" }) }), e, f3);
+  const all = e.DB.raw.prepare("SELECT status, detail FROM hook_log ORDER BY id").all();
+  assert.equal(all[3].status, 404); assert.match(all[3].detail, /^code=10015 /); assert.equal(all[4].detail, "error=Error");
+  assert.ok(!JSON.stringify(all).includes("SECRETPART") && !JSON.stringify(all).includes("discord.example"));
+  // redirect is not followed and a timeout is set
+  let seenInit;
+  const f4 = async (u, init) => { if (String(u).startsWith("https://discord")) { seenInit = init; return new Response("{}"); } return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "six" }) }), e, f4);
+  assert.equal(seenInit.redirect, "manual"); assert.ok(seenInit.signal);
 });
 
 console.log(`${n} tests passed`);
