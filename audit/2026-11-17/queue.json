@@ -57386,7 +57386,7 @@
    "id": "K303",
    "title": "K110b: make meter.py catch TimeoutExpired and exit 3",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57403,7 +57403,7 @@
     "transfer/meter.py",
     "transfer/test_fetch.py"
    ],
-   "next": "In transfer/meter.py, catch subprocess.TimeoutExpired around the measured call at about line 111 and exit with code 3, using the same message path the existing timeout handling uses. Keep the change as small as possible. The test added in K110a must now PASS, and every existing test in transfer/test_fetch.py and worker/test_worker.py must still pass (run python3 -m unittest transfer/test_fetch.py and python3 -m unittest worker/test_worker.py).",
+   "next": "In transfer/meter.py, catch subprocess.TimeoutExpired around the measured call at about line 111 and exit with code 3, using the same message path the existing timeout handling uses. Keep the change as small as possible. The test added in K110a must now PASS, and every existing test in transfer/test_fetch.py and worker/test_worker.py must still pass (run python3 -m unittest transfer/test_fetch.py and python3 -m unittest worker/test_worker.py). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K110",
     "worker/split.py"
@@ -57474,6 +57474,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T00:36:05Z",
+     "worker": "tier-claude-haiku-5-5-run49942631646",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
