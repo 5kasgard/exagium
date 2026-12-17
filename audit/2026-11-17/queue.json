@@ -61758,7 +61758,7 @@
    "id": "K344",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T16:39:55Z",
@@ -61786,7 +61786,17 @@
     "analysis": 0.555
    },
    "work_types_key": "a5975831fb927962",
-   "work_types_at": "2026-12-17T16:40:03Z"
+   "work_types_at": "2026-12-17T16:40:03Z",
+   "runs": [
+    {
+     "at": "2026-12-17T17:04:06Z",
+     "worker": "generator-run50108663704",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
