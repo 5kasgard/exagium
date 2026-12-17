@@ -1868,6 +1868,32 @@ class TestPoolRedundancy(unittest.TestCase):
         self.assertEqual(P.rule({"pools": {}, "clean_stop": {}})["verdict"], "invalid")
 
 
+class TestFulltextYield(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import fulltext_yield as F
+        # holds: 12/20 = 0.6
+        self.assertEqual(F.rule({"fetched": 20, "with_results": 12})["verdict"], "holds")
+        # fails: 8/20 = 0.4
+        self.assertEqual(F.rule({"fetched": 20, "with_results": 8})["verdict"], "fails")
+        # invalid: fewer than 10 fetched
+        self.assertEqual(F.rule({"fetched": 9, "with_results": 9})["verdict"], "invalid")
+        # invalid: error in result
+        self.assertEqual(F.rule({"error": "boom"})["verdict"], "invalid")
+
+    def test_run_offline_holds(self):
+        import fulltext_yield as F
+        # fake fetch: return HTML with a results heading for first 12 ids, empty for rest
+        def fake_fetch(aid):
+            idx = F.ARXIV_IDS.index(aid)
+            if idx < 12:
+                return "<h2>Results</h2><p>Some data</p>"
+            return "<h1>Introduction</h1><p>No results here</p>"
+        res = F.run(fetch=fake_fetch)
+        self.assertEqual(res["fetched"], 20)
+        self.assertEqual(res["with_results"], 12)
+        self.assertEqual(F.rule(res)["verdict"], "holds")
+
+
 class TestAimScores(unittest.TestCase):
     def test_rule_verdicts(self):
         import aim_scores as S
