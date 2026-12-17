@@ -62932,18 +62932,18 @@
    "id": "R170",
    "title": "In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K351",
    "generated_at": "2026-12-17T19:56:22Z",
    "research": {
-    "question": "In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered results?",
+    "question": "How do published LLM-agent search studies define and count the first candidate that passes a fixed score threshold (time-to-first-hit or first-success metrics)?",
     "queries": [
-     "ordered proposal evaluation validity front hit counting",
-     "proposer result valid front hit beat fixed bar judge",
-     "streaming proposal validation threshold hit measurement",
-     "consecutive blocks valid hits evaluation methodology",
-     "fixed bar front runner proposal judging GitHub"
+     "time to first hit LLM agent search",
+     "first success threshold candidate evaluation metric",
+     "sequential candidate generation fixed threshold success rate",
+     "LLM proposal search first valid solution count",
+     "hit rate threshold ordered candidates evaluation"
     ]
    },
    "touches": [
@@ -62992,13 +62992,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T22:48:31Z",
+     "worker": "tier-claude-haiku-5-5-run50176519528",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The two sources read were off-topic (auto-research training recipes and streaming video audits), so the original wording about proposal validity and front hits needs a narrower, more standard framing that published search-metric work can actually answer.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "b606de23f180b563",
-   "work_types_at": "2026-12-17T19:56:38Z"
+   "work_types_at": "2026-12-17T19:56:38Z",
+   "research_history": [
+    {
+     "question": "In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered results?",
+     "queries": [
+      "ordered proposal evaluation validity front hit counting",
+      "proposer result valid front hit beat fixed bar judge",
+      "streaming proposal validation threshold hit measurement",
+      "consecutive blocks valid hits evaluation methodology",
+      "fixed bar front runner proposal judging GitHub"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
