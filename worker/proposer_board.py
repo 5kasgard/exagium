@@ -1,0 +1,36 @@
+"""Pure proposer-board counts with design dedupe by hash.
+python3 -m unittest worker/test_worker.py
+"""
+import hashlib
+
+
+def design_key(train_bytes: bytes, infer_bytes: bytes) -> str:
+    """Return sha256 hex of train_bytes and infer_bytes joined with a separator."""
+    h = hashlib.sha256()
+    h.update(train_bytes)
+    h.update(b"|")
+    h.update(infer_bytes)
+    return h.hexdigest()
+
+
+def board(designs: list[dict]) -> dict:
+    """Deduplicate designs by design_key and return counts.
+
+    Each design dict has keys: 'train' (bytes), 'infer' (bytes), 'valid' (bool), 'beat_label_linear' (bool).
+    Returns: {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs,
+              'beat_label_linear': unique designs that beat it}.
+    """
+    seen = {}
+    for d in designs:
+        key = design_key(d["train"], d["infer"])
+        if key not in seen:
+            seen[key] = d
+    unique_designs = list(seen.values())
+    valid_unique = [d for d in unique_designs if d["valid"]]
+    beat_linear = [d for d in valid_unique if d["beat_label_linear"]]
+    return {
+        "proposals": len(designs),
+        "unique": len(unique_designs),
+        "valid": len(valid_unique),
+        "beat_label_linear": len(beat_linear),
+    }
