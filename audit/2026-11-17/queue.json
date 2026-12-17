@@ -57602,7 +57602,7 @@
    "id": "K305",
    "title": "Q93 evidence experiment: workflow triggers and code references, no secrets",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57624,7 +57624,7 @@
     "experiments/workflow_refs.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/workflow_refs.py (under 80 lines) with PLAN: for each .github/workflows/*.yml in the repo, record its file name, its name: field, its on: triggers (push, pull_request, schedule, workflow_dispatch, workflow_call), and the number of references to it in code files (.py, .toml, fabric/act/discord.js dispatch lists, other workflows) found by a plain text search that excludes the workflow file itself. Run() resolves paths from the repo root via __file__, uses only the standard library, and returns {\"workflows\": [{\"file\", \"name\", \"triggers\", \"refs\": [paths]}]}. No gh api, no tokens, so it runs with no secrets. rule(result) returns \"holds\" when exactly 54 workflows are listed, every row has at least one trigger, and the deploy-named files (*-deploy.yml) each have refs as recorded or are listed as having none; \"invalid\" when the workflow directory cannot be read; otherwise \"fails\" with the count. Add to experiments/test_experiments.py one test that calls rule() on a hand-made result of two rows (one with refs, one without) and checks the verdict is \"holds\" when the count is 2 and \"fails\" when it is not 54. Last-run age stays out of this sub-item; it is a separate step that needs gh api.",
+   "next": "Create experiments/workflow_refs.py (under 80 lines) with PLAN: for each .github/workflows/*.yml in the repo, record its file name, its name: field, its on: triggers (push, pull_request, schedule, workflow_dispatch, workflow_call), and the number of references to it in code files (.py, .toml, fabric/act/discord.js dispatch lists, other workflows) found by a plain text search that excludes the workflow file itself. Run() resolves paths from the repo root via __file__, uses only the standard library, and returns {\"workflows\": [{\"file\", \"name\", \"triggers\", \"refs\": [paths]}]}. No gh api, no tokens, so it runs with no secrets. rule(result) returns \"holds\" when exactly 54 workflows are listed, every row has at least one trigger, and the deploy-named files (*-deploy.yml) each have refs as recorded or are listed as having none; \"invalid\" when the workflow directory cannot be read; otherwise \"fails\" with the count. Add to experiments/test_experiments.py one test that calls rule() on a hand-made result of two rows (one with refs, one without) and checks the verdict is \"holds\" when the count is 2 and \"fails\" when it is not 54. Last-run age stays out of this sub-item; it is a separate step that needs gh api. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q93",
     "worker/split.py"
@@ -57697,6 +57697,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T03:43:40Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
