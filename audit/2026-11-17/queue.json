@@ -59372,7 +59372,7 @@
    "id": "R166",
    "title": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K327",
    "generated_at": "2026-12-17T00:44:59Z",
@@ -59398,7 +59398,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T00:45:01Z",
+     "worker": "generator-run49944048309",
+     "result": "decision model p=0.892; controls 0.982/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
