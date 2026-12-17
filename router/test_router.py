@@ -572,6 +572,41 @@ class WorkerCardPreCallGuard(unittest.TestCase):
         self.assertEqual(sent, [])
 
 
+class DecisionsBatchShape(unittest.TestCase):
+    """Batch mode reads p_yes through the same shape-tolerant walker as per-item mode (queue K280)."""
+    def test_batch_reads_p_yes_through_walker(self):
+        import decisions_probe, tempfile, urllib.request
+
+        class FakeResp:
+            status = 200
+            def __init__(self, body): self.body = body
+            def read(self): return self.body
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        answers = {"I01": {"probability": 0.9}, "I02": {"probability": 0.2}, "I03": {"unknown": 0.7}}
+        body = json.dumps({"answers": answers}).encode()
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "p.md")
+            with open(md, "w") as f:
+                f.write("### I01\nchange one\n### I02\nchange two\n### I03\nchange three\n")
+            out = os.path.join(d, "out.json")
+            with mock.patch.object(urllib.request, "urlopen", lambda req, timeout=None: FakeResp(body)), \
+                    mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                decisions_probe.main("m", md, out, "batch")
+            with open(out) as f:
+                res = {r["id"]: r for r in json.load(f)["results"]}
+        self.assertEqual(res["I01"]["p_yes"], 0.9)
+        self.assertEqual(res["I02"]["p_yes"], 0.2)
+        for iid in ("I01", "I02"):
+            self.assertIsNotNone(res[iid]["p_yes"])
+            self.assertEqual(res[iid]["status"], 200)
+        # no recognised probability key: p_yes None, parse failure visible in raw
+        self.assertIsNone(res["I03"]["p_yes"])
+        self.assertIsNone(res["I03"]["verdict"])
+        self.assertIn("unknown", res["I03"]["raw"])
+
+
 class SlotsPaidReservation(unittest.TestCase):
     """2026-12-16: Haiku joins the coder chain, used only when the run reserved Anthropic calls and has the key."""
     HAIKU = ("anthropic", "claude-haiku-5-5")
