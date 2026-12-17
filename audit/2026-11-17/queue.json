@@ -58411,7 +58411,7 @@
    "id": "K312",
    "title": "P42 step 2 (measurement): script-score the seeded and named kinds on evaluability, our record, and card cost",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58515,6 +58515,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T05:48:08Z",
+     "worker": "tier-claude-haiku-5-5-run49986434692",
+     "result": "tier (claude-haiku-5-5): PR #597 merged; model: The diff creates experiments/aim_scores.py with run() and rule() matching the item's verdict logic, adds one test for the missing-(d) and complete-fixture cases, and adds no network, secrets, deletion, subprocess, or eval; the unverified beat_count and aim_kinds.run() dependencies are the main residual risk.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
