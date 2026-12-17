@@ -53294,7 +53294,7 @@
    "id": "K258",
    "title": "Q86 step 3: count whether the splitter produced the pieces of the 54 resplit items",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53420,6 +53420,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of Q86 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -53434,7 +53442,7 @@
    "id": "K259",
    "title": "Run experiment resplit_tried (Q86)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-16T04:11:07Z",
@@ -53465,6 +53473,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K258, a failed sub-item of Q86 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -54145,7 +54161,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P26",
    "generated_at": "2026-12-16T09:54:49Z",
@@ -54250,6 +54266,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of P26 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -54262,7 +54286,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P26",
    "generated_at": "2026-12-16T09:54:49Z",
@@ -54303,10 +54327,20 @@
     "code_change": 0.989
    },
    "work_types_key": "461b948d55fbef17",
-   "work_types_at": "2026-12-16T10:45:18Z"
+   "work_types_at": "2026-12-16T10:45:18Z",
+   "runs": [
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K267, a failed sub-item of P26 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P20",
    "generated_at": "2026-12-16T09:56:12Z",
@@ -54454,6 +54488,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of P20 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -54464,7 +54506,7 @@
    "work_types_at": "2026-12-16T12:31:43Z"
   },
   {
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P20",
    "generated_at": "2026-12-16T09:56:12Z",
@@ -54494,7 +54536,17 @@
     "analysis": 0.72
    },
    "work_types_key": "2c01b11107e151d6",
-   "work_types_at": "2026-12-16T10:45:18Z"
+   "work_types_at": "2026-12-16T10:45:18Z",
+   "runs": [
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K269, a failed sub-item of P20 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "id": "R161",
@@ -54647,7 +54699,7 @@
    "id": "K271",
    "title": "P20e: pre-registered lanes-and-routing test harness (experiment)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54797,6 +54849,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of P20e (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -54811,7 +54871,7 @@
    "id": "K272",
    "title": "Run experiment p20e_lanes_test (P20e)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54842,6 +54902,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K271, a failed sub-item of P20e closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -57765,7 +57833,7 @@
    "id": "K305",
    "title": "Q93 evidence experiment: workflow triggers and code references, no secrets",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57923,6 +57991,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -57930,7 +58006,7 @@
    "id": "K306",
    "title": "Run experiment workflow_refs (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-16T13:06:47Z",
@@ -57968,6 +58044,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K305, a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
@@ -58120,7 +58204,7 @@
    "id": "K308",
    "title": "Create experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58246,6 +58330,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of K260 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -58260,7 +58352,7 @@
    "id": "K309",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58291,6 +58383,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K308, a failed sub-item of K260 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -58637,7 +58737,7 @@
    "id": "K314",
    "title": "P42 step 3: apply the fixed grow/prune rule to the scored kinds as an experiment",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58763,6 +58863,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of P42 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -58777,7 +58885,7 @@
    "id": "K315",
    "title": "Run experiment aim_grow (P42)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58808,6 +58916,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K314, a failed sub-item of P42 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -59137,7 +59253,7 @@
    "id": "K319",
    "title": "Experiment: how many top arXiv sources yield a results section",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-16T22:04:23Z",
@@ -59274,6 +59390,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of P7f (parent live); last: tier (claude-haiku-5-5): PR #588 not merged: model verdict: reject; model: The run fetches pages through research_job.get instead of the fetch helper in worker/fulltext.py that the item specifies, and that module may add network access or credentials the item did not ask for.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -59288,7 +59412,7 @@
    "id": "K320",
    "title": "Run experiment fulltext_yield (P7f)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-16T22:04:23Z",
@@ -59319,6 +59443,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K319, a failed sub-item of P7f closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -59661,7 +59793,7 @@
    "id": "K324",
    "title": "Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59765,6 +59897,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of P7f (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -59778,7 +59918,7 @@
    "id": "K325",
    "title": "Run experiment fulltext_yield (P7f)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59809,6 +59949,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K324, a failed sub-item of P7f closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -60705,7 +60853,7 @@
    "id": "K333",
    "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:48:09Z",
@@ -60855,6 +61003,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: failed sub-item of K260 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -60868,7 +61024,7 @@
    "id": "K334",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:48:09Z",
@@ -60899,6 +61055,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T17:39:48Z",
+     "worker": "drain-script-run50116248902",
+     "result": "closed by rule: waited on K333, a failed sub-item of K260 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
