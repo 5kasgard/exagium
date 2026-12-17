@@ -67,6 +67,14 @@ class MeterTimeout(unittest.TestCase):
         self.assertIn("timeout", calls[0])
         self.assertEqual(calls[0]["timeout"], meter.TIMEOUT_S)
 
+    def test_wall_ns_timeout_expired_exits_3(self):
+        def fake_run(*args, **kwargs):
+            raise meter.subprocess.TimeoutExpired(cmd=args[0], timeout=meter.TIMEOUT_S)
+        with mock.patch.object(meter.subprocess, "run", fake_run):
+            with self.assertRaises(SystemExit) as cm:
+                meter.wall_ns("prog", "w", "x", 0, 0)
+        self.assertEqual(cm.exception.code, 3)
+
 
 if __name__ == "__main__":
     unittest.main()

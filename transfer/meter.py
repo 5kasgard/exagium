@@ -33,8 +33,12 @@ def ir(prog, w, x, n):
 
 def wall_ns(prog, w, x, n, cpu):
     t0 = time.perf_counter_ns()
-    r = subprocess.run([prog, w, x, str(n)], stdout=subprocess.DEVNULL,
-                       preexec_fn=lambda: os.sched_setaffinity(0, {cpu}), timeout=TIMEOUT_S)
+    try:
+        r = subprocess.run([prog, w, x, str(n)], stdout=subprocess.DEVNULL,
+                           preexec_fn=lambda: os.sched_setaffinity(0, {cpu}), timeout=TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        print("FAILURE", f"{prog} {w} timed out after {TIMEOUT_S}s")
+        sys.exit(3)
     t1 = time.perf_counter_ns()
     if r.returncode:
         raise RuntimeError(f"{prog} {w} exited {r.returncode}")
