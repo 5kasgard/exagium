@@ -61552,7 +61552,7 @@
    "id": "K342",
    "title": "Canary 3: grade E1-E5 by key tokens, not fixed line numbers or exact strings",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61579,7 +61579,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T16:15:25Z",
+     "worker": "generator-run50098046568",
+     "result": "decision model p=0.726; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
