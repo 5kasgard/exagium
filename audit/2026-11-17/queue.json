@@ -58360,7 +58360,7 @@
    "id": "K312",
    "title": "P42 step 2 (measurement): script-score the seeded and named kinds on evaluability, our record, and card cost",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58439,6 +58439,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/597",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/49975716237",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-49975716237",
+     "at": "2026-12-17T04:36:00Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -58447,10 +58464,7 @@
     "analysis": 0.461
    },
    "work_types_key": "c974f38829829fab",
-   "work_types_at": "2026-12-16T18:50:26Z",
-   "claimed_by": "worker-49975716237",
-   "claimed_at": "2026-12-17T04:30:01Z",
-   "lease_until": "2026-12-17T06:30:01Z"
+   "work_types_at": "2026-12-16T18:50:26Z"
   },
   {
    "id": "K313",
