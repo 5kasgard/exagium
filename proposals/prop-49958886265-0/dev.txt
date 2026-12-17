@@ -1,0 +1,11 @@
+FAILED: prop-49958886265-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 123, in <module>
+    main()
+  File "/w/train.py", line 99, in main
+    grads = backward(gap, out, grad_logits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 71, in backward
+    grad_out *= (out > 0)
+ValueError: non-broadcastable output operand with shape (64,1,16) doesn't match the broadcast shape (64,60,16)
+
