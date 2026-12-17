@@ -160,6 +160,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K288 | B3 | worker/test_worker.py |
 | Q101 | - | K341 | B3 | worker/test_worker.py |
 | Q101 | - | K342 | B3 | worker/test_worker.py |
+| Q101 | - | K353 | B3 | worker/test_worker.py |
 | P45 | B3 | K347 | B7 | experiments/test_experiments.py |
 | K262 | B3 | K347 | B7 | experiments/test_experiments.py |
 | K265 | B3 | K347 | B7 | experiments/test_experiments.py |
@@ -182,11 +183,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K351 | B3 | 1 | minor | high | fix | Create experiments/proposer_stall.py with PLAN, run() and pure blocks(results, size=500) | Create experiments/proposer_stall.py with a PLAN string saying what is measured (proposer results in run order: whether each proposal is valid, and whether it is a front hit, meaning it entered the front or beat the fixed bar as runner/proposals/judge.py counts them) and the pass rule in words. Add run(), which loads the committed proposer results with the same reader judge.py uses and returns {"blocks": blocks(results)}; it reads JSON only and needs no secrets. Add blocks(results, size=500), a pure function that splits the results, in run order, into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}. Count hits exactly as judge.py does (entered the front or beat the bar). Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (some invalid, hits placed known positions) that checks the block count and each block's n, valid and hits. Do not add rule() yet. | queue K260; worker/split.py |
+| K353 | B3 |  | minor | medium | fix | Pure README proposer-row renderer from the deduped proposer board, with a test | In worker/proposer_board.py, add one pure function readme_proposer_row(board) that takes the board counts K300 already produces (proposals, valid, valid rate with Wilson 95% interval, beat label-linear, free calls per valid, first-20 KEEP count, after dedupe by train.py+infer.c hash) and returns the README proposer table row text in the exact format of README.md line 111, with no file I/O. In worker/test_worker.py, add a test class ProposerReadmeRow with a fixture board of 245 proposals, 156 valid, 44 beat label-linear, and duplicate designs that the dedupe removes. Assert the rendered row contains '245 proposals', '156 valid', '44 beat label-linear' and does not contain the stale '104 proposals' or '66 valid'. The test must fail before the function exists (ImportError or AttributeError counts) and pass after. Run python3 -m unittest worker/test_worker.py and confirm it is green. Do not edit README.md in this sub-item. | queue G21; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -336,12 +338,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K341 | B3 |  | minor | medium | fix | Canary 3: add a token-based line finder (no change to grading yet) | In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K352 | B3 |  | minor | high | test | Run experiment proposer_stall (K260) | Runs experiments/proposer_stall.py once K351 lands; its own rule decides. (blocked by K351) | queue K351; experiments/README.md |
-| K353 | B3 |  | minor | medium | fix | Pure README proposer-row renderer from the deduped proposer board, with a test | In worker/proposer_board.py, add one pure function readme_proposer_row(board) that takes the board counts K300 already produces (proposals, valid, valid rate with Wilson 95% interval, beat label-linear, free calls per valid, first-20 KEEP count, after dedupe by train.py+infer.c hash) and returns the README proposer table row text in the exact format of README.md line 111, with no file I/O. In worker/test_worker.py, add a test class ProposerReadmeRow with a fixture board of 245 proposals, 156 valid, 44 beat label-linear, and duplicate designs that the dedupe removes. Assert the rendered row contains '245 proposals', '156 valid', '44 beat label-linear' and does not contain the stale '104 proposals' or '66 valid'. The test must fail before the function exists (ImportError or AttributeError counts) and pass after. Run python3 -m unittest worker/test_worker.py and confirm it is green. Do not edit README.md in this sub-item. | queue G21; worker/split.py |
 
 ## Parked (64)
 
