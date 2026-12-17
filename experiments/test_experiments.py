@@ -27,11 +27,19 @@ class Contract(unittest.TestCase):
             self.assertIsInstance(k["name"], str)
             self.assertTrue(k["name"].strip())
             self.assertIsInstance(k["evaluable_by_verifier"], bool)
-        self.assertEqual(aim_kinds.rule(kinds), "holds")
-        self.assertEqual(aim_kinds.rule([]), "invalid")
-        self.assertEqual(aim_kinds.rule([{"name": "", "source": "x", "evaluable_by_verifier": True}]), "invalid")
-        self.assertEqual(aim_kinds.rule([{"name": "x", "source": "x", "evaluable_by_verifier": "notbool"}]), "invalid")
-        self.assertEqual(aim_kinds.rule("not a list"), "invalid")
+        self.assertEqual(aim_kinds.rule(kinds)["verdict"], "holds")
+        self.assertEqual(aim_kinds.rule([])["verdict"], "invalid")
+        self.assertEqual(aim_kinds.rule([{"name": "", "source": "x", "evaluable_by_verifier": True}])["verdict"], "invalid")
+        self.assertEqual(aim_kinds.rule([{"name": "x", "source": "x", "evaluable_by_verifier": "notbool"}])["verdict"], "invalid")
+        self.assertEqual(aim_kinds.rule("not a list")["verdict"], "invalid")
+
+    def test_aim_kinds_rule_returns_dict(self):
+        v = aim_kinds.rule(aim_kinds.run())
+        self.assertIsInstance(v, dict)
+        self.assertIn(v["verdict"], ("holds", "fails", "invalid"))
+        self.assertIsInstance(v["why"], str)
+        self.assertTrue(v["why"])
+        self.assertNotIn("\n", v["why"])
 
     def test_minif2f_task_checker_guards(self):
         import importlib.util

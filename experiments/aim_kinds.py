@@ -38,9 +38,12 @@ def run():
 
 def rule(result):
     if not isinstance(result, list) or len(result) < 12:
-        return "invalid"
+        return {"verdict": "invalid", "why": "result not a list or fewer than 12 kinds"}
     for k in result:
-        if not isinstance(k, dict): return "invalid"
-        if not isinstance(k.get("name"), str) or not k["name"].strip(): return "invalid"
-        if not isinstance(k.get("evaluable_by_verifier"), bool): return "invalid"
-    return "holds"
+        if not isinstance(k, dict):
+            return {"verdict": "invalid", "why": "kind entry is not a dict"}
+        if not isinstance(k.get("name"), str) or not k["name"].strip():
+            return {"verdict": "invalid", "why": "kind missing non-empty name"}
+        if not isinstance(k.get("evaluable_by_verifier"), bool):
+            return {"verdict": "invalid", "why": "kind missing boolean evaluable_by_verifier"}
+    return {"verdict": "holds", "why": "all 12+ kinds valid"}
