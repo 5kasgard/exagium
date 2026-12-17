@@ -54933,7 +54933,7 @@
    "id": "K274",
    "title": "Run experiment pool_redundancy (P9)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-16T10:44:54Z",
@@ -54972,6 +54972,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-17T04:25:23Z",
+     "worker": "expiry",
+     "result": "no experiment result within 8 h",
+     "outcome": "lost",
+     "from": "scheduled",
+     "to": "open"
     }
    ],
    "work_types": {
