@@ -1,0 +1,9 @@
+FAILED: prop-50169777089-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    grad_W_conv[f] = (col.transpose(0, 2, 1) @ grad_conv[:, :, f]).sum(axis=0)
+                      ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 64 is different from 62)
+
