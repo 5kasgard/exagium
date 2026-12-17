@@ -339,6 +339,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K341 | B3 |  | minor | medium | fix | Canary 3: add a token-based line finder (no change to grading yet) | In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R170 | B3 |  | minor | high | test | In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul | Worker job (research): literature card for K351. Why: Published definitions of validity and front/threshold hits guide the PLAN wording and the exact hit-counting logic used by blocks(). | queue K351; queue P27 (generator) |
+
 ## Parked (64)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
