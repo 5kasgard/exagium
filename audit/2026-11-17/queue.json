@@ -62827,7 +62827,7 @@
    "id": "K353",
    "title": "Pure README proposer-row renderer from the deduped proposer board, with a test",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-17T19:07:54Z",
@@ -62944,6 +62944,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T22:49:12Z",
+     "worker": "tier-claude-haiku-5-5-run50176519528",
+     "result": "tier (claude-haiku-5-5): PR #617 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The row format is not shown to match README.md line 111, the Wilson rate uses `unique` as its denominator without justification, the fixture does not exercise the dedupe step the item requires, and the function's expected keys do not match what `board()` returns, so the item is not demonstrably done.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
