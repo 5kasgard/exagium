@@ -1,0 +1,12 @@
+FAILED: prop-49996329959-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 232, in <module>
+    main()
+  File "/w/train.py", line 176, in main
+    dconv_W, dconv_b, dfc_W, dfc_b = backward(dlogits, cache, conv_W, fc_W, fc_b, yy)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 95, in backward
+    dconv_b = np.zeros_like(conv_b)
+                            ^^^^^^
+NameError: name 'conv_b' is not defined. Did you mean: 'conv_W'?
+

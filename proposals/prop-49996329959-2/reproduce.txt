@@ -1,0 +1,14 @@
+FAILED: prop-49996329959-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 147, in main
+    params = train_split(X_train, y_train, mean, std, F, EPOCHS_TUNE, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 92, in train_split
+    h = conv_forward(xbn, W_conv, b_conv)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 35, in conv_forward
+    out[valid, f] += x[:, idx[valid]] * W[f, k]
+ValueError: operands could not be broadcast together with shapes (62,4) (64,62) (62,4) 
+
