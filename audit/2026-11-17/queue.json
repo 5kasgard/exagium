@@ -59116,7 +59116,7 @@
    "id": "K324",
    "title": "Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59147,7 +59147,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-17T00:36:29Z",
+     "worker": "generator-run49942640351",
+     "result": "decision model p=0.700; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K325",

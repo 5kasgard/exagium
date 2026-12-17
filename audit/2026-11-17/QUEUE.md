@@ -106,6 +106,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
+| P26a | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -113,18 +114,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
+| P26c | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
+| P26e | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | K323 | None | experiments/claim_roots.py, experiments/test_experiments.py |
+| P26g | B3 | K324 | B7 | experiments/fulltext_yield.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -169,20 +173,30 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K318 | B3 | worker/test_worker.py |
 | S1-07 | B3 | K307 | None | worker/test_worker.py |
 | P45 | B3 | K323 | None | experiments/test_experiments.py |
+| P45 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K262 | B3 | K323 | None | experiments/test_experiments.py |
+| K262 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K265 | B3 | K323 | None | experiments/test_experiments.py |
+| K265 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K266 | B3 | K323 | None | experiments/test_experiments.py |
+| K266 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K282 | B3 | K307 | None | worker/test_worker.py |
 | K288 | B3 | K307 | None | worker/test_worker.py |
 | K300 | B3 | K307 | None | worker/test_worker.py |
 | K305 | B3 | K323 | None | experiments/test_experiments.py |
+| K305 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K307 | None | K316 | B3 | worker/test_worker.py |
 | K307 | None | K317 | B3 | worker/test_worker.py |
 | K307 | None | K318 | B3 | worker/test_worker.py |
 | K308 | B3 | K323 | None | experiments/test_experiments.py |
+| K308 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K312 | B3 | K323 | None | experiments/test_experiments.py |
+| K312 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K314 | B3 | K323 | None | experiments/test_experiments.py |
+| K314 | B3 | K324 | B7 | experiments/test_experiments.py |
 | K321 | B3 | K323 | None | experiments/test_experiments.py |
+| K321 | B3 | K324 | B7 | experiments/test_experiments.py |
+| K323 | None | K324 | B7 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -199,10 +213,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K324 | B7 | 1 | minor | high | fix | Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319) | Create experiments/fulltext_yield.py. PLAN: fetch the arXiv HTML for a fixed list of 20 arXiv ids of ML papers with results tables (hardcode them in the file) using the results-section extraction in worker/fulltext.py, and count how many yield a non-empty results section and how many results-table rows (numbers) they contain. Do not fetch through research_job.get; use the fulltext helper only. Pass rule, in words: 'holds' when at least 10 of the 20 papers were fetched and at least half of the fetched papers yield a results section; 'invalid' when fewer than 10 papers were fetched (network or HTML unavailable); otherwise 'fails'. run() returns a JSON-able dict with per-paper yes/no, the results-section character count, and the row count; rule(result) returns {"verdict": ..., "why": ...}. Add a test in experiments/test_experiments.py that calls rule() on synthetic results: 12 fetched with 7 yielding gives holds, 8 fetched gives invalid, 12 fetched with 3 yielding gives fails. The test must not touch the network. | queue P7f; worker/split.py |
 | K303 | None |  | minor | medium | fix | K110b: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, catch subprocess.TimeoutExpired around the measured call at about line 111 and exit with code 3, using the same message path the existing timeout handling uses. Keep the change as small as possible. The test added in K110a must now PASS, and every existing test in transfer/test_fetch.py and worker/test_worker.py must still pass (run python3 -m unittest transfer/test_fetch.py and python3 -m unittest worker/test_worker.py). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K110; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
@@ -367,11 +382,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K300 | B3 |  | minor | medium | fix | Pure proposer-board counts with design dedupe by hash, in a new worker/proposer_board.py | Create worker/proposer_board.py (under 80 lines, stdlib only) with two pure functions. design_key(train_bytes, infer_bytes) returns the sha256 hex of the two byte strings joined with a separator. board(designs) takes a list of dicts with keys 'train', 'infer', 'valid' (bool) and 'beat_label_linear' (bool), dedupes by design_key, and returns {'proposals': total rows, 'unique': distinct keys, 'valid': valid unique designs, 'beat_label_linear': unique designs that beat it}. In worker/test_worker.py add class ProposerBoard with a test that two rows with identical train and infer bytes count as proposals=2, unique=1, and a test that a non-identical row is counted separately. Both tests must pass with python3 -m unittest worker/test_worker.py. | queue G21; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (4)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K324 | B7 | 1 | minor | high | fix | Experiment: how many top arXiv papers yield a results section via the fulltext helper (redo of K319) | Create experiments/fulltext_yield.py. PLAN: fetch the arXiv HTML for a fixed list of 20 arXiv ids of ML papers with results tables (hardcode them in the file) using the results-section extraction in worker/fulltext.py, and count how many yield a non-empty results section and how many results-table rows (numbers) they contain. Do not fetch through research_job.get; use the fulltext helper only. Pass rule, in words: 'holds' when at least 10 of the 20 papers were fetched and at least half of the fetched papers yield a results section; 'invalid' when fewer than 10 papers were fetched (network or HTML unavailable); otherwise 'fails'. run() returns a JSON-able dict with per-paper yes/no, the results-section character count, and the row count; rule(result) returns {"verdict": ..., "why": ...}. Add a test in experiments/test_experiments.py that calls rule() on synthetic results: 12 fetched with 7 yielding gives holds, 8 fetched gives invalid, 12 fetched with 3 yielding gives fails. The test must not touch the network. | queue P7f; worker/split.py |
 | K325 | B7 |  | minor | high | test | Run experiment fulltext_yield (P7f) | Runs experiments/fulltext_yield.py once K324 lands; its own rule decides. (blocked by K324) | queue K324; experiments/README.md |
 | K326 | B3 |  | minor | medium | fix | Extract the calls expression into a helper in design_variance.py and pin its current behaviour | In router/analysis/design_variance.py, move the expression `calls = d.get("calls") or d.get("llm_calls") or d.get("actions")` and the `float(calls) if calls else None` conversion into a module-level function `calls_value(d)` that returns exactly what the current code returns (no behaviour change). Call it from the row-building loop. In router/test_router.py, add a class `CallsValue` with a test that `calls_value({"calls": 3}) == 3.0` and `calls_value({}) is None`. Both pass on current code. Do not change the zero case yet. | queue G9; worker/split.py |
 | K327 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in calls_value, with a failing-then-passing test | First add to the CallsValue class in router/test_router.py: `calls_value({"calls": 0}) == 0.0`, and `calls_value({"calls": 0, "llm_calls": 5}) == 0.0`, and check it fails on the current code. Then fix calls_value in router/analysis/design_variance.py: iterate over ("calls", "llm_calls", "actions") and return float of the first value that is `is not None`, else None. This matters because the current `or` chain falls through a 0 to the next key, so the proposed `is not None` change alone would not keep a zero when llm_calls is absent. Then confirm the whole test_router.py passes. | queue G9; worker/split.py |
