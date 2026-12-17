@@ -1,0 +1,51 @@
+{
+ "name": "prop-49974810456-0",
+ "task": "anomaly",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": true,
+ "beats_linear": false,
+ "mean": 0.9045,
+ "se": 0.006573544001554274,
+ "ir_per_item": 32504.1015,
+ "ns_per_item": 3175.7598333333335,
+ "over_floor": 0.0095,
+ "over_floor_se": 0.0021696148539100558,
+ "ir_per_item_with_startup": 32572.296,
+ "ns_per_item_with_startup": 3473.107,
+ "over_linear": -0.0195,
+ "over_linear_se": 0.0031725238302851033,
+ "refs": {
+  "label-gbdt": {
+   "mean": 0.924,
+   "se": 0.005927019890500722,
+   "ir_per_item": 3043.6
+  },
+  "label-knn": {
+   "mean": 0.9215,
+   "se": 0.006015560529513615,
+   "ir_per_item": 3121057.209
+  },
+  "label-linear": {
+   "mean": 0.924,
+   "se": 0.005927019890500722,
+   "ir_per_item": 1920.249
+  },
+  "label-mlp16": {
+   "mean": 0.929,
+   "se": 0.005744214306500019,
+   "ir_per_item": 7724.721
+  },
+  "label-mlp2l": {
+   "mean": 0.9405,
+   "se": 0.005290923542820098,
+   "ir_per_item": 33831.15
+  },
+  "label-wisard": {
+   "mean": 0.903,
+   "se": 0.006619471935460726,
+   "ir_per_item": 28265.7535
+  }
+ }
+}
