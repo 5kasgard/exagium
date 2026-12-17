@@ -1883,5 +1883,19 @@ class TestAimScores(unittest.TestCase):
         self.assertEqual(S.rule({}), "invalid")
 
 
+class TestP20eLanes(unittest.TestCase):
+    def test_rule(self):
+        import p20e_lanes_test as P
+        day = lambda fin, acc: {"finished": fin, "valid": 0, "accepted": acc, "reviewed": 50,
+                                "p5_valid": 12, "p5_total": 15}
+        res = lambda b, t: {"baseline": {f"b{i}": x for i, x in enumerate(b)},
+                            "treatment": {f"t{i}": x for i, x in enumerate(t)}}
+        self.assertEqual(P.rule({})["verdict"], "invalid")
+        self.assertEqual(P.rule({"error": "x"})["verdict"], "invalid")
+        base = [day(5, 40)] * 2
+        self.assertEqual(P.rule(res(base, [day(10, 40)] * 2))["verdict"], "holds")
+        self.assertEqual(P.rule(res(base, [day(10, 10)] * 2))["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()
