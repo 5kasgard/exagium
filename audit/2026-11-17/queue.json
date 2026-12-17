@@ -62186,7 +62186,7 @@
    "id": "K350",
    "title": "Run experiment workflow_code_refs (Q93)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62208,7 +62208,17 @@
    "blocked_by": [
     "K349"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T17:40:50Z",
+     "worker": "generator-run50116248902",
+     "result": "decision model p=0.932; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
