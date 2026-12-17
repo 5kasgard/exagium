@@ -1,0 +1,8 @@
+FAILED: prop-50172384457-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 126, in main
+    g_x_emb[:, :-1] += np.einsum('bdh,he->bde', g_h, W_conv[:, ki, :])
+ValueError: operands could not be broadcast together with shapes (64,63,8) (64,64,8) (64,63,8) 
+
