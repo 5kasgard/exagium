@@ -59425,17 +59425,18 @@
    "id": "R166",
    "title": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K327",
    "generated_at": "2026-12-17T00:44:59Z",
    "research": {
-    "question": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `or` operator's truthiness pitfall?",
+    "question": "Which Python official documentation or widely cited guidance recommends using `dict.get` with a sentinel, or explicit `is None` checks, instead of `or`, so that stored falsy values like 0 are kept rather than replaced by fallback defaults?",
     "queries": [
-     "Python or operator falsy zero default dictionary fallback",
-     "is not None versus or default value missing key Python",
-     "Python truthiness pitfall valid zero fallback chain",
-     "best practices extracting optional dictionary values zero default"
+     "python dict.get default falsy zero",
+     "python docs truth value testing",
+     "PEP 8 comparisons to None",
+     "stackoverflow python or operator default zero",
+     "python sentinel object dict get default"
     ]
    },
    "touches": [
@@ -59484,13 +59485,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T03:42:48Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The only source read ('This is valid Python syntax') is not usable, and the literature searches returned off-topic results, so a narrower question aimed at official docs and style guidance is needed.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "4704dcb0318be68a",
-   "work_types_at": "2026-12-17T00:45:13Z"
+   "work_types_at": "2026-12-17T00:45:13Z",
+   "research_history": [
+    {
+     "question": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `or` operator's truthiness pitfall?",
+     "queries": [
+      "Python or operator falsy zero default dictionary fallback",
+      "is not None versus or default value missing key Python",
+      "Python truthiness pitfall valid zero fallback chain",
+      "best practices extracting optional dictionary values zero default"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
