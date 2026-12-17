@@ -60327,7 +60327,7 @@
    "id": "K333",
    "title": "Add experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T04:48:09Z",
@@ -60358,7 +60358,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T04:48:11Z",
+     "worker": "generator-run49978276678",
+     "result": "decision model p=0.742; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K334",
