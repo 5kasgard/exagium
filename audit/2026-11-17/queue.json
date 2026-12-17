@@ -59311,7 +59311,7 @@
    "id": "K326",
    "title": "Extract the calls expression into a helper in design_variance.py and pin its current behaviour",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-17T00:36:27Z",
@@ -59328,7 +59328,7 @@
     "router/analysis/design_variance.py",
     "router/test_router.py"
    ],
-   "next": "In router/analysis/design_variance.py, move the expression `calls = d.get(\"calls\") or d.get(\"llm_calls\") or d.get(\"actions\")` and the `float(calls) if calls else None` conversion into a module-level function `calls_value(d)` that returns exactly what the current code returns (no behaviour change). Call it from the row-building loop. In router/test_router.py, add a class `CallsValue` with a test that `calls_value({\"calls\": 3}) == 3.0` and `calls_value({}) is None`. Both pass on current code. Do not change the zero case yet.",
+   "next": "In router/analysis/design_variance.py, move the expression `calls = d.get(\"calls\") or d.get(\"llm_calls\") or d.get(\"actions\")` and the `float(calls) if calls else None` conversion into a module-level function `calls_value(d)` that returns exactly what the current code returns (no behaviour change). Call it from the row-building loop. In router/test_router.py, add a class `CallsValue` with a test that `calls_value({\"calls\": 3}) == 3.0` and `calls_value({}) is None`. Both pass on current code. Do not change the zero case yet. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G9",
     "worker/split.py"
@@ -59372,6 +59372,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-17T03:43:30Z",
+     "worker": "tier-claude-haiku-5-5-run49969768661",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #592 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: Importing design_variance.py from the test runs its module-level script code, which reads sys.argv[1] and globs result files, so the test will likely crash or d",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
