@@ -60196,7 +60196,7 @@
    "id": "K332",
    "title": "Run experiment meter_timeout_exit (K110)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-17T04:45:40Z",
@@ -60218,7 +60218,17 @@
    "blocked_by": [
     "K331"
    ],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-17T04:45:51Z",
+     "worker": "generator-run49977353242",
+     "result": "decision model p=0.028; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
