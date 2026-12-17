@@ -62390,7 +62390,7 @@
    "id": "K349",
    "title": "Q93 grep-only experiment: code and config references for each workflow file",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62462,6 +62462,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50131930260",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50131930260",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-50131930260",
+     "at": "2026-12-17T19:05:39Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -62470,10 +62486,7 @@
     "code_change": 0.684
    },
    "work_types_key": "66fbdccd05d685a0",
-   "work_types_at": "2026-12-17T17:40:59Z",
-   "claimed_by": "worker-50131930260",
-   "claimed_at": "2026-12-17T18:56:35Z",
-   "lease_until": "2026-12-17T20:56:35Z"
+   "work_types_at": "2026-12-17T17:40:59Z"
   },
   {
    "id": "K350",
