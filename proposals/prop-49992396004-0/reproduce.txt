@@ -1,0 +1,9 @@
+FAILED: prop-49992396004-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 218, in <module>
+    main()
+  File "/w/train.py", line 111, in main
+    grad_lin_w = pooled.T @ g_logits + L2 * lin_w
+                 ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (16,2) (2,16) 
+
