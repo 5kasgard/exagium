@@ -58880,7 +58880,7 @@
    "id": "K322",
    "title": "code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -58909,7 +58909,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-17T00:25:14Z",
+     "worker": "generator-run49940332089",
+     "result": "decision model p=0.781; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K323",
