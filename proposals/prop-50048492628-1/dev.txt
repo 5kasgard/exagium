@@ -1,0 +1,18 @@
+FAILED: prop-50048492628-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 202, in <module>
+    main()
+  File "/w/train.py", line 188, in main
+    params = train_model(X_train, y_train, config, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 140, in train_model
+    loss, grads = loss_and_grad(params, Xb, yb, config['kernel_size'], config['l2'])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in loss_and_grad
+    logits, pool_out, conv_out, windows, E = forward(params, X, kernel_size)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in forward
+    windows = sliding_window_view(E_pad, (kernel_size, emb_dim), axis=(1,2))
+                                                       ^^^^^^^
+NameError: name 'emb_dim' is not defined
+
