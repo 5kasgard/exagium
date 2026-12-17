@@ -55751,7 +55751,7 @@
    "id": "K282",
    "title": "Canary 3 grader: find E1-E5 target lines by content tokens, not fixed line numbers",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55979,6 +55979,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T16:14:42Z",
+     "worker": "drain-script-run50098046568",
+     "result": "closed by rule: failed sub-item of G20 (parent live); last: tier (claude-haiku-5-5): PR #598 not judged: no verdict from the reviewing model; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -61282,7 +61290,7 @@
    "id": "K339",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-17T12:17:25Z",
@@ -61432,6 +61440,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-17T16:14:42Z",
+     "worker": "drain-script-run50098046568",
+     "result": "closed by rule: failed sub-item of K260 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
