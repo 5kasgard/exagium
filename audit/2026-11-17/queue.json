@@ -60930,7 +60930,7 @@
    "id": "K335",
    "title": "aim_kinds.rule returns a {verdict, why} dict; ast test rejects string-returning rules",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T05:54:42Z",
@@ -61046,6 +61046,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T11:56:10Z",
+     "worker": "tier-claude-haiku-5-5-run50046921907",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
