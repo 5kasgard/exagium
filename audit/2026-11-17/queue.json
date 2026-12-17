@@ -56350,7 +56350,7 @@
    "id": "K290",
    "title": "Keep calls == 0 as 0.0 in design_variance row building, with a failing-then-passing test",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56367,7 +56367,7 @@
     "router/analysis/design_variance.py",
     "router/test_router.py"
    ],
-   "next": "In router/analysis/design_variance.py, on the rows.append line (about line 26), change 'float(calls) if calls else None' to 'float(calls) if calls is not None else None', so a zero call count stays 0.0 and only None excludes a row. Change nothing else in the file. Read the function that contains lines 24-26 to see how it takes its input (the result dicts it reads). In router/test_router.py, add a unittest class (for example ZeroCallsCounted) with one test that feeds that function one result dict with calls=0 (and the other fields it needs, e.g. task, arm, bench, passed, and a token count so the row is built) and asserts the resulting row's 'calls' is 0.0, not None. Add a second assertion or test that a result with no calls key still gives calls None. The zero-calls test must fail on the current code and pass after the one-line fix.",
+   "next": "In router/analysis/design_variance.py, on the rows.append line (about line 26), change 'float(calls) if calls else None' to 'float(calls) if calls is not None else None', so a zero call count stays 0.0 and only None excludes a row. Change nothing else in the file. Read the function that contains lines 24-26 to see how it takes its input (the result dicts it reads). In router/test_router.py, add a unittest class (for example ZeroCallsCounted) with one test that feeds that function one result dict with calls=0 (and the other fields it needs, e.g. task, arm, bench, passed, and a token count so the row is built) and asserts the resulting row's 'calls' is 0.0, not None. Add a second assertion or test that a result with no calls key still gives calls None. The zero-calls test must fail on the current code and pass after the one-line fix. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue G9",
     "worker/split.py"
@@ -56438,6 +56438,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-17T00:02:52Z",
+     "worker": "tier-claude-haiku-5-5-run49937246581",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
