@@ -61509,7 +61509,7 @@
    "id": "K341",
    "title": "Canary 3: add a token-based line finder (no change to grading yet)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61553,16 +61553,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/603",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50098483689",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-50098483689",
+     "at": "2026-12-17T16:26:27Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "5be9c5d92574dc3f",
-   "work_types_at": "2026-12-17T16:15:33Z",
-   "claimed_by": "worker-50098483689",
-   "claimed_at": "2026-12-17T16:16:15Z",
-   "lease_until": "2026-12-17T18:16:15Z"
+   "work_types_at": "2026-12-17T16:15:33Z"
   },
   {
    "id": "K342",
