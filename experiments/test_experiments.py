@@ -1883,5 +1883,18 @@ class TestAimScores(unittest.TestCase):
         self.assertEqual(S.rule({}), "invalid")
 
 
+class TestProposerStall(unittest.TestCase):
+    def test_blocks_sizes_valid_hits(self):
+        import proposer_stall as P
+        rs = [{"name": f"prop-{i}", "valid": i % 2 == 0, "beats_bar": i % 5 == 0} for i in range(1200)]
+        got = P.blocks(rs)
+        self.assertEqual([b["n"] for b in got], [500, 500, 200])
+        for b, s in zip(got, [rs[0:500], rs[500:1000], rs[1000:]]):
+            self.assertEqual(b["valid"], sum(r["valid"] for r in s))
+            self.assertEqual(b["hits"], sum(r["beats_bar"] for r in s))
+        self.assertEqual(P.rule(rs)["verdict"], "invalid")
+        self.assertIn("blocks", P.run())
+
+
 if __name__ == "__main__":
     unittest.main()
