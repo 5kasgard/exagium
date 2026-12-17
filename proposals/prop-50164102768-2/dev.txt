@@ -1,0 +1,12 @@
+FAILED: prop-50164102768-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 122, in main
+    conv_out = conv1d_forward(x, conv_w, conv_b)  # (bsz, 64, NF)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 43, in conv1d_forward
+    out[:, idx:idx+L, f] += x * w[f, k]  # but x is (N,L), need broadcasting
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (64,63) (64,64) (64,63) 
+
