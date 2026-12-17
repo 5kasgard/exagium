@@ -57941,7 +57941,7 @@
    "id": "K308",
    "title": "Create experiments/proposer_stall.py with PLAN and blocks(results, size=500)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58036,6 +58036,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-17T04:20:36Z",
+     "worker": "worker-49974550745",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -58044,7 +58052,10 @@
     "experiment": 0.369
    },
    "work_types_key": "b1d8773063889ec3",
-   "work_types_at": "2026-12-16T18:50:26Z"
+   "work_types_at": "2026-12-16T18:50:26Z",
+   "claimed_by": "worker-49974550745",
+   "claimed_at": "2026-12-17T04:20:36Z",
+   "lease_until": "2026-12-17T06:20:36Z"
   },
   {
    "id": "K309",
