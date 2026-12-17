@@ -186,7 +186,7 @@ await test("the feed: every public message once, under its sender's name; privat
   const seen = [];
   const f2 = async (u, init) => { seen.push(String(u)); return fetchStub(u, init); };
   await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["owner"], subject: "s", body: "b" }) }), e, f2);
-  assert.deepEqual(seen, ["https://discord.example/feed", "https://discord.example/hook"]);
+  assert.deepEqual(seen, ["https://discord.example/feed?wait=true", "https://discord.example/hook?wait=true"]);
 });
 
 await test("each agent's own door answers only to its own token", async () => {
@@ -429,6 +429,26 @@ await test("wake: concurrent sends cannot pass a cap", async () => {
   assert.equal(out.filter((m) => m.id).length, 8);
   assert.equal(fires.length, 3);
   assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM wakes WHERE status = 'capped'").get().n, 5);
+});
+
+await test("hook_log: every Discord post's outcome is recorded, never the URL", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/api/webhooks/123/SECRETPART";
+  let mode = "ok";
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://discord")) {
+      if (mode === "429") return new Response('{"message":"You are being rate limited."}', { status: 429, headers: { "retry-after": "2" } });
+      if (mode === "throw") throw new TypeError("fetch failed");
+      return new Response("{}", { status: 200 });
+    }
+    return fetchStub(u, init);
+  };
+  const send = (b) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: b }) }), e, f);
+  await send("one"); mode = "429"; await send("two"); mode = "throw"; await send("three");
+  const rows = e.DB.raw.prepare("SELECT kind, status, detail FROM hook_log ORDER BY id").all();
+  assert.deepEqual(rows.map((r) => [r.kind, r.status]), [["feed", 200], ["feed", 429], ["feed", 0]]);
+  assert.match(rows[1].detail, /rate limited.*retry-after=2/); assert.match(rows[2].detail, /TypeError: fetch failed/);
+  assert.ok(!JSON.stringify(rows).includes("SECRETPART"));
 });
 
 console.log(`${n} tests passed`);

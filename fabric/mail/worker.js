@@ -134,8 +134,25 @@ async function ensureAgent(env, name) {
 const parse = (r) => ({ ...r, recipients: JSON.parse(r.recipients), private: !!r.private });
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 
-const hook = async (url, payload, fetchImpl) => {
-  try { await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) }); } catch { /* best effort */ }
+// Every Discord post's outcome is kept in hook_log (the last 200), because posts are best effort and a rejection was
+// otherwise invisible: on 2026-12-18 the owner saw no feed at all and nothing recorded why. ?wait=true makes Discord
+// return the message (or its error) instead of an empty 204. The URL itself is never stored.
+const hook = async (url, payload, fetchImpl, env = null, kind = "post") => {
+  let status = 0, detail = "";
+  try {
+    const u = new URL(url); u.searchParams.set("wait", "true");
+    const res = await fetchImpl(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) });
+    status = res.status;
+    if (!res.ok) detail = `${(await res.text().catch(() => "")).slice(0, 200)} retry-after=${res.headers.get("retry-after") || ""} cf-ray=${res.headers.get("cf-ray") || ""}`;
+  } catch (e) { detail = `${e.name}: ${e.message}`.slice(0, 200); }
+  if (env && env.DB) {
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS hook_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, status INTEGER NOT NULL, detail TEXT)").run();
+      await env.DB.prepare("INSERT INTO hook_log (at, kind, status, detail) VALUES (?, ?, ?, ?)").bind(NOW(), kind, status, detail).run();
+      await env.DB.prepare("DELETE FROM hook_log WHERE id <= (SELECT MAX(id) - 200 FROM hook_log)").run();
+    } catch { /* logging never breaks a send */ }
+  }
+  return status;
 };
 function persona(env, name) {
   // Discord shows each agent under its own name and (optional) avatar: AVATARS is a JSON map of name -> image URL.
@@ -154,12 +171,12 @@ async function notify(env, msg, fetchImpl = fetch, subject = "") {
   const feedUrl = env.DISCORD_FEED === "off" ? null : env.DISCORD_FEED_URL || env.DISCORD_WEBHOOK_URL;
   let fed = false;
   if (feedUrl && !secret) {
-    await hook(feedUrl, { ...persona(env, msg.sender), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl);
+    await hook(feedUrl, { ...persona(env, msg.sender), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl, env, "feed");
     fed = feedUrl === env.DISCORD_WEBHOOK_URL;
   }
   if (!env.DISCORD_WEBHOOK_URL || fed || !(msg.importance === "high" || msg.recipients.includes("owner"))) return;
   const body = secret ? "(private: open the mailbox)" : msg.body.slice(0, 1500);
-  await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl);
+  await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl, env, "phone");
 }
 
 export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl) {
@@ -482,7 +499,7 @@ export async function nudge(env, fetchImpl = fetch) {
     const last = await env.DB.prepare("SELECT * FROM nudges WHERE agent = ?").bind(name).first();
     if (last && last.oldest_id === oldest.id && Date.now() - Date.parse(last.at) < 12 * 3600e3) continue;
     const line = `${name}: ${un.length}${un.length >= 200 ? "+" : ""} unread, oldest ${age < 48 ? `${Math.round(age)} h` : `${Math.round(age / 24)} d`} (from ${oldest.sender}). Open that chat.`;   // no subject: a thread can be private or withheld (review 2026-12-17 #2)
-    if (env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: line }, fetchImpl);
+    if (env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: line }, fetchImpl, env, "nudge");
     await env.DB.prepare("INSERT INTO nudges (agent, oldest_id, unread, at) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET oldest_id = excluded.oldest_id, unread = excluded.unread, at = excluded.at")
       .bind(name, oldest.id, un.length, NOW()).run();
     sent.push(line);
