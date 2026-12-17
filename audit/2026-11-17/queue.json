@@ -60915,7 +60915,7 @@
    "id": "K335",
    "title": "aim_kinds.rule returns a {verdict, why} dict; ast test rejects string-returning rules",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "K321",
    "generated_at": "2026-12-17T05:54:42Z",
@@ -60992,16 +60992,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50019525937",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50019525937",
+     "edits": 0,
+     "why": [
+      "experiments/test_experiments.py rc 1"
+     ],
+     "worker": "worker-50019525937",
+     "at": "2026-12-17T09:29:18Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "bfa76a633dee0414",
-   "work_types_at": "2026-12-17T05:54:51Z",
-   "claimed_by": "worker-50019525937",
-   "claimed_at": "2026-12-17T09:21:39Z",
-   "lease_until": "2026-12-17T11:21:39Z"
+   "work_types_at": "2026-12-17T05:54:51Z"
   }
  ],
  "batches": [
