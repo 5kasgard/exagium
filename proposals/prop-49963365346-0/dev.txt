@@ -1,0 +1,12 @@
+FAILED: prop-49963365346-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 139, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    grad_conv_w[f] += (x[:, t:t+K].T @ grad_conv[:, t, f]).sum(axis=1)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 49, in _sum
+    return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+

@@ -1,0 +1,9 @@
+FAILED: prop-49963365346-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 96, in <module>
+    main()
+  File "/w/train.py", line 70, in main
+    np.add.at(grad_W1, j * 256 + xq[:, j], gh)
+                       ~~~~~~~~^~~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
