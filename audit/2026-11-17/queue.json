@@ -8217,7 +8217,7 @@
    "id": "G5",
    "title": "F046: review.py itself reads any path given as argv[1] with no allowlist, traversal or symlink check (line 11: 'prom",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "review",
    "review": "glm-20261120:F046",
    "filed_at": "2026-11-20T20:47:56Z",
@@ -8286,6 +8286,14 @@
      "worker": "chat-claude-20261121",
      "result": "parked for a smaller split (2026-11-21 rule: a code item rejected on its merits after its retry is cut smaller by the splitter, with this outcome shown to it); the reason is in the last run",
      "outcome": "park"
+    },
+    {
+     "at": "2026-12-17T19:07:49Z",
+     "worker": "split-50133939394",
+     "result": "achieved by its sub-items (verified: K287); splitter: Sub-item K287 (done, merged as PR #562, bdb41c721) added the check the NEXT STEP asks for in router/review.py: a prompt path must resolve under router/review/, and symlinks and non-regular files are rejected. Its test is ReviewPromptPaths in router/test_router.py, which runs offline and fails on the; decision model p=0.884, controls 0.992/0.003/0.006 (yes/no/partly)",
+     "outcome": "achieved",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "parked_reason": "resplit: no parent"
