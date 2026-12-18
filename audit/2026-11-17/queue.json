@@ -65529,6 +65529,137 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K371",
+   "title": "Create experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and a stub run() and rule()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T22:30:13Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string (measure whether the proposer's last 1,000 proposals show chance, validity collapse, or neither/both, on the judge.py counts). Add pure blocks(results, size=500) that splits results in run-id order into consecutive blocks and returns per block {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {\"proposals\": N, \"blocks\": blocks(loaded results)} as a JSON-able dict (it may load nothing yet and return blocks([])). Add rule(r) that returns {\"verdict\": \"invalid\", \"why\": \"stub\"} for now. In experiments/test_experiments.py add one test that blocks() on a 1,200-item synthetic list returns 3 blocks of sizes 500, 500, 200 with correct valid and hits counts. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K372",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T22:30:13Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K371 lands; its own rule decides.",
+   "refs": [
+    "queue K371",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K371"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K373",
+   "title": "Experiment fulltext_reach: how many real arXiv papers return a results section",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T22:30:13Z",
+   "code": {
+    "files": [
+     "experiments/fulltext_reach.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/fulltext.py",
+     "experiments/retrieval_bm25.py"
+    ],
+    "new": [
+     "experiments/fulltext_reach.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/fulltext_reach.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/fulltext_reach.py with PLAN (in words: for 8 well-known arXiv papers with results tables, 1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980, fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section; pass rule: holds if at least 6 of 8 return one, fails if fewer than 6, invalid if the network is unreachable for all 8). run() must call the worker/fulltext.py helpers itself (it must not take a fetch function from the caller) and return a JSON-able dict with per-paper {id, http_status, results_chars}. rule(result) returns {\"verdict\": ..., \"why\": ...} as above. Do not use placeholder or sequential IDs. Add to experiments/test_experiments.py a test that rule() returns 'holds' for 6 of 8 hits and 'fails' for 5 of 8, with run() not called. Both PLAN, run() and rule() must exist in the first commit. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K374",
+   "title": "Run experiment fulltext_reach (P7f)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T22:30:13Z",
+   "experiment": {
+    "name": "fulltext_reach"
+   },
+   "touches": [
+    "router-runs:experiments/fulltext_reach/"
+   ],
+   "next": "Runs experiments/fulltext_reach.py once K373 lands; its own rule decides.",
+   "refs": [
+    "queue K373",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K373"
+   ],
+   "batch": "B7"
   }
  ],
  "batches": [
