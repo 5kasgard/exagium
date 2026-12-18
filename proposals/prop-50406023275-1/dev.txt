@@ -1,0 +1,12 @@
+FAILED: prop-50406023275-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 161, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    Z = extract_features(X_bytes).astype(np.float32)  # (n, 22)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 85, in extract_features
+    feats[:, 22] = (z ** 4).mean(axis=1) - 3.0
+    ~~~~~^^^^^^^
+IndexError: index 22 is out of bounds for axis 1 with size 22
+
