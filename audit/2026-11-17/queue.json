@@ -63712,7 +63712,7 @@
    "id": "K358",
    "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63855,6 +63855,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T08:05:02Z",
+     "worker": "tier-claude-haiku-5-5-run50253368720",
+     "result": "tier (claude-haiku-5-5): PR #629 not merged: model verdict: reject; model: run() takes the fetch function from the caller instead of calling the existing fetch helper in worker/fulltext.py as the item requires, so calling run() with no argument silently reports zero reach; the diff also relies on unverified names and signatures (arxiv_html_url, results_text) that I cannot confirm from the diff.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
