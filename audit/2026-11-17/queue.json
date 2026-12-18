@@ -64825,7 +64825,7 @@
    "id": "K368",
    "title": "Canary 3: grade E1-E5 by content lookup in main, not LINES",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64869,16 +64869,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50359965486",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50359965486",
+     "edits": 0,
+     "why": [
+      "worker/test_worker.py rc 1"
+     ],
+     "worker": "worker-50359965486",
+     "at": "2026-12-18T18:32:55Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "f8a1800e2a32a289",
-   "work_types_at": "2026-12-18T18:20:43Z",
-   "claimed_by": "worker-50359965486",
-   "claimed_at": "2026-12-18T18:24:28Z",
-   "lease_until": "2026-12-18T20:24:28Z"
+   "work_types_at": "2026-12-18T18:20:43Z"
   },
   {
    "id": "K369",
