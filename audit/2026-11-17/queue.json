@@ -64721,7 +64721,7 @@
    "id": "K366",
    "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section via worker/fulltext.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64849,6 +64849,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T22:12:40Z",
+     "worker": "drain-script-run50397478880",
+     "result": "closed by rule: failed sub-item of P7f (parent live); last: tier (claude-haiku-5-5): PR #637 not merged: model verdict: reject; model: The pinned arXiv IDs look like sequential placeholders (e.g. 2401.00123, 2401.01234, ...) rather than verifiable recent empirical papers, so the experiment may measure nonexistent papers, and the diff does not show that the results_text(html, n) helper signature wa",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -64862,7 +64870,7 @@
    "id": "K367",
    "title": "Run experiment fulltext_reach (P7f)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64893,6 +64901,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-18T22:12:40Z",
+     "worker": "drain-script-run50397478880",
+     "result": "closed by rule: waited on K366 (directly or through a sibling), a failed sub-item of P7f closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -64906,7 +64922,7 @@
    "id": "K368",
    "title": "Canary 3: grade E1-E5 by content lookup in main, not LINES",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -65031,6 +65047,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T22:12:40Z",
+     "worker": "drain-script-run50397478880",
+     "result": "closed by rule: failed sub-item of G20 (parent live); last: tier (claude-haiku-5-5): PR #636 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The E1 token is an explicit unverified placeholder (`[\"1.\"]`, marked 'check against tests/worker-canary-3.md') rather than the entry's text from that file, so the item's r",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -65175,7 +65199,7 @@
    "id": "K370",
    "title": "Create experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T18:30:00Z",
@@ -65325,6 +65349,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T22:12:40Z",
+     "worker": "drain-script-run50397478880",
+     "result": "closed by rule: failed sub-item of K260 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
