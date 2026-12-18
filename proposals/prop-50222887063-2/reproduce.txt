@@ -1,0 +1,12 @@
+FAILED: prop-50222887063-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 220, in <module>
+    main()
+  File "/w/train.py", line 190, in main
+    score, params = train_conv(X_tr_n, y_tr, X_val_n, y_val, K, F, lr)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 126, in train_conv
+    g_pool[b_idx, f_idx, max_pos[b_idx, f_idx]] = g_h[b_idx, f_idx]
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 2-dimensional, but 3 were indexed
+

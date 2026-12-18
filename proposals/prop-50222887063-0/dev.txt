@@ -1,0 +1,12 @@
+FAILED: prop-50222887063-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 124, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    root = flatten_tree(tree, nodes_f, nodes_t, nodes_l, nodes_r, nodes_lf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 73, in flatten_tree
+    feat, thr, left, right = node
+    ^^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 4, got 2)
+
