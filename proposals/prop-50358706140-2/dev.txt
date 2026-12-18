@@ -1,0 +1,9 @@
+FAILED: prop-50358706140-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    dW_conv = np.einsum('bij,bik->jk', col, g_relu) + L2 * params[0]
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3,8) (8,3) 
+
