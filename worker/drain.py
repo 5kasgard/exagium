@@ -8,7 +8,7 @@ Settled (closed with decide_done through the transition table, actor "drain-scri
 - a failed sub-item (last outcome resplit, or parked for a smaller split / failed after its retry), whether its parent
   is done or live: its failure stays on its own record, and worker/split.py shows it to the next split of the parent as
   "failed, closed" with its last reason. An unstarted sibling of the same split that waits only on it (an orphan:
-  it can never start) closes with it (2026-12-17). A retry that carried its rejection reason reached a PR 34% of the time (53/154)
+  it can never start) closes with it (2026-12-17), and so does a chain of such siblings (2026-12-18). A retry that carried its rejection reason reached a PR 34% of the time (53/154)
   against 18% without (25/137), so the reason is the useful part, not another copy of the item;
 - a proposal the generator's own gate rejected.
 
@@ -61,19 +61,35 @@ def plan(q, wake=None):
             for b in i.get("blocked_by", []):
                 waiters.setdefault(b, []).append(i)
 
-    def orphan_sibling(w, b):
-        """w waits on the failed sub-item b and nothing else live: an unstarted sibling from the same split, whose every
-        blocker is parked or gone. It can never start, and the parent's next split cuts a new pair (orphans 15 on
-        2026-12-17: 4 of them run items for K260 alone, one per re-split), so it closes with b."""
-        return (w.get("status") == "open" and w.get("split_from") and w.get("split_from") == b.get("split_from")
-                and all(by.get(x, {}).get("status", "parked") in ("parked", "done") for x in w.get("blocked_by", [])))
+    def orphan_chain(b):
+        """The unstarted siblings that can never start once the failed sub-item b closes: open, from b's split, and
+        blocked only by b, by each other, or by parked or done items. A chain counts, not only a pair (orphans K262,
+        K263, K266 on 2026-12-18: K266 waits on the failed K264, K262 on K266, K263 on K262 and K264; the pair rule of
+        2026-12-17 kept all four because K263's blocker K262 was live). None if any live waiter of b or of the chain is
+        outside it (a started item, another split's item, or one blocked by a live item outside the chain)."""
+        sf = b.get("split_from")
+        chain, grew = {}, True
+        while grew:
+            grew = False
+            for x in [b] + list(chain.values()):
+                for w in waiters.get(x["id"], []):
+                    if w["id"] in chain or w.get("status") != "open" or not sf or w.get("split_from") != sf:
+                        continue
+                    if all(y == b["id"] or y in chain or by.get(y, {}).get("status", "parked") in ("parked", "done")
+                           for y in w.get("blocked_by", [])):
+                        chain[w["id"]] = w
+                        grew = True
+        for x in [b] + list(chain.values()):
+            if any(w["id"] not in chain for w in waiters.get(x["id"], [])):
+                return None
+        return list(chain.values())
 
     closes = []
     for i in q["items"]:
         if i.get("status") != "parked" or not _machine_parked(i) or _owner_ruled(i) or (wake and wake(i)):
             continue
-        ws = waiters.get(i["id"], [])
-        if ws and not all(orphan_sibling(w, i) for w in ws):
+        ws = orphan_chain(i)
+        if ws is None:
             continue
         last = _last(i)
         why = str(last.get("result") or "").strip()
@@ -84,7 +100,7 @@ def plan(q, wake=None):
             state = "done" if parent.get("status") == "done" else "live"
             closes.append((i["id"], f"closed by rule: failed sub-item of {parent['id']} (parent {state}); last: {why}"[:NOTE_MAX]))
             for w in ws:
-                closes.append((w["id"], f"closed by rule: waited on {i['id']}, a failed sub-item of {parent['id']} closed "
+                closes.append((w["id"], f"closed by rule: waited on {i['id']} (directly or through a sibling), a failed sub-item of {parent['id']} closed "
                                         f"with it; the parent's next split cuts a new pair"[:NOTE_MAX]))
             continue
         elif not ws and last.get("outcome") == "reject" and (i.get("origin") == "generated" or any(r.get("from") == "proposed" for r in i.get("runs") or [])):
