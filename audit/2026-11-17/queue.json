@@ -65807,6 +65807,39 @@
    },
    "work_types_key": "76c440c2bdc71e15",
    "work_types_at": "2026-12-18T22:30:30Z"
+  },
+  {
+   "id": "K375",
+   "title": "F076: fix the monitor so the offline test passes",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q63",
+   "generated_at": "2026-12-18T23:37:36Z",
+   "code": {
+    "files": [
+     "worker/shadow_sched.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/shadow_sched.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete.",
+   "refs": [
+    "queue Q63",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
