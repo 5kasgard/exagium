@@ -63712,7 +63712,7 @@
    "id": "K358",
    "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63863,6 +63863,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T08:15:14Z",
+     "worker": "drain-script-run50254901125",
+     "result": "closed by rule: failed sub-item of P7f (parent live); last: tier (claude-haiku-5-5): PR #629 not merged: model verdict: reject; model: run() takes the fetch function from the caller instead of calling the existing fetch helper in worker/fulltext.py as the item requires, so calling run() with no argument silently reports zero reach; the diff also relies on unverified names and signatures (arxiv_htm",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -63876,7 +63884,7 @@
    "id": "K359",
    "title": "Run experiment fulltext_oa_reach (P7f)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63907,6 +63915,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-18T08:15:14Z",
+     "worker": "drain-script-run50254901125",
+     "result": "closed by rule: waited on K358, a failed sub-item of P7f closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
