@@ -61801,7 +61801,7 @@
    "id": "K341",
    "title": "Canary 3: add a token-based line finder (no change to grading yet)",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61870,6 +61870,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-18T17:39:10Z",
+     "worker": "claude-shift-session_01DdaGg2nn9ahCRqMnzUCZSM",
+     "result": "claude shift 2026-12-18: reviewed the diff against the spec; merged main in (appended-test conflict, both classes kept); unit 155322150736 green; not a guard path; merged PR #603 as 1a732bd94",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
