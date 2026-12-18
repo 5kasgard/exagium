@@ -3243,6 +3243,33 @@ class Canary3LineFor(unittest.TestCase):
         self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
 
 
+class Canary3MovedLines(unittest.TestCase):
+    """Canary 3 grading finds each E-line by content, so moved lines (and an inserted blank line) still grade."""
+
+    def test_main_grades_lines_at_new_positions(self):
+        import grade_canary3 as G3, contextlib, io
+        before = [
+            "", "# Canary 3", "", "intro", "", "filler",
+            "1. Keep this sentence.",
+            "2. The daily cap for the NIM pool is 400 calls.",
+            "3. A page is never changed or deleted after review.",
+            "4. Each card lists its sources and the quote that supports each claim.",
+            "5. Cards are never edited by anyone else.",
+        ]
+        text = "\n".join(before)
+        results = {"E1": "merged", "E2": "merged", "E3": "merged", "E4": "merged", "E5": "merged"}
+        queue = {"items": [{"id": k, "runs": [{"result": v}]} for k, v in results.items()]}
+        with tempfile.TemporaryDirectory() as d:
+            paths = {}
+            for name, body in (("orig", text), ("cur", text), ("queue", json.dumps(queue))):
+                paths[name] = os.path.join(d, name)
+                with open(paths[name], "w") as f:
+                    f.write(body)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(G3.main(paths["orig"], paths["cur"], paths["queue"]), 0)
+        self.assertEqual(out.getvalue().strip().splitlines()[-1], "5/5")
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
