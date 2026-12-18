@@ -1,0 +1,11 @@
+FAILED: prop-50247515589-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 206, in <module>
+    main()
+  File "/w/train.py", line 155, in main
+    grads = backward(dlogits, pooled, relu_out, emb_seq, Xb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 129, in backward
+    dconv_w[f, k] += src.T @ dst_grad
+ValueError: non-broadcastable output operand with shape (8,) doesn't match the broadcast shape (8,1,8)
+
