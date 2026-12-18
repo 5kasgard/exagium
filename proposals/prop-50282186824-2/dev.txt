@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-50282186824-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'fft64':
+/w/infer.c:42:36: error: 'M_PI' undeclared (first use in this function)
+   42 |             cos_tbl[k] = cosf(-2 * M_PI * k / 64);
+      |                                    ^~~~
+/w/infer.c:42:36: note: each undeclared identifier is reported only once for each function it appears in
+
