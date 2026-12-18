@@ -64833,7 +64833,7 @@
    "id": "K368",
    "title": "Canary 3: grade E1-E5 by content lookup in main, not LINES",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64850,7 +64850,7 @@
     "worker/grade_canary3.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/grade_canary3.py main(), stop indexing the file with the fixed LINES dict. For each of E1-E5, find the target line with line_for(lines, tokens), using a token list taken from that entry's text in tests/worker-canary-3.md. Keep ok() and its exact string comparison unchanged in this sub-item. Add a test in worker/test_worker.py that builds a canary-style file with the E-lines moved to different line numbers (and a blank line inserted above them) and checks that main() still grades each one at its new position. This test fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py.",
+   "next": "In worker/grade_canary3.py main(), stop indexing the file with the fixed LINES dict. For each of E1-E5, find the target line with line_for(lines, tokens), using a token list taken from that entry's text in tests/worker-canary-3.md. Keep ok() and its exact string comparison unchanged in this sub-item. Add a test in worker/test_worker.py that builds a canary-style file with the E-lines moved to different line numbers (and a blank line inserted above them) and checks that main() still grades each one at its new position. This test fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G20",
     "worker/split.py"
@@ -64917,6 +64917,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T18:50:42Z",
+     "worker": "tier-claude-haiku-5-5-run50364668712",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #634 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The hardcoded TOKENS lists cannot be verified against the referenced tests/worker-canary-3.md, which is not in the diff, and the new test passes identical original and cur",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
