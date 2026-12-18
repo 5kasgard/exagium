@@ -65315,18 +65315,18 @@
    "id": "R173",
    "title": "What share of recent empirical arXiv papers expose a machine-extractable results section in their full text?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K366",
    "generated_at": "2026-12-18T18:55:08Z",
    "research": {
-    "question": "What share of recent empirical arXiv papers expose a machine-extractable results section in their full text?",
+    "question": "What fraction of arXiv machine learning papers report their main results in tables that can be parsed from LaTeX source?",
     "queries": [
-     "arXiv full text results section extraction empirical papers success rate",
-     "GitHub fulltext.py arXiv results section parser",
-     "Stack Exchange extract results section arXiv PDF parse error",
-     "Reddit arXiv full text results section reachability",
-     "Hacker News automatic results section extraction arXiv"
+     "arXiv LaTeX source results table parsing study",
+     "AxCell leaderboard extraction coverage papers with code",
+     "fraction of arXiv ML papers with tables",
+     "machine-readable results arXiv papers analysis",
+     "arXiv full text availability empirical papers"
     ]
    },
    "touches": [
@@ -65375,13 +65375,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T21:56:45Z",
+     "worker": "tier-claude-haiku-5-5-run50396552271",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The only source read, AxCell, describes an extraction method and gives no prevalence figure, so the sources do not answer the share question, but a narrower, measurable version may be answerable from published work.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "528de3ee99f73b06",
-   "work_types_at": "2026-12-18T18:55:31Z"
+   "work_types_at": "2026-12-18T18:55:31Z",
+   "research_history": [
+    {
+     "question": "What share of recent empirical arXiv papers expose a machine-extractable results section in their full text?",
+     "queries": [
+      "arXiv full text results section extraction empirical papers success rate",
+      "GitHub fulltext.py arXiv results section parser",
+      "Stack Exchange extract results section arXiv PDF parse error",
+      "Reddit arXiv full text results section reachability",
+      "Hacker News automatic results section extraction arXiv"
+     ]
+    }
+   ]
   },
   {
    "id": "R174",
