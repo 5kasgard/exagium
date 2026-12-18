@@ -1,0 +1,15 @@
+FAILED: prop-50224413107-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 180, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    params, acc = train_loop(X_train_norm, y[idx_train], X_val_norm, y[idx_val],
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 114, in train_loop
+    dW_conv, db_conv, dW_fc, db_fc = backward(xb, pooled, conv_out, W_fc, grad_logits, yb)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 93, in backward
+    dW_conv = np.zeros_like(W_conv)
+                            ^^^^^^
+NameError: name 'W_conv' is not defined. Did you mean: 'dW_conv'?
+
