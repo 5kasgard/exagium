@@ -1,0 +1,9 @@
+FAILED: prop-50259566157-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 257, in <module>
+    main()
+  File "/w/train.py", line 124, in main
+    max_mask = (conv_out[:, :, i] == pooled[:, :, None])  # [N, F] but pooled is [N,F]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (64,8) (64,8,1) 
+
