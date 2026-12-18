@@ -177,9 +177,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K362 | B3 |  | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block. | queue K260; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -324,12 +326,6 @@ No open item has a job a worker can claim.
 | K288 | B3 |  | minor | medium | fix | Digest: read moves and lease expiries from queue run records (helper and test) | In worker/digest.py, add a pure function (for example moves_from_runs(q, since)) that builds the queue-move and lease-expiry events from each queue item's structured run records (the item's runs list, filtered by filed or run time >= since), returning the same shape metrics() uses for its counts. Do not yet change metrics() or the git log call. In worker/test_worker.py, add a class in the Digest tests with a test that builds a small queue dict with two items' run records (one move, one lease expiry) and asserts moves_from_runs returns exactly those two events with the right counts, including one run before `since` that must be excluded. This test passes on the new function and no existing test changes. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue G7; worker/split.py |
 | K341 | B3 |  | minor | medium | fix | Canary 3: add a token-based line finder (no change to grading yet) | In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K362 | B3 |  | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block. | queue K260; worker/split.py |
 
 ## Parked (64)
 
