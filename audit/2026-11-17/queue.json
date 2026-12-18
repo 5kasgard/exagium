@@ -59778,7 +59778,7 @@
    "id": "K322",
    "title": "code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59880,13 +59880,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-18T18:01:59Z",
+     "worker": "worker-50355332816",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "98a03cf7c449621b",
-   "work_types_at": "2026-12-17T00:25:25Z"
+   "work_types_at": "2026-12-17T00:25:25Z",
+   "claimed_by": "worker-50355332816",
+   "claimed_at": "2026-12-18T18:01:59Z",
+   "lease_until": "2026-12-18T20:01:59Z"
   },
   {
    "id": "K323",
