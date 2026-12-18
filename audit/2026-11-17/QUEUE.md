@@ -177,11 +177,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K360 | B3 | 1 | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py with a PLAN string (what is measured: proposer stall on the fixed-bar front; pass rule in words) and a pure blocks(results, size=500) that cuts the scored proposals, in run-id order, into consecutive blocks of `size` and returns one dict per block {n, valid, hits}. n = proposals in the block, valid = those judged valid, hits = proposals that entered the front or beat the fixed bar, using the same fields judge.py uses (check judge.front / _beaten and the key it writes; do not invent a key). Keep it under 80 changed lines. Test in experiments/test_experiments.py: a synthetic list of 1,200 proposals with known valid and hit flags gives blocks of n 500, 500, 200 and the exact valid and hits counts per block. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K260; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -304,10 +302,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (8)
+## Escalated (a check failed; the next tier takes it) (9)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K360 | B3 | 1 | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py with a PLAN string (what is measured: proposer stall on the fixed-bar front; pass rule in words) and a pure blocks(results, size=500) that cuts the scored proposals, in run-id order, into consecutive blocks of `size` and returns one dict per block {n, valid, hits}. n = proposals in the block, valid = those judged valid, hits = proposals that entered the front or beat the fixed bar, using the same fields judge.py uses (check judge.front / _beaten and the key it writes; do not invent a key). Keep it under 80 changed lines. Test in experiments/test_experiments.py: a synthetic list of 1,200 proposals with known valid and hit flags gives blocks of n 500, 500, 200 and the exact valid and hits counts per block. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K260; worker/split.py |
 | Q97 |  | 1 | none | medium | test | Run packaging_count (Q94's experiment); its fixed rule picks Q96's path | Experiment item: dispatch_experiments.py starts experiments/packaging_count.py once Q94 is done and the module is on main (kept apart from Q94: a merged code item closes as done and is never dispatched). Its verdict decides Q96: no_install_path -> Q96 redone around the failed probe; mapping_no_guard / mapping_guard -> Q96 opens. | Q94; Q96 |
 | K217 | B3 |  | minor | high | test | Run experiment redo_arms (Q99) | Runs experiments/redo_arms.py once K216 lands; its own rule decides. | queue K216; experiments/README.md |
 | K311 | B3 |  | minor | high | test | Run experiment aim_kinds (P42) | Runs experiments/aim_kinds.py once K310 lands; its own rule decides. | queue K310; experiments/README.md |
