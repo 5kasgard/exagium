@@ -64505,7 +64505,7 @@
    "id": "K364",
    "title": "Run experiment anomaly_baseline on the scale-2 anomaly task (K202 H1, PR #631)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "generated_at": "2026-12-18T17:38:23Z",
    "experiment": {
@@ -64535,6 +64535,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-18T17:59:40Z",
+     "worker": "experiment-run50355254700",
+     "result": "experiment anomaly_baseline: holds: best clears majority by 0.03 with ci_low > 0 (https://github.com/5kasgard/exagium/actions/runs/50355254700; router-runs experiments/anomaly_baseline/50355254700)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   }
