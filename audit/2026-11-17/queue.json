@@ -63274,7 +63274,7 @@
    "id": "K354",
    "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T22:58:58Z",
@@ -63369,6 +63369,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T03:39:18Z",
+     "worker": "tier-claude-haiku-5-5-run50218689739",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
