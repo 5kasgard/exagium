@@ -159,6 +159,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | S1-07 | B3 | worker/test_worker.py |
 | Q101 | - | K288 | B3 | worker/test_worker.py |
 | Q101 | - | K368 | B3 | worker/test_worker.py |
+| Q101 | - | K369 | B3 | worker/test_worker.py |
 | P45 | B3 | K366 | B7 | experiments/test_experiments.py |
 | K265 | B3 | K366 | B7 | experiments/test_experiments.py |
 
@@ -177,12 +178,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (2)
+## Can run now (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K366 | B7 | 1 | minor | high | fix | Experiment fulltext_reach: how many pinned arXiv papers return a results section via worker/fulltext.py | Create experiments/fulltext_reach.py (under 80 lines). PLAN in words: take a fixed list of about 20 arXiv IDs of recent empirical papers, pinned in the file, and for each call the results-section helper in worker/fulltext.py directly from run() (run() must import and call it itself, not receive a fetch function as a parameter). Count how many return a non-empty results section and record the HTTP or parse error for the rest. Pass rule: 'holds' if at least 12 of the 20 return a results section, 'fails' if fewer, and 'invalid' if fewer than 15 papers could be fetched at all (the network was the problem, not the papers). run() returns a JSON-able dict with per-ID outcome, the count, and the error kinds. rule(result) returns {"verdict": ..., "why": ...}. Add to experiments/test_experiments.py: a test that rule() gives 'holds', 'fails' and 'invalid' on three hand-written result dicts, with no network calls. The test must pass offline. Do not change worker/fulltext.py. | queue P7f; worker/split.py |
 | K368 | B3 |  | minor | medium | fix | Canary 3: grade E1-E5 by content lookup in main, not LINES | In worker/grade_canary3.py main(), stop indexing the file with the fixed LINES dict. For each of E1-E5, find the target line with line_for(lines, tokens), using a token list taken from that entry's text in tests/worker-canary-3.md. Keep ok() and its exact string comparison unchanged in this sub-item. Add a test in worker/test_worker.py that builds a canary-style file with the E-lines moved to different line numbers (and a blank line inserted above them) and checks that main() still grades each one at its new position. This test fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. | queue G20; worker/split.py |
+| K369 | B3 |  | minor | medium | fix | Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality | In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. | queue G20; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -322,12 +324,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K367 | B7 |  | minor | high | test | Run experiment fulltext_reach (P7f) | Runs experiments/fulltext_reach.py once K366 lands; its own rule decides. (blocked by K366) | queue K366; experiments/README.md |
-| K369 | B3 |  | minor | medium | fix | Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality | In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. | queue G20; worker/split.py |
 
 ## Parked (63)
 
