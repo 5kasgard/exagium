@@ -55635,7 +55635,7 @@
    "id": "K280",
    "title": "Batch mode reads p_yes through the shape-tolerant walker (decisions_probe.py)",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "G10",
    "generated_at": "2026-12-16T10:56:12Z",
@@ -55755,6 +55755,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-18T17:39:04Z",
+     "worker": "claude-shift-session_01DdaGg2nn9ahCRqMnzUCZSM",
+     "result": "claude shift 2026-12-18: reviewed the diff against the spec; unit 153922099859 green; not a guard path; merged PR #587 as 30c3dcea6",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
