@@ -63712,7 +63712,7 @@
    "id": "K358",
    "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63838,6 +63838,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/629",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50251359317",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-50251359317",
+     "at": "2026-12-18T08:03:56Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -63845,10 +63862,7 @@
     "code_change": 0.459
    },
    "work_types_key": "e5027375d1665a3f",
-   "work_types_at": "2026-12-18T04:10:28Z",
-   "claimed_by": "worker-50251359317",
-   "claimed_at": "2026-12-18T07:50:21Z",
-   "lease_until": "2026-12-18T09:50:21Z"
+   "work_types_at": "2026-12-18T04:10:28Z"
   },
   {
    "id": "K359",
