@@ -53869,7 +53869,7 @@
   },
   {
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -54015,6 +54015,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T17:35:35Z",
+     "worker": "drain-script-run50350840159",
+     "result": "closed by rule: failed sub-item of P40 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -54026,7 +54034,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -54067,11 +54075,21 @@
     "code_change": 0.99
    },
    "work_types_key": "ff0165edf97e2c09",
-   "work_types_at": "2026-12-16T10:45:18Z"
+   "work_types_at": "2026-12-16T10:45:18Z",
+   "runs": [
+    {
+     "at": "2026-12-18T17:35:35Z",
+     "worker": "drain-script-run50350840159",
+     "result": "closed by rule: waited on K264 (directly or through a sibling), a failed sub-item of P40 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "P40",
    "generated_at": "2026-12-16T07:42:19Z",
@@ -54102,7 +54120,17 @@
     "experiment": 0.974
    },
    "work_types_key": "1dffffa9501d719e",
-   "work_types_at": "2026-12-16T08:08:43Z"
+   "work_types_at": "2026-12-16T08:08:43Z",
+   "runs": [
+    {
+     "at": "2026-12-18T17:35:35Z",
+     "worker": "drain-script-run50350840159",
+     "result": "closed by rule: waited on K264 (directly or through a sibling), a failed sub-item of P40 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "kind": "fix",
@@ -54149,7 +54177,7 @@
   },
   {
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "origin": "follow-up",
    "generated_at": "2026-12-16T09:20:19Z",
    "severity": "minor",
@@ -54191,7 +54219,17 @@
     "analysis": 0.763
    },
    "work_types_key": "86178548a6b779ba",
-   "work_types_at": "2026-12-16T10:45:18Z"
+   "work_types_at": "2026-12-16T10:45:18Z",
+   "runs": [
+    {
+     "at": "2026-12-18T17:35:35Z",
+     "worker": "drain-script-run50350840159",
+     "result": "closed by rule: waited on K264 (directly or through a sibling), a failed sub-item of P40 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ]
   },
   {
    "kind": "fix",
