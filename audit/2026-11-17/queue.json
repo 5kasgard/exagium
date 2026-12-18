@@ -56497,7 +56497,7 @@
    "id": "K288",
    "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56601,6 +56601,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-18T17:39:13Z",
+     "worker": "claude-shift-session_01DdaGg2nn9ahCRqMnzUCZSM",
+     "result": "claude shift 2026-12-18: redo, PR #574 closed: it matches outcome 'lease expired' but the queue's lease expiries are runs with outcome 'lease_expired' (underscore) and from/to None (5 in queue.json at pilot ff64f1ba1), so it returns none of them",
+     "outcome": "decide_open",
+     "from": "waiting on the owner",
+     "to": "open"
     }
    ],
    "work_types": {
