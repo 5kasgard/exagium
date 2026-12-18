@@ -1,0 +1,9 @@
+FAILED: prop-50236476805-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 114, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    W_denorm = (W / sd).astype(np.float32)
+                ~~^~~~
+ValueError: operands could not be broadcast together with shapes (192,2) (192,) 
+
