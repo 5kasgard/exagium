@@ -63613,7 +63613,7 @@
    "id": "K357",
    "title": "Full-text helper: pure OpenAlex open-access PDF URL picker",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63676,6 +63676,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T04:19:35Z",
+     "worker": "tier-claude-haiku-5-5-run50223695846",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #628 not merged: files a person merges, or not the item's own: worker/fulltext.py, worker/test_worker.py; model: The diff adds only the pure oa_pdf_url function and the FulltextPdfUrl test class, which match the item's specified fallback order and non-dict handling, with no network, secrets, deletion, subprocess, or eval and no changes to existing code.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
