@@ -1414,6 +1414,20 @@ class AnomalyScaleRule(unittest.TestCase):
                 self.assertIsInstance(v["why"], str)
 
 
+    def test_task_matches_the_scale_the_experiment_chose(self):
+        """K202 H1 (run 50122469876): tasks/anomaly.generate now defaults to s=2, the experiment's own gen at (0, 64);
+        scale=1 keeps reproducing the K192 windows, so the experiment's control still compares like with like."""
+        import anomaly_scale as S, numpy as np, importlib.util
+        spec = importlib.util.spec_from_file_location("anomaly_task_t", os.path.join(os.path.dirname(HERE), "tasks", "anomaly.py"))
+        A = importlib.util.module_from_spec(spec); spec.loader.exec_module(A)
+        for s in (1, 2):
+            X, y = A.generate(7, 300, scale=s)
+            X2, y2 = S.gen(7, 300, s, 0, 64)
+            self.assertTrue(np.array_equal(X, X2) and np.array_equal(y, y2), s)
+        X, y = A.generate(7, 300)
+        X2, y2 = S.gen(7, 300, 2, 0, 64)
+        self.assertTrue(np.array_equal(X, X2) and np.array_equal(y, y2))
+
 class RedoArmsRule(unittest.TestCase):
     def test_rule(self):
         import redo_arms as R

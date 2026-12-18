@@ -48,7 +48,7 @@ def _score(X, y):
 def run():
     np = B.numpy()
     A = B.load(os.path.join(B.ROOT, "tasks", "anomaly.py"), "anomaly_scale_task")
-    X0, y0 = gen(2027, 8000, 1, 0, 64); X1, y1 = A.generate(2027, 8000)
+    X0, y0 = gen(2027, 8000, 1, 0, 64); X1, y1 = A.generate(2027, 8000, scale=1)
     control = bool(np.array_equal(X0, X1) and np.array_equal(y0, y1)); cells = []
     for s in (1, 2, 3, 4):
         for lo, hi in ((0, 64), (8, 56)):
