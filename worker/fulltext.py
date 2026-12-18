@@ -8,6 +8,21 @@ def arxiv_html_url(arxiv_id):
     return "https://arxiv.org/html/" + str(arxiv_id)
 
 
+def oa_pdf_url(work):
+    """The open-access PDF URL of one OpenAlex work: open_access.oa_url, else best_oa_location.pdf_url, else None."""
+    if not isinstance(work, dict):
+        return None
+    oa = work.get("open_access")
+    url = oa.get("oa_url") if isinstance(oa, dict) else None
+    if isinstance(url, str) and url:
+        return url
+    best = work.get("best_oa_location")
+    pdf = best.get("pdf_url") if isinstance(best, dict) else None
+    if isinstance(pdf, str) and pdf:
+        return pdf
+    return None
+
+
 HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.I | re.S)
 
 
