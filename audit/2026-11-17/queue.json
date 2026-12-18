@@ -64646,6 +64646,175 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K365",
+   "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T18:20:21Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying: measure the proposer's last 1,000 scored proposals against the earlier ones, for front hits and valid share, and decide chance, validity collapse, or neither/both. Add pure blocks(results, size=500) that cuts the list of result dicts, in run order, into consecutive blocks of `size` and returns a list of {n, valid, hits} per block. Read judge.py to get the exact keys for 'valid' and for 'entered the front or beat the fixed bar' (use the same logic as judge.py's front/_beaten, not a new rule). Test in experiments/test_experiments.py: a synthetic list of 1,200 results with known valid and hit flags gives 3 blocks with n = 500, 500, 200 and the expected valid and hits counts.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K366",
+   "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section via worker/fulltext.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T18:20:21Z",
+   "code": {
+    "files": [
+     "experiments/fulltext_reach.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/fulltext.py",
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/fulltext_reach.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/fulltext_reach.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/fulltext_reach.py (under 80 lines). PLAN in words: take a fixed list of about 20 arXiv IDs of recent empirical papers, pinned in the file, and for each call the results-section helper in worker/fulltext.py directly from run() (run() must import and call it itself, not receive a fetch function as a parameter). Count how many return a non-empty results section and record the HTTP or parse error for the rest. Pass rule: 'holds' if at least 12 of the 20 return a results section, 'fails' if fewer, and 'invalid' if fewer than 15 papers could be fetched at all (the network was the problem, not the papers). run() returns a JSON-able dict with per-ID outcome, the count, and the error kinds. rule(result) returns {\"verdict\": ..., \"why\": ...}. Add to experiments/test_experiments.py: a test that rule() gives 'holds', 'fails' and 'invalid' on three hand-written result dicts, with no network calls. The test must pass offline. Do not change worker/fulltext.py.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K367",
+   "title": "Run experiment fulltext_reach (P7f)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T18:20:21Z",
+   "experiment": {
+    "name": "fulltext_reach"
+   },
+   "touches": [
+    "router-runs:experiments/fulltext_reach/"
+   ],
+   "next": "Runs experiments/fulltext_reach.py once K366 lands; its own rule decides.",
+   "refs": [
+    "queue K366",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K366"
+   ],
+   "batch": "B7"
+  },
+  {
+   "id": "K368",
+   "title": "Canary 3: grade E1-E5 by content lookup in main, not LINES",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G20",
+   "generated_at": "2026-12-18T18:20:21Z",
+   "code": {
+    "files": [
+     "worker/grade_canary3.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/grade_canary3.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/grade_canary3.py main(), stop indexing the file with the fixed LINES dict. For each of E1-E5, find the target line with line_for(lines, tokens), using a token list taken from that entry's text in tests/worker-canary-3.md. Keep ok() and its exact string comparison unchanged in this sub-item. Add a test in worker/test_worker.py that builds a canary-style file with the E-lines moved to different line numbers (and a blank line inserted above them) and checks that main() still grades each one at its new position. This test fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue G20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K369",
+   "title": "Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G20",
+   "generated_at": "2026-12-18T18:20:21Z",
+   "code": {
+    "files": [
+     "worker/grade_canary3.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/grade_canary3.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue G20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
