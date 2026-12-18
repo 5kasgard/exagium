@@ -1,0 +1,9 @@
+FAILED: prop-50401348267-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 150, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    e = emb[xb]                 # (B, d, E)
+        ~~~^^^^
+IndexError: index 127 is out of bounds for axis 0 with size 64
+
