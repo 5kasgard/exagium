@@ -63457,7 +63457,7 @@
    "id": "K356",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T00:48:12Z",
@@ -63607,6 +63607,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T04:30:58Z",
+     "worker": "drain-script-run50225074734",
+     "result": "closed by rule: failed sub-item of K260 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
