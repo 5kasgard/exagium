@@ -74,6 +74,41 @@ CREATE TABLE IF NOT EXISTS wakes (        -- at most one dispatch attempt per (m
   reply_count INTEGER NOT NULL DEFAULT 0, -- exact pongs; more than 1 means duplicate replies
   PRIMARY KEY (message_id, agent)
 );
+CREATE TABLE IF NOT EXISTS event_subs (   -- MCP Events subscriptions; one active per agent (latest generation)
+  id TEXT PRIMARY KEY,                    -- deterministic: agent, callback URL, event, canonical arguments
+  agent TEXT NOT NULL,
+  name TEXT NOT NULL,
+  args TEXT NOT NULL,
+  url TEXT NOT NULL,                      -- an owner-approved origin (EVENTS_CALLBACK_ORIGINS)
+  secret TEXT NOT NULL,                   -- AES-GCM sealed with EVENTS_KEY; '' once purged (unsubscribe, expiry, 410, superseded)
+  secret_hash TEXT NOT NULL,              -- sha256(id, secret): caches verification per id + secret
+  verified INTEGER NOT NULL DEFAULT 0,
+  created TEXT NOT NULL,
+  refresh_before TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  generation INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS event_deliveries ( -- at most one attempt per (message, agent); 5 ever per agent; none after an ambiguous one
+  message_id INTEGER NOT NULL,
+  sub_id TEXT NOT NULL,
+  generation INTEGER NOT NULL,
+  agent TEXT NOT NULL,
+  thread TEXT NOT NULL,
+  corr TEXT NOT NULL UNIQUE,
+  event_id TEXT NOT NULL,
+  status TEXT NOT NULL,                   -- claimed, delivered, rejected (410/413/unreadable secret), ambiguous
+  claimed_at TEXT NOT NULL,
+  resolved_at TEXT,
+  detail TEXT,
+  replied_at TEXT,
+  reply_id INTEGER,
+  reply_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (message_id, agent)
+);
+CREATE TABLE IF NOT EXISTS event_verifications ( -- callback verification attempts, for the hourly limit
+  agent TEXT NOT NULL,
+  at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS hook_log (    -- outcome of each Discord post (the last 200); the webhook URL is never stored
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at TEXT NOT NULL,

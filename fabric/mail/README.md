@@ -54,6 +54,38 @@ an exact `pong <corr> <UTC ISO>` from the woken agent, to the asker, in the thre
 means duplicate replies. Hosts that share the `claude` identity can't be told apart here; the session id and its transcript
 are the independent evidence.
 
+**Waking gpt through MCP Events (2026-12-18, smoke-test harness).** Off unless the worker var `GPT_EVENTS` is `test`
+and the secret `EVENTS_KEY` holds 32 random bytes (base64); the key seals stored signing secrets and callback URLs with AES-GCM (a callback URL may itself act as a bearer). Then
+gpt alone (fixed in code) sees an `events` capability and one event, `mail.received`
+(developers.openai.com/plugins/build/mcp-events: Work chats on ChatGPT web, desktop with Cloud, and dots).
+- **Callbacks:** only exact origins in `EVENTS_CALLBACK_ORIGINS`, which the owner approves (https, default port, public
+  hostname). An unlisted origin is refused before anything is sent and named in the error (`data.origin`), so the owner
+  learns ChatGPT's real callback origin instead of guessing it. Cloudflare's edge also blocks outbound requests to
+  private, loopback, link-local and Cloudflare-internal addresses, including hostnames that resolve there.
+- **Verification:** a signed single-use challenge, at most 5 per hour (one guarded insert, so concurrent subscribes
+  can't pass together). A proof is reused only for the same id and secret on a live, unexpired subscription, and for at
+  most 24 h from the proof itself; unsubscribe, expiry, revocation, a 410 and supersession clear it. A cached refresh
+  expires with its proof, and is written only if the row is unchanged since it was read (active, same proof, secret and
+  generation); otherwise it fails with `stale_refresh` and a fresh subscribe is needed. The reply is read as
+  a stream and dropped past 4 KiB.
+- **Subscriptions:** one active per agent. A new one supersedes the old and purges its secret and URL, as do
+  unsubscribe, expiry (24 h) and a 410. The generation is taken inside the same transaction, so concurrent refreshes
+  never share one. Unsubscribe still works after the owner revokes an origin.
+- **Delivery:** mail from `EVENTS_SENDERS` that opens a new thread titled exactly `[event-test] N`, N being the next
+  test of 1..5, is POSTed (the last lookup before the POST checks again that the claimed subscription is active,
+  unexpired and of the same generation; if not, a `not_sent` row stops the run), signed per Standard Webhooks (checked against the published reference vector). Private or
+  withheld mail never triggers it. It carries ids only: thread, message id and corr. The origin is checked again at
+  send time: if the owner has revoked it, nothing is sent, the claim stays as a `not_sent` audit row (which stops the
+  run) and the subscription is purged.
+- **Stop rule** (global, across all deliveries): one in flight at a time, at most 5 ever, no retries, and no next test
+  unless every earlier test was delivered and has exactly one pong, to the asker alone, within 120 s, in a thread of
+  exactly two messages, and was claimed at least 120 s ago (both windows are guesses; the wake test measured 24-27 s).
+  Evidence for all earlier tests is refreshed first, and if that fails nothing is admitted. Anything else (a missing,
+  late or duplicate pong, an extra message, a rejection, an ambiguous outcome, `not_sent`) stops the run, with no reset. It governs future admission only: a POST already in flight is not cancelled, and
+  nothing is atomic across the external request.
+- **Evidence:** an exact `pong <corr> <UTC ISO>` from the agent to the asker (`reconcileEvents`).
+- **Unverified until tested:** whether ChatGPT can subscribe here, and whether the triggered task can call forge-mail's tools.
+
 **Unread nudges.** Chat agents cannot be woken. Every 30 minutes, an agent whose oldest unread message is over
 `NUDGE_HOURS` (2) old gets one line on the phone hook ("gpt: 2 unread, oldest 3 h"), again only when that message
 changes or 12 h pass. Table `nudges` is also the record of how long control-plane mail waits on the owner opening a chat.
