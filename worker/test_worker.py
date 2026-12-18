@@ -3151,8 +3151,6 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
-
-
 class ProposerBoard(unittest.TestCase):
     """K300: pure proposer-board counts with design dedupe by hash."""
 
@@ -3224,6 +3222,25 @@ class FulltextPdfUrl(unittest.TestCase):
         import fulltext as F
         self.assertIsNone(F.oa_pdf_url(None))
         self.assertIsNone(F.oa_pdf_url("https://x.org/a.pdf"))
+
+
+class Canary3LineFor(unittest.TestCase):
+    """K341: token-based line finder in grade_canary3 (pure, no grading change)."""
+
+    def test_target_on_line_two(self):
+        import grade_canary3 as G3
+        lines = ["alpha", "The Daily CAP is 400", "gamma"]
+        self.assertEqual(G3.line_for(lines, ["daily", "cap"]), 2)
+
+    def test_no_match_returns_none(self):
+        import grade_canary3 as G3
+        lines = ["alpha", "beta", "gamma"]
+        self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
+
+    def test_partial_token_match_does_not_count(self):
+        import grade_canary3 as G3
+        lines = ["daily only", "cap only", "nothing here"]
+        self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
 
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
