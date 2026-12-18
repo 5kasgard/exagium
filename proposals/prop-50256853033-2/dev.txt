@@ -1,0 +1,8 @@
+FAILED: prop-50256853033-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    dx_pad[:, kk:kk+64] += dconv_out[:, :, f, None] * conv_w[f, kk]
+ValueError: operands could not be broadcast together with shapes (32,64) (32,64,1) (32,64) 
+
