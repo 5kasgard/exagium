@@ -59753,7 +59753,7 @@
    "id": "K322",
    "title": "code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59824,6 +59824,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-18T17:39:16Z",
+     "worker": "claude-shift-session_01DdaGg2nn9ahCRqMnzUCZSM",
+     "result": "claude shift 2026-12-18: redo, PR #589 closed: lead id stepfun-ai/step-5 is not in NVIDIA's model list (router-runs router/log/calls.jsonl, models.list run 48626064191 lists stepfun-ai/step-5-preview and moonshotai/kimi-k3.1-pro); router/probe.py and 21 ok calls use step-5-preview",
+     "outcome": "decide_open",
+     "from": "waiting on the owner",
+     "to": "open"
     }
    ],
    "work_types": {
