@@ -64362,7 +64362,7 @@
    "id": "K363",
    "title": "Create experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T15:55:21Z",
@@ -64383,7 +64383,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 60 lines) with a PLAN string saying: over the proposer's scored results in run order, compare the last 1,000 proposals with the earlier ones on hits (proposals that entered the front or beat the fixed bar, as judge.py counts them) and on the valid share. Add a pure blocks(results, size=500) that cuts the results list into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}, where valid is the count of valid proposals and hits follows judge.py's front/beats-bar count. Add one test in experiments/test_experiments.py that calls blocks on a synthetic list of 1,000 dicts (for example 500 valid, 500 invalid, 2 hits in the second block) and checks the two block dicts' n, valid and hits. Do not add rule() or run() in this step.",
+   "next": "Create experiments/proposer_stall.py (under 60 lines) with a PLAN string saying: over the proposer's scored results in run order, compare the last 1,000 proposals with the earlier ones on hits (proposals that entered the front or beat the fixed bar, as judge.py counts them) and on the valid share. Add a pure blocks(results, size=500) that cuts the results list into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}, where valid is the count of valid proposals and hits follows judge.py's front/beats-bar count. Add one test in experiments/test_experiments.py that calls blocks on a synthetic list of 1,000 dicts (for example 500 valid, 500 invalid, 2 hits in the second block) and checks the two block dicts' n, valid and hits. Do not add rule() or run() in this step. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -64425,6 +64425,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T17:42:24Z",
+     "worker": "tier-claude-haiku-5-5-run50352215293",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
