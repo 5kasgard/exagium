@@ -64920,7 +64920,7 @@
    "id": "R172",
    "title": "Which established text-matching methods treat reworded lines as equivalent when all key tokens are present, and mark them as failures when any key token is miss",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K369",
    "generated_at": "2026-12-18T18:29:34Z",
@@ -64947,7 +64947,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-18T18:29:36Z",
+     "worker": "generator-run50359961553",
+     "result": "decision model p=0.471; controls 0.984/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
