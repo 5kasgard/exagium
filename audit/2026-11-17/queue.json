@@ -64279,6 +64279,43 @@
    },
    "work_types_key": "5075f5077051d7eb",
    "work_types_at": "2026-12-18T13:02:55Z"
+  },
+  {
+   "id": "K363",
+   "title": "Create experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T15:55:21Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 60 lines) with a PLAN string saying: over the proposer's scored results in run order, compare the last 1,000 proposals with the earlier ones on hits (proposals that entered the front or beat the fixed bar, as judge.py counts them) and on the valid share. Add a pure blocks(results, size=500) that cuts the results list into consecutive blocks of `size` and returns one dict per block: {n, valid, hits}, where valid is the count of valid proposals and hits follows judge.py's front/beats-bar count. Add one test in experiments/test_experiments.py that calls blocks on a synthetic list of 1,000 dicts (for example 500 valid, 500 invalid, 2 hits in the second block) and checks the two block dicts' n, valid and hits. Do not add rule() or run() in this step.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
