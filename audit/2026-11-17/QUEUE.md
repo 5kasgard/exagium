@@ -102,22 +102,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K373 | B7 | experiments/fulltext_reach.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K373 | B7 | experiments/fulltext_reach.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K373 | B7 | experiments/fulltext_reach.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K373 | B7 | experiments/fulltext_reach.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -154,6 +158,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q99 | - | S1-07 | B3 | worker/tier.py |
 | Q101 | - | S1-07 | B3 | worker/test_worker.py |
 | Q101 | - | K369 | B3 | worker/test_worker.py |
+| P45 | B3 | K373 | B7 | experiments/test_experiments.py |
+| K265 | B3 | K373 | B7 | experiments/test_experiments.py |
+| K371 | B3 | K373 | B7 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -170,11 +177,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K371 | B3 | 1 | minor | high | fix | Create experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and a stub run() and rule() | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string (measure whether the proposer's last 1,000 proposals show chance, validity collapse, or neither/both, on the judge.py counts). Add pure blocks(results, size=500) that splits results in run-id order into consecutive blocks and returns per block {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {"proposals": N, "blocks": blocks(loaded results)} as a JSON-able dict (it may load nothing yet and return blocks([])). Add rule(r) that returns {"verdict": "invalid", "why": "stub"} for now. In experiments/test_experiments.py add one test that blocks() on a 1,200-item synthetic list returns 3 blocks of sizes 500, 500, 200 with correct valid and hits counts. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue K260; worker/split.py |
+| K373 | B7 | 1 | minor | high | fix | Experiment fulltext_reach: how many real arXiv papers return a results section | Create experiments/fulltext_reach.py with PLAN (in words: for 8 well-known arXiv papers with results tables, 1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980, fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section; pass rule: holds if at least 6 of 8 return one, fails if fewer than 6, invalid if the network is unreachable for all 8). run() must call the worker/fulltext.py helpers itself (it must not take a fetch function from the caller) and return a JSON-able dict with per-paper {id, http_status, results_chars}. rule(result) returns {"verdict": ..., "why": ...} as above. Do not use placeholder or sequential IDs. Add to experiments/test_experiments.py a test that rule() returns 'holds' for 6 of 8 hits and 'fails' for 5 of 8, with run() not called. Both PLAN, run() and rule() must exist in the first commit. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue P7f; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -314,11 +322,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K369 | B3 |  | minor | medium | fix | Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality | In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (3)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K373 | B7 | 1 | minor | high | fix | Experiment fulltext_reach: how many real arXiv papers return a results section | Create experiments/fulltext_reach.py with PLAN (in words: for 8 well-known arXiv papers with results tables, 1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980, fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section; pass rule: holds if at least 6 of 8 return one, fails if fewer than 6, invalid if the network is unreachable for all 8). run() must call the worker/fulltext.py helpers itself (it must not take a fetch function from the caller) and return a JSON-able dict with per-paper {id, http_status, results_chars}. rule(result) returns {"verdict": ..., "why": ...} as above. Do not use placeholder or sequential IDs. Add to experiments/test_experiments.py a test that rule() returns 'holds' for 6 of 8 hits and 'fails' for 5 of 8, with run() not called. Both PLAN, run() and rule() must exist in the first commit. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue P7f; worker/split.py |
 | K372 | B3 |  | minor | high | test | Run experiment proposer_stall (K260) | Runs experiments/proposer_stall.py once K371 lands; its own rule decides. (blocked by K371) | queue K371; experiments/README.md |
 | K374 | B7 |  | minor | high | test | Run experiment fulltext_reach (P7f) | Runs experiments/fulltext_reach.py once K373 lands; its own rule decides. (blocked by K373) | queue K373; experiments/README.md |
 

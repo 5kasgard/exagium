@@ -65609,7 +65609,7 @@
    "id": "K373",
    "title": "Experiment fulltext_reach: how many real arXiv papers return a results section",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65641,7 +65641,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T22:30:18Z",
+     "worker": "generator-run50401760789",
+     "result": "decision model p=0.629; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K374",
