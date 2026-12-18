@@ -63704,7 +63704,7 @@
    "id": "K358",
    "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63776,6 +63776,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50223702621",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50223702621",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The implementation adds its own _fetch_html function, violating the requirement to use only existing helper functions for fetching HTML"
+     ],
+     "worker": "worker-50223702621",
+     "at": "2026-12-18T04:29:39Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -63783,10 +63798,7 @@
     "code_change": 0.459
    },
    "work_types_key": "e5027375d1665a3f",
-   "work_types_at": "2026-12-18T04:10:28Z",
-   "claimed_by": "worker-50223702621",
-   "claimed_at": "2026-12-18T04:21:13Z",
-   "lease_until": "2026-12-18T06:21:13Z"
+   "work_types_at": "2026-12-18T04:10:28Z"
   },
   {
    "id": "K359",
