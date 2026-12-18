@@ -158,6 +158,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q99 | - | S1-07 | B3 | worker/tier.py |
 | Q101 | - | S1-07 | B3 | worker/test_worker.py |
 | Q101 | - | K369 | B3 | worker/test_worker.py |
+| Q101 | - | K375 | B3 | worker/test_worker.py |
 | P45 | B3 | K373 | B7 | experiments/test_experiments.py |
 | K265 | B3 | K373 | B7 | experiments/test_experiments.py |
 | K371 | B3 | K373 | B7 | experiments/test_experiments.py |
@@ -177,11 +178,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K373 | B7 | 1 | minor | high | fix | Experiment fulltext_reach: how many real arXiv papers return a results section | Create experiments/fulltext_reach.py with PLAN (in words: for 8 well-known arXiv papers with results tables, 1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980, fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section; pass rule: holds if at least 6 of 8 return one, fails if fewer than 6, invalid if the network is unreachable for all 8). run() must call the worker/fulltext.py helpers itself (it must not take a fetch function from the caller) and return a JSON-able dict with per-paper {id, http_status, results_chars}. rule(result) returns {"verdict": ..., "why": ...} as above. Do not use placeholder or sequential IDs. Add to experiments/test_experiments.py a test that rule() returns 'holds' for 6 of 8 hits and 'fails' for 5 of 8, with run() not called. Both PLAN, run() and rule() must exist in the first commit. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue P7f; worker/split.py |
+| K375 | B3 |  | minor | medium | fix | F076: fix the monitor so the offline test passes | Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete. | queue Q63; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -323,12 +325,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | K369 | B3 |  | minor | medium | fix | Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality | In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K375 | B3 |  | minor | medium | fix | F076: fix the monitor so the offline test passes | Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete. | queue Q63; worker/split.py |
 
 ## Parked (62)
 

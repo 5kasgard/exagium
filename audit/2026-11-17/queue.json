@@ -65812,7 +65812,7 @@
    "id": "K375",
    "title": "F076: fix the monitor so the offline test passes",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q63",
    "generated_at": "2026-12-18T23:37:36Z",
@@ -65839,7 +65839,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-18T23:37:38Z",
+     "worker": "generator-run50411570068",
+     "result": "decision model p=0.578; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
