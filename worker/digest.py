@@ -123,6 +123,22 @@ def owner_share(q, since):
     return owner, total
 
 
+def moves_from_runs(q, since):
+    """Queue moves and lease expiries from each item's structured run records, filed at or after `since`. A claim is not
+    a move (P37b). A lease expiry has outcome 'lease_expired' and from/to None. Returns {'moves': [...], 'lease_expired': [...]},
+    each a list of (item ID, run record)."""
+    moves, expired = [], []
+    for i in q.get("items", []):
+        for r in i.get("runs", []):
+            if r.get("at", "") < since:
+                continue
+            if r.get("outcome") == "lease_expired":
+                expired.append((i["id"], r))
+            elif r.get("outcome") not in (None, "claim") and r.get("from") is not None:
+                moves.append((i["id"], r))
+    return {"moves": moves, "lease_expired": expired}
+
+
 def metrics(queue_wt, since, q):
     """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
     releases, expired leases; and from the items' run notes: results by kind and job type."""

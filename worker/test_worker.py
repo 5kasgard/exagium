@@ -37,6 +37,38 @@ class DigestOwnerShare(unittest.TestCase):
         self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
 
 
+class DigestMovesFromRuns(unittest.TestCase):
+    """ITEM K288: moves and lease expiries read from queue run records."""
+
+    def test_two_events_and_a_run_before_since_is_excluded(self):
+        q = {"items": [
+            {"id": "K1", "runs": [
+                {"at": "2026-12-18T09:00:00Z", "outcome": "redo", "from": "review", "to": "open", "worker": "tier-x"},
+                {"at": "2026-12-18T11:00:00Z", "outcome": "claim", "from": "open", "to": "in progress", "worker": "worker-1"},
+            ]},
+            {"id": "K2", "runs": [
+                {"at": "2026-12-18T12:00:00Z", "outcome": "lease_expired", "from": None, "to": None, "worker": "worker-2"},
+            ]},
+        ]}
+        out = digest.moves_from_runs(q, "2026-12-18T10:00:00Z")
+        self.assertEqual(len(out["moves"]), 0)
+        self.assertEqual(len(out["lease_expired"]), 1)
+        self.assertEqual(out["lease_expired"][0][0], "K2")
+
+    def test_one_move_one_expiry_counts(self):
+        q = {"items": [
+            {"id": "K1", "runs": [
+                {"at": "2026-12-18T11:00:00Z", "outcome": "redo", "from": "review", "to": "open", "worker": "tier-x"},
+            ]},
+            {"id": "K2", "runs": [
+                {"at": "2026-12-18T12:00:00Z", "outcome": "lease_expired", "from": None, "to": None, "worker": "worker-2"},
+            ]},
+        ]}
+        out = digest.moves_from_runs(q, "2026-12-18T10:00:00Z")
+        self.assertEqual([x[0] for x in out["moves"]], ["K1"])
+        self.assertEqual([x[0] for x in out["lease_expired"]], ["K2"])
+
+
 class ShadowLateness(unittest.TestCase):
     """K226: pure lateness of a started run against its due time."""
 
