@@ -1,0 +1,15 @@
+FAILED: prop-50199613535-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 174, in <module>
+    main()
+  File "/w/train.py", line 144, in main
+    params = train_model(X_tr_norm, y_tr_full, K, L, MAX_EPOCHS, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 97, in train_model
+    d_W_conv, d_b_conv, d_W_lin, d_b_lin = loss_and_grad(logits, yb, pool, relu, x_col, W_conv, W_lin, L2)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 71, in loss_and_grad
+    d_W_conv = x_col.T @ d_relu_flat + L2 * W_conv
+               ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3,8) (8,3) 
+
