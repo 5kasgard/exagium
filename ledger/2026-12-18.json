@@ -405,7 +405,8 @@
    "worker-50365713309": "ed4092f1a4546b1713963486a7f9032bfc41cb2ab75ec4597f479c2ef785e7a5",
    "worker-50367179169": "9b7947a990417e154abefe482aad19164e6a6fc94904da4b57bba40c269ed0ae",
    "worker-50370491969": "fb3f49185369acc85690d8e4bdb63663e67107e27ff8225d1e6cb12076e47af1",
-   "worker-50373816732": "40a9e31f3eec809348d34743a55e1cd901ff204f996db0d5299c8bbb5f749217"
+   "worker-50373816732": "40a9e31f3eec809348d34743a55e1cd901ff204f996db0d5299c8bbb5f749217",
+   "worker-50396758315": "92b9415a2117952fe8eb3ed14cf062b67f7660311e35c1185b9c7596ce86f517"
   }
  },
  "anthropic": {
@@ -589,12 +590,8 @@
   "calls": 7,
   "neurons": 632.5073394775391,
   "neurons_reserved": 1200,
-  "pending": {
-   "worker-50396758315": 600
-  },
-  "pending_calls": {
-   "worker-50396758315": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 2,
   "runs": [
    "worker-50365713309",
@@ -659,16 +656,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 68,
+    "calls": 69,
     "neurons": 0.0
    }
   },
-  "calls": 278,
+  "calls": 279,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-50396424069": 3,
-   "worker-50396758315": 1
+   "propose-50396424069": 3
   },
   "reserved": 280,
   "runs": [
@@ -779,7 +775,7 @@
    "propose-50396424069",
    "worker-50396758315"
   ],
-  "tokens": 2937139
+  "tokens": 2939852
  },
  "openrouter": {
   "by_dept": {
@@ -796,16 +792,14 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 5,
+    "calls": 10,
     "neurons": 0.0
    }
   },
-  "calls": 34,
+  "calls": 39,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-50396758315": 4
-  },
+  "pending_calls": {},
   "reserved": 872,
   "runs": [
    "gen-50188866788",
@@ -1111,12 +1105,8 @@
   "calls": 18,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-50396758315": 3
-  },
-  "pending_usd": {
-   "worker-50396758315": 0.057
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 102,
   "runs": [
    "worker-50193237455",
