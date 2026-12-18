@@ -61836,7 +61836,7 @@
    "id": "K342",
    "title": "Canary 3: grade E1-E5 by key tokens, not fixed line numbers or exact strings",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61953,16 +61953,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50193237455",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50193237455",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The added test uses tempfile, os, and json without importing them, causing NameError failures"
+     ],
+     "worker": "worker-50193237455",
+     "at": "2026-12-18T00:49:32Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.988
    },
    "work_types_key": "d5ec8b34be24dc6a",
-   "work_types_at": "2026-12-18T00:48:24Z",
-   "claimed_by": "worker-50193237455",
-   "claimed_at": "2026-12-18T00:32:58Z",
-   "lease_until": "2026-12-18T02:32:58Z"
+   "work_types_at": "2026-12-18T00:48:24Z"
   },
   {
    "id": "K343",
