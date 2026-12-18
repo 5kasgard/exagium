@@ -64136,7 +64136,7 @@
    "id": "K362",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T09:35:59Z",
@@ -64254,6 +64254,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T15:44:35Z",
+     "worker": "tier-claude-haiku-5-5-run50329755529",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
