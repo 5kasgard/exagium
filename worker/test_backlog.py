@@ -224,6 +224,26 @@ class Drain(unittest.TestCase):
         self.assertEqual(set(closes), {"A", "A2", "E", "E2", "E3"})
         self.assertIn("waited on A", closes["A2"])
 
+    def test_orphan_chain_closes_with_its_failed_blocker(self):
+        """2026-12-18: the pair rule kept the shape of P40's split (K264 failed; K266 waits on K264, K262 on K266,
+        K263 on K262 and K264), because K263's blocker K262 was live, so four items sat orphaned for two days. The
+        whole unstarted chain now closes with the failed item; a chain member blocked by a live item outside the
+        chain, or a started member, keeps everything."""
+        import drain as D
+        tier = {"worker": "tier-claude-haiku-5-5", "outcome": "resplit", "result": "tier: failed after its retry, parked for a smaller split"}
+        def it(id, st, runs=(), **k):
+            return dict({"id": id, "status": st, "title": id, "next": "x", "runs": list(runs)}, **k)
+        def chain(pre, live=None, started=False):
+            return [it(pre + "64", "parked", [tier], split_from="P40"),
+                    it(pre + "66", "open", blocked_by=[pre + "64"], split_from="P40"),
+                    it(pre + "62", "in progress" if started else "open", blocked_by=[pre + "66"] + ([live] if live else []), split_from="P40"),
+                    it(pre + "63", "open", blocked_by=[pre + "62", pre + "64"], split_from="P40")]
+        q = {"items": [it("P40", "open"), it("L1", "in progress")] + chain("K") + chain("M", live="L1") + chain("S", started=True)}
+        closes = dict(D.plan(q))
+        self.assertEqual(set(closes), {"K64", "K66", "K62", "K63"})
+        self.assertIn("waited on K64", closes["K63"])
+        self.assertTrue(closes["K64"].startswith("closed by rule: failed sub-item of P40"))
+
     def test_closes_go_through_the_table(self):
         import transitions as T
         self.assertEqual(T.next_status("parked", "decide_done"), "done")
