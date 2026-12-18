@@ -64704,7 +64704,7 @@
    "id": "K366",
    "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section via worker/fulltext.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64753,6 +64753,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50359394076",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50359394076",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: Missing the required test addition to experiments/test_experiments.py as specified in the item"
+     ],
+     "worker": "worker-50359394076",
+     "at": "2026-12-18T18:30:49Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -64760,10 +64775,7 @@
     "code_change": 0.476
    },
    "work_types_key": "fddfb9f34c058688",
-   "work_types_at": "2026-12-18T18:20:43Z",
-   "claimed_by": "worker-50359394076",
-   "claimed_at": "2026-12-18T18:21:29Z",
-   "lease_until": "2026-12-18T20:21:29Z"
+   "work_types_at": "2026-12-18T18:20:43Z"
   },
   {
    "id": "K367",
