@@ -3201,6 +3201,31 @@ class ShadowMetShare(unittest.TestCase):
         self.assertEqual(S.met_share([d], {d: self.t(10, 3)}, 2), 0.0)
 
 
+class FulltextPdfUrl(unittest.TestCase):
+    """K357: pure OpenAlex open-access PDF URL picker in fulltext.py."""
+
+    def test_oa_url_present_is_returned(self):
+        import fulltext as F
+        w = {"open_access": {"oa_url": "https://x.org/a.pdf"}, "best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}
+        self.assertEqual(F.oa_pdf_url(w), "https://x.org/a.pdf")
+
+    def test_oa_url_missing_or_empty_falls_back_to_best_location(self):
+        import fulltext as F
+        self.assertEqual(F.oa_pdf_url({"best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}), "https://y.org/b.pdf")
+        w = {"open_access": {"oa_url": ""}, "best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}
+        self.assertEqual(F.oa_pdf_url(w), "https://y.org/b.pdf")
+
+    def test_both_missing_returns_none(self):
+        import fulltext as F
+        self.assertIsNone(F.oa_pdf_url({}))
+        self.assertIsNone(F.oa_pdf_url({"open_access": {"oa_url": ""}, "best_oa_location": {"pdf_url": None}}))
+
+    def test_non_dict_returns_none(self):
+        import fulltext as F
+        self.assertIsNone(F.oa_pdf_url(None))
+        self.assertIsNone(F.oa_pdf_url("https://x.org/a.pdf"))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
