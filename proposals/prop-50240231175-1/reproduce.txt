@@ -1,0 +1,12 @@
+FAILED: prop-50240231175-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    F = extract_features(X)  # (n, 16)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in extract_features
+    f[i, 9:17] = hist.astype(np.float32)
+    ~^^^^^^^^^
+ValueError: could not broadcast input array from shape (8,) into shape (7,)
+
