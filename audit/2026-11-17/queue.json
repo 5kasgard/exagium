@@ -65193,7 +65193,7 @@
    "id": "R173",
    "title": "What share of recent empirical arXiv papers expose a machine-extractable results section in their full text?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K366",
    "generated_at": "2026-12-18T18:55:08Z",
@@ -65220,7 +65220,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T18:55:11Z",
+     "worker": "generator-run50364683476",
+     "result": "decision model p=0.835; controls 0.990/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
