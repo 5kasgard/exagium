@@ -1,0 +1,11 @@
+FAILED: prop-50380682638-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 104, in main
+    grad_W_conv, grad_b_conv, grad_x = conv1d_backward(x, grad_h, W_conv)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 45, in conv1d_backward
+    grad_xp[:, k:k + d] += grad_out[:, :, f, None] * W[f, k]
+ValueError: non-broadcastable output operand with shape (64,64) doesn't match the broadcast shape (64,64,64)
+
