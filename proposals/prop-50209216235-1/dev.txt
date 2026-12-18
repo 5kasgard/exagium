@@ -1,0 +1,12 @@
+FAILED: prop-50209216235-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 123, in main
+    loss, grads = loss_and_grad(logits, y_batch, pooled)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 109, in loss_and_grad
+    for i in range(L):
+                   ^
+NameError: name 'L' is not defined. Did you mean: 'LR'?
+
