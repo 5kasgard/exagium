@@ -1,0 +1,12 @@
+FAILED: prop-50331340272-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 145, in <module>
+    main()
+  File "/w/train.py", line 118, in main
+    loss, grads = loss_and_grad(Xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 105, in loss_and_grad
+    for i in range(out_len):
+                   ^^^^^^^
+NameError: name 'out_len' is not defined
+
