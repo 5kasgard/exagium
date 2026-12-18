@@ -64698,7 +64698,7 @@
    "id": "K366",
    "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section via worker/fulltext.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64730,7 +64730,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T18:20:25Z",
+     "worker": "generator-run50357108573",
+     "result": "decision model p=0.825; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K367",
