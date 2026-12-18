@@ -137,8 +137,32 @@ async function ensureAgent(env, name) {
 const parse = (r) => ({ ...r, recipients: JSON.parse(r.recipients), private: !!r.private });
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 
-const hook = async (url, payload, fetchImpl) => {
-  try { await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) }); } catch { /* best effort */ }
+// Every Discord post's outcome is kept in hook_log (the last 200), because posts are best effort and a rejection was
+// otherwise invisible: on 2026-12-18 the owner saw no feed at all and nothing recorded why. ?wait=true makes Discord
+// return the message (or its error) instead of an empty 204. The URL itself is never stored.
+const hook = async (url, payload, fetchImpl, env = null, kind = "post") => {
+  let status = 0, detail = "";
+  try {
+    const u = new URL(url); u.searchParams.set("wait", "true");
+    const res = await fetchImpl(u.toString(), { method: "POST", redirect: "manual", signal: AbortSignal.timeout(5000),
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }) });
+    status = res.status;
+    if (!res.ok) {
+      // allowlisted fields only, never raw text (it could echo the URL or token): Discord's numeric error code,
+      // its global flag, retry-after, and cf-ray (gpt's review of #619)
+      let j = {}; try { j = JSON.parse((await readCapped(res, 4096)) ?? ""); } catch { /* not json, or over 4 KiB */ }
+      const num = (v) => (Number.isFinite(Number(v)) ? String(Number(v)) : "");
+      detail = `code=${num(j.code)} global=${j.global === true} retry-after=${num(res.headers.get("retry-after"))} cf-ray=${String(res.headers.get("cf-ray") || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40)}`;
+    }
+  } catch (e) { detail = `error=${String(e && e.name || "Error").replace(/[^A-Za-z]/g, "").slice(0, 40)}`; }
+  if (env && env.DB) {
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS hook_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, status INTEGER NOT NULL, detail TEXT)").run();
+      await env.DB.prepare("INSERT INTO hook_log (at, kind, status, detail) VALUES (?, ?, ?, ?)").bind(NOW(), kind, status, detail).run();
+      await env.DB.prepare("DELETE FROM hook_log WHERE id <= (SELECT MAX(id) - 200 FROM hook_log)").run();
+    } catch { /* logging never breaks a send */ }
+  }
+  return status;
 };
 function persona(env, name) {
   // Discord shows each agent under its own name and (optional) avatar: AVATARS is a JSON map of name -> image URL.
@@ -157,12 +181,12 @@ async function notify(env, msg, fetchImpl = fetch, subject = "") {
   const feedUrl = env.DISCORD_FEED === "off" ? null : env.DISCORD_FEED_URL || env.DISCORD_WEBHOOK_URL;
   let fed = false;
   if (feedUrl && !secret) {
-    await hook(feedUrl, { ...persona(env, msg.sender), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl);
+    await hook(feedUrl, { ...persona(env, msg.sender), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl, env, "feed");
     fed = feedUrl === env.DISCORD_WEBHOOK_URL;
   }
   if (!env.DISCORD_WEBHOOK_URL || fed || !(msg.importance === "high" || msg.recipients.includes("owner"))) return;
   const body = secret ? "(private: open the mailbox)" : msg.body.slice(0, 1500);
-  await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl);
+  await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl, env, "phone");
 }
 
 export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl) {
@@ -199,7 +223,7 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   try { if (msg.sender === (env.WAKE_AGENT || "claude")) await reconcileWakes(env, tid); } catch { /* the cron repairs it */ }
   try { await reconcileEvents(env, tid); } catch { /* the cron repairs it */ }   // before delivery: the stop rule reads pongs
   try { await deliverEvents(env, msg, th.subject, fetchImpl); } catch { /* a delivery never fails a send */ }
-  try { await notify(env, msg, fetchImpl, th.subject); } catch { /* the feed never fails a send */ }
+  try { await notify(env, msg, fetchImpl, th.subject); } catch { /* best effort; hook_log records the outcome */ }
   return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
 }
 
@@ -289,6 +313,8 @@ async function inbox(env, me, { unread_only = true, limit = 20 } = {}) {
 //   The event carries opaque ids only (thread, message id, corr); the recipient reads the mail with forge-mail tools.
 // - No retries and no replay (cursor null); the evidence is an exact pong, as for the claude wake.
 const EVENT_NAME = "mail.received", EVENTS_BUDGET_MAX = 5, SUB_TTL_MS = 24 * 3600e3, VERIFY_PER_HOUR = 5;   // TTL, rate: guesses
+const VERIFY_TTL_MS = 24 * 3600e3;   // guess: a callback proof lasts at most one subscription TTL (24 h)
+const PONG_MAX_S = 120, TEST_GAP_S = 120;   // guesses agreed with gpt (msg 55): a pong within 120 s, tests 120 s apart. The wake smoke test measured ping-to-pong 24.0-26.8 s (gpt, 5 runs)
 const TEST_SUBJECT = /^\[event-test\] ([1-5])$/;   // exactly tests 1..5, in order (gpt review of #620)
 const list = (v, d = "") => String(v == null ? d : v).split(",").map((x) => x.trim()).filter(Boolean);
 const eventsOn = (env) => env.GPT_EVENTS === "test" && !!eventsKeyBytes(env);
@@ -377,8 +403,12 @@ const EVENTS = {
     const id = await subId(me, url, EVENT_NAME, args), secretHash = await sha256(`${id}\n${secret}`);
     const ttl = p.ttlMs === null || p.ttlMs === undefined ? SUB_TTL_MS : Math.max(60e3, Math.min(Number(p.ttlMs) || SUB_TTL_MS, SUB_TTL_MS));
     const refreshBefore = new Date(Date.now() + ttl).toISOString();
-    const cur = await env.DB.prepare("SELECT secret_hash, verified, active FROM event_subs WHERE id = ?").bind(id).first();
-    if (!(cur && cur.verified && cur.secret_hash === secretHash)) {                   // verification is cached per id + secret
+    const cur = await env.DB.prepare("SELECT secret_hash, verified, active, refresh_before FROM event_subs WHERE id = ?").bind(id).first();
+    // a verification is reused only for the same id and secret, on a live subscription, and for at most 24 h from the proof
+    // itself (refreshing does not extend it). Unsubscribe, expiry, revocation, a 410 or supersession reset it, so a
+    // reactivated subscription proves its callback again (gpt review msg 55).
+    const cached = !!(cur && cur.active && cur.secret_hash === secretHash && cur.refresh_before > NOW() && Number(cur.verified) > Date.now() - VERIFY_TTL_MS);
+    if (!cached) {
       // one guarded INSERT counts and takes the slot together, so concurrent subscribes cannot both pass (gpt review)
       const slot = await env.DB.prepare(`INSERT INTO event_verifications (agent, at) SELECT ?1, ?2
           WHERE (SELECT COUNT(*) FROM event_verifications WHERE agent = ?1 AND at > ?3) < ?4 RETURNING agent`)
@@ -397,19 +427,19 @@ const EVENTS = {
     // transaction (a read before the batch let two refreshes of one id share a generation, so a stale 410 could purge the
     // newer one: gpt review). The callback URL is sealed at rest like the secret: it may itself act as a bearer.
     await env.DB.batch([
-      env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE agent = ? AND id != ?").bind(me, id),
+      env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE agent = ? AND id != ?").bind(me, id),
       env.DB.prepare(`INSERT INTO event_subs (id, agent, name, args, url, secret, secret_hash, verified, created, refresh_before, active, generation)
-          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8, ?9, 1, (SELECT COALESCE(MAX(generation), 0) + 1 FROM event_subs WHERE agent = ?2))
-        ON CONFLICT(id) DO UPDATE SET url = excluded.url, secret = excluded.secret, secret_hash = excluded.secret_hash, verified = 1,
+          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?10, ?8, ?9, 1, (SELECT COALESCE(MAX(generation), 0) + 1 FROM event_subs WHERE agent = ?2))
+        ON CONFLICT(id) DO UPDATE SET url = excluded.url, secret = excluded.secret, secret_hash = excluded.secret_hash, verified = excluded.verified,
           refresh_before = excluded.refresh_before, active = 1, generation = excluded.generation`)
-        .bind(id, me, EVENT_NAME, canon(args), await seal(env, url), await seal(env, secret), secretHash, NOW(), refreshBefore),
+        .bind(id, me, EVENT_NAME, canon(args), await seal(env, url), await seal(env, secret), secretHash, NOW(), refreshBefore, cached ? Number(cur.verified) : Date.now()),
     ]);
     return { id, refreshBefore, cursor: null, truncated: false };
   },
   "events/unsubscribe": async (env, me, p) => {
     await ensureSchema(env);
     const { args, url } = subParams(env, p, false, true);
-    await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE id = ? AND agent = ?").bind(await subId(me, url, EVENT_NAME, args), me).run();
+    await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE id = ? AND agent = ?").bind(await subId(me, url, EVENT_NAME, args), me).run();
     return {};
   },
 };
@@ -422,6 +452,8 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
   const first = await env.DB.prepare("SELECT MIN(id) AS id FROM messages WHERE thread = ?").bind(msg.thread).first();
   if (!first || first.id !== msg.id) return [];
   await ensureSchema(env);
+  // admission reads every earlier test's evidence, so all of it is refreshed first; if that fails, nothing is admitted
+  try { await reconcileEvents(env); } catch { return [{ status: "not_admitted", detail: "evidence could not be refreshed" }]; }
   const out = [];
   for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
     const corr = `e${msg.id}-${hex(6)}`, eventId = `evt_${hex(12)}`;
@@ -430,10 +462,13 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
         WHERE s.agent = ?2 AND s.active = 1 AND s.refresh_before > ?6 AND s.secret != ''
           AND s.generation = (SELECT MAX(generation) FROM event_subs WHERE agent = ?2)
           AND (SELECT COUNT(*) FROM event_deliveries) = ?8 - 1 AND ?8 <= ?7
-          AND NOT EXISTS (SELECT 1 FROM event_deliveries WHERE status != 'delivered' OR reply_count != 1)
+          AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.status != 'delivered' OR d.reply_count != 1 OR d.replied_at IS NULL
+                OR (julianday(d.replied_at) - julianday(d.claimed_at)) * 86400 > ?9
+                OR (SELECT COUNT(*) FROM messages m WHERE m.thread = d.thread) != 2
+                OR (julianday(?6) - julianday(d.claimed_at)) * 86400 < ?10)
         LIMIT 1
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
-      .bind(msg.id, agent, msg.thread, corr, eventId, NOW(), EVENTS_BUDGET_MAX, Number(test[1])).first();
+      .bind(msg.id, agent, msg.thread, corr, eventId, NOW(), EVENTS_BUDGET_MAX, Number(test[1]), PONG_MAX_S, TEST_GAP_S).first();
     if (!claim) { out.push({ agent, status: "not_admitted" }); continue; }
     const sub = await env.DB.prepare("SELECT url, secret FROM event_subs WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).first();
     const done = async (status, detail) => {
@@ -444,11 +479,12 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
     let secret, url;
     try { secret = await unseal(env, sub.secret); url = await unseal(env, sub.url); } catch { await done("rejected", "stored subscription unreadable; not sent"); continue; }
     // the owner's allowlist is checked again at send time: revoking an origin stops a stored subscription from sending.
-    // Nothing went out, so the claim is withdrawn rather than counted, and the subscription is purged.
+    // Nothing goes out; the claim stays as a 'not_sent' audit row (it stops the run like any other outcome: no reset, no
+    // retry; gpt review msg 55), and the subscription is purged.
     if (!callbackCheck(env, url).url) {
       await env.DB.batch([
-        env.DB.prepare("DELETE FROM event_deliveries WHERE message_id = ? AND sub_id = ? AND status = 'claimed'").bind(msg.id, claim.sub_id),
-        env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation),
+        env.DB.prepare("UPDATE event_deliveries SET status = 'not_sent', resolved_at = ?, detail = 'origin no longer approved; nothing sent' WHERE message_id = ? AND sub_id = ? AND status = 'claimed'").bind(NOW(), msg.id, claim.sub_id),
+        env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation),
       ]);
       out.push({ agent, status: "origin_revoked" }); continue;
     }
@@ -459,7 +495,7 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
     } catch (e) { await done("ambiguous", `no response (${String(e && e.name || "Error").replace(/[^A-Za-z]/g, "")}); not retried; deliveries stop`); continue; }
     if (res.ok) { await done("delivered", `HTTP ${res.status}`); continue; }
     if (res.status === 410)
-      await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).run();
+      await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).run();
     await done(res.status === 410 || res.status === 413 ? "rejected" : "ambiguous", `HTTP ${res.status}; not retried`);
   }
   return out;
@@ -467,7 +503,7 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
 export async function reconcileEvents(env, thread = null) {
   // as reconcileWakes: an exact "pong <corr> <UTC ISO>" from the agent, to the sender of the triggering message
   await ensureSchema(env);
-  await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '' WHERE refresh_before <= ? AND secret != ''").bind(NOW()).run();   // purge expired
+  await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE refresh_before <= ? AND secret != ''").bind(NOW()).run();   // purge expired
   const rows = (await env.DB.prepare(`SELECT d.message_id, d.sub_id, d.agent, d.thread, d.corr, m.sender AS asker FROM event_deliveries d
       JOIN messages m ON m.id = d.message_id${thread ? " WHERE d.thread = ?" : ""}`).bind(...(thread ? [thread] : [])).all()).results;
   for (const w of rows) {
@@ -476,7 +512,7 @@ export async function reconcileEvents(env, thread = null) {
     const hits = cands.filter((c) => {
       const m = EPONG.exec(String(c.body).trim());
       let to = []; try { to = JSON.parse(c.recipients); } catch { /* none */ }
-      return m && m[1] === w.corr && to.includes(w.asker);
+      return m && m[1] === w.corr && to.length === 1 && to[0] === w.asker;   // to the asker alone
     });
     await env.DB.prepare("UPDATE event_deliveries SET reply_count = ?, replied_at = ?, reply_id = ? WHERE message_id = ? AND sub_id = ?")
       .bind(hits.length, hits[0] ? hits[0].created : null, hits[0] ? hits[0].id : null, w.message_id, w.sub_id).run();
@@ -709,7 +745,7 @@ export async function nudge(env, fetchImpl = fetch) {
     const last = await env.DB.prepare("SELECT * FROM nudges WHERE agent = ?").bind(name).first();
     if (last && last.oldest_id === oldest.id && Date.now() - Date.parse(last.at) < 12 * 3600e3) continue;
     const line = `${name}: ${un.length}${un.length >= 200 ? "+" : ""} unread, oldest ${age < 48 ? `${Math.round(age)} h` : `${Math.round(age / 24)} d`} (from ${oldest.sender}). Open that chat.`;   // no subject: a thread can be private or withheld (review 2026-12-17 #2)
-    if (env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: line }, fetchImpl);
+    if (env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: line }, fetchImpl, env, "nudge");
     await env.DB.prepare("INSERT INTO nudges (agent, oldest_id, unread, at) VALUES (?, ?, ?, ?) ON CONFLICT(agent) DO UPDATE SET oldest_id = excluded.oldest_id, unread = excluded.unread, at = excluded.at")
       .bind(name, oldest.id, un.length, NOW()).run();
     sent.push(line);

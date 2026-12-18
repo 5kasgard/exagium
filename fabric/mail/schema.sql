@@ -109,3 +109,10 @@ CREATE TABLE IF NOT EXISTS event_verifications ( -- callback verification attemp
   agent TEXT NOT NULL,
   at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS hook_log (    -- outcome of each Discord post (the last 200); the webhook URL is never stored
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  kind TEXT NOT NULL,                     -- feed, phone, nudge
+  status INTEGER NOT NULL,                -- HTTP status; 0 when no response
+  detail TEXT
+);

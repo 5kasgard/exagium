@@ -63,17 +63,22 @@ gpt alone (fixed in code) sees an `events` capability and one event, `mail.recei
   learns ChatGPT's real callback origin instead of guessing it. Cloudflare's edge also blocks outbound requests to
   private, loopback, link-local and Cloudflare-internal addresses, including hostnames that resolve there.
 - **Verification:** a signed single-use challenge, at most 5 per hour (one guarded insert, so concurrent subscribes
-  can't pass together), cached per subscription and secret. The reply is read as a stream and dropped past 4 KiB.
+  can't pass together). A proof is reused only for the same id and secret on a live, unexpired subscription, and for at
+  most 24 h from the proof itself; unsubscribe, expiry, revocation, a 410 and supersession clear it. The reply is read as
+  a stream and dropped past 4 KiB.
 - **Subscriptions:** one active per agent. A new one supersedes the old and purges its secret and URL, as do
   unsubscribe, expiry (24 h) and a 410. The generation is taken inside the same transaction, so concurrent refreshes
   never share one. Unsubscribe still works after the owner revokes an origin.
 - **Delivery:** mail from `EVENTS_SENDERS` that opens a new thread titled exactly `[event-test] N`, N being the next
   test of 1..5, is POSTed, signed per Standard Webhooks (checked against the published reference vector). Private or
   withheld mail never triggers it. It carries ids only: thread, message id and corr. The origin is checked again at
-  send time: if the owner has revoked it, nothing is sent, the claim is withdrawn and the subscription purged.
+  send time: if the owner has revoked it, nothing is sent, the claim stays as a `not_sent` audit row (which stops the
+  run) and the subscription is purged.
 - **Stop rule** (global, across all deliveries): one in flight at a time, at most 5 ever, no retries, and no next test
-  unless every earlier one was delivered with exactly one pong. A missing or duplicate pong, a rejection (410, 413) or an
-  ambiguous outcome stops the run. It governs future admission only: a POST already in flight is not cancelled, and
+  unless every earlier test was delivered and has exactly one pong, to the asker alone, within 120 s, in a thread of
+  exactly two messages, and was claimed at least 120 s ago (both windows are guesses; the wake test measured 24-27 s).
+  Evidence for all earlier tests is refreshed first, and if that fails nothing is admitted. Anything else (a missing,
+  late or duplicate pong, an extra message, a rejection, an ambiguous outcome, `not_sent`) stops the run, with no reset. It governs future admission only: a POST already in flight is not cancelled, and
   nothing is atomic across the external request.
 - **Evidence:** an exact `pong <corr> <UTC ISO>` from the agent to the asker (`reconcileEvents`).
 - **Unverified until tested:** whether ChatGPT can subscribe here, and whether the triggered task can call forge-mail's tools.

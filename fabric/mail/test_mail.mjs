@@ -192,7 +192,7 @@ await test("the feed: every public message once, under its sender's name; privat
   const seen = [];
   const f2 = async (u, init) => { seen.push(String(u)); return fetchStub(u, init); };
   await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["owner"], subject: "s", body: "b" }) }), e, f2);
-  assert.deepEqual(seen, ["https://discord.example/feed", "https://discord.example/hook"]);
+  assert.deepEqual(seen, ["https://discord.example/feed?wait=true", "https://discord.example/hook?wait=true"]);
 });
 
 await test("each agent's own door answers only to its own token", async () => {
@@ -563,7 +563,14 @@ await test("events: one active subscription per agent; a new one supersedes and 
 });
 
 const evRow = (e, id) => e.DB.raw.prepare("SELECT * FROM event_deliveries WHERE message_id = ?").get(id);
-const pong = (h, gp, e, m) => h.send(gp, { thread: m.thread, to: ["claude"], body: `pong ${evRow(e, m.id).corr} 2026-12-18T00:00:00Z` });
+// moves every earlier test 300 s into the past (claim, opening message, pong), so the 120 s spacing rule is met
+// without waiting; latencies are unchanged
+const SHIFT = "strftime('%Y-%m-%dT%H:%M:%fZ', X, '-300 seconds')";
+const rewind = (e) => {
+  e.DB.raw.prepare(`UPDATE event_deliveries SET claimed_at = ${SHIFT.replace("X", "claimed_at")}, replied_at = ${SHIFT.replace("X", "replied_at")}`).run();
+  e.DB.raw.prepare(`UPDATE messages SET created = ${SHIFT.replace("X", "created")} WHERE thread IN (SELECT thread FROM event_deliveries)`).run();
+};
+const pong = async (h, gp, e, m) => { const r = await h.send(gp, { thread: m.thread, to: ["claude"], body: `pong ${evRow(e, m.id).corr} 2026-12-18T00:00:00Z` }); rewind(e); return r; };
 
 await test("events: delivery is gated (sender, exact subject 1..5 in order, recipient, never private), signed, ids only", async () => {
   const { e, gp, cc, ag } = await evEnv();
@@ -623,6 +630,7 @@ await test("events: stop rule: serial, and no next test after a missing or dupli
     const x = await k.send(t.cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
     assert.equal(evRow(t.e, x.id).status, want, String(status));
     await k.send(t.gp, { thread: x.thread, to: ["claude"], body: `pong ${evRow(t.e, x.id).corr} 2026-12-18T00:00:00Z` });   // a pong does not reopen it
+    rewind(t.e);
     k = chatgpt(t.e);
     if (status !== 410) await k.rpc(t.gp, "events/subscribe", SUB("https://chatgpt.example/cb/new"));
     await k.send(t.cc, { to: ["gpt"], subject: "[event-test] 2", body: "x" });
@@ -684,7 +692,7 @@ await test("events: generations: taken in the transaction; a stale 410 can't dea
   assert.equal(h.calls.length, 1); assert.equal(h.calls[0].u, "https://chatgpt.example/cb/B");
 });
 
-await test("events: revoking an origin stops a stored subscription unsent and uncounted; unsubscribe still works; URL sealed", async () => {
+await test("events: revoking an origin stops a stored subscription: nothing sent, a not_sent audit row, the run stops; unsubscribe works; URL sealed", async () => {
   const { e, gp, cc } = await evEnv();
   let h = chatgpt(e);
   const s = (await h.rpc(gp, "events/subscribe", SUB())).result;
@@ -694,13 +702,85 @@ await test("events: revoking an origin stops a stored subscription unsent and un
   h = chatgpt(e);
   await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
   assert.equal(h.calls.length, 0);
-  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n, 0);   // withdrawn, not counted
-  assert.deepEqual({ ...e.DB.raw.prepare("SELECT active, secret, url FROM event_subs").get() }, { active: 0, secret: "", url: "" });
+  assert.deepEqual({ ...e.DB.raw.prepare("SELECT status, detail FROM event_deliveries").get() }, { status: "not_sent", detail: "origin no longer approved; nothing sent" });
+  assert.deepEqual({ ...e.DB.raw.prepare("SELECT active, secret, url, verified FROM event_subs").get() }, { active: 0, secret: "", url: "", verified: 0 });
+  e.EVENTS_CALLBACK_ORIGINS = "https://chatgpt.example";                                  // restoring the origin does not reopen the run
+  h = chatgpt(e); await h.rpc(gp, "events/subscribe", SUB());
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 2", body: "x" });
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+  assert.equal(h.calls.filter((c) => c.body.eventId).length, 0);
   const t = await evEnv(); let k = chatgpt(t.e); const s2 = (await k.rpc(t.gp, "events/subscribe", SUB())).result;
   t.e.EVENTS_CALLBACK_ORIGINS = "";
   assert.deepEqual((await k.rpc(t.gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: SUB().delivery.url } })).result, {});
   assert.equal(t.e.DB.raw.prepare("SELECT active FROM event_subs WHERE id = ?").get(s2.id).active, 0);
   assert.ok(s.id);
+});
+
+await test("hook: a Discord error body is read at most 4 KiB", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/api/webhooks/1/x";
+  let pulled = 0;
+  const f = async (u, init) => {
+    if (!String(u).startsWith("https://discord")) return fetchStub(u, init);
+    let i = 0;
+    return new Response(new ReadableStream({ pull(c) { pulled++; if (i++ < 64) c.enqueue(new Uint8Array(65536).fill(32)); else { c.enqueue(new TextEncoder().encode('{"code":1}')); c.close(); } } }), { status: 400 });
+  };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "x" }) }), e, f);
+  assert.ok(pulled < 10, `pulled ${pulled}`);
+  assert.equal(e.DB.raw.prepare("SELECT status FROM hook_log").get().status, 400);
+});
+
+await test("events: verification proof is reused only while live and fresh; any purge means proving again", async () => {
+  const { e, gp } = await evEnv();
+  let h = chatgpt(e); await h.rpc(gp, "events/subscribe", SUB());
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(h.calls.length, 1);                                                        // cached: same id, secret, live
+  await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: SUB().delivery.url } });
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(h.calls.length, 2);                                                        // reactivated: proves again
+  e.DB.raw.prepare("UPDATE event_subs SET verified = ?").run(Date.now() - 25 * 3600e3);    // proof older than 24 h
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(h.calls.length, 3);
+  e.DB.raw.prepare("UPDATE event_subs SET refresh_before = '2000-01-01T00:00:00Z'").run();  // expired subscription
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(h.calls.length, 4);
+  e.DB.raw.prepare("UPDATE event_subs SET active = 0").run();                               // inactive, proof intact: still proves again
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(h.calls.length, 5);
+  await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: SUB().delivery.url } });
+  e.DB.raw.prepare("UPDATE event_subs SET active = 1, refresh_before = '2999-01-01T00:00:00Z'").run();   // unsubscribe cleared the proof
+  e.DB.raw.prepare("DELETE FROM event_verifications").run();                              // past the hourly limit of 5
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(h.calls.length, 6);
+  const v = e.DB.raw.prepare("SELECT verified FROM event_subs").get().verified;
+  await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(e.DB.raw.prepare("SELECT verified FROM event_subs").get().verified, v);     // a cached refresh keeps the proof time
+});
+
+await test("events: admission needs every earlier pong to the asker alone, within 120 s, in a two-message thread, 120 s ago", async () => {
+  const run = async (spoil) => {
+    const { e, gp, cc } = await evEnv();
+    let h = chatgpt(e); await h.rpc(gp, "events/subscribe", SUB());
+    h = chatgpt(e);
+    const m = await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+    await spoil(e, h, gp, cc, m);
+    const before = h.calls.length;
+    await h.send(cc, { to: ["gpt"], subject: "[event-test] 2", body: "x" });
+    return h.calls.length - before;
+  };
+  assert.equal(await run(async (e, h, gp, cc, m) => { await pong(h, gp, e, m); }), 1);    // control: a clean test 1 admits test 2
+  assert.equal(await run(async (e, h, gp, cc, m) => {                                     // pong also to the owner: not evidence
+    await h.send(gp, { thread: m.thread, to: ["claude", "owner"], body: `pong ${evRow(e, m.id).corr} 2026-12-18T00:00:00Z` }); rewind(e); }), 0);
+  assert.equal(await run(async (e, h, gp, cc, m) => {                                     // pong after 121 s
+    e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = strftime('%Y-%m-%dT%H:%M:%fZ', claimed_at, '-121 seconds')").run();
+    await pong(h, gp, e, m); }), 0);
+  assert.equal(await run(async (e, h, gp, cc, m) => {                                     // an extra message in the test thread
+    await pong(h, gp, e, m); await h.send(cc, { thread: m.thread, to: ["gpt"], body: "thanks" }); }), 0);
+  assert.equal(await run(async (e, h, gp, cc, m) => {                                     // too soon: no rewind
+    await h.send(gp, { thread: m.thread, to: ["claude"], body: `pong ${evRow(e, m.id).corr} 2026-12-18T00:00:00Z` }); }), 0);
+  assert.equal(await run(async (e, h, gp, cc, m) => {                                     // evidence refresh fails: closed
+    await pong(h, gp, e, m); const real = e.DB.prepare.bind(e.DB);
+    e.DB.prepare = (q) => { if (/JOIN messages m ON m.id = d.message_id/.test(q)) throw new Error("D1 down"); return real(q); }; }), 0);
 });
 
 await test("events: verification is rate-limited atomically and reads at most 4 KiB; unknown errors are not echoed", async () => {
@@ -718,6 +798,43 @@ await test("events: verification is rate-limited atomically and reads at most 4 
   u.e.DB.prepare = (q) => { if (/event_subs/.test(q) && /SELECT secret_hash/.test(q)) throw new Error("D1_ERROR: leaked internals"); return real(q); };
   const z = await chatgpt(u.e).rpc(u.gp, "events/subscribe", SUB());
   assert.equal(z.error.code, -32603); assert.equal(z.error.message, "internal error"); assert.ok(!JSON.stringify(z).includes("leaked"));
+});
+
+await test("hook_log: every Discord post's outcome is recorded, never the URL", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/api/webhooks/123/SECRETPART";
+  let mode = "ok";
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://discord")) {
+      if (mode === "429") return new Response('{"message":"You are being rate limited."}', { status: 429, headers: { "retry-after": "2" } });
+      if (mode === "throw") throw new TypeError("fetch failed");
+      return new Response("{}", { status: 200 });
+    }
+    return fetchStub(u, init);
+  };
+  const send = (b) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: b }) }), e, f);
+  await send("one"); mode = "429"; await send("two"); mode = "throw"; await send("three");
+  const rows = e.DB.raw.prepare("SELECT kind, status, detail FROM hook_log ORDER BY id").all();
+  assert.deepEqual(rows.map((r) => [r.kind, r.status]), [["feed", 200], ["feed", 429], ["feed", 0]]);
+  assert.match(rows[1].detail, /^code= global=false retry-after=2 cf-ray=$/); assert.equal(rows[2].detail, "error=TypeError");
+  assert.ok(!JSON.stringify(rows).includes("SECRETPART"));
+  // a provider error or exception that echoes the URL or token never reaches the log
+  mode = "echo";
+  const f2 = async (u, init) => {
+    if (String(u).startsWith("https://discord")) return new Response(JSON.stringify({ message: `bad webhook ${u}`, code: 10015 }), { status: 404 });
+    return fetchStub(u, init);
+  };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "four" }) }), e, f2);
+  const f3 = async (u, init) => { if (String(u).startsWith("https://discord")) throw new Error(`connect failed ${u}`); return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "five" }) }), e, f3);
+  const all = e.DB.raw.prepare("SELECT status, detail FROM hook_log ORDER BY id").all();
+  assert.equal(all[3].status, 404); assert.match(all[3].detail, /^code=10015 /); assert.equal(all[4].detail, "error=Error");
+  assert.ok(!JSON.stringify(all).includes("SECRETPART") && !JSON.stringify(all).includes("discord.example"));
+  // redirect is not followed and a timeout is set
+  let seenInit;
+  const f4 = async (u, init) => { if (String(u).startsWith("https://discord")) { seenInit = init; return new Response("{}"); } return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "six" }) }), e, f4);
+  assert.equal(seenInit.redirect, "manual"); assert.ok(seenInit.signal);
 });
 
 console.log(`${n} tests passed`);
