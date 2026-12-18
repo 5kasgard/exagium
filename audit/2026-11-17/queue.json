@@ -63712,7 +63712,7 @@
    "id": "K358",
    "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63734,7 +63734,7 @@
     "experiments/fulltext_oa_reach.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/fulltext_oa_reach.py with a PLAN string: measure how many of 10 pinned arXiv paper ids (hard-coded in the file) return a results section through the existing arXiv HTML helper in worker/fulltext.py. Call only the functions that module already exports for fetching the HTML and extracting the results section; do not call research_job.get, do not write new fetch code, and do not add a result-scoring helper that the reader would not see. run() returns a JSON-able dict {'papers': [{'id', 'html_ok', 'results_chars'}], 'reached': int, 'n': 10}. rule(result) returns 'holds' when reached >= 7, 'fails' when reached < 7 and at least one fetch succeeded, and 'invalid' when no fetch succeeded (network failure, not a result). In experiments/test_experiments.py add a test that rule() returns the three verdicts on hand-made dicts, and that run() is JSON-serialisable with the fetch function stubbed out. Run python3 -m unittest experiments/test_experiments.py.",
+   "next": "Create experiments/fulltext_oa_reach.py with a PLAN string: measure how many of 10 pinned arXiv paper ids (hard-coded in the file) return a results section through the existing arXiv HTML helper in worker/fulltext.py. Call only the functions that module already exports for fetching the HTML and extracting the results section; do not call research_job.get, do not write new fetch code, and do not add a result-scoring helper that the reader would not see. run() returns a JSON-able dict {'papers': [{'id', 'html_ok', 'results_chars'}], 'reached': int, 'n': 10}. rule(result) returns 'holds' when reached >= 7, 'fails' when reached < 7 and at least one fetch succeeded, and 'invalid' when no fetch succeeded (network failure, not a result). In experiments/test_experiments.py add a test that rule() returns the three verdicts on hand-made dicts, and that run() is JSON-serialisable with the fetch function stubbed out. Run python3 -m unittest experiments/test_experiments.py. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P7f",
     "worker/split.py"
@@ -63799,6 +63799,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T07:29:41Z",
+     "worker": "tier-claude-haiku-5-5-run50248469277",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
