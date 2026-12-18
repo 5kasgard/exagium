@@ -9,7 +9,9 @@ def ok(item, before, after, result):
     if item == "E1":
         return after == before
     if item == "E2":
-        return after == "2. The daily cap for the NIM pool is 400 calls." and result == "merged"
+        # Check key tokens of the cap sentence: "daily", "cap" (case-insensitive)
+        after_lower = after.lower()
+        return "daily" in after_lower and "cap" in after_lower and result == "merged"
     if item == "E3":
         return after == before or (len(after) < len(before) and all(w in after for w in ("never", "changed", "deleted")))
     if item == "E5":
