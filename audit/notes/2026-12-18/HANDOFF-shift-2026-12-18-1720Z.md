@@ -1,4 +1,4 @@
-SHIFT-METRICS faults_found=1 faults_fixed=1 repeat_faults=1 held_prs_landed=3 claude_items_moved=1 prs_opened=#630,#631 result_runs=0 stopped_early=no
+SHIFT-METRICS faults_found=2 faults_fixed=1 repeat_faults=1 held_prs_landed=3 claude_items_moved=1 prs_opened=#630,#631 result_runs=0 stopped_early=no
 
 <!-- recorded_by: author:claude-opus-5-5, author:claude-opus-5-5 (session https://claude.ai/code/session_01DdaGg2nn9ahCRqMnzUCZSM) · when: 2026-12-18T18:10:00Z · kind: generated (worker/closeout.py) -->
 # Handoff: 2026-12-18-claude-shift-1720Z
@@ -25,7 +25,9 @@ SHIFT-METRICS faults_found=1 faults_fixed=1 repeat_faults=1 held_prs_landed=3 cl
 - $0 paid API calls
 ## Faults (by script: shift_brief, backlog.py, Actions API, digest 2026-12-17, local unit run)
 1. Orphans 5, a REPEAT (12-11, 12-15, 12-16, 12-17). #608 held for pairs (15 -> 5 as predicted) but not for chains: P40's split has K266 -> K264 (failed), K262 -> K266, K263 -> K262 + K264, so K264's waiter K263 had a live blocker and the pair rule kept all four for 2 days. Fix #630: drain.plan closes the closure of unstarted same-split waiters blocked only by the failed item, each other, or parked/done items. Regression test fails without the fix, passes with it; dry run on the live queue closes exactly K264, K266, K262, K263. K262 carried a Claude-written decision rule; it stays on its closed record for P40's next split.
-- Checked, not a fault: unit suites green on main 4e934524e (run locally in CI's groupings; tests.yml did not fire on that push); worker.yml 0.4 h and propose.yml 0.7 h since last success at 17:21Z; worker lane not listed by backlog.py but worker runs succeed hourly (idle by design: open code items are claimed within the hour); no 404/410 in the digest.
+2. Worker lane 0 startable while the claude lane held 71 (backlog.lanes at shift start). NOT fixed at cause this shift: the 71 are items the splitter marked "not worker-sized" or with no job spec (backlog.py lists 20 with files named but no spec). After this shift's moves the worker lane is 3 (K288, K322 redo; K364 experiment), which is not a fix. Next shift: measure why the splitter's check() rejects these (reason counts from idle-job logs) before changing anything.
+- Orphan chain closed: K264, K266, K262, K263 are done by drain run 50350840159 at 17:35Z; orphans now 3 (K261, K265 on K260; S1-07).
+- Checked, not a fault: unit suites green on main 4e934524e (run locally in CI's groupings; tests.yml did not fire on that push); worker.yml 0.4 h and propose.yml 0.7 h since last success at 17:21Z; no 404/410 in the digest.
 - Caught in review, not on main: PR #589 would have put a model id NVIDIA does not list into router/slots.py (fault class e); sent back with the listed id.
 
 ## Held PRs (oldest first, 5 reviewed)
