@@ -402,12 +402,13 @@ const EVENTS = {
     const { args, url, secret } = subParams(env, p, true);
     const id = await subId(me, url, EVENT_NAME, args), secretHash = await sha256(`${id}\n${secret}`);
     const ttl = p.ttlMs === null || p.ttlMs === undefined ? SUB_TTL_MS : Math.max(60e3, Math.min(Number(p.ttlMs) || SUB_TTL_MS, SUB_TTL_MS));
-    const refreshBefore = new Date(Date.now() + ttl).toISOString();
-    const cur = await env.DB.prepare("SELECT secret_hash, verified, active, refresh_before FROM event_subs WHERE id = ?").bind(id).first();
+    const cur = await env.DB.prepare("SELECT secret_hash, verified, active, refresh_before, generation FROM event_subs WHERE id = ?").bind(id).first();
     // a verification is reused only for the same id and secret, on a live subscription, and for at most 24 h from the proof
     // itself (refreshing does not extend it). Unsubscribe, expiry, revocation, a 410 or supersession reset it, so a
     // reactivated subscription proves its callback again (gpt review msg 55).
     const cached = !!(cur && cur.active && cur.secret_hash === secretHash && cur.refresh_before > NOW() && Number(cur.verified) > Date.now() - VERIFY_TTL_MS);
+    // a cached refresh never outlives its proof: the subscription expires at the latest 24 h after the verification
+    const refreshBefore = new Date(Math.min(Date.now() + ttl, cached ? Number(cur.verified) + VERIFY_TTL_MS : Infinity)).toISOString();
     if (!cached) {
       // one guarded INSERT counts and takes the slot together, so concurrent subscribes cannot both pass (gpt review)
       const slot = await env.DB.prepare(`INSERT INTO event_verifications (agent, at) SELECT ?1, ?2
@@ -426,14 +427,20 @@ const EVENTS = {
     // one active subscription per agent: this one supersedes any other. The generation is taken inside the same
     // transaction (a read before the batch let two refreshes of one id share a generation, so a stale 410 could purge the
     // newer one: gpt review). The callback URL is sealed at rest like the secret: it may itself act as a bearer.
-    await env.DB.batch([
+    const res2 = await env.DB.batch([
       env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE agent = ? AND id != ?").bind(me, id),
       env.DB.prepare(`INSERT INTO event_subs (id, agent, name, args, url, secret, secret_hash, verified, created, refresh_before, active, generation)
           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?10, ?8, ?9, 1, (SELECT COALESCE(MAX(generation), 0) + 1 FROM event_subs WHERE agent = ?2))
         ON CONFLICT(id) DO UPDATE SET url = excluded.url, secret = excluded.secret, secret_hash = excluded.secret_hash, verified = excluded.verified,
-          refresh_before = excluded.refresh_before, active = 1, generation = excluded.generation`)
-        .bind(id, me, EVENT_NAME, canon(args), await seal(env, url), await seal(env, secret), secretHash, NOW(), refreshBefore, cached ? Number(cur.verified) : Date.now()),
+          refresh_before = excluded.refresh_before, active = 1, generation = excluded.generation
+        WHERE ?11 = 0 OR (event_subs.active = 1 AND event_subs.verified = ?10 AND event_subs.secret_hash = ?7 AND event_subs.generation = ?12)
+        RETURNING id`)
+        .bind(id, me, EVENT_NAME, canon(args), await seal(env, url), await seal(env, secret), secretHash, NOW(), refreshBefore,
+          cached ? Number(cur.verified) : Date.now(), cached ? 1 : 0, cached ? cur.generation : 0),
     ]);
+    // a cached refresh is fenced on the row it read: if an unsubscribe, 410, expiry purge or supersession changed it in the
+    // meantime, nothing is written and the caller must subscribe again with a fresh proof (gpt review msg 62)
+    if (!(res2[1].results || []).length) throw evErr("subscription changed during refresh; subscribe again", -32015, { reason: "stale_refresh" });
     return { id, refreshBefore, cursor: null, truncated: false };
   },
   "events/unsubscribe": async (env, me, p) => {
@@ -470,12 +477,17 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
       .bind(msg.id, agent, msg.thread, corr, eventId, NOW(), EVENTS_BUDGET_MAX, Number(test[1]), PONG_MAX_S, TEST_GAP_S).first();
     if (!claim) { out.push({ agent, status: "not_admitted" }); continue; }
-    const sub = await env.DB.prepare("SELECT url, secret FROM event_subs WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).first();
+    // the last lookup before the POST checks again that the claimed subscription is live: same generation, active,
+    // unexpired, proof under 24 h. This narrows the race with an unsubscribe or supersession; it cannot close it, since
+    // nothing is atomic across the external request (gpt review msg 62)
+    const sub = await env.DB.prepare(`SELECT url, secret FROM event_subs WHERE id = ? AND generation = ? AND active = 1
+        AND refresh_before > ? AND verified > ?`).bind(claim.sub_id, claim.generation, NOW(), Date.now() - VERIFY_TTL_MS).first();
     const done = async (status, detail) => {
       await env.DB.prepare("UPDATE event_deliveries SET status = ?, resolved_at = ?, detail = ? WHERE message_id = ? AND sub_id = ? AND status = 'claimed'")
         .bind(status, NOW(), detail, msg.id, claim.sub_id).run();
       out.push({ agent, status, corr });
     };
+    if (!sub) { await done("not_sent", "subscription no longer live; nothing sent"); continue; }
     let secret, url;
     try { secret = await unseal(env, sub.secret); url = await unseal(env, sub.url); } catch { await done("rejected", "stored subscription unreadable; not sent"); continue; }
     // the owner's allowlist is checked again at send time: revoking an origin stops a stored subscription from sending.

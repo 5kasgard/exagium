@@ -18,7 +18,7 @@ function d1() {
   // batch(): one transaction, all or nothing, as D1 documents (developers.cloudflare.com/d1/worker-api/d1-database/#batch)
   const batch = async (stmts) => {
     db.exec("BEGIN");
-    try { const out = []; for (const st of stmts) out.push(await st.run()); db.exec("COMMIT"); return out; }
+    try { const out = []; for (const st of stmts) out.push(await st.all()); db.exec("COMMIT"); return out; }   // D1 returns each statement's rows (RETURNING too)
     catch (e) { db.exec("ROLLBACK"); throw e; }
   };
   return { prepare: (sql) => stmt(sql), batch, raw: db };
@@ -680,10 +680,12 @@ await test("events: generations: taken in the transaction; a stale 410 can't dea
   const rowB = e.DB.raw.prepare("SELECT active, secret, generation FROM event_subs WHERE id = ?").get(subB.id);
   assert.equal(rowB.active, 1); assert.notEqual(rowB.secret, ""); assert.equal(rowB.generation, 2);
   assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs WHERE id = ?").get(A.id).active, 0);
-  // concurrent refreshes of one id each get their own generation
+  // concurrent cached refreshes of one id: the first takes a new generation; the others are fenced on the row they read
   h = chatgpt(e);
-  await Promise.all([0, 1, 2].map(() => h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/B"))));
-  assert.equal(e.DB.raw.prepare("SELECT generation FROM event_subs WHERE id = ?").get(subB.id).generation, 5);
+  const rr = await Promise.all([0, 1, 2].map(() => h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/B"))));
+  assert.equal(rr.filter((x) => x.result).length, 1);
+  assert.deepEqual(rr.filter((x) => x.error).map((x) => x.error.data.reason), ["stale_refresh", "stale_refresh"]);
+  assert.equal(e.DB.raw.prepare("SELECT generation FROM event_subs WHERE id = ?").get(subB.id).generation, 3);
   // if two rows were ever both active, only the newest generation is admitted
   e.DB.raw.prepare("DELETE FROM event_deliveries").run();
   e.DB.raw.prepare("UPDATE event_subs SET active = 1, secret = ?, url = ? WHERE id = ?").run(sealedA.secret, sealedA.url, A.id);
@@ -781,6 +783,53 @@ await test("events: admission needs every earlier pong to the asker alone, withi
   assert.equal(await run(async (e, h, gp, cc, m) => {                                     // evidence refresh fails: closed
     await pong(h, gp, e, m); const real = e.DB.prepare.bind(e.DB);
     e.DB.prepare = (q) => { if (/JOIN messages m ON m.id = d.message_id/.test(q)) throw new Error("D1 down"); return real(q); }; }), 0);
+});
+
+await test("events: lifecycle races: cached refresh capped by its proof and fenced; the last lookup before POST re-checks", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e); await h.rpc(gp, "events/subscribe", SUB());
+  const proof = Date.now() - 23 * 3600e3;
+  e.DB.raw.prepare("UPDATE event_subs SET verified = ?").run(proof);                       // a proof 23 h old
+  const r = (await h.rpc(gp, "events/subscribe", SUB())).result;
+  assert.equal(h.calls.length, 1);                                                        // still cached
+  assert.ok(Date.parse(r.refreshBefore) <= proof + 24 * 3600e3);                           // but expires with its proof
+  assert.equal(e.DB.raw.prepare("SELECT refresh_before FROM event_subs").get().refresh_before, r.refreshBefore);
+  // an unsubscribe lands between the cached read and the write: the refresh must not resurrect the purged proof
+  const real = e.DB.prepare.bind(e.DB);
+  e.DB.prepare = (q) => {
+    const st = real(q);
+    if (!/SELECT secret_hash, verified, active, refresh_before, generation FROM event_subs/.test(q)) return st;
+    return { bind: (...a) => ({ first: async () => { const row = await st.bind(...a).first();
+      e.DB.raw.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0").run(); return row; } }) };
+  };
+  const x = await h.rpc(gp, "events/subscribe", SUB());
+  assert.equal(x.error.data.reason, "stale_refresh");
+  assert.deepEqual({ ...e.DB.raw.prepare("SELECT active, secret, verified FROM event_subs").get() }, { active: 0, secret: "", verified: 0 });
+  e.DB.prepare = real;
+  // the same with only the active flag cleared (proof intact): still fenced
+  const f2 = await evEnv(); const hh = chatgpt(f2.e); await hh.rpc(f2.gp, "events/subscribe", SUB());
+  const real3 = f2.e.DB.prepare.bind(f2.e.DB);
+  f2.e.DB.prepare = (q) => {
+    const st = real3(q);
+    if (!/SELECT secret_hash, verified, active, refresh_before, generation FROM event_subs/.test(q)) return st;
+    return { bind: (...a) => ({ first: async () => { const row = await st.bind(...a).first(); f2.e.DB.raw.prepare("UPDATE event_subs SET active = 0").run(); return row; } }) };
+  };
+  assert.equal((await hh.rpc(f2.gp, "events/subscribe", SUB())).error.data.reason, "stale_refresh");
+  // between claim and POST the subscription is purged, deactivated, or expires: each time nothing is sent
+  for (const change of ["active = 0, secret = '', url = '', verified = 0", "active = 0", "refresh_before = '2000-01-01T00:00:00Z'"]) {
+  const t = await evEnv(); let k = chatgpt(t.e); await k.rpc(t.gp, "events/subscribe", SUB());
+  const real2 = t.e.DB.prepare.bind(t.e.DB);
+  t.e.DB.prepare = (q) => {
+    const st = real2(q);
+    if (!/INSERT INTO event_deliveries/.test(q)) return st;
+    return { bind: (...a) => ({ first: async () => { const row = await st.bind(...a).first();
+      t.e.DB.raw.prepare(`UPDATE event_subs SET ${change}`).run(); return row; } }) };
+  };
+  k = chatgpt(t.e);
+  const m = await k.send(t.cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+  assert.equal(k.calls.length, 0);
+  assert.deepEqual({ ...t.e.DB.raw.prepare("SELECT status, detail FROM event_deliveries WHERE message_id = ?").get(m.id) }, { status: "not_sent", detail: "subscription no longer live; nothing sent" }, change);
+  }
 });
 
 await test("events: verification is rate-limited atomically and reads at most 4 KiB; unknown errors are not echoed", async () => {

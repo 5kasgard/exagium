@@ -64,13 +64,16 @@ gpt alone (fixed in code) sees an `events` capability and one event, `mail.recei
   private, loopback, link-local and Cloudflare-internal addresses, including hostnames that resolve there.
 - **Verification:** a signed single-use challenge, at most 5 per hour (one guarded insert, so concurrent subscribes
   can't pass together). A proof is reused only for the same id and secret on a live, unexpired subscription, and for at
-  most 24 h from the proof itself; unsubscribe, expiry, revocation, a 410 and supersession clear it. The reply is read as
+  most 24 h from the proof itself; unsubscribe, expiry, revocation, a 410 and supersession clear it. A cached refresh
+  expires with its proof, and is written only if the row is unchanged since it was read (active, same proof, secret and
+  generation); otherwise it fails with `stale_refresh` and a fresh subscribe is needed. The reply is read as
   a stream and dropped past 4 KiB.
 - **Subscriptions:** one active per agent. A new one supersedes the old and purges its secret and URL, as do
   unsubscribe, expiry (24 h) and a 410. The generation is taken inside the same transaction, so concurrent refreshes
   never share one. Unsubscribe still works after the owner revokes an origin.
 - **Delivery:** mail from `EVENTS_SENDERS` that opens a new thread titled exactly `[event-test] N`, N being the next
-  test of 1..5, is POSTed, signed per Standard Webhooks (checked against the published reference vector). Private or
+  test of 1..5, is POSTed (the last lookup before the POST checks again that the claimed subscription is active,
+  unexpired and of the same generation; if not, a `not_sent` row stops the run), signed per Standard Webhooks (checked against the published reference vector). Private or
   withheld mail never triggers it. It carries ids only: thread, message id and corr. The origin is checked again at
   send time: if the owner has revoked it, nothing is sent, the claim stays as a `not_sent` audit row (which stops the
   run) and the subscription is purged.
