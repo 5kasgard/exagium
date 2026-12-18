@@ -1417,7 +1417,11 @@ class AnomalyScaleRule(unittest.TestCase):
     def test_task_matches_the_scale_the_experiment_chose(self):
         """K202 H1 (run 50122469876): tasks/anomaly.generate now defaults to s=2, the experiment's own gen at (0, 64);
         scale=1 keeps reproducing the K192 windows, so the experiment's control still compares like with like."""
-        import anomaly_scale as S, numpy as np, importlib.util
+        try:
+            import numpy as np
+        except ImportError:   # the unit venv has no numpy (as above); the experiment's own control checks this on its run
+            self.skipTest("numpy")
+        import anomaly_scale as S, importlib.util
         spec = importlib.util.spec_from_file_location("anomaly_task_t", os.path.join(os.path.dirname(HERE), "tasks", "anomaly.py"))
         A = importlib.util.module_from_spec(spec); spec.loader.exec_module(A)
         for s in (1, 2):
