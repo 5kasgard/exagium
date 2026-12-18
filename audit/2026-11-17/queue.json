@@ -56503,7 +56503,7 @@
    "id": "K288",
    "title": "Digest: read moves and lease expiries from queue run records (helper and test)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-16T12:31:32Z",
@@ -56656,6 +56656,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T18:54:34Z",
+     "worker": "drain-script-run50364683476",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #632 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item asks for one test that builds one move and one lease expiry and asserts exactly those two events, with a pre-`since` run excluded, but the diff splits this across two tes",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -65026,7 +65034,7 @@
    "id": "R172",
    "title": "Which established text-matching methods treat reworded lines as equivalent when all key tokens are present, and mark them as failures when any key token is miss",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K369",
    "generated_at": "2026-12-18T18:29:34Z",
@@ -65062,6 +65070,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-18T18:54:34Z",
+     "worker": "drain-script-run50364683476",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.471; controls 0.984/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
