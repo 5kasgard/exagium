@@ -71,7 +71,8 @@
    "worker-50193692051": "9c762b2e9c2e5da535d583b9a2ddc00f97c3547f7c192d1d6dfa3c7b3ef7bc00",
    "worker-50195867557": "a3bd5a95b7adb046eefa953b1baceb11173fea7d366c1ba801881b6b4888b9ec",
    "worker-50198835407": "1987dc1cb47607d7b20ec993907617fe16a139300237f27d1897585c085ade96",
-   "worker-50218794662": "ad80a1557fc8d315f1488faf8e9c42d115974b857903a28004dfc22f98b1c728"
+   "worker-50218794662": "ad80a1557fc8d315f1488faf8e9c42d115974b857903a28004dfc22f98b1c728",
+   "worker-50221393840": "eee3f10086524bcb23547a7e665f06ea2d9b75b843434bc3572dce15c946720a"
   }
  },
  "anthropic": {
@@ -87,20 +88,16 @@
     "usd": 0.002518
    },
    "worker": {
-    "calls": 5,
+    "calls": 6,
     "neurons": 0.0,
-    "usd": 0.01955
+    "usd": 0.023038
    }
   },
-  "calls": 16,
+  "calls": 17,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-50221393840": 3
-  },
-  "pending_usd": {
-   "worker-50221393840": 0.027
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 158,
   "runs": [
    "split-50188866788",
@@ -129,8 +126,8 @@
    "worker-50218794662",
    "worker-50221393840"
   ],
-  "tokens": 119945,
-  "usd": 0.024333
+  "tokens": 142909,
+  "usd": 0.027821
  },
  "cloudflare": {
   "by_dept": {
@@ -148,16 +145,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 7,
+    "calls": 8,
     "neurons": 0.0
    }
   },
-  "calls": 7,
+  "calls": 8,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-50221393840": 1
-  },
+  "pending_calls": {},
   "reserved": 6,
   "runs": [
    "worker-50193237455",
@@ -167,7 +162,7 @@
    "worker-50218794662",
    "worker-50221393840"
   ],
-  "tokens": 15921
+  "tokens": 18307
  },
  "nvidia": {
   "by_dept": {
@@ -176,16 +171,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 16,
+    "calls": 17,
     "neurons": 0.0
    }
   },
-  "calls": 55,
+  "calls": 56,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-50220884502": 3,
-   "worker-50221393840": 2
+   "propose-50220884502": 3
   },
   "reserved": 51,
   "runs": [
@@ -209,7 +203,7 @@
    "propose-50220884502",
    "worker-50221393840"
   ],
-  "tokens": 686713
+  "tokens": 703727
  },
  "openrouter": {
   "by_dept": {
@@ -285,19 +279,15 @@
  "openrouter_paid": {
   "by_dept": {
    "worker": {
-    "calls": 4,
+    "calls": 5,
     "neurons": 0.0
    }
   },
-  "calls": 4,
+  "calls": 5,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-50221393840": 3
-  },
-  "pending_usd": {
-   "worker-50221393840": 0.099
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 18,
   "runs": [
    "worker-50193237455",
