@@ -59778,7 +59778,7 @@
    "id": "K322",
    "title": "code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59865,16 +59865,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50352897988",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50352897988",
+     "edits": 0,
+     "why": [
+      "router/test_router.py rc 1"
+     ],
+     "worker": "worker-50352897988",
+     "at": "2026-12-18T18:00:04Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "98a03cf7c449621b",
-   "work_types_at": "2026-12-17T00:25:25Z",
-   "claimed_by": "worker-50352897988",
-   "claimed_at": "2026-12-18T17:46:09Z",
-   "lease_until": "2026-12-18T19:46:09Z"
+   "work_types_at": "2026-12-17T00:25:25Z"
   },
   {
    "id": "K323",
