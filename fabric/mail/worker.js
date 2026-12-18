@@ -428,7 +428,6 @@ const EVENTS = {
     // transaction (a read before the batch let two refreshes of one id share a generation, so a stale 410 could purge the
     // newer one: gpt review). The callback URL is sealed at rest like the secret: it may itself act as a bearer.
     const res2 = await env.DB.batch([
-      env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE agent = ? AND id != ?").bind(me, id),
       env.DB.prepare(`INSERT INTO event_subs (id, agent, name, args, url, secret, secret_hash, verified, created, refresh_before, active, generation)
           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?10, ?8, ?9, 1, (SELECT COALESCE(MAX(generation), 0) + 1 FROM event_subs WHERE agent = ?2))
         ON CONFLICT(id) DO UPDATE SET url = excluded.url, secret = excluded.secret, secret_hash = excluded.secret_hash, verified = excluded.verified,
@@ -437,10 +436,15 @@ const EVENTS = {
         RETURNING id`)
         .bind(id, me, EVENT_NAME, canon(args), await seal(env, url), await seal(env, secret), secretHash, NOW(), refreshBefore,
           cached ? Number(cur.verified) : Date.now(), cached ? 1 : 0, cached ? cur.generation : 0),
+      // others are superseded only if this write won, i.e. this row is now active and holds the agent's newest
+      // generation: a stale cached refresh (fenced out above) must not purge the subscription that superseded it (gpt review msg 64)
+      env.DB.prepare(`UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE agent = ?1 AND id != ?2
+          AND EXISTS (SELECT 1 FROM event_subs w WHERE w.id = ?2 AND w.active = 1 AND w.secret_hash = ?3
+            AND w.generation = (SELECT MAX(generation) FROM event_subs WHERE agent = ?1))`).bind(me, id, secretHash),
     ]);
     // a cached refresh is fenced on the row it read: if an unsubscribe, 410, expiry purge or supersession changed it in the
     // meantime, nothing is written and the caller must subscribe again with a fresh proof (gpt review msg 62)
-    if (!(res2[1].results || []).length) throw evErr("subscription changed during refresh; subscribe again", -32015, { reason: "stale_refresh" });
+    if (!(res2[0].results || []).length) throw evErr("subscription changed during refresh; subscribe again", -32015, { reason: "stale_refresh" });
     return { id, refreshBefore, cursor: null, truncated: false };
   },
   "events/unsubscribe": async (env, me, p) => {

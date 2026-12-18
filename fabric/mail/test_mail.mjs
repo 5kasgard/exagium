@@ -832,6 +832,25 @@ await test("events: lifecycle races: cached refresh capped by its proof and fenc
   }
 });
 
+await test("events: a stale cached refresh of A after B superseded it leaves B active", async () => {
+  const { e, gp } = await evEnv();
+  const h = chatgpt(e);
+  const A = (await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/A"))).result;
+  const real = e.DB.prepare.bind(e.DB);
+  let fired = false;
+  e.DB.prepare = (q) => {                                                                 // A's cached read, then B supersedes A
+    const st = real(q);
+    if (fired || !/SELECT secret_hash, verified, active, refresh_before, generation FROM event_subs/.test(q)) return st;
+    return { bind: (...a) => ({ first: async () => { const row = await st.bind(...a).first(); fired = true; e.DB.prepare = real;
+      await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/B")); return row; } }) };
+  };
+  const x = await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/A"));
+  assert.equal(x.error.data.reason, "stale_refresh");
+  const rows = e.DB.raw.prepare("SELECT id, active FROM event_subs ORDER BY generation").all().map((r) => ({ ...r }));
+  assert.deepEqual(rows.map((r) => r.active), [0, 1]);
+  assert.equal(rows[0].id, A.id);
+});
+
 await test("events: verification is rate-limited atomically and reads at most 4 KiB; unknown errors are not echoed", async () => {
   const { e, gp } = await evEnv();
   let h = chatgpt(e);
