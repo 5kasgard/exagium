@@ -64906,7 +64906,7 @@
    "id": "K368",
    "title": "Canary 3: grade E1-E5 by content lookup in main, not LINES",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -65023,6 +65023,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T21:57:05Z",
+     "worker": "tier-claude-haiku-5-5-run50396552271",
+     "result": "tier (claude-haiku-5-5): PR #636 not merged: files a person merges, or not the item's own: worker/grade_canary3.py, worker/test_worker.py; model verdict: reject; model: The E1 token is an explicit unverified placeholder (`[\"1.\"]`, marked 'check against tests/worker-canary-3.md') rather than the entry's text from that file, so the item's requirement to take each token list from the file is not met, and the broad E3/E5 tokens may match unintended lines.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
