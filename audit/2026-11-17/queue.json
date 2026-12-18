@@ -64491,7 +64491,7 @@
    "id": "K364",
    "title": "Run experiment anomaly_baseline on the scale-2 anomaly task (K202 H1, PR #631)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "generated_at": "2026-12-18T17:38:23Z",
    "experiment": {
@@ -64512,7 +64512,17 @@
    "value": "high",
    "blocked_by": [],
    "parent": "P3",
-   "next": "Runs experiments/anomaly_baseline.py on main after PR #631 (tasks/anomaly.py scale 2, card digests rebuilt); its own rule decides (best learner clears majority by 0.03 with ci_low > 0, card pinned). holds -> worker code item: add anomaly to the default --only list in tasks/build.py and give it a runner job, as drift has (P3); fails or invalid -> record the null result on P3 and K202 (local sanity check by the 2026-12-18 shift, not a record: gap 0.064, ci_low 0.054)."
+   "next": "Runs experiments/anomaly_baseline.py on main after PR #631 (tasks/anomaly.py scale 2, card digests rebuilt); its own rule decides (best learner clears majority by 0.03 with ci_low > 0, card pinned). holds -> worker code item: add anomaly to the default --only list in tasks/build.py and give it a runner job, as drift has (P3); fails or invalid -> record the null result on P3 and K202 (local sanity check by the 2026-12-18 shift, not a record: gap 0.064, ci_low 0.054).",
+   "runs": [
+    {
+     "at": "2026-12-18T17:58:28Z",
+     "worker": "experiment-dispatch-run50352902186",
+     "result": "experiment anomaly_baseline started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   }
  ],
  "batches": [
