@@ -64958,6 +64958,43 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K370",
+   "title": "Create experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T18:30:00Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines). Add a PLAN string saying: over the proposer's scored results in run order, compare the last 1,000 proposals with the earlier ones on front hits and valid share (chance, validity collapse). Add pure blocks(results, size=500) that cuts the results in run order into consecutive blocks of size and returns a list of {n, valid, hits} per block. Count hits as proposals that entered the front or beat the fixed bar, as judge.py counts them. Add one test in experiments/test_experiments.py: 1,200 synthetic results with known valid and hit flags give three blocks of 500, 500 and 200 with the expected n, valid and hits.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
