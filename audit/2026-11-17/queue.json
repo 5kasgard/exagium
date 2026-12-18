@@ -63706,7 +63706,7 @@
    "id": "K359",
    "title": "Run experiment fulltext_oa_reach (P7f)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63728,7 +63728,17 @@
    "blocked_by": [
     "K358"
    ],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T04:10:20Z",
+     "worker": "generator-run50222431815",
+     "result": "decision model p=0.928; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
