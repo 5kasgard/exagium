@@ -1906,5 +1906,26 @@ class TestP20eLanes(unittest.TestCase):
         self.assertEqual(P.rule(res(base, [day(10, 10)] * 2))["verdict"], "fails")
 
 
+class TestFulltextOaReach(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import fulltext_oa_reach as F
+        ok = lambda r: {"papers": [{"id": str(i), "html_ok": True, "results_chars": 5} for i in range(10)],
+                        "reached": r, "n": 10}
+        self.assertEqual(F.rule(ok(7)), "holds")
+        self.assertEqual(F.rule(ok(6)), "fails")
+        self.assertEqual(F.rule({"papers": [{"id": "a", "html_ok": False, "results_chars": 0}],
+                                 "reached": 0, "n": 10}), "invalid")
+        self.assertEqual(F.rule("x"), "invalid")
+
+    def test_run_json_with_stub(self):
+        import fulltext_oa_reach as F, json
+        html = "<h1>Results</h1><p>x</p><h2>D</h2>"
+        r = F.run(fetch=lambda url: html)
+        self.assertEqual(json.loads(json.dumps(r))["n"], 10)
+        self.assertEqual(r["reached"], 10)
+        self.assertEqual(F.rule(r), "holds")
+        self.assertEqual(F.run()["reached"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
