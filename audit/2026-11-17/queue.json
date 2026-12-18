@@ -63851,6 +63851,72 @@
    },
    "work_types_key": "3daee4509335dfc7",
    "work_types_at": "2026-12-18T04:10:28Z"
+  },
+  {
+   "id": "K360",
+   "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T04:31:21Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "experiments/queue_drift.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py with a PLAN string (what is measured: proposer stall on the fixed-bar front; pass rule in words) and a pure blocks(results, size=500) that cuts the scored proposals, in run-id order, into consecutive blocks of `size` and returns one dict per block {n, valid, hits}. n = proposals in the block, valid = those judged valid, hits = proposals that entered the front or beat the fixed bar, using the same fields judge.py uses (check judge.front / _beaten and the key it writes; do not invent a key). Keep it under 80 changed lines. Test in experiments/test_experiments.py: a synthetic list of 1,200 proposals with known valid and hit flags gives blocks of n 500, 500, 200 and the exact valid and hits counts per block.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K361",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T04:31:21Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K360 lands; its own rule decides.",
+   "refs": [
+    "queue K360",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K360"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
