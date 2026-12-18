@@ -450,9 +450,13 @@
   "calls": 103,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "pending_usd": {},
-  "reserved": 936,
+  "pending_calls": {
+   "worker-50411780063": 3
+  },
+  "pending_usd": {
+   "worker-50411780063": 0.027
+  },
+  "reserved": 939,
   "runs": [
    "split-50188866788",
    "split-50190649575",
@@ -602,7 +606,8 @@
    "worker-50404810543",
    "worker-50405907815",
    "worker-50408363002",
-   "split-50411570068"
+   "split-50411570068",
+   "worker-50411780063"
   ],
   "tokens": 765677,
   "usd": 0.135237
