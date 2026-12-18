@@ -63400,6 +63400,44 @@
    },
    "work_types_key": "b35e34c63b5eaf42",
    "work_types_at": "2026-12-17T22:59:10Z"
+  },
+  {
+   "id": "K356",
+   "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T00:48:12Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "runner/proposals/arms.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string stating the measure: per block of `size` proposals in run order, count valid proposals and hits, where a hit is a proposal that entered the front or beat the fixed bar as judge.py counts them. Add pure blocks(results, size=500) that returns a list of {n, valid, hits} dicts, one per block, in run order. Leave out a final partial block only if it has fewer than size proposals; otherwise keep it. Add a test in experiments/test_experiments.py with a synthetic list of 1,000 results (known valid and hit flags) that checks the per-block counts for size=500.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
