@@ -1,0 +1,15 @@
+FAILED: prop-50410984782-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 155, in main
+    conv_w, conv_b, lin_w, lin_b = train_split(X_train_n, y_train, F, K, rng)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 111, in train_split
+    dconv_w, dconv_b, dlin_w, dlin_b = backward(dscores, pooled, relu_out, cols, lin_w, K, pad, L2)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 86, in backward
+    drelu[relu_out <= 0] = 0.0
+    ~~~~~^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+
