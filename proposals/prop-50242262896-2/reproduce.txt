@@ -1,0 +1,9 @@
+FAILED: prop-50242262896-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 105, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    grad_W_conv[f, k] = np.sum(x[:, k:k + d - K + 1, 0] * grad_h[:, 0, f]) + L2 * W_conv[f, k]
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,60) (64,) 
+
