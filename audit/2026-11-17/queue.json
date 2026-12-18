@@ -65340,7 +65340,7 @@
    "id": "R174",
    "title": "How do published studies describe changes in a block proposer's validity share and front inclusion hits across consecutive proposals, and what causes proposer s",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K370",
    "generated_at": "2026-12-18T19:11:26Z",
@@ -65366,7 +65366,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-18T19:11:29Z",
+     "worker": "generator-run50367851303",
+     "result": "decision model p=0.259; controls 0.981/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
