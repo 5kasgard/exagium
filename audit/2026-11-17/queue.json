@@ -61836,7 +61836,7 @@
    "id": "K342",
    "title": "Canary 3: grade E1-E5 by key tokens, not fixed line numbers or exact strings",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61853,7 +61853,7 @@
     "worker/grade_canary3.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/grade_canary3.py remove the LINES dict. In main(), locate each of E1-E5 in ORIGINAL_FILE with line_for(lines, KEY_TOKENS[item]) using the key tokens of that item's cap sentence, and fail closed (grade as not-found) if it returns None. In ok(), replace exact full-line string equality with a check that every key token is present in the current line, so a reworded line that keeps the key tokens passes and a missing token fails. In worker/test_worker.py add a test that writes a temp ORIGINAL file with the E2 line moved down by three blank lines and asserts the E2 grade is unchanged; the current fixed-line code fails this test, and the new code passes it.",
+   "next": "In worker/grade_canary3.py remove the LINES dict. In main(), locate each of E1-E5 in ORIGINAL_FILE with line_for(lines, KEY_TOKENS[item]) using the key tokens of that item's cap sentence, and fail closed (grade as not-found) if it returns None. In ok(), replace exact full-line string equality with a check that every key token is present in the current line, so a reworded line that keeps the key tokens passes and a missing token fails. In worker/test_worker.py add a test that writes a temp ORIGINAL file with the E2 line moved down by three blank lines and asserts the E2 grade is unchanged; the current fixed-line code fails this test, and the new code passes it. PREVIOUS ATTEMPT REJECTED: 6 tier runs could not judge it (no verdict from the reviewing model). Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue G20",
     "worker/split.py"
@@ -61937,6 +61937,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T00:32:16Z",
+     "worker": "tier-claude-haiku-5-5-run50193055388",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #604 not judged: no verdict from the reviewing model",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
