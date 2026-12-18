@@ -61836,7 +61836,7 @@
    "id": "K342",
    "title": "Canary 3: grade E1-E5 by key tokens, not fixed line numbers or exact strings",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-17T16:15:18Z",
@@ -61968,6 +61968,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T03:39:16Z",
+     "worker": "tier-claude-haiku-5-5-run50218689739",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
