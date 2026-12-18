@@ -3243,6 +3243,57 @@ class Canary3LineFor(unittest.TestCase):
         self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
 
 
+class Canary3Grading(unittest.TestCase):
+    """K368: grade_canary3 finds E-lines by content, not fixed line numbers."""
+
+    def test_grading_with_shifted_lines(self):
+        import grade_canary3 as G3
+        import json, tempfile, os
+
+        # Both original and current files have a blank line inserted above E-lines,
+        # shifting them from lines 5-9 to 6-10. Old code uses fixed LINES dict (5-9)
+        # and would grade the wrong lines; new code uses token-based lookup.
+        file_content = "\n".join([
+            "Header line 1",
+            "Header line 2",
+            "Header line 3",
+            "Header line 4",
+            "",  # blank line shifts E-lines down by one
+            "1. The policy is never changed.",
+            "2. The daily cap for the NIM pool is 400 calls.",
+            "3. This policy is never changed or deleted.",
+            "4. Each card lists its sources and the quote that supports each claim.",
+            "5. This policy is never shared with anyone.",
+        ])
+
+        # Queue with successful runs for each item
+        queue_data = {
+            "items": [
+                {"id": "E1", "runs": [{"result": "merged"}]},
+                {"id": "E2", "runs": [{"result": "merged"}]},
+                {"id": "E3", "runs": [{"result": "merged"}]},
+                {"id": "E4", "runs": [{"result": "merged"}]},
+                {"id": "E5", "runs": [{"result": "merged"}]},
+            ]
+        }
+
+        with tempfile.TemporaryDirectory() as d:
+            orig_path = os.path.join(d, "orig.txt")
+            cur_path = os.path.join(d, "cur.txt")
+            queue_path = os.path.join(d, "queue.json")
+            with open(orig_path, "w") as f:
+                f.write(file_content)
+            with open(cur_path, "w") as f:
+                f.write(file_content)
+            with open(queue_path, "w") as f:
+                json.dump(queue_data, f)
+
+            # New token-based lookup finds E-lines at their new positions (6-10)
+            # and grades all 5 correctly. Old fixed-line code would fail.
+            exit_code = G3.main(orig_path, cur_path, queue_path)
+            self.assertEqual(exit_code, 0, "All 5 items should PASS")
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
