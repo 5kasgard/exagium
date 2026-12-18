@@ -1,0 +1,13 @@
+FAILED: prop-50238000326-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 246, in <module>
+    main()
+  File "/w/train.py", line 209, in main
+    train_epoch(X_train, y_train, params, opt_state, lr)
+  File "/w/train.py", line 150, in train_epoch
+    dx, dW_conv, db_conv = conv_backward(dconv, x_batch, W_conv)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 64, in conv_backward
+    dx[n, 0, i:i+K, j:j+K] += dout[n, f, i, j] * w[f, 0]
+ValueError: operands could not be broadcast together with shapes (3,2) (3,3) (3,2) 
+
