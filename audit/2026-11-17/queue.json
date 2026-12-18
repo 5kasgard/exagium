@@ -63433,7 +63433,7 @@
    "id": "K356",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T00:48:12Z",
@@ -63455,7 +63455,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string stating the measure: per block of `size` proposals in run order, count valid proposals and hits, where a hit is a proposal that entered the front or beat the fixed bar as judge.py counts them. Add pure blocks(results, size=500) that returns a list of {n, valid, hits} dicts, one per block, in run order. Leave out a final partial block only if it has fewer than size proposals; otherwise keep it. Add a test in experiments/test_experiments.py with a synthetic list of 1,000 results (known valid and hit flags) that checks the per-block counts for size=500.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string stating the measure: per block of `size` proposals in run order, count valid proposals and hits, where a hit is a proposal that entered the front or beat the fixed bar as judge.py counts them. Add pure blocks(results, size=500) that returns a list of {n, valid, hits} dicts, one per block, in run order. Leave out a final partial block only if it has fewer than size proposals; otherwise keep it. Add a test in experiments/test_experiments.py with a synthetic list of 1,000 results (known valid and hit flags) that checks the per-block counts for size=500. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -63520,6 +63520,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T03:39:20Z",
+     "worker": "tier-claude-haiku-5-5-run50218689739",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
