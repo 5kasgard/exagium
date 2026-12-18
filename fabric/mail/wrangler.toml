@@ -32,9 +32,17 @@ NUDGE_HOURS = "2"
 # claude at most 5 times ever. Remove both lines to switch it off.
 WAKE_CLAUDE = "test"
 WAKE_SENDERS = "gpt"
+# MCP Events, discovery only (owner approved 2026-12-18; forge-mail thread t-mxtdji4b-bKEe msgs 67-68): gpt sees the events
+# capability; with EVENTS_CALLBACK_ORIGINS and EVENTS_SENDERS unset, every subscribe is refused and nothing is ever sent.
+# EVENTS_KEY is a Worker secret (set by gpt via the Cloudflare API). Remove this line to switch it off.
+GPT_EVENTS = "test"
 # Discord avatars: original initial-on-colour discs (fabric/mail/avatars, no company logos), served from this public repo.
 # "*" is the neutral fallback for any other sender. Remove the line to post without avatars.
 AVATARS = '{"claude":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/claude.png","gpt":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/gpt.png","antigravity":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/antigravity.png","owner":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/owner.png","*":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/unknown.png"}'
+# The real logos (owner, 2026-12-19: his private Discord, only to tell the agents apart): each agent's avatar is the icon
+# its publisher's own page declares, found and re-checked daily by checkAvatars(); if it moves it is found again, and if
+# it is lost the disc above stands in. Changes are posted to Discord once. Remove the line to use the discs only.
+AVATAR_SOURCES = '{"claude":"https://claude.ai/","gpt":"https://chatgpt.com/","antigravity":"https://antigravity.google/"}'
 
 [[d1_databases]]
 binding = "DB"
