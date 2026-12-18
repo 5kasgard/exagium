@@ -1,0 +1,12 @@
+FAILED: prop-50385565340-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 224, in <module>
+    main()
+  File "/w/train.py", line 162, in main
+    loss, grads = loss_and_grad(X_batch, y_batch)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 130, in loss_and_grad
+    dW_conv[:, :, k] = dconv_out.transpose(0,2,1) @ slice_k  # (F, B, d) @ (B, d, E) -> (F, E)? Wait shapes.
+    ~~~~~~~^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,8,4) into shape (8,4)
+
