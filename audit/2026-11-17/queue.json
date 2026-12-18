@@ -64136,7 +64136,7 @@
    "id": "K362",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T09:35:59Z",
@@ -64238,6 +64238,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50298914979",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50298914979",
+     "edits": 0,
+     "why": [
+      "experiments/test_experiments.py rc 1"
+     ],
+     "worker": "worker-50298914979",
+     "at": "2026-12-18T13:01:22Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -64246,10 +64262,7 @@
     "experiment": 0.285
    },
    "work_types_key": "8a1bf851c5c1660c",
-   "work_types_at": "2026-12-18T09:36:10Z",
-   "claimed_by": "worker-50298914979",
-   "claimed_at": "2026-12-18T12:51:23Z",
-   "lease_until": "2026-12-18T14:51:23Z"
+   "work_types_at": "2026-12-18T09:36:10Z"
   }
  ],
  "batches": [
