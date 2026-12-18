@@ -1543,6 +1543,22 @@ class NewFiles(unittest.TestCase):
             self.assertIsNone(SP.check(dict(base, files=files, new=new), lines, tests)[0], files)
 
 
+    def test_split_experiment_sub_item_carries_the_contract(self):
+        # K260 trace 2026-12-18: 11 of 22 attempts failed the experiments Contract test because steps left out run()/rule()
+        import split as SP
+        lines, tests = {"experiments/a.py": 10, "experiments/test_experiments.py": 50}, ["experiments/test_experiments.py"]
+        base = {"title": "Add experiments/stall.py with PLAN and blocks()", "test": "experiments/test_experiments.py",
+                "files": ["experiments/stall.py"], "new": ["experiments/stall.py"], "experiment": "stall",
+                "next": "Do not add run() or rule() yet. " + "x" * 1600}
+        got = SP.check(base, lines, tests)[0]
+        self.assertTrue(got["next"].endswith(SP.EXP_CONTRACT))
+        self.assertLessEqual(len(got["next"]), 1500)
+        once = SP.check(dict(base, next="y" * 30 + " " + SP.EXP_CONTRACT), lines, tests)[0]["next"]
+        self.assertEqual(once.count(SP.EXP_CONTRACT), 1)
+        plain = SP.check(dict(base, files=["experiments/a.py"], new=[], experiment=None, next="z" * 30), lines, tests)[0]
+        self.assertNotIn(SP.EXP_CONTRACT, plain["next"])
+
+
 
 class CoderRepair(unittest.TestCase):
     """2026-11-21: missing imports were the commonest code rejection; a static check and one repair round catch them."""

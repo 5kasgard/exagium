@@ -58,7 +58,9 @@ module of a few functions, with its tests, is one sub-item.
 If the item is a measurement or test with a rule (an experiment), one sub-item may write experiments/<name>.py (new) with
 PLAN (what is measured, on what, and the pass rule, in words), run() returning a JSON-able dict and rule(result) returning
 {{"verdict": "holds"|"fails"|"invalid", "why": "..."}}, test experiments/test_experiments.py; give it "experiment": "<name>"
-(lowercase letters, digits, underscores). Once it lands, the experiment runs by itself with no secrets.
+(lowercase letters, digits, underscores). Once it lands, the experiment runs by itself with no secrets. PLAN, run() and
+rule() must all exist from the file's first commit (a test loads every experiments/*.py): never leave one for a later
+sub-item; when cutting smaller, stub rule() to return "invalid" instead.
 
 If the EARLIER SUB-ITEMS listed above already do what this item's NEXT STEP asks, reply {{"subitems": [], "achieved": true,
 "why": "which sub-items did it, and how"}}: a separate check confirms it before the item is closed.
@@ -66,6 +68,14 @@ If the EARLIER SUB-ITEMS listed above already do what this item's NEXT STEP asks
 Reply with JSON only: {{"subitems": [{{"title": "...", "files": ["path.py"], "new": [], "test": "path/test_x.py", "context": ["path.py"],
 "next": "exactly what to change, and the test that shows it is right"}}]}}"""
 
+# K260 trace (2026-12-18, audit/notes/2026-12-18/first-loop-trace-K260.md): 11 of 22 worker attempts on K260's
+# sub-items (2026-12-16..17) failed experiments/test_experiments.py Contract ("proposer_stall: no run/rule/PLAN"):
+# split steps said "do not add run() or rule() yet", and the coder never sees experiments/README.md. Stated in code, not
+# left to the model: every sub-item that creates an experiment carries the contract in its next step.
+EXP_FILE = re.compile(r"experiments/(?!test_)[a-z0-9_]+\.py")
+EXP_CONTRACT = ("Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), "
+                "run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in "
+                "this same change; a stub rule() returning invalid is fine.")
 ASK = ("Pair {k}: is its SUBITEM a correct, self-contained small code change that moves its ITEM's NEXT STEP forward, sized "
        "for one model call that edits the 1 or 2 files named? Vague, off-topic, too large, or not what the item needs: no.")
 # controls (2026-11-20): the first live gate used the research generator's question ("would published research ... inform"),
@@ -134,7 +144,10 @@ def check(sub, lines, tests):
     if exp is not None and not (isinstance(exp, str) and re.fullmatch(r"[a-z0-9_]+", exp) and f"experiments/{exp}.py" in new):
         return None, "an experiment sub-item must create experiments/<name>.py"
     lane = "auto" if all(tier.merge_allowed(p) for p in list(files) + [test]) else "owner"
-    return {"title": " ".join(sub["title"].split()), "files": files, "new": new, "test": test, "context": ctx, "next": sub["next"][:1500],
+    nxt = sub["next"][:1500]
+    if any(EXP_FILE.fullmatch(f) for f in new) and EXP_CONTRACT not in nxt:
+        nxt = nxt[:1500 - len(EXP_CONTRACT) - 1].rstrip() + " " + EXP_CONTRACT
+    return {"title": " ".join(sub["title"].split()), "files": files, "new": new, "test": test, "context": ctx, "next": nxt,
             "experiment": exp, "lane": lane}, None
 
 
