@@ -64721,7 +64721,7 @@
    "id": "K366",
    "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section via worker/fulltext.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64841,6 +64841,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T21:56:56Z",
+     "worker": "tier-claude-haiku-5-5-run50396552271",
+     "result": "tier (claude-haiku-5-5): PR #637 not merged: model verdict: reject; model: The pinned arXiv IDs look like sequential placeholders (e.g. 2401.00123, 2401.01234, ...) rather than verifiable recent empirical papers, so the experiment may measure nonexistent papers, and the diff does not show that the results_text(html, n) helper signature was checked.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
