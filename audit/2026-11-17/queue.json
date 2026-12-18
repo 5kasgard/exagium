@@ -65667,7 +65667,7 @@
    "id": "K374",
    "title": "Run experiment fulltext_reach (P7f)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65689,7 +65689,17 @@
    "blocked_by": [
     "K373"
    ],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T22:30:22Z",
+     "worker": "generator-run50401760789",
+     "result": "decision model p=0.629; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
