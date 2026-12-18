@@ -1,0 +1,9 @@
+FAILED: prop-50251946006-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 160, in <module>
+    main()
+  File "/w/train.py", line 109, in main
+    conv_out = np.zeros((B, d, F), np.float32)
+                         ^
+NameError: name 'B' is not defined
+
