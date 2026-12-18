@@ -64774,7 +64774,7 @@
    "id": "K368",
    "title": "Canary 3: grade E1-E5 by content lookup in main, not LINES",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -64801,7 +64801,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-18T18:20:28Z",
+     "worker": "generator-run50357108573",
+     "result": "decision model p=0.828; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K369",
