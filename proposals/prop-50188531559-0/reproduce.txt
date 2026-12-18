@@ -1,0 +1,9 @@
+FAILED: prop-50188531559-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    grad_relu[max_mask] = (grad_pool[:, None, :] / max_count)[max_mask]
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 58
+
