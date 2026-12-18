@@ -1543,6 +1543,22 @@ class NewFiles(unittest.TestCase):
             self.assertIsNone(SP.check(dict(base, files=files, new=new), lines, tests)[0], files)
 
 
+    def test_split_experiment_sub_item_carries_the_contract(self):
+        # K260 trace 2026-12-18: 11 of 22 attempts failed the experiments Contract test because steps left out run()/rule()
+        import split as SP
+        lines, tests = {"experiments/a.py": 10, "experiments/test_experiments.py": 50}, ["experiments/test_experiments.py"]
+        base = {"title": "Add experiments/stall.py with PLAN and blocks()", "test": "experiments/test_experiments.py",
+                "files": ["experiments/stall.py"], "new": ["experiments/stall.py"], "experiment": "stall",
+                "next": "Do not add run() or rule() yet. " + "x" * 1600}
+        got = SP.check(base, lines, tests)[0]
+        self.assertTrue(got["next"].endswith(SP.EXP_CONTRACT))
+        self.assertLessEqual(len(got["next"]), 1500)
+        once = SP.check(dict(base, next="y" * 30 + " " + SP.EXP_CONTRACT), lines, tests)[0]["next"]
+        self.assertEqual(once.count(SP.EXP_CONTRACT), 1)
+        plain = SP.check(dict(base, files=["experiments/a.py"], new=[], experiment=None, next="z" * 30), lines, tests)[0]
+        self.assertNotIn(SP.EXP_CONTRACT, plain["next"])
+
+
 
 class CoderRepair(unittest.TestCase):
     """2026-11-21: missing imports were the commonest code rejection; a static check and one repair round catch them."""
@@ -3151,8 +3167,6 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
-
-
 class ProposerBoard(unittest.TestCase):
     """K300: pure proposer-board counts with design dedupe by hash."""
 
@@ -3199,6 +3213,50 @@ class ShadowMetShare(unittest.TestCase):
         import worker.shadow_sched as S
         d = self.t(10)
         self.assertEqual(S.met_share([d], {d: self.t(10, 3)}, 2), 0.0)
+
+
+class FulltextPdfUrl(unittest.TestCase):
+    """K357: pure OpenAlex open-access PDF URL picker in fulltext.py."""
+
+    def test_oa_url_present_is_returned(self):
+        import fulltext as F
+        w = {"open_access": {"oa_url": "https://x.org/a.pdf"}, "best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}
+        self.assertEqual(F.oa_pdf_url(w), "https://x.org/a.pdf")
+
+    def test_oa_url_missing_or_empty_falls_back_to_best_location(self):
+        import fulltext as F
+        self.assertEqual(F.oa_pdf_url({"best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}), "https://y.org/b.pdf")
+        w = {"open_access": {"oa_url": ""}, "best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}
+        self.assertEqual(F.oa_pdf_url(w), "https://y.org/b.pdf")
+
+    def test_both_missing_returns_none(self):
+        import fulltext as F
+        self.assertIsNone(F.oa_pdf_url({}))
+        self.assertIsNone(F.oa_pdf_url({"open_access": {"oa_url": ""}, "best_oa_location": {"pdf_url": None}}))
+
+    def test_non_dict_returns_none(self):
+        import fulltext as F
+        self.assertIsNone(F.oa_pdf_url(None))
+        self.assertIsNone(F.oa_pdf_url("https://x.org/a.pdf"))
+
+
+class Canary3LineFor(unittest.TestCase):
+    """K341: token-based line finder in grade_canary3 (pure, no grading change)."""
+
+    def test_target_on_line_two(self):
+        import grade_canary3 as G3
+        lines = ["alpha", "The Daily CAP is 400", "gamma"]
+        self.assertEqual(G3.line_for(lines, ["daily", "cap"]), 2)
+
+    def test_no_match_returns_none(self):
+        import grade_canary3 as G3
+        lines = ["alpha", "beta", "gamma"]
+        self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
+
+    def test_partial_token_match_does_not_count(self):
+        import grade_canary3 as G3
+        lines = ["daily only", "cap only", "nothing here"]
+        self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
 
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

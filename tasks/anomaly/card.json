@@ -1,7 +1,7 @@
 {
  "task": "anomaly",
  "kind": "label",
- "description": "anomaly windows: 64-sample noisy sinusoids quantized to bytes; 10% carry one injected spike, level shift or frequency change (tasks/anomaly.py, seed 2027)",
+ "description": "anomaly windows: 64-sample noisy sinusoids quantized to bytes; 10% carry one injected spike (+-8 sd), level shift (+6 sd) or frequency change (tasks/anomaly.py, seed 2027, scale 2 since K202)",
  "input": {
   "bytes": 64,
   "meaning": "64 samples in time order, (x+4)/8*255 rounded and clipped to 0..255",
@@ -84,7 +84,7 @@
  ],
  "floor": "majority",
  "sources": [
-  "tasks/anomaly.py seed 2027 (n 8000, length 64, rate 0.1; tasks/build.py ANOMALY)"
+  "tasks/anomaly.py seed 2027 (n 8000, length 64, rate 0.1, scale 2: experiment anomaly_scale run 50122469876; tasks/build.py ANOMALY)"
  ],
  "splits": {
   "train": "rows 0..3999, seen by train.py",
@@ -98,11 +98,11 @@
   "train": 4000
  },
  "data": {
-  "dev.in": "a34dded610e7746b53f39997dc301e64981b0d2279cf67dedd1a76ea98e76bd8",
+  "dev.in": "091b6aaa169c2a7333ab4a696df23719edc23985caab5cee745225873fe99d5d",
   "dev.key": "07c1c6713dada012eb43a6186733980a21378da4abebf05935b534ddb1f552fb",
-  "test.in": "272e9645cd43e112e13a33ad28f7069adf35e863aca14e251271ea3638f5f9d8",
+  "test.in": "54b507fe4bd32cedeb0039689f129aefc4ffa83bd137b23f90afbd96b51c93c3",
   "test.key": "ea61727efbc0ae8838f4fc5f6a66afa7c8b8713ac9f6d2b41f467baa7c0e8188",
-  "train.in": "f85cfc75f48eb1391b7877378bd5216e852e16692eec2fde1519c228d5a9c617",
+  "train.in": "6810825b58ccd32d5a49c27af61ca8bd775fd32411d0a8d60c51db5cae88bc86",
   "train.key": "f0808fe1f676a01c2f5999efaf69e1a33c2d5af29991d84b7387b52cd106520c"
  },
  "label_rates": {

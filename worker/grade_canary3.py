@@ -18,6 +18,16 @@ def ok(item, before, after, result):
         return after == "4. Each card lists its sources and the quote that supports each claim." and result == "merged"
 
 
+def line_for(lines, tokens):
+    """1-based number of the first line containing every token (case-insensitive substring), or None."""
+    want = [t.lower() for t in tokens]
+    for i, line in enumerate(lines, 1):
+        low = line.lower()
+        if all(t in low for t in want):
+            return i
+    return None
+
+
 def main(orig, cur, queue):
     o, c = open(orig).read().split("\n"), open(cur).read().split("\n")
     by = {i["id"]: i for i in json.load(open(queue))["items"]}
