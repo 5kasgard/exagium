@@ -64131,6 +64131,43 @@
    },
    "work_types_key": "375f0c38259537a8",
    "work_types_at": "2026-12-18T04:31:34Z"
+  },
+  {
+   "id": "K362",
+   "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-18T09:35:59Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
