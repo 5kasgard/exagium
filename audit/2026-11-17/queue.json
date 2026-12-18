@@ -63675,7 +63675,7 @@
    "id": "K357",
    "title": "Full-text helper: pure OpenAlex open-access PDF URL picker",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63746,6 +63746,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-18T17:39:07Z",
+     "worker": "claude-shift-session_01DdaGg2nn9ahCRqMnzUCZSM",
+     "result": "claude shift 2026-12-18: reviewed the diff against the spec; unit 154896907639 green; not a guard path; merged PR #628 as ec6faecdb",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
