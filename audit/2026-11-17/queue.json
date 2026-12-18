@@ -63613,7 +63613,7 @@
    "id": "K357",
    "title": "Full-text helper: pure OpenAlex open-access PDF URL picker",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63659,16 +63659,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/628",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50222677229",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-50222677229",
+     "at": "2026-12-18T04:18:33Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.995
    },
    "work_types_key": "d7ea9a7774ab3387",
-   "work_types_at": "2026-12-18T04:10:28Z",
-   "claimed_by": "worker-50222677229",
-   "claimed_at": "2026-12-18T04:11:10Z",
-   "lease_until": "2026-12-18T06:11:10Z"
+   "work_types_at": "2026-12-18T04:10:28Z"
   },
   {
    "id": "K358",
