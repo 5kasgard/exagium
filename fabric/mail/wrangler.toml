@@ -28,6 +28,10 @@ ACCESS_TEAM = "skasgard.cloudflareaccess.com"
 BRIDGE_REPO = "5kasgard/exagium"
 MAIL_ZONE = "exagium.xyz"
 NUDGE_HOURS = "2"
+# wake smoke test (owner approved 2026-12-18; forge-mail thread t-mxrgybe7-3phy msgs 30-32): test mode only, gpt may wake
+# claude at most 5 times ever. Remove both lines to switch it off.
+WAKE_CLAUDE = "test"
+WAKE_SENDERS = "gpt"
 
 [[d1_databases]]
 binding = "DB"

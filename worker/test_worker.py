@@ -11,6 +11,7 @@ import ledger as L  # noqa: E402
 import tier as TierModule  # noqa: E402
 import dispatch_experiments as DE  # noqa: E402
 import aim_rule as AR  # noqa: E402
+import proposer_board as PB  # noqa: E402
 
 ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "lines": [2, 3]}]}
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
@@ -54,6 +55,55 @@ class ShadowLateness(unittest.TestCase):
         d1, d2, d3 = self.t(10), self.t(11), self.t(12)
         starts = {d1: None, d2: self.t(11, 12), d3: self.t(12, 5)}
         self.assertEqual(S.late_slots([d1, d2, d3], starts), 2)
+
+
+class ShadowSlotsToRecord(unittest.TestCase):
+    """K318: pure list of due slots not yet recorded as would-dispatch."""
+
+    def t(self, hour, minute=0):
+        return dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.timezone.utc)
+
+    def test_basic(self):
+        import worker.shadow_sched as S
+        due = [self.t(10), self.t(11), self.t(12)]
+        recorded = {self.t(10)}
+        now = self.t(11, 30)
+        self.assertEqual(S.slots_to_record(due, recorded, now), [self.t(11)])
+
+    def test_naive_now_read_as_utc(self):
+        import worker.shadow_sched as S
+        due = [self.t(10), self.t(11)]
+        recorded = set()
+        now = dt.datetime(2024, 1, 1, 10, 30)  # naive
+        self.assertEqual(S.slots_to_record(due, recorded, now), [self.t(10)])
+
+    def test_empty_due_list(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.slots_to_record([], set(), self.t(12)), [])
+
+
+class AdoptionVerdict(unittest.TestCase):
+    """K317: pure adoption-rule verdict from two shares."""
+
+    def test_adopt(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.95, 0.20, 10), 'adopt')
+
+    def test_null_object_met_below(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.94, 0.5, 10), 'null')
+
+    def test_null_github_late_below(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.99, 0.19, 10), 'null')
+
+    def test_invalid_none_share(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(None, 0.5, 10), 'invalid')
+
+    def test_invalid_zero_n(self):
+        import worker.shadow_sched as S
+        self.assertEqual(S.adoption_verdict(0.95, 0.20, 0), 'invalid')
 
 
 class ShadowWatchdog(unittest.TestCase):
@@ -3099,6 +3149,79 @@ class TierSpineEvents(unittest.TestCase):
             C.draft(d)
         chain_m.assert_called_once_with("coder")
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
+
+
+class ProposerBoard(unittest.TestCase):
+    """K300: pure proposer-board counts with design dedupe by hash."""
+
+    def test_identical_rows_count_as_one_unique(self):
+        designs = [
+            {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+            {"train": b"train1", "infer": b"infer1", "valid": False, "beat_label_linear": False},
+        ]
+        result = PB.board(designs)
+        self.assertEqual(result["proposals"], 2)
+        self.assertEqual(result["unique"], 1)
+        self.assertEqual(result["valid"], 1)
+        self.assertEqual(result["beat_label_linear"], 1)
+
+    def test_non_identical_row_counted_separately(self):
+        designs = [
+            {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+            {"train": b"train2", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+        ]
+        result = PB.board(designs)
+        self.assertEqual(result["proposals"], 2)
+        self.assertEqual(result["unique"], 2)
+        self.assertEqual(result["valid"], 2)
+        self.assertEqual(result["beat_label_linear"], 2)
+
+
+class ShadowMetShare(unittest.TestCase):
+    """K316: pure share of slots started within tolerance."""
+
+    def t(self, hour, minute=0):
+        return dt.datetime(2024, 1, 1, hour, minute, tzinfo=dt.timezone.utc)
+
+    def test_two_of_three_met(self):
+        import worker.shadow_sched as S
+        d1, d2, d3 = self.t(10), self.t(11), self.t(12)
+        starts = {d1: self.t(10), d2: self.t(11, 1), d3: None}
+        self.assertAlmostEqual(S.met_share([d1, d2, d3], starts, 2), 2 / 3)
+
+    def test_empty_list_is_none(self):
+        import worker.shadow_sched as S
+        self.assertIsNone(S.met_share([], {}, 2))
+
+    def test_three_min_late_not_met(self):
+        import worker.shadow_sched as S
+        d = self.t(10)
+        self.assertEqual(S.met_share([d], {d: self.t(10, 3)}, 2), 0.0)
+
+
+class FulltextPdfUrl(unittest.TestCase):
+    """K357: pure OpenAlex open-access PDF URL picker in fulltext.py."""
+
+    def test_oa_url_present_is_returned(self):
+        import fulltext as F
+        w = {"open_access": {"oa_url": "https://x.org/a.pdf"}, "best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}
+        self.assertEqual(F.oa_pdf_url(w), "https://x.org/a.pdf")
+
+    def test_oa_url_missing_or_empty_falls_back_to_best_location(self):
+        import fulltext as F
+        self.assertEqual(F.oa_pdf_url({"best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}), "https://y.org/b.pdf")
+        w = {"open_access": {"oa_url": ""}, "best_oa_location": {"pdf_url": "https://y.org/b.pdf"}}
+        self.assertEqual(F.oa_pdf_url(w), "https://y.org/b.pdf")
+
+    def test_both_missing_returns_none(self):
+        import fulltext as F
+        self.assertIsNone(F.oa_pdf_url({}))
+        self.assertIsNone(F.oa_pdf_url({"open_access": {"oa_url": ""}, "best_oa_location": {"pdf_url": None}}))
+
+    def test_non_dict_returns_none(self):
+        import fulltext as F
+        self.assertIsNone(F.oa_pdf_url(None))
+        self.assertIsNone(F.oa_pdf_url("https://x.org/a.pdf"))
 
 
 class Canary3LineFor(unittest.TestCase):

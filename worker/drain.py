@@ -7,7 +7,8 @@ chats 40, other 8; queue.json 2026-12-12); no automated part ever closed one, an
 Settled (closed with decide_done through the transition table, actor "drain-script", one commit):
 - a failed sub-item (last outcome resplit, or parked for a smaller split / failed after its retry), whether its parent
   is done or live: its failure stays on its own record, and worker/split.py shows it to the next split of the parent as
-  "failed, closed" with its last reason. A retry that carried its rejection reason reached a PR 34% of the time (53/154)
+  "failed, closed" with its last reason. An unstarted sibling of the same split that waits only on it (an orphan:
+  it can never start) closes with it (2026-12-17). A retry that carried its rejection reason reached a PR 34% of the time (53/154)
   against 18% without (25/137), so the reason is the useful part, not another copy of the item;
 - a proposal the generator's own gate rejected.
 
@@ -54,11 +55,25 @@ def _owner_ruled(i):
 def plan(q, wake=None):
     """Pure: [(id, reason)] to close for queue q. wake(i) -> truthy if the item has a wake condition."""
     by = {i["id"]: i for i in q["items"]}
-    blocking = {b for i in q["items"] if i.get("status") not in ("done", "parked") for b in i.get("blocked_by", [])}
+    waiters = {}
+    for i in q["items"]:
+        if i.get("status") not in ("done", "parked"):
+            for b in i.get("blocked_by", []):
+                waiters.setdefault(b, []).append(i)
+
+    def orphan_sibling(w, b):
+        """w waits on the failed sub-item b and nothing else live: an unstarted sibling from the same split, whose every
+        blocker is parked or gone. It can never start, and the parent's next split cuts a new pair (orphans 15 on
+        2026-12-17: 4 of them run items for K260 alone, one per re-split), so it closes with b."""
+        return (w.get("status") == "open" and w.get("split_from") and w.get("split_from") == b.get("split_from")
+                and all(by.get(x, {}).get("status", "parked") in ("parked", "done") for x in w.get("blocked_by", [])))
+
     closes = []
     for i in q["items"]:
-        if (i.get("status") != "parked" or i["id"] in blocking or not _machine_parked(i) or _owner_ruled(i)
-                or (wake and wake(i))):
+        if i.get("status") != "parked" or not _machine_parked(i) or _owner_ruled(i) or (wake and wake(i)):
+            continue
+        ws = waiters.get(i["id"], [])
+        if ws and not all(orphan_sibling(w, i) for w in ws):
             continue
         last = _last(i)
         why = str(last.get("result") or "").strip()
@@ -68,7 +83,11 @@ def plan(q, wake=None):
                 continue
             state = "done" if parent.get("status") == "done" else "live"
             closes.append((i["id"], f"closed by rule: failed sub-item of {parent['id']} (parent {state}); last: {why}"[:NOTE_MAX]))
-        elif last.get("outcome") == "reject" and (i.get("origin") == "generated" or any(r.get("from") == "proposed" for r in i.get("runs") or [])):
+            for w in ws:
+                closes.append((w["id"], f"closed by rule: waited on {i['id']}, a failed sub-item of {parent['id']} closed "
+                                        f"with it; the parent's next split cuts a new pair"[:NOTE_MAX]))
+            continue
+        elif not ws and last.get("outcome") == "reject" and (i.get("origin") == "generated" or any(r.get("from") == "proposed" for r in i.get("runs") or [])):
             # the gate's reject events carry no from/to (S1-F008): matched on the outcome and the generated origin
             closes.append((i["id"], f"closed by rule: rejected at the generator gate; last: {why}"[:NOTE_MAX]))
     return closes
@@ -85,7 +104,8 @@ def apply(wt, closes):
         done = 0
         for iid, reason in closes:
             i = by.get(iid)
-            if i is None or i["status"] != "parked":   # moved since the plan: leave it
+            want = "open" if reason.startswith("closed by rule: waited on") else "parked"
+            if i is None or i["status"] != want:   # moved since the plan: leave it
                 continue
             to = T.next_status(i["status"], "decide_done")
             Q.event(i, act, "decide_done", i["status"], to, reason)

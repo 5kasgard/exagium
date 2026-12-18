@@ -4,9 +4,32 @@ import datetime as dt
 UTC = dt.timezone.utc
 
 
+def adoption_verdict(object_met, github_late, n):
+    """
+    Pure adoption-rule verdict from two shares.
+    Returns 'adopt' when n > 0 and object_met >= 0.95 and github_late >= 0.20.
+    Returns 'null' when n > 0 and either threshold is not met.
+    Returns 'invalid' when n == 0 or either share is None.
+    """
+    if n == 0 or object_met is None or github_late is None:
+        return 'invalid'
+    if object_met >= 0.95 and github_late >= 0.20:
+        return 'adopt'
+    return 'null'
+
+
 def _utc(t):
     """An aware UTC datetime; a naive time is read as UTC (as backlog.ts does)."""
     return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(UTC)
+
+
+def slots_to_record(due_list, recorded, now):
+    """Sorted due datetimes d in due_list with d <= now (both aware via _utc) and d not in recorded."""
+    now = _utc(now)
+    recorded_aware = {_utc(d) for d in recorded}
+    out = [d for d in due_list if _utc(d) <= now and _utc(d) not in recorded_aware]
+    out.sort()
+    return out
 
 
 def due_times(spec, start, end):
@@ -50,6 +73,18 @@ def late_slots(due_list, starts, threshold_min=10):
         if late is None or late > threshold_min:
             n += 1
     return n
+
+
+def met_share(due_list, starts, tol_min):
+    """Fraction of slots whose start is not None and within tol_min of due, or None if due_list is empty."""
+    if not due_list:
+        return None
+    met = 0
+    for due in due_list:
+        late = lateness_min(due, starts.get(due))
+        if late is not None and abs(late) <= tol_min:
+            met += 1
+    return met / len(due_list)
 
 
 def watchdog_stale(last_tick, now, max_gap_min=2):

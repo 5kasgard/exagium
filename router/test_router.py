@@ -2,7 +2,7 @@
 
 Run: python3 -m unittest -v router/test_router.py   (from the repo root)
 """
-import json, os, sys, unittest
+import json, os, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -572,6 +572,41 @@ class WorkerCardPreCallGuard(unittest.TestCase):
         self.assertEqual(sent, [])
 
 
+class DecisionsBatchShape(unittest.TestCase):
+    """Batch mode reads p_yes through the same shape-tolerant walker as per-item mode (queue K280)."""
+    def test_batch_reads_p_yes_through_walker(self):
+        import decisions_probe, tempfile, urllib.request
+
+        class FakeResp:
+            status = 200
+            def __init__(self, body): self.body = body
+            def read(self): return self.body
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        answers = {"I01": {"probability": 0.9}, "I02": {"probability": 0.2}, "I03": {"unknown": 0.7}}
+        body = json.dumps({"answers": answers}).encode()
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "p.md")
+            with open(md, "w") as f:
+                f.write("### I01\nchange one\n### I02\nchange two\n### I03\nchange three\n")
+            out = os.path.join(d, "out.json")
+            with mock.patch.object(urllib.request, "urlopen", lambda req, timeout=None: FakeResp(body)), \
+                    mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+                decisions_probe.main("m", md, out, "batch")
+            with open(out) as f:
+                res = {r["id"]: r for r in json.load(f)["results"]}
+        self.assertEqual(res["I01"]["p_yes"], 0.9)
+        self.assertEqual(res["I02"]["p_yes"], 0.2)
+        for iid in ("I01", "I02"):
+            self.assertIsNotNone(res[iid]["p_yes"])
+            self.assertEqual(res[iid]["status"], 200)
+        # no recognised probability key: p_yes None, parse failure visible in raw
+        self.assertIsNone(res["I03"]["p_yes"])
+        self.assertIsNone(res["I03"]["verdict"])
+        self.assertIn("unknown", res["I03"]["raw"])
+
+
 class SlotsPaidReservation(unittest.TestCase):
     """2026-12-16: Haiku joins the coder chain, used only when the run reserved Anthropic calls and has the key."""
     HAIKU = ("anthropic", "claude-haiku-5-5")
@@ -731,6 +766,51 @@ class SlotsSelectorIntegration(unittest.TestCase):
             saved_f = json.load(open(p, encoding="utf-8"))["reader"][ran_key]
             self.assertEqual(saved_f["passes"], init_f["reader"][ran_key]["passes"])
             self.assertGreater(saved_f["api_passes"], init_f["reader"][ran_key]["api_passes"])
+
+
+class ReviewPromptPaths(unittest.TestCase):
+    """K287: review.py reads only regular, non-symlink files under router/review/. The engine spec is nonexistent, so this runs offline."""
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    REVIEW = os.path.join(HERE, "review")
+
+    def run_review(self, prompt, out):
+        return subprocess.run([sys.executable, os.path.join(self.HERE, "review.py"), prompt, out, "nosuch:model"],
+                              capture_output=True, text=True, timeout=120)
+
+    def test_refused_paths_exit_nonzero_and_create_nothing(self):
+        os.makedirs(self.REVIEW, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = os.path.join(tmp, "prompt.md")
+            with open(outside, "w") as f:
+                f.write("outside")
+            link = os.path.join(self.REVIEW, "k287-link.md")
+            os.symlink(outside, link)
+            cases = {"traversal": os.path.join(self.REVIEW, "..", "test_router.py"),
+                     "absolute": outside, "symlink": link}
+            try:
+                for name, p in cases.items():
+                    with self.subTest(case=name):
+                        out = os.path.join(tmp, "out-" + name)
+                        r = self.run_review(p, out)
+                        self.assertNotEqual(r.returncode, 0)
+                        self.assertIn("refused", r.stderr)
+                        self.assertFalse(os.path.exists(out))
+            finally:
+                os.unlink(link)
+
+    def test_regular_file_under_review_is_accepted(self):
+        os.makedirs(self.REVIEW, exist_ok=True)
+        fd, p = tempfile.mkstemp(dir=self.REVIEW, suffix=".md")
+        with os.fdopen(fd, "w") as f:
+            f.write("prompt")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, "out")
+                r = self.run_review(p, out)
+                self.assertNotIn("refused", r.stderr)
+                self.assertTrue(os.path.isdir(out))   # reached the engine step
+        finally:
+            os.unlink(p)
 
 
 if __name__ == "__main__":

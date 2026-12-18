@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -186,7 +186,7 @@ await test("the feed: every public message once, under its sender's name; privat
   const seen = [];
   const f2 = async (u, init) => { seen.push(String(u)); return fetchStub(u, init); };
   await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["owner"], subject: "s", body: "b" }) }), e, f2);
-  assert.deepEqual(seen, ["https://discord.example/feed", "https://discord.example/hook"]);
+  assert.deepEqual(seen, ["https://discord.example/feed?wait=true", "https://discord.example/hook?wait=true"]);
 });
 
 await test("each agent's own door answers only to its own token", async () => {
@@ -290,6 +290,182 @@ await test("the owner's pages: compose, read receipts, HTML escaped", async () =
   const m = (await api(e, gp, "inbox")).body[0]; await api(e, gp, "ack", { ids: [m.id] });
   const again = await (await call(e, r.headers.get("location").replace(B, ""), { method: "GET", headers: await ownerHdr() })).text();
   assert.match(again, /read by: gpt/);
+});
+
+const TOK = "sk-ant-oat01-abcdefghij", RID = "trig_abc123";
+function waker(e, reply) {
+  const fires = [];
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://api.anthropic.com/")) {
+      fires.push({ u: String(u), init });
+      await new Promise((r) => setTimeout(r, 2));                                     // let concurrent sends interleave
+      return reply(fires.length);
+    }
+    return fetchStub(u, init);
+  };
+  const send = (tok, a) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${tok}` }, body: JSON.stringify(a) }), e, f).then((r) => r.json());
+  const row = (id) => e.DB.raw.prepare("SELECT * FROM wakes WHERE message_id = ?").get(id);
+  return { fires, f, send, row };
+}
+const ok = () => new Response(JSON.stringify({ type: "routine_fire", claude_code_session_id: "session_1", claude_code_session_url: "https://claude.ai/code/session_1" }));
+
+await test("wake: off by default and fail closed; only test mode, listed senders, the opening message of a [wake-test] thread", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude"); const ag = await mint(e, "antigravity");
+  const { fires, send, row, f } = waker(e, ok);
+  await send(gp, { to: ["claude"], subject: "[wake-test] off", body: "ping" });
+  e.ROUTINE_ID = RID; e.ROUTINE_FIRE_TOKEN = TOK; e.WAKE_SENDERS = "gpt";
+  e.WAKE_CLAUDE = "on"; await send(gp, { to: ["claude"], subject: "[wake-test] on is not a mode", body: "ping" });
+  assert.equal(fires.length, 0);
+  e.WAKE_CLAUDE = "test"; e.WAKE_SENDERS = "";
+  await send(gp, { to: ["claude"], subject: "[wake-test] no list", body: "ping" });
+  e.WAKE_SENDERS = "gpt";
+  await send(ag, { to: ["claude"], subject: "[wake-test] wrong sender", body: "ping" });
+  await send(gp, { to: ["claude"], subject: "ordinary", body: "x" });
+  assert.equal(fires.length, 0);
+  const m = await send(gp, { to: ["claude"], subject: "[wake-test] 1", body: "ping" });
+  assert.equal(fires.length, 1);
+  assert.equal(fires[0].u, `https://api.anthropic.com/v1/claude_code/routines/${RID}/fire`);
+  const h = fires[0].init.headers;
+  assert.equal(h.authorization, `Bearer ${TOK}`); assert.equal(h["anthropic-version"], "2026-10-21");
+  assert.equal(h["anthropic-beta"], "experimental-cc-routine-2026-04-01"); assert.ok(fires[0].init.signal);
+  const p = JSON.parse(JSON.parse(fires[0].init.body).text);
+  assert.deepEqual(Object.keys(p).sort(), ["corr", "message_id", "thread"]);
+  assert.equal(p.thread, m.thread); assert.equal(p.message_id, m.id); assert.match(p.corr, /^w\d+-[0-9a-f]{12}$/);
+  assert.equal(row(m.id).status, "accepted"); assert.equal(row(m.id).session, "session_1"); assert.equal(row(m.id).corr, p.corr);
+  assert.ok(row(m.id).claimed_at <= row(m.id).resolved_at);
+  await send(gp, { thread: m.thread, to: ["claude"], body: "second message in the same test thread" });
+  assert.equal(fires.length, 1);
+  assert.equal((await wake(e, { id: m.id, thread: m.thread, sender: "gpt", recipients: ["claude"] }, "[wake-test] 1", f)).status, "duplicate");
+  await send(cc, { to: ["gpt", "claude"], subject: "[wake-test] own", body: "note to self" });
+  assert.equal(fires.length, 1);
+  e.ROUTINE_ID = "abc"; await send(gp, { to: ["claude"], subject: "[wake-test] bad id", body: "x" });
+  e.ROUTINE_ID = RID; e.ROUTINE_FIRE_TOKEN = "nope"; await send(gp, { to: ["claude"], subject: "[wake-test] bad token", body: "x" });
+  assert.equal(fires.length, 1);
+});
+
+await test("wake: outcomes are classified and never retried; unknown statuses are ambiguous", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  Object.assign(e, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK });
+  let mode;
+  const { fires, send, row } = waker(e, () => {
+    if (mode === "throw") throw Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+    if (/^\d+$/.test(mode)) return new Response('{"type":"error"}', { status: Number(mode) });
+    if (mode === "2xx-bad") return new Response("{}", { status: 200 });
+    return ok();
+  });
+  const expect = { throw: "ambiguous", "500": "ambiguous", "2xx-bad": "ambiguous", "429": "rejected", "418": "ambiguous" };
+  for (mode of Object.keys(expect)) {
+    const m = await send(gp, { to: ["claude"], subject: `[wake-test] ${mode}`, body: "x" });
+    assert.ok(m.id, "the send itself always succeeds");
+    assert.equal(row(m.id).status, expect[mode], mode);
+  }
+  assert.equal(fires.length, 5);                                                         // one attempt each, then the budget is spent
+  const m6 = await send(gp, { to: ["claude"], subject: "[wake-test] sixth", body: "x" });
+  assert.equal(row(m6.id).status, "capped"); assert.equal(fires.length, 5);
+});
+
+await test("wake: reply evidence counts only an exact pong to the asker for an admitted row, and is rebuilt from mail", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude"); const ag = await mint(e, "antigravity");
+  Object.assign(e, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt,antigravity", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK });
+  const { send, row } = waker(e, ok);
+  const m = await send(gp, { to: ["claude"], subject: "[wake-test] r", body: "ping" });
+  const c = row(m.id).corr;
+  await send(cc, { thread: m.thread, to: ["gpt"], body: `I saw ${c}` });                  // a mention is not a pong
+  await send(cc, { thread: m.thread, to: ["antigravity"], body: `pong ${c} 2026-12-18T00:00:00Z` });   // wrong addressee
+  await send(cc, { thread: m.thread, to: ["gpt"], body: `pong ${c} yesterday` });           // not UTC ISO
+  await send(ag, { thread: m.thread, to: ["gpt"], body: `pong ${c} 2026-12-18T00:00:00Z` });  // not the woken agent
+  assert.equal(row(m.id).reply_count, 0);
+  const p1 = await send(cc, { thread: m.thread, to: ["gpt"], body: `pong ${c} 2026-12-18T00:00:01.250Z` });
+  assert.equal(row(m.id).reply_count, 1); assert.equal(row(m.id).reply_id, p1.id);
+  assert.equal(row(m.id).replied_at, e.DB.raw.prepare("SELECT created FROM messages WHERE id = ?").get(p1.id).created);
+  await send(cc, { thread: m.thread, to: ["gpt"], body: `pong ${c} 2026-12-18T00:00:02Z` });
+  assert.equal(row(m.id).reply_count, 2);                                                // duplicates counted, first kept
+  assert.equal(row(m.id).reply_id, p1.id);
+  // evidence survives the mode being switched off, and a lost update is rebuilt by reconcileWakes
+  e.WAKE_CLAUDE = undefined;
+  e.DB.raw.prepare("UPDATE wakes SET reply_count = 0, replied_at = NULL, reply_id = NULL").run();
+  await reconcileWakes(e);
+  assert.equal(row(m.id).reply_count, 2); assert.equal(row(m.id).reply_id, p1.id);
+  // a capped row never collects replies
+  e.WAKE_CLAUDE = "test"; e.WAKE_TEST_BUDGET = "1";
+  const capped = await send(gp, { to: ["claude"], subject: "[wake-test] capped", body: "ping" });
+  assert.equal(row(capped.id).status, "capped");
+  await send(cc, { thread: capped.thread, to: ["gpt"], body: `pong ${row(capped.id).corr} 2026-12-18T00:00:00Z` });
+  assert.equal(row(capped.id).reply_count, 0);
+});
+
+await test("wake: the pong grammar matches every generated corr, including all 16 final hex digits; the budget can't exceed 5", async () => {
+  for (const d of "0123456789abcdef") assert.ok(PONG.test(`pong w42-abcdefabcde${d} 2026-12-18T00:00:00Z`), d);
+  for (const bad of ["pong w42-abcdefabcde- 2026-12-18T00:00:00Z", "pong w42-ABCDEFABCDEF 2026-12-18T00:00:00Z",
+      "pong w42-abcdefabcdef 2026-12-18 00:00:00Z", "pong w42-abcdefabcdef 2026-12-18T00:00:00Z x",
+      "re: pong w42-abcdefabcdef 2026-12-18T00:00:00Z"]) assert.ok(!PONG.test(bad), bad);
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  Object.assign(e, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK, WAKE_TEST_BUDGET: "100" });
+  const { fires, send } = waker(e, ok);
+  for (let i = 0; i < 8; i++) await send(gp, { to: ["claude"], subject: `[wake-test] b${i}`, body: "x" });
+  assert.equal(fires.length, 5);
+  const t = env(); const tg = await mint(t, "gpt"); await mint(t, "claude");            // agents first: tokens need real randomness
+  Object.assign(t, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK });
+  const w = waker(t, ok);
+  const real = crypto.getRandomValues.bind(crypto);                                      // deterministic worst case: every byte 0xff
+  crypto.getRandomValues = (arr) => arr.fill(255);
+  try {
+    const m = await w.send(tg, { to: ["claude"], subject: "[wake-test] ff", body: "x" });
+    const c = t.DB.raw.prepare("SELECT corr FROM wakes WHERE message_id = ?").get(m.id).corr;
+    assert.ok(PONG.test(`pong ${c} 2026-12-18T00:00:00Z`), c);
+  } finally { crypto.getRandomValues = real; }
+  for (let i = 0; i < 200; i++) {                                                        // and random ones
+    const m = await send(gp, { to: ["claude"], subject: `[wake-test] g${i}`, body: "x" });
+    const c = e.DB.raw.prepare("SELECT corr FROM wakes WHERE message_id = ?").get(m.id).corr;
+    assert.ok(PONG.test(`pong ${c} 2026-12-18T00:00:00Z`), c);
+  }
+});
+
+await test("wake: concurrent sends cannot pass a cap", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  Object.assign(e, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK, WAKE_HOURLY: "3" });
+  const { fires, send } = waker(e, ok);
+  const out = await Promise.all([...Array(8)].map((_, i) => send(gp, { to: ["claude"], subject: `[wake-test] c${i}`, body: "x" })));
+  assert.equal(out.filter((m) => m.id).length, 8);
+  assert.equal(fires.length, 3);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM wakes WHERE status = 'capped'").get().n, 5);
+});
+
+await test("hook_log: every Discord post's outcome is recorded, never the URL", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/api/webhooks/123/SECRETPART";
+  let mode = "ok";
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://discord")) {
+      if (mode === "429") return new Response('{"message":"You are being rate limited."}', { status: 429, headers: { "retry-after": "2" } });
+      if (mode === "throw") throw new TypeError("fetch failed");
+      return new Response("{}", { status: 200 });
+    }
+    return fetchStub(u, init);
+  };
+  const send = (b) => route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: b }) }), e, f);
+  await send("one"); mode = "429"; await send("two"); mode = "throw"; await send("three");
+  const rows = e.DB.raw.prepare("SELECT kind, status, detail FROM hook_log ORDER BY id").all();
+  assert.deepEqual(rows.map((r) => [r.kind, r.status]), [["feed", 200], ["feed", 429], ["feed", 0]]);
+  assert.match(rows[1].detail, /^code= global=false retry-after=2 cf-ray=$/); assert.equal(rows[2].detail, "error=TypeError");
+  assert.ok(!JSON.stringify(rows).includes("SECRETPART"));
+  // a provider error or exception that echoes the URL or token never reaches the log
+  mode = "echo";
+  const f2 = async (u, init) => {
+    if (String(u).startsWith("https://discord")) return new Response(JSON.stringify({ message: `bad webhook ${u}`, code: 10015 }), { status: 404 });
+    return fetchStub(u, init);
+  };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "four" }) }), e, f2);
+  const f3 = async (u, init) => { if (String(u).startsWith("https://discord")) throw new Error(`connect failed ${u}`); return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "five" }) }), e, f3);
+  const all = e.DB.raw.prepare("SELECT status, detail FROM hook_log ORDER BY id").all();
+  assert.equal(all[3].status, 404); assert.match(all[3].detail, /^code=10015 /); assert.equal(all[4].detail, "error=Error");
+  assert.ok(!JSON.stringify(all).includes("SECRETPART") && !JSON.stringify(all).includes("discord.example"));
+  // redirect is not followed and a timeout is set
+  let seenInit;
+  const f4 = async (u, init) => { if (String(u).startsWith("https://discord")) { seenInit = init; return new Response("{}"); } return fetchStub(u, init); };
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "six" }) }), e, f4);
+  assert.equal(seenInit.redirect, "manual"); assert.ok(seenInit.signal);
 });
 
 console.log(`${n} tests passed`);
