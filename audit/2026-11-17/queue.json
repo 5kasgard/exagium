@@ -63608,6 +63608,107 @@
    },
    "work_types_key": "e84a02e903f05fe7",
    "work_types_at": "2026-12-18T00:48:24Z"
+  },
+  {
+   "id": "K357",
+   "title": "Full-text helper: pure OpenAlex open-access PDF URL picker",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T04:10:14Z",
+   "code": {
+    "files": [
+     "worker/fulltext.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/research_job.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/fulltext.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Add to worker/fulltext.py one pure function, oa_pdf_url(work), that takes one OpenAlex work dict and returns the open-access PDF URL: work['open_access']['oa_url'] when it is a non-empty string, else work['best_oa_location']['pdf_url'] when that is a non-empty string, else None. It makes no network call and does not change the existing arXiv HTML or results-section code. In worker/test_worker.py add a unittest class FulltextPdfUrl with cases: oa_url present returns it; oa_url missing or empty but best_oa_location.pdf_url present returns that; both missing returns None; a non-dict input returns None. Run python3 -m unittest worker/test_worker.py and check that the new cases pass and nothing else changes.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K358",
+   "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T04:10:14Z",
+   "code": {
+    "files": [
+     "experiments/fulltext_oa_reach.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/fulltext.py",
+     "experiments/aim_kinds.py"
+    ],
+    "new": [
+     "experiments/fulltext_oa_reach.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/fulltext_oa_reach.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/fulltext_oa_reach.py with a PLAN string: measure how many of 10 pinned arXiv paper ids (hard-coded in the file) return a results section through the existing arXiv HTML helper in worker/fulltext.py. Call only the functions that module already exports for fetching the HTML and extracting the results section; do not call research_job.get, do not write new fetch code, and do not add a result-scoring helper that the reader would not see. run() returns a JSON-able dict {'papers': [{'id', 'html_ok', 'results_chars'}], 'reached': int, 'n': 10}. rule(result) returns 'holds' when reached >= 7, 'fails' when reached < 7 and at least one fetch succeeded, and 'invalid' when no fetch succeeded (network failure, not a result). In experiments/test_experiments.py add a test that rule() returns the three verdicts on hand-made dicts, and that run() is JSON-serialisable with the fetch function stubbed out. Run python3 -m unittest experiments/test_experiments.py.",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
+  },
+  {
+   "id": "K359",
+   "title": "Run experiment fulltext_oa_reach (P7f)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-18T04:10:14Z",
+   "experiment": {
+    "name": "fulltext_oa_reach"
+   },
+   "touches": [
+    "router-runs:experiments/fulltext_oa_reach/"
+   ],
+   "next": "Runs experiments/fulltext_oa_reach.py once K358 lands; its own rule decides.",
+   "refs": [
+    "queue K358",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K358"
+   ],
+   "batch": "B7"
   }
  ],
  "batches": [
