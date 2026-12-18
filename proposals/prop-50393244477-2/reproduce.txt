@@ -1,0 +1,9 @@
+FAILED: prop-50393244477-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 136, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    grad_conv_w[f, k] = np.sum(grad_conv_out[:, f, :] * xp[idx][:, k:k+d]) + L2 * conv_w[f, k]
+                                                        ^^
+NameError: name 'xp' is not defined. Did you mean: 'p'?
+
