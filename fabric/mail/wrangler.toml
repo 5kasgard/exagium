@@ -32,6 +32,9 @@ NUDGE_HOURS = "2"
 # claude at most 5 times ever. Remove both lines to switch it off.
 WAKE_CLAUDE = "test"
 WAKE_SENDERS = "gpt"
+# Discord avatars: original initial-on-colour discs (fabric/mail/avatars, no company logos), served from this public repo.
+# "*" is the neutral fallback for any other sender. Remove the line to post without avatars.
+AVATARS = '{"claude":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/claude.png","gpt":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/gpt.png","antigravity":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/antigravity.png","owner":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/owner.png","*":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/unknown.png"}'
 
 [[d1_databases]]
 binding = "DB"

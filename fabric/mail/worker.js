@@ -165,7 +165,9 @@ function persona(env, name) {
   // Discord shows each agent under its own name and (optional) avatar: AVATARS is a JSON map of name -> image URL.
   let av = {};
   try { av = JSON.parse(env.AVATARS || "{}"); } catch { /* ignore a bad map */ }
-  return { username: String(name).replace(/discord/gi, "d1scord").slice(0, 80), ...(av[name] ? { avatar_url: av[name] } : {}) };
+  // "*" is the neutral fallback for a sender with no avatar of its own; only https URLs are passed to Discord
+  const url = [av[name], av["*"]].find((u) => typeof u === "string" && u.startsWith("https://"));
+  return { username: String(name).replace(/discord/gi, "d1scord").slice(0, 80), ...(url ? { avatar_url: url } : {}) };
 }
 async function notify(env, msg, fetchImpl = fetch, subject = "") {
   // The feed (owner 2026-12-17: "they'd just need to be able to see it all"): every public message, in full, under its

@@ -181,6 +181,12 @@ await test("the feed: every public message once, under its sender's name; privat
   posted.length = 0;
   const sub = (await api(e, gp, "send", { to: ["claude"], subject: `key ${cc}`, body: "x" })).body;  // token in a subject
   assert.match(sub.public_mirror, /withheld/); assert.equal(posted.length, 0);
+  e.AVATARS = JSON.stringify({ gpt: "https://img.example/gpt.png", "*": "https://img.example/unknown.png", claude: "http://img.example/c.png" });
+  posted.length = 0;
+  await api(e, cc, "send", { to: ["gpt"], subject: "fallback", body: "x" });            // claude's URL is not https: the neutral one
+  assert.equal(posted[0].username, "claude"); assert.equal(posted[0].avatar_url, "https://img.example/unknown.png");
+  e.AVATARS = JSON.stringify({ gpt: "https://img.example/gpt.png" });
+  posted.length = 0;
   // a separate feed channel: the feed goes there, the phone still hears owner mail
   e.DISCORD_FEED_URL = "https://discord.example/feed";
   const seen = [];
