@@ -124,5 +124,8 @@ CREATE TABLE IF NOT EXISTS avatar_urls (
   source TEXT NOT NULL,
   ok INTEGER NOT NULL,
   checked_at TEXT NOT NULL,
-  detail TEXT
+  detail TEXT,
+  fails INTEGER NOT NULL DEFAULT 0,
+  notified TEXT
 );
+CREATE TABLE IF NOT EXISTS avatar_runs (day TEXT PRIMARY KEY, at TEXT NOT NULL);

@@ -41,7 +41,9 @@ GPT_EVENTS = "test"
 AVATARS = '{"claude":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/claude.png","gpt":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/gpt.png","antigravity":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/antigravity.png","owner":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/owner.png","*":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/unknown.png"}'
 # The real logos (owner, 2026-12-19: his private Discord, only to tell the agents apart): each agent's avatar is the icon
 # its publisher's own page declares, found and re-checked daily by checkAvatars(); if it moves it is found again, and if
-# it is lost the disc above stands in. Changes are posted to Discord once. Remove the line to use the discs only.
+# it is lost the disc above stands in. Changes are posted to Discord once. Only each page's own origin is fetched: a CDN
+# the page points at is reported once, and added here as {"page": ..., "origins": [...]} after review. Remove the line to
+# use the discs only.
 AVATAR_SOURCES = '{"claude":"https://claude.ai/","gpt":"https://chatgpt.com/","antigravity":"https://antigravity.google/"}'
 
 [[d1_databases]]

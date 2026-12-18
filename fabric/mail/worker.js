@@ -114,7 +114,8 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_subs (id TEXT PRIMARY KEY, agent TEXT NOT NULL, name TEXT NOT NULL, args TEXT NOT NULL, url TEXT NOT NULL, secret TEXT NOT NULL, secret_hash TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, refresh_before TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, generation INTEGER NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_deliveries (message_id INTEGER NOT NULL, sub_id TEXT NOT NULL, generation INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, corr TEXT NOT NULL UNIQUE, event_id TEXT NOT NULL, status TEXT NOT NULL, claimed_at TEXT NOT NULL, resolved_at TEXT, detail TEXT, replied_at TEXT, reply_id INTEGER, reply_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (message_id, agent))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_verifications (agent TEXT NOT NULL, at TEXT NOT NULL)").run();
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_urls (name TEXT PRIMARY KEY, url TEXT, source TEXT NOT NULL, ok INTEGER NOT NULL, checked_at TEXT NOT NULL, detail TEXT)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_urls (name TEXT PRIMARY KEY, url TEXT, source TEXT NOT NULL, ok INTEGER NOT NULL, checked_at TEXT NOT NULL, detail TEXT, fails INTEGER NOT NULL DEFAULT 0, notified TEXT)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_runs (day TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
   schemaDone.add(env.DB);
 }
 
@@ -167,10 +168,14 @@ const hook = async (url, payload, fetchImpl, env = null, kind = "post") => {
 };
 async function persona(env, name) {
   // Discord shows each agent under its own name and avatar. First choice: the publisher's own icon, found and checked by
-  // checkAvatars() (avatar_urls). Then AVATARS, a JSON map of name -> image URL (the original discs), with "*" the
-  // neutral fallback. Only https URLs are passed to Discord; Discord fetches them itself (no proxy here).
+  // checkAvatars() (avatar_urls), used only while that agent's source is still configured as it was when found. Then
+  // AVATARS, a JSON map of name -> image URL (the original discs), with "*" the neutral fallback. Only https URLs are
+  // passed to Discord; Discord fetches them itself (no proxy here).
   let live = null;
-  try { live = (await env.DB.prepare("SELECT url FROM avatar_urls WHERE name = ? AND ok = 1").bind(name).first())?.url; } catch { /* no table yet */ }
+  const src = avatarSources(env)[name];
+  if (src) try {
+    live = (await env.DB.prepare("SELECT url FROM avatar_urls WHERE name = ? AND ok = 1 AND source = ?").bind(name, src.key).first())?.url;
+  } catch { /* no table yet */ }
   let av = {};
   try { av = JSON.parse(env.AVATARS || "{}"); } catch { /* ignore a bad map */ }
   const url = [live, av[name], av["*"]].find((u) => typeof u === "string" && u.startsWith("https://"));
@@ -178,14 +183,36 @@ async function persona(env, name) {
 }
 
 // ---------- publisher icons: found on the publisher's own page, re-checked daily, rediscovered when they move ----------
-// AVATAR_SOURCES is a JSON map of agent name -> the publisher page whose declared icon represents it (owner, 2026-12-19:
-// the real logos, in the owner's private Discord, only to tell the agents apart). Each day the stored URL is re-checked;
-// if it stops serving an image, the page (and its web manifest) is read again for the icon it now declares. A change or
-// a failure is posted to Discord once; meanwhile the original disc stands in.
-const AVATAR_CHECK_MS = 24 * 3600e3, AVATAR_PAGE_MAX = 512 * 1024, AVATAR_IMG_MAX = 1024 * 1024;   // guesses: daily; caps well above a page head and an app icon
-const AVATAR_TYPES = /^image\/(png|jpeg|gif|webp)\b/i;   // what Discord accepts as an avatar (no svg, no ico)
-function httpsUrl(u, base) {
-  try { const x = new URL(u, base); return x.protocol === "https:" && !/^[\d.]+$|^\[/.test(x.hostname) && !x.username ? x.toString() : null; } catch { return null; }
+// Owner, 2026-12-19: the real logos, in his private Discord, only to tell the agents apart, and the system should notice
+// when one stops being served and find the new one. AVATAR_SOURCES maps an agent to {page, origins}: the publisher page
+// whose declared icon represents it, and the exact https origins (the page's own, plus any reviewed CDN) that a page,
+// manifest, redirect or icon may come from. Anything else a page points at is reported for review, never fetched or
+// used (gpt review msg 78). A plain string is shorthand for a page whose own origin is the only one allowed.
+const AVATAR_PAGE_MAX = 512 * 1024, AVATAR_IMG_MAX = 1024 * 1024, AVATAR_MANIFEST_MAX = 256 * 1024;   // guesses: well above a page head, an app icon, a manifest
+const AVATAR_RUN = { requests: 16, bytes: 6 * 1024 * 1024 };   // guess: the most one daily run may spend across all agents
+const AVATAR_FAILS = 3;   // guess: consecutive daily failures before an icon counts as lost (a blocked day is not a move)
+export function avatarSources(env) {
+  let raw = {};
+  try { raw = JSON.parse(env.AVATAR_SOURCES || "{}"); } catch { return {}; }
+  const out = {};
+  for (const [name, v] of Object.entries(raw)) {
+    const page = typeof v === "string" ? v : v?.page;
+    const p = safeUrl(page);
+    if (!NAME.test(name) || !p) continue;
+    const origins = [...new Set([new URL(p).origin, ...(Array.isArray(v?.origins) ? v.origins : [])].map((o) => safeUrl(o) && new URL(o).origin).filter(Boolean))];
+    out[name] = { page: p, origins, key: `${p} ${origins.sort().join(" ")}` };   // key: a row is valid only for this exact config
+  }
+  return out;
+}
+export function safeUrl(u, base) {
+  // https, default port, no credentials, a DNS name that isn't local or an IP literal
+  try {
+    const x = new URL(u, base);
+    if (x.protocol !== "https:" || x.port || x.username || x.password) return null;
+    const h = x.hostname.toLowerCase();
+    if (!h.includes(".") || h.endsWith(".") || /^[\d.]+$/.test(h) || h.startsWith("[") || /(^|\.)(localhost|local|internal|lan|home|arpa)$/.test(h)) return null;
+    return x.toString();
+  } catch { return null; }
 }
 const attr = (tag, k) => (tag.match(new RegExp(`\\b${k}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")) || []).slice(2).find((v) => v !== undefined) || "";
 const side = (sizes) => Math.max(0, ...String(sizes || "").split(/\s+/).map((x) => parseInt(x, 10) || 0));
@@ -193,67 +220,127 @@ export function iconCandidates(html, base) {
   // the icons a page declares, best avatar first: apple-touch-icon (square, opaque), then larger, then png
   const out = [];
   for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
-    const rel = attr(tag, "rel").toLowerCase(), href = httpsUrl(attr(tag, "href"), base);
+    const rel = attr(tag, "rel").toLowerCase(), href = safeUrl(attr(tag, "href"), base);
     if (!href || !/\bicon\b|apple-touch-icon/.test(rel) || /\.(svg|ico)(\?|$)/i.test(href) || /svg/i.test(attr(tag, "type"))) continue;
     out.push({ url: href, rank: (rel.includes("apple-touch-icon") ? 1e6 : 0) + (side(attr(tag, "sizes")) || (rel.includes("apple-touch-icon") ? 180 : 16)) });
   }
-  const manifests = (html.match(/<link\b[^>]*>/gi) || []).filter((t) => /\bmanifest\b/i.test(attr(t, "rel"))).map((t) => httpsUrl(attr(t, "href"), base)).filter(Boolean);
+  const manifests = (html.match(/<link\b[^>]*>/gi) || []).filter((t) => /\bmanifest\b/i.test(attr(t, "rel"))).map((t) => safeUrl(attr(t, "href"), base)).filter(Boolean);
   return { icons: out.sort((a, b) => b.rank - a.rank).map((c) => c.url), manifests };
 }
-async function boundedGet(fetchImpl, url, max, accept) {
-  const res = await fetchImpl(url, { headers: { accept }, redirect: "follow", signal: AbortSignal.timeout(10000) });
-  const type = res.headers.get("content-type") || "";
-  const body = res.ok ? await readCapped(res, max) : null;
-  return { ok: res.ok && body !== null, status: res.status, type, body };
-}
-async function servesImage(fetchImpl, url) {
-  try { const r = await boundedGet(fetchImpl, url, AVATAR_IMG_MAX, "image/*"); return r.ok && AVATAR_TYPES.test(r.type) ? null : `http ${r.status} ${r.type.split(";")[0] || "no type"}`; }
-  catch (e) { return `error=${e.name}`; }
-}
-export async function discoverIcon(fetchImpl, page) {
-  const r = await boundedGet(fetchImpl, page, AVATAR_PAGE_MAX, "text/html");
-  if (!r.ok) return { url: null, detail: `page http ${r.status}` };
-  const { icons, manifests } = iconCandidates(r.body, page);
-  for (const m of manifests.slice(0, 2)) {
-    try {
-      const mr = await boundedGet(fetchImpl, m, 256 * 1024, "application/manifest+json, application/json");
-      const list = mr.ok ? (JSON.parse(mr.body).icons || []) : [];
-      for (const i of list.filter((i) => !/svg/i.test(i.type || "") && !/\.svg(\?|$)/i.test(i.src || "")).sort((a, b) => side(b.sizes) - side(a.sizes))) {
-        const u = httpsUrl(i.src, m); if (u && !icons.includes(u)) icons.push(u);   // after the page's own link icons
-      }
-    } catch { /* a bad manifest just adds nothing */ }
+const imageMagic = (b) => b.length >= 12 && (
+  (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) ||                       // PNG
+  (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) ||                                         // JPEG
+  (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) ||                       // GIF8
+  (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50));   // RIFF..WEBP
+async function readBytes(res, max) {
+  if (!res.body) return new Uint8Array(0);
+  const reader = res.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { try { await reader.cancel(); } catch { /* closed */ } return null; }
+    parts.push(value);
   }
-  for (const u of icons.slice(0, 8)) if (!(await servesImage(fetchImpl, u))) return { url: u, detail: "ok" };
-  return { url: null, detail: icons.length ? "no declared icon serves an image" : "page declares no usable icon" };
+  const all = new Uint8Array(n); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return all;
+}
+// One GET within the run's budget: redirects followed by hand, each hop's origin checked against the allowlist.
+// Results are classes, never raw upstream text: ok, gone (404/410/not the expected kind), temp (403/429/5xx, timeout,
+// budget), offlist (a hop or target outside the allowlist; .origin says which, for review).
+async function avatarGet(fetchImpl, url, allow, max, budget) {
+  for (let hop = 0; hop < 4; hop++) {
+    const u = safeUrl(url);
+    if (!u) return { cls: "gone", detail: "unsafe url" };
+    const origin = new URL(u).origin;
+    if (!allow.includes(origin)) return { cls: "offlist", origin, detail: `off-list origin ${origin}` };
+    if (budget.requests <= 0 || budget.bytes <= 0) return { cls: "temp", detail: "run budget spent" };
+    budget.requests--;
+    let res;
+    try { res = await fetchImpl(u, { redirect: "manual", signal: AbortSignal.timeout(10000) }); }
+    catch (e) { return { cls: "temp", detail: e.name === "TimeoutError" ? "timeout" : "network error" }; }
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const loc = res.headers.get("location");
+      try { await res.body?.cancel(); } catch { /* none */ }
+      if (!loc) return { cls: "gone", detail: `http ${res.status} without location` };
+      url = new URL(loc, u).toString(); continue;
+    }
+    if (!res.ok) {
+      try { await res.body?.cancel(); } catch { /* none */ }
+      return { cls: [404, 410].includes(res.status) ? "gone" : "temp", detail: `http ${res.status}` };
+    }
+    const body = await readBytes(res, Math.min(max, budget.bytes));
+    if (body === null) return { cls: "gone", detail: "over size cap" };
+    budget.bytes -= body.length;
+    return { cls: "ok", body, url: u };
+  }
+  return { cls: "gone", detail: "too many redirects" };
+}
+async function checkImage(fetchImpl, url, allow, budget) {
+  const r = await avatarGet(fetchImpl, url, allow, AVATAR_IMG_MAX, budget);
+  if (r.cls !== "ok") return r;
+  return imageMagic(r.body) ? { cls: "ok" } : { cls: "gone", detail: "not an image" };   // the bytes, not the header, decide
+}
+export async function discoverIcon(fetchImpl, src, budget = { ...AVATAR_RUN }) {
+  const r = await avatarGet(fetchImpl, src.page, src.origins, AVATAR_PAGE_MAX, budget);
+  if (r.cls !== "ok") return { ...r, detail: `page: ${r.detail}` };
+  const html = new TextDecoder().decode(r.body);
+  const { icons, manifests } = iconCandidates(html, r.url);
+  for (const m of manifests.slice(0, 1)) {
+    const mr = await avatarGet(fetchImpl, m, src.origins, AVATAR_MANIFEST_MAX, budget);
+    if (mr.cls !== "ok") continue;
+    try {
+      const list = (JSON.parse(new TextDecoder().decode(mr.body)).icons || []).filter((i) => !/svg/i.test(i.type || "") && !/\.(svg|ico)(\?|$)/i.test(i.src || ""));
+      for (const i of list.sort((a, b) => side(b.sizes) - side(a.sizes))) { const u = safeUrl(i.src, mr.url); if (u && !icons.includes(u)) icons.push(u); }
+    } catch { /* a bad manifest adds nothing */ }
+  }
+  let offlist = null, temp = null;
+  for (const u of icons.slice(0, 6)) {
+    const c = await checkImage(fetchImpl, u, src.origins, budget);
+    if (c.cls === "ok") return { cls: "ok", url: u };
+    if (c.cls === "offlist") offlist ??= c.origin;
+    if (c.cls === "temp") temp ??= c.detail;
+  }
+  if (offlist) return { cls: "offlist", origin: offlist, detail: `icon declared on off-list origin ${offlist}` };
+  if (temp) return { cls: "temp", detail: `icon: ${temp}` };
+  return { cls: "gone", detail: icons.length ? "no declared icon is an image" : "no usable icon declared" };
 }
 export async function checkAvatars(env, fetchImpl = fetch, force = false) {
-  let sources = {};
-  try { sources = JSON.parse(env.AVATAR_SOURCES || "{}"); } catch { return []; }
+  const sources = avatarSources(env);
+  if (!Object.keys(sources).length) return [];
   await ensureSchema(env);
-  const out = [];
-  for (const [name, page] of Object.entries(sources)) {
-    if (!NAME.test(name) || !httpsUrl(page)) continue;
-    const cur = await env.DB.prepare("SELECT * FROM avatar_urls WHERE name = ?").bind(name).first();
-    if (!force && cur && Date.parse(cur.checked_at) > Date.now() - AVATAR_CHECK_MS) continue;
-    let url = cur?.url || null, detail = url ? await servesImage(fetchImpl, url) : "none yet";
-    let how = !detail && cur?.ok === 0 ? "found" : "still served";   // a lost icon that serves again counts as found
-    if (detail) {                                                                 // gone or never found: read the page again
-      const found = await discoverIcon(fetchImpl, page).catch((e) => ({ url: null, detail: `error=${e.name}` }));
-      how = found.url ? (cur?.url && found.url !== cur.url ? "moved" : "found") : "unavailable";
-      url = found.url || cur?.url || null; detail = found.url ? null : `${detail}; ${found.detail}`;
+  // one run a UTC day: the cron fires every 30 minutes, so the first claims the day and the rest stop here
+  const day = NOW().slice(0, 10);
+  if (!force && !(await env.DB.prepare("INSERT INTO avatar_runs (day, at) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING day").bind(day, NOW()).first())) return [];
+  const budget = { ...AVATAR_RUN }, out = [];
+  for (const [name, src] of Object.entries(sources)) {
+    let cur = await env.DB.prepare("SELECT * FROM avatar_urls WHERE name = ?").bind(name).first();
+    if (cur && cur.source !== src.key) cur = null;                                // config changed: start over
+    let url = cur?.url || null, ok = cur?.ok || 0, fails = cur?.fails || 0, detail = "ok", state;
+    const c = url ? await checkImage(fetchImpl, url, src.origins, budget) : { cls: "gone", detail: "none yet" };
+    if (c.cls === "ok") { fails = 0; state = ok ? "same" : `found ${url}`; ok = 1; }
+    else if (c.cls === "temp") { fails++; detail = c.detail; state = fails >= AVATAR_FAILS ? "lost" : "same"; if (state === "lost") ok = 0; }
+    else {                                                                         // gone, off-list or never found: read the page again
+      const d = await discoverIcon(fetchImpl, src, budget);
+      if (d.cls === "ok") { state = !url ? "first" : d.url === url ? `found ${url}` : `moved ${d.url}`; if (!url && !cur) state = "first"; url = d.url; ok = 1; fails = 0; }
+      else if (d.cls === "offlist") { ok = 0; fails++; detail = d.detail; state = `review ${d.origin}`; }
+      else if (d.cls === "temp") { fails++; detail = d.detail; state = fails >= AVATAR_FAILS ? "lost" : "same"; if (url && c.cls === "gone") ok = 0; }
+      else { ok = 0; fails++; detail = d.detail; state = "lost"; }
     }
-    const ok = detail ? 0 : 1;
-    await env.DB.prepare(`INSERT INTO avatar_urls (name, url, source, ok, checked_at, detail) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(name) DO UPDATE SET url = excluded.url, source = excluded.source, ok = excluded.ok, checked_at = excluded.checked_at, detail = excluded.detail`)
-      .bind(name, url, page, ok, NOW(), detail || "ok").run();
-    // tell the owner once per change: a new or moved icon, or one that stopped serving (the disc stands in meanwhile)
-    const changed = how === "moved" || (how === "found" && cur?.ok !== 1 && cur) || (how === "unavailable" && cur?.ok !== 0);
-    if (changed && env.DISCORD_WEBHOOK_URL) {
-      const text = how === "unavailable" ? `avatar for ${name}: the publisher icon no longer serves (${detail}); using the fallback disc until it's found again`
-        : `avatar for ${name}: ${how === "moved" ? "the publisher icon moved; now using" : "using"} ${url}`;
+    // tell the owner once per change of state, never on the first find or an unchanged state (no storms)
+    const notice = state === "same" || state === "first" ? (cur?.notified || "") : state;
+    await env.DB.prepare(`INSERT INTO avatar_urls (name, url, source, ok, checked_at, detail, fails, notified) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(name) DO UPDATE SET url = excluded.url, source = excluded.source, ok = excluded.ok, checked_at = excluded.checked_at,
+          detail = excluded.detail, fails = excluded.fails, notified = excluded.notified`)
+      .bind(name, url, src.key, ok, NOW(), detail, fails, notice).run();
+    if (notice !== (cur?.notified || "") && env.DISCORD_WEBHOOK_URL) {
+      const text = state === "lost" ? `avatar for ${name}: the publisher icon is no longer served (${detail}); using the fallback disc until it's found again`
+        : state.startsWith("review ") ? `avatar for ${name}: the publisher now declares its icon on ${state.slice(7)}, which isn't on the approved list; using the fallback disc. Add it to AVATAR_SOURCES origins if it's theirs.`
+        : state.startsWith("moved ") ? `avatar for ${name}: the publisher icon moved; now using ${url}` : `avatar for ${name}: using ${url}`;
       await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: text }, fetchImpl, env, "avatar");
     }
-    out.push({ name, how, ok: !!ok });
+    out.push({ name, state, ok: !!ok });
   }
   return out;
 }
