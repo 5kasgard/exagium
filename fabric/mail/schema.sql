@@ -116,3 +116,16 @@ CREATE TABLE IF NOT EXISTS hook_log (    -- outcome of each Discord post (the la
   status INTEGER NOT NULL,                -- HTTP status; 0 when no response
   detail TEXT
 );
+
+-- the publisher icon each agent's Discord avatar uses (worker.js checkAvatars): re-checked daily, rediscovered if it moves
+CREATE TABLE IF NOT EXISTS avatar_urls (
+  name TEXT PRIMARY KEY,
+  url TEXT,
+  source TEXT NOT NULL,
+  ok INTEGER NOT NULL,
+  checked_at TEXT NOT NULL,
+  detail TEXT,
+  fails INTEGER NOT NULL DEFAULT 0,
+  notified TEXT
+);
+CREATE TABLE IF NOT EXISTS avatar_runs (day TEXT PRIMARY KEY, at TEXT NOT NULL);

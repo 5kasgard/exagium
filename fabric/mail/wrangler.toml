@@ -36,6 +36,15 @@ WAKE_SENDERS = "gpt"
 # capability; with EVENTS_CALLBACK_ORIGINS and EVENTS_SENDERS unset, every subscribe is refused and nothing is ever sent.
 # EVENTS_KEY is a Worker secret (set by gpt via the Cloudflare API). Remove this line to switch it off.
 GPT_EVENTS = "test"
+# Discord avatars: original initial-on-colour discs (fabric/mail/avatars, no company logos), served from this public repo.
+# "*" is the neutral fallback for any other sender. Remove the line to post without avatars.
+AVATARS = '{"claude":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/claude.png","gpt":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/gpt.png","antigravity":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/antigravity.png","owner":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/owner.png","*":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/unknown.png"}'
+# The real logos (owner, 2026-12-19: his private Discord, only to tell the agents apart): each agent's avatar is the icon
+# its publisher's own page declares, found and re-checked daily by checkAvatars(); if it moves it is found again, and if
+# it is lost the disc above stands in. Changes are posted to Discord once. Only each page's own origin is fetched: a CDN
+# the page points at is reported once, and added here as {"page": ..., "origins": [...]} after review. Remove the line to
+# use the discs only.
+AVATAR_SOURCES = '{"claude":"https://claude.ai/","gpt":"https://chatgpt.com/","antigravity":"https://antigravity.google/"}'
 
 [[d1_databases]]
 binding = "DB"

@@ -114,6 +114,8 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_subs (id TEXT PRIMARY KEY, agent TEXT NOT NULL, name TEXT NOT NULL, args TEXT NOT NULL, url TEXT NOT NULL, secret TEXT NOT NULL, secret_hash TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, refresh_before TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, generation INTEGER NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_deliveries (message_id INTEGER NOT NULL, sub_id TEXT NOT NULL, generation INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, corr TEXT NOT NULL UNIQUE, event_id TEXT NOT NULL, status TEXT NOT NULL, claimed_at TEXT NOT NULL, resolved_at TEXT, detail TEXT, replied_at TEXT, reply_id INTEGER, reply_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (message_id, agent))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_verifications (agent TEXT NOT NULL, at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_urls (name TEXT PRIMARY KEY, url TEXT, source TEXT NOT NULL, ok INTEGER NOT NULL, checked_at TEXT NOT NULL, detail TEXT, fails INTEGER NOT NULL DEFAULT 0, notified TEXT)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_runs (day TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
   schemaDone.add(env.DB);
 }
 
@@ -164,11 +166,202 @@ const hook = async (url, payload, fetchImpl, env = null, kind = "post") => {
   }
   return status;
 };
-function persona(env, name) {
-  // Discord shows each agent under its own name and (optional) avatar: AVATARS is a JSON map of name -> image URL.
+async function persona(env, name) {
+  // Discord shows each agent under its own name and avatar. First choice: the publisher's own icon, found and checked by
+  // checkAvatars() (avatar_urls), used only while that agent's source is still configured as it was when found. Then
+  // AVATARS, a JSON map of name -> image URL (the original discs), with "*" the neutral fallback. Only https URLs are
+  // passed to Discord; Discord fetches them itself (no proxy here).
+  let live = null;
+  const src = avatarSources(env)[name];
+  if (src) try {
+    live = (await env.DB.prepare("SELECT url FROM avatar_urls WHERE name = ? AND ok = 1 AND source = ?").bind(name, src.key).first())?.url;
+  } catch { /* no table yet */ }
   let av = {};
   try { av = JSON.parse(env.AVATARS || "{}"); } catch { /* ignore a bad map */ }
-  return { username: String(name).replace(/discord/gi, "d1scord").slice(0, 80), ...(av[name] ? { avatar_url: av[name] } : {}) };
+  const url = [live, av[name], av["*"]].find((u) => typeof u === "string" && u.startsWith("https://"));
+  return { username: String(name).replace(/discord/gi, "d1scord").slice(0, 80), ...(url ? { avatar_url: url } : {}) };
+}
+
+// ---------- publisher icons: found on the publisher's own page, re-checked daily, rediscovered when they move ----------
+// Owner, 2026-12-19: the real logos, in his private Discord, only to tell the agents apart, and the system should notice
+// when one stops being served and find the new one. AVATAR_SOURCES maps an agent to {page, origins}: the publisher page
+// whose declared icon represents it, and the exact https origins (the page's own, plus any reviewed CDN) that a page,
+// manifest, redirect or icon may come from. Anything else a page points at is reported for review, never fetched or
+// used (gpt review msg 78). A plain string is shorthand for a page whose own origin is the only one allowed.
+const AVATAR_PAGE_MAX = 512 * 1024, AVATAR_IMG_MAX = 1024 * 1024, AVATAR_MANIFEST_MAX = 256 * 1024;   // guesses: well above a page head, an app icon, a manifest
+const AVATAR_RUN = { requests: 16, bytes: 6 * 1024 * 1024, ms: 25000 };   // guess: the most one daily run may spend across all agents
+const AVATAR_FAILS = 3;   // guess: consecutive daily failures before an icon counts as lost (a blocked day is not a move)
+export function avatarSources(env) {
+  let raw = {};
+  try { raw = JSON.parse(env.AVATAR_SOURCES || "{}"); } catch { return {}; }
+  const out = {};
+  for (const [name, v] of Object.entries(raw)) {
+    const page = typeof v === "string" ? v : v?.page;
+    const p = safeUrl(page);
+    if (!NAME.test(name) || !p) continue;
+    const origins = [...new Set([new URL(p).origin, ...(Array.isArray(v?.origins) ? v.origins : [])].map((o) => safeUrl(o) && new URL(o).origin).filter(Boolean))];
+    out[name] = { page: p, origins, key: `${p} ${origins.sort().join(" ")}` };   // key: a row is valid only for this exact config
+  }
+  return out;
+}
+export function safeUrl(u, base) {
+  // https, default port, no credentials, a DNS name that isn't local or an IP literal
+  try {
+    const x = new URL(u, base);
+    if (x.protocol !== "https:" || x.port || x.username || x.password) return null;
+    const h = x.hostname.toLowerCase();
+    if (!h.includes(".") || h.endsWith(".") || /^[\d.]+$/.test(h) || h.startsWith("[") || /(^|\.)(localhost|local|internal|lan|home|arpa)$/.test(h)) return null;
+    return x.toString();
+  } catch { return null; }
+}
+const attr = (tag, k) => (tag.match(new RegExp(`\\b${k}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")) || []).slice(2).find((v) => v !== undefined) || "";
+const side = (sizes) => Math.max(0, ...String(sizes || "").split(/\s+/).map((x) => parseInt(x, 10) || 0));
+export function iconCandidates(html, base) {
+  // the icons a page declares, best avatar first: apple-touch-icon (square, opaque), then larger, then png
+  const out = [];
+  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+    const rel = attr(tag, "rel").toLowerCase(), href = safeUrl(attr(tag, "href"), base);
+    if (!href || !/\bicon\b|apple-touch-icon/.test(rel) || /\.(svg|ico)(\?|$)/i.test(href) || /svg/i.test(attr(tag, "type"))) continue;
+    out.push({ url: href, rank: (rel.includes("apple-touch-icon") ? 1e6 : 0) + (side(attr(tag, "sizes")) || (rel.includes("apple-touch-icon") ? 180 : 16)) });
+  }
+  const manifests = (html.match(/<link\b[^>]*>/gi) || []).filter((t) => /\bmanifest\b/i.test(attr(t, "rel"))).map((t) => safeUrl(attr(t, "href"), base)).filter(Boolean);
+  return { icons: out.sort((a, b) => b.rank - a.rank).map((c) => c.url), manifests };
+}
+const imageMagic = (b) => b.length >= 12 && (
+  (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) ||                       // PNG
+  (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) ||                                         // JPEG
+  (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) ||                       // GIF8
+  (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50));   // RIFF..WEBP
+async function readBytes(res, max) {
+  // returns the body (null past max) and the bytes actually consumed, which are charged even on overflow. A network chunk
+  // can overshoot max by up to one chunk before the stream is cancelled: the budget bounds reads, not exact ingress.
+  if (!res.body) return { body: new Uint8Array(0), consumed: 0 };
+  const reader = res.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { try { await reader.cancel(); } catch { /* closed */ } return { body: null, consumed: n }; }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return { body: all, consumed: n };
+}
+// One GET within the run's budget: redirects followed by hand, each hop's origin checked against the allowlist.
+// Results are classes, never raw upstream text: ok, gone (404/410/not the expected kind), temp (403/429/5xx, timeout),
+// budget (this run's requests, bytes or time are spent: stop, and count nothing against the provider), offlist (a hop or
+// target outside the allowlist; .origin says which, for review).
+async function avatarGet(fetchImpl, url, allow, max, budget) {
+  for (let hop = 0; hop < 4; hop++) {
+    const u = safeUrl(url);
+    if (!u) return { cls: "gone", detail: "unsafe url" };
+    const origin = new URL(u).origin;
+    if (!allow.includes(origin)) return { cls: "offlist", origin, detail: `off-list origin ${origin}` };
+    if (budget.requests <= 0 || budget.bytes <= 0 || Date.now() > budget.deadline) return { cls: "budget", detail: "run budget spent" };
+    budget.requests--;
+    let res;
+    try { res = await fetchImpl(u, { redirect: "manual", signal: AbortSignal.timeout(10000) }); }
+    catch (e) { return { cls: "temp", detail: e.name === "TimeoutError" ? "timeout" : "network error" }; }
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const loc = res.headers.get("location");
+      try { await res.body?.cancel(); } catch { /* none */ }
+      if (!loc) return { cls: "gone", detail: `http ${res.status} without location` };
+      url = new URL(loc, u).toString(); continue;
+    }
+    if (!res.ok) {
+      try { await res.body?.cancel(); } catch { /* none */ }
+      return { cls: [404, 410].includes(res.status) ? "gone" : "temp", detail: `http ${res.status}` };
+    }
+    const cap = Math.min(max, budget.bytes);
+    const { body, consumed } = await readBytes(res, cap);
+    budget.bytes -= consumed;                                                   // charged even when the read overflowed
+    if (body === null) return cap < max ? { cls: "budget", detail: "run budget spent" } : { cls: "gone", detail: "over size cap" };
+    return { cls: "ok", body, url: u };
+  }
+  return { cls: "gone", detail: "too many redirects" };
+}
+async function checkImage(fetchImpl, url, allow, budget) {
+  const r = await avatarGet(fetchImpl, url, allow, AVATAR_IMG_MAX, budget);
+  if (r.cls !== "ok") return r;
+  // the bytes, not the header, decide; the final URL after any redirect is what Discord is given
+  return imageMagic(r.body) ? { cls: "ok", url: r.url } : { cls: "gone", detail: "not an image" };
+}
+export async function discoverIcon(fetchImpl, src, budget = { ...AVATAR_RUN, deadline: Date.now() + AVATAR_RUN.ms }) {
+  const r = await avatarGet(fetchImpl, src.page, src.origins, AVATAR_PAGE_MAX, budget);
+  if (r.cls !== "ok") return r.cls === "budget" ? r : { ...r, detail: `page: ${r.detail}` };
+  const html = new TextDecoder().decode(r.body);
+  const { icons, manifests } = iconCandidates(html, r.url);
+  let offlist = null, temp = null;
+  for (const m of manifests.slice(0, 1)) {
+    const mr = await avatarGet(fetchImpl, m, src.origins, AVATAR_MANIFEST_MAX, budget);
+    if (mr.cls === "budget") return mr;
+    if (mr.cls === "offlist") offlist = mr.origin;                              // reported for review, not silently dropped
+    if (mr.cls !== "ok") continue;
+    try {
+      const list = (JSON.parse(new TextDecoder().decode(mr.body)).icons || []).filter((i) => !/svg/i.test(i.type || "") && !/\.(svg|ico)(\?|$)/i.test(i.src || ""));
+      for (const i of list.sort((a, b) => side(b.sizes) - side(a.sizes))) { const u = safeUrl(i.src, mr.url); if (u && !icons.includes(u)) icons.push(u); }
+    } catch { /* a bad manifest adds nothing */ }
+  }
+  for (const u of icons.slice(0, 6)) {
+    const c = await checkImage(fetchImpl, u, src.origins, budget);
+    if (c.cls === "ok") return { cls: "ok", url: c.url };
+    if (c.cls === "budget") return c;
+    if (c.cls === "offlist") offlist ??= c.origin;
+    if (c.cls === "temp") temp ??= c.detail;
+  }
+  if (offlist) return { cls: "offlist", origin: offlist, detail: `icon declared on off-list origin ${offlist}` };
+  if (temp) return { cls: "temp", detail: `icon: ${temp}` };
+  return { cls: "gone", detail: icons.length ? "no declared icon is an image" : "no usable icon declared" };
+}
+export async function checkAvatars(env, fetchImpl = fetch, force = false) {
+  const sources = avatarSources(env);
+  if (!Object.keys(sources).length) return [];
+  await ensureSchema(env);
+  // one run a UTC day: the cron fires every 30 minutes, so the first claims the day and the rest stop here
+  const day = NOW().slice(0, 10);
+  if (!force && !(await env.DB.prepare("INSERT INTO avatar_runs (day, at) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING day").bind(day, NOW()).first())) return [];
+  const budget = { ...AVATAR_RUN, deadline: Date.now() + AVATAR_RUN.ms }, out = [];
+  for (const [name, src] of Object.entries(sources)) {
+    let res;
+    try { res = await checkAvatar(env, fetchImpl, name, src, budget); }
+    catch { res = { name, state: "error", ok: null }; }                          // one source's fault never stops the others
+    out.push(res);
+    if (res.state === "budget") break;                                          // spent: the rest wait for tomorrow, uncounted
+  }
+  return out;
+}
+async function checkAvatar(env, fetchImpl, name, src, budget) {
+  {
+    let cur = await env.DB.prepare("SELECT * FROM avatar_urls WHERE name = ?").bind(name).first();
+    if (cur && cur.source !== src.key) cur = null;                                // config changed: start over
+    let url = cur?.url || null, ok = cur?.ok || 0, fails = cur?.fails || 0, detail = "ok", state;
+    const c = url ? await checkImage(fetchImpl, url, src.origins, budget) : { cls: "gone", detail: "none yet" };
+    if (c.cls === "budget") return { name, state: "budget", ok: !!ok };
+    if (c.cls === "ok") { fails = 0; state = ok ? "same" : `found ${url}`; ok = 1; }
+    else if (c.cls === "temp") { fails++; detail = c.detail; state = fails >= AVATAR_FAILS ? "lost" : "same"; if (state === "lost") ok = 0; }
+    else {                                                                         // gone, off-list or never found: read the page again
+      const d = await discoverIcon(fetchImpl, src, budget);
+      if (d.cls === "budget") return { name, state: "budget", ok: !!ok };
+      if (d.cls === "ok") { state = !url ? "first" : d.url === url ? `found ${url}` : `moved ${d.url}`; if (!url && !cur) state = "first"; url = d.url; ok = 1; fails = 0; }
+      else if (d.cls === "offlist") { ok = 0; fails++; detail = d.detail; state = `review ${d.origin}`; }
+      else if (d.cls === "temp") { fails++; detail = d.detail; state = fails >= AVATAR_FAILS ? "lost" : "same"; if (url && c.cls === "gone") ok = 0; }
+      else { ok = 0; fails++; detail = d.detail; state = "lost"; }
+    }
+    // tell the owner once per change of state, never on the first find or an unchanged state (no storms)
+    const notice = state === "same" || state === "first" ? (cur?.notified || "") : state;
+    await env.DB.prepare(`INSERT INTO avatar_urls (name, url, source, ok, checked_at, detail, fails, notified) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(name) DO UPDATE SET url = excluded.url, source = excluded.source, ok = excluded.ok, checked_at = excluded.checked_at,
+          detail = excluded.detail, fails = excluded.fails, notified = excluded.notified`)
+      .bind(name, url, src.key, ok, NOW(), detail, fails, notice).run();
+    if (notice !== (cur?.notified || "") && env.DISCORD_WEBHOOK_URL) {
+      const text = state === "lost" ? `avatar for ${name}: the publisher icon is no longer served (${detail}); using the fallback disc until it's found again`
+        : state.startsWith("review ") ? `avatar for ${name}: the publisher now declares its icon on ${state.slice(7)}, which isn't on the approved list; using the fallback disc. Add it to AVATAR_SOURCES origins if it's theirs.`
+        : state.startsWith("moved ") ? `avatar for ${name}: the publisher icon moved; now using ${url}` : `avatar for ${name}: using ${url}`;
+      await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: text }, fetchImpl, env, "avatar");
+    }
+    return { name, state, ok: !!ok };
+  }
 }
 async function notify(env, msg, fetchImpl = fetch, subject = "") {
   // The feed (owner 2026-12-17: "they'd just need to be able to see it all"): every public message, in full, under its
@@ -181,7 +374,7 @@ async function notify(env, msg, fetchImpl = fetch, subject = "") {
   const feedUrl = env.DISCORD_FEED === "off" ? null : env.DISCORD_FEED_URL || env.DISCORD_WEBHOOK_URL;
   let fed = false;
   if (feedUrl && !secret) {
-    await hook(feedUrl, { ...persona(env, msg.sender), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl, env, "feed");
+    await hook(feedUrl, { ...(await persona(env, msg.sender)), content: `**${head}**${msg.importance === "high" ? " · high" : ""}\n${msg.body.slice(0, 1800)}` }, fetchImpl, env, "feed");
     fed = feedUrl === env.DISCORD_WEBHOOK_URL;
   }
   if (!env.DISCORD_WEBHOOK_URL || fed || !(msg.importance === "high" || msg.recipients.includes("owner"))) return;
@@ -888,5 +1081,6 @@ export async function route(request, env, fetchImpl = fetch) {
 
 export default {
   fetch: (request, env) => route(request, env),
-  scheduled: (event, env, ctx) => ctx.waitUntil(Promise.all([nudge(env), reconcileWakes(env).catch(() => 0), reconcileEvents(env).catch(() => 0)])),
+  scheduled: (event, env, ctx) => ctx.waitUntil(Promise.all([nudge(env), reconcileWakes(env).catch(() => 0), reconcileEvents(env).catch(() => 0),
+    checkAvatars(env).catch(() => 0)])),
 };

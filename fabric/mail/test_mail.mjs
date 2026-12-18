@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -187,6 +187,12 @@ await test("the feed: every public message once, under its sender's name; privat
   posted.length = 0;
   const sub = (await api(e, gp, "send", { to: ["claude"], subject: `key ${cc}`, body: "x" })).body;  // token in a subject
   assert.match(sub.public_mirror, /withheld/); assert.equal(posted.length, 0);
+  e.AVATARS = JSON.stringify({ gpt: "https://img.example/gpt.png", "*": "https://img.example/unknown.png", claude: "http://img.example/c.png" });
+  posted.length = 0;
+  await api(e, cc, "send", { to: ["gpt"], subject: "fallback", body: "x" });            // claude's URL is not https: the neutral one
+  assert.equal(posted[0].username, "claude"); assert.equal(posted[0].avatar_url, "https://img.example/unknown.png");
+  e.AVATARS = JSON.stringify({ gpt: "https://img.example/gpt.png" });
+  posted.length = 0;
   // a separate feed channel: the feed goes there, the phone still hears owner mail
   e.DISCORD_FEED_URL = "https://discord.example/feed";
   const seen = [];
@@ -903,6 +909,185 @@ await test("hook_log: every Discord post's outcome is recorded, never the URL", 
   const f4 = async (u, init) => { if (String(u).startsWith("https://discord")) { seenInit = init; return new Response("{}"); } return fetchStub(u, init); };
   await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "six" }) }), e, f4);
   assert.equal(seenInit.redirect, "manual"); assert.ok(seenInit.signal);
+});
+
+await test("avatars: a page's declared icons, best first; no svg, ico, http, ports, IPs or local names", async () => {
+  const html = `<head><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/i.svg">
+    <link rel="icon" sizes="32x32" href="/i32.png"><link rel='apple-touch-icon' sizes="180x180" href='/apple.png'>
+    <link rel="icon" sizes="512x512" href="https://cdn.pub.example/i512.png"><link rel="icon" href="http://pub.example/plain.png">
+    <link rel="icon" href="https://10.0.0.1/x.png"><link rel="icon" href="https://pub.example:8443/p.png"><link rel="icon" href="https://box.internal/p.png">
+    <link rel="manifest" href="/site.webmanifest"></head>`;
+  const { icons, manifests } = iconCandidates(html, "https://pub.example/");
+  assert.deepEqual(icons, ["https://pub.example/apple.png", "https://cdn.pub.example/i512.png", "https://pub.example/i32.png"]);
+  assert.deepEqual(manifests, ["https://pub.example/site.webmanifest"]);
+});
+
+function pub(routes) {                                  // a publisher's site: url -> [status, type, body, location]
+  const calls = [];
+  const f = async (u, init) => {
+    if (String(u).startsWith("https://discord")) { posted.push(JSON.parse(init.body)); return new Response(null, { status: 204 }); }
+    calls.push(String(u));
+    assert.equal(init.redirect, "manual");
+    const r = routes[String(u)];
+    if (!r) return new Response("nope", { status: 404, headers: { "content-type": "text/plain" } });
+    return new Response(r[2] ?? null, { status: r[0], headers: { "content-type": r[1] || "", ...(r[3] ? { location: r[3] } : {}) } });
+  };
+  f.calls = calls; return f;
+}
+const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13]);
+const avEnv = async (sources) => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/api/webhooks/1/x";
+  e.AVATARS = JSON.stringify({ gpt: "https://repo.example/gpt-disc.png", "*": "https://repo.example/unknown.png" });
+  e.AVATAR_SOURCES = JSON.stringify(sources ?? { gpt: "https://pub.example/", bad: "http://insecure.example/" });
+  return { e, gp };
+};
+const avRow = (e) => ({ ...e.DB.raw.prepare("SELECT url, ok, detail, fails FROM avatar_urls WHERE name = 'gpt'").get() });
+const feedAvatar = async (e, gp, f) => {
+  posted.length = 0;
+  await route(new Request(B + "/api/send", { method: "POST", headers: { authorization: `Bearer ${gp}` }, body: JSON.stringify({ to: ["claude"], subject: "s", body: "x" }) }), e, f);
+  return posted.at(-1).avatar_url;
+};
+
+await test("avatars: found silently, used, one run a day; moved, lost, recovered each told once; header alone isn't proof", async () => {
+  const { e, gp } = await avEnv();
+  let site = {
+    "https://pub.example/": [200, "text/html", '<link rel="icon" href="/x.svg"><link rel="manifest" href="/m.json">'],
+    "https://pub.example/m.json": [200, "application/json", JSON.stringify({ icons: [{ src: "/i192.png", sizes: "192x192" }, { src: "/i512.png", sizes: "512x512" }, { src: "/v.svg" }] })],
+    "https://pub.example/i512.png": [200, "image/png", PNG], "https://pub.example/i192.png": [200, "image/png", PNG],
+  };
+  posted.length = 0;
+  assert.deepEqual(await checkAvatars(e, pub(site)), [{ name: "gpt", state: "first", ok: true }]);   // insecure source skipped
+  assert.equal(posted.length, 0);
+  assert.deepEqual(avRow(e), { url: "https://pub.example/i512.png", ok: 1, detail: "ok", fails: 0 });
+  assert.equal(await feedAvatar(e, gp, pub(site)), "https://pub.example/i512.png");
+  let f = pub(site); assert.deepEqual(await checkAvatars(e, f), []); assert.equal(f.calls.length, 0);   // the day is claimed
+  site = { ...site, "https://pub.example/i512.png": undefined, "https://pub.example/": [200, "text/html", '<link rel="apple-touch-icon" href="/new.png">'],
+    "https://pub.example/new.png": [200, "image/png", PNG] };
+  posted.length = 0;
+  assert.deepEqual(await checkAvatars(e, pub(site), true), [{ name: "gpt", state: "moved https://pub.example/new.png", ok: true }]);
+  assert.equal(posted.length, 1); assert.match(posted[0].content, /moved; now using https:\/\/pub\.example\/new\.png/);
+  site["https://pub.example/new.png"] = [200, "image/png", new TextEncoder().encode("<html>gone, but labelled png</html>")];
+  posted.length = 0;
+  assert.deepEqual(await checkAvatars(e, pub(site), true), [{ name: "gpt", state: "lost", ok: false }]);
+  assert.equal(posted.length, 1); assert.match(posted[0].content, /no longer served.*fallback disc/);
+  await checkAvatars(e, pub(site), true); assert.equal(posted.length, 1);                 // not repeated
+  assert.equal(await feedAvatar(e, gp, pub(site)), "https://repo.example/gpt-disc.png");
+  site["https://pub.example/new.png"] = [200, "image/png", PNG];
+  posted.length = 0;
+  assert.deepEqual(await checkAvatars(e, pub(site), true), [{ name: "gpt", state: "found https://pub.example/new.png", ok: true }]);
+  assert.equal(posted.length, 1); assert.match(posted[0].content, /avatar for gpt: using https:\/\/pub\.example\/new\.png/);
+});
+
+await test("avatars: only listed origins are ever fetched; an off-list icon, manifest or redirect is reported for review", async () => {
+  const { e } = await avEnv();
+  const site = {
+    "https://pub.example/": [200, "text/html", '<link rel="apple-touch-icon" href="https://cdn.other.example/a.png"><link rel="manifest" href="https://evil.example/m.json"><link rel="icon" href="/r.png">'],
+    "https://pub.example/r.png": [302, "", null, "https://redirect.example/x.png"],
+    "https://cdn.other.example/a.png": [200, "image/png", PNG],
+  };
+  posted.length = 0;
+  let f = pub(site);
+  assert.deepEqual(await checkAvatars(e, f, true), [{ name: "gpt", state: "review https://evil.example", ok: false }]);   // the off-list manifest is reported
+  assert.deepEqual(f.calls, ["https://pub.example/", "https://pub.example/r.png"]);       // nothing off the list, not even the redirect target
+  assert.equal(posted.length, 1); assert.match(posted[0].content, /evil\.example.*isn't on the approved list/);
+  // once the owner lists the CDN, it is used
+  e.AVATAR_SOURCES = JSON.stringify({ gpt: { page: "https://pub.example/", origins: ["https://cdn.other.example"] } });
+  f = pub(site);
+  assert.deepEqual(await checkAvatars(e, f, true), [{ name: "gpt", state: "first", ok: true }]);   // a new config starts over
+  assert.equal(avRow(e).url, "https://cdn.other.example/a.png");
+});
+
+await test("avatars: removing or changing a source stops its icon at once; a temporary block isn't a loss", async () => {
+  const { e, gp } = await avEnv();
+  let site = { "https://pub.example/": [200, "text/html", '<link rel="apple-touch-icon" href="/a.png">'], "https://pub.example/a.png": [200, "image/png", PNG] };
+  await checkAvatars(e, pub(site), true);
+  assert.equal(await feedAvatar(e, gp, pub(site)), "https://pub.example/a.png");
+  const saved = e.AVATAR_SOURCES;
+  delete e.AVATAR_SOURCES;                                                                // rollback: the disc again
+  assert.equal(await feedAvatar(e, gp, pub(site)), "https://repo.example/gpt-disc.png");
+  e.AVATAR_SOURCES = JSON.stringify({ gpt: "https://pub2.example/" });                    // a different source: old row unused
+  assert.equal(await feedAvatar(e, gp, pub(site)), "https://repo.example/gpt-disc.png");
+  const site2 = { "https://pub2.example/": [200, "text/html", '<link rel="apple-touch-icon" href="/b.png">'], "https://pub2.example/b.png": [200, "image/png", PNG] };
+  assert.deepEqual(await checkAvatars(e, pub(site2), true), [{ name: "gpt", state: "first", ok: true }]);   // starts over, quietly
+  e.AVATAR_SOURCES = saved;
+  await checkAvatars(e, pub(site), true);
+  site = { ...site, "https://pub.example/a.png": [503, "text/plain", "busy"] };            // blocked for a while
+  posted.length = 0;
+  for (let i = 1; i <= 2; i++) {
+    assert.deepEqual(await checkAvatars(e, pub(site), true), [{ name: "gpt", state: "same", ok: true }]);
+    assert.equal(avRow(e).fails, i);
+  }
+  assert.equal(posted.length, 0);
+  assert.deepEqual(await checkAvatars(e, pub(site), true), [{ name: "gpt", state: "lost", ok: false }]);   // the third day
+  assert.equal(posted.length, 1);
+});
+
+await test("avatars: a fault stays with its source; overflow bytes are charged; the final URL after a redirect is used", async () => {
+  const mib = 1024 * 1024;
+  const { e } = await avEnv({ aa: "https://pa.example/", bb: "https://pb.example/", cc: "https://pc.example/" });
+  let pulled = 0;
+  const stream = (n) => new ReadableStream({ pull(ctl) { pulled++; if (n-- > 0) ctl.enqueue(new Uint8Array(mib)); else ctl.close(); } });
+  const f = async (u) => {
+    if (String(u).startsWith("https://discord")) return new Response(null, { status: 204 });
+    if (u === "https://pa.example/") return new Response('<link rel="apple-touch-icon" href="/big.png">', { headers: { "content-type": "text/html" } });
+    if (u === "https://pa.example/big.png") return new Response(stream(8), { headers: { "content-type": "image/png" } });
+    if (u === "https://pb.example/") return new Response('<link rel="apple-touch-icon" href="/r.png">', { headers: { "content-type": "text/html" } });
+    if (u === "https://pb.example/r.png") return new Response(null, { status: 302, headers: { location: "/final.png" } });
+    if (u === "https://pb.example/final.png") return new Response(PNG, { headers: { "content-type": "image/png" } });
+    if (u === "https://pc.example/") throw new TypeError("boom");
+    return new Response("", { status: 404 });
+  };
+  const r = await checkAvatars(e, f, true);
+  assert.deepEqual(r.map((x) => [x.name, x.state]), [["aa", "lost"], ["bb", "first"], ["cc", "same"]]);   // cc: a temporary miss
+  assert.equal(e.DB.raw.prepare("SELECT url FROM avatar_urls WHERE name = 'bb'").get().url, "https://pb.example/final.png");
+  assert.ok(pulled <= 3, `pulled ${pulled}`);                                             // the 8 MiB icon stopped near its cap
+});
+
+await test("avatars: when the run's bytes are spent it stops; nothing more is fetched or counted against any provider", async () => {
+  const mib = 1024 * 1024;
+  const { e } = await avEnv({ aa: "https://pa.example/", bb: "https://pb.example/" });
+  const calls = [];
+  const f = async (u) => {
+    calls.push(u);
+    if (u === "https://pa.example/") return new Response([...Array(6).keys()].map((k) => `<link rel="icon" sizes="${k + 1}x${k + 1}" href="/i${k}.png">`).join(""), { headers: { "content-type": "text/html" } });
+    if (u.startsWith("https://pa.example/i")) { let n = 3; return new Response(new ReadableStream({ pull(c) { if (n-- > 0) c.enqueue(new Uint8Array(mib)); else c.close(); } }), { headers: { "content-type": "image/png" } }); }
+    return new Response("", { status: 404 });
+  };
+  const r = await checkAvatars(e, f, true);
+  assert.deepEqual(r, [{ name: "aa", state: "budget", ok: false }]);                      // 3 icons x 2 MiB read = 6 MiB: stop
+  assert.equal(calls.filter((u) => u.startsWith("https://pa.example/i")).length, 3);
+  assert.ok(!calls.some((u) => u.startsWith("https://pb.example")));
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM avatar_urls").get().n, 0);     // no failure recorded for anyone
+});
+
+await test("avatars: past the run's time limit nothing is fetched and a stored icon keeps its standing", async () => {
+  const { e } = await avEnv({ aa: "https://pa.example/" });
+  const site = { "https://pa.example/": [200, "text/html", '<link rel="apple-touch-icon" href="/a.png">'], "https://pa.example/a.png": [200, "image/png", PNG] };
+  await checkAvatars(e, pub(site), true);
+  const real = Date.now;
+  let first = true;
+  Date.now = () => { const t = real(); if (first) { first = false; return t; } return t + 60e3; };   // the clock jumps past 25 s
+  try {
+    const f = pub(site);
+    assert.deepEqual(await checkAvatars(e, f, true), [{ name: "aa", state: "budget", ok: true }]);
+    assert.equal(f.calls.length, 0);
+  } finally { Date.now = real; }
+  assert.deepEqual({ ...e.DB.raw.prepare("SELECT ok, fails FROM avatar_urls").get() }, { ok: 1, fails: 0 });
+});
+
+await test("avatars: one run spends at most 16 requests and bounded bytes, whatever pages declare", async () => {
+  const many = {};
+  for (let i = 0; i < 6; i++) many[`a${i}`] = `https://p${i}.example/`;
+  const { e } = await avEnv(many);
+  const site = {};
+  for (let i = 0; i < 6; i++) site[`https://p${i}.example/`] = [200, "text/html", [...Array(10).keys()].map((k) => `<link rel="icon" sizes="${k}x${k}" href="/i${k}.png">`).join("")];
+  const f = pub(site);
+  await checkAvatars(e, f, true);
+  assert.ok(f.calls.length <= 16, `requests ${f.calls.length}`);
+  const big = new Uint8Array(2 * 1024 * 1024);
+  const g = pub({ "https://pub.example/": [200, "text/html", big] });
+  assert.equal((await discoverIcon(g, { page: "https://pub.example/", origins: ["https://pub.example"] })).detail, "page: over size cap");
 });
 
 console.log(`${n} tests passed`);
