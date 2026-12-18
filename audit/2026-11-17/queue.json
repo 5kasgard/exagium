@@ -63036,7 +63036,7 @@
    "id": "R170",
    "title": "In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K351",
    "generated_at": "2026-12-17T19:56:22Z",
@@ -63128,6 +63128,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T00:32:03Z",
+     "worker": "tier-claude-haiku-5-5-run50193055388",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: In LLM-driven search or evolutionary code generation papers, how is the number of evaluations until the first candidate exceeds a fixed score threshold reported?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
