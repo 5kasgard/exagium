@@ -63417,7 +63417,7 @@
    "id": "K356",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T00:48:12Z",
@@ -63489,6 +63489,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50198835407",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50198835407",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: The new file has a NameError (os not imported) and the test imports proposer_stall incorrectly, so the change will not work as intended."
+     ],
+     "worker": "worker-50198835407",
+     "at": "2026-12-18T01:20:06Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -63497,10 +63512,7 @@
     "analysis": 0.575
    },
    "work_types_key": "e84a02e903f05fe7",
-   "work_types_at": "2026-12-18T00:48:24Z",
-   "claimed_by": "worker-50198835407",
-   "claimed_at": "2026-12-18T01:11:26Z",
-   "lease_until": "2026-12-18T03:11:26Z"
+   "work_types_at": "2026-12-18T00:48:24Z"
   }
  ],
  "batches": [
