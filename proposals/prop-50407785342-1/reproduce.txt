@@ -1,0 +1,8 @@
+FAILED: prop-50407785342-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 97, in <module>
+    main()
+  File "/w/train.py", line 57, in main
+    logits[:, c] += z[:, k:k + d - K + 1] * W[c, k]
+ValueError: operands could not be broadcast together with shapes (64,) (64,62) (64,) 
+
