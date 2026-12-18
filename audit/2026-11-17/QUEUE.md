@@ -170,11 +170,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R173 | B7 |  | minor | high | test | What share of recent empirical arXiv papers expose a machine-extractable results section in their full text? | Worker job (research): literature card for K366. Why: It defines the reachability benchmark the experiment measures—how often a results-section helper returns usable output across pinned recent empirical arXiv IDs—so the literature search can confirm exp | queue K366; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -395,7 +393,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (605)
+## Done (606)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -681,6 +679,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R169 | B3 |  | minor | high | test | What are the standard definitions, calculation methods, and validation protocols for aim or targeting accuracy scores in experimental systems? | Worker job (research): literature card for K313. Why: Establishing accepted aim-score definitions and protocols ensures experiments/aim_scores.py uses valid metrics and parameters once K312 lands. | queue K313; queue P27 (generator) |
 | R17 | B7 |  | minor | high | test | Research card: when model judges are reliable, and how known-answer controls and exact checks compare | Worker job (research), filed 2026-11-20 so the free workers have real work: Release test 2: 3 of 5 free models failed known-answer controls when grading short edits; decides where a model judge is allowed and how controls are sized. | queue Q59, P20a |
 | R170 | B3 |  | minor | high | test | In sequential proposal-evaluation pipelines, how are proposal validity and front or fixed-threshold hits conventionally defined and counted across ordered resul | Worker job (research): literature card for K351. Why: Published definitions of validity and front/threshold hits guide the PLAN wording and the exact hit-counting logic used by blocks(). | queue K351; queue P27 (generator) |
+| R173 | B7 |  | minor | high | test | What share of recent empirical arXiv papers expose a machine-extractable results section in their full text? | Worker job (research): literature card for K366. Why: It defines the reachability benchmark the experiment measures—how often a results-section helper returns usable output across pinned recent empirical arXiv IDs—so the literature search can confirm exp | queue K366; queue P27 (generator) |
 | R174 | B3 |  | minor | high | test | How do published studies describe changes in a block proposer's validity share and front inclusion hits across consecutive proposals, and what causes proposer s | Worker job (research): literature card for K370. Why: Identifying documented proposer-stall and validity-collapse patterns lets the experiment define front hits and valid share using established metrics instead of ad hoc definitions. | queue K370; queue P27 (generator) |
 | R18 | B7 |  | minor | high | test | Research card: truth maintenance and dependency rechecking: finding what rested on a refuted claim | Worker job (research), filed 2026-11-20 so the free workers have real work: P21 and P25 need 'has anything this relied on been refuted'; decides whether a classic truth-maintenance design or plain provenance links suffice. | queue P21, P25, P11 |
 | R19 | B7 |  | minor | high | test | Research card: per-item difficulty and dataset cartography: grouping test items by how models fail them | Worker job (research), filed 2026-11-20 so the free workers have real work: P6 builds compartments from per-item data; prior methods say which item statistics separate hard, ambiguous and mislabelled items. | queue P6, P3 |
