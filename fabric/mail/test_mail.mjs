@@ -988,9 +988,9 @@ await test("avatars: only listed origins are ever fetched; an off-list icon, man
   };
   posted.length = 0;
   let f = pub(site);
-  assert.deepEqual(await checkAvatars(e, f, true), [{ name: "gpt", state: "review https://cdn.other.example", ok: false }]);
+  assert.deepEqual(await checkAvatars(e, f, true), [{ name: "gpt", state: "review https://evil.example", ok: false }]);   // the off-list manifest is reported
   assert.deepEqual(f.calls, ["https://pub.example/", "https://pub.example/r.png"]);       // nothing off the list, not even the redirect target
-  assert.equal(posted.length, 1); assert.match(posted[0].content, /cdn\.other\.example.*isn't on the approved list/);
+  assert.equal(posted.length, 1); assert.match(posted[0].content, /evil\.example.*isn't on the approved list/);
   // once the owner lists the CDN, it is used
   e.AVATAR_SOURCES = JSON.stringify({ gpt: { page: "https://pub.example/", origins: ["https://cdn.other.example"] } });
   f = pub(site);
@@ -1021,6 +1021,59 @@ await test("avatars: removing or changing a source stops its icon at once; a tem
   assert.equal(posted.length, 0);
   assert.deepEqual(await checkAvatars(e, pub(site), true), [{ name: "gpt", state: "lost", ok: false }]);   // the third day
   assert.equal(posted.length, 1);
+});
+
+await test("avatars: a fault stays with its source; overflow bytes are charged; the final URL after a redirect is used", async () => {
+  const mib = 1024 * 1024;
+  const { e } = await avEnv({ aa: "https://pa.example/", bb: "https://pb.example/", cc: "https://pc.example/" });
+  let pulled = 0;
+  const stream = (n) => new ReadableStream({ pull(ctl) { pulled++; if (n-- > 0) ctl.enqueue(new Uint8Array(mib)); else ctl.close(); } });
+  const f = async (u) => {
+    if (String(u).startsWith("https://discord")) return new Response(null, { status: 204 });
+    if (u === "https://pa.example/") return new Response('<link rel="apple-touch-icon" href="/big.png">', { headers: { "content-type": "text/html" } });
+    if (u === "https://pa.example/big.png") return new Response(stream(8), { headers: { "content-type": "image/png" } });
+    if (u === "https://pb.example/") return new Response('<link rel="apple-touch-icon" href="/r.png">', { headers: { "content-type": "text/html" } });
+    if (u === "https://pb.example/r.png") return new Response(null, { status: 302, headers: { location: "/final.png" } });
+    if (u === "https://pb.example/final.png") return new Response(PNG, { headers: { "content-type": "image/png" } });
+    if (u === "https://pc.example/") throw new TypeError("boom");
+    return new Response("", { status: 404 });
+  };
+  const r = await checkAvatars(e, f, true);
+  assert.deepEqual(r.map((x) => [x.name, x.state]), [["aa", "lost"], ["bb", "first"], ["cc", "same"]]);   // cc: a temporary miss
+  assert.equal(e.DB.raw.prepare("SELECT url FROM avatar_urls WHERE name = 'bb'").get().url, "https://pb.example/final.png");
+  assert.ok(pulled <= 3, `pulled ${pulled}`);                                             // the 8 MiB icon stopped near its cap
+});
+
+await test("avatars: when the run's bytes are spent it stops; nothing more is fetched or counted against any provider", async () => {
+  const mib = 1024 * 1024;
+  const { e } = await avEnv({ aa: "https://pa.example/", bb: "https://pb.example/" });
+  const calls = [];
+  const f = async (u) => {
+    calls.push(u);
+    if (u === "https://pa.example/") return new Response([...Array(6).keys()].map((k) => `<link rel="icon" sizes="${k + 1}x${k + 1}" href="/i${k}.png">`).join(""), { headers: { "content-type": "text/html" } });
+    if (u.startsWith("https://pa.example/i")) { let n = 3; return new Response(new ReadableStream({ pull(c) { if (n-- > 0) c.enqueue(new Uint8Array(mib)); else c.close(); } }), { headers: { "content-type": "image/png" } }); }
+    return new Response("", { status: 404 });
+  };
+  const r = await checkAvatars(e, f, true);
+  assert.deepEqual(r, [{ name: "aa", state: "budget", ok: false }]);                      // 3 icons x 2 MiB read = 6 MiB: stop
+  assert.equal(calls.filter((u) => u.startsWith("https://pa.example/i")).length, 3);
+  assert.ok(!calls.some((u) => u.startsWith("https://pb.example")));
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM avatar_urls").get().n, 0);     // no failure recorded for anyone
+});
+
+await test("avatars: past the run's time limit nothing is fetched and a stored icon keeps its standing", async () => {
+  const { e } = await avEnv({ aa: "https://pa.example/" });
+  const site = { "https://pa.example/": [200, "text/html", '<link rel="apple-touch-icon" href="/a.png">'], "https://pa.example/a.png": [200, "image/png", PNG] };
+  await checkAvatars(e, pub(site), true);
+  const real = Date.now;
+  let first = true;
+  Date.now = () => { const t = real(); if (first) { first = false; return t; } return t + 60e3; };   // the clock jumps past 25 s
+  try {
+    const f = pub(site);
+    assert.deepEqual(await checkAvatars(e, f, true), [{ name: "aa", state: "budget", ok: true }]);
+    assert.equal(f.calls.length, 0);
+  } finally { Date.now = real; }
+  assert.deepEqual({ ...e.DB.raw.prepare("SELECT ok, fails FROM avatar_urls").get() }, { ok: 1, fails: 0 });
 });
 
 await test("avatars: one run spends at most 16 requests and bounded bytes, whatever pages declare", async () => {

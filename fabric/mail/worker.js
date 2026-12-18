@@ -189,7 +189,7 @@ async function persona(env, name) {
 // manifest, redirect or icon may come from. Anything else a page points at is reported for review, never fetched or
 // used (gpt review msg 78). A plain string is shorthand for a page whose own origin is the only one allowed.
 const AVATAR_PAGE_MAX = 512 * 1024, AVATAR_IMG_MAX = 1024 * 1024, AVATAR_MANIFEST_MAX = 256 * 1024;   // guesses: well above a page head, an app icon, a manifest
-const AVATAR_RUN = { requests: 16, bytes: 6 * 1024 * 1024 };   // guess: the most one daily run may spend across all agents
+const AVATAR_RUN = { requests: 16, bytes: 6 * 1024 * 1024, ms: 25000 };   // guess: the most one daily run may spend across all agents
 const AVATAR_FAILS = 3;   // guess: consecutive daily failures before an icon counts as lost (a blocked day is not a move)
 export function avatarSources(env) {
   let raw = {};
@@ -233,29 +233,32 @@ const imageMagic = (b) => b.length >= 12 && (
   (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) ||                       // GIF8
   (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50));   // RIFF..WEBP
 async function readBytes(res, max) {
-  if (!res.body) return new Uint8Array(0);
+  // returns the body (null past max) and the bytes actually consumed, which are charged even on overflow. A network chunk
+  // can overshoot max by up to one chunk before the stream is cancelled: the budget bounds reads, not exact ingress.
+  if (!res.body) return { body: new Uint8Array(0), consumed: 0 };
   const reader = res.body.getReader(), parts = []; let n = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     n += value.byteLength;
-    if (n > max) { try { await reader.cancel(); } catch { /* closed */ } return null; }
+    if (n > max) { try { await reader.cancel(); } catch { /* closed */ } return { body: null, consumed: n }; }
     parts.push(value);
   }
   const all = new Uint8Array(n); let o = 0;
   for (const p of parts) { all.set(p, o); o += p.byteLength; }
-  return all;
+  return { body: all, consumed: n };
 }
 // One GET within the run's budget: redirects followed by hand, each hop's origin checked against the allowlist.
-// Results are classes, never raw upstream text: ok, gone (404/410/not the expected kind), temp (403/429/5xx, timeout,
-// budget), offlist (a hop or target outside the allowlist; .origin says which, for review).
+// Results are classes, never raw upstream text: ok, gone (404/410/not the expected kind), temp (403/429/5xx, timeout),
+// budget (this run's requests, bytes or time are spent: stop, and count nothing against the provider), offlist (a hop or
+// target outside the allowlist; .origin says which, for review).
 async function avatarGet(fetchImpl, url, allow, max, budget) {
   for (let hop = 0; hop < 4; hop++) {
     const u = safeUrl(url);
     if (!u) return { cls: "gone", detail: "unsafe url" };
     const origin = new URL(u).origin;
     if (!allow.includes(origin)) return { cls: "offlist", origin, detail: `off-list origin ${origin}` };
-    if (budget.requests <= 0 || budget.bytes <= 0) return { cls: "temp", detail: "run budget spent" };
+    if (budget.requests <= 0 || budget.bytes <= 0 || Date.now() > budget.deadline) return { cls: "budget", detail: "run budget spent" };
     budget.requests--;
     let res;
     try { res = await fetchImpl(u, { redirect: "manual", signal: AbortSignal.timeout(10000) }); }
@@ -270,9 +273,10 @@ async function avatarGet(fetchImpl, url, allow, max, budget) {
       try { await res.body?.cancel(); } catch { /* none */ }
       return { cls: [404, 410].includes(res.status) ? "gone" : "temp", detail: `http ${res.status}` };
     }
-    const body = await readBytes(res, Math.min(max, budget.bytes));
-    if (body === null) return { cls: "gone", detail: "over size cap" };
-    budget.bytes -= body.length;
+    const cap = Math.min(max, budget.bytes);
+    const { body, consumed } = await readBytes(res, cap);
+    budget.bytes -= consumed;                                                   // charged even when the read overflowed
+    if (body === null) return cap < max ? { cls: "budget", detail: "run budget spent" } : { cls: "gone", detail: "over size cap" };
     return { cls: "ok", body, url: u };
   }
   return { cls: "gone", detail: "too many redirects" };
@@ -280,25 +284,29 @@ async function avatarGet(fetchImpl, url, allow, max, budget) {
 async function checkImage(fetchImpl, url, allow, budget) {
   const r = await avatarGet(fetchImpl, url, allow, AVATAR_IMG_MAX, budget);
   if (r.cls !== "ok") return r;
-  return imageMagic(r.body) ? { cls: "ok" } : { cls: "gone", detail: "not an image" };   // the bytes, not the header, decide
+  // the bytes, not the header, decide; the final URL after any redirect is what Discord is given
+  return imageMagic(r.body) ? { cls: "ok", url: r.url } : { cls: "gone", detail: "not an image" };
 }
-export async function discoverIcon(fetchImpl, src, budget = { ...AVATAR_RUN }) {
+export async function discoverIcon(fetchImpl, src, budget = { ...AVATAR_RUN, deadline: Date.now() + AVATAR_RUN.ms }) {
   const r = await avatarGet(fetchImpl, src.page, src.origins, AVATAR_PAGE_MAX, budget);
-  if (r.cls !== "ok") return { ...r, detail: `page: ${r.detail}` };
+  if (r.cls !== "ok") return r.cls === "budget" ? r : { ...r, detail: `page: ${r.detail}` };
   const html = new TextDecoder().decode(r.body);
   const { icons, manifests } = iconCandidates(html, r.url);
+  let offlist = null, temp = null;
   for (const m of manifests.slice(0, 1)) {
     const mr = await avatarGet(fetchImpl, m, src.origins, AVATAR_MANIFEST_MAX, budget);
+    if (mr.cls === "budget") return mr;
+    if (mr.cls === "offlist") offlist = mr.origin;                              // reported for review, not silently dropped
     if (mr.cls !== "ok") continue;
     try {
       const list = (JSON.parse(new TextDecoder().decode(mr.body)).icons || []).filter((i) => !/svg/i.test(i.type || "") && !/\.(svg|ico)(\?|$)/i.test(i.src || ""));
       for (const i of list.sort((a, b) => side(b.sizes) - side(a.sizes))) { const u = safeUrl(i.src, mr.url); if (u && !icons.includes(u)) icons.push(u); }
     } catch { /* a bad manifest adds nothing */ }
   }
-  let offlist = null, temp = null;
   for (const u of icons.slice(0, 6)) {
     const c = await checkImage(fetchImpl, u, src.origins, budget);
-    if (c.cls === "ok") return { cls: "ok", url: u };
+    if (c.cls === "ok") return { cls: "ok", url: c.url };
+    if (c.cls === "budget") return c;
     if (c.cls === "offlist") offlist ??= c.origin;
     if (c.cls === "temp") temp ??= c.detail;
   }
@@ -313,16 +321,28 @@ export async function checkAvatars(env, fetchImpl = fetch, force = false) {
   // one run a UTC day: the cron fires every 30 minutes, so the first claims the day and the rest stop here
   const day = NOW().slice(0, 10);
   if (!force && !(await env.DB.prepare("INSERT INTO avatar_runs (day, at) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING day").bind(day, NOW()).first())) return [];
-  const budget = { ...AVATAR_RUN }, out = [];
+  const budget = { ...AVATAR_RUN, deadline: Date.now() + AVATAR_RUN.ms }, out = [];
   for (const [name, src] of Object.entries(sources)) {
+    let res;
+    try { res = await checkAvatar(env, fetchImpl, name, src, budget); }
+    catch { res = { name, state: "error", ok: null }; }                          // one source's fault never stops the others
+    out.push(res);
+    if (res.state === "budget") break;                                          // spent: the rest wait for tomorrow, uncounted
+  }
+  return out;
+}
+async function checkAvatar(env, fetchImpl, name, src, budget) {
+  {
     let cur = await env.DB.prepare("SELECT * FROM avatar_urls WHERE name = ?").bind(name).first();
     if (cur && cur.source !== src.key) cur = null;                                // config changed: start over
     let url = cur?.url || null, ok = cur?.ok || 0, fails = cur?.fails || 0, detail = "ok", state;
     const c = url ? await checkImage(fetchImpl, url, src.origins, budget) : { cls: "gone", detail: "none yet" };
+    if (c.cls === "budget") return { name, state: "budget", ok: !!ok };
     if (c.cls === "ok") { fails = 0; state = ok ? "same" : `found ${url}`; ok = 1; }
     else if (c.cls === "temp") { fails++; detail = c.detail; state = fails >= AVATAR_FAILS ? "lost" : "same"; if (state === "lost") ok = 0; }
     else {                                                                         // gone, off-list or never found: read the page again
       const d = await discoverIcon(fetchImpl, src, budget);
+      if (d.cls === "budget") return { name, state: "budget", ok: !!ok };
       if (d.cls === "ok") { state = !url ? "first" : d.url === url ? `found ${url}` : `moved ${d.url}`; if (!url && !cur) state = "first"; url = d.url; ok = 1; fails = 0; }
       else if (d.cls === "offlist") { ok = 0; fails++; detail = d.detail; state = `review ${d.origin}`; }
       else if (d.cls === "temp") { fails++; detail = d.detail; state = fails >= AVATAR_FAILS ? "lost" : "same"; if (url && c.cls === "gone") ok = 0; }
@@ -340,9 +360,8 @@ export async function checkAvatars(env, fetchImpl = fetch, force = false) {
         : state.startsWith("moved ") ? `avatar for ${name}: the publisher icon moved; now using ${url}` : `avatar for ${name}: using ${url}`;
       await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: text }, fetchImpl, env, "avatar");
     }
-    out.push({ name, state, ok: !!ok });
+    return { name, state, ok: !!ok };
   }
-  return out;
 }
 async function notify(env, msg, fetchImpl = fetch, subject = "") {
   // The feed (owner 2026-12-17: "they'd just need to be able to see it all"): every public message, in full, under its
