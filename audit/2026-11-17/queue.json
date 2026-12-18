@@ -64915,6 +64915,39 @@
    },
    "work_types_key": "d0602b4daf21886e",
    "work_types_at": "2026-12-18T18:20:43Z"
+  },
+  {
+   "id": "R172",
+   "title": "Which established text-matching methods treat reworded lines as equivalent when all key tokens are present, and mark them as failures when any key token is miss",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K369",
+   "generated_at": "2026-12-18T18:29:34Z",
+   "research": {
+    "question": "Which established text-matching methods treat reworded lines as equivalent when all key tokens are present, and mark them as failures when any key token is missing?",
+    "queries": [
+     "key token presence substring match reworded text grading",
+     "case-insensitive substring matching key phrases automated assessment",
+     "accept paraphrased answer if key terms retained code grading",
+     "GitHub exact string equality versus substring match unit test grading",
+     "Stack Overflow check if string contains all keywords case insensitive"
+    ]
+   },
+   "touches": [
+    "research/cards/R172.md"
+   ],
+   "refs": [
+    "queue K369",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K369. Why: Published guidance on keyword/substring retention can justify replacing exact full-line equality with case-insensitive key-token matching in the canary-3 grader.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
