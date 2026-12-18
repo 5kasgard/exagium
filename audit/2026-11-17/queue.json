@@ -63658,7 +63658,7 @@
    "id": "K358",
    "title": "Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63690,7 +63690,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T04:10:18Z",
+     "worker": "generator-run50222431815",
+     "result": "decision model p=0.928; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K359",

@@ -104,22 +104,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K358 | B7 | experiments/fulltext_oa_reach.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K358 | B7 | experiments/fulltext_oa_reach.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K358 | B7 | experiments/fulltext_oa_reach.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K358 | B7 | experiments/fulltext_oa_reach.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -159,8 +163,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K341 | B3 | worker/test_worker.py |
 | Q101 | - | K357 | B7 | worker/test_worker.py |
 | S1-07 | B3 | K357 | B7 | worker/test_worker.py |
+| P45 | B3 | K358 | B7 | experiments/test_experiments.py |
+| K262 | B3 | K358 | B7 | experiments/test_experiments.py |
+| K265 | B3 | K358 | B7 | experiments/test_experiments.py |
+| K266 | B3 | K358 | B7 | experiments/test_experiments.py |
 | K288 | B3 | K357 | B7 | worker/test_worker.py |
 | K341 | B3 | K357 | B7 | worker/test_worker.py |
+| K356 | B3 | K358 | B7 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -177,10 +186,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K358 | B7 | 1 | minor | high | fix | Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section | Create experiments/fulltext_oa_reach.py with a PLAN string: measure how many of 10 pinned arXiv paper ids (hard-coded in the file) return a results section through the existing arXiv HTML helper in worker/fulltext.py. Call only the functions that module already exports for fetching the HTML and extracting the results section; do not call research_job.get, do not write new fetch code, and do not add a result-scoring helper that the reader would not see. run() returns a JSON-able dict {'papers': [{'id', 'html_ok', 'results_chars'}], 'reached': int, 'n': 10}. rule(result) returns 'holds' when reached >= 7, 'fails' when reached < 7 and at least one fetch succeeded, and 'invalid' when no fetch succeeded (network failure, not a result). In experiments/test_experiments.py add a test that rule() returns the three verdicts on hand-made dicts, and that run() is JSON-serialisable with the fetch function stubbed out. Run python3 -m unittest experiments/test_experiments.py. | queue P7f; worker/split.py |
 | K357 | B7 |  | minor | high | fix | Full-text helper: pure OpenAlex open-access PDF URL picker | Add to worker/fulltext.py one pure function, oa_pdf_url(work), that takes one OpenAlex work dict and returns the open-access PDF URL: work['open_access']['oa_url'] when it is a non-empty string, else work['best_oa_location']['pdf_url'] when that is a non-empty string, else None. It makes no network call and does not change the existing arXiv HTML or results-section code. In worker/test_worker.py add a unittest class FulltextPdfUrl with cases: oa_url present returns it; oa_url missing or empty but best_oa_location.pdf_url present returns that; both missing returns None; a non-dict input returns None. Run python3 -m unittest worker/test_worker.py and check that the new cases pass and nothing else changes. | queue P7f; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
@@ -327,11 +337,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K341 | B3 |  | minor | medium | fix | Canary 3: add a token-based line finder (no change to grading yet) | In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K358 | B7 | 1 | minor | high | fix | Experiment fulltext_oa_reach: how many pinned arXiv papers return a results section | Create experiments/fulltext_oa_reach.py with a PLAN string: measure how many of 10 pinned arXiv paper ids (hard-coded in the file) return a results section through the existing arXiv HTML helper in worker/fulltext.py. Call only the functions that module already exports for fetching the HTML and extracting the results section; do not call research_job.get, do not write new fetch code, and do not add a result-scoring helper that the reader would not see. run() returns a JSON-able dict {'papers': [{'id', 'html_ok', 'results_chars'}], 'reached': int, 'n': 10}. rule(result) returns 'holds' when reached >= 7, 'fails' when reached < 7 and at least one fetch succeeded, and 'invalid' when no fetch succeeded (network failure, not a result). In experiments/test_experiments.py add a test that rule() returns the three verdicts on hand-made dicts, and that run() is JSON-serialisable with the fetch function stubbed out. Run python3 -m unittest experiments/test_experiments.py. | queue P7f; worker/split.py |
 | K359 | B7 |  | minor | high | test | Run experiment fulltext_oa_reach (P7f) | Runs experiments/fulltext_oa_reach.py once K358 lands; its own rule decides. (blocked by K358) | queue K358; experiments/README.md |
 
 ## Parked (64)
