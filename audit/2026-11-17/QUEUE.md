@@ -164,6 +164,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K262 | B3 | K354 | B7 | experiments/test_experiments.py |
 | K265 | B3 | K354 | B7 | experiments/test_experiments.py |
 | K266 | B3 | K354 | B7 | experiments/test_experiments.py |
+| K354 | B7 | K356 | B3 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -180,10 +181,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K356 | B3 |  | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string stating the measure: per block of `size` proposals in run order, count valid proposals and hits, where a hit is a proposal that entered the front or beat the fixed bar as judge.py counts them. Add pure blocks(results, size=500) that returns a list of {n, valid, hits} dicts, one per block, in run order. Leave out a final partial block only if it has fewer than size proposals; otherwise keep it. Add a test in experiments/test_experiments.py with a synthetic list of 1,000 results (known valid and hit flags) that checks the per-block counts for size=500. | queue K260; worker/split.py |
 | K342 | B3 |  | minor | medium | fix | Canary 3: grade E1-E5 by key tokens, not fixed line numbers or exact strings | In worker/grade_canary3.py remove the LINES dict. In main(), locate each of E1-E5 in ORIGINAL_FILE with line_for(lines, KEY_TOKENS[item]) using the key tokens of that item's cap sentence, and fail closed (grade as not-found) if it returns None. In ok(), replace exact full-line string equality with a check that every key token is present in the current line, so a reworded line that keeps the key tokens passes and a missing token fails. In worker/test_worker.py add a test that writes a temp ORIGINAL file with the E2 line moved down by three blank lines and asserts the E2 grade is unchanged; the current fixed-line code fails this test, and the new code passes it. PREVIOUS ATTEMPT REJECTED: 6 tier runs could not judge it (no verdict from the reviewing model). Do the whole item, with a test, under 80 changed lines. | queue G20; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
@@ -330,12 +332,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K288 | B3 |  | minor | medium | fix | Digest: read moves and lease expiries from queue run records (helper and test) | In worker/digest.py, add a pure function (for example moves_from_runs(q, since)) that builds the queue-move and lease-expiry events from each queue item's structured run records (the item's runs list, filtered by filed or run time >= since), returning the same shape metrics() uses for its counts. Do not yet change metrics() or the git log call. In worker/test_worker.py, add a class in the Digest tests with a test that builds a small queue dict with two items' run records (one move, one lease expiry) and asserts moves_from_runs returns exactly those two events with the right counts, including one run before `since` that must be excluded. This test passes on the new function and no existing test changes. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue G7; worker/split.py |
 | K341 | B3 |  | minor | medium | fix | Canary 3: add a token-based line finder (no change to grading yet) | In worker/grade_canary3.py add a pure function line_for(lines, tokens) that returns the 1-based number of the first line containing every token in `tokens` (case-insensitive substring match), or None if no line matches. Leave LINES, main() and ok() unchanged. In worker/test_worker.py add a unittest class Canary3LineFor that imports grade_canary3 and checks: (1) on a 3-line fixture where the target line is line 2, line_for returns 2; (2) when the tokens appear on no line, it returns None; (3) a line with only some of the tokens does not match. This test fails on the current code because line_for does not exist yet. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K356 | B3 |  | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string stating the measure: per block of `size` proposals in run order, count valid proposals and hits, where a hit is a proposal that entered the front or beat the fixed bar as judge.py counts them. Add pure blocks(results, size=500) that returns a list of {n, valid, hits} dicts, one per block, in run order. Leave out a final partial block only if it has fewer than size proposals; otherwise keep it. Add a test in experiments/test_experiments.py with a synthetic list of 1,000 results (known valid and hit flags) that checks the per-block counts for size=500. | queue K260; worker/split.py |
 
 ## Parked (64)
 
