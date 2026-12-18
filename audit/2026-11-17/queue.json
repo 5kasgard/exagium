@@ -63856,7 +63856,7 @@
    "id": "K360",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T04:31:21Z",
@@ -63928,6 +63928,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50227479119",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50227479119",
+     "edits": 0,
+     "why": [
+      "reviewer: reject: blocks() uses a non‑existent \"beats_bar\" key instead of the key judge writes for beaten bars and adds unrelated I/O code beyond the required PLAN and pure blocks function"
+     ],
+     "worker": "worker-50227479119",
+     "at": "2026-12-18T04:59:55Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -63936,10 +63951,7 @@
     "experiment": 0.595
    },
    "work_types_key": "681ae1bf411020cd",
-   "work_types_at": "2026-12-18T04:31:34Z",
-   "claimed_by": "worker-50227479119",
-   "claimed_at": "2026-12-18T04:49:36Z",
-   "lease_until": "2026-12-18T06:49:36Z"
+   "work_types_at": "2026-12-18T04:31:34Z"
   },
   {
    "id": "K361",
