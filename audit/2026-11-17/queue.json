@@ -65534,7 +65534,7 @@
    "id": "K371",
    "title": "Create experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and a stub run() and rule()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65565,7 +65565,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-18T22:30:16Z",
+     "worker": "generator-run50401760789",
+     "result": "decision model p=0.564; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K372",
