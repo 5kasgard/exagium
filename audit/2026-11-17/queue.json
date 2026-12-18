@@ -64136,7 +64136,7 @@
    "id": "K362",
    "title": "Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T09:35:59Z",
@@ -64157,7 +64157,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -64199,6 +64199,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T12:38:38Z",
+     "worker": "tier-claude-haiku-5-5-run50296833059",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {

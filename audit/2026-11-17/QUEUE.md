@@ -177,9 +177,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K362 | B3 |  | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue K260; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -300,7 +302,7 @@ No open item has a job a worker can claim.
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (9)
+## Escalated (a check failed; the next tier takes it) (8)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -309,7 +311,6 @@ No open item has a job a worker can claim.
 | K311 | B3 |  | minor | high | test | Run experiment aim_kinds (P42) | Runs experiments/aim_kinds.py once K310 lands; its own rule decides. | queue K310; experiments/README.md |
 | K313 | B3 |  | minor | high | test | Run experiment aim_scores (P42) | Runs experiments/aim_scores.py once K312 lands; its own rule decides. | queue K312; experiments/README.md |
 | K346 | B3 |  | minor | high | test | Run experiment p20e_lanes_test (P20e) | Runs experiments/p20e_lanes_test.py once K345 lands; its own rule decides. | queue K345; experiments/README.md |
-| K362 | B3 |  | minor | high | fix | Add experiments/proposer_stall.py with PLAN and pure blocks(results, size=500) | Create experiments/proposer_stall.py (under 80 lines) with a PLAN string saying the experiment measures front hits and validity over the proposer's scored results in blocks of 500, in run order, and the rule. Add pure blocks(results, size=500) that splits results (dicts with a valid flag and a hit flag as judge.py counts them: entered the front or beat the fixed bar) into consecutive blocks and returns a list of {n, valid, hits} per block. Add a test in experiments/test_experiments.py with a synthetic list of 1,200 results (valid every 2nd, hit at indices 0 and 700) that checks the block count (3), n per block (500, 500, 200), and the valid and hits totals per block. | queue K260; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 | R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
