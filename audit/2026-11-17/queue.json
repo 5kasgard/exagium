@@ -59786,7 +59786,7 @@
    "id": "K322",
    "title": "code_reviewer chain: Step 5 first, Kimi K3.1 Pro second, current models after",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-17T00:25:12Z",
@@ -59913,6 +59913,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-18T18:15:31Z",
+     "worker": "tier-claude-haiku-5-5-run50358224160",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #633 not merged: files a person merges, or not the item's own: router/slots.py, router/test_router.py; model: The diff changes only the code_reviewer chain in slots.py to lead with nvidia stepfun-ai/step-5-preview and nvidia moonshotai/kimi-k3.1-pro, leaves the coder chain and other entries untouched, and adds a test asserting the leads, family difference, and remaining fillers with no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
