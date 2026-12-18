@@ -63227,7 +63227,7 @@
    "id": "K354",
    "title": "Experiment fulltext_reach: how many pinned arXiv papers return a results section",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-17T22:58:58Z",
@@ -63249,7 +63249,7 @@
     "experiments/fulltext_reach.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/fulltext_reach.py (under 80 lines) with a PLAN docstring: on a pinned list of 10 arXiv IDs (hard-coded in the file), fetch each arXiv HTML page directly with urllib (not research_job.get), pass the HTML to the results-section extractor in worker/fulltext.py, and count papers that yield a non-empty results section. run() returns {'n': 10, 'with_results': k, 'ids': {id: bool}}, with no network calls skipped silently (a fetch error counts as no results and is recorded). rule(result) returns 'holds' when with_results >= 6, 'fails' when it is below 6, and 'invalid' when n is not 10 or any id is missing from the result. Add a test to experiments/test_experiments.py that calls rule() on two hand-made results (7 of 10 holds, 3 of 10 fails) and on a malformed one (invalid), with no network. Do not call results_text with a hand-picked limit; use the extractor's default.",
+   "next": "Create experiments/fulltext_reach.py (under 80 lines) with a PLAN docstring: on a pinned list of 10 arXiv IDs (hard-coded in the file), fetch each arXiv HTML page directly with urllib (not research_job.get), pass the HTML to the results-section extractor in worker/fulltext.py, and count papers that yield a non-empty results section. run() returns {'n': 10, 'with_results': k, 'ids': {id: bool}}, with no network calls skipped silently (a fetch error counts as no results and is recorded). rule(result) returns 'holds' when with_results >= 6, 'fails' when it is below 6, and 'invalid' when n is not 10 or any id is missing from the result. Add a test to experiments/test_experiments.py that calls rule() on two hand-made results (7 of 10 holds, 3 of 10 fails) and on a malformed one (invalid), with no network. Do not call results_text with a hand-picked limit; use the extractor's default. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue P7f",
     "worker/split.py"
@@ -63291,6 +63291,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-18T00:32:20Z",
+     "worker": "tier-claude-haiku-5-5-run50193055388",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
