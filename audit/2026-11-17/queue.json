@@ -63613,7 +63613,7 @@
    "id": "K357",
    "title": "Full-text helper: pure OpenAlex open-access PDF URL picker",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T04:10:14Z",
@@ -63642,7 +63642,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-18T04:10:16Z",
+     "worker": "generator-run50222431815",
+     "result": "decision model p=0.959; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K358",
