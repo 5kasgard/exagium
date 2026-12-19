@@ -1,0 +1,15 @@
+FAILED: prop-50430253132-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 187, in <module>
+    main()
+  File "/w/train.py", line 163, in main
+    model, acc = train_model(X_tr_n, y_tr, X_val_n, y_val, F, K, lr, l2, rng)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 132, in train_model
+    grads = model.backward(dlogits, pool, relu, col, xb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 88, in backward
+    drelu *= (relu > 0)                       # ReLU mask
+    ^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (64,1,8) doesn't match the broadcast shape (64,64,8)
+
