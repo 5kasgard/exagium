@@ -1,0 +1,9 @@
+FAILED: prop-50483382767-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 120, in main
+    grad_conv_w[c] += (grad_relu[:, i, c, None] * x_pad[:, i:i+KERNEL]).sum(axis=0)
+                                                  ^^^^^
+NameError: name 'x_pad' is not defined
+

@@ -1,0 +1,15 @@
+FAILED: prop-50483382767-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 135, in <module>
+    main()
+  File "/w/train.py", line 112, in main
+    params = train_one_epoch(params, state, train_X, train_y, rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 74, in train_one_epoch
+    grads = loss_and_grad(params, xb, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 50, in loss_and_grad
+    dpool = dlogits @ fc_W.T
+                      ^^^^
+NameError: name 'fc_W' is not defined. Did you mean: 'dfc_W'?
+
