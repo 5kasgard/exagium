@@ -1924,5 +1924,26 @@ class TestP20eLanes(unittest.TestCase):
         self.assertEqual(P.rule(res(base, [day(10, 10)] * 2))["verdict"], "fails")
 
 
+class TestFulltextReach(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import fulltext_reach as FR
+        def fake(hits):
+            return {"papers": [{"id": i, "http_status": 200, "results_chars": 900 if k < hits else 0}
+                               for k, i in enumerate(FR.IDS)]}
+        called = []
+        real = FR.run
+        FR.run = lambda: called.append(1)
+        try:
+            six = FR.rule(fake(6))
+            five = FR.rule(fake(5))
+        finally:
+            FR.run = real
+        self.assertEqual(six["verdict"], "holds")
+        self.assertEqual(five["verdict"], "fails")
+        self.assertEqual(called, [])
+        dead = {"papers": [{"id": i, "http_status": None, "results_chars": 0} for i in FR.IDS]}
+        self.assertEqual(FR.rule(dead)["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
