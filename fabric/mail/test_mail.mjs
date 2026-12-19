@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -550,7 +550,7 @@ await test("events: subscribe verifies once per id and secret, rate-limits verif
   assert.equal(e.DB.raw.prepare("SELECT active FROM event_subs WHERE id = ?").get(ok.id).active, 0);   // superseded
   const lim = await h.rpc(gp, "events/subscribe", SUB("https://chatgpt.example/cb/9"));
   assert.equal(lim.error.data.reason, "rate_limited"); assert.equal(h.calls.length, 1);
-  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: "https://chatgpt.example/cb/8" } })).result, {});
+  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: "https://chatgpt.example/cb/8" } })).result, { resultType: "complete" });
   const row = e.DB.raw.prepare("SELECT active, secret FROM event_subs WHERE id = ?").get(fifth.id);
   assert.equal(row.active, 0); assert.equal(row.secret, "");
 });
@@ -719,7 +719,7 @@ await test("events: revoking an origin stops a stored subscription: nothing sent
   assert.equal(h.calls.filter((c) => c.body.eventId).length, 0);
   const t = await evEnv(); let k = chatgpt(t.e); const s2 = (await k.rpc(t.gp, "events/subscribe", SUB())).result;
   t.e.EVENTS_CALLBACK_ORIGINS = "";
-  assert.deepEqual((await k.rpc(t.gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: SUB().delivery.url } })).result, {});
+  assert.deepEqual((await k.rpc(t.gp, "events/unsubscribe", { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: SUB().delivery.url } })).result, { resultType: "complete" });
   assert.equal(t.e.DB.raw.prepare("SELECT active FROM event_subs WHERE id = ?").get(s2.id).active, 0);
   assert.ok(s.id);
 });
@@ -1088,6 +1088,15 @@ await test("avatars: one run spends at most 16 requests and bounded bytes, whate
   const big = new Uint8Array(2 * 1024 * 1024);
   const g = pub({ "https://pub.example/": [200, "text/html", big] });
   assert.equal((await discoverIcon(g, { page: "https://pub.example/", origins: ["https://pub.example"] })).detail, "page: over size cap");
+});
+
+await test("mcp: every result carries resultType (MCP 2026-07-28, which server/discover advertises)", async () => {
+  const e = env(); const cc = await mint(e, "claude");
+  for (const [method, params] of [["initialize", {}], ["ping", {}], ["server/discover", {}], ["tools/list", {}], ["tools/call", { name: "whoami", arguments: {} }]]) {
+    const r = await mcp(e, "claude", { jsonrpc: "2.0", id: 1, method, params }, fetchStub);
+    assert.equal(r.result.resultType, "complete", method);
+  }
+  assert.ok(cc);
 });
 
 console.log(`${n} tests passed`);

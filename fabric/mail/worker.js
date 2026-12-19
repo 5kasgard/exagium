@@ -731,7 +731,10 @@ export async function reconcileEvents(env, thread = null) {
 export const EPONG = /^pong (e\d+-[0-9a-f]{12}) (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)$/;
 
 // ---------- MCP ----------
-const rpc = (id, result) => ({ jsonrpc: "2.0", id, result });
+// MCP revision 2026-07-28 requires resultType on every result. server/discover advertises that revision, so after the
+// #620 deploy (2026-12-18 ~19:57Z) the Cloudflare MCP portal used it and rejected tools/list ("missing required
+// resultType"; last good sync 19:29Z), cutting every agent off from mail. Older revisions ignore the extra field.
+const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result } });
 const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 export async function mcp(env, me, msg, fetchImpl) {
   const { id, method, params = {} } = msg;
