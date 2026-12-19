@@ -74,12 +74,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P20c | B3 | Q98 | - | worker/split.py |
 | P20c | B3 | Q99 | - | worker/code_job.py, worker/tier.py |
 | P20c | B3 | Q101 | - | worker/dispatch_experiments.py, worker/gpu_route.py, worker/test_worker.py |
+| P20c | B3 | K378 | B7 | worker/citations.py, worker/test_worker.py |
 | P20d | B3 | P33 | - | worker/ledger.py |
 | P20d | B3 | P38 | - | worker/generate.py, worker/queue_ops.py, worker/split.py |
 | P20d | B3 | Q86 | None | worker/backlog.py, worker/test_transitions.py, worker/transitions.py |
 | P20d | B3 | Q98 | - | worker/split.py |
 | P20d | B3 | Q99 | - | worker/code_job.py, worker/tier.py |
 | P20d | B3 | Q101 | - | worker/dispatch_experiments.py, worker/gpu_route.py, worker/test_worker.py |
+| P20d | B3 | K378 | B7 | worker/citations.py, worker/test_worker.py |
 | P20e | B3 | P33 | - | .github/workflows/worker.yml, router/engines.py, worker/ledger.py |
 | P20e | B3 | P38 | - | .github/workflows/worker.yml |
 | P21 | B9 | Q86 | None | audit/2026-11-17/queue.json |
@@ -155,6 +157,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | S1-07 | B3 | worker/test_worker.py |
 | Q101 | - | K369 | B3 | worker/test_worker.py |
 | Q101 | - | K375 | B3 | worker/test_worker.py |
+| Q101 | - | K378 | B7 | worker/test_worker.py |
+| S1-07 | B3 | K378 | B7 | worker/test_worker.py |
+| K369 | B3 | K378 | B7 | worker/test_worker.py |
+| K375 | B3 | K378 | B7 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -171,9 +177,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K378 | B7 |  | minor | high | fix | Citation following: pure picker of cited works from an OpenAlex record | Create worker/citations.py (under 80 lines) with a pure function follow_ids(work, limit) that returns up to `limit` OpenAlex work IDs from the record's referenced_works, in record order, skipping IDs already in the pool and non-string entries. It does no network calls; research_job will call it in a later sub-item. Test in worker/test_worker.py: a record with 5 referenced_works and an already-seen ID returns the first limit unseen IDs in order, and an empty or malformed record returns []. | queue P7f; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -315,12 +323,6 @@ No open item has a job a worker can claim.
 | K369 | B3 |  | minor | medium | fix | Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality | In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. | queue G20; worker/split.py |
 | K375 | B3 |  | minor | medium | fix | F076: fix the monitor so the offline test passes | Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue Q63; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K378 | B7 |  | minor | high | fix | Citation following: pure picker of cited works from an OpenAlex record | Create worker/citations.py (under 80 lines) with a pure function follow_ids(work, limit) that returns up to `limit` OpenAlex work IDs from the record's referenced_works, in record order, skipping IDs already in the pool and non-string entries. It does no network calls; research_job will call it in a later sub-item. Test in worker/test_worker.py: a record with 5 referenced_works and an already-seen ID returns the first limit unseen IDs in order, and an empty or malformed record returns []. | queue P7f; worker/split.py |
 
 ## Parked (62)
 

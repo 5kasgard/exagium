@@ -66246,7 +66246,7 @@
    "id": "K378",
    "title": "Citation following: pure picker of cited works from an OpenAlex record",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-19T05:33:51Z",
@@ -66278,7 +66278,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B7"
+   "batch": "B7",
+   "runs": [
+    {
+     "at": "2026-12-19T05:33:53Z",
+     "worker": "generator-run50449371632",
+     "result": "decision model p=0.882; controls 0.994/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
