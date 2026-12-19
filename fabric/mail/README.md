@@ -136,3 +136,8 @@ allowlisted method (else `other`), an allowlisted `MCP-Protocol-Version` (else `
 `notify`, a JSON-RPC error code, `401`, `400`). It never holds the token, URL, headers, params, body or callback data.
 It keeps the last 500 rows and at most 7 days, and a logging fault never fails a request. Read it with
 `SELECT * FROM rpc_log ORDER BY id DESC LIMIT 50`; remove the var and redeploy to stop it.
+While it is on, an event refusal (`-32015`) also writes one `rpc_refusal` row: minute, agent, method, the fixed reason
+(`origin_not_allowed`, `invalid_url`, `rate_limited`, `timeout`, `unreachable`, `challenge_failed`, `stale_refresh`,
+`http_NNN`) and, for `origin_not_allowed` only, the callback origin as scheme + host. Never a path, query, port, token or
+secret. This is how the owner learns the exact origin to approve in `EVENTS_CALLBACK_ORIGINS`; nothing is approved
+automatically. At most 50 rows, none older than 7 days.

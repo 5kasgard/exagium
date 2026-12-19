@@ -114,8 +114,23 @@ const RPC_METHODS = new Set(["initialize", "notifications/initialized", "server/
   "events/list", "events/subscribe", "events/unsubscribe", "resources/list", "prompts/list"]);
 const RPC_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28"]);
 const RPC_KEEP = 500, RPC_DAYS = 7;
-export async function rpcLog(env, { agent, door, auth, method, version, status }) {
+const REFUSALS = new Set(["origin_not_allowed", "invalid_url", "rate_limited", "timeout", "unreachable", "challenge_failed", "stale_refresh"]);
+const ORIGIN_RE = /^https:\/\/[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/, REFUSAL_KEEP = 50;
+export async function rpcLog(env, { agent, door, auth, method, version, status, refusal }) {
   if (env.RPC_LOG !== "on") return;
+  try {
+    // a -32015 refusal also records its fixed reason and, for origin_not_allowed only, the normalized callback origin
+    // (scheme + host; no path, query, port, token or secret) so the owner can approve an exact origin (gpt #131)
+    const why = refusal && typeof refusal.reason === "string" ? refusal.reason : null;
+    if (String(status) === "-32015" && (REFUSALS.has(why) || /^http_\d{3}$/.test(why || ""))) {
+      const origin = why === "origin_not_allowed" && typeof refusal.origin === "string" && ORIGIN_RE.test(refusal.origin) ? refusal.origin : "-";
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS rpc_refusal (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, agent TEXT NOT NULL, method TEXT NOT NULL, reason TEXT NOT NULL, origin TEXT NOT NULL)").run();
+      await env.DB.prepare("INSERT INTO rpc_refusal (at, agent, method, reason, origin) VALUES (?, ?, ?, ?, ?)")
+        .bind(NOW().slice(0, 16) + "Z", agent && NAME.test(agent) ? agent : "-", RPC_METHODS.has(method) ? method : "other", why, origin).run();
+      await env.DB.prepare("DELETE FROM rpc_refusal WHERE id <= (SELECT MAX(id) - ? FROM rpc_refusal) OR at < ?")
+        .bind(REFUSAL_KEEP, new Date(Date.now() - RPC_DAYS * 86400e3).toISOString().slice(0, 16) + "Z").run();
+    }
+  } catch { /* a diagnostic never fails a request */ }
   try {
     const m = method == null ? "-" : RPC_METHODS.has(method) ? method : "other";
     const v = version == null ? "-" : RPC_VERSIONS.has(version) ? version : "other";
@@ -1084,7 +1099,7 @@ export async function route(request, env, fetchImpl = fetch) {
       const out = [];
       for (const m of Array.isArray(body) ? body : [body]) {
         const r = await mcp(env, me, m, fetchImpl); if (r) out.push(r);
-        await rpcLog(env, { ...where, agent: me, method: m?.method, status: r?.error ? String(r.error.code) : r ? "ok" : "notify" });
+        await rpcLog(env, { ...where, agent: me, method: m?.method, status: r?.error ? String(r.error.code) : r ? "ok" : "notify", refusal: r?.error?.data });
       }
       if (!out.length) return new Response(null, { status: 202 });
       return json(Array.isArray(body) ? out : out[0]);

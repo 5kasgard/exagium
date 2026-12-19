@@ -1195,4 +1195,39 @@ await test("rpc log: off by default; when on, fixed-vocabulary rows only (method
   assert.equal(res.status, 200);
 });
 
+await test("rpc refusal: while the log is on, an event refusal records its reason and only the callback origin", async () => {
+  const call = (e, tok, msg) => route(new Request(`https://mail.example/mcp/${tok}`, {
+    method: "POST", headers: { "content-type": "application/json", "mcp-protocol-version": "2025-11-25" }, body: JSON.stringify(msg) }), e, fetchStub);
+  const ref = (e) => { try { return e.DB.raw.prepare("SELECT agent, method, reason, origin FROM rpc_refusal ORDER BY id").all().map((r) => ({ ...r })); } catch { return []; } };
+  const { e, gp } = await evEnv();
+  const leaky = "https://hooks.openai.example/cb/secret-path?t=tok123#frag";
+  await call(e, gp, { jsonrpc: "2.0", id: 1, method: "events/subscribe", params: SUB(leaky) });
+  assert.deepEqual(ref(e), []);                                                           // off unless RPC_LOG = "on"
+  e.RPC_LOG = "on";
+  const r = await (await call(e, gp, { jsonrpc: "2.0", id: 2, method: "events/subscribe", params: SUB(leaky) })).json();
+  assert.equal(r.error.code, -32015);
+  await call(e, gp, { jsonrpc: "2.0", id: 3, method: "events/subscribe", params: SUB("http://plain.example/cb?k=v") });
+  await call(e, gp, { jsonrpc: "2.0", id: 4, method: "events/subscribe", params: SUB("https://HOOKS.Openai.Example:443/x") });
+  await call(e, gp, { jsonrpc: "2.0", id: 5, method: "tools/list" });                    // not a refusal: no row
+  assert.deepEqual(ref(e), [
+    { agent: "gpt", method: "events/subscribe", reason: "origin_not_allowed", origin: "https://hooks.openai.example" },
+    { agent: "gpt", method: "events/subscribe", reason: "invalid_url", origin: "-" },
+    { agent: "gpt", method: "events/subscribe", reason: "origin_not_allowed", origin: "https://hooks.openai.example" }]);
+  const dump = JSON.stringify(e.DB.raw.prepare("SELECT * FROM rpc_refusal").all());
+  for (const leak of [gp, "secret-path", "tok123", "frag", "whsec_", "k=v", "plain.example", ":443"]) assert.ok(!dump.includes(leak), leak);
+  assert.equal(e.EVENTS_CALLBACK_ORIGINS, "https://chatgpt.example");                    // nothing approved by logging it
+  for (let i = 0; i < 60; i++) await rpcLog(e, { agent: "gpt", method: "events/subscribe", status: "-32015", refusal: { reason: "timeout" } });
+  assert.ok(ref(e).length <= 50);
+  await rpcLog(e, { agent: "gpt", method: "events/subscribe", status: "-32015", refusal: { reason: "free text " + gp } });
+  await rpcLog(e, { agent: "gpt", method: "events/subscribe", status: "-32015", refusal: { reason: "origin_not_allowed", origin: "https://a.example/path" } });
+  await rpcLog(e, { agent: "gpt", method: "events/subscribe", status: "-32015", refusal: { reason: "timeout", origin: "https://b.example" } });
+  assert.equal(ref(e).at(-1).origin, "-");                                                // an origin is kept for origin_not_allowed only
+  const d2 = JSON.stringify(e.DB.raw.prepare("SELECT * FROM rpc_refusal").all());
+  assert.ok(!d2.includes(gp) && !d2.includes("/path"));                                   // unknown reasons dropped; bad origins become "-"
+  const real = e.DB.prepare.bind(e.DB);
+  e.DB.prepare = (q) => { if (/rpc_refusal/.test(q)) throw new Error("D1 down"); return real(q); };
+  assert.equal((await call(e, gp, { jsonrpc: "2.0", id: 6, method: "events/subscribe", params: SUB(leaky) })).status, 200);
+  assert.ok(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM rpc_log").get().n > 0);            // rpc_log still written
+});
+
 console.log(`${n} tests passed`);
