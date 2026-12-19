@@ -66992,7 +66992,7 @@
    "id": "R177",
    "title": "What published synthetic datasets and test-oracle patterns validate deterministic rule-induction classifiers that add rules only while training accuracy rises, ",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K385",
    "generated_at": "2026-12-19T19:06:46Z",
@@ -67028,6 +67028,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-19T19:18:06Z",
+     "worker": "drain-script-run50528721369",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.444; controls 0.972/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
