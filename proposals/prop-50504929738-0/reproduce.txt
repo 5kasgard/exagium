@@ -1,0 +1,9 @@
+FAILED: prop-50504929738-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 190, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    scale = math.sqrt(6.0 / kernel)
+                            ^^^^^^
+NameError: name 'kernel' is not defined
+
