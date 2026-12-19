@@ -67180,6 +67180,38 @@
    },
    "work_types_key": "8f72c88690100ac7",
    "work_types_at": "2026-12-19T21:36:00Z"
+  },
+  {
+   "id": "R178",
+   "title": "What statistical tests and effect-size criteria are widely accepted for declaring a performance difference between two code versions a significant regression ra",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K387",
+   "generated_at": "2026-12-19T23:55:58Z",
+   "research": {
+    "question": "What statistical tests and effect-size criteria are widely accepted for declaring a performance difference between two code versions a significant regression rather than measurement noise?",
+    "queries": [
+     "statistical significance testing performance benchmark regression",
+     "paired t-test Wilcoxon performance comparison benchmarks",
+     "effect size threshold performance regression detection",
+     "best practices microbenchmarking statistical noise Python"
+    ]
+   },
+   "touches": [
+    "research/cards/R178.md"
+   ],
+   "refs": [
+    "queue K387",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K387. Why: Its findings will directly shape the accept/reject rule perf_xcheck.py applies when comparing baseline and experimental measurements after K386 lands.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
