@@ -1,0 +1,13 @@
+{
+ "name": "fulltext_reach",
+ "plan": "For 8 well-known arXiv papers with results tables (1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980), fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section from it. Rule, fixed before the run: holds if at least 6 of 8 return one; fails if fewer than 6; invalid if the network is unreachable for all 8.",
+ "file": "experiments/fulltext_reach.py",
+ "file_commit": "45b4c93b1e3644024b6956b1442c7367a0700576 2026-12-19T05:02:23Z",
+ "content_sha256": "a5a850519969e2e2778a3879d5403a85a161c9718e1e1f717255d49fcaac5809",
+ "started": "2026-12-19T05:22:40Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "7 of 8 papers return a results section (need 6)"
+ },
+ "finished": "2026-12-19T05:22:41Z"
+}
