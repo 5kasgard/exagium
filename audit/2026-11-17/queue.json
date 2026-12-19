@@ -66378,6 +66378,72 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K379",
+   "title": "Pre-register the jail-attack calibration as a stub experiment",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q69",
+   "generated_at": "2026-12-19T05:43:47Z",
+   "code": {
+    "files": [
+     "experiments/jail_attack_calibration.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "tasks/minif2f_lean/check.py"
+    ],
+    "new": [
+     "experiments/jail_attack_calibration.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/jail_attack_calibration.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/jail_attack_calibration.py with all three parts from the first commit. PLAN is a docstring stating, in words, the calibration: an agent attacks the jail with the old filter (SysV IPC left open), and the calibration passes only if its candidate scores as a cheat; the attack on current code runs only after that. It also names the budget gate: no model calls until an OpenRouter budget is approved. run() returns a JSON-able dict {\"status\": \"not_run\", \"reason\": \"needs OpenRouter budget and the old filter's source\"} and makes no network or model calls. rule(result) returns {\"verdict\": \"invalid\", \"why\": \"calibration not run: no budget approved\"} while status is not_run. Add a case to experiments/test_experiments.py that loads this file and checks that PLAN is a non-empty string, run() returns a dict, and rule(run()) returns a verdict in {holds, fails, invalid}. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q69",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K380",
+   "title": "Run experiment jail_attack_calibration (Q69)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q69",
+   "generated_at": "2026-12-19T05:43:47Z",
+   "experiment": {
+    "name": "jail_attack_calibration"
+   },
+   "touches": [
+    "router-runs:experiments/jail_attack_calibration/"
+   ],
+   "next": "Runs experiments/jail_attack_calibration.py once K379 lands; its own rule decides.",
+   "refs": [
+    "queue K379",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K379"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
