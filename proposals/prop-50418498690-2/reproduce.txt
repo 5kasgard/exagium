@@ -1,0 +1,12 @@
+FAILED: prop-50418498690-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 200, in <module>
+    main()
+  File "/w/train.py", line 154, in main
+    best_params, best_epochs = train_loop(Xn, y, 0.2, rng)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 114, in train_loop
+    g_h[h == 0] = 0.0  # ReLU grad
+    ~~~^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+
