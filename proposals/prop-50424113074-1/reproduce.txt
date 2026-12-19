@@ -1,0 +1,15 @@
+FAILED: prop-50424113074-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 177, in <module>
+    main()
+  File "/w/train.py", line 159, in main
+    conv_w, conv_b, lin_w, lin_b = train_split(X_tr, y_tr, mean, std, lr, EPOCHS_TUNE, rng)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 114, in train_split
+    logits, pool_out, relu_out, conv_out, x_norm = forward(xb, mean, std, conv_w, conv_b, lin_w, lin_b)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 53, in forward
+    conv_out[:, p, c] = x[:, p:p + KERNEL] @ w + conv_b[c]
+    ~~~~~~~~^^^^^^^^^
+ValueError: could not broadcast input array from shape (64,3) into shape (64,)
+
