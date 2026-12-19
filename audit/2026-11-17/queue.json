@@ -66335,6 +66335,39 @@
    },
    "work_types_key": "5dc0e6da9fe58d86",
    "work_types_at": "2026-12-19T05:34:02Z"
+  },
+  {
+   "id": "R175",
+   "title": "Under what published network or protocol conditions should a blockchain block proposer intentionally stall block proposal, and what thresholds govern that decis",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K377",
+   "generated_at": "2026-12-19T05:43:26Z",
+   "research": {
+    "question": "Under what published network or protocol conditions should a blockchain block proposer intentionally stall block proposal, and what thresholds govern that decision?",
+    "queries": [
+     "block proposer stall condition proof of stake",
+     "proposer delay threshold consensus safety liveness",
+     "Ethereum proposer builder stall rule",
+     "consensus protocol proposer timeout stall",
+     "when should a proposer delay block proposal"
+    ]
+   },
+   "touches": [
+    "research/cards/R175.md"
+   ],
+   "refs": [
+    "queue K377",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K377. Why: The results will provide evidence-based triggers and safe thresholds that the experiment's own decision rule should check before running proposer_stall.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
