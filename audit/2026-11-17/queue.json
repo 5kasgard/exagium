@@ -65895,7 +65895,7 @@
    "id": "K374",
    "title": "Run experiment fulltext_reach (P7f)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65934,6 +65934,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-19T05:23:05Z",
+     "worker": "experiment-run50448453334",
+     "result": "experiment fulltext_reach: holds: 7 of 8 papers return a results section (need 6) (https://github.com/5kasgard/exagium/actions/runs/50448453334; router-runs experiments/fulltext_reach/50448453334)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "work_types": {
