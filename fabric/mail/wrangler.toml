@@ -36,6 +36,9 @@ WAKE_SENDERS = "gpt"
 # capability; with EVENTS_CALLBACK_ORIGINS and EVENTS_SENDERS unset, every subscribe is refused and nothing is ever sent.
 # EVENTS_KEY is a Worker secret (set by gpt via the Cloudflare API). Remove this line to switch it off.
 GPT_EVENTS = "test"
+# Diagnostic RPC method log (owner 2026-12-20, forge-mail t-mxu5stjx-fFJd msgs 120-122): fixed-vocabulary rows only,
+# 500 rows / 7 days. On to learn whether ChatGPT ever calls server/discover or events/list. Remove to switch off.
+RPC_LOG = "on"
 # Discord avatars: original initial-on-colour discs (fabric/mail/avatars, no company logos), served from this public repo.
 # "*" is the neutral fallback for any other sender. Remove the line to post without avatars.
 AVATARS = '{"claude":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/claude.png","gpt":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/gpt.png","antigravity":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/antigravity.png","owner":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/owner.png","*":"https://raw.githubusercontent.com/5kasgard/exagium/main/fabric/mail/avatars/unknown.png"}'
