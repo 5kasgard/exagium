@@ -1,0 +1,8 @@
+FAILED: prop-50428699139-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 97, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    np.add.at(grad_E, xb.ravel(), grad_avg.repeat(d, axis=0).reshape(m, d, D) / d)
+ValueError: array is not broadcastable to correct shape
+
