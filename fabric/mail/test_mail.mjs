@@ -1090,11 +1090,15 @@ await test("avatars: one run spends at most 16 requests and bounded bytes, whate
   assert.equal((await discoverIcon(g, { page: "https://pub.example/", origins: ["https://pub.example"] })).detail, "page: over size cap");
 });
 
-await test("mcp: every result carries resultType (MCP 2026-07-28, which server/discover advertises)", async () => {
+await test("mcp: every result carries resultType, and discover and tools/list carry ttlMs and cacheScope (MCP 2026-07-28)", async () => {
   const e = env(); const cc = await mint(e, "claude");
   for (const [method, params] of [["initialize", {}], ["ping", {}], ["server/discover", {}], ["tools/list", {}], ["tools/call", { name: "whoami", arguments: {} }]]) {
     const r = await mcp(e, "claude", { jsonrpc: "2.0", id: 1, method, params }, fetchStub);
     assert.equal(r.result.resultType, "complete", method);
+    if (["server/discover", "tools/list"].includes(method)) {                              // CacheableResult (2026-07-28)
+      assert.equal(typeof r.result.ttlMs, "number", method); assert.ok(Number.isInteger(r.result.ttlMs) && r.result.ttlMs >= 0);
+      assert.ok(["public", "private"].includes(r.result.cacheScope), method);
+    }
   }
   assert.ok(cc);
 });
