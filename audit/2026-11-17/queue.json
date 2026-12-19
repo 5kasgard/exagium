@@ -66090,7 +66090,7 @@
    "id": "K376",
    "title": "Add experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and stub run() and rule()",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-19T02:01:25Z",
@@ -66189,6 +66189,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-19T05:42:44Z",
+     "worker": "tier-claude-haiku-5-5-run50450235648",
+     "result": "tier (claude-haiku-5-5): PR #647 merged; model: The change adds PLAN, pure blocks, run and a stub rule as specified, with no network, secrets, deletion, subprocess or eval; the test's expected block counts (300/100, 250/50, 100/10) match its record construction, and the total is well under 80 lines.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
