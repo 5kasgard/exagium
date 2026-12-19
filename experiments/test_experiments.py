@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
+import proposer_stall  # noqa: E402
 
 
 class Contract(unittest.TestCase):
@@ -15,6 +16,29 @@ class Contract(unittest.TestCase):
                 continue
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
+
+    def test_proposer_stall_blocks(self):
+        # 1200 records: two full blocks of 500, one partial of 200
+        records = []
+        for i in range(1200):
+            # First 500: 300 valid, 100 hits
+            # Second 500: 250 valid, 50 hits
+            # Last 200: 100 valid, 10 hits
+            if i < 500:
+                valid = i < 300
+                hit = i < 100
+            elif i < 1000:
+                valid = i < 750
+                hit = i < 550
+            else:
+                valid = i < 1100
+                hit = i < 1010
+            records.append({"valid": valid, "hit": hit})
+        b = proposer_stall.blocks(records, 500)
+        self.assertEqual(len(b), 3)
+        self.assertEqual(b[0], {"n": 500, "valid": 300, "hits": 100})
+        self.assertEqual(b[1], {"n": 500, "valid": 250, "hits": 50})
+        self.assertEqual(b[2], {"n": 200, "valid": 100, "hits": 10})
 
     def test_aim_kinds_run_and_rule(self):
         kinds = aim_kinds.run()
