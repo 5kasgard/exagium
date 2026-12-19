@@ -129,3 +129,15 @@ CREATE TABLE IF NOT EXISTS avatar_urls (
   notified TEXT
 );
 CREATE TABLE IF NOT EXISTS avatar_runs (day TEXT PRIMARY KEY, at TEXT NOT NULL);
+
+-- diagnostic RPC method log, written only when RPC_LOG = "on" (worker.js rpcLog): fixed-vocabulary fields only
+CREATE TABLE IF NOT EXISTS rpc_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  agent TEXT NOT NULL,
+  door TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  method TEXT NOT NULL,
+  version TEXT NOT NULL,
+  status TEXT NOT NULL
+);

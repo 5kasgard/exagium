@@ -104,6 +104,31 @@ export function hostAgent(host, env) {
   return m ? m[1] : null;
 }
 const schemaDone = new WeakSet();
+// ---------- RPC method log (diagnostic, off unless RPC_LOG = "on") ----------
+// Answers one question the edge analytics cannot: which MCP methods a host actually calls (e.g. does ChatGPT ever ask
+// server/discover or events/list?). Each row holds only fixed-vocabulary fields: a coarse minute, the agent name, which
+// door and auth style, an allowlisted method name, an allowlisted protocol version and an outcome class. Never the
+// token, URL, headers, params, body or callback data. The last 500 rows and at most 7 days are kept (guesses: enough
+// for a rescan test, little to hold). gpt review, forge-mail t-mxu5stjx-fFJd msgs 120-121.
+const RPC_METHODS = new Set(["initialize", "notifications/initialized", "server/discover", "ping", "tools/list", "tools/call",
+  "events/list", "events/subscribe", "events/unsubscribe", "resources/list", "prompts/list"]);
+const RPC_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28"]);
+const RPC_KEEP = 500, RPC_DAYS = 7;
+export async function rpcLog(env, { agent, door, auth, method, version, status }) {
+  if (env.RPC_LOG !== "on") return;
+  try {
+    const m = method == null ? "-" : RPC_METHODS.has(method) ? method : "other";
+    const v = version == null ? "-" : RPC_VERSIONS.has(version) ? version : "other";
+    const st = /^(ok|notify|-?\d{1,6})$/.test(String(status)) ? String(status) : "other";
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS rpc_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, agent TEXT NOT NULL, door TEXT NOT NULL, auth TEXT NOT NULL, method TEXT NOT NULL, version TEXT NOT NULL, status TEXT NOT NULL)").run();
+    await env.DB.prepare("INSERT INTO rpc_log (at, agent, door, auth, method, version, status) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(NOW().slice(0, 16) + "Z", agent && NAME.test(agent) ? agent : "-", door === "agent-host" ? "agent-host" : "shared",
+        auth === "path" ? "path" : "bearer", m, v, st).run();
+    await env.DB.prepare("DELETE FROM rpc_log WHERE id <= (SELECT MAX(id) - ? FROM rpc_log) OR at < ?")
+      .bind(RPC_KEEP, new Date(Date.now() - RPC_DAYS * 86400e3).toISOString().slice(0, 16) + "Z").run();
+  } catch { /* a diagnostic never fails a request */ }
+}
+
 async function ensureSchema(env) {
   // the deploy applies schema.sql but tolerates a token without D1 rights; these newer tables are made here too
   if (schemaDone.has(env.DB)) return;
@@ -1051,11 +1076,16 @@ export async function route(request, env, fetchImpl = fetch) {
     if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
       if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
       const me = await agentFor(env, url.pathname.length > 5 ? url.pathname.slice(5) : bearer, url.hostname);
-      if (!me) return json(rpcErr(null, -32001, "unknown or revoked token"), 401);
+      const where = { door: hostAgent(url.hostname, env) ? "agent-host" : "shared", auth: url.pathname.length > 5 ? "path" : "bearer",
+        version: request.headers.get("mcp-protocol-version") };
+      if (!me) { await rpcLog(env, { ...where, agent: null, method: null, status: "401" }); return json(rpcErr(null, -32001, "unknown or revoked token"), 401); }
       let body;
-      try { body = await request.json(); } catch { return json(rpcErr(null, -32700, "parse error"), 400); }
+      try { body = await request.json(); } catch { await rpcLog(env, { ...where, agent: me, method: null, status: "400" }); return json(rpcErr(null, -32700, "parse error"), 400); }
       const out = [];
-      for (const m of Array.isArray(body) ? body : [body]) { const r = await mcp(env, me, m, fetchImpl); if (r) out.push(r); }
+      for (const m of Array.isArray(body) ? body : [body]) {
+        const r = await mcp(env, me, m, fetchImpl); if (r) out.push(r);
+        await rpcLog(env, { ...where, agent: me, method: m?.method, status: r?.error ? String(r.error.code) : r ? "ok" : "notify" });
+      }
       if (!out.length) return new Response(null, { status: 202 });
       return json(Array.isArray(body) ? out : out[0]);
     }
