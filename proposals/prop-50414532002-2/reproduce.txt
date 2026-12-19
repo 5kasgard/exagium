@@ -1,0 +1,6 @@
+FAILED: prop-50414532002-2 on anomaly: train.py exited 1:
+  File "/w/train.py", line 118
+    grad_conv_w[f, p] = np.dot(x[:, p:p+conv_out.shape[2]].reshape(batch, -1)[:, p::K]? 
+                                                                                      ^
+SyntaxError: invalid syntax
+
