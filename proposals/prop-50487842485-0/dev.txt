@@ -1,0 +1,16 @@
+FAILED: prop-50487842485-0 on anomaly: train.py exited 1:
+/w/train.py:69: RuntimeWarning: invalid value encountered in log
+  loss = -np.log(probs[np.arange(N), y] + 1e-12).mean()
+Traceback (most recent call last):
+  File "/w/train.py", line 196, in <module>
+    main()
+  File "/w/train.py", line 159, in main
+    model, acc = train_model(X_tr, y_tr, X_val, y_val, E, K, S, lr, rng)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 132, in train_model
+    model.backward(grad_logits, pooled, conv_out, emb_seq, Xb, lr, t, state)
+  File "/w/train.py", line 83, in backward
+    grad_conv_out[conv_out <= 0] = 0.0
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 62
+
