@@ -563,7 +563,7 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // Every refusal is recorded in event_skips (reason only; at most 200 rows / 7 days). Remove EVENTS_SENDERS, or set
 // GPT_EVENTS back to "test", to stop.
 const liveOn = (env) => env.GPT_EVENTS === "live";
-const intVar = (v, d, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
+const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
 const SKIP_KEEP = 200;
 async function eventSkip(env, agent, msg, reason) {
   try {
@@ -803,6 +803,10 @@ async function sendClaimed(env, msg, agent, claim, corr, eventId, fetchImpl) {
 }
 async function deliverLive(env, msg, fetchImpl) {
   await ensureSchema(env);
+  // live rows are needed for at most 24 h (cap, pending); keep 7 days for audit, then drop them so the table stays small.
+  // [event-test] rows are the test harness's permanent evidence and are kept (security review of this change)
+  await env.DB.prepare(`DELETE FROM event_deliveries WHERE claimed_at < ? AND thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')`)
+    .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
   const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
   // the latest run of agent messages since the owner last wrote in this thread, the trigger included
@@ -812,8 +816,8 @@ async function deliverLive(env, msg, fetchImpl) {
   for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
     let reason = null;
     if (run >= turns) reason = "thread_turns";
-    else if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE claimed_at > ?").bind(dayAgo).first()).n >= daily) reason = "daily_cap";
-    else if (await env.DB.prepare(`SELECT 1 FROM event_deliveries d WHERE d.agent = ? AND d.thread = ? AND d.claimed_at > ?
+    else if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE claimed_at > ? AND status != 'not_sent'").bind(dayAgo).first()).n >= daily) reason = "daily_cap";
+    else if (await env.DB.prepare(`SELECT 1 FROM event_deliveries d WHERE d.agent = ? AND d.thread = ? AND d.claimed_at > ? AND d.status != 'not_sent'
         AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.thread = d.thread AND m.sender = d.agent AND m.id > d.message_id)`).bind(agent, msg.thread, pendSince).first()) reason = "pending";
     if (reason) { await eventSkip(env, agent, msg, reason); out.push({ agent, status: "not_admitted", reason }); continue; }
     const corr = `e${msg.id}-${hex(6)}`, eventId = `evt_${hex(12)}`;
@@ -822,8 +826,8 @@ async function deliverLive(env, msg, fetchImpl) {
         SELECT ?1, s.id, s.generation, ?2, ?3, ?4, ?5, 'claimed', ?6, 0 FROM event_subs s
         WHERE s.agent = ?2 AND s.active = 1 AND s.refresh_before > ?6 AND s.secret != ''
           AND s.generation = (SELECT MAX(generation) FROM event_subs WHERE agent = ?2)
-          AND (SELECT COUNT(*) FROM event_deliveries WHERE claimed_at > ?7) < ?8
-          AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.agent = ?2 AND d.thread = ?3 AND d.claimed_at > ?9
+          AND (SELECT COUNT(*) FROM event_deliveries WHERE claimed_at > ?7 AND status != 'not_sent') < ?8
+          AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.agent = ?2 AND d.thread = ?3 AND d.claimed_at > ?9 AND d.status != 'not_sent'
             AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.thread = d.thread AND m.sender = d.agent AND m.id > d.message_id))
         LIMIT 1
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
@@ -838,8 +842,9 @@ export async function reconcileEvents(env, thread = null) {
   // as reconcileWakes: an exact "pong <corr> <UTC ISO>" from the agent, to the sender of the triggering message
   await ensureSchema(env);
   await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE refresh_before <= ? AND secret != ''").bind(NOW()).run();   // purge expired
+  // only the test harness reads pongs; live rows are skipped so the cron's work does not grow with traffic (security review)
   const rows = (await env.DB.prepare(`SELECT d.message_id, d.sub_id, d.agent, d.thread, d.corr, m.sender AS asker FROM event_deliveries d
-      JOIN messages m ON m.id = d.message_id${thread ? " WHERE d.thread = ?" : ""}`).bind(...(thread ? [thread] : [])).all()).results;
+      JOIN messages m ON m.id = d.message_id JOIN threads t ON t.id = d.thread WHERE t.subject LIKE '[event-test] %'${thread ? " AND d.thread = ?" : ""}`).bind(...(thread ? [thread] : [])).all()).results;
   for (const w of rows) {
     const cands = (await env.DB.prepare("SELECT id, recipients, body, created FROM messages WHERE thread = ? AND sender = ? AND id > ? ORDER BY id")
       .bind(w.thread, w.agent, w.message_id).all()).results;

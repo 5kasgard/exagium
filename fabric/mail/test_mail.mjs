@@ -1331,6 +1331,23 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   await Promise.all([h.send(cc, { to: ["gpt"], subject: "r1", body: "x" }), h.send(cc, { to: ["gpt"], subject: "r2", body: "x" })]);
   assert.equal(h.calls.length - before, 1);
   delete e.EVENTS_SENDERS;
+  // blank vars fall back to the seeds (a blank EVENTS_PENDING_MIN must not switch the pending rule off: review finding 1)
+  e.EVENTS_SENDERS = "claude"; Object.assign(e, { EVENTS_DAILY: "100", EVENTS_THREAD_TURNS: "50", EVENTS_PENDING_MIN: " " });
+  const bb = h.calls.length;
+  const q1 = await h.send(cc, { to: ["gpt"], subject: "blank", body: "x" });
+  await h.send(cc, { thread: q1.thread, to: ["gpt"], body: "y" });
+  assert.equal(h.calls.length, bb + 1); assert.equal(skips().at(-1), "pending");
+  // a not_sent claim neither holds the thread nor uses a daily slot (finding 3)
+  e.DB.raw.prepare("UPDATE event_deliveries SET status = 'not_sent' WHERE message_id = ?").run(q1.id);
+  await h.send(cc, { thread: q1.thread, to: ["gpt"], body: "z" });
+  assert.equal(h.calls.length, bb + 2);
+  // live rows older than 7 days are pruned; [event-test] rows are kept; the cron reconciles test rows only (finding 2)
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z'").run();
+  await h.send(cc, { to: ["gpt"], subject: "after prune", body: "x" });
+  const left = e.DB.raw.prepare("SELECT t.subject FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.claimed_at < '2001'").all().map((r) => r.subject);
+  assert.deepEqual(left, []);                                                             // no test rows in this env; live ones gone
+  assert.equal(await reconcileEvents(e), 0);                                              // the fresh live row is not scanned
+  delete e.EVENTS_SENDERS;
   // bad var values fall back to the seeds
   e.EVENTS_SENDERS = "claude"; Object.assign(e, { EVENTS_DAILY: "lots", EVENTS_THREAD_TURNS: "-1", EVENTS_PENDING_MIN: "1e9" });
   const b7 = h.calls.length;
