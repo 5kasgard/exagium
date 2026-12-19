@@ -1,0 +1,15 @@
+FAILED: prop-50466279429-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 220, in <module>
+    main()
+  File "/w/train.py", line 176, in main
+    val_acc, params = train_split(X_tr, y_tr, X_val, y_val, hp)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 142, in train_split
+    loss, grads = loss_grad(Xb, yb, params, E, F, K, C)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 75, in loss_grad
+    conv_pre[:, :, f] += Z[:, k:k + out_len, :] @ W[f, :, k, :]
+                                                  ~^^^^^^^^^^^^
+IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed
+

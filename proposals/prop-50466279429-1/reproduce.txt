@@ -1,0 +1,11 @@
+FAILED: prop-50466279429-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    conv = np.tensordot(x_col, W_conv.T, axes=([2], [1])) + b_conv   # (b, 60, F)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/numeric.py", line 1200, in tensordot
+    raise ValueError("shape-mismatch for sum")
+ValueError: shape-mismatch for sum
+
