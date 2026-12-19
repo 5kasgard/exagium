@@ -66431,7 +66431,7 @@
    "id": "K380",
    "title": "Run experiment jail_attack_calibration (Q69)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66453,7 +66453,17 @@
    "blocked_by": [
     "K379"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-19T05:43:51Z",
+     "worker": "generator-run50450239483",
+     "result": "decision model p=0.947; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
