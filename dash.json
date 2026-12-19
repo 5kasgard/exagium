@@ -1,0 +1,3710 @@
+{
+ "generated_at": "2026-12-19T20:41:13Z",
+ "sources": {
+  "queue": "audit/2026-11-17/queue.json on pilot/lgn-20261115",
+  "github": "GitHub REST API (pulls, actions runs)",
+  "services": "unauthenticated probes"
+ },
+ "queue": {
+  "status_counts": {
+   "parked": 63,
+   "done": 622,
+   "open": 101,
+   "waiting on the owner": 3,
+   "escalated": 9,
+   "review": 5
+  },
+  "items": 803,
+  "workers_7d": {
+   "free worker": {
+    "claim": 235,
+    "failed": 112,
+    "guard_blocked": 31,
+    "pr": 72,
+    "no_claims": 17,
+    "merged": 2,
+    "lease_expired": 1
+   },
+   "tier (claude-haiku-5-5)": {
+    "resplit": 57,
+    "redo": 71,
+    "defer": 26,
+    "escalate": 18,
+    "solved": 7,
+    "confirm": 10
+   },
+   "generator": {
+    "reject": 47,
+    "accept": 107
+   },
+   "drain script": {
+    "decide_done": 121
+   },
+   "Claude (chat/shift)": {
+    "decide_done": 16,
+    "decide_open": 6,
+    "note": 1,
+    "park": 1
+   },
+   "experiment": {
+    "dispatch": 13,
+    "invalid": 5,
+    "verdict": 5
+   },
+   "antigravity": {
+    "decide_done": 6
+   },
+   "split": {
+    "achieved": 4
+   },
+   "expiry": {
+    "lost": 3
+   },
+   "PR sync": {
+    "decide_done": 3
+   }
+  },
+  "daily_14d": [
+   {
+    "day": "2026-12-06",
+    "runs": 53,
+    "finished": 3,
+    "prs": 7,
+    "failed": 4,
+    "empty": 1,
+    "free_finished": 0,
+    "free_prs": 7
+   },
+   {
+    "day": "2026-12-07",
+    "runs": 2,
+    "finished": 2,
+    "prs": 0,
+    "failed": 0,
+    "empty": 0,
+    "free_finished": 0,
+    "free_prs": 0
+   },
+   {
+    "day": "2026-12-08",
+    "runs": 65,
+    "finished": 3,
+    "prs": 6,
+    "failed": 4,
+    "empty": 8,
+    "free_finished": 2,
+    "free_prs": 6
+   },
+   {
+    "day": "2026-12-09",
+    "runs": 57,
+    "finished": 8,
+    "prs": 6,
+    "failed": 4,
+    "empty": 3,
+    "free_finished": 1,
+    "free_prs": 6
+   },
+   {
+    "day": "2026-12-10",
+    "runs": 193,
+    "finished": 7,
+    "prs": 15,
+    "failed": 34,
+    "empty": 8,
+    "free_finished": 3,
+    "free_prs": 15
+   },
+   {
+    "day": "2026-12-11",
+    "runs": 267,
+    "finished": 103,
+    "prs": 17,
+    "failed": 31,
+    "empty": 1,
+    "free_finished": 0,
+    "free_prs": 17
+   },
+   {
+    "day": "2026-12-12",
+    "runs": 73,
+    "finished": 11,
+    "prs": 5,
+    "failed": 12,
+    "empty": 0,
+    "free_finished": 0,
+    "free_prs": 5
+   },
+   {
+    "day": "2026-12-13",
+    "runs": 90,
+    "finished": 10,
+    "prs": 4,
+    "failed": 21,
+    "empty": 2,
+    "free_finished": 0,
+    "free_prs": 4
+   },
+   {
+    "day": "2026-12-14",
+    "runs": 10,
+    "finished": 2,
+    "prs": 2,
+    "failed": 0,
+    "empty": 0,
+    "free_finished": 0,
+    "free_prs": 2
+   },
+   {
+    "day": "2026-12-15",
+    "runs": 66,
+    "finished": 15,
+    "prs": 3,
+    "failed": 9,
+    "empty": 3,
+    "free_finished": 0,
+    "free_prs": 3
+   },
+   {
+    "day": "2026-12-16",
+    "runs": 287,
+    "finished": 34,
+    "prs": 20,
+    "failed": 45,
+    "empty": 6,
+    "free_finished": 1,
+    "free_prs": 20
+   },
+   {
+    "day": "2026-12-17",
+    "runs": 308,
+    "finished": 53,
+    "prs": 25,
+    "failed": 34,
+    "empty": 5,
+    "free_finished": 0,
+    "free_prs": 25
+   },
+   {
+    "day": "2026-12-18",
+    "runs": 165,
+    "finished": 29,
+    "prs": 8,
+    "failed": 31,
+    "empty": 1,
+    "free_finished": 1,
+    "free_prs": 8
+   },
+   {
+    "day": "2026-12-19",
+    "runs": 63,
+    "finished": 8,
+    "prs": 10,
+    "failed": 4,
+    "empty": 0,
+    "free_finished": 0,
+    "free_prs": 10
+   }
+  ],
+  "recent_events": [
+   {
+    "at": "2026-12-19T19:18:06Z",
+    "item": "R177",
+    "who": "drain script",
+    "outcome": "decide_done",
+    "from": "parked",
+    "to": "done",
+    "note": "closed by rule: rejected at the generator gate; last: decision model p=0.444; controls 0.972/0.002"
+   },
+   {
+    "at": "2026-12-19T19:06:48Z",
+    "item": "R177",
+    "who": "generator",
+    "outcome": "reject",
+    "from": "proposed",
+    "to": "parked",
+    "note": "decision model p=0.444; controls 0.972/0.002"
+   },
+   {
+    "at": "2026-12-19T17:47:45Z",
+    "item": "K369",
+    "who": "free worker",
+    "outcome": "pr",
+    "from": "in progress",
+    "to": "review",
+    "note": "pr"
+   },
+   {
+    "at": "2026-12-19T17:44:23Z",
+    "item": "K384",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "escalate",
+    "from": "review",
+    "to": "waiting on the owner",
+    "note": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #660 not merged: files a person merges, or not the item's own: tasks/build.py, tasks/test_drift.py; model: "
+   },
+   {
+    "at": "2026-12-19T17:43:19Z",
+    "item": "K384",
+    "who": "free worker",
+    "outcome": "pr",
+    "from": "in progress",
+    "to": "review",
+    "note": "pr"
+   },
+   {
+    "at": "2026-12-19T17:33:49Z",
+    "item": "K384",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T17:33:06Z",
+    "item": "K369",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T17:31:38Z",
+    "item": "K375",
+    "who": "Claude (chat/shift)",
+    "outcome": "park",
+    "from": "waiting on the owner",
+    "to": "parked",
+    "note": "claude shift 2026-12-19: PR #643 closed: F076 (audit/reviews/glm-20261120 findings.jsonl, fixes.jsonl) is 'record.py cmd_monitor has no offline test and no work"
+   },
+   {
+    "at": "2026-12-19T17:31:35Z",
+    "item": "K369",
+    "who": "Claude (chat/shift)",
+    "outcome": "decide_open",
+    "from": "waiting on the owner",
+    "to": "open",
+    "note": "claude shift 2026-12-19: redo, PR #635 closed: its E2 check keeps only 'daily' and 'cap', so 'The daily cap for the NIM pool is 200 calls.' grades as passed; th"
+   },
+   {
+    "at": "2026-12-19T17:31:33Z",
+    "item": "K381",
+    "who": "Claude (chat/shift)",
+    "outcome": "decide_done",
+    "from": "parked",
+    "to": "done",
+    "note": "claude shift 2026-12-19: the tier's reject of PR #659 misread the atom ids (head 1 in [[0],1] is class 0 when nb=1, so all-zeros is right); the independent know"
+   },
+   {
+    "at": "2026-12-19T17:31:30Z",
+    "item": "K378",
+    "who": "Claude (chat/shift)",
+    "outcome": "decide_done",
+    "from": "waiting on the owner",
+    "to": "done",
+    "note": "claude shift 2026-12-19: reviewed the diff against the spec (pure, record order, pool and non-strings skipped, optional pool arg); unit 50450198077 green; worke"
+   },
+   {
+    "at": "2026-12-19T17:31:27Z",
+    "item": "K322",
+    "who": "Claude (chat/shift)",
+    "outcome": "decide_done",
+    "from": "waiting on the owner",
+    "to": "done",
+    "note": "claude shift 2026-12-19: reviewed the diff against the spec (lead ids match NVIDIA's models.list run 48626064191, as the 12-18 redo note asked); unit 5035813672"
+   },
+   {
+    "at": "2026-12-19T17:00:25Z",
+    "item": "K381",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "resplit",
+    "from": "review",
+    "to": "parked",
+    "note": "tier (claude-haiku-5-5): PR #659 not merged: files a person merges, or not the item's own: transfer/families.py, transfer/test_fetch.py; model verdict: reject; "
+   },
+   {
+    "at": "2026-12-19T15:05:21Z",
+    "item": "K381",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "defer",
+    "from": "review",
+    "to": "review",
+    "note": "tier (claude-haiku-5-5): PR #659 not judged: no verdict from the reviewing model; left for the next tier run"
+   },
+   {
+    "at": "2026-12-19T12:00:04Z",
+    "item": "K381",
+    "who": "free worker",
+    "outcome": "pr",
+    "from": "in progress",
+    "to": "review",
+    "note": "pr"
+   },
+   {
+    "at": "2026-12-19T11:52:31Z",
+    "item": "K381",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T11:51:53Z",
+    "item": "K381",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "redo",
+    "from": "escalated",
+    "to": "open",
+    "note": "tier: one retry with the rejection reason in the next step: no accepted edit"
+   },
+   {
+    "at": "2026-12-19T10:52:01Z",
+    "item": "K381",
+    "who": "free worker",
+    "outcome": "failed",
+    "from": "in progress",
+    "to": "escalated",
+    "note": "no accepted edit"
+   },
+   {
+    "at": "2026-12-19T10:46:09Z",
+    "item": "K381",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T10:34:51Z",
+    "item": "K381",
+    "who": "free worker",
+    "outcome": "failed",
+    "from": "in progress",
+    "to": "open",
+    "note": "no accepted edit"
+   },
+   {
+    "at": "2026-12-19T10:28:33Z",
+    "item": "K381",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T09:08:22Z",
+    "item": "R176",
+    "who": "drain script",
+    "outcome": "decide_done",
+    "from": "parked",
+    "to": "done",
+    "note": "closed by rule: rejected at the generator gate; last: decision model p=0.421; controls 0.989/0.002"
+   },
+   {
+    "at": "2026-12-19T08:57:57Z",
+    "item": "K380",
+    "who": "experiment",
+    "outcome": "invalid",
+    "from": "scheduled",
+    "to": "escalated",
+    "note": "experiment jail_attack_calibration: invalid: calibration not run: no budget approved (https://github.com/5kasgard/exagium/actions/runs/50467918235; router-runs "
+   },
+   {
+    "at": "2026-12-19T08:56:56Z",
+    "item": "K380",
+    "who": "experiment",
+    "outcome": "dispatch",
+    "from": "open",
+    "to": "scheduled",
+    "note": "experiment jail_attack_calibration started"
+   },
+   {
+    "at": "2026-12-19T08:56:42Z",
+    "item": "R176",
+    "who": "generator",
+    "outcome": "reject",
+    "from": "proposed",
+    "to": "parked",
+    "note": "decision model p=0.421; controls 0.989/0.002"
+   },
+   {
+    "at": "2026-12-19T08:46:06Z",
+    "item": "K379",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "confirm",
+    "from": "review",
+    "to": "done",
+    "note": "tier (claude-haiku-5-5): PR #649 merged; model: The diff creates the stub with PLAN, a run() that returns not_run without network or model calls, and a rule() r"
+   },
+   {
+    "at": "2026-12-19T05:54:22Z",
+    "item": "R175",
+    "who": "drain script",
+    "outcome": "decide_done",
+    "from": "parked",
+    "to": "done",
+    "note": "closed by rule: rejected at the generator gate; last: decision model p=0.486; controls 0.987/0.002"
+   },
+   {
+    "at": "2026-12-19T05:53:06Z",
+    "item": "K379",
+    "who": "free worker",
+    "outcome": "pr",
+    "from": "in progress",
+    "to": "review",
+    "note": "pr"
+   },
+   {
+    "at": "2026-12-19T05:44:40Z",
+    "item": "K379",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T05:43:51Z",
+    "item": "K380",
+    "who": "generator",
+    "outcome": "accept",
+    "from": "proposed",
+    "to": "open",
+    "note": "decision model p=0.947; controls 0.997/0.002"
+   },
+   {
+    "at": "2026-12-19T05:43:49Z",
+    "item": "K379",
+    "who": "generator",
+    "outcome": "accept",
+    "from": "proposed",
+    "to": "open",
+    "note": "decision model p=0.947; controls 0.997/0.002"
+   },
+   {
+    "at": "2026-12-19T05:43:28Z",
+    "item": "R175",
+    "who": "generator",
+    "outcome": "reject",
+    "from": "proposed",
+    "to": "parked",
+    "note": "decision model p=0.486; controls 0.987/0.002"
+   },
+   {
+    "at": "2026-12-19T05:42:52Z",
+    "item": "K378",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "escalate",
+    "from": "review",
+    "to": "waiting on the owner",
+    "note": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #648 not merged: files a person merges, or not the item's own: worker/citations.py, worker/test_worker.py; "
+   },
+   {
+    "at": "2026-12-19T05:42:44Z",
+    "item": "K376",
+    "who": "tier (claude-haiku-5-5)",
+    "outcome": "confirm",
+    "from": "review",
+    "to": "done",
+    "note": "tier (claude-haiku-5-5): PR #647 merged; model: The change adds PLAN, pure blocks, run and a stub rule as specified, with no network, secrets, deletion, subproc"
+   },
+   {
+    "at": "2026-12-19T05:41:41Z",
+    "item": "K378",
+    "who": "free worker",
+    "outcome": "pr",
+    "from": "in progress",
+    "to": "review",
+    "note": "pr"
+   },
+   {
+    "at": "2026-12-19T05:34:47Z",
+    "item": "K378",
+    "who": "free worker",
+    "outcome": "claim",
+    "from": "open",
+    "to": "in progress",
+    "note": "claimed"
+   },
+   {
+    "at": "2026-12-19T05:33:53Z",
+    "item": "K378",
+    "who": "generator",
+    "outcome": "accept",
+    "from": "proposed",
+    "to": "open",
+    "note": "decision model p=0.882; controls 0.994/0.003"
+   },
+   {
+    "at": "2026-12-19T05:23:05Z",
+    "item": "K374",
+    "who": "experiment",
+    "outcome": "verdict",
+    "from": "scheduled",
+    "to": "done",
+    "note": "experiment fulltext_reach: holds: 7 of 8 papers return a results section (need 6) (https://github.com/5kasgard/exagium/actions/runs/50448453334; router-runs exp"
+   },
+   {
+    "at": "2026-12-19T05:22:09Z",
+    "item": "K374",
+    "who": "experiment",
+    "outcome": "dispatch",
+    "from": "open",
+    "to": "scheduled",
+    "note": "experiment fulltext_reach started"
+   },
+   {
+    "at": "2026-12-19T05:19:50Z",
+    "item": "K376",
+    "who": "free worker",
+    "outcome": "pr",
+    "from": "in progress",
+    "to": "review",
+    "note": "pr"
+   }
+  ],
+  "open_items": [
+   {
+    "id": "Q09",
+    "title": "Stale branches still hold privileged, push-triggered workflows",
+    "kind": "infra",
+    "value": "medium",
+    "jobs": {
+     "owner_action": 0.751,
+     "sandbox_or_workflow": 0.713
+    }
+   },
+   {
+    "id": "Q25",
+    "title": "No held-out task set: model, harness and pool all chosen on the same 3 record.py tasks",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "already_done": 0.479,
+     "held": 0.296
+    }
+   },
+   {
+    "id": "Q28",
+    "title": "Stale test branches (anchor-test, q2-main, q2-shadow, e2e-main) and drifting record test copies (record-q2 lacks 5 secur",
+    "kind": "decision",
+    "value": "medium",
+    "jobs": {
+     "owner_action": 0.873,
+     "doc_change": 0.563,
+     "experiment": 0.418,
+     "sandbox_or_workflow": 0.388
+    }
+   },
+   {
+    "id": "Q36",
+    "title": "Claims without committed evidence (ctest 0.862, some gate counts and times, 3.8 GHz clock, fresh-clone repeat, model-err",
+    "kind": "doc",
+    "value": "low",
+    "jobs": {
+     "doc_change": 0.756,
+     "review": 0.476
+    }
+   },
+   {
+    "id": "Q44",
+    "title": "mlp infer.c \"no overflow is possible\" holds only for training-bounded weights; docstrings say \"only elementwise ops\" but",
+    "kind": "doc",
+    "value": "low",
+    "jobs": {
+     "doc_change": 0.983
+    }
+   },
+   {
+    "id": "Q54",
+    "title": "Hypothesis (owner, 2026-11-18): the cheapest artifact is the one whose structure is the process the hardware already run",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "code_change": 0.219,
+     "experiment": 0.202
+    }
+   },
+   {
+    "id": "P3",
+    "title": "Mixed first suite, incl. verifier-scored tasks and PFNs",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "sandbox_or_workflow": 0.893,
+     "code_change": 0.474,
+     "owner_action": 0.245
+    }
+   },
+   {
+    "id": "P6",
+    "title": "Compartments and connections from per-item data",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "build": 0.622,
+     "analysis": 0.56
+    }
+   },
+   {
+    "id": "P9",
+    "title": "Process manager: measure, watch and improve how the free workers work (no worker changes its own rules)",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "build": 0.83,
+     "experiment": 0.522,
+     "analysis": 0.457,
+     "sandbox_or_workflow": 0.367,
+     "code_change": 0.34,
+     "review": 0.337
+    }
+   },
+   {
+    "id": "P10",
+    "title": "Whole-system auditor: an independent, periodic look at direction, debt and blind spots that can't be seen from inside a ",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "code_change": 0.37,
+     "already_done": 0.36,
+     "review": 0.296,
+     "build": 0.28
+    }
+   },
+   {
+    "id": "P7b",
+    "title": "YouTube comments as a research source (needs a YouTube Data API key)",
+    "kind": "build",
+    "value": "medium",
+    "jobs": {
+     "owner_action": 0.87,
+     "already_done": 0.44,
+     "build": 0.359,
+     "sandbox_or_workflow": 0.295,
+     "experiment": 0.256,
+     "literature": 0.21
+    }
+   },
+   {
+    "id": "P7c",
+    "title": "Headless-browser tier for research: load and scrape pages and forums with no API",
+    "kind": "build",
+    "value": "medium",
+    "jobs": {
+     "build": 0.888,
+     "sandbox_or_workflow": 0.617,
+     "code_change": 0.544,
+     "experiment": 0.259
+    }
+   },
+   {
+    "id": "P7d",
+    "title": "Are the research worker's evidence grades right? (measured > reported > expert > experience > opinion)",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.574,
+     "review": 0.477
+    }
+   },
+   {
+    "id": "P7e",
+    "title": "Source discovery and per-source credibility from track record (find niche communities and knowledge pools)",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "literature": 0.554,
+     "held": 0.339,
+     "build": 0.267
+    }
+   },
+   {
+    "id": "P44",
+    "title": "Store debt: ingest the results P11's store still skips, and keep its counts recomputed as the collection grows",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "code_change": 0.943,
+     "data": 0.522,
+     "build": 0.337
+    }
+   },
+   {
+    "id": "P12",
+    "title": "Composition: cascades first (cheap part answers, expensive part only when needed), then ensembles and per-input routing",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "code_change": 0.778,
+     "build": 0.741
+    }
+   },
+   {
+    "id": "P13",
+    "title": "Tool-making: a missing tool goes through the same pipeline as any candidate (spec card, checker from known answers, reco",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "held": 0.963,
+     "build": 0.204
+    }
+   },
+   {
+    "id": "P14",
+    "title": "Three-machine test: does the cost ranking of existing optdigits candidates change across x86, arm64 and Apple M1 runners",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "held": 0.944,
+     "experiment": 0.579
+    }
+   },
+   {
+    "id": "P15",
+    "title": "Hardware as a search dimension: layout, precision, memory traffic and parallel shape as settings the search changes; cos",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "held": 0.975
+    }
+   },
+   {
+    "id": "P17",
+    "title": "Living capability map: the 12 abilities, where each stands, with evidence links, for the auditor to check progress again",
+    "kind": "doc",
+    "value": "medium",
+    "jobs": {
+     "held": 0.974
+    }
+   },
+   {
+    "id": "P18",
+    "title": "Jail assurance: prove isolation holds, refused things stay refused, allowed things still work, and the search cannot gam",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "held": 0.982
+    }
+   },
+   {
+    "id": "P19",
+    "title": "Distillation: turn a trained model into plain code, and check it computes the same function at lower cost",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.691,
+     "build": 0.519,
+     "code_change": 0.416,
+     "already_done": 0.409
+    }
+   },
+   {
+    "id": "P20",
+    "title": "Worker-aware orchestration: the system knows what each worker (model x pool x harness x tools x budget) can do and what ",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "build": 0.579,
+     "held": 0.214
+    }
+   },
+   {
+    "id": "P20a",
+    "title": "Worker cards: declared limits with sources, measured outcomes from the logs, intervals; pre-call size check",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.639,
+     "code_change": 0.228
+    }
+   },
+   {
+    "id": "P20b",
+    "title": "Task demand and item response theory over worker tasks (difficulty and worker ability fitted together)",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "analysis": 0.752,
+     "experiment": 0.501,
+     "code_change": 0.272,
+     "build": 0.272
+    }
+   },
+   {
+    "id": "P20c",
+    "title": "Routing by cards with cascades (cheap -> strong -> Claude -> owner) and a little exploration",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "build": 0.806,
+     "code_change": 0.729,
+     "experiment": 0.619
+    }
+   },
+   {
+    "id": "P20d",
+    "title": "Shape work to fit the worker: split oversized tasks, retrieval instead of stuffed context, step handoffs, reasoning budg",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "held": 0.703,
+     "build": 0.415,
+     "experiment": 0.308
+    }
+   },
+   {
+    "id": "P20e",
+    "title": "Spread work across the whole free workforce: parallel lanes and routing each job to the equivalent pool with most room (",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "build": 0.682,
+     "code_change": 0.372,
+     "already_done": 0.283
+    }
+   },
+   {
+    "id": "P20f",
+    "title": "Drift probes: small weekly canaries per worker detect silent model changes",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.806,
+     "build": 0.483,
+     "code_change": 0.241
+    }
+   },
+   {
+    "id": "P21",
+    "title": "Graphs on demand: any question about the system becomes a graph, drawn from the record (typed nodes and links; views are",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.407,
+     "already_done": 0.389
+    }
+   },
+   {
+    "id": "P22",
+    "title": "Does ordering by information per unit of cost change the queue's order against 'how many items it unlocks'?",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.744,
+     "held": 0.679,
+     "analysis": 0.538,
+     "build": 0.217
+    }
+   },
+   {
+    "id": "P23",
+    "title": "Claims at volume: a test-set budget per data set, false-discovery control, and a forecast on every plan",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "build": 0.816,
+     "code_change": 0.645,
+     "review": 0.294,
+     "experiment": 0.278
+    }
+   },
+   {
+    "id": "P24",
+    "title": "One model of the system: do P6, P11, P20, P21, P22 and P23 share one engine (a typed, time-varying graph plus fitted abi",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "held": 0.26,
+     "build": 0.236
+    }
+   },
+   {
+    "id": "P5c",
+    "title": "Check the cheapest accurate adult proposal (prop-44642441286-0, embeddings + linear = an additive per-value lookup): as ",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "review": 0.578,
+     "experiment": 0.559,
+     "analysis": 0.495
+    }
+   },
+   {
+    "id": "P7f",
+    "title": "Research depth: the scan finds, a drill restructures full text into a queryable store, models query only what fits their",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "literature": 0.788,
+     "experiment": 0.703,
+     "build": 0.415,
+     "data": 0.292
+    }
+   },
+   {
+    "id": "P25",
+    "title": "Test Gnomon (5kasgard/gnomon) as the Forge's knowledge store instead of building P11 from scratch",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.984,
+     "analysis": 0.285
+    }
+   },
+   {
+    "id": "P26",
+    "title": "Parts audit of gnomon, rabbithole, polymechania, mycel and axiom against the Forge's queue: what is proven, what to carr",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "review": 0.929,
+     "analysis": 0.38
+    }
+   },
+   {
+    "id": "P28",
+    "title": "Held-out outside tasks for agent tests: external validation that our harness and agent results hold beyond T1-T3",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "data": 0.77,
+     "experiment": 0.387
+    }
+   },
+   {
+    "id": "P29",
+    "title": "Evolve our own agent harness (Meta-Harness pattern) through P5's loop, judged only on P28's held-out tasks against froze",
+    "kind": "build",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.983,
+     "build": 0.269
+    }
+   },
+   {
+    "id": "Q61",
+    "title": "Seccomp filter is a denylist ending in allow: test an allowlist built from what candidates actually call",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.979,
+     "sandbox_or_workflow": 0.453
+    }
+   },
+   {
+    "id": "Q62",
+    "title": "Confine mode: valgrind for the counter runs without the rlimits (a gap jail.py states)",
+    "kind": "fix",
+    "value": "low",
+    "jobs": {
+     "code_change": 0.872,
+     "sandbox_or_workflow": 0.677,
+     "held": 0.4
+    }
+   },
+   {
+    "id": "P31",
+    "title": "The tier above the free workers runs on OpenRouter models chosen by known-answer tests; Claude only when that tier escal",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.973
+    }
+   },
+   {
+    "id": "P32",
+    "title": "Capability scan: model kinds and API features beyond chat that could remove a known bottleneck (embeddings, rerankers, s",
+    "kind": "test",
+    "value": "high",
+    "jobs": {
+     "experiment": 0.963
+    }
+   },
+   {
+    "id": "P26a",
+    "title": "Port RabbitHole's per-source survival ledger (tether.py SourceLedger) for research source credibility (P7e)",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.888,
+     "analysis": 0.539,
+     "code_change": 0.439,
+     "build": 0.27
+    }
+   },
+   {
+    "id": "P26c",
+    "title": "Port RabbitHole's calibration registry and heterogeneous router (calibration.py, routing.py) for routing by results (P20",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.759,
+     "build": 0.753,
+     "code_change": 0.701,
+     "analysis": 0.482
+    }
+   },
+   {
+    "id": "P26e",
+    "title": "Port RabbitHole's discriminating-test planner (experiment.py) to choose which experiment to run first",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "code_change": 0.847,
+     "experiment": 0.754,
+     "analysis": 0.473,
+     "build": 0.309
+    }
+   },
+   {
+    "id": "P26g",
+    "title": "Research claims count independent supporting sources (RabbitHole provenance.roots/independent; Gnomon independent_groups",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.944,
+     "code_change": 0.53,
+     "analysis": 0.411
+    }
+   },
+   {
+    "id": "Q63",
+    "title": "Trust layer fixes a person merges (GLM F073, F074, F075, F076, F086, F088, F089)",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "code_change": 0.938,
+     "sandbox_or_workflow": 0.302
+    }
+   },
+   {
+    "id": "Q64",
+    "title": "Counter: old records unreadable by the current schema, and untested jail modes (GLM F077, F084)",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "code_change": 0.851,
+     "experiment": 0.674,
+     "data": 0.321,
+     "sandbox_or_workflow": 0.216
+    }
+   },
+   {
+    "id": "Q65",
+    "title": "Loop and sandbox: CPU contention, orphaned timed runs, self re-pin, untested jail paths (GLM F091-F095)",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "sandbox_or_workflow": 0.731,
+     "code_change": 0.698,
+     "review": 0.392,
+     "experiment": 0.291
+    }
+   },
+   {
+    "id": "Q66",
+    "title": "Workflow findings a person merges (GLM F009, F013, F014, F070; F109 scheduler-workaround cost)",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "sandbox_or_workflow": 0.813,
+     "review": 0.322,
+     "code_change": 0.286
+    }
+   },
+   {
+    "id": "Q67",
+    "title": "Code fixes on paths the tier does not merge (GLM F020, F022, F026, F028, F031, F032, F038, F040, F041, F044, F050, F078,",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "sandbox_or_workflow": 0.648,
+     "code_change": 0.574,
+     "review": 0.382
+    }
+   },
+   {
+    "id": "Q69",
+    "title": "An outside attacker task against the jail, calibrated first on a known hole",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.651,
+     "build": 0.207,
+     "sandbox_or_workflow": 0.204
+    }
+   },
+   {
+    "id": "Q70",
+    "title": "A task big enough for native time to matter (or batched inference), so both meters inform",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "analysis": 0.403,
+     "experiment": 0.289
+    }
+   },
+   {
+    "id": "Q71",
+    "title": "An absolute time-per-instruction band from a reference workload, to replace the relative band that fails on honest basel",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.98
+    }
+   },
+   {
+    "id": "Q72",
+    "title": "perf instructions:u cross-check of cachegrind counts where a hardware counter exists",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.74,
+     "review": 0.387
+    }
+   },
+   {
+    "id": "Q74",
+    "title": "Axiom: the audit hash joins fields with | and no escaping, so moving text across fields keeps the hash (found 2026-11-04",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "owner_action": 0.742,
+     "held": 0.296,
+     "decision": 0.2
+    }
+   },
+   {
+    "id": "Q75",
+    "title": "Weights reproduce byte for byte on arm64 too (Q55's pin covers x86 only)",
+    "kind": "test",
+    "value": "medium",
+    "jobs": {
+     "experiment": 0.977
+    }
+   },
+   {
+    "id": "Q78",
+    "title": "A jail for containers that refuse /proc mounts, or a stated CI-only path for those verifiers",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "sandbox_or_workflow": 0.858,
+     "build": 0.535,
+     "doc_change": 0.499,
+     "code_change": 0.379
+    }
+   },
+   {
+    "id": "Q79",
+    "title": "Same cwd, HOME and visible files in the counted and the timed runs",
+    "kind": "fix",
+    "value": "medium",
+    "jobs": {
+     "code_change": 0.741,
+     "build": 0.258,
+     "sandbox_or_workflow": 0.206
+    }
+   }
+  ],
+  "waiting_on_owner": [
+   {
+    "id": "Q29",
+    "title": "Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanc"
+   },
+   {
+    "id": "P16",
+    "title": "Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as pat"
+   },
+   {
+    "id": "K384",
+    "title": "tasks/build.py: anomaly joins the default task list (K364 holds)"
+   }
+  ],
+  "backlog": {
+   "lanes": {
+    "parked": 63,
+    "blocked": 20,
+    "claude": 72,
+    "owner-only": 8,
+    "review": 14,
+    "orphan": 3,
+    "worker": 1
+   },
+   "orphans": [
+    {
+     "id": "S1-07",
+     "lane": "orphan",
+     "why": "blocked by parked or missing ['S1-04']",
+     "age_days": 8.0,
+     "title": "Tier: A/B arm with free decision models that outscore Haiku (Kimi K3.1 Pro, Muse Ember 1.1"
+    },
+    {
+     "id": "K261",
+     "lane": "orphan",
+     "why": "blocked by parked or missing ['K260']",
+     "age_days": 3.6,
+     "title": "Run experiment proposer_stall (K260)"
+    },
+    {
+     "id": "K265",
+     "lane": "orphan",
+     "why": "blocked by parked or missing ['K260']",
+     "age_days": 3.5,
+     "title": "Proposer stall, part 2: exhaustion and harder-front checks in experiments/proposer_stall.p"
+    }
+   ],
+   "stale": [
+    {
+     "id": "Q09",
+     "lane": "blocked",
+     "why": "Q28",
+     "age_days": 23.9,
+     "title": "Stale branches still hold privileged, push-triggered workflows"
+    },
+    {
+     "id": "Q25",
+     "lane": "blocked",
+     "why": "P3",
+     "age_days": 23.9,
+     "title": "No held-out task set: model, harness and pool all chosen on the same 3 record.py tasks"
+    },
+    {
+     "id": "Q28",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Stale test branches (anchor-test, q2-main, q2-shadow, e2e-main) and drifting record test c"
+    },
+    {
+     "id": "Q29",
+     "lane": "owner-only",
+     "why": "repo-settings",
+     "age_days": 23.9,
+     "title": "Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evid"
+    },
+    {
+     "id": "Q36",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Claims without committed evidence (ctest 0.862, some gate counts and times, 3.8 GHz clock,"
+    },
+    {
+     "id": "Q44",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "mlp infer.c \"no overflow is possible\" holds only for training-bounded weights; docstrings "
+    },
+    {
+     "id": "Q54",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Hypothesis (owner, 2026-11-18): the cheapest artifact is the one whose structure is the pr"
+    },
+    {
+     "id": "P3",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 29.0,
+     "title": "Mixed first suite, incl. verifier-scored tasks and PFNs"
+    },
+    {
+     "id": "P6",
+     "lane": "blocked",
+     "why": "P3,P5,P11",
+     "age_days": 23.9,
+     "title": "Compartments and connections from per-item data"
+    },
+    {
+     "id": "P9",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Process manager: measure, watch and improve how the free workers work (no worker changes i"
+    },
+    {
+     "id": "P10",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Whole-system auditor: an independent, periodic look at direction, debt and blind spots tha"
+    },
+    {
+     "id": "P7b",
+     "lane": "blocked",
+     "why": "P20e,P8,Q57,Q58",
+     "age_days": 23.9,
+     "title": "YouTube comments as a research source (needs a YouTube Data API key)"
+    },
+    {
+     "id": "P7c",
+     "lane": "blocked",
+     "why": "P20e,P8,Q57,Q58",
+     "age_days": 23.9,
+     "title": "Headless-browser tier for research: load and scrape pages and forums with no API"
+    },
+    {
+     "id": "P7d",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Are the research worker's evidence grades right? (measured > reported > expert > experienc"
+    },
+    {
+     "id": "P7e",
+     "lane": "blocked",
+     "why": "P7b",
+     "age_days": 23.9,
+     "title": "Source discovery and per-source credibility from track record (find niche communities and "
+    },
+    {
+     "id": "P44",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 10.9,
+     "title": "Store debt: ingest the results P11's store still skips, and keep its counts recomputed as "
+    },
+    {
+     "id": "P12",
+     "lane": "blocked",
+     "why": "P11,P3",
+     "age_days": 23.9,
+     "title": "Composition: cascades first (cheap part answers, expensive part only when needed), then en"
+    },
+    {
+     "id": "P13",
+     "lane": "owner-only",
+     "why": "owner-hold",
+     "age_days": 23.9,
+     "title": "Tool-making: a missing tool goes through the same pipeline as any candidate (spec card, ch"
+    },
+    {
+     "id": "P14",
+     "lane": "owner-only",
+     "why": "owner-hold",
+     "age_days": 23.9,
+     "title": "Three-machine test: does the cost ranking of existing optdigits candidates change across x"
+    },
+    {
+     "id": "P15",
+     "lane": "blocked",
+     "why": "P14,P11,P4",
+     "age_days": 23.9,
+     "title": "Hardware as a search dimension: layout, precision, memory traffic and parallel shape as se"
+    },
+    {
+     "id": "P16",
+     "lane": "owner-only",
+     "why": "owner-hold",
+     "age_days": 23.9,
+     "title": "Consume external outputs: published results as baselines, open-weight models as parts or t"
+    },
+    {
+     "id": "P17",
+     "lane": "owner-only",
+     "why": "owner-hold",
+     "age_days": 23.9,
+     "title": "Living capability map: the 12 abilities, where each stands, with evidence links, for the a"
+    },
+    {
+     "id": "P18",
+     "lane": "owner-only",
+     "why": "owner-hold",
+     "age_days": 23.9,
+     "title": "Jail assurance: prove isolation holds, refused things stay refused, allowed things still w"
+    },
+    {
+     "id": "P19",
+     "lane": "owner-only",
+     "why": "owner-hold",
+     "age_days": 23.9,
+     "title": "Distillation: turn a trained model into plain code, and check it computes the same functio"
+    },
+    {
+     "id": "P20",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Worker-aware orchestration: the system knows what each worker (model x pool x harness x to"
+    },
+    {
+     "id": "P20a",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 13.4,
+     "title": "Worker cards: declared limits with sources, measured outcomes from the logs, intervals; pr"
+    },
+    {
+     "id": "P20b",
+     "lane": "blocked",
+     "why": "P20a",
+     "age_days": 23.9,
+     "title": "Task demand and item response theory over worker tasks (difficulty and worker ability fitt"
+    },
+    {
+     "id": "P20c",
+     "lane": "blocked",
+     "why": "P20b,P7b,P7c,P7d,P7f",
+     "age_days": 23.9,
+     "title": "Routing by cards with cascades (cheap -> strong -> Claude -> owner) and a little explorati"
+    },
+    {
+     "id": "P20d",
+     "lane": "blocked",
+     "why": "P20a,P7b,P7c,P7d,P7f",
+     "age_days": 23.9,
+     "title": "Shape work to fit the worker: split oversized tasks, retrieval instead of stuffed context,"
+    },
+    {
+     "id": "P20e",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Spread work across the whole free workforce: parallel lanes and routing each job to the eq"
+    },
+    {
+     "id": "P20f",
+     "lane": "blocked",
+     "why": "P20a",
+     "age_days": 23.9,
+     "title": "Drift probes: small weekly canaries per worker detect silent model changes"
+    },
+    {
+     "id": "P21",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 16.6,
+     "title": "Graphs on demand: any question about the system becomes a graph, drawn from the record (ty"
+    },
+    {
+     "id": "P22",
+     "lane": "blocked",
+     "why": "P21",
+     "age_days": 23.9,
+     "title": "Does ordering by information per unit of cost change the queue's order against 'how many i"
+    },
+    {
+     "id": "P23",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Claims at volume: a test-set budget per data set, false-discovery control, and a forecast "
+    },
+    {
+     "id": "P24",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "One model of the system: do P6, P11, P20, P21, P22 and P23 share one engine (a typed, time"
+    },
+    {
+     "id": "P5c",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Check the cheapest accurate adult proposal (prop-44642441286-0, embeddings + linear = an a"
+    },
+    {
+     "id": "P7f",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Research depth: the scan finds, a drill restructures full text into a queryable store, mod"
+    },
+    {
+     "id": "P25",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Test Gnomon (5kasgard/gnomon) as the Forge's knowledge store instead of building P11 from "
+    },
+    {
+     "id": "P26",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Parts audit of gnomon, rabbithole, polymechania, mycel and axiom against the Forge's queue"
+    },
+    {
+     "id": "P28",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 13.4,
+     "title": "Held-out outside tasks for agent tests: external validation that our harness and agent res"
+    },
+    {
+     "id": "P29",
+     "lane": "blocked",
+     "why": "P28,P5",
+     "age_days": 23.9,
+     "title": "Evolve our own agent harness (Meta-Harness pattern) through P5's loop, judged only on P28'"
+    },
+    {
+     "id": "Q61",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 17.9,
+     "title": "Seccomp filter is a denylist ending in allow: test an allowlist built from what candidates"
+    },
+    {
+     "id": "Q62",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Confine mode: valgrind for the counter runs without the rlimits (a gap jail.py states)"
+    },
+    {
+     "id": "P31",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "The tier above the free workers runs on OpenRouter models chosen by known-answer tests; Cl"
+    },
+    {
+     "id": "P32",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Capability scan: model kinds and API features beyond chat that could remove a known bottle"
+    },
+    {
+     "id": "P26a",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Port RabbitHole's per-source survival ledger (tether.py SourceLedger) for research source "
+    },
+    {
+     "id": "P26c",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Port RabbitHole's calibration registry and heterogeneous router (calibration.py, routing.p"
+    },
+    {
+     "id": "P26e",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Port RabbitHole's discriminating-test planner (experiment.py) to choose which experiment t"
+    },
+    {
+     "id": "P26g",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Research claims count independent supporting sources (RabbitHole provenance.roots/independ"
+    },
+    {
+     "id": "Q63",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Trust layer fixes a person merges (GLM F073, F074, F075, F076, F086, F088, F089)"
+    },
+    {
+     "id": "Q64",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Counter: old records unreadable by the current schema, and untested jail modes (GLM F077, "
+    },
+    {
+     "id": "Q65",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "Loop and sandbox: CPU contention, orphaned timed runs, self re-pin, untested jail paths (G"
+    },
+    {
+     "id": "Q66",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 17.9,
+     "title": "Workflow findings a person merges (GLM F009, F013, F014, F070; F109 scheduler-workaround c"
+    },
+    {
+     "id": "Q67",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "Code fixes on paths the tier does not merge (GLM F020, F022, F026, F028, F031, F032, F038,"
+    },
+    {
+     "id": "Q69",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "An outside attacker task against the jail, calibrated first on a known hole"
+    },
+    {
+     "id": "Q70",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "A task big enough for native time to matter (or batched inference), so both meters inform"
+    },
+    {
+     "id": "Q71",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "An absolute time-per-instruction band from a reference workload, to replace the relative b"
+    },
+    {
+     "id": "Q72",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "perf instructions:u cross-check of cachegrind counts where a hardware counter exists"
+    },
+    {
+     "id": "Q74",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Axiom: the audit hash joins fields with | and no escaping, so moving text across fields ke"
+    },
+    {
+     "id": "Q75",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Weights reproduce byte for byte on arm64 too (Q55's pin covers x86 only)"
+    },
+    {
+     "id": "Q78",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "A jail for containers that refuse /proc mounts, or a stated CI-only path for those verifie"
+    },
+    {
+     "id": "Q79",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 28.9,
+     "title": "Same cwd, HOME and visible files in the counted and the timed runs"
+    },
+    {
+     "id": "Q80",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "Run the record monitor from an account outside the owner's control, on a schedule"
+    },
+    {
+     "id": "Q81",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Writer-level standard errors on optdigits (items from one writer are not independent)"
+    },
+    {
+     "id": "P33",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 25.4,
+     "title": "Key broker: keyed steps run only a frozen call layer and the ledger from a pinned main com"
+    },
+    {
+     "id": "P34",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 16.9,
+     "title": "Lean 4 task domain: proof statements checked by the Lean kernel (a deterministic checker t"
+    },
+    {
+     "id": "P36",
+     "lane": "blocked",
+     "why": "P37b,P33",
+     "age_days": 24.7,
+     "title": "The Forge as a system to work with from one place (an OS layer): event spine, agent thread"
+    },
+    {
+     "id": "Q84",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 24.9,
+     "title": "Probe and route the 13 repository secrets no workflow uses, and drop the 6 secret names wo"
+    },
+    {
+     "id": "P5e",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 24.9,
+     "title": "Staged selection for proposals: successive halving over rotating dev sub-folds with e-valu"
+    },
+    {
+     "id": "P5d",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 24.9,
+     "title": "Close the proposer's loop: a telemetry packet in each prompt (parent's compile stderr, ins"
+    },
+    {
+     "id": "K71",
+     "lane": "blocked",
+     "why": "K70,K86",
+     "age_days": 23.5,
+     "title": "Run experiment packet_pilot (P5d)"
+    },
+    {
+     "id": "P38",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 18.0,
+     "title": "Backlog does not reach free workers: in 24 h all 11 P/Q completions were Claude's; workers"
+    },
+    {
+     "id": "P39",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 24.8,
+     "title": "Shared state fabric: export the remaining claude.ai project docs (67 of 71) into the repo "
+    },
+    {
+     "id": "P40",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 24.7,
+     "title": "Capability register: everything the Forge's keys and accounts offer, and alternatives, aga"
+    },
+    {
+     "id": "K86",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.5,
+     "title": "Pilot producer: propose.yml arm input and runner/results/packet-pilot/<run>.json records ("
+    },
+    {
+     "id": "Q86",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 18.0,
+     "title": "103 parked items: 54 resplit, 18 owner park, 13 gate reject, 18 with no run at all; 'parke"
+    },
+    {
+     "id": "Q88",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 18.0,
+     "title": "Adversarial review round over fabric/ (agent, act, gateway, record): the newest layer with"
+    },
+    {
+     "id": "Q89",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 18.0,
+     "title": "Results of record are not in the ledger: 4 entries, last 2026-11-06; K89 held on 2026-11-2"
+    },
+    {
+     "id": "Q90",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 18.0,
+     "title": "Workflow lines that cannot fail doubled, 31 -> 66 since 2026-11-18; workflows are now the "
+    },
+    {
+     "id": "Q92",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 17.9,
+     "title": "52 open findings to verify against today's code before any fix"
+    },
+    {
+     "id": "K127",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 17.6,
+     "title": "Proof arms: measure each system's cost and function on the shared miniF2F statements (Lean"
+    },
+    {
+     "id": "K135",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 17.5,
+     "title": "minif2f: a first prover candidate above the floor (train on set.mm's proofs), then the tas"
+    },
+    {
+     "id": "Q93",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 16.4,
+     "title": "Workflow evidence table: for each of the 54 workflows, triggers, last run, code references"
+    },
+    {
+     "id": "Q95",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 15.5,
+     "title": "Indicator: ops code added vs measured results per week, with a rule fixed now (meta-work g"
+    },
+    {
+     "id": "Q96",
+     "lane": "blocked",
+     "why": "Q97",
+     "age_days": 16.4,
+     "title": "Make the measuring core installable and time an outsider's first task run from a clean mac"
+    },
+    {
+     "id": "P42",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 15.5,
+     "title": "Where to aim, decided by evidence: rank problem kinds by measured-result headroom per unit"
+    },
+    {
+     "id": "P43",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 16.4,
+     "title": "Ops machinery outweighs the measuring core (confirmed): competing hypotheses for fixing it"
+    },
+    {
+     "id": "K189",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 10.9,
+     "title": "experiment.yml record job: a lost push race is never retried (the retry loop re-runs git c"
+    },
+    {
+     "id": "K191",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 10.5,
+     "title": "Code reviewer rejects drafts on predicted import/test failures that the run's own tests re"
+    },
+    {
+     "id": "K196",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 10.6,
+     "title": "Run experiment minif2f_lean_version1 (P34)"
+    },
+    {
+     "id": "Q97",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 8.0,
+     "title": "Run packaging_count (Q94's experiment); its fixed rule picks Q96's path"
+    },
+    {
+     "id": "Q99",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 9.1,
+     "title": "Does a multi-round loop with separate roles get more code items to an objective pass than "
+    },
+    {
+     "id": "Q100",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 9.0,
+     "title": "Which worker failures carry information and which are waste, and which waste a tool (not a"
+    },
+    {
+     "id": "Q101",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 9.0,
+     "title": "Route an experiment to GPU only when measured time and cost justify it (owner 2026-12-11: "
+    },
+    {
+     "id": "K217",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 9.0,
+     "title": "Run experiment redo_arms (Q99)"
+    },
+    {
+     "id": "R150",
+     "lane": "review",
+     "why": "review",
+     "age_days": 9.0,
+     "title": "What workload characteristics and cost models determine when routing batch-parallel numeri"
+    },
+    {
+     "id": "R151",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 8.9,
+     "title": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC ti"
+    },
+    {
+     "id": "Q102",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 9.0,
+     "title": "Shadow-test an exact-time external scheduler with a reconcile watchdog against GitHub's cr"
+    },
+    {
+     "id": "R152",
+     "lane": "review",
+     "why": "review",
+     "age_days": 8.9,
+     "title": "What published evidence exists on GitHub Actions scheduled-cron lateness and missed runs, "
+    },
+    {
+     "id": "R153",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 7.9,
+     "title": "What are the established patterns for embedding run or correlation identifiers in queue ev"
+    },
+    {
+     "id": "R155",
+     "lane": "review",
+     "why": "review",
+     "age_days": 7.9,
+     "title": "What are published patterns for writing accept/reject state-transition audit events that c"
+    },
+    {
+     "id": "R158",
+     "lane": "review",
+     "why": "review",
+     "age_days": 3.9,
+     "title": "What published algorithms or design patterns define an idempotent reconciliation step that"
+    },
+    {
+     "id": "K311",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 3.0,
+     "title": "Run experiment aim_kinds (P42)"
+    },
+    {
+     "id": "K313",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 2.6,
+     "title": "Run experiment aim_scores (P42)"
+    },
+    {
+     "id": "R166",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 2.7,
+     "title": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 "
+    },
+    {
+     "id": "K346",
+     "lane": "review",
+     "why": "escalated",
+     "age_days": 2.1,
+     "title": "Run experiment p20e_lanes_test (P20e)"
+    }
+   ],
+   "flow_7d": {
+    "days": 7,
+    "created": 174,
+    "finished": 174
+   },
+   "claude_lane": [
+    {
+     "id": "P3",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 29.0,
+     "title": "Mixed first suite, incl. verifier-scored tasks and PFNs"
+    },
+    {
+     "id": "P33",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 25.4,
+     "title": "Key broker: keyed steps run only a frozen call layer and the ledger from a pinned main com"
+    },
+    {
+     "id": "Q84",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 24.9,
+     "title": "Probe and route the 13 repository secrets no workflow uses, and drop the 6 secret names wo"
+    },
+    {
+     "id": "P5e",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 24.9,
+     "title": "Staged selection for proposals: successive halving over rotating dev sub-folds with e-valu"
+    },
+    {
+     "id": "P5d",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 24.9,
+     "title": "Close the proposer's loop: a telemetry packet in each prompt (parent's compile stderr, ins"
+    },
+    {
+     "id": "P39",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 24.8,
+     "title": "Shared state fabric: export the remaining claude.ai project docs (67 of 71) into the repo "
+    },
+    {
+     "id": "P40",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 24.7,
+     "title": "Capability register: everything the Forge's keys and accounts offer, and alternatives, aga"
+    },
+    {
+     "id": "Q54",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Hypothesis (owner, 2026-11-18): the cheapest artifact is the one whose structure is the pr"
+    },
+    {
+     "id": "P9",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Process manager: measure, watch and improve how the free workers work (no worker changes i"
+    },
+    {
+     "id": "P10",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Whole-system auditor: an independent, periodic look at direction, debt and blind spots tha"
+    },
+    {
+     "id": "P7d",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Are the research worker's evidence grades right? (measured > reported > expert > experienc"
+    },
+    {
+     "id": "P20",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Worker-aware orchestration: the system knows what each worker (model x pool x harness x to"
+    },
+    {
+     "id": "P20e",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Spread work across the whole free workforce: parallel lanes and routing each job to the eq"
+    },
+    {
+     "id": "P23",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Claims at volume: a test-set budget per data set, false-discovery control, and a forecast "
+    },
+    {
+     "id": "P24",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "One model of the system: do P6, P11, P20, P21, P22 and P23 share one engine (a typed, time"
+    },
+    {
+     "id": "P5c",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Check the cheapest accurate adult proposal (prop-44642441286-0, embeddings + linear = an a"
+    },
+    {
+     "id": "P7f",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Research depth: the scan finds, a drill restructures full text into a queryable store, mod"
+    },
+    {
+     "id": "P25",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Test Gnomon (5kasgard/gnomon) as the Forge's knowledge store instead of building P11 from "
+    },
+    {
+     "id": "P26",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Parts audit of gnomon, rabbithole, polymechania, mycel and axiom against the Forge's queue"
+    },
+    {
+     "id": "P31",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "The tier above the free workers runs on OpenRouter models chosen by known-answer tests; Cl"
+    },
+    {
+     "id": "P32",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.9,
+     "title": "Capability scan: model kinds and API features beyond chat that could remove a known bottle"
+    },
+    {
+     "id": "K86",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 23.5,
+     "title": "Pilot producer: propose.yml arm input and runner/results/packet-pilot/<run>.json records ("
+    },
+    {
+     "id": "P38",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 18.0,
+     "title": "Backlog does not reach free workers: in 24 h all 11 P/Q completions were Claude's; workers"
+    },
+    {
+     "id": "Q86",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 18.0,
+     "title": "103 parked items: 54 resplit, 18 owner park, 13 gate reject, 18 with no run at all; 'parke"
+    },
+    {
+     "id": "Q88",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 18.0,
+     "title": "Adversarial review round over fabric/ (agent, act, gateway, record): the newest layer with"
+    },
+    {
+     "id": "P34",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 16.9,
+     "title": "Lean 4 task domain: proof statements checked by the Lean kernel (a deterministic checker t"
+    },
+    {
+     "id": "P21",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 16.6,
+     "title": "Graphs on demand: any question about the system becomes a graph, drawn from the record (ty"
+    },
+    {
+     "id": "P43",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 16.4,
+     "title": "Ops machinery outweighs the measuring core (confirmed): competing hypotheses for fixing it"
+    },
+    {
+     "id": "Q95",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 15.5,
+     "title": "Indicator: ops code added vs measured results per week, with a rule fixed now (meta-work g"
+    },
+    {
+     "id": "P42",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 15.5,
+     "title": "Where to aim, decided by evidence: rank problem kinds by measured-result headroom per unit"
+    },
+    {
+     "id": "P20a",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 13.4,
+     "title": "Worker cards: declared limits with sources, measured outcomes from the logs, intervals; pr"
+    },
+    {
+     "id": "P28",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 13.4,
+     "title": "Held-out outside tasks for agent tests: external validation that our harness and agent res"
+    },
+    {
+     "id": "P44",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 10.9,
+     "title": "Store debt: ingest the results P11's store still skips, and keep its counts recomputed as "
+    },
+    {
+     "id": "K196",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 10.6,
+     "title": "Run experiment minif2f_lean_version1 (P34)"
+    },
+    {
+     "id": "K191",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 10.5,
+     "title": "Code reviewer rejects drafts on predicted import/test failures that the run's own tests re"
+    },
+    {
+     "id": "Q99",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 9.1,
+     "title": "Does a multi-round loop with separate roles get more code items to an objective pass than "
+    },
+    {
+     "id": "Q100",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 9.0,
+     "title": "Which worker failures carry information and which are waste, and which waste a tool (not a"
+    },
+    {
+     "id": "Q102",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 9.0,
+     "title": "Shadow-test an exact-time external scheduler with a reconcile watchdog against GitHub's cr"
+    },
+    {
+     "id": "P45",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 3.6,
+     "title": "Agentic worker pilot: does a worker that explores, runs tests and iterates in a sandbox fi"
+    },
+    {
+     "id": "K385",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 0.1,
+     "title": "Q54 step b fixture: known-answer cases for train_cp, written by the Claude tier before any"
+    },
+    {
+     "id": "P26a",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Port RabbitHole's per-source survival ledger (tether.py SourceLedger) for research source "
+    },
+    {
+     "id": "P26c",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Port RabbitHole's calibration registry and heterogeneous router (calibration.py, routing.p"
+    },
+    {
+     "id": "P26e",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Port RabbitHole's discriminating-test planner (experiment.py) to choose which experiment t"
+    },
+    {
+     "id": "P26g",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Research claims count independent supporting sources (RabbitHole provenance.roots/independ"
+    },
+    {
+     "id": "Q63",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Trust layer fixes a person merges (GLM F073, F074, F075, F076, F086, F088, F089)"
+    },
+    {
+     "id": "Q64",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Counter: old records unreadable by the current schema, and untested jail modes (GLM F077, "
+    },
+    {
+     "id": "Q65",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "Loop and sandbox: CPU contention, orphaned timed runs, self re-pin, untested jail paths (G"
+    },
+    {
+     "id": "Q67",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "Code fixes on paths the tier does not merge (GLM F020, F022, F026, F028, F031, F032, F038,"
+    },
+    {
+     "id": "Q69",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "An outside attacker task against the jail, calibrated first on a known hole"
+    },
+    {
+     "id": "Q70",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "A task big enough for native time to matter (or batched inference), so both meters inform"
+    },
+    {
+     "id": "Q71",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "An absolute time-per-instruction band from a reference workload, to replace the relative b"
+    },
+    {
+     "id": "Q72",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "perf instructions:u cross-check of cachegrind counts where a hardware counter exists"
+    },
+    {
+     "id": "Q74",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Axiom: the audit hash joins fields with | and no escaping, so moving text across fields ke"
+    },
+    {
+     "id": "Q75",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Weights reproduce byte for byte on arm64 too (Q55's pin covers x86 only)"
+    },
+    {
+     "id": "Q78",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "A jail for containers that refuse /proc mounts, or a stated CI-only path for those verifie"
+    },
+    {
+     "id": "Q79",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 28.9,
+     "title": "Same cwd, HOME and visible files in the counted and the timed runs"
+    },
+    {
+     "id": "Q80",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 28.9,
+     "title": "Run the record monitor from an account outside the owner's control, on a schedule"
+    },
+    {
+     "id": "Q81",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 28.9,
+     "title": "Writer-level standard errors on optdigits (items from one writer are not independent)"
+    },
+    {
+     "id": "Q28",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Stale test branches (anchor-test, q2-main, q2-shadow, e2e-main) and drifting record test c"
+    },
+    {
+     "id": "Q89",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 18.0,
+     "title": "Results of record are not in the ledger: 4 entries, last 2026-11-06; K89 held on 2026-11-2"
+    },
+    {
+     "id": "Q90",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 18.0,
+     "title": "Workflow lines that cannot fail doubled, 31 -> 66 since 2026-11-18; workflows are now the "
+    },
+    {
+     "id": "Q61",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 17.9,
+     "title": "Seccomp filter is a denylist ending in allow: test an allowlist built from what candidates"
+    },
+    {
+     "id": "Q66",
+     "lane": "claude",
+     "why": "split tried: not worker-sized",
+     "age_days": 17.9,
+     "title": "Workflow findings a person merges (GLM F009, F013, F014, F070; F109 scheduler-workaround c"
+    },
+    {
+     "id": "Q92",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 17.9,
+     "title": "52 open findings to verify against today's code before any fix"
+    },
+    {
+     "id": "K127",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 17.6,
+     "title": "Proof arms: measure each system's cost and function on the shared miniF2F statements (Lean"
+    },
+    {
+     "id": "K135",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 17.5,
+     "title": "minif2f: a first prover candidate above the floor (train on set.mm's proofs), then the tas"
+    },
+    {
+     "id": "Q93",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 16.4,
+     "title": "Workflow evidence table: for each of the 54 workflows, triggers, last run, code references"
+    },
+    {
+     "id": "K189",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 10.9,
+     "title": "experiment.yml record job: a lost push race is never retried (the retry loop re-runs git c"
+    },
+    {
+     "id": "Q101",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 9.0,
+     "title": "Route an experiment to GPU only when measured time and cost justify it (owner 2026-12-11: "
+    },
+    {
+     "id": "Q36",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "Claims without committed evidence (ctest 0.862, some gate counts and times, 3.8 GHz clock,"
+    },
+    {
+     "id": "Q44",
+     "lane": "claude",
+     "why": "no job type fits",
+     "age_days": 23.9,
+     "title": "mlp infer.c \"no overflow is possible\" holds only for training-bounded weights; docstrings "
+    },
+    {
+     "id": "Q62",
+     "lane": "claude",
+     "why": "no job spec, names only files: worker-sized with one?",
+     "age_days": 23.9,
+     "title": "Confine mode: valgrind for the counter runs without the rlimits (a gap jail.py states)"
+    }
+   ]
+  }
+ },
+ "spine": {
+  "available": true,
+  "status": "contradiction",
+  "contradictions_total": 1,
+  "checks_ok": {
+   "split_tier": false,
+   "classify_backlog": true,
+   "touch_piles": true,
+   "slots_ledger": true,
+   "event_spine": true,
+   "pool_health": false
+  },
+  "touch_piles": 30,
+  "max_touch_pile": 7,
+  "failed_to_failed_72h": 141,
+  "degraded_pools": []
+ },
+ "github": {
+  "open_prs": [
+   {
+    "n": 661,
+    "title": "worker: K369 (code): pr",
+    "by": "exagium-worker-5kasgard[bot]",
+    "at": "2026-12-19T17:47:30Z"
+   },
+   {
+    "n": 660,
+    "title": "worker: K384 (code): pr",
+    "by": "exagium-worker-5kasgard[bot]",
+    "at": "2026-12-19T17:43:02Z"
+   },
+   {
+    "n": 653,
+    "title": "forge-act: Research audit: contextual capability reuse and bounded delegation",
+    "by": "5kasgard",
+    "at": "2026-12-19T09:14:52Z"
+   },
+   {
+    "n": 585,
+    "title": "experiment.yml: don't drop a verdict when two experiments record at once",
+    "by": "5kasgard",
+    "at": "2026-12-16T23:21:21Z"
+   },
+   {
+    "n": 584,
+    "title": "P21/P24: predeclared comparison of row, column and indexed queue projections",
+    "by": "5kasgard",
+    "at": "2026-12-16T23:20:30Z"
+   },
+   {
+    "n": 583,
+    "title": "P36: authenticated source-local runtime record queries",
+    "by": "5kasgard",
+    "at": "2026-12-16T23:13:24Z"
+   },
+   {
+    "n": 582,
+    "title": "P11/P21/P36: source-local canonical graph and knowledge-store MCP analysis",
+    "by": "5kasgard",
+    "at": "2026-12-16T23:09:53Z"
+   },
+   {
+    "n": 581,
+    "title": "P36: selective source queries without context inflation",
+    "by": "5kasgard",
+    "at": "2026-12-16T23:01:31Z"
+   },
+   {
+    "n": 578,
+    "title": "Capture adaptive computation architecture and evidence-first research hypotheses",
+    "by": "5kasgard",
+    "at": "2026-12-16T22:17:44Z"
+   },
+   {
+    "n": 575,
+    "title": "authors: register ChatGPT as an independently reviewed contributor",
+    "by": "5kasgard",
+    "at": "2026-12-16T20:39:28Z"
+   },
+   {
+    "n": 540,
+    "title": "worker: R158 (research): research/cards/R158.md",
+    "by": "exagium-worker-5kasgard[bot]",
+    "at": "2026-12-15T21:53:24Z"
+   },
+   {
+    "n": 268,
+    "title": "research: define foundational scientific intelligence programme",
+    "by": "5kasgard",
+    "at": "2026-11-29T20:21:39Z"
+   },
+   {
+    "n": 259,
+    "title": "investigation: inference economics, context amplification and provider usage",
+    "by": "5kasgard",
+    "at": "2026-11-27T22:19:06Z"
+   },
+   {
+    "n": 157,
+    "title": "docs: consolidate architectural vision and mathematical research direction",
+    "by": "5kasgard",
+    "at": "2026-11-25T05:09:21Z"
+   }
+  ],
+  "merged_7d": 61,
+  "merged_7d_by": {
+   "5kasgard": 36,
+   "exagium-worker-5kasgard[bot]": 25
+  },
+  "workflows_24h": {
+   "dash-snapshot": {
+    "in_progress": 1,
+    "success": 2
+   },
+   "mail-bridge": {
+    "success": 1
+   },
+   "mail-deploy": {
+    "success": 1
+   },
+   "models-rank": {
+    "success": 1
+   },
+   "notify": {
+    "success": 2,
+    "skipped": 8
+   },
+   "propose": {
+    "in_progress": 1,
+    "success": 64
+   },
+   "schedules": {
+    "success": 2
+   },
+   "tests": {
+    "success": 4
+   },
+   "wiring": {
+    "success": 1
+   },
+   "worker": {
+    "in_progress": 1,
+    "success": 11
+   }
+  },
+  "latest_failures": []
+ },
+ "services": {
+  "connector (read)": {
+   "http": 200,
+   "ms": 103,
+   "ok": true
+  },
+  "act (write, needs token)": {
+   "http": 401,
+   "ms": 114,
+   "ok": true
+  },
+  "workbench": {
+   "http": 200,
+   "ms": 2231,
+   "ok": true
+  },
+  "chat (owner login)": {
+   "http": 302,
+   "ms": 113,
+   "ok": true
+  }
+ },
+ "models": {
+  "generated_at": "2026-12-19T19:13:21Z",
+  "models_seen": 812,
+  "reached_by_our_keys": 197,
+  "fields_seen": [
+   "artificial_analysis_economics_index",
+   "artificial_analysis_engineering_index",
+   "artificial_analysis_finance_and_accounting_index",
+   "artificial_analysis_healthcare_and_medical_index",
+   "artificial_analysis_intelligence_index",
+   "artificial_analysis_legal_index",
+   "artificial_analysis_strategy_and_ops_index"
+  ],
+  "by_job": {
+   "overall intelligence": [
+    {
+     "name": "Claude Fable 5.2 (Max, Default Fallback)",
+     "score": 100,
+     "metrics": 1,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 16.0
+    },
+    {
+     "name": "GPT-6.3 Astra (Max)",
+     "score": 99,
+     "metrics": 1,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 16.0
+    },
+    {
+     "name": "Gemini 4 Neon (Xhigh)",
+     "score": 98,
+     "metrics": 1,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 6.0
+    },
+    {
+     "name": "Claude Opus 5.5 (Max, Default Fallback)",
+     "score": 92,
+     "metrics": 1,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Gemini 4 Carbon (High)",
+     "score": 92,
+     "metrics": 1,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Gemini Helium (Xhigh)",
+     "score": 92,
+     "metrics": 1,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "GPT-6.2 Sol (Max)",
+     "score": 89,
+     "metrics": 1,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 4.0
+    },
+    {
+     "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+     "score": 83,
+     "metrics": 1,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 4.0
+    },
+    {
+     "name": "Gemini 4 Hydrogen (Xhigh)",
+     "score": 78,
+     "metrics": 1,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "GPT-6.1 Terra (Max)",
+     "score": 73,
+     "metrics": 1,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.0
+    },
+    {
+     "name": "MiniMax-M4 (Max)",
+     "score": 68,
+     "metrics": 1,
+     "reach": "paid: fireworks-ai, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 1.375
+    },
+    {
+     "name": "Kimi K3.1 Pro",
+     "score": 68,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.945
+    },
+    {
+     "name": "Muse Wonder (Max)",
+     "score": 65,
+     "metrics": 1,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Qwen4 Max",
+     "score": 62,
+     "metrics": 1,
+     "reach": "paid: fireworks-ai, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.138
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (Max)",
+     "score": 59,
+     "metrics": 1,
+     "reach": "paid: huggingface, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.158
+    },
+    {
+     "name": "Muse Ember 1.1 (Max)",
+     "score": 56,
+     "metrics": 1,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.14
+    },
+    {
+     "name": "GLM-5.4 (Max)",
+     "score": 56,
+     "metrics": 1,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.15
+    },
+    {
+     "name": "Step 5",
+     "score": 52,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.425
+    },
+    {
+     "name": "Grok 4.7 (Xhigh)",
+     "score": 46,
+     "metrics": 1,
+     "reach": "paid: opencode, openrouter, xai",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "Claude Haiku 5.5 (Max)",
+     "score": 46,
+     "metrics": 1,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.2
+    }
+   ],
+   "overall intelligence (free only)": [
+    {
+     "name": "Kimi K3.1 Pro",
+     "score": 68,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.945
+    },
+    {
+     "name": "Step 5",
+     "score": 52,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.425
+    },
+    {
+     "name": "Inkling 2 Small",
+     "score": 33,
+     "metrics": 1,
+     "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.237
+    },
+    {
+     "name": "GLM-5.3-Flash (Max)",
+     "score": 27,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.077
+    },
+    {
+     "name": "Qwen4 35B A3B (Xhigh)",
+     "score": 23,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.052
+    },
+    {
+     "name": "Inkling 2 Mini",
+     "score": 12,
+     "metrics": 1,
+     "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.043
+    },
+    {
+     "name": "Nemotron 3.5 Super VL",
+     "score": 6,
+     "metrics": 1,
+     "reach": "free: openrouter; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.23
+    }
+   ],
+   "engineering and coding": [
+    {
+     "name": "Claude Fable 5.2 (Max, Default Fallback)",
+     "score": 100,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 16.0
+    },
+    {
+     "name": "GPT-6.3 Astra (Max)",
+     "score": 99,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 16.0
+    },
+    {
+     "name": "Gemini 4 Neon (Xhigh)",
+     "score": 97,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 6.0
+    },
+    {
+     "name": "Claude Opus 5.5 (Max, Default Fallback)",
+     "score": 92,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Gemini 4 Carbon (High)",
+     "score": 91,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Gemini Helium (Xhigh)",
+     "score": 90,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "GPT-6.2 Sol (Max)",
+     "score": 86,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 4.0
+    },
+    {
+     "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+     "score": 82,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 4.0
+    },
+    {
+     "name": "Gemini 4 Hydrogen (Xhigh)",
+     "score": 79,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "GPT-6.1 Terra (Max)",
+     "score": 70,
+     "metrics": 2,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.0
+    },
+    {
+     "name": "Kimi K3.1 Pro",
+     "score": 67,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.945
+    },
+    {
+     "name": "MiniMax-M4 (Max)",
+     "score": 66,
+     "metrics": 2,
+     "reach": "paid: fireworks-ai, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 1.375
+    },
+    {
+     "name": "Muse Wonder (Max)",
+     "score": 64,
+     "metrics": 2,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Qwen4 Max",
+     "score": 63,
+     "metrics": 2,
+     "reach": "paid: fireworks-ai, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.138
+    },
+    {
+     "name": "GLM-5.4 (Max)",
+     "score": 56,
+     "metrics": 2,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.15
+    },
+    {
+     "name": "Muse Ember 1.1 (Max)",
+     "score": 55,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.14
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (Max)",
+     "score": 55,
+     "metrics": 2,
+     "reach": "paid: huggingface, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.158
+    },
+    {
+     "name": "Step 5",
+     "score": 54,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.425
+    },
+    {
+     "name": "Grok 4.7 (Xhigh)",
+     "score": 46,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter, xai",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "Claude Haiku 5.5 (Max)",
+     "score": 46,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.2
+    }
+   ],
+   "engineering and coding (free only)": [
+    {
+     "name": "Kimi K3.1 Pro",
+     "score": 67,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.945
+    },
+    {
+     "name": "Step 5",
+     "score": 54,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.425
+    },
+    {
+     "name": "Inkling 2 Small",
+     "score": 35,
+     "metrics": 2,
+     "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.237
+    },
+    {
+     "name": "GLM-5.3-Flash (Max)",
+     "score": 27,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.077
+    },
+    {
+     "name": "Qwen4 35B A3B (Xhigh)",
+     "score": 23,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.052
+    },
+    {
+     "name": "Inkling 2 Mini",
+     "score": 12,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.043
+    },
+    {
+     "name": "Nemotron 3.5 Super VL",
+     "score": 7,
+     "metrics": 2,
+     "reach": "free: openrouter; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.23
+    }
+   ],
+   "strategy and operations": [
+    {
+     "name": "Claude Fable 5.2 (Max, Default Fallback)",
+     "score": 100,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 16.0
+    },
+    {
+     "name": "Gemini 4 Neon (Xhigh)",
+     "score": 98,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 6.0
+    },
+    {
+     "name": "GPT-6.3 Astra (Max)",
+     "score": 97,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 16.0
+    },
+    {
+     "name": "Gemini Helium (Xhigh)",
+     "score": 95,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "Gemini 4 Carbon (High)",
+     "score": 91,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Claude Opus 5.5 (Max, Default Fallback)",
+     "score": 89,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "GPT-6.2 Sol (Max)",
+     "score": 86,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 4.0
+    },
+    {
+     "name": "Gemini 4 Hydrogen (Xhigh)",
+     "score": 84,
+     "metrics": 2,
+     "reach": "paid: google, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+     "score": 83,
+     "metrics": 2,
+     "reach": "paid: anthropic, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 4.0
+    },
+    {
+     "name": "Kimi K3.1 Pro",
+     "score": 75,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.945
+    },
+    {
+     "name": "Qwen4 Max",
+     "score": 72,
+     "metrics": 2,
+     "reach": "paid: fireworks-ai, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.138
+    },
+    {
+     "name": "MiniMax-M4 (Max)",
+     "score": 69,
+     "metrics": 2,
+     "reach": "paid: fireworks-ai, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 1.375
+    },
+    {
+     "name": "Grok 4.7 (Xhigh)",
+     "score": 64,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter, xai",
+     "free": false,
+     "tools": true,
+     "price": 3.0
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (Max)",
+     "score": 64,
+     "metrics": 2,
+     "reach": "paid: huggingface, opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.158
+    },
+    {
+     "name": "GPT-6.1 Terra (Max)",
+     "score": 63,
+     "metrics": 2,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.0
+    },
+    {
+     "name": "Muse Wonder (Max)",
+     "score": 59,
+     "metrics": 2,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 8.0
+    },
+    {
+     "name": "Step 5",
+     "score": 56,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.425
+    },
+    {
+     "name": "GLM-5.4 (Max)",
+     "score": 55,
+     "metrics": 2,
+     "reach": "paid: openrouter",
+     "free": false,
+     "tools": true,
+     "price": 2.15
+    },
+    {
+     "name": "Muse Ember 1.1 (Max)",
+     "score": 53,
+     "metrics": 2,
+     "reach": "paid: opencode, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.14
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1017 (Max)",
+     "score": 48,
+     "metrics": 2,
+     "reach": "paid: huggingface, openrouter",
+     "free": false,
+     "tools": true,
+     "price": 0.101
+    }
+   ],
+   "strategy and operations (free only)": [
+    {
+     "name": "Kimi K3.1 Pro",
+     "score": 75,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.945
+    },
+    {
+     "name": "Step 5",
+     "score": 56,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 1.425
+    },
+    {
+     "name": "Inkling 2 Small",
+     "score": 32,
+     "metrics": 2,
+     "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.237
+    },
+    {
+     "name": "GLM-5.3-Flash (Max)",
+     "score": 29,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.077
+    },
+    {
+     "name": "Qwen4 35B A3B (Xhigh)",
+     "score": 25,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.052
+    },
+    {
+     "name": "Inkling 2 Mini",
+     "score": 14,
+     "metrics": 2,
+     "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.043
+    },
+    {
+     "name": "Nemotron 3.5 Super VL",
+     "score": 7,
+     "metrics": 2,
+     "reach": "free: openrouter; paid: openrouter",
+     "free": true,
+     "tools": true,
+     "price": 0.23
+    }
+   ]
+  },
+  "in_use": [
+   {
+    "pool": "anthropic",
+    "model": "claude-haiku-5-5",
+    "used_in": [
+     "coder",
+     "split",
+     "tier"
+    ],
+    "matched_name": "Claude Haiku 5.5 (Max)",
+    "score": 46,
+    "aa_index": 34,
+    "free": false,
+    "price": 0.2,
+    "better": [
+     {
+      "name": "Kimi K3.1 Pro",
+      "score": 68,
+      "free": true,
+      "price": 1.945,
+      "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Step 5",
+      "score": 52,
+      "free": true,
+      "price": 1.425,
+      "reach": "free: nvidia; paid: openrouter"
+     },
+     {
+      "name": "DeepSeek V4.1 Flash 1214 (Max)",
+      "score": 59,
+      "free": false,
+      "price": 0.158,
+      "reach": "paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Muse Ember 1.1 (Max)",
+      "score": 56,
+      "free": false,
+      "price": 0.14,
+      "reach": "paid: opencode, openrouter"
+     }
+    ]
+   },
+   {
+    "pool": "cloudflare",
+    "model": "@cf/openai/gpt-oss-120b",
+    "used_in": [
+     "code_reviewer",
+     "drafter",
+     "reader"
+    ],
+    "matched_name": null,
+    "score": null,
+    "aa_index": null,
+    "free": true,
+    "price": 0.0,
+    "better": []
+   },
+   {
+    "pool": "groq",
+    "model": "openai/gpt-oss-120b",
+    "used_in": [
+     "code_reviewer",
+     "drafter"
+    ],
+    "matched_name": null,
+    "score": null,
+    "aa_index": null,
+    "free": true,
+    "price": 0.0,
+    "better": []
+   },
+   {
+    "pool": "nvidia",
+    "model": "moonshotai/kimi-k3.1-pro",
+    "used_in": [
+     "code_reviewer"
+    ],
+    "matched_name": "Kimi K3.1 Pro",
+    "score": 68,
+    "aa_index": 43,
+    "free": true,
+    "price": 0.0,
+    "better": []
+   },
+   {
+    "pool": "nvidia",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "used_in": [
+     "coder",
+     "drafter",
+     "reader",
+     "reviewer"
+    ],
+    "matched_name": null,
+    "score": null,
+    "aa_index": null,
+    "free": true,
+    "price": 0.0,
+    "better": []
+   },
+   {
+    "pool": "nvidia",
+    "model": "stepfun-ai/step-5-preview",
+    "used_in": [
+     "code_reviewer"
+    ],
+    "matched_name": "Step 5",
+    "score": 52,
+    "aa_index": 36,
+    "free": true,
+    "price": 0.0,
+    "better": [
+     {
+      "name": "Kimi K3.1 Pro",
+      "score": 68,
+      "free": true,
+      "price": 1.945,
+      "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+     }
+    ]
+   },
+   {
+    "pool": "openrouter",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "used_in": [
+     "reviewer"
+    ],
+    "matched_name": "Nemotron 3.5 Super VL",
+    "score": 6,
+    "aa_index": 13,
+    "free": true,
+    "price": 0.0,
+    "better": [
+     {
+      "name": "Kimi K3.1 Pro",
+      "score": 68,
+      "free": true,
+      "price": 1.945,
+      "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Step 5",
+      "score": 52,
+      "free": true,
+      "price": 1.425,
+      "reach": "free: nvidia; paid: openrouter"
+     },
+     {
+      "name": "Inkling 2 Small",
+      "score": 33,
+      "free": true,
+      "price": 0.237,
+      "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter"
+     },
+     {
+      "name": "GLM-5.3-Flash (Max)",
+      "score": 27,
+      "free": true,
+      "price": 0.077,
+      "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Qwen4 35B A3B (Xhigh)",
+      "score": 23,
+      "free": true,
+      "price": 0.052,
+      "reach": "free: nvidia; paid: huggingface, openrouter"
+     },
+     {
+      "name": "Inkling 2 Mini",
+      "score": 12,
+      "free": true,
+      "price": 0.043,
+      "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter"
+     }
+    ]
+   },
+   {
+    "pool": "openrouter_paid",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "used_in": [
+     "coder",
+     "reader",
+     "reviewer"
+    ],
+    "matched_name": "DeepSeek V4.1 Flash 1017 (Max)",
+    "score": 39,
+    "aa_index": 31,
+    "free": false,
+    "price": 0.175,
+    "better": [
+     {
+      "name": "Kimi K3.1 Pro",
+      "score": 68,
+      "free": true,
+      "price": 1.945,
+      "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Step 5",
+      "score": 52,
+      "free": true,
+      "price": 1.425,
+      "reach": "free: nvidia; paid: openrouter"
+     },
+     {
+      "name": "DeepSeek V4.1 Flash 1214 (Max)",
+      "score": 59,
+      "free": false,
+      "price": 0.158,
+      "reach": "paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Muse Ember 1.1 (Max)",
+      "score": 56,
+      "free": false,
+      "price": 0.14,
+      "reach": "paid: opencode, openrouter"
+     }
+    ]
+   },
+   {
+    "pool": "openrouter_paid",
+    "model": "z-ai/glm-5.3-flash",
+    "used_in": [
+     "code_reviewer",
+     "coder",
+     "drafter",
+     "reader"
+    ],
+    "matched_name": "GLM-5.3-Flash (Max)",
+    "score": 27,
+    "aa_index": 26,
+    "free": false,
+    "price": 0.077,
+    "better": [
+     {
+      "name": "Kimi K3.1 Pro",
+      "score": 68,
+      "free": true,
+      "price": 1.945,
+      "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+     },
+     {
+      "name": "Step 5",
+      "score": 52,
+      "free": true,
+      "price": 1.425,
+      "reach": "free: nvidia; paid: openrouter"
+     },
+     {
+      "name": "Inkling 2 Small",
+      "score": 33,
+      "free": true,
+      "price": 0.237,
+      "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter"
+     }
+    ]
+   }
+  ],
+  "note": "Data: Artificial Analysis (artificialanalysis.ai), free API tier; reach and price: models.dev catalog. Score = mean percentile over the job's metrics the model has. 'free' = cost 0 in the catalog or a rate-limited free-tier provider (groq, cerebras, nvidia). Price = catalog $/M tokens, blended 3:1. Tool-use metrics (tau2, Terminal-Bench, AutomationBench) are not in AA's free API tier, so 'tool use and agents' stays empty until we have AA Pro or measure tool calling ourselves."
+ }
+}
