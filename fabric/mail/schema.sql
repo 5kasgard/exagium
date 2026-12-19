@@ -141,3 +141,14 @@ CREATE TABLE IF NOT EXISTS rpc_log (
   version TEXT NOT NULL,
   status TEXT NOT NULL
 );
+
+-- Diagnostic companion to rpc_log (only while RPC_LOG = "on"): one row per -32015 event refusal, with its fixed reason and,
+-- for origin_not_allowed only, the normalized callback origin (scheme + host). At most 50 rows, none older than 7 days.
+CREATE TABLE IF NOT EXISTS rpc_refusal (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  agent TEXT NOT NULL,
+  method TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  origin TEXT NOT NULL
+);
