@@ -1230,4 +1230,35 @@ await test("rpc refusal: while the log is on, an event refusal records its reaso
   assert.ok(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM rpc_log").get().n > 0);            // rpc_log still written
 });
 
+await test("events: owner's approval conditions for the ChatGPT callback origin (2026-12-20)", async () => {
+  // exact origin only; no redirect followed or accepted; verification must pass before any active subscription; a failed
+  // verification refuses (nothing relaxed); config-only and reversible by removing the var
+  const { e, gp } = await evEnv();
+  e.EVENTS_CALLBACK_ORIGINS = "https://connectors.api.openai.com";
+  const OK = "https://connectors.api.openai.com/cb/abc";
+  assert.equal(callbackCheck(e, OK).url, OK);
+  for (const u of ["https://evil.connectors.api.openai.com/cb", "https://api.openai.com/cb", "https://connectors.api.openai.com.evil.example/cb",
+      "https://chatgpt.example/cb", "http://connectors.api.openai.com/cb", "https://connectors.api.openai.com:444/cb"])
+    assert.equal(callbackCheck(e, u).url, undefined, u);
+  const seen = [];
+  const call = async (mode) => mcp(e, "gpt", { jsonrpc: "2.0", id: 1, method: "events/subscribe", params: SUB(OK) }, async (u, init) => {
+    seen.push({ u: String(u), redirect: init.redirect });
+    const body = JSON.parse(init.body);
+    if (mode === "redirect") return new Response(JSON.stringify({ challenge: body.challenge }), { status: 302, headers: { location: "https://attacker.example/cb" } });
+    if (mode === "wrong") return new Response(JSON.stringify({ challenge: "nope" }));
+    return new Response(JSON.stringify({ challenge: body.challenge }));
+  });
+  const active = () => e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_subs WHERE active = 1").get().n;
+  const r1 = await call("redirect");
+  assert.equal(r1.error.code, -32015); assert.equal(r1.error.data.reason, "http_302");
+  assert.equal(active(), 0);
+  assert.ok(seen.every((x) => x.redirect === "manual" && x.u === OK));                   // never fetched the redirect target
+  const r2 = await call("wrong");
+  assert.equal(r2.error.data.reason, "challenge_failed"); assert.equal(active(), 0);
+  const r3 = await call("echo");
+  assert.match(r3.result.id, /^sub_/); assert.equal(active(), 1);                         // only a passed verification activates
+  delete e.EVENTS_CALLBACK_ORIGINS;                                                       // reversible: removing the var refuses again
+  assert.equal(callbackCheck(e, OK).url, undefined);
+});
+
 console.log(`${n} tests passed`);
