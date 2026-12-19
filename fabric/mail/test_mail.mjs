@@ -486,6 +486,58 @@ const evEnv = async () => {
   return { e, gp, cc, ag };
 };
 
+await test("events: wire contract per developers.openai.com/plugins/build/mcp-events, through the authenticated /mcp route", async () => {
+  // Field names and rules as published (checked 2026-12-19): events/list items; subscribe params/result; unsubscribe {}
+  // and idempotent; verification body and headers; event envelope and headers; Standard Webhooks signature; one event
+  // per request under 256 KiB; no redirects followed; 410 and 413 never retried.
+  const { createHmac } = await import("node:crypto");
+  const verifySig = (sec, init) => {
+    const h = init.headers, want = "v1," + createHmac("sha256", Buffer.from(sec.slice(6), "base64")).update(`${h["webhook-id"]}.${h["webhook-timestamp"]}.${init.body}`).digest("base64");
+    return h["webhook-signature"].split(" ").includes(want);
+  };
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  const list = (await h.rpc(gp, "events/list", {})).result;
+  assert.ok(Array.isArray(list.events) && "nextCursor" in list);
+  for (const ev of list.events) {
+    assert.deepEqual(Object.keys(ev).sort(), ["delivery", "description", "inputSchema", "name", "payloadSchema"]);
+    assert.ok(ev.delivery.includes("webhook")); assert.equal(ev.inputSchema.type, "object"); assert.equal(ev.payloadSchema.type, "object");
+  }
+  const t0 = Math.floor(Date.now() / 1000);
+  const sub = (await h.rpc(gp, "events/subscribe", { ...SUB(), cursor: null })).result;
+  for (const k of ["id", "refreshBefore", "cursor", "truncated"]) assert.ok(k in sub, k);
+  assert.equal(typeof sub.id, "string"); assert.ok(!Number.isNaN(Date.parse(sub.refreshBefore))); assert.equal(sub.cursor, null); assert.equal(sub.truncated, false);
+  // verification: body {type, challenge} only; webhook-id/timestamp/signature and X-MCP-Subscription-Id; signed with the subscription secret
+  const v = h.calls[0];
+  assert.deepEqual(Object.keys(v.body).sort(), ["challenge", "type"]); assert.equal(v.body.type, "verification");
+  assert.equal(v.init.headers["X-MCP-Subscription-Id"], sub.id); assert.equal(v.init.headers["content-type"], "application/json");
+  assert.ok(Math.abs(Number(v.init.headers["webhook-timestamp"]) - t0) <= 5);             // Unix seconds
+  assert.ok(verifySig(SECRET, v.init)); assert.equal(v.init.redirect, "manual");
+  // a refresh reuses the same identity
+  assert.equal((await h.rpc(gp, "events/subscribe", { ...SUB(), cursor: null })).result.id, sub.id);
+  // delivery: envelope fields, headers, signature, one event under 256 KiB
+  h = chatgpt(e);
+  await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+  const d = h.calls[0];
+  assert.deepEqual(Object.keys(d.body).sort(), ["cursor", "data", "eventId", "name", "timestamp"]);
+  assert.equal(d.init.headers["webhook-id"], d.body.eventId); assert.equal(d.init.headers["X-MCP-Subscription-Id"], sub.id);
+  assert.match(d.body.timestamp, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
+  assert.ok(verifySig(SECRET, d.init)); assert.equal(d.init.redirect, "manual");
+  assert.ok(new TextEncoder().encode(d.init.body).length <= 262144);
+  for (const k of Object.keys(d.body.data)) assert.ok(k in list.events[0].payloadSchema.properties, k);   // data matches payloadSchema
+  // unsubscribe: {} and idempotent
+  const un = { name: "mail.received", arguments: {}, delivery: { mode: "webhook", url: SUB().delivery.url } };
+  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", un)).result, { resultType: "complete" });
+  assert.deepEqual((await h.rpc(gp, "events/unsubscribe", un)).result, { resultType: "complete" });
+  // 3xx, 410 and 413: one request each, never followed or retried
+  for (const status of [302, 410, 413]) {
+    const t = await evEnv(); let k = chatgpt(t.e); await k.rpc(t.gp, "events/subscribe", SUB());
+    k = chatgpt(t.e, { deliver: status });
+    await k.send(t.cc, { to: ["gpt"], subject: "[event-test] 1", body: "x" });
+    assert.equal(k.calls.length, 1, String(status));
+  }
+});
+
 await test("events: off unless test mode and a key; capability only for listed agents; discover shape; unknown methods", async () => {
   const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude");
   const { rpc } = chatgpt(e);
