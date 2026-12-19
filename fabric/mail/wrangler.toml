@@ -36,6 +36,10 @@ WAKE_SENDERS = "gpt"
 # capability; with EVENTS_CALLBACK_ORIGINS and EVENTS_SENDERS unset, every subscribe is refused and nothing is ever sent.
 # EVENTS_KEY is a Worker secret (set by gpt via the Cloudflare API). Remove this line to switch it off.
 GPT_EVENTS = "test"
+# Owner-approved event callback origin (2026-12-20, forge-mail t-mxu5stjx-fFJd msg 134): exact origin only, observed in
+# rpc_refusal at 21:17Z. Redirects are not followed or accepted; callback verification must pass before a subscription is
+# active; the 5-event cap and no-retry rule are unchanged. Remove this line and redeploy to revoke.
+EVENTS_CALLBACK_ORIGINS = "https://connectors.api.openai.com"
 # Diagnostic RPC method log (owner 2026-12-20, forge-mail t-mxu5stjx-fFJd msgs 120-122): fixed-vocabulary rows only,
 # 500 rows / 7 days. On to learn whether ChatGPT ever calls server/discover or events/list. Remove to switch off.
 RPC_LOG = "on"
