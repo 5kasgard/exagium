@@ -1,0 +1,9 @@
+FAILED: prop-50471756117-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 76, in main
+    conv_out = col @ W_conv.reshape(D*3, K).T + b_conv   # (B, 64, K)
+               ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 8 is different from 12)
+
