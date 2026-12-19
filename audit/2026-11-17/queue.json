@@ -66590,7 +66590,7 @@
    "id": "K381",
    "title": "Q54 step a: cp_predict and cp_bytes in transfer/families.py, to the known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -66709,6 +66709,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-19T17:00:25Z",
+     "worker": "tier-claude-haiku-5-5-run50514329604",
+     "result": "tier (claude-haiku-5-5): PR #659 not merged: files a person merges, or not the item's own: transfer/families.py, transfer/test_fetch.py; model verdict: reject; model: The families.py code looks plausible, but the diff also adds an unrequested CPExports test class to test_fetch.py, whose lowest-class assertion expects all zeros even though rule [[0],1] should fire class 1 on any row where atom 0 is true, and the diff never shows the 8 required CPPredict/CPBytes cases passing.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
