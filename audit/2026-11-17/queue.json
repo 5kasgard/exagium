@@ -66866,7 +66866,7 @@
   {
    "id": "K384",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -66898,7 +66898,20 @@
     "new": []
    },
    "next": "In tasks/build.py, move the --only default list into a module-level constant DEFAULT_ONLY = [\"optdigits\", \"text\", \"adult\", \"sat\", \"drift\", \"anomaly\"] and use it as the argparse default; replace the comment on the anomaly branch ('not in the default list yet: ...') with 'default since K364: anomaly_baseline held (run 50355254700)'. Change nothing else (build_anomaly, the card and the minif2f entries stay as they are). Test in tasks/test_drift.py, class Anomaly: test_default_list_has_anomaly loads build.py the way test_build_matches_card does and asserts 'anomaly' in B.DEFAULT_ONLY and the five earlier names are still in it, in order. Done when python3 -m unittest tasks/test_drift.py passes. Not in this item: a gate.yml task option for anomaly (a guard path; the Claude shift files it for the owner after this lands).",
-   "filed_at": "2026-12-19T17:40:00Z"
+   "filed_at": "2026-12-19T17:40:00Z",
+   "runs": [
+    {
+     "at": "2026-12-19T17:33:49Z",
+     "worker": "worker-50517916267",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    }
+   ],
+   "claimed_by": "worker-50517916267",
+   "claimed_at": "2026-12-19T17:33:49Z",
+   "lease_until": "2026-12-19T19:33:49Z"
   },
   {
    "id": "K385",
