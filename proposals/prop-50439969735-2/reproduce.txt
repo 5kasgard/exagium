@@ -1,0 +1,9 @@
+FAILED: prop-50439969735-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 86, in main
+    g_conv_out *= (conv_out > 0)  # ReLU gradient
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (64,1,16) doesn't match the broadcast shape (64,62,16)
+
