@@ -316,6 +316,12 @@ No open item has a job a worker can claim.
 | K375 | B3 |  | minor | medium | fix | F076: fix the monitor so the offline test passes | Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue Q63; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K378 | B7 |  | minor | high | fix | Citation following: pure picker of cited works from an OpenAlex record | Create worker/citations.py (under 80 lines) with a pure function follow_ids(work, limit) that returns up to `limit` OpenAlex work IDs from the record's referenced_works, in record order, skipping IDs already in the pool and non-string entries. It does no network calls; research_job will call it in a later sub-item. Test in worker/test_worker.py: a record with 5 referenced_works and an already-seen ID returns the first limit unseen IDs in order, and an empty or malformed record returns []. | queue P7f; worker/split.py |
+
 ## Parked (62)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |

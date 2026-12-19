@@ -66241,6 +66241,44 @@
    },
    "work_types_key": "fa179df5b74ad8a2",
    "work_types_at": "2026-12-19T02:01:37Z"
+  },
+  {
+   "id": "K378",
+   "title": "Citation following: pure picker of cited works from an OpenAlex record",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P7f",
+   "generated_at": "2026-12-19T05:33:51Z",
+   "code": {
+    "files": [
+     "worker/citations.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/research_job.py",
+     "worker/fulltext.py"
+    ],
+    "new": [
+     "worker/citations.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/citations.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/citations.py (under 80 lines) with a pure function follow_ids(work, limit) that returns up to `limit` OpenAlex work IDs from the record's referenced_works, in record order, skipping IDs already in the pool and non-string entries. It does no network calls; research_job will call it in a later sub-item. Test in worker/test_worker.py: a record with 5 referenced_works and an already-seen ID returns the first limit unseen IDs in order, and an empty or malformed record returns [].",
+   "refs": [
+    "queue P7f",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B7"
   }
  ],
  "batches": [
