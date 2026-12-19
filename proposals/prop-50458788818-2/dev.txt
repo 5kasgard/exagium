@@ -1,0 +1,12 @@
+FAILED: prop-50458788818-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 141, in <module>
+    main()
+  File "/w/train.py", line 78, in main
+    F = compute_features(X)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 63, in compute_features
+    feats[:, 13] = ((xc**3).mean(axis=1) / (std**3)).flatten()
+    ~~~~~^^^^^^^
+ValueError: could not broadcast input array from shape (16000000,) into shape (4000,)
+
