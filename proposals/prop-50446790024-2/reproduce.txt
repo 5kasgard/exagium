@@ -1,0 +1,21 @@
+FAILED: prop-50446790024-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 127, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    x_pad = np.pad(x, ((0,0),(1,1),(0,0)), mode='constant')  # (b, d+2, 1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_arraypad_impl.py", line 792, in pad
+    pad_width = _as_pairs(pad_width, array.ndim, as_index=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_arraypad_impl.py", line 535, in _as_pairs
+    return np.broadcast_to(x, (ndim, 2)).tolist()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py", line 517, in broadcast_to
+    return _broadcast_to(array, shape, subok=subok, readonly=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py", line 456, in _broadcast_to
+    it = np.nditer(
+         ^^^^^^^^^^
+ValueError: operands could not be broadcast together with remapped shapes [original->remapped]: (3,2)  and requested shape (2,2)
+
