@@ -1910,6 +1910,26 @@ class TestWorkflowCodeRefs(unittest.TestCase):
         self.assertEqual(W.rule({"workflows": {}, "count": 0})["verdict"], "invalid")
 
 
+class TestProposerStall(unittest.TestCase):
+    def test_blocks_splits_correctly(self):
+        import proposer_stall as P
+        # 1200 records: first 500 all valid, 100 hits; next 500 300 valid, 50 hits; last 200 50 valid, 10 hits
+        results = []
+        for i in range(500):
+            results.append({"valid": True, "hit": i < 100})
+        for i in range(500):
+            results.append({"valid": i < 300, "hit": i < 50})
+        for i in range(200):
+            results.append({"valid": i < 50, "hit": i < 10})
+        b = P.blocks(results)
+        self.assertEqual(len(b), 3)
+        self.assertEqual(b[0], {"n": 500, "valid": 500, "hits": 100})
+        self.assertEqual(b[1], {"n": 500, "valid": 300, "hits": 50})
+        self.assertEqual(b[2], {"n": 200, "valid": 50, "hits": 10})
+        # run() with None returns empty blocks
+        self.assertEqual(P.run(None), {"blocks": []})
+
+
 class TestP20eLanes(unittest.TestCase):
     def test_rule(self):
         import p20e_lanes_test as P
