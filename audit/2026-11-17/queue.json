@@ -66523,7 +66523,7 @@
    "id": "R176",
    "title": "Which published rule maps LLM jailbreak attack hyperparameters to a target attack-success rate while controlling for baseline refusal behavior?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K380",
    "generated_at": "2026-12-19T08:56:39Z",
@@ -66550,7 +66550,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-19T08:56:42Z",
+     "worker": "generator-run50467776168",
+     "result": "decision model p=0.421; controls 0.989/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
