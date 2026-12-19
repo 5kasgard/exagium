@@ -67185,7 +67185,7 @@
    "id": "R178",
    "title": "What statistical tests and effect-size criteria are widely accepted for declaring a performance difference between two code versions a significant regression ra",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K387",
    "generated_at": "2026-12-19T23:55:58Z",
@@ -67211,7 +67211,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-19T23:56:00Z",
+     "worker": "generator-run50556271858",
+     "result": "decision model p=0.126; controls 0.974/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
