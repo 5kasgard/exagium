@@ -66866,7 +66866,7 @@
   {
    "id": "K384",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -66907,11 +66907,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/660",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50517916267",
+     "edits": 4,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-50517916267",
+     "at": "2026-12-19T17:43:19Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-50517916267",
-   "claimed_at": "2026-12-19T17:33:49Z",
-   "lease_until": "2026-12-19T19:33:49Z"
+   ]
   },
   {
    "id": "K385",
