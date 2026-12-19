@@ -1969,5 +1969,15 @@ class TestFulltextReach(unittest.TestCase):
         self.assertEqual(FR.rule(dead)["verdict"], "invalid")
 
 
+class TestJailAttackCalibration(unittest.TestCase):
+    def test_stub_plan_run_rule(self):
+        import run_one as R
+        m, _ = R.load("jail_attack_calibration")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
+
+
 if __name__ == "__main__":
     unittest.main()
