@@ -65970,7 +65970,7 @@
    "id": "K375",
    "title": "F076: fix the monitor so the offline test passes",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q63",
    "generated_at": "2026-12-18T23:37:36Z",
@@ -66094,6 +66094,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-19T17:31:38Z",
+     "worker": "claude-shift-session_01DdaGg22wR5iYR7c4tM3Bux",
+     "result": "claude shift 2026-12-19: PR #643 closed: F076 (audit/reviews/glm-20261120 findings.jsonl, fixes.jsonl) is 'record.py cmd_monitor has no offline test and no workflow runs it'; the item's spec pointed the worker at worker/shadow_sched.py, which is unrelated, and the PR changed watchdog_stale's rounding instead. Q63's next split must target record/record.py and record/test_record.py",
+     "outcome": "park",
+     "from": "waiting on the owner",
+     "to": "parked"
     }
    ],
    "work_types": {
