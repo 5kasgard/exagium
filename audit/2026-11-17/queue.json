@@ -65761,7 +65761,7 @@
    "id": "K373",
    "title": "Experiment fulltext_reach: how many real arXiv papers return a results section",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65857,6 +65857,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/645",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50428403207",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-50428403207",
+     "at": "2026-12-19T02:04:12Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -65864,10 +65881,7 @@
     "code_change": 0.375
    },
    "work_types_key": "7608c18485e30a92",
-   "work_types_at": "2026-12-19T02:01:37Z",
-   "claimed_by": "worker-50428403207",
-   "claimed_at": "2026-12-19T01:56:50Z",
-   "lease_until": "2026-12-19T03:56:50Z"
+   "work_types_at": "2026-12-19T02:01:37Z"
   },
   {
    "id": "K374",
