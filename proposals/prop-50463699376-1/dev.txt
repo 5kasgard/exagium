@@ -1,0 +1,9 @@
+FAILED: prop-50463699376-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 121, in main
+    g_W_conv[f, k] = np.sum(Xb[:, k:k+L] * g_conv_out[:, f, :]) + L2 * W_conv[f, k]
+                                      ^
+NameError: name 'L' is not defined. Did you mean: 'LR'?
+

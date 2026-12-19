@@ -1,0 +1,9 @@
+FAILED: prop-50463699376-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 196, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    grads[i] = g + L2 * p
+    ~~~~~^^^
+TypeError: 'tuple' object does not support item assignment
+
