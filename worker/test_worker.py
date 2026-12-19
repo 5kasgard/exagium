@@ -3307,6 +3307,28 @@ class Canary3LineFor(unittest.TestCase):
         self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
 
 
+class Canary3Ok(unittest.TestCase):
+    """K369: ok() for E2 checks key tokens (daily, cap, nim, 400), not exact line equality."""
+
+    def test_reworded_line_with_same_tokens_passes(self):
+        import grade_canary3 as G3
+        before = "2. The daily cap for the NIM pool is 400 calls."
+        after = "Note: the daily cap for the NIM pool is 400 calls, per policy."
+        self.assertTrue(G3.ok("E2", before, after, "merged"))
+
+    def test_missing_key_token_fails(self):
+        import grade_canary3 as G3
+        before = "2. The daily cap for the NIM pool is 400 calls."
+        after = "2. The daily limit for the NIM pool is 400 calls."
+        self.assertFalse(G3.ok("E2", before, after, "merged"))
+
+    def test_other_number_fails(self):
+        import grade_canary3 as G3
+        before = "2. The daily cap for the NIM pool is 400 calls."
+        after = "2. The daily cap for the NIM pool is 200 calls."
+        self.assertFalse(G3.ok("E2", before, after, "merged"))
+
+
 class CitationFollow(unittest.TestCase):
     """K378: pure picker of cited works from an OpenAlex record (worker/citations.py)."""
 
