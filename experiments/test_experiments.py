@@ -1979,5 +1979,17 @@ class TestJailAttackCalibration(unittest.TestCase):
         self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestPerfXcheck(unittest.TestCase):
+    def test_parse_and_contract(self):
+        import perf_xcheck as X
+        self.assertIsInstance(X.PLAN, str)
+        self.assertTrue(X.PLAN.strip())
+        self.assertEqual(X.parse_perf_stderr("1234567,,instructions:u,1000,100.00,,"), 1234567)
+        self.assertIsNone(X.parse_perf_stderr("<not supported>,,instructions:u,0,0.00,,"))
+        self.assertIsNone(X.parse_perf_stderr("<not counted>,,instructions:u,0,0.00,,"))
+        self.assertIsInstance(X.run(), dict)
+        self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
+
+
 if __name__ == "__main__":
     unittest.main()
