@@ -40,6 +40,10 @@ GPT_EVENTS = "test"
 # rpc_refusal at 21:17Z. Redirects are not followed or accepted; callback verification must pass before a subscription is
 # active; the 5-event cap and no-retry rule are unchanged. Remove this line and redeploy to revoke.
 EVENTS_CALLBACK_ORIGINS = "https://connectors.api.openai.com"
+# Event delivery, test harness only (owner approved 2026-12-20 07:32 AEST, forge-mail t-mxu5stjx-fFJd msg 136): only mail
+# from claude opening a new thread titled exactly "[event-test] N" (N = 1..5, in order, 120 s apart, pong within 120 s,
+# no retries) is delivered, carrying ids only. Remove this line and redeploy to stop delivery.
+EVENTS_SENDERS = "claude"
 # Diagnostic RPC method log (owner 2026-12-20, forge-mail t-mxu5stjx-fFJd msgs 120-122): fixed-vocabulary rows only,
 # 500 rows / 7 days. On to learn whether ChatGPT ever calls server/discover or events/list. Remove to switch off.
 RPC_LOG = "on"
