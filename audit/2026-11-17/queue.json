@@ -66052,7 +66052,7 @@
    "id": "K376",
    "title": "Add experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and stub run() and rule()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-19T02:01:25Z",
@@ -66084,7 +66084,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-19T02:01:27Z",
+     "worker": "generator-run50428272267",
+     "result": "decision model p=0.703; controls 0.996/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K377",
