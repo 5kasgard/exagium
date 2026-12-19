@@ -66383,7 +66383,7 @@
    "id": "K379",
    "title": "Pre-register the jail-attack calibration as a stub experiment",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66415,7 +66415,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-19T05:43:49Z",
+     "worker": "generator-run50450239483",
+     "result": "decision model p=0.947; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K380",
