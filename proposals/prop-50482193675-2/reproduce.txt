@@ -1,0 +1,9 @@
+FAILED: prop-50482193675-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    g[np.arange(len(yy)), yy] -= 1.0  # but yy is 0/1, need one-hot? Actually binary: g = probs - y
+    ~^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
