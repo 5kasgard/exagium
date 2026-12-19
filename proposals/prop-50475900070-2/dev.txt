@@ -1,0 +1,9 @@
+FAILED: prop-50475900070-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 177, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    grad_h2[h2 <= 0] = 0.0
+    ~~~~~~~^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 1 but size of corresponding boolean axis is 64
+
