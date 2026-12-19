@@ -1,0 +1,18 @@
+FAILED: prop-50468782510-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 154, in <module>
+    main()
+  File "/w/train.py", line 136, in main
+    W_conv, b_conv, W_dense, b_dense = train_model(X_train, y_train, mean, std, lr, C_out, rng_search)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 101, in train_model
+    pool, max_idx, windows, relu = forward(Xb, mean, std, W_conv, b_conv, W_dense, b_dense, training=True)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in forward
+    conv = np.einsum('nlk,ck->nlc', windows, W_conv) + b_conv  # (N, Lout, C_out)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operand has more dimensions than subscripts given in einstein sum, but no '...' ellipsis provided to broadcast the extra dimensions.
+
