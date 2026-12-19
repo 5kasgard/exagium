@@ -66987,6 +66987,39 @@
    "work_types_key": "5d047727130c2c9d",
    "work_types_at": "2026-12-19T17:45:34Z",
    "split_tried": "2026-12-19T17:56:50Z"
+  },
+  {
+   "id": "R177",
+   "title": "What published synthetic datasets and test-oracle patterns validate deterministic rule-induction classifiers that add rules only while training accuracy rises, ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K385",
+   "generated_at": "2026-12-19T19:06:46Z",
+   "research": {
+    "question": "What published synthetic datasets and test-oracle patterns validate deterministic rule-induction classifiers that add rules only while training accuracy rises, enforce a maximum rule count, and require reproducible seed-based outputs?",
+    "queries": [
+     "synthetic known-answer dataset rule induction classifier validation",
+     "deterministic decision list learner seed reproducibility maximum rules",
+     "machine learning test oracle synthetic ground truth classification accuracy",
+     "RIPPER rule list early stopping rule cap training accuracy",
+     "classifier predict bytes serialization round-trip test fixture"
+    ]
+   },
+   "touches": [
+    "research/cards/R177.md"
+   ],
+   "refs": [
+    "queue K385",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K385. Why: This identifies accepted synthetic benchmarks and validation conventions so the fixture can mirror published practice instead of inventing ungrounded expectations.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
