@@ -66391,7 +66391,7 @@
    "id": "K379",
    "title": "Pre-register the jail-attack calibration as a stub experiment",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66457,6 +66457,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-19T08:46:06Z",
+     "worker": "tier-claude-haiku-5-5-run50466898898",
+     "result": "tier (claude-haiku-5-5): PR #649 merged; model: The diff creates the stub with PLAN, a run() that returns not_run without network or model calls, and a rule() returning invalid for not_run, plus the requested test case; it adds no network access, secrets, deletion, subprocess, or eval, though I could not verify that run_one.load exists with the signature the test assumes.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
