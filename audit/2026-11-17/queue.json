@@ -66590,7 +66590,7 @@
    "id": "K381",
    "title": "Q54 step a: cp_predict and cp_bytes in transfer/families.py, to the known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -66652,11 +66652,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50477879605",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50477879605",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-50477879605",
+     "at": "2026-12-19T10:52:01Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-50477879605",
-   "claimed_at": "2026-12-19T10:46:09Z",
-   "lease_until": "2026-12-19T12:46:09Z"
+   ]
   },
   {
    "id": "K382",
