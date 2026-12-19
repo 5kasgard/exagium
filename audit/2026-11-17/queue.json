@@ -66262,7 +66262,7 @@
    "id": "K378",
    "title": "Citation following: pure picker of cited works from an OpenAlex record",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-19T05:33:51Z",
@@ -66336,6 +66336,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-19T17:31:30Z",
+     "worker": "claude-shift-session_01DdaGg22wR5iYR7c4tM3Bux",
+     "result": "claude shift 2026-12-19: reviewed the diff against the spec (pure, record order, pool and non-strings skipped, optional pool arg); unit 50450198077 green; worker/test_worker.py 296 OK on main+PR; not a guard path; merged PR #648 as 5e581d8ee",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
