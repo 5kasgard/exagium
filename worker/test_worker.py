@@ -528,6 +528,53 @@ class Ledger(unittest.TestCase):
         self.assertEqual(out["openrouter_paid"]["by_dept"]["worker"]["calls"], 2)
         self.assertAlmostEqual(out["anthropic"]["by_dept"]["worker"]["usd"], 0.007)
 
+    # Known hazards, recorded as expected failures (forge-mail t-mxrgybe7-3phy msgs 52-55, verified by claude 2026-12-18):
+    # each states the safe behaviour; it fails today, and an unexpected success means a fix landed and the marker goes.
+    @unittest.expectedFailure
+    def test_crash_after_paid_call_keeps_exposure_held(self):
+        """A run reserves a paid pool, the provider accepts a call, and the run dies before writing its calls log.
+        record() reads the missing log as "no call made" and releases the hold (ledger.py record(), GLM F021), so
+        spend the provider may have billed vanishes from the cap. Safe: hold it as unknown exposure until reconciled."""
+        import ledger as LG, tempfile
+        with tempfile.TemporaryDirectory() as wt:
+            os.makedirs(os.path.join(wt, "ledger"))
+            led = {"anthropic": {"pending_calls": {"worker-7": 2}, "pending_usd": {"worker-7": 0.008}, "calls": 0,
+                                 "tokens": 0, "neurons": 0.0, "runs": ["worker-7"]}}
+            json.dump(led, open(LG.day_path(wt), "w"))
+            with unittest.mock.patch.object(LG, "sync"), unittest.mock.patch.object(LG, "push", return_value=True):
+                LG.record(wt, "worker-7", os.path.join(wt, "missing.jsonl"))
+            out = json.load(open(LG.day_path(wt)))["anthropic"]
+        held = out.get("usd", 0) + sum((out.get("pending_usd") or {}).values()) + sum((out.get("unknown_usd") or {}).values())
+        self.assertGreaterEqual(held, 0.008)
+
+    @unittest.expectedFailure
+    def test_reservation_before_midnight_settles_in_its_own_day(self):
+        """reserve() and record() each use day_path(now). A run that reserves at 23:59Z and records at 00:01Z books its
+        use into the new day and leaves its pending hold in the old file for good. Safe: settle against the day file
+        that holds the reservation, so the old day's hold is released and the use is booked once."""
+        import ledger as LG, tempfile
+        before = dt.datetime(2026, 12, 18, 23, 59, tzinfo=dt.timezone.utc)
+        after = dt.datetime(2026, 12, 19, 0, 1, tzinfo=dt.timezone.utc)
+        class Clock(dt.datetime):
+            now_value = before
+            @classmethod
+            def now(cls, tz=None):
+                return cls.now_value
+        with tempfile.TemporaryDirectory() as wt:
+            os.makedirs(os.path.join(wt, "ledger"))
+            calls = os.path.join(wt, "c.jsonl")
+            with open(calls, "w") as f:
+                f.write(json.dumps({"t": "x", "engine": "nvidia", "model": "m", "ok": True, "status": 200, "usage": {}}) + "\n")
+            with unittest.mock.patch.object(LG, "sync"), unittest.mock.patch.object(LG, "push", return_value=True), \
+                 unittest.mock.patch.object(LG, "rolling_neurons", return_value=0.0), \
+                 unittest.mock.patch.object(LG.dt, "datetime", Clock):
+                self.assertEqual(LG.reserve(wt, "worker-8", "nvidia:1"), 0)
+                old = LG.day_path(wt)
+                Clock.now_value = after
+                self.assertEqual(LG.record(wt, "worker-8", calls), 0)
+            held = json.load(open(old))["nvidia"].get("pending_calls", {})
+        self.assertNotIn("worker-8", held)   # today: still held in 2026-12-18.json, and the call is booked to 12-19
+
     def test_cap_on_calls_made(self):
         import ledger as LG
         led = {"nvidia": {"reserved": LG.CAPS["nvidia"]["calls"], "calls": LG.CAPS["nvidia"]["calls"], "runs": []}}
