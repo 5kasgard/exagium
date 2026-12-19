@@ -66606,7 +66606,7 @@
    "id": "K381",
    "title": "Q54 step a: cp_predict and cp_bytes in transfer/families.py, to the known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -66733,6 +66733,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-19T17:31:33Z",
+     "worker": "claude-shift-session_01DdaGg22wR5iYR7c4tM3Bux",
+     "result": "claude shift 2026-12-19: the tier's reject of PR #659 misread the atom ids (head 1 in [[0],1] is class 0 when nb=1, so all-zeros is right); the independent known-answer fixture transfer/test_cp_fixture.py (8 cases, written before the code, #655) passes 8/8 on main+PR; unit 50517193935 green; not a guard path; reopened and merged PR #659 as 68d658bbc",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
