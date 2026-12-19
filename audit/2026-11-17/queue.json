@@ -66047,6 +66047,72 @@
    },
    "work_types_key": "2c184e10d54f391d",
    "work_types_at": "2026-12-19T01:21:36Z"
+  },
+  {
+   "id": "K376",
+   "title": "Add experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and stub run() and rule()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-19T02:01:25Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "runner/proposals/arms.py"
+    ],
+    "new": [
+     "experiments/proposer_stall.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/proposer_stall.py (under 80 lines). Define PLAN, a string saying the experiment reads per-proposal records {valid: bool, hit: bool} in run order, where hit means the proposal entered the front or beat the fixed bar as runner/proposals/judge.py counts them, and that it tells chance, validity collapse, exhaustion and a harder front apart. Define pure blocks(results, size=500) that cuts the list into consecutive blocks of `size` and returns, per block, {n, valid, hits} (valid and hits are counts). Define run(results=None) returning {\"blocks\": blocks(results or [])}. Define rule(r) returning {\"verdict\": \"invalid\", \"why\": \"not implemented\"} for now. Add to experiments/test_experiments.py one test: blocks([...1,200 records...]) gives two blocks of 500 and one of 200, with correct valid and hit counts in each. Done when that test and the existing experiment tests pass. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K377",
+   "title": "Run experiment proposer_stall (K260)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-19T02:01:25Z",
+   "experiment": {
+    "name": "proposer_stall"
+   },
+   "touches": [
+    "router-runs:experiments/proposer_stall/"
+   ],
+   "next": "Runs experiments/proposer_stall.py once K376 lands; its own rule decides.",
+   "refs": [
+    "queue K376",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K376"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
