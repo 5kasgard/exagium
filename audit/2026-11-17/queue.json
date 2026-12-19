@@ -66866,7 +66866,7 @@
   {
    "id": "K384",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -66924,6 +66924,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-19T17:44:23Z",
+     "worker": "tier-claude-haiku-5-5-run50518972905",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #660 not merged: files a person merges, or not the item's own: tasks/build.py, tasks/test_drift.py; model: The diff does what the item asks: it adds the module-level DEFAULT_ONLY constant and uses it as the --only default, replaces the anomaly comment with the specified text, and adds the requested test, while changing no other code and adding no network, secret, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
