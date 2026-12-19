@@ -1,0 +1,12 @@
+FAILED: prop-50437568424-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 192, in <module>
+    main()
+  File "/w/train.py", line 167, in main
+    params = train_model(X_train_n, y_train, K, L, lr, l2, epochs, batch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 102, in train_model
+    vals = np.dot(xb[i, :d-L+1, None].T, W_conv[k][None, :])[0] + b_conv[k]  # (d-L+1,)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: shapes (1,62) and (1,3) not aligned: 62 (dim 1) != 1 (dim 0)
+
