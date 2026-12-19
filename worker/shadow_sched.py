@@ -88,10 +88,10 @@ def met_share(due_list, starts, tol_min):
 
 
 def watchdog_stale(last_tick, now, max_gap_min=2):
-    """Return True if last_tick is None or the whole-minute gap now - last_tick exceeds max_gap_min."""
+    """Return True if last_tick is None or the gap now - last_tick exceeds max_gap_min minutes."""
     if last_tick is None:
         return True
     last_tick = _utc(last_tick)
     now = _utc(now)
-    gap_min = int((now - last_tick).total_seconds() // 60)
+    gap_min = (now - last_tick).total_seconds() / 60.0
     return gap_min > max_gap_min

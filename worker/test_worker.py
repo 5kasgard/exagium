@@ -3240,6 +3240,41 @@ class FulltextPdfUrl(unittest.TestCase):
         self.assertIsNone(F.oa_pdf_url("https://x.org/a.pdf"))
 
 
+class ShadowWatchdog(unittest.TestCase):
+    """F076: pure watchdog staleness check."""
+
+    def t(self, hour, minute=0, second=0):
+        return dt.datetime(2024, 1, 1, hour, minute, second, tzinfo=dt.timezone.utc)
+
+    def test_none_tick_is_stale(self):
+        import worker.shadow_sched as S
+        self.assertTrue(S.watchdog_stale(None, self.t(10)))
+
+    def test_gap_exceeds_threshold(self):
+        import worker.shadow_sched as S
+        last = self.t(10)
+        now = self.t(10, 2, 1)  # 2 minutes 1 second
+        self.assertTrue(S.watchdog_stale(last, now, max_gap_min=2))
+
+    def test_gap_within_threshold(self):
+        import worker.shadow_sched as S
+        last = self.t(10)
+        now = self.t(10, 2)  # exactly 2 minutes
+        self.assertFalse(S.watchdog_stale(last, now, max_gap_min=2))
+
+    def test_gap_just_under_threshold(self):
+        import worker.shadow_sched as S
+        last = self.t(10)
+        now = self.t(10, 1, 59)  # 1 minute 59 seconds
+        self.assertFalse(S.watchdog_stale(last, now, max_gap_min=2))
+
+    def test_naive_datetimes_read_as_utc(self):
+        import worker.shadow_sched as S
+        last = dt.datetime(2024, 1, 1, 10, 0)  # naive
+        now = dt.datetime(2024, 1, 1, 10, 2, 1)  # naive
+        self.assertTrue(S.watchdog_stale(last, now, max_gap_min=2))
+
+
 class Canary3LineFor(unittest.TestCase):
     """K341: token-based line finder in grade_canary3 (pure, no grading change)."""
 
