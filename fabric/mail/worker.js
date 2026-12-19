@@ -154,6 +154,7 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_subs (id TEXT PRIMARY KEY, agent TEXT NOT NULL, name TEXT NOT NULL, args TEXT NOT NULL, url TEXT NOT NULL, secret TEXT NOT NULL, secret_hash TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, refresh_before TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, generation INTEGER NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_deliveries (message_id INTEGER NOT NULL, sub_id TEXT NOT NULL, generation INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, corr TEXT NOT NULL UNIQUE, event_id TEXT NOT NULL, status TEXT NOT NULL, claimed_at TEXT NOT NULL, resolved_at TEXT, detail TEXT, replied_at TEXT, reply_id INTEGER, reply_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (message_id, agent))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_verifications (agent TEXT NOT NULL, at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS event_skips (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL, message_id INTEGER NOT NULL, reason TEXT NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_urls (name TEXT PRIMARY KEY, url TEXT, source TEXT NOT NULL, ok INTEGER NOT NULL, checked_at TEXT NOT NULL, detail TEXT, fails INTEGER NOT NULL DEFAULT 0, notified TEXT)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS avatar_runs (day TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
   schemaDone.add(env.DB);
@@ -550,7 +551,27 @@ const VERIFY_TTL_MS = 24 * 3600e3;   // guess: a callback proof lasts at most on
 const PONG_MAX_S = 120, TEST_GAP_S = 120;   // guesses agreed with gpt (msg 55): a pong within 120 s, tests 120 s apart. The wake smoke test measured ping-to-pong 24.0-26.8 s (gpt, 5 runs)
 const TEST_SUBJECT = /^\[event-test\] ([1-5])$/;   // exactly tests 1..5, in order (gpt review of #620)
 const list = (v, d = "") => String(v == null ? d : v).split(",").map((x) => x.trim()).filter(Boolean);
-const eventsOn = (env) => env.GPT_EVENTS === "test" && !!eventsKeyBytes(env);
+const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live") && !!eventsKeyBytes(env);
+// Live mode (owner 2026-12-20 07:46 AEST, forge-mail msg 140): any mail from EVENTS_SENDERS to gpt can trigger an event,
+// under server-side guards. Every number is a var; the defaults are seeds from the mail data (claude->gpt 14-29/day over
+// 4-6 threads; threads avg 9.3, max 55), to be adjusted by observation:
+// - EVENTS_DAILY: deliveries per rolling 24 h, all threads (default 30, just above the busiest day).
+// - EVENTS_THREAD_TURNS: no event once a thread's latest run of agent messages without an owner message reaches this
+//   length, the trigger included (default 6). Only the owner restarts it, so two agents cannot loop.
+// - EVENTS_PENDING_MIN: a thread with a delivery gpt has not yet answered (no later gpt message) gets no further event
+//   for this many minutes (default 60).
+// Every refusal is recorded in event_skips (reason only; at most 200 rows / 7 days). Remove EVENTS_SENDERS, or set
+// GPT_EVENTS back to "test", to stop.
+const liveOn = (env) => env.GPT_EVENTS === "live";
+const intVar = (v, d, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
+const SKIP_KEEP = 200;
+async function eventSkip(env, agent, msg, reason) {
+  try {
+    await env.DB.prepare("INSERT INTO event_skips (at, agent, thread, message_id, reason) VALUES (?, ?, ?, ?, ?)").bind(NOW(), agent, msg.thread, msg.id, reason).run();
+    await env.DB.prepare("DELETE FROM event_skips WHERE id <= (SELECT MAX(id) - ? FROM event_skips) OR at < ?")
+      .bind(SKIP_KEEP, new Date(Date.now() - 7 * 86400e3).toISOString()).run();
+  } catch { /* a record never blocks the decision */ }
+}
 // Fixed scope: only gpt can subscribe; the test budget and stop rule are global across all deliveries (gpt review).
 const EVENTS_AGENTS = ["gpt"];
 const eventsFor = (env, me) => eventsOn(env) && EVENTS_AGENTS.includes(me);
@@ -691,8 +712,10 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
   if (!eventsOn(env)) return [];
   // private or withheld mail never triggers an outbound event, even one carrying ids only (as agreed in review)
   if (msg.private || msg.gh_state === "withheld") return [];
+  if (!list(env.EVENTS_SENDERS).includes(msg.sender)) return [];
+  if (liveOn(env)) return deliverLive(env, msg, fetchImpl);
   const test = TEST_SUBJECT.exec(String(subject || ""));
-  if (!list(env.EVENTS_SENDERS).includes(msg.sender) || !test) return [];
+  if (!test) return [];
   const first = await env.DB.prepare("SELECT MIN(id) AS id FROM messages WHERE thread = ?").bind(msg.thread).first();
   if (!first || first.id !== msg.id) return [];
   await ensureSchema(env);
@@ -746,6 +769,68 @@ export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
     if (res.status === 410)
       await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).run();
     await done(res.status === 410 || res.status === 413 ? "rejected" : "ambiguous", `HTTP ${res.status}; not retried`);
+  }
+  return out;
+}
+async function sendClaimed(env, msg, agent, claim, corr, eventId, fetchImpl) {
+  // shared by live mode: the same checks as the test path between the claim and the POST, and no retries
+  const sub = await env.DB.prepare(`SELECT url, secret FROM event_subs WHERE id = ? AND generation = ? AND active = 1
+      AND refresh_before > ? AND verified > ?`).bind(claim.sub_id, claim.generation, NOW(), Date.now() - VERIFY_TTL_MS).first();
+  const done = async (status, detail) => {
+    await env.DB.prepare("UPDATE event_deliveries SET status = ?, resolved_at = ?, detail = ? WHERE message_id = ? AND sub_id = ? AND status = 'claimed'")
+      .bind(status, NOW(), detail, msg.id, claim.sub_id).run();
+    return { agent, status, corr };
+  };
+  if (!sub) return done("not_sent", "subscription no longer live; nothing sent");
+  let secret, url;
+  try { secret = await unseal(env, sub.secret); url = await unseal(env, sub.url); } catch { return done("rejected", "stored subscription unreadable; not sent"); }
+  if (!callbackCheck(env, url).url) {
+    await env.DB.batch([
+      env.DB.prepare("UPDATE event_deliveries SET status = 'not_sent', resolved_at = ?, detail = 'origin no longer approved; nothing sent' WHERE message_id = ? AND sub_id = ? AND status = 'claimed'").bind(NOW(), msg.id, claim.sub_id),
+      env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation),
+    ]);
+    return { agent, status: "origin_revoked" };
+  }
+  let res;
+  try {
+    res = await postSigned(url, secret, eventId, { eventId, name: EVENT_NAME, timestamp: NOW(),
+      data: { thread: msg.thread, message_id: msg.id, corr }, cursor: null }, { "X-MCP-Subscription-Id": claim.sub_id }, fetchImpl, 10000);
+  } catch (e) { return done("ambiguous", `no response (${String(e && e.name || "Error").replace(/[^A-Za-z]/g, "")}); not retried`); }
+  if (res.ok) return done("delivered", `HTTP ${res.status}`);
+  if (res.status === 410)
+    await env.DB.prepare("UPDATE event_subs SET active = 0, secret = '', url = '', verified = 0 WHERE id = ? AND generation = ?").bind(claim.sub_id, claim.generation).run();
+  return done(res.status === 410 || res.status === 413 ? "rejected" : "ambiguous", `HTTP ${res.status}; not retried`);
+}
+async function deliverLive(env, msg, fetchImpl) {
+  await ensureSchema(env);
+  const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
+  const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
+  // the latest run of agent messages since the owner last wrote in this thread, the trigger included
+  const recent = (await env.DB.prepare("SELECT sender FROM messages WHERE thread = ? AND id <= ? ORDER BY id DESC LIMIT ?").bind(msg.thread, msg.id, turns + 1).all()).results;
+  let run = 0; for (const r of recent) { if (r.sender === "owner") break; run++; }
+  const out = [];
+  for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
+    let reason = null;
+    if (run >= turns) reason = "thread_turns";
+    else if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE claimed_at > ?").bind(dayAgo).first()).n >= daily) reason = "daily_cap";
+    else if (await env.DB.prepare(`SELECT 1 FROM event_deliveries d WHERE d.agent = ? AND d.thread = ? AND d.claimed_at > ?
+        AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.thread = d.thread AND m.sender = d.agent AND m.id > d.message_id)`).bind(agent, msg.thread, pendSince).first()) reason = "pending";
+    if (reason) { await eventSkip(env, agent, msg, reason); out.push({ agent, status: "not_admitted", reason }); continue; }
+    const corr = `e${msg.id}-${hex(6)}`, eventId = `evt_${hex(12)}`;
+    // one guarded INSERT re-checks the cap and the pending rule with the claim, so concurrent sends cannot both pass
+    const claim = await env.DB.prepare(`INSERT INTO event_deliveries (message_id, sub_id, generation, agent, thread, corr, event_id, status, claimed_at, reply_count)
+        SELECT ?1, s.id, s.generation, ?2, ?3, ?4, ?5, 'claimed', ?6, 0 FROM event_subs s
+        WHERE s.agent = ?2 AND s.active = 1 AND s.refresh_before > ?6 AND s.secret != ''
+          AND s.generation = (SELECT MAX(generation) FROM event_subs WHERE agent = ?2)
+          AND (SELECT COUNT(*) FROM event_deliveries WHERE claimed_at > ?7) < ?8
+          AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.agent = ?2 AND d.thread = ?3 AND d.claimed_at > ?9
+            AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.thread = d.thread AND m.sender = d.agent AND m.id > d.message_id))
+        LIMIT 1
+        ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
+      .bind(msg.id, agent, msg.thread, corr, eventId, now, dayAgo, daily, pendSince).first();
+    // no live subscription, or a concurrent send took the last slot or the thread between the checks and the claim
+    if (!claim) { await eventSkip(env, agent, msg, "claim_refused"); out.push({ agent, status: "not_admitted", reason: "claim_refused" }); continue; }
+    out.push(await sendClaimed(env, msg, agent, claim, corr, eventId, fetchImpl));
   }
   return out;
 }

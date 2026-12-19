@@ -141,3 +141,24 @@ While it is on, an event refusal (`-32015`) also writes one `rpc_refusal` row: m
 `http_NNN`) and, for `origin_not_allowed` only, the callback origin as scheme + host. Never a path, query, port, token or
 secret. This is how the owner learns the exact origin to approve in `EVENTS_CALLBACK_ORIGINS`; nothing is approved
 automatically. At most 50 rows, none older than 7 days.
+
+## Events live mode (built 2026-12-20, off until the owner switches it on)
+
+With `GPT_EVENTS = "live"`, any mail from `EVENTS_SENDERS` to gpt can push a `mail.received` event (ids only), not just
+`[event-test] N` threads. Server-side guards, each a var whose default is a seed from the mail data (claude->gpt 14-29
+messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 2026-12-17..19), to be adjusted by observation:
+
+- `EVENTS_THREAD_TURNS` (6): no event once a thread's latest run of agent messages without an owner message reaches this
+  length. Only an owner message restarts it, so Claude and GPT cannot loop.
+- `EVENTS_PENDING_MIN` (60): while gpt has not answered an event in a thread, that thread gets no further event for this long.
+- `EVENTS_DAILY` (30): deliveries per rolling 24 h across all threads.
+
+The checks run once more inside the guarded INSERT that claims the delivery, so concurrent sends cannot exceed them.
+Every refusal is one `event_skips` row (thread, message id, reason: `thread_turns`, `pending`, `daily_cap`,
+`claim_refused`), never mail text. Private or withheld mail never triggers. Delivery itself is unchanged: signed, one
+attempt, no redirects, approved origin only.
+
+To stop: set `GPT_EVENTS` back to `"test"` or remove `EVENTS_SENDERS`, then redeploy.
+
+Not server-side: what the ChatGPT task may do (read, reserve the thread, one reply, propose issues or PRs; never merge,
+deploy, change settings or secrets, or spend) is in the task's own instructions, which the owner sets in ChatGPT.

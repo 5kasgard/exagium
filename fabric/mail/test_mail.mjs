@@ -1261,4 +1261,81 @@ await test("events: owner's approval conditions for the ChatGPT callback origin 
   assert.equal(callbackCheck(e, OK).url, undefined);
 });
 
+await test("events live mode: any claude->gpt mail, guarded by thread turns, one pending event per thread and a daily cap", async () => {
+  const { e, gp, cc, ag } = await evEnv();
+  let h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "4", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "3" });
+  h = chatgpt(e);
+  const skips = () => e.DB.raw.prepare("SELECT reason FROM event_skips ORDER BY id").all().map((r) => r.reason);
+  const owner = (thread) => e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created) VALUES (?, 'owner', '[\"claude\",\"gpt\"]', 'go on', 'normal', 0, ?)").run(thread, new Date().toISOString());
+  // gates kept from the test harness: listed sender, addressed to gpt, never private or withheld
+  await h.send(ag, { to: ["gpt"], subject: "s", body: "x" });
+  await h.send(cc, { to: ["owner"], subject: "s", body: "x" });
+  await h.send(cc, { to: ["gpt"], subject: "s", body: "x", private: true });
+  assert.equal(h.calls.length, 0);
+  const c1 = await h.send(cc, { to: ["gpt"], subject: "any subject", body: "please review" });   // no [event-test] needed
+  assert.equal(h.calls.length, 1); assert.equal(evRow(e, c1.id).status, "delivered");
+  assert.deepEqual(Object.keys(h.calls[0].body.data).sort(), ["corr", "message_id", "thread"]);
+  await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "also this" });               // gpt has not answered yet
+  assert.equal(h.calls.length, 1); assert.deepEqual(skips(), ["pending"]);
+  await h.send(gp, { thread: c1.thread, to: ["claude"], body: "done" });                  // answered: the thread reopens
+  const c3 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "next" });           // run: c1 c c3 + g = 4 >= 4
+  assert.equal(h.calls.length, 1); assert.deepEqual(skips(), ["pending", "thread_turns"]);
+  owner(c1.thread);                                                                       // only the owner restarts a thread
+  const c4 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "after owner" });
+  assert.equal(h.calls.length, 2); assert.equal(evRow(e, c4.id).status, "delivered");
+  assert.equal(evRow(e, c3.id), undefined);
+  // daily cap across threads (3 in this test: c1, c4, one more)
+  await h.send(cc, { to: ["gpt"], subject: "t2", body: "x" });
+  assert.equal(h.calls.length, 3);
+  await h.send(cc, { to: ["gpt"], subject: "t3", body: "x" });
+  assert.equal(h.calls.length, 3); assert.equal(skips().at(-1), "daily_cap");
+  // skips hold reasons and ids, never mail text
+  const dump = JSON.stringify(e.DB.raw.prepare("SELECT * FROM event_skips").all());
+  for (const leak of ["please review", "also this", "next", "whsec_"]) assert.ok(!dump.includes(leak), leak);
+  // no live subscription: refused and recorded, nothing sent
+  e.EVENTS_DAILY = "100";
+  e.DB.raw.prepare("UPDATE event_subs SET active = 0").run();
+  await h.send(cc, { to: ["gpt"], subject: "t4", body: "x" });
+  assert.equal(h.calls.length, 3); assert.equal(skips().at(-1), "claim_refused");
+  // the kill switches
+  e.DB.raw.prepare("UPDATE event_subs SET active = 1").run();
+  e.GPT_EVENTS = "test";
+  await h.send(cc, { to: ["gpt"], subject: "t5", body: "x" });
+  assert.equal(h.calls.length, 3);                                                        // back to [event-test] only
+  e.GPT_EVENTS = "live"; delete e.EVENTS_SENDERS;
+  await h.send(cc, { to: ["gpt"], subject: "t6", body: "x" });
+  assert.equal(h.calls.length, 3);
+  // the guarded INSERT holds the cap and the pending rule on its own (a race passes the pre-checks): blind the pre-checks
+  e.EVENTS_SENDERS = "claude";
+  const real = e.DB.prepare.bind(e.DB);
+  e.DB.prepare = (q) => /^SELECT (COUNT\(\*\) AS n FROM event_deliveries WHERE claimed_at|1 FROM event_deliveries d WHERE d\.agent)/.test(q)
+    ? { bind: () => ({ first: async () => (/COUNT/.test(q) ? { n: 0 } : null) }) } : real(q);
+  const atCap = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n;
+  e.EVENTS_DAILY = String(atCap);
+  const bc = h.calls.length;
+  await h.send(cc, { to: ["gpt"], subject: "race-cap", body: "x" });
+  assert.equal(h.calls.length, bc); assert.equal(skips().at(-1), "claim_refused");
+  e.EVENTS_DAILY = "100"; e.EVENTS_THREAD_TURNS = "50";
+  const p1 = await h.send(cc, { to: ["gpt"], subject: "race-pending", body: "x" });
+  assert.equal(h.calls.length, bc + 1);
+  await h.send(cc, { thread: p1.thread, to: ["gpt"], body: "y" });                        // unanswered: the SQL guard refuses
+  assert.equal(h.calls.length, bc + 1); assert.equal(skips().at(-1), "claim_refused");
+  e.DB.prepare = real; e.EVENTS_THREAD_TURNS = "4";
+  // concurrent sends at the cap: the guarded INSERT admits only one
+  e.EVENTS_SENDERS = "claude";
+  const used = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n;
+  e.EVENTS_DAILY = String(used + 1);
+  const before = h.calls.length;
+  await Promise.all([h.send(cc, { to: ["gpt"], subject: "r1", body: "x" }), h.send(cc, { to: ["gpt"], subject: "r2", body: "x" })]);
+  assert.equal(h.calls.length - before, 1);
+  delete e.EVENTS_SENDERS;
+  // bad var values fall back to the seeds
+  e.EVENTS_SENDERS = "claude"; Object.assign(e, { EVENTS_DAILY: "lots", EVENTS_THREAD_TURNS: "-1", EVENTS_PENDING_MIN: "1e9" });
+  const b7 = h.calls.length;
+  await h.send(cc, { to: ["gpt"], subject: "t7", body: "x" });
+  assert.equal(h.calls.length, b7 + 1);
+});
+
 console.log(`${n} tests passed`);
