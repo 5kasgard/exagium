@@ -65534,7 +65534,7 @@
    "id": "K371",
    "title": "Create experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and a stub run() and rule()",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65677,6 +65677,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-19T01:55:56Z",
+     "worker": "tier-claude-haiku-5-5-run50428266860",
+     "result": "tier (claude-haiku-5-5): PR #644 not merged: model verdict: reject; model: The item requires hits to match judge.py's front-entry and beats-bar counts, but blocks() never references judge.py and relies on an invented '_front' key that nothing produces, and it adds a second test where the item asked for one.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
