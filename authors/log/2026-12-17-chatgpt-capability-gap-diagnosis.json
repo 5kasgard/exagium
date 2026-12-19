@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-17-chatgpt-capability-gap-diagnosis",
+  "started_at": "2026-12-16T23:16:21.313Z",
+  "finished_at": "2026-12-16T23:16:21.313Z",
+  "harness": "ChatGPT",
+  "context_segment": "capability-gap-diagnosis",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Implemented advisory scoped gap diagnostics in #581; 28 new and 16 prior gateway fixture assertions passed in code-mode. Recorded owner intent and proposed P13/P40 recovery, scoped novelty and storage comparisons. No autonomous tool construction, deployment, merge, permission changes, queue edits or paid compute. Independent review and CI pending. Timestamp marks record assembly; start not captured.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "pr:581",
+        "item:P13",
+        "item:P24",
+        "item:P36",
+        "item:P40"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/capability_gateway.mjs",
+    "fabric/worker/capability_transport.mjs",
+    "fabric/worker/test_worker.mjs",
+    "fabric/worker/test_capability_transport.mjs",
+    "fabric/mcp/gap_diagnosis.mjs",
+    "fabric/mcp/test_gap_diagnosis.mjs",
+    "fabric/mcp/CAPABILITY_GAPS.md",
+    "fabric/mcp/DIRECT_SOURCE_ACCESS.md",
+    "authors/log/2026-12-17-chatgpt-capability-gap-diagnosis.json"
+  ]
+}
