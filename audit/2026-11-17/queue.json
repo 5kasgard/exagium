@@ -65895,7 +65895,7 @@
    "id": "K374",
    "title": "Run experiment fulltext_reach (P7f)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65926,6 +65926,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-19T05:22:09Z",
+     "worker": "experiment-dispatch-run50448240375",
+     "result": "experiment fulltext_reach started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
