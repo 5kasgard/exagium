@@ -65745,7 +65745,7 @@
    "id": "K373",
    "title": "Experiment fulltext_reach: how many real arXiv papers return a results section",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65767,7 +65767,7 @@
     "experiments/fulltext_reach.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/fulltext_reach.py with PLAN (in words: for 8 well-known arXiv papers with results tables, 1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980, fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section; pass rule: holds if at least 6 of 8 return one, fails if fewer than 6, invalid if the network is unreachable for all 8). run() must call the worker/fulltext.py helpers itself (it must not take a fetch function from the caller) and return a JSON-able dict with per-paper {id, http_status, results_chars}. rule(result) returns {\"verdict\": ..., \"why\": ...} as above. Do not use placeholder or sequential IDs. Add to experiments/test_experiments.py a test that rule() returns 'holds' for 6 of 8 hits and 'fails' for 5 of 8, with run() not called. Both PLAN, run() and rule() must exist in the first commit. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "next": "Create experiments/fulltext_reach.py with PLAN (in words: for 8 well-known arXiv papers with results tables, 1706.03762, 1810.04805, 2005.14165, 1512.03385, 2107.03374, 1409.1556, 1502.03167, 1412.6980, fetch the arXiv HTML page and check that worker/fulltext.py extracts a non-empty results section; pass rule: holds if at least 6 of 8 return one, fails if fewer than 6, invalid if the network is unreachable for all 8). run() must call the worker/fulltext.py helpers itself (it must not take a fetch function from the caller) and return a JSON-able dict with per-paper {id, http_status, results_chars}. rule(result) returns {\"verdict\": ..., \"why\": ...} as above. Do not use placeholder or sequential IDs. Add to experiments/test_experiments.py a test that rule() returns 'holds' for 6 of 8 hits and 'fails' for 5 of 8, with run() not called. Both PLAN, run() and rule() must exist in the first commit. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. PREVIOUS ATTEMPT REJECTED: lease expired. Do the whole item, with a test.",
    "refs": [
     "queue P7f",
     "worker/split.py"
@@ -65825,6 +65825,14 @@
      "outcome": "lease_expired",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-19T01:56:09Z",
+     "worker": "tier-claude-haiku-5-5-run50428266860",
+     "result": "tier: one retry with the rejection reason in the next step: lease expired",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
