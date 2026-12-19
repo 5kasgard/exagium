@@ -66479,7 +66479,7 @@
    "id": "K380",
    "title": "Run experiment jail_attack_calibration (Q69)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66510,6 +66510,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-19T08:56:56Z",
+     "worker": "experiment-dispatch-run50467776168",
+     "result": "experiment jail_attack_calibration started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
