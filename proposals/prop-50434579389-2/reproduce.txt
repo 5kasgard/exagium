@@ -1,0 +1,15 @@
+FAILED: prop-50434579389-2 on anomaly: train.py exited 1:
+Validation training...
+Traceback (most recent call last):
+  File "/w/train.py", line 175, in <module>
+    main()
+  File "/w/train.py", line 149, in main
+    _, best_epoch = train_loop(train_X, train_y, mean, std, MAX_EPOCHS, SEED_VAL)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 117, in train_loop
+    loss, grads = loss_and_grad(params, xb, yb, mean, std)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in loss_and_grad
+    d_relu *= (conv > 0).astype(np.float32)
+ValueError: non-broadcastable output operand with shape (64,1,8) doesn't match the broadcast shape (64,64,8)
+
