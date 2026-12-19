@@ -1,0 +1,9 @@
+FAILED: prop-50461248598-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 116, in <module>
+    main()
+  File "/w/train.py", line 64, in main
+    conv_out += conv_w[:, k][None, :, None] * z[:, None, k:k+P]  # (B, F, P)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (1,8,1) doesn't match the broadcast shape (64,8,62)
+
