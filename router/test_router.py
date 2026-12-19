@@ -813,5 +813,18 @@ class ReviewPromptPaths(unittest.TestCase):
             os.unlink(p)
 
 
+class CodeReviewerChain(unittest.TestCase):
+    def test_s108_code_reviewer_chain_leads(self):
+        import slots
+        with mock.patch.dict(os.environ, {"PAID_FALLBACK": "0"}):
+            os.environ.pop("ROUTER_OUTCOMES_JSON", None)   # no recorded outcomes: static order
+            c = slots.chain("code_reviewer")
+        self.assertEqual(c[0], ("nvidia", "stepfun-ai/step-5-preview"))
+        self.assertEqual(c[1], ("nvidia", "moonshotai/kimi-k3.1-pro"))
+        self.assertNotEqual(c[0][1].split("/")[0], c[1][1].split("/")[0])
+        for f in (("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b")):
+            self.assertIn(f, c[2:])
+
+
 if __name__ == "__main__":
     unittest.main()
