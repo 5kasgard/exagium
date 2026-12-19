@@ -66340,7 +66340,7 @@
    "id": "R175",
    "title": "Under what published network or protocol conditions should a blockchain block proposer intentionally stall block proposal, and what thresholds govern that decis",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K377",
    "generated_at": "2026-12-19T05:43:26Z",
@@ -66367,7 +66367,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-19T05:43:28Z",
+     "worker": "generator-run50450239483",
+     "result": "decision model p=0.486; controls 0.987/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
