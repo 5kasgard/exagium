@@ -66585,6 +66585,114 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K381",
+   "title": "Q54 step a: cp_predict and cp_bytes in transfer/families.py, to the known-answer fixture (no learner)",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "Q54",
+   "code": {
+    "files": [
+     "transfer/families.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "context": [
+     "transfer/test_cp_fixture.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "transfer/families.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "Add cp_predict(m, X) and cp_bytes(m, d) to transfer/families.py, exactly to the contract in the docstring of transfer/test_cp_fixture.py (read-only context; do not edit it). m = {bits, rules, C, default}; atoms 0..nb-1 are apply_bits(m['bits'], X), nb..nb+C-1 the class atoms, higher ids derived atoms; forward-chain every [body, head] rule to a fixed point (empty body always fires; terminates with cycles: at most len(rules)+1 passes); return per row the lowest class whose class atom is true, else m['default'], as an integer array. cp_bytes mirrors lgn_bytes: a struct header (magic, d, C, len(bits), len(rules), default), the bits, then each rule. Boolean/integer operations only; no learner here (that is the next item). Leave every existing family unchanged. Done when the 8 CPPredict/CPBytes cases, which test_fetch.py imports, pass instead of skipping. Bounded probe (owner and gpt, 2026-12-19, forge-mail t-mxu65ey2-7na9): at most 4 claims including one retry with a concrete diagnostic; if not delivered, record why and stop, do not resplit (K17 failed 4/4 bundled with induction).",
+   "refs": [
+    "Q54",
+    "K17",
+    "transfer/test_cp_fixture.py",
+    "forge-mail t-mxu65ey2-7na9 msgs 108-116"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3",
+   "filed_at": "2026-12-19T10:28:26Z"
+  },
+  {
+   "id": "K382",
+   "title": "Q54 step b: train_cp (greedy per-class Horn clauses over lgn_bits), after its own known-answer fixture",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "Q54",
+   "code": {
+    "files": [
+     "transfer/families.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "lane": "auto"
+   },
+   "touches": [
+    "transfer/families.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "Blocked until K381 lands and a known-answer fixture for train_cp is merged first (written independently of the coder, as for step a). Then add train_cp(card, X, y, seed) returning a cp_predict model: bits from lgn_bits(card, X); for each class, greedily add Horn clauses over bits (and derived atoms) only while training accuracy rises, with a fixed cap H on rules; deterministic for a seed; tune on training data only. Ties, no-fire default and termination as in the step-a contract. Same probe cap: at most 4 claims, then record and stop.",
+   "refs": [
+    "Q54",
+    "K381",
+    "K17"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K381"
+   ],
+   "batch": "B3",
+   "filed_at": "2026-12-19T10:28:26Z"
+  },
+  {
+   "id": "K383",
+   "title": "Q54 step c: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
+   "kind": "fix",
+   "status": "open",
+   "origin": "follow-up",
+   "split_from": "Q54",
+   "code": {
+    "files": [
+     "experiments/q54_cp.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "new": [
+     "experiments/q54_cp.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/q54_cp.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Blocked until K382 lands. Create experiments/q54_cp.py with PLAN and rule() fixed before any run: Q54's registered rule, verbatim: supported if the CP family's cost lead at matched accuracy holds on at least 2 non-digit tasks (text, adult); weakened if it holds only on digits or vanishes once accuracy is matched; compare against the better of linear and mlp16 with the same paired-SE matching as P3 step 1 (runner/results/2026-11-19-p3-step1/). run() trains and scores through the existing transfer harness (families.py, meter.py) on train/dev splits, reports instructions per item and accuracy, and reports training, encoding (bits) and validation costs separately. Free CPU only. The experiment dispatcher then runs it; its verdict goes back to Q54 as written, including a null.",
+   "refs": [
+    "Q54",
+    "K382",
+    "runner/results/2026-11-19-p3-step1/",
+    "transfer/results/2026-11-18/"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K382"
+   ],
+   "batch": "B3",
+   "filed_at": "2026-12-19T10:28:26Z"
   }
  ],
  "batches": [
