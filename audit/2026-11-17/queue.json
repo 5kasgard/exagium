@@ -66074,7 +66074,7 @@
    "id": "K376",
    "title": "Add experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and stub run() and rule()",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-19T02:01:25Z",
@@ -66096,7 +66096,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines). Define PLAN, a string saying the experiment reads per-proposal records {valid: bool, hit: bool} in run order, where hit means the proposal entered the front or beat the fixed bar as runner/proposals/judge.py counts them, and that it tells chance, validity collapse, exhaustion and a harder front apart. Define pure blocks(results, size=500) that cuts the list into consecutive blocks of `size` and returns, per block, {n, valid, hits} (valid and hits are counts). Define run(results=None) returning {\"blocks\": blocks(results or [])}. Define rule(r) returning {\"verdict\": \"invalid\", \"why\": \"not implemented\"} for now. Add to experiments/test_experiments.py one test: blocks([...1,200 records...]) gives two blocks of 500 and one of 200, with correct valid and hit counts in each. Done when that test and the existing experiment tests pass. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines). Define PLAN, a string saying the experiment reads per-proposal records {valid: bool, hit: bool} in run order, where hit means the proposal entered the front or beat the fixed bar as runner/proposals/judge.py counts them, and that it tells chance, validity collapse, exhaustion and a harder front apart. Define pure blocks(results, size=500) that cuts the list into consecutive blocks of `size` and returns, per block, {n, valid, hits} (valid and hits are counts). Define run(results=None) returning {\"blocks\": blocks(results or [])}. Define rule(r) returning {\"verdict\": \"invalid\", \"why\": \"not implemented\"} for now. Add to experiments/test_experiments.py one test: blocks([...1,200 records...]) gives two blocks of 500 and one of 200, with correct valid and hit counts in each. Done when that test and the existing experiment tests pass. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -66140,6 +66140,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-19T05:02:33Z",
+     "worker": "tier-claude-haiku-5-5-run50446473282",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #646 not merged: model verdict: reject; model: The PLAN string adds specific judge.py definitions (front within 1 SE and cheaper in Ir/item, beats_bar at 2 paired SE) that the item did not supply and the diff does not verify, so the description may misstate the judge's actual criteria; the rest of the change ma",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
