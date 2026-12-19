@@ -67142,7 +67142,7 @@
    "id": "K387",
    "title": "Run experiment perf_xcheck (Q72)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-19T21:35:48Z",
@@ -67181,6 +67181,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-19T23:57:11Z",
+     "worker": "experiment-run50556443463",
+     "result": "experiment perf_xcheck: invalid: probe not yet run (https://github.com/5kasgard/exagium/actions/runs/50556443463; router-runs experiments/perf_xcheck/50556443463)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
