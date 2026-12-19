@@ -66590,7 +66590,7 @@
    "id": "K381",
    "title": "Q54 step a: cp_predict and cp_bytes in transfer/families.py, to the known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -66607,7 +66607,7 @@
     "transfer/families.py",
     "transfer/test_fetch.py"
    ],
-   "next": "Add cp_predict(m, X) and cp_bytes(m, d) to transfer/families.py, exactly to the contract in the docstring of transfer/test_cp_fixture.py (read-only context; do not edit it). m = {bits, rules, C, default}; atoms 0..nb-1 are apply_bits(m['bits'], X), nb..nb+C-1 the class atoms, higher ids derived atoms; forward-chain every [body, head] rule to a fixed point (empty body always fires; terminates with cycles: at most len(rules)+1 passes); return per row the lowest class whose class atom is true, else m['default'], as an integer array. cp_bytes mirrors lgn_bytes: a struct header (magic, d, C, len(bits), len(rules), default), the bits, then each rule. Boolean/integer operations only; no learner here (that is the next item). Leave every existing family unchanged. Done when the 8 CPPredict/CPBytes cases, which test_fetch.py imports, pass instead of skipping. Bounded probe (owner and gpt, 2026-12-19, forge-mail t-mxu65ey2-7na9): at most 4 claims including one retry with a concrete diagnostic; if not delivered, record why and stop, do not resplit (K17 failed 4/4 bundled with induction).",
+   "next": "Add cp_predict(m, X) and cp_bytes(m, d) to transfer/families.py, exactly to the contract in the docstring of transfer/test_cp_fixture.py (read-only context; do not edit it). m = {bits, rules, C, default}; atoms 0..nb-1 are apply_bits(m['bits'], X), nb..nb+C-1 the class atoms, higher ids derived atoms; forward-chain every [body, head] rule to a fixed point (empty body always fires; terminates with cycles: at most len(rules)+1 passes); return per row the lowest class whose class atom is true, else m['default'], as an integer array. cp_bytes mirrors lgn_bytes: a struct header (magic, d, C, len(bits), len(rules), default), the bits, then each rule. Boolean/integer operations only; no learner here (that is the next item). Leave every existing family unchanged. Done when the 8 CPPredict/CPBytes cases, which test_fetch.py imports, pass instead of skipping. Bounded probe (owner and gpt, 2026-12-19, forge-mail t-mxu65ey2-7na9): at most 4 claims including one retry with a concrete diagnostic; if not delivered, record why and stop, do not resplit (K17 failed 4/4 bundled with induction). PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "Q54",
     "K17",
@@ -66668,6 +66668,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-19T11:51:53Z",
+     "worker": "tier-claude-haiku-5-5-run50483870146",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
