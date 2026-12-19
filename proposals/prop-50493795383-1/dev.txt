@@ -1,0 +1,9 @@
+FAILED: prop-50493795383-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 167, in <module>
+    main()
+  File "/w/train.py", line 72, in main
+    col = col_train[idx*d:(idx+1)*d].reshape(-1, K)
+          ~~~~~~~~~^^^^^^^^^^^^^^^^^
+TypeError: only integer scalar arrays can be converted to a scalar index
+
