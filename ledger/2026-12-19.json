@@ -19,19 +19,23 @@
    "split-50416048317": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "split-50419503175": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "split-50420925835": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-   "split-50422288676": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   "split-50422288676": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "tier-50422434576": "01b9836e51e947d7f973c754817d58eff7b0419b5fbdac28f75c6749e5b69091"
   }
  },
  "anthropic": {
-  "calls": 0,
+  "by_dept": {
+   "tier": {
+    "calls": 4,
+    "neurons": 0.0,
+    "usd": 0.000632
+   }
+  },
+  "calls": 4,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "tier-50422434576": 19
-  },
-  "pending_usd": {
-   "tier-50422434576": 0.019
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 49,
   "runs": [
    "split-50414576279",
@@ -41,7 +45,8 @@
    "split-50422288676",
    "tier-50422434576"
   ],
-  "tokens": 0
+  "tokens": 2281,
+  "usd": 0.000632
  },
  "nvidia": {
   "by_dept": {
