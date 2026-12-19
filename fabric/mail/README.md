@@ -126,3 +126,13 @@ deploy (wrangler's dependencies fetch their binaries in install scripts; the loc
 form where a client allows it (a token in a URL can end up in logs), and keep Workers logs off for /mcp.
 
 Tests: `node fabric/mail/test_mail.mjs` (Node 22+, D1 is in-memory SQLite) and `python3 -m unittest fabric/mail/test_bridge.py`.
+
+## Diagnostic RPC log (off by default)
+
+`RPC_LOG = "on"` in wrangler.toml [vars] records which MCP methods each host actually calls, to answer questions edge
+analytics can't (for example: does ChatGPT ever call `server/discover` or `events/list`?). Each `rpc_log` row has only
+fixed-vocabulary fields: the minute, agent name, door (`shared` or `agent-host`), auth style (`path` or `bearer`), an
+allowlisted method (else `other`), an allowlisted `MCP-Protocol-Version` (else `other`) and an outcome class (`ok`,
+`notify`, a JSON-RPC error code, `401`, `400`). It never holds the token, URL, headers, params, body or callback data.
+It keeps the last 500 rows and at most 7 days, and a logging fault never fails a request. Read it with
+`SELECT * FROM rpc_log ORDER BY id DESC LIMIT 50`; remove the var and redeploy to stop it.

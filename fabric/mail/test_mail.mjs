@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp } from "./worker.js";
+import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -1153,6 +1153,46 @@ await test("mcp: every result carries resultType, and discover and tools/list ca
     }
   }
   assert.ok(cc);
+});
+
+await test("rpc log: off by default; when on, fixed-vocabulary rows only (method, door, auth, version, status), bounded", async () => {
+  const call = (e, tok, msg, { path = true, host = "mail.example", version } = {}) => route(new Request(`https://${host}/mcp${path ? "/" + tok : ""}`, {
+    method: "POST", headers: { "content-type": "application/json", ...(path ? {} : { authorization: `Bearer ${tok}` }), ...(version ? { "mcp-protocol-version": version } : {}) },
+    body: typeof msg === "string" ? msg : JSON.stringify(msg) }), e, fetchStub);
+  const rows = (e) => { try { return e.DB.raw.prepare("SELECT agent, door, auth, method, version, status FROM rpc_log ORDER BY id").all().map((r) => ({ ...r })); } catch { return []; } };
+  const { e, gp } = await evEnv();
+  await call(e, gp, { jsonrpc: "2.0", id: 1, method: "events/list", params: {} });
+  assert.deepEqual(rows(e), []);                                                          // off unless RPC_LOG = "on"
+  e.RPC_LOG = "on";
+  await call(e, gp, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25" } });
+  await call(e, gp, { jsonrpc: "2.0", method: "notifications/initialized" }, { version: "2025-11-25" });
+  await call(e, gp, { jsonrpc: "2.0", id: 2, method: "server/discover", params: {} }, { path: false, version: "2026-07-28" });
+  await call(e, gp, { jsonrpc: "2.0", id: 3, method: "events/list", params: {} }, { version: "2026-07-28" });
+  await call(e, gp, { jsonrpc: "2.0", id: 4, method: "events/subscribe", params: SUB() }, { version: "2026-07-28" });
+  await call(e, gp, { jsonrpc: "2.0", id: 5, method: "secret/method/" + gp, params: {} }, { version: "9999-zz" });
+  await call(e, "x".repeat(44), { jsonrpc: "2.0", id: 6, method: "tools/list" });
+  await call(e, gp, "{not json");
+  const r = rows(e);
+  assert.deepEqual(r.map((x) => [x.agent, x.method, x.version, x.status]), [
+    ["gpt", "initialize", "-", "ok"], ["gpt", "notifications/initialized", "2025-11-25", "notify"],
+    ["gpt", "server/discover", "2026-07-28", "ok"], ["gpt", "events/list", "2026-07-28", "ok"],
+    ["gpt", "events/subscribe", "2026-07-28", "-32015"], ["gpt", "other", "other", "-32601"],
+    ["-", "-", "-", "401"], ["gpt", "-", "-", "400"]]);
+  assert.deepEqual([...new Set(r.map((x) => x.auth))].sort(), ["bearer", "path"]);
+  assert.ok(r.every((x) => ["shared", "agent-host"].includes(x.door)));
+  const dump = JSON.stringify(e.DB.raw.prepare("SELECT * FROM rpc_log").all());
+  for (const leak of [gp, "chatgpt.example", "whsec_", "mail.received", "x".repeat(44)]) assert.ok(!dump.includes(leak), leak);
+  assert.ok(e.DB.raw.prepare("SELECT at FROM rpc_log").all().every((x) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(x.at)));   // minute only
+  // bounded: at most 500 rows, none older than 7 days
+  e.DB.raw.prepare("INSERT INTO rpc_log (at, agent, door, auth, method, version, status) VALUES ('2000-01-01T00:00Z','gpt','shared','path','ping','-','ok')").run();
+  for (let i = 0; i < 520; i++) await rpcLog(e, { agent: "gpt", door: "shared", auth: "path", method: "ping", version: null, status: "ok" });
+  assert.ok(rows(e).length <= 500);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM rpc_log WHERE at < '2001'").get().n, 0);
+  // a failing log never fails the request
+  const real = e.DB.prepare.bind(e.DB);
+  e.DB.prepare = (q) => { if (/rpc_log/.test(q)) throw new Error("D1 down"); return real(q); };
+  const res = await call(e, gp, { jsonrpc: "2.0", id: 7, method: "tools/list" });
+  assert.equal(res.status, 200);
 });
 
 console.log(`${n} tests passed`);
