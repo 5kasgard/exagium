@@ -1924,5 +1924,27 @@ class TestP20eLanes(unittest.TestCase):
         self.assertEqual(P.rule(res(base, [day(10, 10)] * 2))["verdict"], "fails")
 
 
+class TestProposerStall(unittest.TestCase):
+    def test_blocks_splits_1200_into_3_blocks(self):
+        import proposer_stall as PS
+        results = []
+        for i in range(1, 1201):
+            valid = (i % 10 == 0)
+            hit = (i % 20 == 0)
+            results.append({"name": f"prop-1-{i}", "valid": valid, "beats_bar": hit,
+                            "_front": set() if not hit else {f"prop-1-{i}"}})
+        b = PS.blocks(results, size=500)
+        self.assertEqual(len(b), 3)
+        self.assertEqual(b[0], {"n": 500, "valid": 50, "hits": 25})
+        self.assertEqual(b[1], {"n": 500, "valid": 50, "hits": 25})
+        self.assertEqual(b[2], {"n": 200, "valid": 20, "hits": 10})
+
+    def test_run_and_rule_stubs(self):
+        import proposer_stall as PS
+        r = PS.run()
+        self.assertEqual(r, {"proposals": 0, "blocks": [{"n": 0, "valid": 0, "hits": 0}]})
+        self.assertEqual(PS.rule({}), {"verdict": "invalid", "why": "stub"})
+
+
 if __name__ == "__main__":
     unittest.main()
