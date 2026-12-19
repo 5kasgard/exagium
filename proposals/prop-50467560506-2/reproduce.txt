@@ -1,0 +1,9 @@
+FAILED: prop-50467560506-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 148, in <module>
+    main()
+  File "/w/train.py", line 112, in main
+    g_conv_w[f, k] = (Zpad[idx, k:k+d] * g_conv[:, :, f]).sum() + L2 * conv_w[f, k]
+                      ^^^^
+NameError: name 'Zpad' is not defined
+
