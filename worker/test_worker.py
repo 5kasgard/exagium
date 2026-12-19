@@ -2,6 +2,7 @@
 import datetime as dt, json, os, sys, unittest, unittest.mock, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import citations as C  # noqa: E402
 import digest  # noqa: E402
 import grade_sample as GS  # noqa: E402
 import research_job as R  # noqa: E402
@@ -3304,6 +3305,21 @@ class Canary3LineFor(unittest.TestCase):
         import grade_canary3 as G3
         lines = ["daily only", "cap only", "nothing here"]
         self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
+
+
+class CitationFollow(unittest.TestCase):
+    """K378: pure picker of cited works from an OpenAlex record (worker/citations.py)."""
+
+    def test_first_unseen_ids_in_order(self):
+        refs = ["https://openalex.org/W%d" % i for i in range(1, 6)]
+        w = {"referenced_works": refs}
+        self.assertEqual(C.follow_ids(w, 2, pool={refs[0]}), [refs[1], refs[2]])
+        self.assertEqual(C.follow_ids(w, 10, pool={refs[0]}), refs[1:])
+
+    def test_empty_or_malformed_record_is_empty(self):
+        for w in ({}, {"referenced_works": []}, {"referenced_works": None}, {"referenced_works": "W1"}, None,
+                  {"referenced_works": [None, 3, {"id": 1}]}):
+            self.assertEqual(C.follow_ids(w, 5), [])
 
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
