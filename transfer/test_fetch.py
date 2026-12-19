@@ -69,5 +69,23 @@ class MeterTimeout(unittest.TestCase):
         self.assertEqual(calls[0]["timeout"], meter.TIMEOUT_S)
 
 
+class CPExports(unittest.TestCase):
+    """families exports the CP predictor and serializer; the predictor's lowest-class rule holds with a default."""
+
+    def test_families_export_cp_and_header_magic(self):
+        import families
+        self.assertTrue(callable(getattr(families, "cp_predict", None)))
+        self.assertTrue(callable(getattr(families, "cp_bytes", None)))
+        b = families.cp_bytes({"bits": [(0, 0, 1)], "rules": [[[0], 1]], "C": 2, "default": 0}, 1)
+        self.assertEqual(int.from_bytes(b[:4], "little"), 0x43505244)
+
+    def test_lowest_class_wins_even_when_it_equals_default(self):
+        import families
+        import numpy as np
+        m = {"bits": [(0, 0, 1)], "rules": [[[0], 1], [[0], 2]], "C": 2, "default": 0}
+        X = np.array([[0], [1], [0], [1]])
+        self.assertEqual([int(v) for v in families.cp_predict(m, X)], [0, 0, 0, 0])
+
+
 if __name__ == "__main__":
     unittest.main()

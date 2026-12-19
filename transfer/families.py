@@ -283,6 +283,45 @@ def lgn_bytes(m, d):
     return out
 
 
+# ---------------------------------------------------------------- constraint propagation (CP)
+def cp_predict(m, X):
+    """Forward-chain Horn rules to a fixed point; return the lowest true class per row, else default."""
+    bits, rules, C, default = m["bits"], m["rules"], m["C"], m["default"]
+    x = apply_bits(bits, X)
+    n, nb = x.shape
+    total = max([nb + C] + [h + 1 for _, h in rules] + [a + 1 for b, _ in rules for a in b])
+    atoms = np.zeros((n, total), dtype=bool)
+    atoms[:, :nb] = x
+    for _ in range(len(rules) + 1):
+        new = atoms.copy()
+        for body, head in rules:
+            fire = atoms[:, body].all(axis=1) if body else np.ones(n, dtype=bool)
+            new[:, head] = new[:, head] | fire
+        if np.array_equal(new, atoms):
+            break
+        atoms = new
+    cls = atoms[:, nb:nb + C]
+    pred = np.full(n, default, dtype=int)
+    done = np.zeros(n, dtype=bool)
+    for c in range(C):
+        hit = cls[:, c] & ~done
+        pred[hit] = c
+        done |= hit
+    return pred
+
+
+def cp_bytes(m, d):
+    """Serialize a CP model: header, input bits, then each rule (body length, head, body atoms)."""
+    bits, rules = m["bits"], m["rules"]
+    out = struct.pack("<6i", 0x43505244, d, m["C"], len(bits), len(rules), m["default"])
+    out += np.array(bits, dtype="<i4").tobytes()
+    for body, head in rules:
+        out += struct.pack("<2i", len(body), head)
+        if body:
+            out += np.array(body, dtype="<i4").tobytes()
+    return out
+
+
 def main():
     task, fam, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     card, X, y, EX = load(task)
