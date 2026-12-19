@@ -1,0 +1,6 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-50450470813-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:69:23: error: assignment of read-only location '*(conv_b + (sizetype)((long unsigned int)c * 4))'
+   69 |             conv_b[c] = conv_b[c]; // silence unused warning in some builds
+      |                       ^
+
