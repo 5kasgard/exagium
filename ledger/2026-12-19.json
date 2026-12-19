@@ -193,15 +193,18 @@
   "calls": 6,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 6,
+  "pending_calls": {
+   "worker-50449542149": 1
+  },
+  "reserved": 7,
   "runs": [
    "worker-50422548699",
    "worker-50423759950",
    "worker-50426968875",
    "worker-50428403207",
    "worker-50429271521",
-   "worker-50447442435"
+   "worker-50447442435",
+   "worker-50449542149"
   ],
   "tokens": 12270
  },
@@ -220,9 +223,10 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-50449157800": 3
+   "propose-50449157800": 3,
+   "worker-50449542149": 2
   },
-  "reserved": 78,
+  "reserved": 80,
   "runs": [
    "propose-50416438081",
    "propose-50418498690",
@@ -251,7 +255,8 @@
    "propose-50446790024",
    "worker-50447442435",
    "propose-50448058417",
-   "propose-50449157800"
+   "propose-50449157800",
+   "worker-50449542149"
   ],
   "tokens": 979980
  },
