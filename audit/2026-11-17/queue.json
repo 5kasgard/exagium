@@ -65820,7 +65820,7 @@
    "id": "K375",
    "title": "F076: fix the monitor so the offline test passes",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q63",
    "generated_at": "2026-12-18T23:37:36Z",
@@ -65837,7 +65837,7 @@
     "worker/shadow_sched.py",
     "worker/test_worker.py"
    ],
-   "next": "Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete.",
+   "next": "Apply the proposed fix from fixes.jsonl for F076 in worker/shadow_sched.py, keeping the function pure and its signature unchanged. The failing test added in the previous sub-item (worker/test_worker.py, the F076 class) must now pass, and the rest of python3 -m unittest worker/test_worker.py must still pass. Record F076 as fixed with its commit in audit/reviews/glm-20261120/RESPONSE.md only if that file is already in the repo and the fix is complete. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue Q63",
     "worker/split.py"
@@ -65903,6 +65903,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-19T01:03:22Z",
+     "worker": "tier-claude-haiku-5-5-run50422434576",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
