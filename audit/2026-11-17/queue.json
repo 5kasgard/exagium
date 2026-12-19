@@ -67046,6 +67046,69 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K386",
+   "title": "Q72: perf_xcheck experiment skeleton with a stderr parser for perf stat instructions:u",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-19T21:35:48Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [
+     "experiments/perf_xcheck.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/perf_xcheck.py (new, under 80 lines) with PLAN (in words: read the instructions:u count from `perf stat -x, -e instructions:u` on a fixed workload and cross-check it against cachegrind's Ir on the same workload, within a stated band; holds only if a readable PMU counts and agrees, invalid if no PMU). Add a pure function parse_perf_stderr(text) that reads perf's CSV counter line from stderr (perf writes counters to stderr, not stdout) and returns the integer count, or None for '<not supported>' or '<not counted>' lines. run() returns {'perf': None, 'note': 'not yet probed'} for now. rule(result) returns {'verdict': 'invalid', 'why': 'probe not yet run'} until the next sub-item. Add tests to experiments/test_experiments.py: parse_perf_stderr returns the count for a sample line like '1234567,,instructions:u,...', returns None for '<not supported>' and '<not counted>', and the module's PLAN, run() and rule() all exist and rule returns one of holds/fails/invalid. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K387",
+   "title": "Run experiment perf_xcheck (Q72)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-19T21:35:48Z",
+   "experiment": {
+    "name": "perf_xcheck"
+   },
+   "touches": [
+    "router-runs:experiments/perf_xcheck/"
+   ],
+   "next": "Runs experiments/perf_xcheck.py once K386 lands; its own rule decides.",
+   "refs": [
+    "queue K386",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K386"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
