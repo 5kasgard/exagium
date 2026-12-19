@@ -65534,7 +65534,7 @@
    "id": "K371",
    "title": "Create experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and a stub run() and rule()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65555,7 +65555,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string (measure whether the proposer's last 1,000 proposals show chance, validity collapse, or neither/both, on the judge.py counts). Add pure blocks(results, size=500) that splits results in run-id order into consecutive blocks and returns per block {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {\"proposals\": N, \"blocks\": blocks(loaded results)} as a JSON-able dict (it may load nothing yet and return blocks([])). Add rule(r) that returns {\"verdict\": \"invalid\", \"why\": \"stub\"} for now. In experiments/test_experiments.py add one test that blocks() on a 1,200-item synthetic list returns 3 blocks of sizes 500, 500, 200 with correct valid and hits counts. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "next": "Create experiments/proposer_stall.py (under 80 lines) with a PLAN string (measure whether the proposer's last 1,000 proposals show chance, validity collapse, or neither/both, on the judge.py counts). Add pure blocks(results, size=500) that splits results in run-id order into consecutive blocks and returns per block {n, valid, hits}, where hits counts proposals that entered the front or beat the fixed bar as judge.py counts them. Add run() returning {\"proposals\": N, \"blocks\": blocks(loaded results)} as a JSON-able dict (it may load nothing yet and return blocks([])). Add rule(r) that returns {\"verdict\": \"invalid\", \"why\": \"stub\"} for now. In experiments/test_experiments.py add one test that blocks() on a 1,200-item synthetic list returns 3 blocks of sizes 500, 500, 200 with correct valid and hits counts. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -65621,6 +65621,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-19T01:03:20Z",
+     "worker": "tier-claude-haiku-5-5-run50422434576",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
