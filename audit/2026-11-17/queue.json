@@ -66754,7 +66754,8 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [
-    "K381"
+    "K381",
+    "K385"
    ],
    "batch": "B3",
    "filed_at": "2026-12-19T10:28:26Z",
@@ -66847,6 +66848,31 @@
    },
    "next": "In tasks/build.py, move the --only default list into a module-level constant DEFAULT_ONLY = [\"optdigits\", \"text\", \"adult\", \"sat\", \"drift\", \"anomaly\"] and use it as the argparse default; replace the comment on the anomaly branch ('not in the default list yet: ...') with 'default since K364: anomaly_baseline held (run 50355254700)'. Change nothing else (build_anomaly, the card and the minif2f entries stay as they are). Test in tasks/test_drift.py, class Anomaly: test_default_list_has_anomaly loads build.py the way test_build_matches_card does and asserts 'anomaly' in B.DEFAULT_ONLY and the five earlier names are still in it, in order. Done when python3 -m unittest tasks/test_drift.py passes. Not in this item: a gate.yml task option for anomaly (a guard path; the Claude shift files it for the owner after this lands).",
    "filed_at": "2026-12-19T17:40:00Z"
+  },
+  {
+   "id": "K385",
+   "kind": "test",
+   "status": "open",
+   "origin": "follow-up",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "severity": "minor",
+   "parent": "Q54",
+   "split_from": "Q54",
+   "title": "Q54 step b fixture: known-answer cases for train_cp, written by the Claude tier before any learner exists",
+   "blocked_by": [],
+   "touches": [
+    "transfer/test_cp_fixture.py"
+   ],
+   "refs": [
+    "queue Q54",
+    "queue K382",
+    "PR #655 (step a fixture, same pattern)",
+    "PR #659 (cp_predict/cp_bytes, merged 68d658bbc)"
+   ],
+   "next": "Claude tier, not a worker: the fixture must be written independently of the coder (as #655 was for step a). Add class TrainCP to transfer/test_cp_fixture.py, skipped until families.train_cp exists: (1) a 2-class table one bit separates exactly -> train accuracy 1.0 with at most 1 rule; (2) same seed -> identical rules; (3) labels independent of the bits -> no rule added (rules only while training accuracy rises), prediction = majority default; (4) rule count <= the cap H; (5) every learned model passes through cp_predict and cp_bytes without error. Then K382 (the learner) is unblocked.",
+   "filed_at": "2026-12-19T17:50:00Z"
   }
  ],
  "batches": [
