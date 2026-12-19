@@ -65534,7 +65534,7 @@
    "id": "K371",
    "title": "Create experiments/proposer_stall.py with PLAN, a pure blocks(results, size=500), and a stub run() and rule()",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65629,6 +65629,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-19T01:14:13Z",
+     "worker": "worker-50423759950",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -65638,7 +65646,10 @@
     "build": 0.213
    },
    "work_types_key": "c6adf124171d2403",
-   "work_types_at": "2026-12-18T22:30:30Z"
+   "work_types_at": "2026-12-18T22:30:30Z",
+   "claimed_by": "worker-50423759950",
+   "claimed_at": "2026-12-19T01:14:13Z",
+   "lease_until": "2026-12-19T03:14:13Z"
   },
   {
    "id": "K372",
@@ -65689,7 +65700,7 @@
    "id": "K373",
    "title": "Experiment fulltext_reach: how many real arXiv papers return a results section",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P7f",
    "generated_at": "2026-12-18T22:30:13Z",
@@ -65761,6 +65772,14 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "at": "2026-12-19T01:14:13Z",
+     "worker": "worker-50408363002",
+     "result": "lease expired",
+     "outcome": "lease_expired",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -65768,10 +65787,7 @@
     "code_change": 0.848
    },
    "work_types_key": "aadd4cb355d4a8fe",
-   "work_types_at": "2026-12-18T22:30:30Z",
-   "claimed_by": "worker-50408363002",
-   "claimed_at": "2026-12-18T23:13:26Z",
-   "lease_until": "2026-12-19T01:13:26Z"
+   "work_types_at": "2026-12-18T22:30:30Z"
   },
   {
    "id": "K374",
