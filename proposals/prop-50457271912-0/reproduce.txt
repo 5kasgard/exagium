@@ -1,0 +1,11 @@
+FAILED: prop-50457271912-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    params, acc = train_model(X_train, y_train, X_val, y_val, config, config_rng, EPOCHS_TUNE)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 85, in train_model
+    grad_W_conv += x[:, i:i+k].T @ grad_relu[:, :, i]
+ValueError: operands could not be broadcast together with shapes (4,3) (3,4) (4,3) 
+
