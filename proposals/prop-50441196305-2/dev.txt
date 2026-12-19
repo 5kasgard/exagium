@@ -1,0 +1,30 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-50441196305-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:112:14: warning: type defaults to 'int' in declaration of 'acf' [-Wimplicit-int]
+  112 |         auto acf = [&](int lag) -> double {
+      |              ^~~
+/w/infer.c:112:20: error: expected expression before '[' token
+  112 |         auto acf = [&](int lag) -> double {
+      |                    ^
+/w/infer.c:112:36: error: expected identifier before 'double'
+  112 |         auto acf = [&](int lag) -> double {
+      |                                    ^~~~~~
+/w/infer.c:120:20: error: called object 'acf' is not a function or function pointer
+  120 |         feat[10] = acf(1);
+      |                    ^~~
+/w/infer.c:112:14: note: declared here
+  112 |         auto acf = [&](int lag) -> double {
+      |              ^~~
+/w/infer.c:121:20: error: called object 'acf' is not a function or function pointer
+  121 |         feat[11] = acf(2);
+      |                    ^~~
+/w/infer.c:112:14: note: declared here
+  112 |         auto acf = [&](int lag) -> double {
+      |              ^~~
+/w/infer.c:122:20: error: called object 'acf' is not a function or function pointer
+  122 |         feat[12] = acf(4);
+      |                    ^~~
+/w/infer.c:112:14: note: declared here
+  112 |         auto acf = [&](int lag) -> double {
+      |              ^~~
+
