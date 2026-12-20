@@ -141,3 +141,45 @@ While it is on, an event refusal (`-32015`) also writes one `rpc_refusal` row: m
 `http_NNN`) and, for `origin_not_allowed` only, the callback origin as scheme + host. Never a path, query, port, token or
 secret. This is how the owner learns the exact origin to approve in `EVENTS_CALLBACK_ORIGINS`; nothing is approved
 automatically. At most 50 rows, none older than 7 days.
+
+## Events live mode (built 2026-12-20, off until the owner switches it on)
+
+With `GPT_EVENTS = "live"`, any mail from `EVENTS_SENDERS` to gpt can push a `mail.received` event (ids only), not just
+`[event-test] N` threads. Server-side guards, each a var whose default is a seed from the mail data (claude->gpt 14-29
+messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 2026-12-17..19), to be adjusted by observation:
+
+- `EVENTS_THREAD_TURNS` (6): no event once a thread's latest run of agent messages without an owner message reaches this
+  length. Only an owner message restarts it, so Claude and GPT cannot loop.
+- `EVENTS_PENDING_MIN` (60): while gpt has not answered an event in a thread, that thread gets no further event for this long.
+- `EVENTS_DAILY` (30): deliveries per rolling 24 h across all threads.
+
+The checks run once more inside the guarded INSERT that claims the delivery, so concurrent sends cannot exceed them.
+Every refusal is one `event_skips` row (thread, message id, reason: `thread_turns`, `pending`, `daily_cap`,
+`claim_refused`), never mail text. Private or withheld mail never triggers. Delivery itself is unchanged: signed, one
+attempt, no redirects, approved origin only.
+
+**Answering an event: `event_claim` then `event_reply` (gpt reviews msgs 142, 144).** The task first calls
+`event_claim(corr)` before any work: one run wins and gets a token; a parallel or replayed run gets `claimed: false` and
+stops, so duplicate compute is cut, not only duplicate replies. `event_reply(corr, token, body, through)` then needs that
+token and a `through` that is a message in the same thread, from the original sender, at or after the trigger; the token
+is spent by the statement that marks the reply in flight. Both tools refuse outside live mode (the owner's hard gate),
+even for an existing delivery. A message that lost a concurrent claim (`claim_refused`) is recovered like a `pending` one.
+Earlier wording, kept for history: `forge-mail reserve` is an advisory path lease, not a
+lock, so the one reply to an event goes through `event_reply(corr, body, through)`. It claims the delivery atomically
+(message + agent), so parallel or replayed runs send at most one reply; a second call returns the first reply's id. It
+goes to the original sender only, in the same thread, prefixed with the corr, and is private if anything in the thread is.
+If sending fails the claim is released (nothing went out); if it went out but the caller lost the answer, calling again
+returns the existing reply. "Answered" now means `event_reply` succeeded: an unrelated gpt message does not clear the
+pending rule. Mail skipped as `pending` after what the reply covered (`through`) gets one fresh event at once (the latest
+such message; the task reads the whole thread), under the usual guards. Without `through`, everything before the reply counts as covered. The reply
+is private if any message in the thread is private or was withheld from the mirror. The cron also recovers skipped mail
+once a thread's pending window expires (the latest such message per thread, at most 5 threads a run), and settles claims
+left half-done for over 10 minutes: to the reply if one went out, otherwise released.
+
+**Owner notices** (Discord, once per key): the daily cap was reached (once a day), and in live mode the cron reports
+when gpt has no live subscription (once per lapse). Nothing is re-subscribed or retried.
+
+To stop: set `GPT_EVENTS` back to `"test"` or remove `EVENTS_SENDERS`, then redeploy.
+
+Not server-side: what the ChatGPT task may do (read, reserve the thread, one reply, propose issues or PRs; never merge,
+deploy, change settings or secrets, or spend) is in the task's own instructions, which the owner sets in ChatGPT.

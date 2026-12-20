@@ -152,3 +152,20 @@ CREATE TABLE IF NOT EXISTS rpc_refusal (
   reason TEXT NOT NULL,
   origin TEXT NOT NULL
 );
+
+-- Live-mode event admission refusals (GPT_EVENTS = "live"): reason and ids only, never mail text. At most 200 rows, 7 days.
+CREATE TABLE IF NOT EXISTS event_skips (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  agent TEXT NOT NULL,
+  thread TEXT NOT NULL,
+  message_id INTEGER NOT NULL,
+  reason TEXT NOT NULL
+);
+
+-- Live mode: one owner notice per key (cap:<day>, stale:<refresh_before>). event_deliveries also gains handled_id,
+-- handled_at and through_id (added by ensureSchema with ALTER TABLE, since the table predates them).
+CREATE TABLE IF NOT EXISTS event_notices (
+  key TEXT PRIMARY KEY,
+  at TEXT NOT NULL
+);
