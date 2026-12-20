@@ -1276,6 +1276,12 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   assert.equal(h.calls.length, 0);
   const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
     return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const answer = async ({ corr, body, through }) => {
+    const c = await tool("event_claim", { corr }); if (c.error) return c;
+    if (!c.claimed) return { already_handled: true, reply_id: c.reply_id };
+    const last = e.DB.raw.prepare("SELECT MAX(id) AS id FROM messages WHERE thread = ? AND sender = ?").get(c.thread, c.sender).id;
+    return tool("event_reply", { corr, token: c.token, body, through: through ?? last });
+  };
   const corrOf = (m) => evRow(e, m.id).corr;
   const thread = (t) => e.DB.raw.prepare("SELECT id, sender, recipients, body, private FROM messages WHERE thread = ? ORDER BY id").all(t);
   e.EVENTS_THREAD_TURNS = "20";
@@ -1288,20 +1294,20 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   const c3 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "next" });
   assert.equal(h.calls.length, 1); assert.deepEqual(skips(), ["pending", "pending"]);
   // event_reply: one atomic reply, to the sender, in the thread, prefixed with corr; then recovery of the skipped mail
-  assert.match((await tool("event_reply", { corr: "e1-000000000000", body: "x" })).error, /no delivered event/);
+  assert.match((await answer({ corr: "e1-000000000000", body: "x" })).error, /no delivered event/);
   const k1 = corrOf(c1);
-  const r1 = await tool("event_reply", { corr: k1, body: "reviewed", through: c1.id });
+  const r1 = await answer({ corr: k1, body: "reviewed", through: c1.id });
   assert.ok(r1.reply_id); assert.equal(r1.private, false);
   const sent = thread(c1.thread).find((m) => m.id === r1.reply_id);
   assert.equal(sent.sender, "gpt"); assert.deepEqual(JSON.parse(sent.recipients), ["claude"]); assert.ok(sent.body.startsWith(`[${k1}] `));
   assert.equal(h.calls.length, 2); assert.equal(evRow(e, c3.id).status, "delivered");      // latest skipped mail recovered once
   assert.equal(r1.recovered.status, "delivered");
-  const again = await tool("event_reply", { corr: k1, body: "reviewed twice" });          // replayed or parallel run
+  const again = await answer({ corr: k1, body: "reviewed twice" });          // replayed or parallel run
   assert.equal(again.already_handled, true); assert.equal(again.reply_id, r1.reply_id);
   assert.equal(thread(c1.thread).filter((m) => m.body.includes("reviewed twice")).length, 0);
   // parallel runs on one event: exactly one reply
   const k3 = corrOf(c3);
-  const both = await Promise.all([tool("event_reply", { corr: k3, body: "p1" }), tool("event_reply", { corr: k3, body: "p2" })]);
+  const both = await Promise.all([answer({ corr: k3, body: "p1" }), answer({ corr: k3, body: "p2" })]);
   assert.equal(both.filter((x) => x.reply_id && !x.already_handled).length, 1);
   assert.equal(thread(c1.thread).filter((m) => /\] p[12]$/.test(m.body)).length, 1);
   // only gpt may use it; other agents' corr lookups fail
@@ -1311,11 +1317,11 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   // a private message anywhere in the thread makes the reply private
   const pv = await h.send(cc, { to: ["gpt"], subject: "pv", body: "x" });
   await h.send(cc, { thread: pv.thread, to: ["owner"], body: "private aside", private: true });
-  assert.equal((await tool("event_reply", { corr: corrOf(pv), body: "ok" })).private, true);
+  assert.equal((await answer({ corr: corrOf(pv), body: "ok" })).private, true);
   // an event that was never sent cannot be answered
   const ns = await h.send(cc, { to: ["gpt"], subject: "ns", body: "x" });
   e.DB.raw.prepare("UPDATE event_deliveries SET status = 'not_sent' WHERE message_id = ?").run(ns.id);
-  assert.match((await tool("event_reply", { corr: corrOf(ns), body: "x" })).error, /no delivered event/);
+  assert.match((await answer({ corr: corrOf(ns), body: "x" })).error, /no delivered event/);
   // turn guard: only the owner restarts a thread
   e.EVENTS_THREAD_TURNS = "4";
   const n0 = h.calls.length;
@@ -1421,16 +1427,22 @@ await test("events live mode: second review fixes (withheld makes replies privat
   h = chatgpt(e);
   const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
     return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const answer = async ({ corr, body, through }) => {
+    const c = await tool("event_claim", { corr }); if (c.error) return c;
+    if (!c.claimed) return { already_handled: true, reply_id: c.reply_id };
+    const last = e.DB.raw.prepare("SELECT MAX(id) AS id FROM messages WHERE thread = ? AND sender = ?").get(c.thread, c.sender).id;
+    return tool("event_reply", { corr, token: c.token, body, through: through ?? last });
+  };
   const corrOf = (m) => evRow(e, m.id).corr;
   // a withheld message in a public thread makes the reply private
   const w = await h.send(cc, { to: ["gpt"], subject: "w", body: "x" });
   await h.send(cc, { thread: w.thread, to: ["owner"], body: "token ghp_" + "a".repeat(36) });
-  assert.equal((await tool("event_reply", { corr: corrOf(w), body: "ok" })).private, true);
+  assert.equal((await answer({ corr: corrOf(w), body: "ok" })).private, true);
   // without 'through', the reply covers everything before it: no recovery of mail it already read
   const a1 = await h.send(cc, { to: ["gpt"], subject: "a", body: "x" });
   await h.send(cc, { thread: a1.thread, to: ["gpt"], body: "skipped while pending" });
   const n0 = h.calls.length;
-  const ra = await tool("event_reply", { corr: corrOf(a1), body: "covered both" });
+  const ra = await answer({ corr: corrOf(a1), body: "covered both" });
   assert.equal(ra.recovered, null); assert.equal(h.calls.length, n0);
   assert.equal(await recoverEvents(e, h.f), 0);                                            // the cron agrees: nothing to recover
   // answered with a plain send instead of event_reply: after the window the cron recovers the skipped mail once
@@ -1445,13 +1457,48 @@ await test("events live mode: second review fixes (withheld makes replies privat
   // a claim left at -1 (the Worker died): released after 10 min if no reply went out, settled to the reply if one did
   const k = corrOf(b2);
   e.DB.raw.prepare("UPDATE event_deliveries SET handled_id = -1, handled_at = '2000-01-01T00:00:00.000Z' WHERE corr = ?").run(k);
-  assert.equal((await tool("event_reply", { corr: k, body: "z" })).already_handled, true);
+  assert.equal((await answer({ corr: k, body: "z" })).already_handled, true);
   await recoverEvents(e, h.f);
   assert.equal(evRow(e, b2.id).handled_id, null);
-  const ok = await tool("event_reply", { corr: k, body: "now" }); assert.ok(ok.reply_id);
+  const ok = await answer({ corr: k, body: "now" }); assert.ok(ok.reply_id);
   e.DB.raw.prepare("UPDATE event_deliveries SET handled_id = -1, handled_at = '2000-01-01T00:00:00.000Z' WHERE corr = ?").run(k);
   await recoverEvents(e, h.f);
   assert.equal(evRow(e, b2.id).handled_id, ok.reply_id);                                  // a reply did go out: no second chance
+  // third review (gpt msg 144): claim before work; reply needs the token and a valid 'through'; hard off outside live
+  const g1 = await h.send(cc, { to: ["gpt"], subject: "g", body: "x" });
+  const kg = corrOf(g1);
+  assert.match((await tool("event_reply", { corr: kg, token: "c_x", body: "x", through: g1.id })).error, /claim the event first/);
+  const cl = await tool("event_claim", { corr: kg }); assert.equal(cl.claimed, true); assert.equal(cl.sender, "claude");
+  assert.equal((await tool("event_claim", { corr: kg })).claimed, false);                 // a second run stops before any work
+  for (const bad of [undefined, g1.id - 1, 999999, ok.reply_id]) {                          // missing, before the trigger, absent, not from the sender
+    const r = await tool("event_reply", { corr: kg, token: cl.token, body: "x", through: bad });
+    assert.ok(r.error, String(bad));
+  }
+  assert.match((await tool("event_reply", { corr: kg, token: "c_wrong", body: "x", through: g1.id })).error, /claim the event first/);
+  const gr = await tool("event_reply", { corr: kg, token: cl.token, body: "fine", through: g1.id });
+  assert.ok(gr.reply_id);
+  assert.equal((await tool("event_reply", { corr: kg, token: cl.token, body: "again", through: g1.id })).already_handled, true);   // token spent
+  // 'through' must be in this thread, from the sender, at or after the trigger
+  const t0 = await h.send(cc, { to: ["owner"], subject: "tt", body: "before" });                    // same thread, before the trigger
+  const t1 = await h.send(cc, { thread: t0.thread, to: ["gpt"], body: "trigger" });
+  const tg = await h.send(gp, { thread: t0.thread, to: ["owner"], body: "gpt aside" });              // same thread, not the sender
+  const tc = await tool("event_claim", { corr: corrOf(t1) });
+  for (const bad of [t0.id, tg.id]) assert.ok((await tool("event_reply", { corr: corrOf(t1), token: tc.token, body: "x", through: bad })).error, String(bad));
+  // two calls with one token at once: one reply
+  const two = await Promise.all([1, 2].map((i) => tool("event_reply", { corr: corrOf(t1), token: tc.token, body: `once ${i}`, through: t1.id })));
+  assert.equal(two.filter((x) => x.reply_id && !x.already_handled).length, 1);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM messages WHERE thread = ? AND body LIKE '%once %'").get(t0.thread).n, 1);
+  // a message that lost a concurrent claim (claim_refused) is recovered like a pending one
+  const c1 = await h.send(cc, { to: ["gpt"], subject: "c", body: "x" });
+  const c2 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "y" });
+  e.DB.raw.prepare("UPDATE event_skips SET reason = 'claim_refused' WHERE message_id = ?").run(c2.id);
+  const cc1 = await tool("event_claim", { corr: corrOf(c1) });
+  const rc = await tool("event_reply", { corr: corrOf(c1), token: cc1.token, body: "first only", through: c1.id });
+  assert.equal(rc.recovered?.status, "delivered"); assert.equal(evRow(e, c2.id).status, "delivered");
+  // outside live mode nothing can be claimed or sent, even for an existing delivery (owner's hard gate)
+  e.GPT_EVENTS = "test";
+  assert.match((await tool("event_claim", { corr: corrOf(c2) })).error, /live events are off/);
+  assert.match((await tool("event_reply", { corr: corrOf(c2), token: "c_x", body: "x", through: c2.id })).error, /live events are off/);
   e.GPT_EVENTS = "test"; assert.equal(await recoverEvents(e, h.f), 0);                     // off outside live mode
 });
 

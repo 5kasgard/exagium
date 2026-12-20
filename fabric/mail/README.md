@@ -158,7 +158,13 @@ Every refusal is one `event_skips` row (thread, message id, reason: `thread_turn
 `claim_refused`), never mail text. Private or withheld mail never triggers. Delivery itself is unchanged: signed, one
 attempt, no redirects, approved origin only.
 
-**Answering an event (`event_reply` tool, gpt review msg 142).** `forge-mail reserve` is an advisory path lease, not a
+**Answering an event: `event_claim` then `event_reply` (gpt reviews msgs 142, 144).** The task first calls
+`event_claim(corr)` before any work: one run wins and gets a token; a parallel or replayed run gets `claimed: false` and
+stops, so duplicate compute is cut, not only duplicate replies. `event_reply(corr, token, body, through)` then needs that
+token and a `through` that is a message in the same thread, from the original sender, at or after the trigger; the token
+is spent by the statement that marks the reply in flight. Both tools refuse outside live mode (the owner's hard gate),
+even for an existing delivery. A message that lost a concurrent claim (`claim_refused`) is recovered like a `pending` one.
+Earlier wording, kept for history: `forge-mail reserve` is an advisory path lease, not a
 lock, so the one reply to an event goes through `event_reply(corr, body, through)`. It claims the delivery atomically
 (message + agent), so parallel or replayed runs send at most one reply; a second call returns the first reply's id. It
 goes to the original sender only, in the same thread, prefixed with the corr, and is private if anything in the thread is.
