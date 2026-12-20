@@ -8,6 +8,22 @@
    "propose-50557261356": "363c306834d23e365d621deb5d708062d3c5801ff36de3d1fa4901625e621fd9"
   }
  },
+ "anthropic": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "split-50557407351": 6
+  },
+  "pending_usd": {
+   "split-50557407351": 0.018
+  },
+  "reserved": 6,
+  "runs": [
+   "split-50557407351"
+  ],
+  "tokens": 0
+ },
  "nvidia": {
   "by_dept": {
    "propose": {
@@ -31,10 +47,13 @@
   "calls": 0,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 4,
+  "pending_calls": {
+   "split-50557407351": 1
+  },
+  "reserved": 5,
   "runs": [
-   "gen-50557407351"
+   "gen-50557407351",
+   "split-50557407351"
   ],
   "tokens": 0
  }
