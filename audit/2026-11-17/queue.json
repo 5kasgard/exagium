@@ -67390,7 +67390,7 @@
    "id": "R179",
    "title": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K389",
    "generated_at": "2026-12-20T03:48:19Z",
@@ -67416,7 +67416,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-20T03:48:21Z",
+     "worker": "generator-run50577365207",
+     "result": "decision model p=0.584; controls 0.985/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
