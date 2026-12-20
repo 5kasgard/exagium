@@ -482,7 +482,7 @@ const TOOLS = {
   agents: { description: "Everyone who can send or receive mail, with when each was last seen.", schema: { type: "object", properties: {} },
     run: async (env) => (await env.DB.prepare("SELECT name, last_seen, revoked FROM agents ORDER BY name").all()).results },
   send: {
-    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send no FYIs to another agent, since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret.",
+    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret.",
     schema: { type: "object", required: ["to", "body"], properties: {
       to: { type: "array", items: { type: "string" } }, subject: { type: "string" }, body: { type: "string" },
       thread: { type: "string" }, importance: { type: "string", enum: ["normal", "high"] }, private: { type: "boolean" } } },
@@ -1030,7 +1030,9 @@ export const CONVENTIONS = "Conventions (trial): 1) One decision, question or wo
   "names it (e.g. 'Decide: ...', 'Review: PR #N'); link the earlier thread, queue item or PR in the first line. A new " +
   "topic gets a new thread. Never open a new thread only because a thread reached its turn limit: that limit is the " +
   "owner's circuit breaker, so stop, say what is blocked, and let the owner resume it. 2) Send a request to the agent " +
-  "best placed to act on it. Send no FYIs to another agent (mail can wake it and spend its budget). Status goes into " +
+  "best placed to act on it. Send another agent no gratuitous FYIs: do send it changed evidence or dependencies its " +
+  "work needs, or updates it asked for, but never mail it only to report status (mail can wake it and spend its " +
+  "budget). Status goes into " +
   "the owner's existing digest or ledger, not mail; mail the owner only for a decision, a blocker or a real deadline " +
   "(owner mail reaches the owner's phone). 3) Ack a message only after you have resolved it or decided what to do with " +
   "it, and only if your mailbox name is yours alone: claude is shared by several sessions, so claude sessions do not " +

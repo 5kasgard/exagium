@@ -245,10 +245,13 @@ Test, one week before and after deploy (descriptive, not proof): from D1 (comple
 cap at 55), messages and labelled topics per thread (a sample labelled by hand), distinct decisions or work items
 resolved, eligible requests, time to resolution, wakes and events per resolved item, `thread_turns`/`daily_cap`/
 `pending` skips, owner interruptions, unacked mail older than 24 h (the shared claude identity noted), and missed or
-duplicate work. Also check exposure, not string presence: whether each client (ChatGPT task, claude.ai chat, Duet,
-routines) shows the initialize instructions or only tool descriptions. Keep the conventions only if work items still
-resolve at least as fast per eligible request, topics per thread fall, no guard is bypassed and no private content
-leaks; otherwise revise or remove them.
+duplicate work. Also count links to threads, items or PRs that no longer resolve. The fixture only shows the text is served, not that
+any client uses it: check exposure, whether each client (ChatGPT task, claude.ai chat, Duet, routines) shows the
+initialize instructions or only tool descriptions, and whether behaviour changed. Keep the conventions only if, per
+eligible request or work item, work resolves at least as fast, topics per thread fall, and there are no more missed
+requests, duplicate work, owner interruptions or broken links, no material cost increase, no guard bypassed and no
+private content leaked; otherwise revise or remove them. Deploy this separately from the reverse canary (#678) so one
+does not confound the other.
 
 ### Draft routine prompt (owner gate c; not applied)
 
