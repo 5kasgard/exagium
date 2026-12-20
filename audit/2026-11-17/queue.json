@@ -67304,7 +67304,7 @@
    "id": "K389",
    "title": "P26g-2c: claim-roots experiment run() reads the landed research cards and counts shared-root claims",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T03:34:34Z",
@@ -67384,6 +67384,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/672",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50577508120",
+     "edits": 3,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-50577508120",
+     "at": "2026-12-20T03:53:41Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -67392,10 +67409,7 @@
     "experiment": 0.233
    },
    "work_types_key": "c5312732a28429bc",
-   "work_types_at": "2026-12-20T03:48:32Z",
-   "claimed_by": "worker-50577508120",
-   "claimed_at": "2026-12-20T03:49:13Z",
-   "lease_until": "2026-12-20T05:49:13Z"
+   "work_types_at": "2026-12-20T03:48:32Z"
   },
   {
    "id": "R179",
