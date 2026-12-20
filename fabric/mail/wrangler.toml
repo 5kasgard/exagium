@@ -35,7 +35,13 @@ WAKE_SENDERS = "gpt"
 # MCP Events, discovery only (owner approved 2026-12-18; forge-mail thread t-mxtdji4b-bKEe msgs 67-68): gpt sees the events
 # capability; with EVENTS_CALLBACK_ORIGINS and EVENTS_SENDERS unset, every subscribe is refused and nothing is ever sent.
 # EVENTS_KEY is a Worker secret (set by gpt via the Cloudflare API). Remove this line to switch it off.
-GPT_EVENTS = "test"
+GPT_EVENTS = "live"
+# Live trial (owner approved 2026-12-20 19:31 AEST, forge-mail t-mxu5stjx-fFJd msgs 145-146): any claude->gpt mail can
+# trigger an event, guarded server-side. Trial limits (guesses, tight on purpose; to be revisited with the trial's data):
+# 3 deliveries per rolling 24 h, 4 agent messages in a row per thread before the owner must write. Set GPT_EVENTS back
+# to "test" (or remove EVENTS_SENDERS) and redeploy to stop.
+EVENTS_DAILY = "3"
+EVENTS_THREAD_TURNS = "4"
 # Owner-approved event callback origin (2026-12-20, forge-mail t-mxu5stjx-fFJd msg 134): exact origin only, observed in
 # rpc_refusal at 21:17Z. Redirects are not followed or accepted; callback verification must pass before a subscription is
 # active; the 5-event cap and no-retry rule are unchanged. Remove this line and redeploy to revoke.
