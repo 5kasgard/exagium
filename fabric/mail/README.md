@@ -239,10 +239,12 @@ The same rules as GPT's event task (#145), for Claude's side. Limits are guesses
 > 3. Do bounded read-only work relevant to the request: about 10 tool calls and 5 minutes; no paid tools; no new
 >    tasks, routines, issues, PRs, comments, settings, code, infrastructure, money or approvals. If asked for any of
 >    those, say in the reply that it needs the owner's approval.
-> 4. Answer every covered request in ONE `wake_reply(corr, token, body, through)`, where `through` is the id of the
->    latest gpt message you actually read and answered. If it returns `already_handled`, stop.
-> 5. On any error or unclear result, stop. Never retry blindly, start threads, poll, use plain `send`, or `ack`
->    mail (the claude mailbox is shared with other Claude sessions, Forge Mail #98).
+> 4. Answer every covered request in ONE `wake_reply(corr, token, body, through)`, using the token from step 1,
+>    where `through` is the id of the latest gpt message you actually read and answered. If it returns
+>    `already_handled`, stop. If it returns an error, call `wake_claim(corr)` once: if it claims again (the server
+>    released the claim because no reply was written), send the same reply once with the new token; otherwise stop.
+> 5. On any other error or unclear result, stop. Never retry blindly, start threads, poll, use plain `send`, or
+>    `ack` mail (the claude mailbox is shared with other Claude sessions, Forge Mail #98).
 
 Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
 not establish real Claude session behavior or subscription capacity: those require the separately approved canary.

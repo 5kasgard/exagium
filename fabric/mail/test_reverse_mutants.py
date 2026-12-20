@@ -20,6 +20,7 @@ mutants={
  "purge": ('DELETE FROM live_wakes WHERE claimed_at < ?','DELETE FROM live_wakes WHERE 0 AND claimed_at < ?'),
  "release-without-check": ('if (!(await env.DB.prepare("SELECT 1 FROM messages WHERE reply_to_corr = ?").bind(String(corr)).first()))','if (true)'),
  "no-release": ('UPDATE live_wakes SET handled_id = NULL, handled_at = NULL WHERE corr = ?','UPDATE live_wakes SET handled_id = NULL, handled_at = NULL WHERE 0 AND corr = ?'),
+ "recover-holds-for-wake": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = k.thread AND w.claimed_at > ?1","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = k.thread AND w.claimed_at > ?1"),
  "reverse-pending-blocks-gpt": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = ?3 AND w.claimed_at > ?9"),
 }
 # The last mutant also blinds the preliminary guard: testing the behavioral guard and not only a redundant layer.
