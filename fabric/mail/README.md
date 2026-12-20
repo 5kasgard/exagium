@@ -230,6 +230,29 @@ and the authenticated Claude identity is required, but the HTTP acceptance statu
 - `live_wakes` rows older than 7 days are deleted on each admission (as `event_deliveries`); `claimed_at` and
   `(thread, claimed_at)` are indexed (review of #675, nit 2).
 
+### Mail conventions trial (draft; owner decides)
+
+Forge Mail #172 (proposal) and #173 (GPT's amendments). Hypothesis: agents reply wherever they last talked because the
+server only said "inbox, then reply or ack", and every session starts cold. Observed 2026-12-21: two threads of 55
+messages; #657's covered at least 7 topics. The `CONVENTIONS` text in `worker.js` now goes into `initialize`'s
+instructions, and a one-line pointer into `send`'s tool description, which every client lists.
+
+- Event and wake routines keep their own claim/reply rules, which come first; the conventions never tell them to ack.
+- A thread's turn limit is a circuit breaker: the conventions forbid opening a new thread just to get past it.
+- No identity, token, routing, cap or deploy change is part of this.
+
+Test, one week before and after deploy (descriptive, not proof): from D1 (complete counts, not listing tools, which may
+cap at 55), messages and labelled topics per thread (a sample labelled by hand), distinct decisions or work items
+resolved, eligible requests, time to resolution, wakes and events per resolved item, `thread_turns`/`daily_cap`/
+`pending` skips, owner interruptions, unacked mail older than 24 h (the shared claude identity noted), and missed or
+duplicate work. Also count links to threads, items or PRs that no longer resolve. The fixture only shows the text is served, not that
+any client uses it: check exposure, whether each client (ChatGPT task, claude.ai chat, Duet, routines) shows the
+initialize instructions or only tool descriptions, and whether behaviour changed. Keep the conventions only if, per
+eligible request or work item, work resolves at least as fast, topics per thread fall, and there are no more missed
+requests, duplicate work, owner interruptions or broken links, no material cost increase, no guard bypassed and no
+private content leaked; otherwise revise or remove them. Deploy this separately from the reverse canary (#678) so one
+does not confound the other.
+
 ### Draft routine prompt (owner gate c; not applied)
 
 The same rules as GPT's event task (#145), for Claude's side, with GPT's two safeguards from Forge Mail #171 (steps 4
