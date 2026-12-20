@@ -174,11 +174,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R179 | B3 |  | minor | medium | test | What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record? | Worker job (research): literature card for K389. Why: Published definitions of shared provenance roots and claim-counting methods will inform the fixture design, run() implementation, and interpretation of the 20% threshold for rule(). | queue K389; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -403,7 +401,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (625)
+## Done (626)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -1019,6 +1017,7 @@ is saved as received. Exit 0 if at least one engine answered. Proposed fix: Vali
 | R172 | B3 |  | minor | medium | test | Which established text-matching methods treat reworded lines as equivalent when all key tokens are present, and mark them as failures when any key token is miss | Worker job (research): literature card for K369. Why: Published guidance on keyword/substring retention can justify replacing exact full-line equality with case-insensitive key-token matching in the canary-3 grader. | queue K369; queue P27 (generator) |
 | R176 | B3 |  | minor | medium | test | Which published rule maps LLM jailbreak attack hyperparameters to a target attack-success rate while controlling for baseline refusal behavior? | Worker job (research): literature card for K380. Why: It selects an evidence-based calibration rule for jail_attack_calibration.py before execution. | queue K380; queue P27 (generator) |
 | R178 | B3 |  | minor | medium | test | What statistical tests and effect-size criteria are widely accepted for declaring a performance difference between two code versions a significant regression ra | Worker job (research): literature card for K387. Why: Its findings will directly shape the accept/reject rule perf_xcheck.py applies when comparing baseline and experimental measurements after K386 lands. | queue K387; queue P27 (generator) |
+| R179 | B3 |  | minor | medium | test | What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record? | Worker job (research): literature card for K389. Why: Published definitions of shared provenance roots and claim-counting methods will inform the fixture design, run() implementation, and interpretation of the 20% threshold for rule(). | queue K389; queue P27 (generator) |
 | R70 | B3 |  | minor | medium | test | Do per-domain historical acceptance rates of claims (kept vs. offered) outperform source-type priors such as paper, forum, or Q&A in predicting future claim ret | Worker job (research): literature card for P26a. Why: It tests whether a per-source survival record adds predictive value beyond fixed source-kind credibility, matching the adoption criterion for the ledger. | queue P26a; queue P27 (generator) |
 | R71 | B3 |  | minor | medium | test | How can per-model API behavior monitors use success-rate and latency baselines to distinguish known endpoint retirements such as HTTP 410 from silent model chan | Worker job (research): literature card for P26b. Why: It informs how to set and validate drift rules that separate known retirement signals from silent model changes with few false flags. | queue P26b; queue P27 (generator) |
 | R72 | B3 |  | minor | medium | test | How can per-actor, per-task-family success calibration with Wilson lower confidence bounds be maintained and used to route tasks across heterogeneous workers, a | Worker job (research): literature card for P26c. Why: It informs whether RabbitHole should port only the calibration registry and use measured success bounds to replace hand-kept qualification comments when routing. | queue P26c; queue P27 (generator) |

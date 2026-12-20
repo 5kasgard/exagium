@@ -67423,7 +67423,7 @@
    "id": "R179",
    "title": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
    "kind": "test",
-   "status": "in progress",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K389",
    "generated_at": "2026-12-20T03:48:19Z",
@@ -67499,6 +67499,19 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "merged",
+     "where": "https://github.com/5kasgard/exagium/pull/673",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50583233539",
+     "edits": 3,
+     "why": [],
+     "worker": "worker-50583233539",
+     "at": "2026-12-20T05:04:25Z",
+     "lost_lease": false,
+     "outcome": "merged",
+     "from": "in progress",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -67516,10 +67529,7 @@
       "claim root overlap threshold 20 percent"
      ]
     }
-   ],
-   "claimed_by": "worker-50583233539",
-   "claimed_at": "2026-12-20T04:56:13Z",
-   "lease_until": "2026-12-20T06:56:13Z"
+   ]
   }
  ],
  "batches": [
