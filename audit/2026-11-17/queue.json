@@ -67708,6 +67708,72 @@
    },
    "work_types_key": "d5c1583faec0435d",
    "work_types_at": "2026-12-20T08:23:07Z"
+  },
+  {
+   "id": "K391",
+   "title": "Writer-clustered verdict experiment skeleton (writer-id presence check only)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q81",
+   "generated_at": "2026-12-20T11:50:23Z",
+   "code": {
+    "files": [
+     "experiments/writer_cluster_verdicts.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/records.py",
+     "runner/proposals/confirm/decide.py"
+    ],
+    "new": [
+     "experiments/writer_cluster_verdicts.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/writer_cluster_verdicts.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/writer_cluster_verdicts.py (under 80 lines) with PLAN stating the pre-registered test: recompute the plan-2 and P5 comparisons with writer-clustered SEs (runner/records.clustered_se) where optdigits writer ids exist, and report which verdicts change. run() only checks whether writer ids are present in the optdigits inputs the existing comparisons read, and returns a JSON dict such as {\"writer_ids_found\": bool, \"n_items\": int}; it must not call any model. rule(result) returns {\"verdict\": \"invalid\", \"why\": \"verdict step not yet written; writer ids found: ...\"} in every case for now. Keep the file's PLAN, run() and rule() present from the first commit. In experiments/test_experiments.py, add a test that loads this module, checks PLAN is a non-empty string, and checks rule() returns a dict whose verdict is one of holds, fails, invalid. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q81",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K392",
+   "title": "Run experiment writer_cluster_verdicts (Q81)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q81",
+   "generated_at": "2026-12-20T11:50:23Z",
+   "experiment": {
+    "name": "writer_cluster_verdicts"
+   },
+   "touches": [
+    "router-runs:experiments/writer_cluster_verdicts/"
+   ],
+   "next": "Runs experiments/writer_cluster_verdicts.py once K391 lands; its own rule decides.",
+   "refs": [
+    "queue K391",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K391"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
