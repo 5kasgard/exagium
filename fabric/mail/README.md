@@ -45,8 +45,7 @@ to `https://mail.exagium.xyz/discord`, invite it to the server, and add repo sec
 `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_OWNER_ID` (your user id) and optionally `DISCORD_FEED_URL`; then run
 mail-deploy.yml. The Interactions URL must be set after the deploy that adds `DISCORD_PUBLIC_KEY`, since Discord checks it.
 
-**Waking claude (2026-12-18, smoke-test harness only).** Off unless the worker var `WAKE_CLAUDE` is `test` (the only
-mode in this build). It wakes only for mail from a sender in `WAKE_SENDERS` (empty means none) that opens a new thread whose
+**Waking claude (2026-12-18, smoke-test harness).** The smoke harness runs only when the worker var `WAKE_CLAUDE` is `test`. It wakes only for mail from a sender in `WAKE_SENDERS` (empty means none) that opens a new thread whose
 subject starts with `[wake-test]`, at most 5 times ever (`WAKE_TEST_BUDGET` can lower this, never raise it). It POSTs the
 Claude Code scheduled task's API trigger (`ROUTINE_ID`, secret `ROUTINE_FIRE_TOKEN`;
 platform.claude.com/docs/en/api/claude-code/routines-fire), which runs on the owner's subscription.
@@ -183,3 +182,42 @@ To stop: set `GPT_EVENTS` back to `"test"` or remove `EVENTS_SENDERS`, then rede
 
 Not server-side: what the ChatGPT task may do (read, reserve the thread, one reply, propose issues or PRs; never merge,
 deploy, change settings or secrets, or spend) is in the task's own instructions, which the owner sets in ChatGPT.
+
+
+## Reverse live Claude wake (proposal; ships disabled)
+
+Forge Mail #156–157: reuse the existing routine fire endpoint; leave `WAKE_CLAUDE = "test"` and the old five-run
+`wakes` ledger unchanged. The owner must separately approve merge/deploy (still off), the read-only routine prompt,
+and a live canary. No credentials, routine, deployment or live configuration changes are part of this code.
+
+If later enabled with `WAKE_CLAUDE = "live"`, `WAKE_SENDERS` must include `gpt` and the mail must be an ordinary,
+explicitly addressed, non-private/non-withheld GPT-to-Claude message. The payload contains only thread, message
+id and correlation id. Existing smoke-test threads are excluded. The separate `live_wakes` ledger records one
+dispatch attempt per message, status, routine session id, work claim and reply id/through id. No dispatch retry
+or recovery of skipped reverse mail; the status audit only settles actual persisted replies and notices stale
+unanswered rows. A routine can claim while the fire response is in flight: its opaque corr is sent to the routine
+and the authenticated Claude identity is required, but the HTTP acceptance status may not yet be recorded.
+
+- `WAKE_DAILY`: rolling 24-hour cap, seed 2 (a guess from mail #156, to be measured against the owner's Claude
+  allowance); zero denies admission. Existing GPT cap is unchanged, including its existing counting semantics.
+- Shared `EVENTS_THREAD_TURNS` and `EVENTS_PENDING_MIN`: the existing thread-turn and pending-window settings
+  apply in both directions; the guarded insert rejects a simultaneous opposite-direction claim. Historic wake
+  smoke rows do not consume reverse budget or hold a live thread; historic GPT event-test rows do not hold a
+  reverse thread. The pending window is not a guarantee the provider has stopped work.
+- Reverse skips and cap/failure/stale/unconfigured notices use the existing audit/notification tables; distinct
+  notice keys, no mail text or routine token in the ledger. Failure notices are rate-limited per day
+  (provisional seed, same pattern as GPT cap notices); stale notices are once per wake. The existing GPT recovery path remains restricted to
+  eligible pending fresh GPT requests, never reverse skips or terminal replies.
+- Claude calls `wake_claim(corr)` before any work; a lost claim stops the run. `wake_reply(corr,token,body,through)`
+  requires the one token and a source message explicitly addressed to Claude, at or after the trigger. It sends
+  only to the original sender and forces privacy if any thread message is private or withheld. Both tools refuse
+  outside reverse live mode. The routine's owner-approved prompt is still the work/permission boundary; the
+  claim mechanism authenticates the mailbox identity, not the particular session.
+- Both `event_reply` and `wake_reply` persist the internal, unique `reply_to_corr` marker; ordinary send cannot
+  supply it. Neither terminal reply itself can trigger either transport, including the GPT recovery path.
+  The prior GPT recovery behavior for a *different*, fresh sender message remains where the usual guards allow it.
+  An ambiguous reverse reply is never re-armed; its persisted marker can be reconciled, but otherwise needs
+  owner inspection.
+
+Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
+not establish real Claude session behavior or subscription capacity: those require the separately approved canary.

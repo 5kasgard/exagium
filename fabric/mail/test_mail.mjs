@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { checkEventSubs, recoverEvents, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
+import { checkLiveWakes, checkEventSubs, recoverEvents, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -1279,7 +1279,7 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   const answer = async ({ corr, body, through }) => {
     const c = await tool("event_claim", { corr }); if (c.error) return c;
     if (!c.claimed) return { already_handled: true, reply_id: c.reply_id };
-    const last = e.DB.raw.prepare("SELECT MAX(id) AS id FROM messages WHERE thread = ? AND sender = ?").get(c.thread, c.sender).id;
+    const last = e.DB.raw.prepare("SELECT MAX(id) AS id FROM messages WHERE thread = ? AND sender = ? AND EXISTS (SELECT 1 FROM json_each(recipients) WHERE value = 'gpt') AND reply_to_corr IS NULL").get(c.thread, c.sender).id;
     return tool("event_reply", { corr, token: c.token, body, through: through ?? last });
   };
   const corrOf = (m) => evRow(e, m.id).corr;
@@ -1430,7 +1430,7 @@ await test("events live mode: second review fixes (withheld makes replies privat
   const answer = async ({ corr, body, through }) => {
     const c = await tool("event_claim", { corr }); if (c.error) return c;
     if (!c.claimed) return { already_handled: true, reply_id: c.reply_id };
-    const last = e.DB.raw.prepare("SELECT MAX(id) AS id FROM messages WHERE thread = ? AND sender = ?").get(c.thread, c.sender).id;
+    const last = e.DB.raw.prepare("SELECT MAX(id) AS id FROM messages WHERE thread = ? AND sender = ? AND EXISTS (SELECT 1 FROM json_each(recipients) WHERE value = 'gpt') AND reply_to_corr IS NULL").get(c.thread, c.sender).id;
     return tool("event_reply", { corr, token: c.token, body, through: through ?? last });
   };
   const corrOf = (m) => evRow(e, m.id).corr;
@@ -1502,4 +1502,155 @@ await test("events live mode: second review fixes (withheld makes replies privat
   e.GPT_EVENTS = "test"; assert.equal(await recoverEvents(e, h.f), 0);                     // off outside live mode
 });
 
+async function reverseFixture() {
+  const { e, gp, cc, ag } = await evEnv();
+  const h = chatgpt(e), w = waker(e, ok);
+  await h.rpc(gp, "events/subscribe", SUB());
+  h.calls.length = 0;
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "4", EVENTS_DAILY: "3",
+    WAKE_CLAUDE: "live", WAKE_SENDERS: "gpt", WAKE_DAILY: "2", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK });
+  const f = (u, init) => String(u).startsWith("https://api.anthropic.com/") ? w.f(u, init) : h.f(u, init);
+  const tool = async (tok, name, args) => {
+    const r = await route(new Request(B + "/api/" + name, { method: "POST", headers: { authorization: `Bearer ${tok}` }, body: JSON.stringify(args) }), e, f);
+    return r.json();
+  };
+  const row = id => e.DB.raw.prepare("SELECT * FROM live_wakes WHERE message_id = ?").get(id);
+  const message = id => e.DB.raw.prepare("SELECT * FROM messages WHERE id = ?").get(id);
+  const send = (tok, to, opts = {}) => tool(tok, "send", { to: [to], subject: "read-only question", body: "status?", ...opts });
+  const owner = thread => e.DB.raw.prepare("INSERT INTO messages (thread,sender,recipients,body,created) VALUES (?, 'owner', '[\"gpt\",\"claude\"]', 'continue', ?)").run(thread, new Date().toISOString());
+  return { e, gp, cc, ag, h, w, f, tool, row, message, send, owner };
+}
+const parsedMail = r => ({ ...r, recipients: JSON.parse(r.recipients) });
+
+await test("live wake: off, exact sender/recipient, privacy, no old test rows or forged reply markers", async () => {
+  const { e, gp, cc, ag, w, row, send, tool } = await reverseFixture();
+  e.WAKE_CLAUDE = "test";
+  await send(gp, "claude"); assert.equal(w.fires.length, 0);
+  for (let i=0;i<5;i++) await send(gp, "claude", { subject: "[wake-test] " + i });
+  assert.equal(w.fires.length, 5);
+  const legacy = e.DB.raw.prepare("SELECT * FROM wakes ORDER BY message_id").all();
+  assert.equal(legacy.length, 5);
+  e.WAKE_CLAUDE = "live";
+  assert.ok((await tool(cc, "wake_claim", { corr: legacy[0].corr })).error);
+  await send(ag, "claude"); await send(gp, "owner"); await send(gp, "claude", { private: true });
+  await send(gp, "claude", { body: "Axiom v7" }); await send(gp, "claude", { subject: "[wake-test] 6" });
+  delete e.WAKE_SENDERS; await send(gp, "claude"); e.WAKE_SENDERS = "gpt";
+  assert.equal(w.fires.length, 5);
+  const m = await send(gp, "claude", { reply_to_corr: "fake" }); // only internal replies get this marker
+  assert.equal(w.fires.length, 6); assert.equal(row(m.id).status, "accepted"); assert.equal(row(m.id).session, "session_1");
+  assert.deepEqual(Object.keys(JSON.parse(JSON.parse(w.fires.at(-1).init.body).text)).sort(), ["corr","message_id","thread"]);
+  assert.equal(w.fires.at(-1).init.redirect, "error");
+  assert.deepEqual(e.DB.raw.prepare("SELECT * FROM wakes ORDER BY message_id").all(), legacy);
+  const corr = row(m.id).corr;
+  assert.ok((await tool(gp,"wake_claim",{corr})).error);
+  const c = await tool(cc,"wake_claim",{corr}); assert.equal(c.claimed,true);
+  e.WAKE_CLAUDE = "test";
+  assert.match((await tool(cc,"wake_claim",{corr})).error,/off/);
+  assert.match((await tool(cc,"wake_reply",{corr,token:c.token,body:"result",through:m.id})).error,/off/);
+});
+
+await test("live wake: one claim, one terminal reply, through must be eligible; replies never wake either direction", async () => {
+  const { e, gp, cc, h, w, row, message, send, tool, f } = await reverseFixture();
+  e.EVENTS_THREAD_TURNS = "50";
+  const m = await send(gp,"claude"), corr = row(m.id).corr;
+  assert.ok((await tool(cc,"wake_reply",{corr,token:"x",through:m.id,body:"x"})).error);
+  const cs = await Promise.all([1,2].map(()=>tool(cc,"wake_claim",{corr})));
+  assert.equal(cs.filter(c=>c.claimed).length,1);
+  const c=cs.find(c=>c.claimed); assert.equal(c.sender,"gpt"); assert.equal(c.thread,m.thread); assert.equal(c.message_id,m.id);
+  const aside=await send(gp,"owner",{thread:m.thread});
+  assert.ok((await tool(cc,"wake_reply",{corr,token:c.token,through:aside.id,body:"x"})).error);
+  assert.ok((await tool(cc,"wake_reply",{corr,token:"wrong",through:m.id,body:"x"})).error);
+  const rs=await Promise.all([1,2].map(i=>tool(cc,"wake_reply",{corr,token:c.token,through:m.id,body:"result "+i})));
+  assert.equal(rs.filter(r=>r.reply_id&&!r.already_handled).length,1);
+  const id=rs.find(r=>r.reply_id&&!r.already_handled).reply_id, msg=message(id);
+  assert.equal(msg.reply_to_corr,corr); assert.deepEqual(JSON.parse(msg.recipients),["gpt"]);
+  assert.equal(row(m.id).handled_id,id); assert.equal(row(m.id).claim_token,null);
+  assert.equal(h.calls.length,0); // terminal Claude reply did not wake GPT
+  assert.equal((await tool(cc,"wake_reply",{corr,token:c.token,through:m.id,body:"repeat"})).reply_id,id);
+  // Even a direct replay of persisted terminal mail after pending was cleared cannot send an event.
+  await deliverEvents(e,parsedMail(msg),"ordinary",f); assert.equal(h.calls.length,0);
+  const g=await send(cc,"gpt"); const k=evRow(e,g.id).corr;
+  const gc=await tool(gp,"event_claim",{corr:k});
+  const gr=await tool(gp,"event_reply",{corr:k,token:gc.token,through:g.id,body:"answer"});
+  assert.equal(message(gr.reply_id).reply_to_corr,k); assert.equal(w.fires.length,1);
+  await wake(e,parsedMail(message(gr.reply_id)),"ordinary",f); assert.equal(w.fires.length,1);
+  // Simulated lost final update never reclaims work, and status audit recovers the actual persisted reply.
+  e.DB.raw.prepare("UPDATE live_wakes SET handled_id=-1 WHERE corr=?").run(corr);
+  await checkLiveWakes(e,f); assert.equal(row(m.id).handled_id,id);
+  assert.equal((await tool(cc,"wake_claim",{corr})).claimed,false);
+});
+
+await test("live wake: independent rolling caps, shared pending, shared turn guard, owner reset, private reply", async () => {
+  const { e, gp, cc, h, w, row, message, send, tool, owner }=await reverseFixture();
+  e.EVENTS_THREAD_TURNS="50";
+  const a=await send(cc,"gpt");
+  await send(gp,"claude",{thread:a.thread}); assert.equal(w.fires.length,0); // GPT pending blocks reverse
+  const c=await send(gp,"claude");
+  await send(cc,"gpt",{thread:c.thread}); assert.equal(h.calls.length,1); // Claude pending blocks GPT
+  await send(gp,"claude",{thread:c.thread}); assert.equal(w.fires.length,1);
+  const k=row(c.id).corr, claim=await tool(cc,"wake_claim",{corr:k});
+  await send(gp,"owner",{thread:c.thread,private:true});
+  const r=await tool(cc,"wake_reply",{corr:k,token:claim.token,body:"status",through:c.id});
+  assert.equal(r.private,true); assert.equal(message(r.reply_id).private,1);
+  const b=await send(gp,"claude"); assert.ok(row(b.id));
+  await send(gp,"claude"); assert.equal(w.fires.length,2);
+  await send(cc,"gpt"); await send(cc,"gpt"); await send(cc,"gpt"); assert.equal(h.calls.length,3);
+  // Advancing only reverse ledger's past budget opens a reverse slot, not a GPT slot.
+  e.DB.raw.prepare("UPDATE live_wakes SET claimed_at='2000-01-01T00:00:00.000Z'").run();
+  e.EVENTS_THREAD_TURNS="4";
+  const t=await send(gp,"owner");
+  await send(gp,"owner",{thread:t.thread}); await send(gp,"owner",{thread:t.thread});
+  const blocked=await send(gp,"claude",{thread:t.thread}); assert.equal(row(blocked.id),undefined);
+  owner(t.thread); const reset=await send(gp,"claude",{thread:t.thread}); assert.ok(row(reset.id));
+  await send(cc,"gpt"); assert.equal(h.calls.length,3);
+  // Atomic daily reservation: with one slot remaining, only one concurrent request may fire.
+  const before=w.fires.length;
+  await Promise.all([1,2,3,4].map(()=>send(gp,"claude")));
+  assert.equal(w.fires.length-before,1);
+});
+
+await test("live wake: ambiguous dispatch is never retried; stale notice is status-only", async () => {
+  const {e,gp,cc,row,send,tool}=await reverseFixture();
+  let calls=0;
+  const f=async (u,init)=>{ if(String(u).startsWith("https://api.anthropic.com/")) {calls++; throw new Error("timeout");} return fetchStub(u,init); };
+  const r=await route(new Request(B+"/api/send",{method:"POST",headers:{authorization:`Bearer ${gp}`},body:JSON.stringify({to:["claude"],subject:"ambiguous",body:"x"})}),e,f);
+  const m=await r.json(), d=row(m.id); assert.equal(d.status,"ambiguous");
+  const msg=e.DB.raw.prepare("SELECT * FROM messages WHERE id=?").get(m.id);
+  await wake(e,parsedMail(msg),"ambiguous",f); assert.equal(calls,1);
+  e.DB.raw.prepare("UPDATE live_wakes SET claimed_at='2000-01-01T00:00:00.000Z'").run();
+  assert.equal(await checkLiveWakes(e,f),1); assert.equal(await checkLiveWakes(e,f),0); assert.equal(calls,1);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_notices WHERE key LIKE 'wake:stale:%'").get().n,1);
+});
+
+await test("live wake: concurrent opposite directions share one atomic pending slot", async () => {
+  const { e, gp, cc, h, w, send, owner } = await reverseFixture();
+  e.EVENTS_THREAD_TURNS = "50";
+  // Start with an owner reset in a thread with no pending work.
+  const t = await send(gp,"owner"); owner(t.thread);
+  await Promise.all([send(gp,"claude",{thread:t.thread}),send(cc,"gpt",{thread:t.thread})]);
+  assert.equal(h.calls.length + w.fires.length, 1);
+  const live = e.DB.raw.prepare("SELECT (SELECT COUNT(*) FROM live_wakes)+(SELECT COUNT(*) FROM event_deliveries) AS n").get().n;
+  assert.equal(live, 1);
+});
+
+await test("live wake: the session may claim before fire response; withheld forces reply privacy", async () => {
+  const {e,gp,cc,row,tool} = await reverseFixture();
+  let claim, fired;
+  const f = async (u,init) => {
+    if (!String(u).startsWith("https://api.anthropic.com/")) return fetchStub(u,init);
+    fired=JSON.parse(JSON.parse(init.body).text);
+    claim=await tool(cc,"wake_claim",{corr:fired.corr});
+    return ok();
+  };
+  const res=await route(new Request(B+"/api/send",{method:"POST",headers:{authorization:`Bearer ${gp}`},body:JSON.stringify({to:["claude"],subject:"race",body:"status?"})}),e,f);
+  const m=await res.json();
+  assert.equal(claim.claimed,true); assert.equal(row(m.id).status,"accepted");
+  await tool(gp,"send",{to:["owner"],thread:m.thread,body:"Axiom v7"});
+  const r=await tool(cc,"wake_reply",{corr:fired.corr,token:claim.token,body:"answer",through:m.id});
+  assert.equal(r.private,true); assert.ok(r.reply_id);
+  const actual=e.DB.raw.prepare("SELECT private, gh_state FROM messages WHERE id=?").get(r.reply_id);
+  assert.equal(actual.private,1); assert.equal(actual.gh_state,"withheld");
+});
+
 console.log(`${n} tests passed`);
+
