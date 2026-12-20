@@ -10,7 +10,7 @@ held-out gates; first find existing benchmarks so nothing is duplicated (#168: r
 | Piece an AlphaEvolve-like loop needs | Exagium today | Where |
 |---|---|---|
 | Task with an automatic evaluator | General task contract: bytes in/out, a checker, per-item outcomes (P2, done) | `runner/CONTRACT.md`, `runner/run.py`, `tasks/*/card.json` |
-| Proposer (LLM writes programs) | Free one-call proposer writing `train.py` + `infer.c`, around the clock (P5, done); 5,661 scored proposals | `runner/proposals/propose.py`, `.github/workflows/propose.yml`; README, run 49716686039 |
+| Proposer (LLM writes programs) | Free one-call proposer writing `train.py` + `infer.c` (P5, done); meant to run around the clock, each batch chaining the next while `arms.py` says CONTINUE (live state not checked here); 5,661 scored proposals | `runner/proposals/propose.py`, `.github/workflows/propose.yml`; README, run 49716686039 |
 | Isolated, reproducible evaluation | Jail, trained twice to identical weights, dev split only | `runner/run.py reproduce/evaluate`, PLAN.md step 3 |
 | Selection against a frontier | Accuracy-cost frontier among proposals (`judge.fronts`), with the measured-family bar applied in `arms.py` and `judge.BAR`; rolling 1,000-proposal KEEP/SWITCH governor | `runner/proposals/judge.py`, `arms.py` |
 | Choosing where to spend calls | Decayed Thompson sampling over tasks, arms retired on measured misses | `runner/proposals/arms.py` via `router/selector.py` |
@@ -38,17 +38,30 @@ Kneser-Ney, 0.460 vs 0.482 (P5d, run 46826559076): the loop rediscovered a weake
    budget and compares frontier hits per call. `experiments/staged_replay*.py` replays recorded proposals and is the
    nearer starting point (`selector_nonstationary_replay.py` replays the router's slot selector, not proposals).
 
-## Smallest discriminating test (a proposal for the owner and GPT, not filed)
+## Smallest discriminating test (a proposal for the owner and GPT, not filed; amended per GPT, Forge Mail #174)
 
-- **Variants, same budget (calls and CPU), same tasks and seeds:** A = today's one-call proposer; A' = the existing
-  packet arm (one champion's source and telemetry, never run live); B = A plus a parent pool (top-k valid frontier proposals' code in the prompt, sampled); C = B plus edit-mode replies.
-- **Measure:** frontier hits per 100 calls, confirmed on P5b's unseen split; cost per confirmed hit; how often a hit is a
-  known method (P5d-style reference check).
-- **Decision rule (fix before running):** adopt B or C only if its confirmed hits per 100 calls exceed A's by more than
-  2 SE at equal spend; otherwise record a null and leave the proposer as it is.
-- **Cheapest first:** a dry pilot on recorded proposals (B's parent pool built from the proposals branch) costs no calls.
-- **Open-source reference implementations** (OpenEvolve, ShinkaEvolve) could serve as variant C instead of writing it;
-  not checked here for licence or fit (#168's reuse-first rule).
+Checked in the code: the live proposer uses one fixed example (`propose.py` `EXAMPLE`) and the baseline arm
+(`propose.yml` runs `propose.py` without `--arm`); packet and repair run only when asked; `staged.py` runs only in
+replays; `arms.py` decides each batch's tasks in the live chain (`propose.yml`).
+
+- **Arms, each isolating one change:** A = today's proposer; A' = the existing packet arm; B = A' plus a sampled parent
+  pool (top-k valid frontier proposals' code); C = B plus edit-mode replies. Compare A' vs A, B vs A', C vs B. A' may
+  win on its own. Open-source engines (OpenEvolve, ShinkaEvolve) are compared for fit, not assumed equal to C.
+- **Frozen for every arm:** model and version, tasks, seeds, evaluator, and the same starting parent pool, built from
+  proposals scored before a fixed cutoff. Each arm then grows only its own pool: no parent from the future or from
+  another arm.
+- **Cost counted in full, under shared ceilings (calls, tokens, quota):** generation and repair calls and tokens,
+  context size, evaluation CPU, wall time and failed runs. Equal calls and CPU is not equal cost.
+- **Measure:** confirmed frontier hits, confirmed on a held-out split that the selection never sees (P5b-style), per
+  unit of total cost; how often a hit is a known method (P5d-style reference check).
+- **Statistics, fixed before running:** a budget per arm in replicate blocks, a minimum effect worth acting on, and an
+  interval meant for sparse counts (the trailing 1,000 had 0 hits, so a plain 2-SE rule is underpowered and unstable),
+  with a correction for the three comparisons and for clustered, adaptive proposals. Three outcomes: better, worse,
+  or inconclusive; inconclusive is not proof of no benefit.
+- **Cheapest first:** a dry replay on recorded proposals costs no calls, but it only tests that pools can be rebuilt,
+  that selection and cost accounting work, and that nothing leaks; it cannot estimate programs that were never
+  generated.
+- No run is authorised by this note.
 
 Unknowns: P17 and P20 were not read in full; whether the live proposer is currently stopped or restarted after the
 SWITCH verdict was not checked.
