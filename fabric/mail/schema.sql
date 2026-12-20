@@ -180,3 +180,5 @@ CREATE TABLE IF NOT EXISTS live_wakes (
   handled_id INTEGER, handled_at TEXT, through_id INTEGER, claim_token TEXT,
   PRIMARY KEY (message_id, agent)
 );
+CREATE INDEX IF NOT EXISTS live_wakes_claimed ON live_wakes(claimed_at);
+CREATE INDEX IF NOT EXISTS live_wakes_thread ON live_wakes(thread, claimed_at);

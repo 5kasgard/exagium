@@ -1652,5 +1652,82 @@ await test("live wake: the session may claim before fire response; withheld forc
   assert.equal(actual.private,1); assert.equal(actual.gh_state,"withheld");
 });
 
+await test("live wake (#675 review nit 1): a refused wake names its guard: thread_turns, pending, daily_cap", async () => {
+  const { e, gp, cc, w, row, send } = await reverseFixture();
+  const skip = id => e.DB.raw.prepare("SELECT reason FROM event_skips WHERE agent = 'claude' AND message_id = ?").get(id)?.reason;
+  // pending: the first wake in the thread is unanswered, so a second gpt->claude message there waits
+  e.EVENTS_THREAD_TURNS = "50";
+  const a = await send(gp, "claude"); assert.ok(row(a.id));
+  const b = await send(gp, "claude", { thread: a.thread }); assert.equal(row(b.id), undefined); assert.equal(skip(b.id), "pending");
+  // a pending gpt event in the thread also counts as pending for the reverse direction
+  const g = await send(cc, "gpt");
+  const c = await send(gp, "claude", { thread: g.thread }); assert.equal(skip(c.id), "pending");
+  // thread_turns: four agent messages since the owner last wrote
+  e.EVENTS_THREAD_TURNS = "4";
+  const t = await send(gp, "owner");
+  await send(gp, "owner", { thread: t.thread }); await send(gp, "owner", { thread: t.thread });
+  const d = await send(gp, "claude", { thread: t.thread }); assert.equal(skip(d.id), "thread_turns");
+  // daily_cap: WAKE_DAILY=2, one used by a; one more admits, the next is capped
+  e.EVENTS_THREAD_TURNS = "50";
+  const x = await send(gp, "claude"); assert.ok(row(x.id));
+  const y = await send(gp, "claude"); assert.equal(skip(y.id), "daily_cap");
+  assert.equal(w.fires.length, 2);
+});
+
+await test("live wake (#675 review nit 2): rows older than 7 days are purged; claimed_at and thread are indexed", async () => {
+  const { e, gp, row, send } = await reverseFixture();
+  const old = new Date(Date.now() - 8 * 86400e3).toISOString(), recent = new Date(Date.now() - 6 * 86400e3).toISOString();
+  e.DB.raw.prepare("INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at) VALUES (900001, 'claude', 't-old', 'w-old', 'accepted', ?), (900002, 'claude', 't-old', 'w-recent', 'accepted', ?)").run(old, recent);
+  const m = await send(gp, "claude"); assert.ok(row(m.id));
+  const corrs = e.DB.raw.prepare("SELECT corr FROM live_wakes WHERE thread = 't-old'").all().map(r => r.corr);
+  assert.deepEqual(corrs, ["w-recent"]);
+  const idx = e.DB.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'live_wakes'").all().map(r => r.name);
+  assert.ok(idx.includes("live_wakes_claimed") && idx.includes("live_wakes_thread"));
+  const plan = e.DB.raw.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?").all("2026-01-01").map(r => r.detail).join(" ");
+  assert.match(plan, /live_wakes_claimed/);
+});
+
+await test("live wake (#675 review nits 3, 7): a failure before the reply insert releases the claim; after it, the wake stays spent and the repair settles it", async () => {
+  const { e, gp, cc, w, row, message, send, tool, f } = await reverseFixture();
+  e.EVENTS_THREAD_TURNS = "50";
+  // before the insert: D1 refuses the message INSERT, so post() throws and no reply exists
+  const m = await send(gp, "claude"), corr = row(m.id).corr;
+  const c = await tool(cc, "wake_claim", { corr }); assert.equal(c.claimed, true);
+  const prep = e.DB.prepare;
+  e.DB.prepare = function (sql) { if (/^INSERT INTO messages/.test(sql)) throw new Error("D1 unavailable"); return prep.call(this, sql); };
+  try { assert.ok((await tool(cc, "wake_reply", { corr, token: c.token, through: m.id, body: "x" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(m.id).handled_id, null); assert.equal(row(m.id).claim_token, null);
+  const c2 = await tool(cc, "wake_claim", { corr }); assert.equal(c2.claimed, true); assert.notEqual(c2.token, c.token);
+  const r = await tool(cc, "wake_reply", { corr, token: c2.token, through: m.id, body: "answer" });
+  assert.equal(row(m.id).handled_id, r.reply_id); assert.equal(w.fires.length, 1);           // releasing never re-fired the routine
+  // after the insert: a reply with this marker already exists (a write that landed but reported failure)
+  const n = await send(gp, "claude"), k = row(n.id).corr;
+  const d = await tool(cc, "wake_claim", { corr: k });
+  e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, created, reply_to_corr) VALUES (?, 'claude', '[\"gpt\"]', 'landed', ?, ?)").run(n.thread, new Date().toISOString(), k);
+  assert.ok((await tool(cc, "wake_reply", { corr: k, token: d.token, through: n.id, body: "again" })).error);
+  assert.equal(row(n.id).handled_id, -1);                                                     // stays spent, not re-armed
+  assert.equal((await tool(cc, "wake_claim", { corr: k })).claimed, false);
+  await checkLiveWakes(e, f);
+  assert.equal(row(n.id).handled_id, e.DB.raw.prepare("SELECT id FROM messages WHERE reply_to_corr = ?").get(k).id);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM messages WHERE reply_to_corr = ?").get(k).n, 1);
+});
+
+await test("live wake (#675 review nit 7): recoverEvents does not deliver into a thread with a pending Claude wake", async () => {
+  const { e, gp, cc, h, row, message, send, tool } = await reverseFixture();
+  e.EVENTS_THREAD_TURNS = "50";
+  const m = await send(gp, "claude"), corr = row(m.id).corr;                                   // wake pending in this thread
+  const g = await send(cc, "gpt", { thread: m.thread });                                       // skipped: pending
+  assert.equal(h.calls.length, 0);
+  assert.equal(e.DB.raw.prepare("SELECT reason FROM event_skips WHERE agent = 'gpt' AND message_id = ?").get(g.id).reason, "pending");
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, 0);
+  // the cron still holds off while the wake is claimed but unanswered (handled_id = -1)
+  const c = await tool(cc, "wake_claim", { corr });
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, 0);
+  // the terminal reply covers only gpt's message; claude's skipped mail to gpt is then recovered once
+  await tool(cc, "wake_reply", { corr, token: c.token, through: m.id, body: "answer" });
+  await recoverEvents(e, h.f);
+  assert.equal(h.calls.length, 1); assert.equal(evRow(e, g.id).status, "delivered");
+});
+
 console.log(`${n} tests passed`);
 

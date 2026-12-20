@@ -167,6 +167,9 @@ async function ensureSchema(env) {
   handled_id INTEGER, handled_at TEXT, through_id INTEGER, claim_token TEXT,
   PRIMARY KEY (message_id, agent)
 )`).run();
+  // the cap, pending and repair queries filter live_wakes by claimed_at and by thread (review of #675, nit 2)
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS live_wakes_claimed ON live_wakes(claimed_at)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS live_wakes_thread ON live_wakes(thread, claimed_at)").run();
   try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_to_corr TEXT").run(); } catch { /* already there */ }
   await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS messages_reply_corr ON messages(reply_to_corr) WHERE reply_to_corr IS NOT NULL").run();
   schemaDone.add(env.DB);
@@ -924,7 +927,17 @@ async function eventReply(env, me, { corr, token, body, through, private: priv =
   let r;
   // The marker is internal (not accepted by send) and unique in the database. An uncertain write never re-arms a wake.
   try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${body}`, private: !!priv || !!anyPriv }, fetchImpl, String(corr)); }
-  catch (e) { if (!reverse) await env.DB.prepare("UPDATE event_deliveries SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run(); throw e; }
+  catch (e) {
+    if (!reverse) await env.DB.prepare("UPDATE event_deliveries SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run();
+    // reverse (review of #675, nit 3): release the claim only when the database shows no reply with this marker, so
+    // a failure before the insert can be retried with a fresh wake_claim; if the reply exists, or the check itself
+    // fails, the wake stays spent and checkLiveWakes settles or reports it. Releasing never fires the routine again.
+    else try {
+      if (!(await env.DB.prepare("SELECT 1 FROM messages WHERE reply_to_corr = ?").bind(String(corr)).first()))
+        await env.DB.prepare("UPDATE live_wakes SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run();
+    } catch { /* uncertain: stays spent */ }
+    throw e;
+  }
   await env.DB.prepare(`UPDATE ${table} SET handled_id = ?, handled_at = ?, through_id = ? WHERE corr = ? AND agent = ?`).bind(r.id, NOW(), through, String(corr), me).run();
   if (reverse) return { reply_id: r.id, thread: d.thread, private: !!priv || !!anyPriv };
   // recovery: sender mail skipped (pending, or lost a concurrent claim) after what this reply covered gets one fresh
@@ -1153,6 +1166,8 @@ async function liveWake(env, msg, subject, fetchImpl) {
   if (msg.sender !== "gpt" || !msg.recipients.includes(agent) || !list(env.WAKE_SENDERS).includes(msg.sender)
       || msg.private || msg.gh_state === "withheld" || msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")) return null;
   await ensureSchema(env);
+  // as event_deliveries: rows matter for at most 24 h (cap) or the pending window (max 1440 min); keep 7 days for audit
+  await env.DB.prepare("DELETE FROM live_wakes WHERE claimed_at < ?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   if (!wakeConfigured(env)) {
     await eventSkip(env, agent, msg, "routine_unconfigured");
     await ownerNotice(env, "wake:unconfigured", "forge-mail: Claude live routine is unconfigured; nothing sent.", fetchImpl);
@@ -1175,7 +1190,18 @@ async function liveWake(env, msg, subject, fetchImpl) {
   if (!got) {
     if (await env.DB.prepare("SELECT 1 FROM live_wakes WHERE message_id = ? AND agent = ?").bind(msg.id, agent).first()) return { status: "duplicate" };
     const cap = (await env.DB.prepare("SELECT COUNT(*) AS n FROM live_wakes WHERE claimed_at > ?").bind(since).first()).n >= daily;
-    await eventSkip(env, agent, msg, cap ? "daily_cap" : "claim_refused");
+    // name the guard that refused, in the forward path's terms (review of #675, nit 1); claim_refused is left for a
+    // refusal no re-check can explain (a concurrent send changed the state between the INSERT and these reads)
+    let reason = cap ? "daily_cap" : "claim_refused";
+    if (!cap) {
+      const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
+          COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND sender = 'owner'), 0)`).bind(msg.thread, msg.id).first()).n;
+      if (run >= turns) reason = "thread_turns";
+      else if (await env.DB.prepare(`SELECT 1 FROM live_wakes WHERE thread = ?1 AND claimed_at > ?2 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)
+          UNION ALL SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?1 AND t.subject NOT LIKE '[event-test] %'
+            AND d.claimed_at > ?2 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(msg.thread, pending).first()) reason = "pending";
+    }
+    await eventSkip(env, agent, msg, reason);
     if (cap) await ownerNotice(env, `wake:cap:${now.slice(0,10)}`, `forge-mail: Claude wake cap (${daily} in 24 h) reached; no further wake until a slot frees.`, fetchImpl);
     return { status: "not_admitted" };
   }
