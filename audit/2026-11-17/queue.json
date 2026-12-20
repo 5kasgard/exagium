@@ -67304,7 +67304,7 @@
    "id": "K389",
    "title": "P26g-2c: claim-roots experiment run() reads the landed research cards and counts shared-root claims",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T03:34:34Z",
@@ -67324,7 +67324,7 @@
     "experiments/claim_roots.py",
     "experiments/test_experiments.py"
    ],
-   "next": "In experiments/claim_roots.py, keep PLAN and rule() unchanged. Replace the fixed-input run() with one that loads the landed research cards from the store (read-only, no secrets), counts claims per card, and counts claims whose provenance.roots has a root that a second source in the same card repeats. Return {claims, shared_root_claims} summed over cards, and add a test that run() on a small fixture of two cards with a shared root returns the expected counts and that rule() on those counts gives the verdict the 20% threshold implies.",
+   "next": "In experiments/claim_roots.py, keep PLAN and rule() unchanged. Replace the fixed-input run() with one that loads the landed research cards from the store (read-only, no secrets), counts claims per card, and counts claims whose provenance.roots has a root that a second source in the same card repeats. Return {claims, shared_root_claims} summed over cards, and add a test that run() on a small fixture of two cards with a shared root returns the expected counts and that rule() on those counts gives the verdict the 20% threshold implies. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue P26g",
     "worker/split.py"
@@ -67368,6 +67368,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-20T03:47:53Z",
+     "worker": "tier-claude-haiku-5-5-run50577360535",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #671 not merged: model verdict: reject; model: The item asks for claims whose root is repeated by a second source in the same card, but count() only checks for duplicate roots within a single claim's own provenance.roots list and never compares against other sources or claims in the card, so the counting logic ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
