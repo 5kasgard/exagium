@@ -67761,7 +67761,7 @@
    "id": "K392",
    "title": "Run experiment writer_cluster_verdicts (Q81)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-20T11:50:23Z",
@@ -67783,7 +67783,17 @@
    "blocked_by": [
     "K391"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-20T11:50:27Z",
+     "worker": "generator-run50621190391",
+     "result": "decision model p=0.279; controls 0.996/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
