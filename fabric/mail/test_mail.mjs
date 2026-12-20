@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
+import { checkEventSubs, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -1265,7 +1265,7 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   const { e, gp, cc, ag } = await evEnv();
   let h = chatgpt(e);
   await h.rpc(gp, "events/subscribe", SUB());
-  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "4", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "3" });
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "4", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "100" });
   h = chatgpt(e);
   const skips = () => e.DB.raw.prepare("SELECT reason FROM event_skips ORDER BY id").all().map((r) => r.reason);
   const owner = (thread) => e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created) VALUES (?, 'owner', '[\"claude\",\"gpt\"]', 'go on', 'normal', 0, ?)").run(thread, new Date().toISOString());
@@ -1274,45 +1274,87 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   await h.send(cc, { to: ["owner"], subject: "s", body: "x" });
   await h.send(cc, { to: ["gpt"], subject: "s", body: "x", private: true });
   assert.equal(h.calls.length, 0);
+  const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
+    return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const corrOf = (m) => evRow(e, m.id).corr;
+  const thread = (t) => e.DB.raw.prepare("SELECT id, sender, recipients, body, private FROM messages WHERE thread = ? ORDER BY id").all(t);
+  e.EVENTS_THREAD_TURNS = "20";
   const c1 = await h.send(cc, { to: ["gpt"], subject: "any subject", body: "please review" });   // no [event-test] needed
   assert.equal(h.calls.length, 1); assert.equal(evRow(e, c1.id).status, "delivered");
   assert.deepEqual(Object.keys(h.calls[0].body.data).sort(), ["corr", "message_id", "thread"]);
-  await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "also this" });               // gpt has not answered yet
+  await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "also this" });               // the event is not handled yet
   assert.equal(h.calls.length, 1); assert.deepEqual(skips(), ["pending"]);
-  await h.send(gp, { thread: c1.thread, to: ["claude"], body: "done" });                  // answered: the thread reopens
-  const c3 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "next" });           // run: c1 c c3 + g = 4 >= 4
-  assert.equal(h.calls.length, 1); assert.deepEqual(skips(), ["pending", "thread_turns"]);
-  owner(c1.thread);                                                                       // only the owner restarts a thread
+  await h.send(gp, { thread: c1.thread, to: ["claude"], body: "unrelated" });             // a plain gpt message is not proof (gpt msg 142)
+  const c3 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "next" });
+  assert.equal(h.calls.length, 1); assert.deepEqual(skips(), ["pending", "pending"]);
+  // event_reply: one atomic reply, to the sender, in the thread, prefixed with corr; then recovery of the skipped mail
+  assert.match((await tool("event_reply", { corr: "e1-000000000000", body: "x" })).error, /no delivered event/);
+  const k1 = corrOf(c1);
+  const r1 = await tool("event_reply", { corr: k1, body: "reviewed", through: c1.id });
+  assert.ok(r1.reply_id); assert.equal(r1.private, false);
+  const sent = thread(c1.thread).find((m) => m.id === r1.reply_id);
+  assert.equal(sent.sender, "gpt"); assert.deepEqual(JSON.parse(sent.recipients), ["claude"]); assert.ok(sent.body.startsWith(`[${k1}] `));
+  assert.equal(h.calls.length, 2); assert.equal(evRow(e, c3.id).status, "delivered");      // latest skipped mail recovered once
+  assert.equal(r1.recovered.status, "delivered");
+  const again = await tool("event_reply", { corr: k1, body: "reviewed twice" });          // replayed or parallel run
+  assert.equal(again.already_handled, true); assert.equal(again.reply_id, r1.reply_id);
+  assert.equal(thread(c1.thread).filter((m) => m.body.includes("reviewed twice")).length, 0);
+  // parallel runs on one event: exactly one reply
+  const k3 = corrOf(c3);
+  const both = await Promise.all([tool("event_reply", { corr: k3, body: "p1" }), tool("event_reply", { corr: k3, body: "p2" })]);
+  assert.equal(both.filter((x) => x.reply_id && !x.already_handled).length, 1);
+  assert.equal(thread(c1.thread).filter((m) => /\] p[12]$/.test(m.body)).length, 1);
+  // only gpt may use it; other agents' corr lookups fail
+  const other = await (await route(new Request("https://mail.example/mcp", { method: "POST", headers: { authorization: `Bearer ${cc}`, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "event_reply", arguments: { corr: k3, body: "x" } } }) }), e, fetchStub)).json();
+  assert.ok(other.result?.isError || other.error);
+  // a private message anywhere in the thread makes the reply private
+  const pv = await h.send(cc, { to: ["gpt"], subject: "pv", body: "x" });
+  await h.send(cc, { thread: pv.thread, to: ["owner"], body: "private aside", private: true });
+  assert.equal((await tool("event_reply", { corr: corrOf(pv), body: "ok" })).private, true);
+  // an event that was never sent cannot be answered
+  const ns = await h.send(cc, { to: ["gpt"], subject: "ns", body: "x" });
+  e.DB.raw.prepare("UPDATE event_deliveries SET status = 'not_sent' WHERE message_id = ?").run(ns.id);
+  assert.match((await tool("event_reply", { corr: corrOf(ns), body: "x" })).error, /no delivered event/);
+  // turn guard: only the owner restarts a thread
+  e.EVENTS_THREAD_TURNS = "4";
+  const n0 = h.calls.length;
+  await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "more" });
+  assert.equal(h.calls.length, n0); assert.equal(skips().at(-1), "thread_turns");
+  owner(c1.thread);
   const c4 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "after owner" });
-  assert.equal(h.calls.length, 2); assert.equal(evRow(e, c4.id).status, "delivered");
-  assert.equal(evRow(e, c3.id), undefined);
-  // daily cap across threads (3 in this test: c1, c4, one more)
-  await h.send(cc, { to: ["gpt"], subject: "t2", body: "x" });
-  assert.equal(h.calls.length, 3);
+  assert.equal(h.calls.length, n0 + 1); assert.equal(evRow(e, c4.id).status, "delivered");
+  // daily cap across threads, with one owner notice a day
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/hook";
+  const used0 = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE status != 'not_sent'").get().n;
+  e.EVENTS_DAILY = String(used0);
   await h.send(cc, { to: ["gpt"], subject: "t3", body: "x" });
-  assert.equal(h.calls.length, 3); assert.equal(skips().at(-1), "daily_cap");
+  await h.send(cc, { to: ["gpt"], subject: "t3b", body: "x" });
+  assert.equal(h.calls.length, n0 + 1); assert.equal(skips().at(-1), "daily_cap");
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_notices WHERE key LIKE 'cap:%'").get().n, 1);
   // skips hold reasons and ids, never mail text
   const dump = JSON.stringify(e.DB.raw.prepare("SELECT * FROM event_skips").all());
   for (const leak of ["please review", "also this", "next", "whsec_"]) assert.ok(!dump.includes(leak), leak);
   // no live subscription: refused and recorded, nothing sent
   e.EVENTS_DAILY = "100";
   e.DB.raw.prepare("UPDATE event_subs SET active = 0").run();
+  const n4 = h.calls.length;
   await h.send(cc, { to: ["gpt"], subject: "t4", body: "x" });
-  assert.equal(h.calls.length, 3); assert.equal(skips().at(-1), "claim_refused");
+  assert.equal(h.calls.length, n4); assert.equal(skips().at(-1), "claim_refused");
   // the kill switches
   e.DB.raw.prepare("UPDATE event_subs SET active = 1").run();
   e.GPT_EVENTS = "test";
   await h.send(cc, { to: ["gpt"], subject: "t5", body: "x" });
-  assert.equal(h.calls.length, 3);                                                        // back to [event-test] only
+  assert.equal(h.calls.length, n4);                                                        // back to [event-test] only
   e.GPT_EVENTS = "live"; delete e.EVENTS_SENDERS;
   await h.send(cc, { to: ["gpt"], subject: "t6", body: "x" });
-  assert.equal(h.calls.length, 3);
+  assert.equal(h.calls.length, n4);
   // the guarded INSERT holds the cap and the pending rule on its own (a race passes the pre-checks): blind the pre-checks
   e.EVENTS_SENDERS = "claude";
   const real = e.DB.prepare.bind(e.DB);
   e.DB.prepare = (q) => /^SELECT (COUNT\(\*\) AS n FROM event_deliveries WHERE claimed_at|1 FROM event_deliveries d WHERE d\.agent)/.test(q)
     ? { bind: () => ({ first: async () => (/COUNT/.test(q) ? { n: 0 } : null) }) } : real(q);
-  const atCap = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n;
+  const atCap = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE status != 'not_sent'").get().n;
   e.EVENTS_DAILY = String(atCap);
   const bc = h.calls.length;
   await h.send(cc, { to: ["gpt"], subject: "race-cap", body: "x" });
@@ -1325,7 +1367,7 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   e.DB.prepare = real; e.EVENTS_THREAD_TURNS = "4";
   // concurrent sends at the cap: the guarded INSERT admits only one
   e.EVENTS_SENDERS = "claude";
-  const used = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries").get().n;
+  const used = e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE status != 'not_sent'").get().n;
   e.EVENTS_DAILY = String(used + 1);
   const before = h.calls.length;
   await Promise.all([h.send(cc, { to: ["gpt"], subject: "r1", body: "x" }), h.send(cc, { to: ["gpt"], subject: "r2", body: "x" })]);
@@ -1353,6 +1395,22 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   const b7 = h.calls.length;
   await h.send(cc, { to: ["gpt"], subject: "t7", body: "x" });
   assert.equal(h.calls.length, b7 + 1);
+});
+
+await test("events live mode: a lapsed gpt subscription gives the owner one notice per lapse, and nothing is re-subscribed", async () => {
+  const { e, gp } = await evEnv();
+  const h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  const posts = [];
+  const f = async (u, init) => { posts.push(String(u)); return new Response("", { status: 204 }); };
+  e.DISCORD_WEBHOOK_URL = "https://discord.example/hook";
+  assert.equal(await checkEventSubs(e, f), 0);                                            // test mode: never
+  e.GPT_EVENTS = "live";
+  assert.equal(await checkEventSubs(e, f), 0); assert.equal(posts.length, 0);              // live subscription: quiet
+  e.DB.raw.prepare("UPDATE event_subs SET refresh_before = '2000-01-01T00:00:00.000Z'").run();
+  assert.equal(await checkEventSubs(e, f), 1); assert.equal(await checkEventSubs(e, f), 1);
+  assert.equal(posts.filter((u) => u.startsWith("https://discord.example")).length, 1);    // one notice per lapse
+  assert.ok(posts.every((u) => !u.startsWith("https://chatgpt.example")));                // no re-subscribe, no callback traffic
 });
 
 console.log(`${n} tests passed`);

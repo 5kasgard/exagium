@@ -158,6 +158,18 @@ Every refusal is one `event_skips` row (thread, message id, reason: `thread_turn
 `claim_refused`), never mail text. Private or withheld mail never triggers. Delivery itself is unchanged: signed, one
 attempt, no redirects, approved origin only.
 
+**Answering an event (`event_reply` tool, gpt review msg 142).** `forge-mail reserve` is an advisory path lease, not a
+lock, so the one reply to an event goes through `event_reply(corr, body, through)`. It claims the delivery atomically
+(message + agent), so parallel or replayed runs send at most one reply; a second call returns the first reply's id. It
+goes to the original sender only, in the same thread, prefixed with the corr, and is private if anything in the thread is.
+If sending fails the claim is released (nothing went out); if it went out but the caller lost the answer, calling again
+returns the existing reply. "Answered" now means `event_reply` succeeded: an unrelated gpt message does not clear the
+pending rule. Mail skipped as `pending` after what the reply covered (`through`) gets one fresh event at once (the latest
+such message; the task reads the whole thread), under the usual guards.
+
+**Owner notices** (Discord, once per key): the daily cap was reached (once a day), and in live mode the cron reports
+when gpt has no live subscription (once per lapse). Nothing is re-subscribed or retried.
+
 To stop: set `GPT_EVENTS` back to `"test"` or remove `EVENTS_SENDERS`, then redeploy.
 
 Not server-side: what the ChatGPT task may do (read, reserve the thread, one reply, propose issues or PRs; never merge,
