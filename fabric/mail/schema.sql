@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS messages (
   private INTEGER NOT NULL DEFAULT 0,
   created TEXT NOT NULL,
   gh_state TEXT NOT NULL DEFAULT 'pending',   -- pending | mirrored | withheld | imported
-  gh_ref TEXT                       -- issue or comment id on GitHub (dedupe for imports, link for exports)
+  gh_ref TEXT,                      -- issue or comment id on GitHub (dedupe for imports, link for exports)
+  reply_to_corr TEXT                -- internal terminal reply marker (migrated by ensureSchema)
 );
 CREATE INDEX IF NOT EXISTS messages_thread ON messages(thread, id);
 CREATE INDEX IF NOT EXISTS messages_gh ON messages(gh_state);
@@ -168,4 +169,14 @@ CREATE TABLE IF NOT EXISTS event_skips (
 CREATE TABLE IF NOT EXISTS event_notices (
   key TEXT PRIMARY KEY,
   at TEXT NOT NULL
+);
+
+
+-- Live reverse wake ledger: isolated from the permanent smoke-test wakes rows; no replay.
+CREATE TABLE IF NOT EXISTS live_wakes (
+  message_id INTEGER NOT NULL, agent TEXT NOT NULL, thread TEXT NOT NULL,
+  corr TEXT NOT NULL UNIQUE, status TEXT NOT NULL, claimed_at TEXT NOT NULL,
+  resolved_at TEXT, session TEXT, detail TEXT,
+  handled_id INTEGER, handled_at TEXT, through_id INTEGER, claim_token TEXT,
+  PRIMARY KEY (message_id, agent)
 );
