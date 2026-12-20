@@ -1934,6 +1934,30 @@ class TestWorkflowCodeRefs(unittest.TestCase):
         self.assertEqual(W.rule({"workflows": {}, "count": 0})["verdict"], "invalid")
 
 
+class TestClaimRoots(unittest.TestCase):
+    def test_run_and_rule_on_fixture(self):
+        import sqlite3
+        import claim_roots as C
+        cards = [
+            {"claims": [{"provenance": {"roots": ["doi:a", "doi:b"]}},
+                        {"provenance": {"roots": ["doi:a", "doi:a"]}}]},
+            {"claims": [{"provenance": {"roots": ["x", "y"]}},
+                        {"provenance": {"roots": ["z"]}}]},
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "forge.db")
+            db = sqlite3.connect(path)
+            db.execute("create table research_cards (card text)")
+            db.executemany("insert into research_cards values (?)", [(json.dumps(c),) for c in cards])
+            db.commit()
+            db.close()
+            res = C.run(path)
+        self.assertEqual(res, {"claims": 4, "shared_root_claims": 1})
+        self.assertEqual(C.rule(res)["verdict"], "holds")   # 25% >= 20%
+        self.assertEqual(C.rule({"claims": 4, "shared_root_claims": 0})["verdict"], "fails")
+        self.assertEqual(C.rule({"claims": 0, "shared_root_claims": 0})["verdict"], "invalid")
+
+
 class TestP20eLanes(unittest.TestCase):
     def test_rule(self):
         import p20e_lanes_test as P

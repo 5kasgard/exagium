@@ -8,9 +8,35 @@ PLAN = """On the landed research cards, count the claims whose supporting source
 repeats, and pass if that share is at least 20% of claims."""
 
 
-def run():
-    """Fixed input: claims=10, shared_root_claims=2 (fixed before any data is read)."""
-    return {"claims": 10, "shared_root_claims": 2}
+import json, os, sqlite3
+
+STORE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "store", "forge.db")
+
+
+def load_cards(path=STORE):
+    """The landed research cards, read-only: each card as the JSON stored in research_cards.card."""
+    db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    try:
+        return [json.loads(r[0]) for r in db.execute("select card from research_cards") if r[0]]
+    finally:
+        db.close()
+
+
+def count(cards):
+    """Claims, and claims whose provenance.roots repeats a root (two sources of one claim share a root)."""
+    claims = shared = 0
+    for card in cards:
+        for c in card.get("claims", []):
+            claims += 1
+            roots = (c.get("provenance") or {}).get("roots") or []
+            if any(roots.count(r) >= 2 for r in set(roots)):
+                shared += 1
+    return {"claims": claims, "shared_root_claims": shared}
+
+
+def run(path=STORE):
+    """Counts over the landed research cards in the store (read-only)."""
+    return count(load_cards(path))
 
 
 def rule(result):
