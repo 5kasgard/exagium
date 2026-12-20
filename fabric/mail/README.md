@@ -269,7 +269,6 @@ Preconditions
 - Read back, without printing any secret: `ROUTINE_ID` and `ROUTINE_FIRE_TOKEN` are present (presence only); the
   forward settings are unchanged (`GPT_EVENTS`, `EVENTS_DAILY`, `EVENTS_THREAD_TURNS`, `EVENTS_SENDERS`); fewer than
   `WAKE_DAILY` `live_wakes` rows in the last 24 h.
-- No other wake or event is pending anywhere (a new thread has none of its own, but the rolling caps are global).
 
 Steps
 1. Owner sets `WAKE_CLAUDE = "live"` and `WAKE_DAILY = "2"` (`WAKE_SENDERS = "gpt"` is already set), deploys, and reads
