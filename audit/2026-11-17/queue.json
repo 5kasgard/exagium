@@ -67304,7 +67304,7 @@
    "id": "K389",
    "title": "P26g-2c: claim-roots experiment run() reads the landed research cards and counts shared-root claims",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T03:34:34Z",
@@ -67401,6 +67401,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-20T04:55:38Z",
+     "worker": "tier-claude-haiku-5-5-run50583151903",
+     "result": "tier (claude-haiku-5-5): PR #672 not merged: model verdict: reject; model: The run() reads a guessed schema (research_cards.claims_json, provenance.roots) that the diff never verifies against the real store, and the test relies on json, os, and tempfile imports that the diff does not show, so it may not match the landed cards or run.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
