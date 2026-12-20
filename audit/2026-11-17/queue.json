@@ -67415,17 +67415,18 @@
    "id": "R179",
    "title": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K389",
    "generated_at": "2026-12-20T03:48:19Z",
    "research": {
-    "question": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
+    "question": "What published methods detect when multiple news or fact-checking sources repeat the same original claim or trace back to one shared origin, so that independent sources are not double-counted?",
     "queries": [
-     "claim provenance root repeated source same document",
-     "shared root claims counting multiple sources",
-     "provenance roots claim extraction duplicate root",
-     "claim root overlap threshold 20 percent"
+     "copied claims shared original source detection",
+     "syndicated news duplicate claim detection",
+     "claim origin tracing fact-checking misinformation",
+     "independent source counting citation provenance",
+     "near-duplicate claim detection news articles"
     ]
    },
    "touches": [
@@ -67474,13 +67475,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-20T04:55:27Z",
+     "worker": "tier-claude-haiku-5-5-run50583151903",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The six sources cover summarization, peer review, agent tooling, medical imaging, and a contract repo, so none address claim counting with shared-root detection, and the question should be narrowed to the news and fact-checking setting where that work is published.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "ea9e2a2ef06d62ee",
-   "work_types_at": "2026-12-20T03:48:32Z"
+   "work_types_at": "2026-12-20T03:48:32Z",
+   "research_history": [
+    {
+     "question": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
+     "queries": [
+      "claim provenance root repeated source same document",
+      "shared root claims counting multiple sources",
+      "provenance roots claim extraction duplicate root",
+      "claim root overlap threshold 20 percent"
+     ]
+    }
+   ]
   }
  ],
  "batches": [
