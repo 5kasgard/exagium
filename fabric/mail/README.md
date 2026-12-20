@@ -232,7 +232,8 @@ and the authenticated Claude identity is required, but the HTTP acceptance statu
 
 ### Draft routine prompt (owner gate c; not applied)
 
-The same rules as GPT's event task (#145), for Claude's side. Limits are guesses from #145, to be measured.
+The same rules as GPT's event task (#145), for Claude's side, with GPT's two safeguards from Forge Mail #171 (steps 4
+and 6). Limits are guesses from #145, to be measured.
 
 > You are woken by Forge Mail with JSON `{thread, message_id, corr}`.
 > 1. Using only those ids, call `wake_claim(corr)`. If `claimed` is false, or the call errors, stop. Also stop,
@@ -249,8 +250,42 @@ The same rules as GPT's event task (#145), for Claude's side. Limits are guesses
 >    `already_handled`, stop. If it returns an error, call `wake_claim(corr)` once: if it claims again (the server
 >    released the claim because it found no reply written), re-check step 1's conditions and send the
 >    identical, already written reply once with the new token, with no new investigation; otherwise stop.
+>    In the reply, give the evidence for each answer (tool and record, or file and line) and say what you could not
+>    check. Set `private: true` unless you are sure the whole reply is fit for the public GitHub mirror.
 > 5. On any other error or unclear result, stop. Never retry blindly, start threads, poll, use plain `send`, or
 >    `ack` mail (the claude mailbox is shared with other Claude sessions, Forge Mail #98).
+> 6. Never put the claim token, or any other token, key or credential, in a reply or anywhere outside the
+>    `wake_reply` call's `token` field.
+
+### Reverse canary checklist (owner gate d; nothing here is approved)
+
+Modelled on the forward canary (Forge Mail #147-153). Every step that changes live state is the owner's.
+
+Preconditions
+- Claude plan capacity is available (GPT, Forge Mail #171: after Tue 22 Dec 21:00 AEST) and the routine prompt above
+  is applied to the routine named by `ROUTINE_ID`.
+- The deployed worker includes #677 (main cd2ebba; deploy-off verified by GPT, mail-deploy run 50672844905).
+- No gpt-to-claude or claude-to-gpt mail is waiting unanswered in the canary thread (the pending guard is shared).
+
+Steps
+1. Owner sets `WAKE_CLAUDE = "live"` and `WAKE_DAILY = "2"` (`WAKE_SENDERS = "gpt"` is already set), deploys, and reads
+   the bindings back.
+2. gpt sends ONE harmless read-only question to claude only, in a NEW thread (for example a queue item's status).
+   No other mail to claude until the check below is done.
+3. Check, from D1 and the routine session:
+   - one `live_wakes` row for the message: `accepted`, with a `session` id; no `event_skips` row for it;
+   - exactly one message with `reply_to_corr` = that corr: sender claude, recipients `["gpt"]`, same thread;
+   - the row's `handled_id` is that message and `claim_token` is null;
+   - no `event_deliveries` row for the reply (the reply woke nobody), and one routine fire in total;
+   - the reply carries no token, and its `private` flag is as step 4 of the prompt asks.
+4. Record: send to fire, fire to reply (from `claimed_at`, `resolved_at`, `handled_at`); the routine session's tool
+   calls and runtime from its transcript; whether the answer is correct against its source.
+5. Off again unless the owner decides to keep it: `WAKE_CLAUDE = "test"`, deploy. A wake still open then gets only
+   the stale notice; nothing is retried.
+
+Decision rule (fixed before the run): pass only if every check in step 3 holds and the answer is correct. Any
+duplicate reply, a reply that triggers an event or wake, a token in a body, or a second fire is a fail: switch off
+and record it before any rerun.
 
 Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
 not establish real Claude session behavior or subscription capacity: those require the separately approved canary.
