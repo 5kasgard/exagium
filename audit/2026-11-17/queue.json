@@ -67246,6 +67246,41 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K388",
+   "title": "P26g-2b: claim-roots experiment measures the landed research cards",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26g",
+   "generated_at": "2026-12-20T03:22:44Z",
+   "code": {
+    "files": [
+     "experiments/claim_roots.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/research_job.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/claim_roots.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/claim_roots.py, change run() so it reads the landed research cards instead of the fixed input: find where research_job.py writes each card and its claims and sources, count the claims per card, and count the claims whose supporting sources share a root (the source's root, as the card records it). Return {claims, shared_root_claims} summed over all cards, and keep PLAN and rule() unchanged. Add a test to experiments/test_experiments.py that loads a small fake card set in a temp directory, checks that run() returns the expected counts, and checks that rule() gives 'invalid' when no claims are found.",
+   "refs": [
+    "queue P26g",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
