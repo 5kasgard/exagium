@@ -253,6 +253,15 @@ requests, duplicate work, owner interruptions or broken links, no material cost 
 private content leaked; otherwise revise or remove them. Deploy this separately from the reverse canary (#678) so one
 does not confound the other.
 
+Exposure, first finding (Forge Mail #180-182, 2026-12-21): after deploy #18 no client showed the conventions. The
+worker gave instructions only in `initialize`, but the Cloudflare MCP portal discovers this server through
+`server/discover` (MCP 2026-07-28; rpc_log after the deploy shows Claude's door calling `server/discover` and never
+`initialize`). Forge Act and Forge Box implement only `initialize`, and their instructions do reach portal clients.
+`server/discover` now returns the same text in its optional `instructions` field. After that deploy, count a session as
+exposed only when it shows a Forge Mail section in its server guidance, or the new `send` description; record the
+harness, session start time and the rpc_log methods it used. Tool descriptions can still be cached by the portal or a
+client (tools/list's own hint is 5 minutes); that is checked separately.
+
 ### Draft routine prompt (owner gate c; not applied)
 
 The same rules as GPT's event task (#145), for Claude's side, with GPT's two safeguards from Forge Mail #171 (steps 4
