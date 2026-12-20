@@ -1,0 +1,42 @@
+"""Deliberately break the reverse live guards in isolated, network-free test copies.
+Run: python3 fabric/mail/test_reverse_mutants.py (requires Node 22+ with node:sqlite).
+No repository source, remote service or live configuration is changed.
+"""
+from pathlib import Path
+import tempfile, subprocess, concurrent.futures, shutil
+root=Path(__file__).resolve().parent; base=(root/'worker.js').read_text()
+mutants={
+ "marker": ('NOW(), hold ? "withheld" : "pending", replyToCorr).first();','NOW(), hold ? "withheld" : "pending", null).first();'),
+ "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
+ "turn": ("sender = 'owner'), 0)) < ?6","sender = 'owner'), 0)) >= 0 AND ?6 >= 0"),
+ "reverse-daily": ("(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8","(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) >= 0 AND ?8 >= 0"),
+ "off": ('if (!wakeLiveOn(env) || !wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))','if (!wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))'),
+ "private-admission": ('|| msg.private || msg.gh_state === "withheld" || msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")','|| msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")'),
+ "private-reply": ('private: !!priv || !!anyPriv }, fetchImpl, String(corr)','private: !!priv }, fetchImpl, String(corr)'),
+ "legacy-budget": ('(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8','(SELECT COUNT(*) FROM wakes WHERE claimed_at > ?7) < ?8'),
+ "gpt-pending-blocks-wake": ("AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3","AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE 0 AND d.thread = ?3"),
+ "reverse-pending-blocks-gpt": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = ?3 AND w.claimed_at > ?9"),
+}
+# The last mutant also blinds the preliminary guard: testing the behavioral guard and not only a redundant layer.
+def run(pair):
+ name,(a,b)=pair
+ assert base.count(a)==1,(name,base.count(a))
+ with tempfile.TemporaryDirectory(prefix='mail-mutant-') as td:
+  p=Path(td)
+  for f in ['test_mail.mjs','schema.sql']: shutil.copy(root/f,p/f)
+  s=base.replace(a,b)
+  if name=='reverse-pending-blocks-gpt':
+   s=s.replace('SELECT 1 FROM live_wakes WHERE thread = ? AND claimed_at > ?', 'SELECT 1 FROM live_wakes WHERE 0 AND thread = ? AND claimed_at > ?')
+  (p/'worker.js').write_text(s)
+  r=subprocess.run(['node','test_mail.mjs'],cwd=p,capture_output=True,text=True,timeout=90)
+  out=r.stdout+r.stderr
+  if r.returncode and 'AssertionError' in out:
+   fail=next((x.strip() for x in out.splitlines() if 'test_mail.mjs:' in x and 'at ' in x),'')
+   return name,'KILLED',fail
+  return name,('SURVIVED' if not r.returncode else 'INVALID'),out[-400:]
+# Four workers is a local test-runner seed (guess), not a service or model limit.
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+ results = list(ex.map(run,mutants.items()))
+for result in results:
+ print(*result,flush=True)
+raise SystemExit(0 if all(result[1] == "KILLED" for result in results) else 1)
