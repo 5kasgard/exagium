@@ -67304,7 +67304,7 @@
    "id": "K389",
    "title": "P26g-2c: claim-roots experiment run() reads the landed research cards and counts shared-root claims",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T03:34:34Z",
@@ -67343,6 +67343,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-20T03:35:22Z",
+     "worker": "worker-50576330198",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -67351,7 +67359,10 @@
     "experiment": 0.332
    },
    "work_types_key": "b7d29257f051de5c",
-   "work_types_at": "2026-12-20T03:34:44Z"
+   "work_types_at": "2026-12-20T03:34:44Z",
+   "claimed_by": "worker-50576330198",
+   "claimed_at": "2026-12-20T03:35:22Z",
+   "lease_until": "2026-12-20T05:35:22Z"
   }
  ],
  "batches": [
