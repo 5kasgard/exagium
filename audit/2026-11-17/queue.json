@@ -67543,7 +67543,7 @@
    "id": "K390",
    "title": "P26g-3a: claim-roots experiment gets a loader for the landed research-card format (no run() change)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T05:06:16Z",
@@ -67668,6 +67668,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50600895720",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50600895720",
+     "edits": 0,
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-50600895720",
+     "at": "2026-12-20T08:21:30Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -67675,10 +67691,7 @@
     "analysis": 0.23
    },
    "work_types_key": "663fcacdc3027458",
-   "work_types_at": "2026-12-20T05:06:27Z",
-   "claimed_by": "worker-50600895720",
-   "claimed_at": "2026-12-20T08:17:48Z",
-   "lease_until": "2026-12-20T10:17:48Z"
+   "work_types_at": "2026-12-20T05:06:27Z"
   }
  ],
  "batches": [

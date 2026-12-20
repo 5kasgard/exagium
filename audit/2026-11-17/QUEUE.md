@@ -174,11 +174,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K390 | B3 |  | minor | medium | fix | P26g-3a: claim-roots experiment gets a loader for the landed research-card format (no run() change) | Do not change run() or rule(); they stay as they are, with the fixed input. Add load_cards(path) to experiments/claim_roots.py that reads research cards in the exact format worker/research_job.py writes them (find the card write code and the field names for claims and each claim's sources or provenance roots there; do not guess the schema). It returns a list of {claim_id, roots} per card, where roots are the source identifiers the card's claims cite. Return an empty list for a missing file. In experiments/test_experiments.py, add a test that writes a small fixture card in that same format to a temp directory, calls load_cards, and checks the claim count and the root ids. The test shows the loader reads the real format, and the existing experiment tests still pass. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P26g; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -300,7 +298,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (10)
+## Escalated (a check failed; the next tier takes it) (11)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -312,6 +310,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
 | K380 | B3 |  | minor | medium | test | Run experiment jail_attack_calibration (Q69) | Runs experiments/jail_attack_calibration.py once K379 lands; its own rule decides. | queue K379; experiments/README.md |
 | K387 | B3 |  | minor | medium | test | Run experiment perf_xcheck (Q72) | Runs experiments/perf_xcheck.py once K386 lands; its own rule decides. | queue K386; experiments/README.md |
+| K390 | B3 |  | minor | medium | fix | P26g-3a: claim-roots experiment gets a loader for the landed research-card format (no run() change) | Do not change run() or rule(); they stay as they are, with the fixed input. Add load_cards(path) to experiments/claim_roots.py that reads research cards in the exact format worker/research_job.py writes them (find the card write code and the field names for claims and each claim's sources or provenance roots there; do not guess the schema). It returns a list of {claim_id, roots} per card, where roots are the source identifiers the card's claims cite. Return an empty list for a missing file. In experiments/test_experiments.py, add a test that writes a small fixture card in that same format to a temp directory, calls load_cards, and checks the claim count and the root ids. The test shows the loader reads the real format, and the existing experiment tests still pass. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test. | queue P26g; worker/split.py |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 | R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
 
