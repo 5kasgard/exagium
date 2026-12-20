@@ -1991,5 +1991,31 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestClaimRoots(unittest.TestCase):
+    def test_run_counts_and_rule(self):
+        import claim_roots as C
+        cards = [
+            [{"provenance": {"roots": [["r1"], ["r1", "r2"]]}}, {"provenance": {"roots": [["r3"], ["r4"]]}}],
+            [{"provenance": {"roots": [["r5"], ["r6"]]}}, {"provenance": {"roots": [["r7"], ["r7"]]}}],
+        ]
+        fd, path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        try:
+            import sqlite3
+            con = sqlite3.connect(path)
+            con.execute("create table research_cards(id text, claims_json text)")
+            for i, cl in enumerate(cards):
+                con.execute("insert into research_cards values (?, ?)", (f"R{i}", json.dumps(cl)))
+            con.commit()
+            con.close()
+            res = C.run(path)
+        finally:
+            os.unlink(path)
+        self.assertEqual(res, {"claims": 4, "shared_root_claims": 2})
+        self.assertEqual(C.rule(res)["verdict"], "holds")
+        self.assertEqual(C.rule({"claims": 5, "shared_root_claims": 1})["verdict"], "holds")
+        self.assertEqual(C.rule({"claims": 6, "shared_root_claims": 1})["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()
