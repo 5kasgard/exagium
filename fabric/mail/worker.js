@@ -929,12 +929,14 @@ async function eventReply(env, me, { corr, token, body, through, private: priv =
   try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${body}`, private: !!priv || !!anyPriv }, fetchImpl, String(corr)); }
   catch (e) {
     if (!reverse) await env.DB.prepare("UPDATE event_deliveries SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run();
-    // reverse (review of #675, nit 3): release the claim only when the database shows no reply with this marker, so
-    // a failure before the insert can be retried with a fresh wake_claim; if the reply exists, or the check itself
-    // fails, the wake stays spent and checkLiveWakes settles or reports it. Releasing never fires the routine again.
+    // reverse (review of #675, nit 3; GPT's refinement, Forge Mail #164): one guarded UPDATE releases the claim only
+    // while it is still spent (handled_id -1, token used) and no reply with this marker exists, so a failure before
+    // the insert can be retried by the same session with a fresh wake_claim. If a reply exists, zero rows change, or
+    // the statement fails, the wake stays spent and checkLiveWakes settles or reports it. Never fires the routine.
     else try {
-      if (!(await env.DB.prepare("SELECT 1 FROM messages WHERE reply_to_corr = ?").bind(String(corr)).first()))
-        await env.DB.prepare("UPDATE live_wakes SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run();
+      await env.DB.prepare(`UPDATE live_wakes SET handled_id = NULL, handled_at = NULL, through_id = NULL
+          WHERE corr = ? AND agent = ? AND handled_id = -1 AND claim_token IS NULL
+            AND NOT EXISTS (SELECT 1 FROM messages WHERE reply_to_corr = live_wakes.corr)`).bind(String(corr), me).run();
     } catch { /* uncertain: stays spent */ }
     throw e;
   }

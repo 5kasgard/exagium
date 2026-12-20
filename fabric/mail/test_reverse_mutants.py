@@ -18,8 +18,8 @@ mutants={
  "turn-label": ('      if (run >= turns) reason = "thread_turns";','      if (false) reason = "thread_turns";'),
  "pending-label": ('.bind(msg.thread, pending).first()) reason = "pending";','.bind(msg.thread, pending).first()) reason = "claim_refused";'),
  "purge": ('DELETE FROM live_wakes WHERE claimed_at < ?','DELETE FROM live_wakes WHERE 0 AND claimed_at < ?'),
- "release-without-check": ('if (!(await env.DB.prepare("SELECT 1 FROM messages WHERE reply_to_corr = ?").bind(String(corr)).first()))','if (true)'),
- "no-release": ('UPDATE live_wakes SET handled_id = NULL, handled_at = NULL WHERE corr = ?','UPDATE live_wakes SET handled_id = NULL, handled_at = NULL WHERE 0 AND corr = ?'),
+ "release-without-check": ('AND NOT EXISTS (SELECT 1 FROM messages WHERE reply_to_corr = live_wakes.corr)','AND NOT EXISTS (SELECT 1 FROM messages WHERE 0)'),
+ "no-release": ('handled_at = NULL, through_id = NULL\n          WHERE corr = ?','handled_at = NULL, through_id = NULL\n          WHERE 0 AND corr = ?'),
  "recover-holds-for-wake": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = k.thread AND w.claimed_at > ?1","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = k.thread AND w.claimed_at > ?1"),
  "reverse-pending-blocks-gpt": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = ?3 AND w.claimed_at > ?9"),
 }

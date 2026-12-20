@@ -1689,7 +1689,7 @@ await test("live wake (#675 review nit 2): rows older than 7 days are purged; cl
 
 await test("live wake (#675 review nits 3, 7): a failure before the reply insert releases the claim; after it, the wake stays spent and the repair settles it", async () => {
   const { e, gp, cc, w, row, message, send, tool, f } = await reverseFixture();
-  e.EVENTS_THREAD_TURNS = "50";
+  e.EVENTS_THREAD_TURNS = "50"; e.WAKE_DAILY = "10";
   // before the insert: D1 refuses the message INSERT, so post() throws and no reply exists
   const m = await send(gp, "claude"), corr = row(m.id).corr;
   const c = await tool(cc, "wake_claim", { corr }); assert.equal(c.claimed, true);
@@ -1700,6 +1700,27 @@ await test("live wake (#675 review nits 3, 7): a failure before the reply insert
   const c2 = await tool(cc, "wake_claim", { corr }); assert.equal(c2.claimed, true); assert.notEqual(c2.token, c.token);
   const r = await tool(cc, "wake_reply", { corr, token: c2.token, through: m.id, body: "answer" });
   assert.equal(row(m.id).handled_id, r.reply_id); assert.equal(w.fires.length, 1);           // releasing never re-fired the routine
+  assert.equal(row(m.id).through_id, m.id);
+  // the release statement itself fails: the wake stays spent and is not re-claimable (GPT, Forge Mail #164)
+  const q = await send(gp, "claude"), kq = row(q.id).corr;
+  const dq = await tool(cc, "wake_claim", { corr: kq });
+  e.DB.prepare = function (sql) { if (/^INSERT INTO messages|^UPDATE live_wakes SET handled_id = NULL/.test(sql)) throw new Error("D1 unavailable"); return prep.call(this, sql); };
+  try { assert.ok((await tool(cc, "wake_reply", { corr: kq, token: dq.token, through: q.id, body: "x" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(q.id).handled_id, -1); assert.equal((await tool(cc, "wake_claim", { corr: kq })).claimed, false);
+  // the insert commits but its response is lost: the marker exists, so nothing is released and the repair settles it
+  const l = await send(gp, "claude"), kl = row(l.id).corr;
+  const dl = await tool(cc, "wake_claim", { corr: kl });
+  e.DB.prepare = function (sql) {
+    const st = prep.call(this, sql);
+    if (!/^INSERT INTO messages/.test(sql)) return st;
+    return { bind: (...a) => { const b = st.bind(...a); return { ...b, first: async () => { await b.first(); throw new Error("response lost"); } }; } };
+  };
+  try { assert.ok((await tool(cc, "wake_reply", { corr: kl, token: dl.token, through: l.id, body: "landed" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(l.id).handled_id, -1); assert.equal((await tool(cc, "wake_claim", { corr: kl })).claimed, false);
+  await checkLiveWakes(e, f);
+  assert.equal(row(l.id).handled_id, e.DB.raw.prepare("SELECT id FROM messages WHERE reply_to_corr = ?").get(kl).id);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM messages WHERE reply_to_corr = ?").get(kl).n, 1);
+  assert.equal(w.fires.length, 3);                                                             // one fire per wake, none from release or repair
   // after the insert: a reply with this marker already exists (a write that landed but reported failure)
   const n = await send(gp, "claude"), k = row(n.id).corr;
   const d = await tool(cc, "wake_claim", { corr: k });
