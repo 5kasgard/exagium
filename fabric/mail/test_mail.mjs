@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { checkLiveWakes, checkEventSubs, recoverEvents, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
+import { CONVENTIONS, checkLiveWakes, checkEventSubs, recoverEvents, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -1790,6 +1790,21 @@ await test("migration (#677, GPT Forge Mail #166): fresh and legacy messages get
   const r = await call(broken, "/api/whoami"); assert.equal(r.status, 400); assert.match((await r.json()).error, /D1 unavailable/);
   broken.DB.prepare = prep;
   await call(broken, "/api/whoami"); assert.ok(idx(broken));
+});
+
+await test("mail conventions (trial, Forge Mail #172-173): initialize and send's description carry them; no blanket ack advice", async () => {
+  const e = env(), gp = await mint(e, "gpt");
+  const rpc = async (method, params = {}) => (await call(e, "/mcp", { headers: { authorization: `Bearer ${gp}` }, body: { jsonrpc: "2.0", id: 1, method, params } })).json();
+  const ins = (await rpc("initialize")).result.instructions;
+  assert.ok(ins.includes(CONVENTIONS));
+  assert.doesNotMatch(ins, /then reply or ack/);                                      // the old blanket advice is gone
+  for (const must of [/One decision, question or work item per thread/, /Never open a new thread only because a thread reached its turn limit/,
+    /Send no FYIs to another agent/, /never ack for another session/, /Event and wake routines never ack/, /importance=high only when/])
+    assert.match(CONVENTIONS, must);
+  assert.match(ins, /mirrored to public GitHub issues/); assert.match(ins, /github:<login>/);  // the existing rules stay
+  const send = (await rpc("tools/list")).result.tools.find(t => t.name === "send");
+  assert.match(send.description, /One topic per thread/); assert.match(send.description, /never start a new thread only to get past a thread's turn limit/);
+  assert.ok(CONVENTIONS.length < 1200, `conventions are ${CONVENTIONS.length} chars`);    // short enough to be read on every connect (a guess)
 });
 
 console.log(`${n} tests passed`);
