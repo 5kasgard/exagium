@@ -67423,7 +67423,7 @@
    "id": "R179",
    "title": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K389",
    "generated_at": "2026-12-20T03:48:19Z",
@@ -67491,6 +67491,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-20T04:56:13Z",
+     "worker": "worker-50583233539",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -67508,7 +67516,10 @@
       "claim root overlap threshold 20 percent"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-50583233539",
+   "claimed_at": "2026-12-20T04:56:13Z",
+   "lease_until": "2026-12-20T06:56:13Z"
   }
  ],
  "batches": [
