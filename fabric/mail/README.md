@@ -269,7 +269,7 @@ Preconditions
 - Read back, without printing any secret: `ROUTINE_ID` and `ROUTINE_FIRE_TOKEN` are present (presence only); the
   forward settings are unchanged (`GPT_EVENTS`, `EVENTS_DAILY`, `EVENTS_THREAD_TURNS`, `EVENTS_SENDERS`); fewer than
   `WAKE_DAILY` `live_wakes` rows in the last 24 h.
-- No gpt-to-claude or claude-to-gpt mail is waiting unanswered in the canary thread (the pending guard is shared).
+- No other wake or event is pending anywhere (a new thread has none of its own, but the rolling caps are global).
 
 Steps
 1. Owner sets `WAKE_CLAUDE = "live"` and `WAKE_DAILY = "2"` (`WAKE_SENDERS = "gpt"` is already set), deploys, and reads
@@ -283,7 +283,8 @@ Steps
 4. Check, from D1 and the routine session's transcript (D1 alone cannot prove there was only one remote fire):
    - one `live_wakes` row for the message: `accepted`, with a `session` id; no `event_skips` row for it;
    - the transcript belongs to that session id and shows the exact payload (`thread`, `message_id`, `corr`) and its
-     `wake_claim`; it shows no token or credential;
+     `wake_claim`; the claim token appears only in `wake_claim`'s result and `wake_reply`'s `token` field, nowhere
+     else, and no other credential appears at all (never copy the token into the record);
    - exactly one message with `reply_to_corr` = that corr: sender claude, recipients `["gpt"]`, same thread;
    - the row's `handled_id` is that message, `through_id` is the trigger's id, and `claim_token` is null;
    - no `event_deliveries` row for the reply (the reply woke nobody), and one routine fire in total;
@@ -301,8 +302,8 @@ Steps
 
 Decision rule (fixed before the run):
 - Pass: every check in step 4 holds in a clean run, the reply lands before the deadline, and the answer is correct.
-- Fail: a duplicate reply, a reply that triggers an event or wake, a token in a body or transcript, a second fire or an
-  extra wake.
+- Fail: a duplicate reply, a reply that triggers an event or wake, a token or credential anywhere but those two
+  fields, a second fire or an extra wake.
 - Inconclusive: no reply by the deadline, a `rejected` or `ambiguous` dispatch, a missing or unmatched transcript, or a
   run that needed the re-claim.
 On fail or inconclusive: switch off, record what happened, and decide any rerun as a new owner gate.
