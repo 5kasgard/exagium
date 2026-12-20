@@ -67251,7 +67251,7 @@
    "id": "K388",
    "title": "P26g-2b: claim-roots experiment measures the landed research cards",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T03:22:44Z",
@@ -67280,7 +67280,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-20T03:22:46Z",
+     "worker": "generator-run50575131802",
+     "result": "decision model p=0.268; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
