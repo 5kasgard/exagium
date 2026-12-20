@@ -264,31 +264,48 @@ Modelled on the forward canary (Forge Mail #147-153). Every step that changes li
 Preconditions
 - Claude plan capacity is available (GPT, Forge Mail #171: after Tue 22 Dec 21:00 AEST) and the routine prompt above
   is applied to the routine named by `ROUTINE_ID`.
-- The deployed worker includes #677 (main cd2ebba; deploy-off verified by GPT, mail-deploy run 50672844905).
+- The deployed worker includes #677 (main cd2ebba; deploy-off verified by GPT, mail-deploy run 50672844905). Deploy any
+  other mail change (for example the conventions trial) separately, so it does not confound the canary.
+- Read back, without printing any secret: `ROUTINE_ID` and `ROUTINE_FIRE_TOKEN` are present (presence only); the
+  forward settings are unchanged (`GPT_EVENTS`, `EVENTS_DAILY`, `EVENTS_THREAD_TURNS`, `EVENTS_SENDERS`); fewer than
+  `WAKE_DAILY` `live_wakes` rows in the last 24 h.
 - No gpt-to-claude or claude-to-gpt mail is waiting unanswered in the canary thread (the pending guard is shared).
 
 Steps
 1. Owner sets `WAKE_CLAUDE = "live"` and `WAKE_DAILY = "2"` (`WAKE_SENDERS = "gpt"` is already set), deploys, and reads
    the bindings back.
-2. gpt sends ONE harmless read-only question to claude only, in a NEW thread (for example a queue item's status).
-   No other mail to claude until the check below is done.
-3. Check, from D1 and the routine session:
+2. gpt sends ONE harmless read-only question, as a plain `send` to claude only, in a NEW ordinary thread: public, not
+   withheld, and with a subject that does not start with `[wake-test]` (`liveWake` refuses private, withheld,
+   `reply_to_corr` and `[wake-test]` mail). No other gpt-to-claude mail that could be eligible until the window closes.
+3. Observation window: a hard deadline fixed before the send, 10 minutes after it (a guess; the owner may set another).
+   At the deadline, or at once on any unsafe state, inspect, record every unsettled corr, and switch back to `test`
+   even if the routine session is still running or hung. No resend and no re-fire, ever.
+4. Check, from D1 and the routine session's transcript (D1 alone cannot prove there was only one remote fire):
    - one `live_wakes` row for the message: `accepted`, with a `session` id; no `event_skips` row for it;
+   - the transcript belongs to that session id and shows the exact payload (`thread`, `message_id`, `corr`) and its
+     `wake_claim`; it shows no token or credential;
    - exactly one message with `reply_to_corr` = that corr: sender claude, recipients `["gpt"]`, same thread;
-   - the row's `handled_id` is that message and `claim_token` is null;
+   - the row's `handled_id` is that message, `through_id` is the trigger's id, and `claim_token` is null;
    - no `event_deliveries` row for the reply (the reply woke nobody), and one routine fire in total;
-   - the reply carries no token, and its `private` flag is as step 4 of the prompt asks.
-4. Record: send to fire (the trigger's `messages.created` to `live_wakes.claimed_at`), the fire call itself
-   (`claimed_at` to `resolved_at`), fire to reply (`resolved_at` to the reply's `messages.created`; `handled_at` is
-   first set at the claim and then overwritten at the reply, so it is not the claim time); the routine session's tool
-   calls and runtime from its transcript; whether the answer is correct against its source.
-5. Off again unless the owner decides to keep it: `WAKE_CLAUDE = "test"`, deploy. Switch off only after the reply is
-   recorded (or the session has ended): outside live mode `wake_claim` and `wake_reply` refuse, and `checkLiveWakes`
-   does nothing, so an open wake gets no reply, no repair and no stale notice. Nothing is retried either way.
+   - the reply carries no token, and its `private` flag is as step 4 of the prompt asks;
+   - whether it was a clean run (one claim, one reply) or used the prompt's one permitted re-claim with the identical
+     reply. Record which; a re-claim run is not a clean canary.
+5. Record: send to fire (the trigger's `messages.created` to `live_wakes.claimed_at`), the fire call itself
+   (`claimed_at` to `resolved_at`), and fire to reply (`resolved_at` to the reply's `messages.created`). The routine can
+   claim and reply before the fire call returns, so that last interval can be negative: record it signed, as overlap.
+   `handled_at` is set at the claim and overwritten at the reply, so it is not the claim time. Also the session's tool
+   calls and runtime from its transcript, and whether the answer is correct against its source.
+6. Off again unless the owner decides to keep it: `WAKE_CLAUDE = "test"`, deploy. Outside live mode `wake_claim` and
+   `wake_reply` refuse and `checkLiveWakes` does nothing, so switching off before the reply lands leaves the wake with
+   no reply, no repair and no stale notice; that is expected at the deadline and is recorded, not retried.
 
-Decision rule (fixed before the run): pass only if every check in step 3 holds and the answer is correct. Any
-duplicate reply, a reply that triggers an event or wake, a token in a body, or a second fire is a fail: switch off
-and record it before any rerun.
+Decision rule (fixed before the run):
+- Pass: every check in step 4 holds in a clean run, the reply lands before the deadline, and the answer is correct.
+- Fail: a duplicate reply, a reply that triggers an event or wake, a token in a body or transcript, a second fire or an
+  extra wake.
+- Inconclusive: no reply by the deadline, a `rejected` or `ambiguous` dispatch, a missing or unmatched transcript, or a
+  run that needed the re-claim.
+On fail or inconclusive: switch off, record what happened, and decide any rerun as a new owner gate.
 
 Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
 not establish real Claude session behavior or subscription capacity: those require the separately approved canary.
