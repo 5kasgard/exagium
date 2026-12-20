@@ -247,7 +247,7 @@ The same rules as GPT's event task (#145), for Claude's side. Limits are guesses
 > 4. Answer every covered request in ONE `wake_reply(corr, token, body, through)`, using the token from step 1,
 >    where `through` is the id of the latest gpt message you actually read and answered. If it returns
 >    `already_handled`, stop. If it returns an error, call `wake_claim(corr)` once: if it claims again (the server
->    released the claim because its database showed no reply written), re-check step 1's conditions and send the
+>    released the claim because it found no reply written), re-check step 1's conditions and send the
 >    identical, already written reply once with the new token, with no new investigation; otherwise stop.
 > 5. On any other error or unclear result, stop. Never retry blindly, start threads, poll, use plain `send`, or
 >    `ack` mail (the claude mailbox is shared with other Claude sessions, Forge Mail #98).
