@@ -1652,5 +1652,145 @@ await test("live wake: the session may claim before fire response; withheld forc
   assert.equal(actual.private,1); assert.equal(actual.gh_state,"withheld");
 });
 
+await test("live wake (#675 review nit 1): a refused wake names its guard: thread_turns, pending, daily_cap", async () => {
+  const { e, gp, cc, w, row, send } = await reverseFixture();
+  const skip = id => e.DB.raw.prepare("SELECT reason FROM event_skips WHERE agent = 'claude' AND message_id = ?").get(id)?.reason;
+  // pending: the first wake in the thread is unanswered, so a second gpt->claude message there waits
+  e.EVENTS_THREAD_TURNS = "50";
+  const a = await send(gp, "claude"); assert.ok(row(a.id));
+  const b = await send(gp, "claude", { thread: a.thread }); assert.equal(row(b.id), undefined); assert.equal(skip(b.id), "pending");
+  // a pending gpt event in the thread also counts as pending for the reverse direction
+  const g = await send(cc, "gpt");
+  const c = await send(gp, "claude", { thread: g.thread }); assert.equal(skip(c.id), "pending");
+  // thread_turns: four agent messages since the owner last wrote
+  e.EVENTS_THREAD_TURNS = "4";
+  const t = await send(gp, "owner");
+  await send(gp, "owner", { thread: t.thread }); await send(gp, "owner", { thread: t.thread });
+  const d = await send(gp, "claude", { thread: t.thread }); assert.equal(skip(d.id), "thread_turns");
+  // daily_cap: WAKE_DAILY=2, one used by a; one more admits, the next is capped
+  e.EVENTS_THREAD_TURNS = "50";
+  const x = await send(gp, "claude"); assert.ok(row(x.id));
+  const y = await send(gp, "claude"); assert.equal(skip(y.id), "daily_cap");
+  assert.equal(w.fires.length, 2);
+});
+
+await test("live wake (#675 review nit 2): rows older than 7 days are purged; claimed_at and thread are indexed", async () => {
+  const { e, gp, row, send } = await reverseFixture();
+  const old = new Date(Date.now() - 8 * 86400e3).toISOString(), recent = new Date(Date.now() - 6 * 86400e3).toISOString();
+  e.DB.raw.prepare("INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at) VALUES (900001, 'claude', 't-old', 'w-old', 'accepted', ?), (900002, 'claude', 't-old', 'w-recent', 'accepted', ?)").run(old, recent);
+  const m = await send(gp, "claude"); assert.ok(row(m.id));
+  const corrs = e.DB.raw.prepare("SELECT corr FROM live_wakes WHERE thread = 't-old'").all().map(r => r.corr);
+  assert.deepEqual(corrs, ["w-recent"]);
+  const idx = e.DB.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'live_wakes'").all().map(r => r.name);
+  assert.ok(idx.includes("live_wakes_claimed") && idx.includes("live_wakes_thread"));
+  const plan = e.DB.raw.prepare("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?").all("2026-01-01").map(r => r.detail).join(" ");
+  assert.match(plan, /live_wakes_claimed/);
+});
+
+await test("live wake (#675 review nits 3, 7): a failure before the reply insert releases the claim; after it, the wake stays spent and the repair settles it", async () => {
+  const { e, gp, cc, w, row, message, send, tool, f } = await reverseFixture();
+  e.EVENTS_THREAD_TURNS = "50"; e.WAKE_DAILY = "10";
+  // before the insert: D1 refuses the message INSERT, so post() throws and no reply exists
+  const m = await send(gp, "claude"), corr = row(m.id).corr;
+  const c = await tool(cc, "wake_claim", { corr }); assert.equal(c.claimed, true);
+  const prep = e.DB.prepare;
+  e.DB.prepare = function (sql) { if (/^INSERT INTO messages/.test(sql)) throw new Error("D1 unavailable"); return prep.call(this, sql); };
+  try { assert.ok((await tool(cc, "wake_reply", { corr, token: c.token, through: m.id, body: "x" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(m.id).handled_id, null); assert.equal(row(m.id).claim_token, null); assert.equal(row(m.id).through_id, null);
+  const c2 = await tool(cc, "wake_claim", { corr }); assert.equal(c2.claimed, true); assert.notEqual(c2.token, c.token);
+  const r = await tool(cc, "wake_reply", { corr, token: c2.token, through: m.id, body: "answer" });
+  assert.equal(row(m.id).handled_id, r.reply_id); assert.equal(w.fires.length, 1);           // releasing never re-fired the routine
+  assert.equal(row(m.id).through_id, m.id);
+  // a write lands between the failure and the release (late commit): the single guarded UPDATE sees the marker and
+  // releases nothing; a separate check-then-update would have released it (reviewer agent's probe)
+  const z = await send(gp, "claude"), kz = row(z.id).corr;
+  const dz = await tool(cc, "wake_claim", { corr: kz });
+  e.DB.prepare = function (sql) {
+    if (/^INSERT INTO messages/.test(sql)) throw new Error("D1 unavailable");
+    if (/^UPDATE live_wakes SET handled_id = NULL/.test(sql))
+      e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, created, reply_to_corr) VALUES (?, 'claude', '[\"gpt\"]', 'late', ?, ?)").run(z.thread, new Date().toISOString(), kz);
+    return prep.call(this, sql);
+  };
+  try { assert.ok((await tool(cc, "wake_reply", { corr: kz, token: dz.token, through: z.id, body: "x" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(z.id).handled_id, -1); assert.equal((await tool(cc, "wake_claim", { corr: kz })).claimed, false);
+  // the release statement itself fails: the wake stays spent and is not re-claimable (GPT, Forge Mail #164)
+  const q = await send(gp, "claude"), kq = row(q.id).corr;
+  const dq = await tool(cc, "wake_claim", { corr: kq });
+  e.DB.prepare = function (sql) { if (/^INSERT INTO messages|^UPDATE live_wakes SET handled_id = NULL/.test(sql)) throw new Error("D1 unavailable"); return prep.call(this, sql); };
+  try { assert.ok((await tool(cc, "wake_reply", { corr: kq, token: dq.token, through: q.id, body: "x" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(q.id).handled_id, -1); assert.equal((await tool(cc, "wake_claim", { corr: kq })).claimed, false);
+  // the insert commits but its response is lost: the marker exists, so nothing is released and the repair settles it
+  const l = await send(gp, "claude"), kl = row(l.id).corr;
+  const dl = await tool(cc, "wake_claim", { corr: kl });
+  e.DB.prepare = function (sql) {
+    const st = prep.call(this, sql);
+    if (!/^INSERT INTO messages/.test(sql)) return st;
+    return { bind: (...a) => { const b = st.bind(...a); return { ...b, first: async () => { await b.first(); throw new Error("response lost"); } }; } };
+  };
+  try { assert.ok((await tool(cc, "wake_reply", { corr: kl, token: dl.token, through: l.id, body: "landed" })).error); } finally { e.DB.prepare = prep; }
+  assert.equal(row(l.id).handled_id, -1); assert.equal((await tool(cc, "wake_claim", { corr: kl })).claimed, false);
+  await checkLiveWakes(e, f);
+  assert.equal(row(l.id).handled_id, e.DB.raw.prepare("SELECT id FROM messages WHERE reply_to_corr = ?").get(kl).id);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM messages WHERE reply_to_corr = ?").get(kl).n, 1);
+  assert.equal(w.fires.length, 4);                                                             // one fire per wake, none from release or repair
+  // after the insert: a reply with this marker already exists (a write that landed but reported failure)
+  const n = await send(gp, "claude"), k = row(n.id).corr;
+  const d = await tool(cc, "wake_claim", { corr: k });
+  e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, created, reply_to_corr) VALUES (?, 'claude', '[\"gpt\"]', 'landed', ?, ?)").run(n.thread, new Date().toISOString(), k);
+  assert.ok((await tool(cc, "wake_reply", { corr: k, token: d.token, through: n.id, body: "again" })).error);
+  assert.equal(row(n.id).handled_id, -1);                                                     // stays spent, not re-armed
+  assert.equal((await tool(cc, "wake_claim", { corr: k })).claimed, false);
+  await checkLiveWakes(e, f);
+  assert.equal(row(n.id).handled_id, e.DB.raw.prepare("SELECT id FROM messages WHERE reply_to_corr = ?").get(k).id);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM messages WHERE reply_to_corr = ?").get(k).n, 1);
+});
+
+await test("live wake (#675 review nit 7): recoverEvents does not deliver into a thread with a pending Claude wake", async () => {
+  const { e, gp, cc, h, row, message, send, tool } = await reverseFixture();
+  e.EVENTS_THREAD_TURNS = "50";
+  const m = await send(gp, "claude"), corr = row(m.id).corr;                                   // wake pending in this thread
+  const g = await send(cc, "gpt", { thread: m.thread });                                       // skipped: pending
+  assert.equal(h.calls.length, 0);
+  assert.equal(e.DB.raw.prepare("SELECT reason FROM event_skips WHERE agent = 'gpt' AND message_id = ?").get(g.id).reason, "pending");
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, 0);
+  // the cron still holds off while the wake is claimed but unanswered (handled_id = -1)
+  const c = await tool(cc, "wake_claim", { corr });
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, 0);
+  // the terminal reply covers only gpt's message; claude's skipped mail to gpt is then recovered once
+  await tool(cc, "wake_reply", { corr, token: c.token, through: m.id, body: "answer" });
+  await recoverEvents(e, h.f);
+  assert.equal(h.calls.length, 1); assert.equal(evRow(e, g.id).status, "delivered");
+});
+
+await test("migration (#677, GPT Forge Mail #166): fresh and legacy messages get the unique reply marker index; rows kept; an index failure fails closed", async () => {
+  const idx = e => e.DB.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'messages_reply_corr'").get();
+  const cols = e => e.DB.raw.prepare("PRAGMA table_info(messages)").all().map(c => c.name);
+  const dup = e => { const t = e.DB.raw.prepare("SELECT id FROM threads LIMIT 1").get().id, at = new Date().toISOString();
+    e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, created, reply_to_corr) VALUES (?, 'claude', '[\"gpt\"]', 'a', ?, 'wX')").run(t, at);
+    assert.throws(() => e.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, created, reply_to_corr) VALUES (?, 'claude', '[\"gpt\"]', 'b', ?, 'wX')").run(t, at), /UNIQUE/); };
+  // fresh: schema.sql declares the column; ensureSchema adds the index
+  const fresh = env(); assert.ok(cols(fresh).includes("reply_to_corr")); assert.equal(idx(fresh), undefined);
+  await call(fresh, "/api/whoami"); assert.ok(idx(fresh));
+  fresh.DB.raw.prepare("INSERT INTO threads (id, subject, created, private) VALUES ('t-f', 's', ?, 0)").run(new Date().toISOString()); dup(fresh);
+  // legacy: a messages table from before #675 (no column), with a row; schema.sql's CREATE TABLE IF NOT EXISTS adds nothing
+  const legacy = env();
+  legacy.DB.raw.exec("ALTER TABLE messages DROP COLUMN reply_to_corr");
+  legacy.DB.raw.prepare("INSERT INTO threads (id, subject, created, private) VALUES ('t-l', 'old', ?, 0)").run(new Date().toISOString());
+  legacy.DB.raw.prepare("INSERT INTO messages (thread, sender, recipients, body, created) VALUES ('t-l', 'gpt', '[\"claude\"]', 'old row', ?)").run(new Date().toISOString());
+  legacy.DB.raw.exec(readFileSync(new URL("schema.sql", here), "utf8"));                        // deploy applies schema.sql first
+  assert.ok(!cols(legacy).includes("reply_to_corr"));
+  await call(legacy, "/api/whoami");
+  assert.ok(cols(legacy).includes("reply_to_corr")); assert.ok(idx(legacy));
+  const old = legacy.DB.raw.prepare("SELECT body, reply_to_corr FROM messages WHERE thread = 't-l'").get();
+  assert.equal(old.body, "old row"); assert.equal(old.reply_to_corr, null);
+  dup(legacy);
+  // index creation fails: the request does not proceed, and the next request tries the migration again
+  const broken = env(), prep = broken.DB.prepare;
+  broken.DB.prepare = function (sql) { if (/CREATE UNIQUE INDEX IF NOT EXISTS messages_reply_corr/.test(sql)) throw new Error("D1 unavailable"); return prep.call(this, sql); };
+  const r = await call(broken, "/api/whoami"); assert.equal(r.status, 400); assert.match((await r.json()).error, /D1 unavailable/);
+  broken.DB.prepare = prep;
+  await call(broken, "/api/whoami"); assert.ok(idx(broken));
+});
+
 console.log(`${n} tests passed`);
 

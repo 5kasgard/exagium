@@ -15,6 +15,13 @@ mutants={
  "private-reply": ('private: !!priv || !!anyPriv }, fetchImpl, String(corr)','private: !!priv }, fetchImpl, String(corr)'),
  "legacy-budget": ('(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8','(SELECT COUNT(*) FROM wakes WHERE claimed_at > ?7) < ?8'),
  "gpt-pending-blocks-wake": ("AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3","AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE 0 AND d.thread = ?3"),
+ "turn-label": ('      if (run >= turns) reason = "thread_turns";','      if (false) reason = "thread_turns";'),
+ "pending-label": ('.bind(msg.thread, pending).first()) reason = "pending";','.bind(msg.thread, pending).first()) reason = "claim_refused";'),
+ "purge": ('DELETE FROM live_wakes WHERE claimed_at < ?','DELETE FROM live_wakes WHERE 0 AND claimed_at < ?'),
+ "release-without-check": ('AND NOT EXISTS (SELECT 1 FROM messages WHERE reply_to_corr = live_wakes.corr)','AND NOT EXISTS (SELECT 1 FROM messages WHERE 0)'),
+ "no-release": ('handled_at = NULL, through_id = NULL\n          WHERE corr = ?','handled_at = NULL, through_id = NULL\n          WHERE 0 AND corr = ?'),
+ "recover-holds-for-wake": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = k.thread AND w.claimed_at > ?1","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = k.thread AND w.claimed_at > ?1"),
+ "release-keeps-through": ('SET handled_id = NULL, handled_at = NULL, through_id = NULL','SET handled_id = NULL, handled_at = NULL'),
  "reverse-pending-blocks-gpt": ("AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9","AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE 0 AND w.thread = ?3 AND w.claimed_at > ?9"),
 }
 # The last mutant also blinds the preliminary guard: testing the behavioral guard and not only a redundant layer.
