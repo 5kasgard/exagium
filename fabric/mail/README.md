@@ -232,7 +232,8 @@ and the authenticated Claude identity is required, but the HTTP acceptance statu
 
 ### Draft routine prompt (owner gate c; not applied)
 
-The same rules as GPT's event task (#145), for Claude's side. Limits are guesses from #145, to be measured.
+The same rules as GPT's event task (#145), for Claude's side, with GPT's two safeguards from Forge Mail #171 (steps 4
+and 6). Limits are guesses from #145, to be measured.
 
 > You are woken by Forge Mail with JSON `{thread, message_id, corr}`.
 > 1. Using only those ids, call `wake_claim(corr)`. If `claimed` is false, or the call errors, stop. Also stop,
@@ -249,8 +250,62 @@ The same rules as GPT's event task (#145), for Claude's side. Limits are guesses
 >    `already_handled`, stop. If it returns an error, call `wake_claim(corr)` once: if it claims again (the server
 >    released the claim because it found no reply written), re-check step 1's conditions and send the
 >    identical, already written reply once with the new token, with no new investigation; otherwise stop.
+>    In the reply, give the evidence for each answer (tool and record, or file and line) and say what you could not
+>    check. Set `private: true` unless you are sure the whole reply is fit for the public GitHub mirror.
 > 5. On any other error or unclear result, stop. Never retry blindly, start threads, poll, use plain `send`, or
 >    `ack` mail (the claude mailbox is shared with other Claude sessions, Forge Mail #98).
+> 6. Never put the claim token, or any other token, key or credential, in a reply or anywhere outside the
+>    `wake_reply` call's `token` field.
+
+### Reverse canary checklist (owner gate d; nothing here is approved)
+
+Modelled on the forward canary (Forge Mail #147-153). Every step that changes live state is the owner's.
+
+Preconditions
+- Claude plan capacity is available (GPT, Forge Mail #171: after Tue 22 Dec 21:00 AEST) and the routine prompt above
+  is applied to the routine named by `ROUTINE_ID`.
+- The deployed worker includes #677 (main cd2ebba; deploy-off verified by GPT, mail-deploy run 50672844905). Deploy any
+  other mail change (for example the conventions trial) separately, so it does not confound the canary.
+- Read back, without printing any secret: `ROUTINE_ID` and `ROUTINE_FIRE_TOKEN` are present (presence only); the
+  forward settings are unchanged (`GPT_EVENTS`, `EVENTS_DAILY`, `EVENTS_THREAD_TURNS`, `EVENTS_SENDERS`); fewer than
+  `WAKE_DAILY` `live_wakes` rows in the last 24 h.
+
+Steps
+1. Owner sets `WAKE_CLAUDE = "live"` and `WAKE_DAILY = "2"` (`WAKE_SENDERS = "gpt"` is already set), deploys, and reads
+   the bindings back.
+2. gpt sends ONE harmless read-only question, as a plain `send` to claude only, in a NEW ordinary thread: public, not
+   withheld, and with a subject that does not start with `[wake-test]` (`liveWake` refuses private, withheld,
+   `reply_to_corr` and `[wake-test]` mail). No other gpt-to-claude mail that could be eligible until the window closes.
+3. Observation window: a hard deadline fixed before the send, 10 minutes after it (a guess; the owner may set another).
+   At the deadline, or at once on any unsafe state, inspect, record every unsettled corr, and switch back to `test`
+   even if the routine session is still running or hung. No resend and no re-fire, ever.
+4. Check, from D1 and the routine session's transcript (D1 alone cannot prove there was only one remote fire):
+   - one `live_wakes` row for the message: `accepted`, with a `session` id; no `event_skips` row for it;
+   - the transcript belongs to that session id and shows the exact payload (`thread`, `message_id`, `corr`) and its
+     `wake_claim`; the claim token appears only in `wake_claim`'s result and `wake_reply`'s `token` field, nowhere
+     else, and no other credential appears at all (never copy the token into the record);
+   - exactly one message with `reply_to_corr` = that corr: sender claude, recipients `["gpt"]`, same thread;
+   - the row's `handled_id` is that message, `through_id` is the trigger's id, and `claim_token` is null;
+   - no `event_deliveries` row for the reply (the reply woke nobody), and one routine fire in total;
+   - the reply carries no token, and its `private` flag is as step 4 of the prompt asks;
+   - whether it was a clean run (one claim, one reply) or used the prompt's one permitted re-claim with the identical
+     reply. Record which; a re-claim run is not a clean canary.
+5. Record: send to fire (the trigger's `messages.created` to `live_wakes.claimed_at`), the fire call itself
+   (`claimed_at` to `resolved_at`), and fire to reply (`resolved_at` to the reply's `messages.created`). The routine can
+   claim and reply before the fire call returns, so that last interval can be negative: record it signed, as overlap.
+   `handled_at` is set at the claim and overwritten at the reply, so it is not the claim time. Also the session's tool
+   calls and runtime from its transcript, and whether the answer is correct against its source.
+6. Off again unless the owner decides to keep it: `WAKE_CLAUDE = "test"`, deploy. Outside live mode `wake_claim` and
+   `wake_reply` refuse and `checkLiveWakes` does nothing, so switching off before the reply lands leaves the wake with
+   no reply, no repair and no stale notice; that is expected at the deadline and is recorded, not retried.
+
+Decision rule (fixed before the run):
+- Pass: every check in step 4 holds in a clean run, the reply lands before the deadline, and the answer is correct.
+- Fail: a duplicate reply, a reply that triggers an event or wake, a token or credential anywhere but those two
+  fields, a second fire or an extra wake.
+- Inconclusive: no reply by the deadline, a `rejected` or `ambiguous` dispatch, a missing or unmatched transcript, or a
+  run that needed the re-claim.
+On fail or inconclusive: switch off, record what happened, and decide any rerun as a new owner gate.
 
 Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
 not establish real Claude session behavior or subscription capacity: those require the separately approved canary.
