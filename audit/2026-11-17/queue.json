@@ -67299,6 +67299,42 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K389",
+   "title": "P26g-2c: claim-roots experiment run() reads the landed research cards and counts shared-root claims",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26g",
+   "generated_at": "2026-12-20T03:34:34Z",
+   "code": {
+    "files": [
+     "experiments/claim_roots.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/research_job.py",
+     "store/query.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/claim_roots.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/claim_roots.py, keep PLAN and rule() unchanged. Replace the fixed-input run() with one that loads the landed research cards from the store (read-only, no secrets), counts claims per card, and counts claims whose provenance.roots has a root that a second source in the same card repeats. Return {claims, shared_root_claims} summed over cards, and add a test that run() on a small fixture of two cards with a shared root returns the expected counts and that rule() on those counts gives the verdict the 20% threshold implies.",
+   "refs": [
+    "queue P26g",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
