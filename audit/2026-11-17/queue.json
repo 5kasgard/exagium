@@ -67538,6 +67538,42 @@
      ]
     }
    ]
+  },
+  {
+   "id": "K390",
+   "title": "P26g-3a: claim-roots experiment gets a loader for the landed research-card format (no run() change)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26g",
+   "generated_at": "2026-12-20T05:06:16Z",
+   "code": {
+    "files": [
+     "experiments/claim_roots.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/research_job.py",
+     "store/query.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/claim_roots.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Do not change run() or rule(); they stay as they are, with the fixed input. Add load_cards(path) to experiments/claim_roots.py that reads research cards in the exact format worker/research_job.py writes them (find the card write code and the field names for claims and each claim's sources or provenance roots there; do not guess the schema). It returns a list of {claim_id, roots} per card, where roots are the source identifiers the card's claims cite. Return an empty list for a missing file. In experiments/test_experiments.py, add a test that writes a small fixture card in that same format to a temp directory, calls load_cards, and checks the claim count and the root ids. The test shows the loader reads the real format, and the existing experiment tests still pass.",
+   "refs": [
+    "queue P26g",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
