@@ -174,11 +174,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R179 | B3 |  | minor | medium | test | What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record? | Worker job (research): literature card for K389. Why: Published definitions of shared provenance roots and claim-counting methods will inform the fixture design, run() implementation, and interpretation of the 20% threshold for rule(). | queue K389; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -301,7 +299,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K389 | B3 |  | minor | medium | fix | P26g-2c: claim-roots experiment run() reads the landed research cards and counts shared-root claims | In experiments/claim_roots.py, keep PLAN and rule() unchanged. Replace the fixed-input run() with one that loads the landed research cards from the store (read-only, no secrets), counts claims per card, and counts claims whose provenance.roots has a root that a second source in the same card repeats. Return {claims, shared_root_claims} summed over cards, and add a test that run() on a small fixture of two cards with a shared root returns the expected counts and that rule() on those counts gives the verdict the 20% threshold implies. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines. | queue P26g; worker/split.py |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (10)
+## Escalated (a check failed; the next tier takes it) (11)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -315,6 +313,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K387 | B3 |  | minor | medium | test | Run experiment perf_xcheck (Q72) | Runs experiments/perf_xcheck.py once K386 lands; its own rule decides. | queue K386; experiments/README.md |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 | R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
+| R179 | B3 |  | minor | medium | test | What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record? | Worker job (research): literature card for K389. Why: Published definitions of shared provenance roots and claim-counting methods will inform the fixture design, run() implementation, and interpretation of the 20% threshold for rule(). | queue K389; queue P27 (generator) |
 
 ## Needs the owner (4)
 

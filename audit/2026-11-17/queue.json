@@ -67415,7 +67415,7 @@
    "id": "R179",
    "title": "What published approaches exist for counting claims and detecting when a provenance root is repeated by a second source within the same document or record?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K389",
    "generated_at": "2026-12-20T03:48:19Z",
@@ -67458,16 +67458,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/50577625530",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50577625530",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 6, reader_claims 4, script_dropped 1, script_kept 3, checker_kept 0"
+     ],
+     "worker": "worker-50577625530",
+     "at": "2026-12-20T03:56:22Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "ea9e2a2ef06d62ee",
-   "work_types_at": "2026-12-20T03:48:32Z",
-   "claimed_by": "worker-50577625530",
-   "claimed_at": "2026-12-20T03:50:33Z",
-   "lease_until": "2026-12-20T05:50:33Z"
+   "work_types_at": "2026-12-20T03:48:32Z"
   }
  ],
  "batches": [
