@@ -815,6 +815,33 @@ async function ownerNotice(env, key, text, fetchImpl = fetch) {
     if (won && env.DISCORD_WEBHOOK_URL) await hook(env.DISCORD_WEBHOOK_URL, { username: "forge-mail", content: text }, fetchImpl, env, "events");
   } catch { /* a notice never blocks */ }
 }
+export async function recoverEvents(env, fetchImpl = fetch) {
+  // live mode, from the cron (review finding 1 and 4):
+  // - a claim left at -1 for over 10 min (the Worker died between claim and send) is settled: to the reply if one went
+  //   out (its body starts with "[corr] "), else released so the task can answer;
+  // - mail skipped as 'pending' whose thread is no longer pending (the window expired, or it was answered without
+  //   covering it) gets one event: the latest such message per thread, at most 5 threads a run, usual guards apply.
+  if (!liveOn(env) || !eventsOn(env)) return 0;
+  await ensureSchema(env);
+  const stale = new Date(Date.now() - 10 * 60e3).toISOString();
+  for (const c of (await env.DB.prepare("SELECT corr, agent, thread FROM event_deliveries WHERE handled_id = -1 AND handled_at < ?").bind(stale).all()).results) {
+    const sent = await env.DB.prepare("SELECT id FROM messages WHERE thread = ? AND sender = ? AND substr(body, 1, ?) = ? ORDER BY id LIMIT 1")
+      .bind(c.thread, c.agent, c.corr.length + 3, `[${c.corr}] `).first();
+    await env.DB.prepare("UPDATE event_deliveries SET handled_id = ?, handled_at = ? WHERE corr = ? AND handled_id = -1").bind(sent ? sent.id : null, sent ? NOW() : null, c.corr).run();
+  }
+  const pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
+  const rows = (await env.DB.prepare(`SELECT k.thread, MAX(k.message_id) AS mid FROM event_skips k
+      WHERE k.reason = 'pending' AND NOT EXISTS (SELECT 1 FROM event_deliveries x WHERE x.message_id = k.message_id)
+        AND k.message_id > COALESCE((SELECT MAX(COALESCE(d.through_id, d.message_id)) FROM event_deliveries d WHERE d.thread = k.thread AND d.handled_id > 0), 0)
+        AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = k.thread AND d.claimed_at > ? AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))
+      GROUP BY k.thread LIMIT 5`).bind(pendSince).all()).results;
+  let n = 0;
+  for (const r of rows) {
+    const m = await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(r.mid).first();
+    if (m && list(env.EVENTS_SENDERS).includes(m.sender) && !m.private && m.gh_state !== "withheld") { await deliverLive(env, parse(m), fetchImpl); n++; }
+  }
+  return n;
+}
 export async function checkEventSubs(env, fetchImpl = fetch) {
   // live mode: an owner-visible signal when gpt's subscription has lapsed (the host did not renew it within 24 h).
   // No polling of ChatGPT and no re-subscribing: the owner re-arms it from the ChatGPT task.
@@ -837,11 +864,14 @@ async function eventReply(env, me, { corr, body, through, private: priv = false 
   const got = await env.DB.prepare("UPDATE event_deliveries SET handled_id = -1, handled_at = ? WHERE corr = ? AND agent = ? AND handled_id IS NULL RETURNING message_id").bind(NOW(), String(corr), me).first();
   if (!got) return { already_handled: true, reply_id: d.handled_id > 0 ? d.handled_id : null, detail: d.handled_id === -1 ? "another run is replying" : "replied before" };
   const src = await env.DB.prepare("SELECT sender FROM messages WHERE id = ?").bind(d.message_id).first();
-  const anyPriv = await env.DB.prepare("SELECT 1 FROM messages WHERE thread = ? AND private = 1 UNION SELECT 1 FROM threads WHERE id = ? AND private = 1").bind(d.thread, d.thread).first();
-  const upTo = Number.isInteger(through) && through >= d.message_id ? through : d.message_id;
+  // private if anything in the thread is private or was withheld from the mirror (review: a withheld message in a public
+  // thread is still read by the task, so its reply must not be mirrored)
+  const anyPriv = await env.DB.prepare("SELECT 1 FROM messages WHERE thread = ? AND (private = 1 OR gh_state = 'withheld') UNION SELECT 1 FROM threads WHERE id = ? AND private = 1").bind(d.thread, d.thread).first();
   let r;
   try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${String(body || "")}`, private: !!priv || !!anyPriv }, fetchImpl); }
   catch (e) { await env.DB.prepare("UPDATE event_deliveries SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run(); throw e; }
+  // without 'through', everything before the reply counts as covered (no duplicated work, review finding 2)
+  const upTo = Number.isInteger(through) && through >= d.message_id && through < r.id ? through : r.id - 1;
   await env.DB.prepare("UPDATE event_deliveries SET handled_id = ?, handled_at = ?, through_id = ? WHERE corr = ? AND agent = ?").bind(r.id, NOW(), upTo, String(corr), me).run();
   // recovery: sender mail skipped as 'pending' after what this reply covered gets one fresh event now (latest one only;
   // it covers the rest since the task reads the whole thread). The usual guards still apply and record any refusal.
@@ -1278,5 +1308,5 @@ export async function route(request, env, fetchImpl = fetch) {
 export default {
   fetch: (request, env) => route(request, env),
   scheduled: (event, env, ctx) => ctx.waitUntil(Promise.all([nudge(env), reconcileWakes(env).catch(() => 0), reconcileEvents(env).catch(() => 0),
-    checkEventSubs(env).catch(() => 0), checkAvatars(env).catch(() => 0)])),
+    checkEventSubs(env).catch(() => 0), recoverEvents(env).catch(() => 0), checkAvatars(env).catch(() => 0)])),
 };

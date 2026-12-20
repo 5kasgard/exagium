@@ -165,7 +165,10 @@ goes to the original sender only, in the same thread, prefixed with the corr, an
 If sending fails the claim is released (nothing went out); if it went out but the caller lost the answer, calling again
 returns the existing reply. "Answered" now means `event_reply` succeeded: an unrelated gpt message does not clear the
 pending rule. Mail skipped as `pending` after what the reply covered (`through`) gets one fresh event at once (the latest
-such message; the task reads the whole thread), under the usual guards.
+such message; the task reads the whole thread), under the usual guards. Without `through`, everything before the reply counts as covered. The reply
+is private if any message in the thread is private or was withheld from the mirror. The cron also recovers skipped mail
+once a thread's pending window expires (the latest such message per thread, at most 5 threads a run), and settles claims
+left half-done for over 10 minutes: to the reply if one went out, otherwise released.
 
 **Owner notices** (Discord, once per key): the daily cap was reached (once a day), and in live mode the cron reports
 when gpt has no live subscription (once per lapse). Nothing is re-subscribed or retried.

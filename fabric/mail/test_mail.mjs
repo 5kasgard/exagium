@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { checkEventSubs, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
+import { checkEventSubs, recoverEvents, route, sha256, withheld, overlap, hostAgent, nudge, wake, reconcileWakes, PONG, signWebhook, deliverEvents, reconcileEvents, EPONG, callbackCheck, iconCandidates, discoverIcon, checkAvatars, mcp, rpcLog } from "./worker.js";
 
 const here = new URL(".", import.meta.url);
 function d1() {
@@ -1411,6 +1411,48 @@ await test("events live mode: a lapsed gpt subscription gives the owner one noti
   assert.equal(await checkEventSubs(e, f), 1); assert.equal(await checkEventSubs(e, f), 1);
   assert.equal(posts.filter((u) => u.startsWith("https://discord.example")).length, 1);    // one notice per lapse
   assert.ok(posts.every((u) => !u.startsWith("https://chatgpt.example")));                // no re-subscribe, no callback traffic
+});
+
+await test("events live mode: second review fixes (withheld makes replies private, no-through covers all, cron recovery and stale claims)", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "50", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "100" });
+  h = chatgpt(e);
+  const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
+    return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const corrOf = (m) => evRow(e, m.id).corr;
+  // a withheld message in a public thread makes the reply private
+  const w = await h.send(cc, { to: ["gpt"], subject: "w", body: "x" });
+  await h.send(cc, { thread: w.thread, to: ["owner"], body: "token ghp_" + "a".repeat(36) });
+  assert.equal((await tool("event_reply", { corr: corrOf(w), body: "ok" })).private, true);
+  // without 'through', the reply covers everything before it: no recovery of mail it already read
+  const a1 = await h.send(cc, { to: ["gpt"], subject: "a", body: "x" });
+  await h.send(cc, { thread: a1.thread, to: ["gpt"], body: "skipped while pending" });
+  const n0 = h.calls.length;
+  const ra = await tool("event_reply", { corr: corrOf(a1), body: "covered both" });
+  assert.equal(ra.recovered, null); assert.equal(h.calls.length, n0);
+  assert.equal(await recoverEvents(e, h.f), 0);                                            // the cron agrees: nothing to recover
+  // answered with a plain send instead of event_reply: after the window the cron recovers the skipped mail once
+  const b1 = await h.send(cc, { to: ["gpt"], subject: "b", body: "x" });
+  const b2 = await h.send(cc, { thread: b1.thread, to: ["gpt"], body: "y" });
+  await h.send(gp, { thread: b1.thread, to: ["claude"], body: "plain reply" });
+  const n1 = h.calls.length;
+  assert.equal(await recoverEvents(e, h.f), 0);                                            // still inside the window
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(b1.id);
+  assert.equal(await recoverEvents(e, h.f), 1); assert.equal(h.calls.length, n1 + 1); assert.equal(evRow(e, b2.id).status, "delivered");
+  assert.equal(await recoverEvents(e, h.f), 0);                                            // once only
+  // a claim left at -1 (the Worker died): released after 10 min if no reply went out, settled to the reply if one did
+  const k = corrOf(b2);
+  e.DB.raw.prepare("UPDATE event_deliveries SET handled_id = -1, handled_at = '2000-01-01T00:00:00.000Z' WHERE corr = ?").run(k);
+  assert.equal((await tool("event_reply", { corr: k, body: "z" })).already_handled, true);
+  await recoverEvents(e, h.f);
+  assert.equal(evRow(e, b2.id).handled_id, null);
+  const ok = await tool("event_reply", { corr: k, body: "now" }); assert.ok(ok.reply_id);
+  e.DB.raw.prepare("UPDATE event_deliveries SET handled_id = -1, handled_at = '2000-01-01T00:00:00.000Z' WHERE corr = ?").run(k);
+  await recoverEvents(e, h.f);
+  assert.equal(evRow(e, b2.id).handled_id, ok.reply_id);                                  // a reply did go out: no second chance
+  e.GPT_EVENTS = "test"; assert.equal(await recoverEvents(e, h.f), 0);                     // off outside live mode
 });
 
 console.log(`${n} tests passed`);
