@@ -67713,7 +67713,7 @@
    "id": "K391",
    "title": "Writer-clustered verdict experiment skeleton (writer-id presence check only)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-20T11:50:23Z",
@@ -67754,6 +67754,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-20T12:01:54Z",
+     "worker": "drain-script-run50622297924",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.279; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -67761,7 +67769,7 @@
    "id": "K392",
    "title": "Run experiment writer_cluster_verdicts (Q81)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-20T11:50:23Z",
@@ -67792,6 +67800,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-20T12:01:54Z",
+     "worker": "drain-script-run50622297924",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.279; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
