@@ -278,10 +278,13 @@ Steps
    - the row's `handled_id` is that message and `claim_token` is null;
    - no `event_deliveries` row for the reply (the reply woke nobody), and one routine fire in total;
    - the reply carries no token, and its `private` flag is as step 4 of the prompt asks.
-4. Record: send to fire, fire to reply (from `claimed_at`, `resolved_at`, `handled_at`); the routine session's tool
+4. Record: send to fire (the trigger's `messages.created` to `live_wakes.claimed_at`), the fire call itself
+   (`claimed_at` to `resolved_at`), fire to reply (`resolved_at` to the reply's `messages.created`; `handled_at` is
+   first set at the claim and then overwritten at the reply, so it is not the claim time); the routine session's tool
    calls and runtime from its transcript; whether the answer is correct against its source.
-5. Off again unless the owner decides to keep it: `WAKE_CLAUDE = "test"`, deploy. A wake still open then gets only
-   the stale notice; nothing is retried.
+5. Off again unless the owner decides to keep it: `WAKE_CLAUDE = "test"`, deploy. Switch off only after the reply is
+   recorded (or the session has ended): outside live mode `wake_claim` and `wake_reply` refuse, and `checkLiveWakes`
+   does nothing, so an open wake gets no reply, no repair and no stale notice. Nothing is retried either way.
 
 Decision rule (fixed before the run): pass only if every check in step 3 holds and the answer is correct. Any
 duplicate reply, a reply that triggers an event or wake, a token in a body, or a second fire is a fail: switch off
