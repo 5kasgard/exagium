@@ -67543,7 +67543,7 @@
    "id": "K390",
    "title": "P26g-3a: claim-roots experiment gets a loader for the landed research-card format (no run() change)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26g",
    "generated_at": "2026-12-20T05:06:16Z",
@@ -67573,7 +67573,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-20T05:06:18Z",
+     "worker": "generator-run50584002931",
+     "result": "decision model p=0.906; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
