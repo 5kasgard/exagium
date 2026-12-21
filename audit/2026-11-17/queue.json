@@ -67815,7 +67815,7 @@
    "id": "K393",
    "title": "Measure store/build.py skipped inputs by source, as a recorded experiment",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-21T07:04:19Z",
@@ -67920,6 +67920,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-21T10:34:04Z",
+     "worker": "drain-script-run50781223218",
+     "result": "closed by rule: failed sub-item of P44 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -67933,7 +67941,7 @@
    "id": "K394",
    "title": "Run experiment skipped_by_source (P44)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-21T07:04:19Z",
@@ -67964,6 +67972,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-21T10:34:04Z",
+     "worker": "drain-script-run50781223218",
+     "result": "closed by rule: waited on K393 (directly or through a sibling), a failed sub-item of P44 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
