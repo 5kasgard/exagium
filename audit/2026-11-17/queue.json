@@ -67957,7 +67957,7 @@
    "id": "R180",
    "title": "What metadata do content-addressed build stores record for skipped or cached inputs, and how is source attribution typically represented?",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "generated_from": "K393",
    "generated_at": "2026-12-21T07:19:47Z",
@@ -68000,16 +68000,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/688",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50750654090",
+     "edits": 1,
+     "why": [
+      "claims from text anyone can write (forum): merged only by a person"
+     ],
+     "worker": "worker-50750654090",
+     "at": "2026-12-21T07:27:02Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "00cac33f1498fb78",
-   "work_types_at": "2026-12-21T07:20:01Z",
-   "claimed_by": "worker-50750654090",
-   "claimed_at": "2026-12-21T07:23:14Z",
-   "lease_until": "2026-12-21T09:23:14Z"
+   "work_types_at": "2026-12-21T07:20:01Z"
   }
  ],
  "batches": [
