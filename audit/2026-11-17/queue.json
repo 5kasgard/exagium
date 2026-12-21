@@ -67942,6 +67942,38 @@
    },
    "work_types_key": "49645c1164e5d143",
    "work_types_at": "2026-12-21T07:04:30Z"
+  },
+  {
+   "id": "R180",
+   "title": "What metadata do content-addressed build stores record for skipped or cached inputs, and how is source attribution typically represented?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K393",
+   "generated_at": "2026-12-21T07:19:47Z",
+   "research": {
+    "question": "What metadata do content-addressed build stores record for skipped or cached inputs, and how is source attribution typically represented?",
+    "queries": [
+     "content addressable build store skipped inputs source metadata",
+     "build cache provenance skipped input attribution",
+     "Nix Guix store build skipped inputs reporting",
+     "content-addressed storage build system cache hit source tracking"
+    ]
+   },
+   "touches": [
+    "research/cards/R180.md"
+   ],
+   "refs": [
+    "queue K393",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K393. Why: It identifies established fields and conventions for recording skipped inputs by source so the experiment's PLAN, output schema, and rule validation match published practice.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
