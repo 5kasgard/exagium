@@ -67947,7 +67947,7 @@
    "id": "R180",
    "title": "What metadata do content-addressed build stores record for skipped or cached inputs, and how is source attribution typically represented?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K393",
    "generated_at": "2026-12-21T07:19:47Z",
@@ -67973,7 +67973,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-21T07:19:50Z",
+     "worker": "generator-run50750048269",
+     "result": "decision model p=0.529; controls 0.979/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
