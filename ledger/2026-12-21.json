@@ -124,6 +124,7 @@
    "classify-50924144404": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "classify-50926120126": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "classify-50928050933": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "digest-50928335173": "4b4b5ff9752e10cfc229d571601091ae218375968d39f3315b0f438d049ed8a8",
    "gen-50698610703": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "gen-50699878881": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "gen-50701127624": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -709,13 +710,17 @@
  },
  "cloudflare": {
   "by_dept": {
+   "digest": {
+    "calls": 1,
+    "neurons": 148.849
+   },
    "worker": {
     "calls": 1,
     "neurons": 94.845
    }
   },
-  "calls": 1,
-  "neurons": 94.84528350830078,
+  "calls": 2,
+  "neurons": 243.69477081298828,
   "neurons_reserved": 600,
   "pending": {},
   "pending_calls": {},
@@ -723,7 +728,7 @@
   "runs": [
    "worker-50750654090"
   ],
-  "tokens": 1830
+  "tokens": 5459
  },
  "groq": {
   "by_dept": {
