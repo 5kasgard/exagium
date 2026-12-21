@@ -67863,7 +67863,7 @@
    "id": "K394",
    "title": "Run experiment skipped_by_source (P44)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-21T07:04:19Z",
@@ -67885,7 +67885,17 @@
    "blocked_by": [
     "K393"
    ],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-21T07:04:23Z",
+     "worker": "generator-run50747891037",
+     "result": "decision model p=0.982; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
