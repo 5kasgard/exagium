@@ -67815,7 +67815,7 @@
    "id": "K393",
    "title": "Measure store/build.py skipped inputs by source, as a recorded experiment",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-21T07:04:19Z",
@@ -67847,7 +67847,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-21T07:04:21Z",
+     "worker": "generator-run50747891037",
+     "result": "decision model p=0.982; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K394",

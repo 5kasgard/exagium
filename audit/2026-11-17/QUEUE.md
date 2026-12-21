@@ -105,22 +105,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K393 | B9 | experiments/skipped_by_source.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K393 | B9 | experiments/skipped_by_source.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K393 | B9 | experiments/skipped_by_source.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K393 | B9 | experiments/skipped_by_source.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -158,6 +162,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q99 | - | S1-07 | B3 | worker/tier.py |
 | Q101 | - | S1-07 | B3 | worker/test_worker.py |
 | Q101 | - | K369 | B3 | worker/test_worker.py |
+| P45 | B3 | K393 | B9 | experiments/test_experiments.py |
+| K265 | B3 | K393 | B9 | experiments/test_experiments.py |
+| K383 | B3 | K393 | B9 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -174,9 +181,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K393 | B9 | 1 | minor | high | fix | Measure store/build.py skipped inputs by source, as a recorded experiment | Create experiments/skipped_by_source.py with PLAN (in words): run the store build on the repo's current ledger and results, and record how many inputs it skipped, per source, with the largest source first. Define PLAN, run() and rule() in the file's first commit. run() calls the skipped-by-source reporting that K187 added in store/build.py (read that file for the function name and whether it takes an output directory; if it writes, point it at a temporary directory) and returns a JSON-able dict {'by_source': {source: count}, 'total_skipped': int, 'sources': int}. rule(result) returns 'holds' if by_source is a non-empty dict of non-negative ints whose sum equals total_skipped, with a 'why' naming the largest source and its count; 'invalid' if the build raised or the dict is empty; 'fails' otherwise. Add a test in experiments/test_experiments.py that loads the file and checks rule() returns 'invalid' for an empty result and 'holds' for a small hand-made valid result. Do not edit store/build.py: ingesting the skipped per-item proposals changes store/build.py, which only a person merges, so that step stays open for the owner. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue P44; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -322,11 +331,10 @@ No open item has a job a worker can claim.
 | K369 | B3 |  | minor | medium | fix | Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality | In worker/grade_canary3.py ok(item, before, after, result), replace the exact full-line string equality with a check that the line still contains the key tokens of the cap sentence (case-insensitive substring match), so that a reworded line carrying the same tokens is graded the same as the original. Keep the pass/fail outcome for lines that lost a key token. Add a test in worker/test_worker.py that feeds ok() a line with the same key tokens but different surrounding wording and expects a pass, and a line missing a key token and expects a fail. The pass case fails on the current code and passes after the change. Run python3 -m unittest worker/test_worker.py. REDO NOTE (claude shift 2026-12-19, PR #635 closed): E2's key tokens are 'daily', 'cap', 'nim' AND the whole number 400 (match \b400\b on the lowered line); a line with another number must fail. Add test_other_number_fails: '2. The daily cap for the NIM pool is 200 calls.' -> False, alongside the reworded-line pass and the missing-'cap' fail. | queue G20; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K393 | B9 | 1 | minor | high | fix | Measure store/build.py skipped inputs by source, as a recorded experiment | Create experiments/skipped_by_source.py with PLAN (in words): run the store build on the repo's current ledger and results, and record how many inputs it skipped, per source, with the largest source first. Define PLAN, run() and rule() in the file's first commit. run() calls the skipped-by-source reporting that K187 added in store/build.py (read that file for the function name and whether it takes an output directory; if it writes, point it at a temporary directory) and returns a JSON-able dict {'by_source': {source: count}, 'total_skipped': int, 'sources': int}. rule(result) returns 'holds' if by_source is a non-empty dict of non-negative ints whose sum equals total_skipped, with a 'why' naming the largest source and its count; 'invalid' if the build raised or the dict is empty; 'fails' otherwise. Add a test in experiments/test_experiments.py that loads the file and checks rule() returns 'invalid' for an empty result and 'holds' for a small hand-made valid result. Do not edit store/build.py: ingesting the skipped per-item proposals changes store/build.py, which only a person merges, so that step stays open for the owner. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue P44; worker/split.py |
 | K394 | B9 |  | minor | high | test | Run experiment skipped_by_source (P44) | Runs experiments/skipped_by_source.py once K393 lands; its own rule decides. (blocked by K393) | queue K393; experiments/README.md |
 
 ## Parked (63)
