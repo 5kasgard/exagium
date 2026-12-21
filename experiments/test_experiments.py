@@ -1991,5 +1991,14 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestSkippedBySource(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import run_one as R
+        m, _ = R.load("skipped_by_source")
+        self.assertEqual(m.rule({"by_source": {}, "total_skipped": 0, "sources": 0})["verdict"], "invalid")
+        good = {"by_source": {"runner": 2, "proposals": 1}, "total_skipped": 3, "sources": 2}
+        self.assertEqual(m.rule(good)["verdict"], "holds")
+
+
 if __name__ == "__main__":
     unittest.main()
