@@ -67815,7 +67815,7 @@
    "id": "K393",
    "title": "Measure store/build.py skipped inputs by source, as a recorded experiment",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-21T07:04:19Z",
@@ -67912,6 +67912,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-21T10:23:34Z",
+     "worker": "tier-claude-haiku-5-5-run50779529290",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
