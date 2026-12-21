@@ -67815,7 +67815,7 @@
    "id": "K393",
    "title": "Measure store/build.py skipped inputs by source, as a recorded experiment",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P44",
    "generated_at": "2026-12-21T07:04:19Z",
@@ -67864,6 +67864,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/687",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/50748128715",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-50748128715",
+     "at": "2026-12-21T07:18:02Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -67872,10 +67889,7 @@
     "code_change": 0.284
    },
    "work_types_key": "5412ef3107ed5beb",
-   "work_types_at": "2026-12-21T07:04:30Z",
-   "claimed_by": "worker-50748128715",
-   "claimed_at": "2026-12-21T07:05:15Z",
-   "lease_until": "2026-12-21T09:05:15Z"
+   "work_types_at": "2026-12-21T07:04:30Z"
   },
   {
    "id": "K394",
