@@ -65078,7 +65078,7 @@
    "id": "K369",
    "title": "Canary 3: ok() checks key tokens of the cap sentence, not exact full-line equality",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "G20",
    "generated_at": "2026-12-18T18:20:21Z",
@@ -65188,6 +65188,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-22T17:35:11Z",
+     "worker": "claude-shift-session_01DdaGfzN3p7bFq8sxiRLTDi",
+     "result": "claude shift 2026-12-22: PR #661 is the redo the 12-19 shift asked for: E2 checks daily/cap/nim case-insensitively and \\b400\\b, with tests for a reworded pass, a lost token and another number (200) failing; worker/test_worker.py 297 passed on main+PR; unit green (50519388013). Merged 4f0b5afb7; not a guard path.",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
