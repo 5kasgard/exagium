@@ -1,4 +1,5 @@
-import os, sys, unittest
+import datetime as dt, os, subprocess, sys, unittest
+from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aim as A  # noqa: E402
 import backlog as B  # noqa: E402
@@ -17,8 +18,18 @@ class Lanes(unittest.TestCase):
             if st == "done":
                 continue
             L = B.lanes({"items": [item("A", st, next="owner-only: repo-settings" if st == "waiting on the owner" else "x",
-                                        runs=[{"at": "2026-11-24T00:00:00Z", "outcome": "park", "result": "superseded"}])]})
-            self.assertNotEqual(L["A"]["lane"], "orphan", st)
+                                        runs=[{"at": "2026-11-24T00:00:00Z", "outcome": "park", "result": "superseded"}],
+                                        **({"code": {"files": ["x"]}} if st == "escalated" else {}))]})
+            self.assertNotIn("unknown", L["A"]["why"], st)
+            if st != "review":   # review after 'park' cannot happen; EveryWaitingStateHasAnExit walks the outcomes that can
+                self.assertNotEqual(L["A"]["lane"], "orphan", st)
+
+    def test_a_goal_the_splitter_still_cuts_is_a_live_blocker(self):
+        """K265 waits on K260, which is parked for a smaller split: the splitter can still achieve K260."""
+        resplit = [{"at": "2026-12-16T00:00:00Z", "worker": "tier-x", "outcome": "resplit", "result": "parked for a smaller split"}]
+        L = B.lanes({"items": [item("G", "parked", runs=resplit), item("A", "open", blocked_by=["G"]),
+                               item("S", "parked", runs=resplit, split_from="G"), item("B", "open", blocked_by=["S"])]})
+        self.assertEqual((L["A"]["lane"], L["B"]["lane"]), ("blocked", "orphan"))
 
     def test_orphans(self):
         q = {"items": [item("A", "waiting on the owner", next="unsure what to do"),
@@ -57,6 +68,38 @@ class Lanes(unittest.TestCase):
         self.assertTrue(L["A"]["stale"])            # 11 days in the claude lane, limit 7
         self.assertFalse(L["B"]["stale"])           # undated: counted apart in the report, not called fresh or stale
         self.assertIsNone(L["B"]["age_days"])
+
+
+class EveryWaitingStateHasAnExit(unittest.TestCase):
+    """2026-12-22: of 15 items in review or escalated, no automated part selected any, and the lanes called them all "review:
+    the tier, then the Claude shift". This walks every outcome a machine can write that ends in one of those two states, for
+    each kind of item, and asks the parts themselves who takes it."""
+    KINDS = {"code": {"code": {"files": ["worker/x.py"]}}, "research": {"research": {"question": "Q?", "queries": ["a"]}},
+             "doc": {"targets": [{"path": "README.md"}]}, "experiment": {"experiment": {"name": "x1"}, "split_from": "P"}}
+    WRITES = {"code": ("pr", "pr_not_created", "guard_blocked", "failed", "lease_expired"),
+              "research": ("pr", "pr_not_created", "unchanged", "no_claims", "failed", "lease_expired"),
+              "doc": ("pr", "pr_not_created", "unchanged", "guard_blocked", "failed", "lease_expired"),
+              "experiment": ("invalid", "lost")}
+    # No way out yet, on purpose, and shown as orphans: none of these is on record up to 2026-12-22 (queue.json) except two doc
+    # items refused on 2026-11-25, and no doc item has been filed since
+    NONE_YET = {("code", "pr_not_created"), ("research", "pr_not_created"), ("research", "unchanged"), ("doc", "pr_not_created"),
+                ("doc", "unchanged"), ("doc", "guard_blocked"), ("doc", "failed"), ("doc", "lease_expired")}
+
+    def test_walk(self):
+        now = dt.datetime(2026, 12, 22, tzinfo=dt.timezone.utc)
+        known = set(T.WORKER) - {"merged", "budget", "retry"} | {o for f, o in T.TABLE if f == "scheduled" and T.TABLE[f, o] in ("escalated", "open")}
+        self.assertLessEqual(known - {o for w in self.WRITES.values() for o in w}, {"decide_open"}, "a new outcome: say here which kind writes it")
+        dead = set()
+        for kind, outs in self.WRITES.items():
+            for out in outs:
+                st = T.next_status("scheduled" if kind == "experiment" else "in progress", out, T.MAX_FAILURES)
+                self.assertIn(st, ("review", "escalated"), (kind, out))
+                i = item("A", st, runs=[{"at": "2026-12-20T00:00:00Z", "worker": "experiment-run1" if kind == "experiment" else "worker-1",
+                                         "outcome": out, "result": "x", "where": "https://github.com/o/r/pull/7"}], **self.KINDS[kind])
+                L = B.lanes({"items": [item("P", "open"), i]}, now)["A"]
+                if L["lane"] == "orphan":
+                    dead.add((kind, out))
+        self.assertEqual(dead, self.NONE_YET)
 
 
 class Wake(unittest.TestCase):
@@ -247,6 +290,129 @@ class Drain(unittest.TestCase):
     def test_closes_go_through_the_table(self):
         import transitions as T
         self.assertEqual(T.next_status("parked", "decide_done"), "done")
+
+    NOW = dt.datetime(2026, 12, 22, 14, tzinfo=dt.timezone.utc)
+    GOAL = {"id": "P1", "status": "open", "title": "goal", "next": "x", "runs": []}
+
+    def run_item(self, id, st="escalated", out="invalid", who="experiment-run5", split_from="P1", at="2026-12-19T00:00:00Z",
+                 text="experiment x1: invalid: not implemented", more=(), **k):
+        return dict({"id": id, "status": st, "title": id, "next": "x", "experiment": {"name": "x1"}, "split_from": split_from,
+                     "runs": [*more, {"at": at, "worker": who, "outcome": out, "result": text}]}, **k)
+
+    def moves(self, items, state="same", now=None):
+        import drain as D
+        groups = D.plan_runs({"items": items}, state if callable(state) else (lambda i: state), now or self.NOW)
+        for g in groups:
+            for m in g:
+                T.next_status(m[1], m[2])   # raises if the table does not have it
+        return {m[0]: m[1:] for g in groups for m in g}
+
+    def test_a_run_without_a_verdict_is_run_again_or_closed(self):
+        """2026-12-22: 7 such runs had waited 3 to 12 days and kept five goals from being cut again."""
+        R = self.run_item
+        items = [self.GOAL, R("CHG"), R("SAME"), R("GONE"), R("UNK"), R("TOP", split_from=None), R("MAN", who="claude-shift"),
+                 R("NOTED", more=()), R("HELD"), R("USER", st="in progress", blocked_by=["HELD"]), R("PAIR"), R("NEXT", st="open", blocked_by=["PAIR"])]
+        items[7]["runs"].append({"at": "2026-12-20T00:00:00Z", "worker": "claude-chat", "outcome": "note", "result": "see P1"})   # a note moves nothing
+        moves = self.moves(items, lambda i: {"CHG": "changed", "UNK": None, "GONE": "missing"}.get(i["id"], "same"))
+        self.assertEqual(set(moves), {"CHG", "SAME", "GONE", "NOTED", "PAIR", "NEXT"})
+        self.assertEqual(moves["CHG"][:2], ("escalated", "redo"))
+        self.assertEqual(moves["SAME"][:2], ("escalated", "decide_done"))
+        self.assertIn("failed sub-item of P1 (parent live); last: experiment x1: invalid: not implemented", moves["SAME"][2])
+        self.assertEqual(moves["NEXT"][:2], ("open", "decide_done"))
+
+    def test_a_lost_run_gets_one_more_try_a_day_later(self):
+        """Review 2026-12-22: two failed starts escalate a run that never ran; that says nothing about the experiment."""
+        lost = dict(out="lost", who="expiry", text="no experiment result within 8 h")
+        self.assertEqual(self.moves([self.GOAL, self.run_item("L", at="2026-12-22T13:00:00Z", **lost)]), {})        # an hour ago: not yet
+        self.assertEqual(self.moves([self.GOAL, self.run_item("L", **lost)])["L"][:2], ("escalated", "redo"))
+        self.assertEqual(self.moves([self.run_item("L", split_from=None, **lost)])["L"][:2], ("escalated", "redo"))  # also with no goal
+        again = [{"at": "2026-12-17T00:00:00Z", "worker": "drain-script-run1", "outcome": "redo", "result": "run again once"}]
+        self.assertEqual(self.moves([self.GOAL, self.run_item("L", more=again, **lost)])["L"][:2], ("escalated", "decide_done"))   # lost again
+
+    def test_a_late_verdict_settles_its_run(self):
+        import drain as D, provenance, split
+        late = lambda v: self.run_item("V", out="late_result", text=f"late, after the item left scheduled: experiment x1: {v}: 3 of 4 (u)")
+        for v in ("holds", "fails"):
+            self.assertIn("own verdict", self.moves([self.GOAL, late(v)], "changed")["V"][2])
+        self.assertIn("failed sub-item", self.moves([self.GOAL, late("invalid")])["V"][2])
+        q = {"items": [self.GOAL, late("holds")]}
+        with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", return_value=q), mock.patch.object(D.Q, "save"), \
+                mock.patch.object(D.Q, "commit_push", return_value=True):
+            D.apply("wt", D.plan_runs(q, lambda i: "same", self.NOW))
+        self.assertEqual((q["items"][1]["status"], provenance.classify_closure(q["items"][1])), ("done", "verified"))   # a result, not a clean-up
+
+    def test_a_run_whose_goal_is_done_is_closed_not_started_again(self):
+        """Review 2026-12-22: redo sent it to open, where the dispatcher refuses a closed goal's run: stuck for good."""
+        done = dict(self.GOAL, status="done")
+        self.assertIn("parent done", self.moves([done, self.run_item("A")], "changed")["A"][2])
+        code = {"id": "C1", "status": "done", "title": "c", "next": "x", "split_from": "P1", "runs": [{"at": "2026-12-09T00:00:00Z", "result": "PR merged"}]}
+        openrun = self.run_item("R1", st="open", out="accept", who="generator-gate", blocked_by=["C1"])
+        self.assertIn("its goal P1 is done", self.moves([done, code, openrun], "same")["R1"][2])
+        L = B.lanes({"items": [done, code, dict(openrun, experiment={"name": "queue_drift"})]}, self.NOW)
+        self.assertEqual((L["R1"]["lane"], L["R1"]["why"]), ("review", "drain: its goal P1 is done"))
+        L = B.lanes({"items": [dict(done, status="parked"), code, dict(openrun, experiment={"name": "queue_drift"})]}, self.NOW)
+        self.assertEqual(L["R1"]["lane"], "orphan")   # a parked goal may be reopened: nothing closes its run
+
+    def test_a_run_whose_file_never_landed_is_closed_after_a_day(self):
+        """K196: its code item was superseded by another PR on 2026-12-09, so its file never existed; it kept P34 busy."""
+        def q(at, st="done", who="generator-gate", **k):
+            return [self.GOAL, {"id": "C0", "status": "done", "title": "c", "next": "x", "split_from": "P1", "runs": [{"at": "2026-12-01T00:00:00Z", "result": "first"}]},
+                    {"id": "C1", "status": st, "title": "c", "next": "x", "split_from": "P1", "runs": [{"at": at, "result": "Superseded by PR #438"}]},
+                    self.run_item("R1", **{**dict(st="open", out="accept", who=who, blocked_by=["C0", "C1"]), **k})]
+        old = "2026-12-09T00:00:00Z"
+        got = self.moves(q(old), "missing")
+        self.assertEqual({k: v[:2] for k, v in got.items()}, {"R1": ("open", "decide_done")})
+        self.assertIn("Superseded by PR #438", got["R1"][2])
+        self.assertEqual(self.moves(q("2026-12-22T13:00:00Z"), "missing"), {})   # one landed an hour ago: this checkout of main may not have it yet
+        self.assertEqual(self.moves(q(old, "open"), "missing"), {})              # its code is still to be written
+        self.assertEqual(self.moves(q(old, blocked_by=[]), "missing"), {})       # filed by hand before its file exists: nobody has closed anything
+        self.assertEqual(self.moves(q(old, who="owner", out="decide_open"), "missing"), {})   # a person reopened it: theirs to settle
+        for state in ("same", "changed", None):
+            self.assertEqual(self.moves(q(old), state), {})   # the file is there: the dispatcher starts it
+
+    def test_code_state_asks_github_for_both_files_since_the_start(self):
+        import drain as D
+        start = [{"at": "2026-12-18T23:00:00Z", "worker": "experiment-dispatch", "outcome": "dispatch", "result": "started"}]
+        it, calls = self.run_item("R1", more=start), []
+        def gh(answers, rc=0):
+            def f(cmd, **k):
+                calls.append(cmd)
+                return subprocess.CompletedProcess(cmd, rc, stdout=answers.pop(0) if answers else "", stderr="")
+            return f
+        with mock.patch.object(D.os.path, "isfile", return_value=True):
+            for answers, rc, want in ((["0", "0"], 0, "same"), (["1"], 0, "changed"), (["0", "1"], 0, "changed"), ([], 0, None), (["oops"], 0, None), (["0", "0"], 1, None)):
+                with mock.patch.object(D.subprocess, "run", gh(answers, rc)):
+                    self.assertEqual(D.code_state(it, "o/r"), want)
+            for want in ("path=experiments/x1.py", "since=2026-12-18T23:00:00Z", "sha=main", "repos/o/r/commits"):   # a fix can land while the run is going
+                self.assertIn(want, calls[0])
+            self.assertIn("path=experiments/run_one.py", calls[1])
+            self.assertIsNone(D.code_state(self.run_item("R1", experiment={"name": "../x"}), "o/r"))
+        self.assertEqual(D.code_state(self.run_item("R1", experiment={"name": "no_such_experiment"}), "o/r"), "missing")
+
+    def test_a_group_moves_whole_or_not_at_all(self):
+        import drain as D
+        q = {"items": [self.run_item("R1"), self.run_item("R2"), self.run_item("R3", st="scheduled"), self.run_item("W", st="open")]}
+        groups = [[("R1", "escalated", "redo", "again")], [("R2", "escalated", "decide_done", "closed by rule: x")],
+                  [("R3", "escalated", "decide_done", "closed by rule: x"), ("W", "open", "decide_done", "closed by rule: waited on R3")]]
+        with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", return_value=q), mock.patch.object(D.Q, "save"), \
+                mock.patch.object(D.Q, "commit_push", return_value=True):
+            self.assertEqual(D.apply("wt", groups), 2)
+        self.assertEqual([i["status"] for i in q["items"]], ["open", "done", "scheduled", "open"])
+        self.assertTrue(q["items"][1]["runs"][-1]["worker"].startswith("drain-script"))   # split.outcome_line reads this as "failed, closed"
+
+    def test_main_applies_both_plans(self):
+        import contextlib, io
+        import drain as D
+        tier = {"at": "2026-12-19T00:00:00Z", "worker": "tier-x", "outcome": "resplit", "result": "parked for a smaller split"}
+        def q():
+            it = lambda id, st, runs=(), **k: dict({"id": id, "status": st, "title": id, "next": "x", "runs": list(runs)}, **k)
+            return {"items": [dict(self.GOAL), it("K1", "parked", [tier], split_from="P1"), it("K2", "open", blocked_by=["K1"], split_from="P1"), self.run_item("R1")]}
+        for args, start, want in (([], q(), ["open", "parked", "open", "escalated"]), (["--apply"], q(), ["open", "done", "done", "done"]),
+                                  (["--apply"], {"items": [dict(self.GOAL), self.run_item("R1")]}, ["open", "done"])):
+            with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", return_value=start), mock.patch.object(D.Q, "save"), \
+                    mock.patch.object(D.Q, "commit_push", return_value=True), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(D.main(["wt", *args], state=lambda i: "same"), 0)
+            self.assertEqual([i["status"] for i in start["items"]], want)
 
     def test_runs_isolated_with_nothing_to_close(self):
         """Run as CI does (python3 -I, which implies -P): it must import its siblings and, with nothing to close, write nothing."""

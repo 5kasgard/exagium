@@ -8,6 +8,7 @@ import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import queue_ops as Q  # noqa: E402
+import split as S  # noqa: E402
 
 
 def _actor():
@@ -40,9 +41,11 @@ def gpu_cost_record(gpu, startup_s, run_s):
 
 def moot(q, i):
     """The parent this experiment was split from is already closed: its run has nothing left to decide. K120 ran 4 minutes
-    after its parent K101 was decided by exact computation and went invalid on a stub (run 46845766478, 2026-12-02)."""
+    after its parent K101 was decided by exact computation and went invalid on a stub (run 46845766478, 2026-12-02).
+    A parked parent that the splitter still cuts (split.failed_leaf) is not closed: K377 was refused here because K260 is
+    parked, while K260 could not be cut again because K377 was open (from 2026-12-19: each waited for the other)."""
     p = next((x for x in q["items"] if x["id"] == i.get("split_from")), None)
-    return p is not None and p.get("status") in CLOSED
+    return p is not None and p.get("status") in CLOSED and not S.failed_leaf(p)
 
 
 def gpu_qualifies(cpu_minutes, run_cap_minutes, numeric_share):

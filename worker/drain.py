@@ -12,14 +12,27 @@ Settled (closed with decide_done through the transition table, actor "drain-scri
   against 18% without (25/137), so the reason is the useful part, not another copy of the item;
 - a proposal the generator's own gate rejected.
 
+Experiment runs without a verdict (2026-12-22). "invalid" moved a run to escalated, and nothing ever took it from there:
+of 11 such runs a person moved 4 (median 14 h); 7 sat for 3 to 12 days, and an escalated sub-item keeps its goal busy, so
+the splitter could not cut P42, Q99, P20e, Q69 and Q72 again. Now, for a run the experiment job escalated:
+- a verdict that came in after the run was written off settles it;
+- experiments/<name>.py or run_one.py changed on main since the run was started: redo, and dispatch_experiments.py starts it
+  again (one more run per change, so it cannot loop);
+- lost twice (never started, or no result came back): that is the machinery first, so one more try a day later;
+- otherwise it is closed as a failed sub-item, with the reason; the splitter shows it to the goal's next split.
+An open run that can never start is closed too: its goal is done, or its code item closed over a day ago without the file
+ever reaching main. Kept: a run with no goal to cut again (worker/backlog.py lists it as an orphan), one another live item
+waits on, and one a person reopened.
+
 Kept parked (independent review, 2026-12-12): anything whose last event a person or Claude wrote (a shift or chat park
 is a ruling, often with a written re-cut condition), anything with an owner parked_reason or owner wording, anything with
 a wake condition (backlog.wake_state), anything another live item is blocked by (closing it would unblock that item
 wrongly), and anything no rule matches.
 
 Usage: python3 -I worker/drain.py WT [--apply]     (without --apply: prints the plan, writes nothing)
+The runs need GH_TOKEN (reads commits); without it they are left alone.
 """
-import json, os, sys
+import datetime as dt, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   # -I also implies -P (3.11+): the script's folder is not searched otherwise (review 2026-12-12)
@@ -52,43 +65,55 @@ def _owner_ruled(i):
             or "owner:" in text or "owner ruling" in text or "(owner" in text)
 
 
-def plan(q, wake=None):
-    """Pure: [(id, reason)] to close for queue q. wake(i) -> truthy if the item has a wake condition."""
-    by = {i["id"]: i for i in q["items"]}
-    waiters = {}
+def _waiters(q):
+    out = {}
     for i in q["items"]:
         if i.get("status") not in ("done", "parked"):
             for b in i.get("blocked_by", []):
-                waiters.setdefault(b, []).append(i)
+                out.setdefault(b, []).append(i)
+    return out
 
-    def orphan_chain(b):
-        """The unstarted siblings that can never start once the failed sub-item b closes: open, from b's split, and
-        blocked only by b, by each other, or by parked or done items. A chain counts, not only a pair (orphans K262,
-        K263, K266 on 2026-12-18: K266 waits on the failed K264, K262 on K266, K263 on K262 and K264; the pair rule of
-        2026-12-17 kept all four because K263's blocker K262 was live). None if any live waiter of b or of the chain is
-        outside it (a started item, another split's item, or one blocked by a live item outside the chain)."""
-        sf = b.get("split_from")
-        chain, grew = {}, True
-        while grew:
-            grew = False
-            for x in [b] + list(chain.values()):
-                for w in waiters.get(x["id"], []):
-                    if w["id"] in chain or w.get("status") != "open" or not sf or w.get("split_from") != sf:
-                        continue
-                    if all(y == b["id"] or y in chain or by.get(y, {}).get("status", "parked") in ("parked", "done")
-                           for y in w.get("blocked_by", [])):
-                        chain[w["id"]] = w
-                        grew = True
+
+def orphan_chain(b, by, waiters):
+    """The unstarted siblings that can never start once the failed sub-item b closes: open, from b's split, and
+    blocked only by b, by each other, or by parked or done items. A chain counts, not only a pair (orphans K262,
+    K263, K266 on 2026-12-18: K266 waits on the failed K264, K262 on K266, K263 on K262 and K264; the pair rule of
+    2026-12-17 kept all four because K263's blocker K262 was live). None if any live waiter of b or of the chain is
+    outside it (a started item, another split's item, or one blocked by a live item outside the chain)."""
+    sf = b.get("split_from")
+    chain, grew = {}, True
+    while grew:
+        grew = False
         for x in [b] + list(chain.values()):
-            if any(w["id"] not in chain for w in waiters.get(x["id"], [])):
-                return None
-        return list(chain.values())
+            for w in waiters.get(x["id"], []):
+                if w["id"] in chain or w.get("status") != "open" or not sf or w.get("split_from") != sf:
+                    continue
+                if all(y == b["id"] or y in chain or by.get(y, {}).get("status", "parked") in ("parked", "done")
+                       for y in w.get("blocked_by", [])):
+                    chain[w["id"]] = w
+                    grew = True
+    for x in [b] + list(chain.values()):
+        if any(w["id"] not in chain for w in waiters.get(x["id"], [])):
+            return None
+    return list(chain.values())
 
+
+def _closing(i, ws, parent, why):
+    """[(id, reason)]: a failed sub-item, then the siblings that waited on it."""
+    state = "done" if parent.get("status") == "done" else "live"
+    out = [(i["id"], f"closed by rule: failed sub-item of {parent['id']} (parent {state}); last: {why}"[:NOTE_MAX])]
+    return out + [(w["id"], f"closed by rule: waited on {i['id']} (directly or through a sibling), a failed sub-item of {parent['id']} closed "
+                            f"with it; the parent's next split cuts a new pair"[:NOTE_MAX]) for w in ws]
+
+
+def plan(q, wake=None):
+    """Pure: [(id, reason)] to close for queue q. wake(i) -> truthy if the item has a wake condition."""
+    by, waiters = {i["id"]: i for i in q["items"]}, _waiters(q)
     closes = []
     for i in q["items"]:
         if i.get("status") != "parked" or not _machine_parked(i) or _owner_ruled(i) or (wake and wake(i)):
             continue
-        ws = orphan_chain(i)
+        ws = orphan_chain(i, by, waiters)
         if ws is None:
             continue
         last = _last(i)
@@ -97,11 +122,7 @@ def plan(q, wake=None):
             parent = by.get(i.get("split_from") or "")
             if parent is None:
                 continue
-            state = "done" if parent.get("status") == "done" else "live"
-            closes.append((i["id"], f"closed by rule: failed sub-item of {parent['id']} (parent {state}); last: {why}"[:NOTE_MAX]))
-            for w in ws:
-                closes.append((w["id"], f"closed by rule: waited on {i['id']} (directly or through a sibling), a failed sub-item of {parent['id']} closed "
-                                        f"with it; the parent's next split cuts a new pair"[:NOTE_MAX]))
+            closes += _closing(i, ws, parent, why)
             continue
         elif not ws and last.get("outcome") == "reject" and (i.get("origin") == "generated" or any(r.get("from") == "proposed" for r in i.get("runs") or [])):
             # the gate's reject events carry no from/to (S1-F008): matched on the outcome and the generated origin
@@ -109,43 +130,137 @@ def plan(q, wake=None):
     return closes
 
 
-def apply(wt, closes):
-    """One commit: each close through the transition table. Returns the number closed, 0 with no commit when nothing
-    is left to close, -1 if every push lost the race."""
+RUN_NAME = re.compile(r"[a-z0-9_]+")
+JOB = ("experiment", "expiry", "generator", "gate", "split", "drain")   # actor prefixes of the parts that write a run item
+
+
+def _events(i):
+    """The run log without notes: a note moves nothing."""
+    return [r for r in i.get("runs") or [] if r.get("outcome") != "note"] or [{}]
+
+
+def no_verdict(i):
+    """An escalated experiment run whose last event is its own job's: no usable verdict, or lost twice."""
+    r = _events(i)[-1]
+    return (i.get("status") == "escalated" and bool((i.get("experiment") or {}).get("name")) and r.get("outcome") in ("invalid", "lost", "late_result")
+            and str(r.get("worker") or "").startswith(("experiment", "expiry")))
+
+
+def late_verdict(i):
+    """The verdict of a result that arrived after the run was written off (queue_ops.move keeps it as late_result), or None."""
+    r = _events(i)[-1]
+    m = re.search(r"experiment [a-z0-9_]+: (holds|fails|invalid): ", str(r.get("result") or "")) if r.get("outcome") == "late_result" else None
+    return m and m.group(1)
+
+
+def never_starts(i, by, now):
+    """An open run, last touched by a machine, whose code items all closed over a day ago (a day: this job's checkout of main
+    can be older than the queue it reads). Whether the file is really missing is code_state's to say."""
+    bl = [by.get(b) or {} for b in i.get("blocked_by") or []]
+    return (i.get("status") == "open" and bool((i.get("experiment") or {}).get("name")) and bool(bl) and all(b.get("status") == "done" for b in bl)
+            and str(_events(i)[-1].get("worker") or "generator").startswith(JOB)
+            and max(str(_last(b).get("at") or "9") for b in bl) < Q.iso(now - dt.timedelta(days=1)))
+
+
+def code_state(i, repo=None):
+    """The code behind a run: "missing" (no such file on main), "changed" on main since the run was last started, "same", or
+    None if GitHub did not say. Since the start, not since the verdict: a fix can land while the run is going. A squash
+    merge's commit date is the merge, so "since" counts what landed, not when it was written."""
+    name, repo = str(i["experiment"]["name"]), repo or os.environ.get("GITHUB_REPOSITORY", "5kasgard/exagium")
+    if not RUN_NAME.fullmatch(name):
+        return None
+    if not os.path.isfile(os.path.join(os.path.dirname(HERE), "experiments", name + ".py")):
+        return "missing"
+    start = next((r.get("at") for r in reversed(_events(i)) if r.get("outcome") == "dispatch"), None) or _events(i)[-1].get("at")
+    for f in (f"experiments/{name}.py", "experiments/run_one.py"):
+        try:
+            r = subprocess.run(["gh", "api", "-X", "GET", f"repos/{repo}/commits", "-f", "sha=main", "-f", f"path={f}",
+                                "-f", f"since={start}", "-F", "per_page=1", "-q", "length"], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if r.returncode or not r.stdout.strip().isdigit():
+            return None
+        if r.stdout.strip() != "0":
+            return "changed"
+    return "same"
+
+
+def plan_runs(q, state, now):
+    """Pure but for state(item) (code_state): groups of (id, from, outcome, reason) for the experiment runs no other part
+    moves; a group is applied whole or not at all."""
+    by, waiters = {i["id"]: i for i in q["items"]}, _waiters(q)
+    groups = []
+    for i in q["items"]:
+        dead, stuck = no_verdict(i), never_starts(i, by, now)
+        if not dead and not stuck:
+            continue
+        last, name = _events(i)[-1], i["experiment"]["name"]
+        why, frm = str(last.get("result") or "").strip(), i["status"]
+        parent, ws = by.get(i.get("split_from") or ""), orphan_chain(i, by, waiters)
+        closed = parent is not None and parent.get("status") == "done"
+        if dead and late_verdict(i) in ("holds", "fails"):
+            groups.append([(i["id"], frm, "decide_done", f"closed by its own verdict, which arrived after the run was written off: {why}"[:NOTE_MAX])])
+            continue
+        st = None if closed else state(i)
+        if dead and st == "changed":
+            groups.append([(i["id"], frm, "redo", f"run again: experiments/{name}.py or run_one.py changed on main since; last: {why}"[:NOTE_MAX])])
+            continue
+        if dead and st == "same" and last.get("outcome") == "lost" and not any(str(r.get("worker") or "").startswith(ACTOR) for r in _events(i)):
+            if str(last.get("at") or "9") < Q.iso(now - dt.timedelta(days=1)):
+                groups.append([(i["id"], frm, "redo", f"run again once, a day later: no result came back, which says nothing about the experiment; last: {why}"[:NOTE_MAX])])
+            continue
+        if parent is None or ws is None or not (closed or st == "missing" or (dead and st == "same")):
+            continue
+        if stuck and closed:
+            why = f"its goal {parent['id']} is done, so the dispatcher never starts it; its last event: {why}"
+        elif stuck:
+            b = by[i["blocked_by"][-1]]
+            why = f"experiments/{name}.py never reached main, so this run cannot start; its code item {b['id']} closed: {_last(b).get('result')}"
+        groups.append([(k, frm if k == i["id"] else "open", "decide_done", r) for k, r in _closing(i, ws, parent, why)])
+    return groups
+
+
+def apply(wt, groups):
+    """One commit: each group of (id, from, outcome, reason) through the transition table, whole or not at all (an item that
+    moved since the plan leaves its group alone). Returns the number moved, 0 with no commit when nothing is left to
+    move, -1 if every push lost the race."""
     act = _actor()
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
         by = {i["id"]: i for i in q["items"]}
         done = 0
-        for iid, reason in closes:
-            i = by.get(iid)
-            want = "open" if reason.startswith("closed by rule: waited on") else "parked"
-            if i is None or i["status"] != want:   # moved since the plan: leave it
+        for g in groups:
+            if any((by.get(iid) or {}).get("status") != frm for iid, frm, _, _ in g):
                 continue
-            to = T.next_status(i["status"], "decide_done")
-            Q.event(i, act, "decide_done", i["status"], to, reason)
-            i["status"] = to
-            done += 1
+            for iid, frm, outcome, reason in g:
+                to = T.next_status(frm, outcome)
+                # a real verdict, only late: under the drain's own name it would read as a failure (split.outcome_line, provenance.py)
+                Q.event(by[iid], act.replace(ACTOR, "experiment-late") if reason.startswith("closed by its own verdict") else act, outcome, frm, to, reason)
+                by[iid]["status"] = to
+                done += 1
         if not done:
             return 0
         Q.save(wt, q)
-        if Q.commit_push(wt, f"{act}: closed {done} machine-parked items by rule (worker/drain.py)"):
+        if Q.commit_push(wt, f"{act}: settled {done} item(s) by rule (worker/drain.py)"):
             return done
     return -1
 
 
-def main(a):
+def main(a, state=code_state):
     wt, go = a[0], "--apply" in a
     import backlog as B
     q = Q.load(wt)
     by, now = {i["id"]: i for i in q["items"]}, Q.now()
     closes = plan(q, wake=lambda i: B.wake_state(i, by, q["items"], now))
+    runs = plan_runs(q, state, now)
     print(json.dumps({"parked": sum(i["status"] == "parked" for i in q["items"]), "closes": len(closes),
                       "failed_sub_items": sum("failed sub-item" in r for _, r in closes),
-                      "gate_rejected": sum("generator gate" in r for _, r in closes)}, indent=1))
-    if go and closes:
-        n = apply(wt, closes)
+                      "gate_rejected": sum("generator gate" in r for _, r in closes),
+                      "runs": [[i, o, r[:200]] for g in runs for i, _, o, r in g]}, indent=1))
+    groups = runs + [[(i, by[i]["status"], "decide_done", r)] for i, r in closes]
+    if go and groups:
+        n = apply(wt, groups)
         print(f"applied: {n}")
         return 0 if n >= 0 else 1
     return 0

@@ -7,13 +7,16 @@ Why: on 2026-11-25, 4 of 9 code items "waiting on the owner" had PRs already mer
 moved them, so they sat as open work for days. It reads GitHub only; no model call. --dry-run reads the worktree as it
 is and writes nothing (no fetch, no reset).
 
-Rule, per item whose status is "waiting on the owner" or "escalated" and whose LATEST worker event is that PR (a later
-claim, redo or reopen means the PR is history: tier.py closes rejected PRs itself and sends the item back):
+Rule, per item whose status is "waiting on the owner", "escalated" or "review" and whose LATEST worker event is that PR
+(a later claim, redo or reopen means the PR is history: tier.py closes rejected PRs itself and sends the item back):
 - PR merged          -> decide_done ("merged to main as <sha>")
 - PR closed unmerged -> park (the PR holds the reason; a PR closed because another replaced it is parked too, and the
                         replacing PR's own item records the work)
 - PR open or unknown -> nothing (an open PR is the owner's or the tier's to judge; a failed fetch changes nothing)
-Items in "review" are left to worker/tier.py. Each move re-checks the item at write time (status and PR unchanged).
+Items in "review" were left to worker/tier.py until 2026-12-22, but the tier judges open code PRs only. A research card
+drawn from text anyone can write is merged by a person (worker/research_job.py), and nothing told its item: R150, R152
+and R155 sat in review for 10 days after their PRs #483, #485 and #510 were merged. The tier's own moves are not raced:
+both run in the tier job, this one first. Each move re-checks the item at write time (status and PR unchanged).
 """
 import json, os, re, subprocess, sys
 
@@ -23,7 +26,7 @@ import queue_ops as Q  # noqa: E402
 import transitions as T  # noqa: E402
 
 ACTOR = "pr-sync"
-WATCH = ("waiting on the owner", "escalated")
+WATCH = ("waiting on the owner", "escalated", "review")
 PR_URL = re.compile(r"/pull/(\d+)")
 
 
@@ -44,9 +47,8 @@ def pr_number(item):
 
 
 def watched(item):
-    """Items whose PR this job follows. Also a review item whose last move is a hold (held for the Claude tier before
-    2026-12-12): nothing else moved it once its PR was merged or closed (S1-F017 review, 2026-12-12)."""
-    return item.get("status") in WATCH or (item.get("status") == "review" and (item.get("runs") or [{}])[-1].get("outcome") == "hold")
+    """Items whose PR this job follows."""
+    return item.get("status") in WATCH
 
 
 def decide(item, pr):
@@ -93,7 +95,7 @@ def apply(wt, item_id, n, outcome, reason):
         Q.sync(wt)
         q = Q.load(wt)
         i = next((x for x in q["items"] if x["id"] == item_id), None)
-        if i is None or i.get("status") not in WATCH or pr_number(i) != n:
+        if i is None or not watched(i) or pr_number(i) != n:
             print(f"{item_id}: changed since the plan, left alone")
             return None
         to = T.next_status(i["status"], outcome)
