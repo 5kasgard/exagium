@@ -1925,72 +1925,6 @@ class TestAimScores(unittest.TestCase):
         self.assertEqual(S.rule({}), "invalid")
 
 
-class TestWorkflowCodeRefs(unittest.TestCase):
-    def test_rule_verdicts(self):
-        import workflow_code_refs as W
-        one = {"workflows": {"a.yml": {"refs": ["x.py"], "triggers": ["push"]},
-                             "b.yml": {"refs": [], "triggers": []}}, "count": 2}
-        self.assertEqual(W.rule(one)["verdict"], "holds")
-        self.assertEqual(W.rule({"workflows": {}, "count": 0})["verdict"], "invalid")
-
-
-class TestP20eLanes(unittest.TestCase):
-    def test_rule(self):
-        import p20e_lanes_test as P
-        day = lambda fin, acc: {"finished": fin, "valid": 0, "accepted": acc, "reviewed": 50,
-                                "p5_valid": 12, "p5_total": 15}
-        res = lambda b, t: {"baseline": {f"b{i}": x for i, x in enumerate(b)},
-                            "treatment": {f"t{i}": x for i, x in enumerate(t)}}
-        self.assertEqual(P.rule({})["verdict"], "invalid")
-        self.assertEqual(P.rule({"error": "x"})["verdict"], "invalid")
-        base = [day(5, 40)] * 2
-        self.assertEqual(P.rule(res(base, [day(10, 40)] * 2))["verdict"], "holds")
-        self.assertEqual(P.rule(res(base, [day(10, 10)] * 2))["verdict"], "fails")
-
-
-class TestFulltextReach(unittest.TestCase):
-    def test_rule_verdicts(self):
-        import fulltext_reach as FR
-        def fake(hits):
-            return {"papers": [{"id": i, "http_status": 200, "results_chars": 900 if k < hits else 0}
-                               for k, i in enumerate(FR.IDS)]}
-        called = []
-        real = FR.run
-        FR.run = lambda: called.append(1)
-        try:
-            six = FR.rule(fake(6))
-            five = FR.rule(fake(5))
-        finally:
-            FR.run = real
-        self.assertEqual(six["verdict"], "holds")
-        self.assertEqual(five["verdict"], "fails")
-        self.assertEqual(called, [])
-        dead = {"papers": [{"id": i, "http_status": None, "results_chars": 0} for i in FR.IDS]}
-        self.assertEqual(FR.rule(dead)["verdict"], "invalid")
-
-
-class TestJailAttackCalibration(unittest.TestCase):
-    def test_stub_plan_run_rule(self):
-        import run_one as R
-        m, _ = R.load("jail_attack_calibration")
-        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
-        r = m.run()
-        self.assertIsInstance(r, dict)
-        self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
-
-
-class TestPerfXcheck(unittest.TestCase):
-    def test_parse_and_contract(self):
-        import perf_xcheck as X
-        self.assertIsInstance(X.PLAN, str)
-        self.assertTrue(X.PLAN.strip())
-        self.assertEqual(X.parse_perf_stderr("1234567,,instructions:u,1000,100.00,,"), 1234567)
-        self.assertIsNone(X.parse_perf_stderr("<not supported>,,instructions:u,0,0.00,,"))
-        self.assertIsNone(X.parse_perf_stderr("<not counted>,,instructions:u,0,0.00,,"))
-        self.assertIsInstance(X.run(), dict)
-        self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
-
-
 class ChecksDue(unittest.TestCase):
     """2026-12-22: five changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
     T0 = "2026-12-23T00:00:00Z"
@@ -2061,6 +1995,72 @@ class ChecksDue(unittest.TestCase):
             with unittest.mock.patch.object(C, "ROOT", d), unittest.mock.patch.dict(os.environ, {"TZ": "Australia/Brisbane"}):
                 self.assertEqual((C.landed("reasons"), C.landed("stream")), ("2026-12-23T22:00:00Z", None))   # the commit's own time, in UTC
                 self.assertEqual(C.proposals(), [{"name": "prop-1-0", "fixes": 2}])
+
+
+class TestWorkflowCodeRefs(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import workflow_code_refs as W
+        one = {"workflows": {"a.yml": {"refs": ["x.py"], "triggers": ["push"]},
+                             "b.yml": {"refs": [], "triggers": []}}, "count": 2}
+        self.assertEqual(W.rule(one)["verdict"], "holds")
+        self.assertEqual(W.rule({"workflows": {}, "count": 0})["verdict"], "invalid")
+
+
+class TestP20eLanes(unittest.TestCase):
+    def test_rule(self):
+        import p20e_lanes_test as P
+        day = lambda fin, acc: {"finished": fin, "valid": 0, "accepted": acc, "reviewed": 50,
+                                "p5_valid": 12, "p5_total": 15}
+        res = lambda b, t: {"baseline": {f"b{i}": x for i, x in enumerate(b)},
+                            "treatment": {f"t{i}": x for i, x in enumerate(t)}}
+        self.assertEqual(P.rule({})["verdict"], "invalid")
+        self.assertEqual(P.rule({"error": "x"})["verdict"], "invalid")
+        base = [day(5, 40)] * 2
+        self.assertEqual(P.rule(res(base, [day(10, 40)] * 2))["verdict"], "holds")
+        self.assertEqual(P.rule(res(base, [day(10, 10)] * 2))["verdict"], "fails")
+
+
+class TestFulltextReach(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import fulltext_reach as FR
+        def fake(hits):
+            return {"papers": [{"id": i, "http_status": 200, "results_chars": 900 if k < hits else 0}
+                               for k, i in enumerate(FR.IDS)]}
+        called = []
+        real = FR.run
+        FR.run = lambda: called.append(1)
+        try:
+            six = FR.rule(fake(6))
+            five = FR.rule(fake(5))
+        finally:
+            FR.run = real
+        self.assertEqual(six["verdict"], "holds")
+        self.assertEqual(five["verdict"], "fails")
+        self.assertEqual(called, [])
+        dead = {"papers": [{"id": i, "http_status": None, "results_chars": 0} for i in FR.IDS]}
+        self.assertEqual(FR.rule(dead)["verdict"], "invalid")
+
+
+class TestJailAttackCalibration(unittest.TestCase):
+    def test_stub_plan_run_rule(self):
+        import run_one as R
+        m, _ = R.load("jail_attack_calibration")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
+
+
+class TestPerfXcheck(unittest.TestCase):
+    def test_parse_and_contract(self):
+        import perf_xcheck as X
+        self.assertIsInstance(X.PLAN, str)
+        self.assertTrue(X.PLAN.strip())
+        self.assertEqual(X.parse_perf_stderr("1234567,,instructions:u,1000,100.00,,"), 1234567)
+        self.assertIsNone(X.parse_perf_stderr("<not supported>,,instructions:u,0,0.00,,"))
+        self.assertIsNone(X.parse_perf_stderr("<not counted>,,instructions:u,0,0.00,,"))
+        self.assertIsInstance(X.run(), dict)
+        self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
 if __name__ == "__main__":
