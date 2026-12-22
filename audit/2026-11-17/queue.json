@@ -66270,7 +66270,7 @@
    "id": "K377",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "open",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-19T02:01:25Z",
@@ -66301,6 +66301,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-22T17:26:26Z",
+     "worker": "claude-shift",
+     "result": "Claude tier (shift 2026-12-22): superseded, not run. experiments/proposer_stall.py from K376 is a stub whose rule() always returns invalid ('not implemented'), so this run could decide nothing; it was cut before #627 made experiment sub-items carry PLAN/run/rule. Parked so the splitter re-cuts K260 (failed leaf) under that contract into a code item with a real run()/rule() and a new run item. The dispatcher skipped this item as moot 12-19..22: fixed in PR #708.",
+     "outcome": "park",
+     "from": "open",
+     "to": "parked"
     }
    ],
    "work_types": {
