@@ -10,7 +10,9 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
 - **What goes in:** task cards, hand-built candidates, runner results with per-item scores, the free proposer's
   `result.json` files (proposals branch), and outside problem kinds (`seeds.json`: Hugging Face's model pipeline
   tags, OpenML's task types, with source URL and hash of what was fetched).
-- **Status is derived, not set:** seeded (outside list only), stubbed (exists, never scored), evaluated (scored).
+- **Status is derived, not set:** seeded (outside list only), stubbed (exists, never tested: not scored yet, or its record
+  is unreadable), evaluated (scored, including a proposal measured below the floor or kept in `ineligible_item`), failed (tested and judged not valid
+  without a score: crashed, did not reproduce, no program in the reply).
 - **Debt is counted, not hidden:** every record not ingested is a row in `skipped` with its reason.
 - **A failure is a result, not debt:** `outcome` has a row for every proposal: valid, not valid with the reason (the error
   that crashed it, what `infer` exited with, or that it ran below the floor, then with its scores), not scored, or no
@@ -18,7 +20,15 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   `query.outcomes` counts them per task. Until 2026-12-22 all of it was "proposal not valid" in `skipped`: 5,093 of 7,073
   rows, more than half of them calls the provider had never answered. What is left there of the proposals (P44): 1,707
   scored before per-item scores were kept (2026-12-02), which only running them again could recover (CPU time, no model
-  calls), and 200 waiting for a rescore.
+  calls), and 200 waiting for a rescore. Also 97 measured below the floor before then, whose per-item scores are debt too.
+- **Eligibility is a column, not a deletion (2026-12-23):** `outcome.eligible` is 1 or 0 under `outcome.objective`, today
+  judge.py's rule (extracted, reproduced, dev mean over the floor by 3 standard errors), and empty where nothing was judged
+  (no reply, not scored, unreadable). A proposal not eligible keeps whatever per-item scores it has in
+  `ineligible_item` (same columns as `item`), out of `wins` and every other query that reads `item`: under another
+  objective or constraint it may be the part that helps. A damaged `result.json` is `unreadable` (and debt), never a
+  failed proposal (so is one without a true/false `valid`), and a build that reads proposals stops if
+  `runner/proposals/judge.py` cannot be loaded, since only it can tell an unanswered call from a failed idea. Scores of a
+  run that did not reproduce come from that one run.
 - **First test (P11):** one query answers "which part wins on which items of which task, at what cost". It does;
   first reading in the README's Progress table (2026-12-02). Any-part-right is a ceiling, not a result.
 - **Ledger (P11 layer 2):** `ledger/entries/*.json` become `ledger_entries` (plans, verdicts, orphans); a verdict's

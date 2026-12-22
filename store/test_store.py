@@ -1,12 +1,15 @@
 """Known-answer tests for the store (queue P11). A fixture repo is built in a temp dir; no network."""
 import glob
+import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import sqlite3
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
@@ -80,7 +83,23 @@ class Store(unittest.TestCase):
             write(r, f"proposals/prop-2-{k}/result.json", {"name": f"prop-2-{k}", "task": "adult", "valid": False, **rec})
             for f, t in files.items():
                 write(r, f"proposals/prop-2-{k}/{f}", t)
-        git(r, "add", "-A"); git(r, "commit", "-qm", "proposals"); git(r, "checkout", "-q", "main")
+        # review of #697 (2026-12-23): below the floor with per-item scores kept; damaged evidence; a record whose own reason
+        # says the score job failed but whose reply.md shows the provider never answered; below the floor before K125
+        write(r, "proposals/prop-2-2/peritem.json", {"task": "adult", "split": "dev", "n": 3, "score_bits": "BQ=="})   # 1,0,1
+        write(r, "proposals/prop-3-0/result.json", '{"task": "adult", "valid": tr')
+        write(r, "proposals/prop-3-1/result.json", "[]")
+        write(r, "proposals/prop-3-4/result.json", {"task": "adult", "valid": "false"})   # fields of the wrong type
+        write(r, "proposals/prop-3-5/result.json", {"task": "adult", "extracted": True, "extract": "extracted",
+                                                    "reproduced": False, "valid": False})
+        write(r, "proposals/prop-3-2/result.json", {"task": "adult", "extracted": False, "extract": "not scored",
+                                                    "not_scored_why": "the scoring job failed", "valid": False})
+        write(r, "proposals/prop-3-2/reply.md", "(no reply: status 503: Service Unavailable)")
+        write(r, "proposals/prop-3-3/result.json", {"task": "adult", "extracted": True, "extract": "extracted",
+                                                    "reproduced": True, "valid": False, "mean": 0.4, "se": 0.2})
+        git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
+        cls.props = os.path.join(r, "_proposals_as_files")   # the branch as files, for judge.load_result
+        shutil.copytree(os.path.join(r, "proposals"), cls.props)
+        git(r, "checkout", "-q", "main")
         cls.db = build.build(r, os.path.join(r, "forge.db"))
 
     @classmethod
@@ -96,8 +115,15 @@ class Store(unittest.TestCase):
         self.assertEqual(self.status("part:unrun"), "stubbed")
         self.assertEqual(self.status("part:a"), "evaluated")
         self.assertEqual(self.status("part:prop-1-0"), "evaluated")
-        self.assertEqual(self.status("part:prop-1-1"), "stubbed")
-        self.assertEqual(self.status("part:prop-1-2"), "stubbed")
+        self.assertEqual(self.status("part:prop-1-2"), "stubbed")   # not scored: pending, never tested
+
+    def test_tested_failures_are_not_stubs(self):
+        # review of #697: a measured or failed proposal was "stubbed" (never scored), as if nobody had tried it
+        self.assertEqual(self.status("part:prop-2-2"), "evaluated")   # ran, measured 0.7, below the floor
+        self.assertEqual(self.status("part:prop-3-3"), "evaluated")
+        for p in ("prop-1-1", "prop-2-0", "prop-2-1", "prop-2-3", "prop-2-6", "prop-2-7"):
+            self.assertEqual(self.status("part:" + p), "failed", p)   # judged not valid without a score
+        self.assertEqual(self.status("part:prop-3-0"), "stubbed")    # damaged evidence: nothing known
 
     def test_confirm_runs_are_a_split_of_the_base_task(self):
         row = self.db.execute("select task, split from measure where run='101'").fetchone()
@@ -136,10 +162,62 @@ class Store(unittest.TestCase):
         # so was every call the provider had not answered
         self.assertEqual({k: d.get(k) for k in ("no per-candidate results", "proposal not valid", "no per-item scores", "proposal not scored")},
                          {"no per-candidate results": 1, "proposal not valid": None, "no per-item scores": 1, "proposal not scored": 1})
+        self.assertEqual((d.get("unreadable result.json"), d.get("no per-item scores (below the floor)")), (3, 1))
+
+    def test_damaged_evidence_is_not_a_failed_proposal(self):
+        got = dict(((p, (res, why)) for p, res, why in self.db.execute(
+            "select part, result, reason from outcome where part in ('part:prop-3-0', 'part:prop-3-1')")))
+        self.assertEqual(got, {"part:prop-3-0": ("unreadable", "result.json is not valid JSON"),
+                               "part:prop-3-1": ("unreadable", "result.json is not a JSON object with fields")})
+        self.assertEqual(self.db.execute("select result, reason from outcome where part='part:prop-3-4'").fetchone(),
+                         ("unreadable", "result.json lacks a true/false valid or extracted"))
+        self.assertEqual(build.read_record(b'{"task": "adult"}')[0], None)
+        self.assertEqual(self.db.execute("select result, reason from outcome where part='part:prop-3-5'").fetchone(),
+                         ("not valid", "did not reproduce"))
+        self.assertEqual(build.read_record(b"{}"), (None, "result.json is not a JSON object with fields"))
+        self.assertEqual(build.read_record(b'{"valid": true}'), ({"valid": True}, None))
+
+    def test_store_and_judge_read_every_record_alike(self):
+        judge = build._load_judge()
+        self.assertEqual(self.db.execute("select result, reason from outcome where part='part:prop-3-2'").fetchone(),
+                         ("no reply", "no model reply: status 503: Service Unavailable)"))
+        for path in sorted(glob.glob(os.path.join(self.props, "*", "result.json"))):
+            name = os.path.basename(os.path.dirname(path))
+            try:
+                r = judge.load_result(path)
+            except (ValueError, AttributeError):   # judge stops loudly on damaged evidence; the store records it as unreadable
+                want = "unreadable"
+            else:
+                why = str(r.get("not_scored_why") or "")
+                # judge.board() also stops on a record whose valid is not true/false
+                want = ("unreadable" if not isinstance(r, dict) or not isinstance(r.get("valid"), bool)
+                        else "no reply" if why.startswith("no model reply")
+                        else "not scored" if r.get("extract") == "not scored" else "valid" if r.get("valid") else "not valid")
+            got = self.db.execute("select result from outcome where part=?", ("part:" + name,)).fetchone()[0]
+            self.assertEqual(got, want, name)
+
+    def test_ineligible_measurements_are_kept_apart(self):
+        # review of #697: below-floor per-item scores were dropped; now kept, marked ineligible under today's objective
+        rows = self.db.execute("select task, split, idx, score from ineligible_item where part='part:prop-2-2' order by idx").fetchall()
+        self.assertEqual(rows, [("task:adult", "dev", 0, 1), ("task:adult", "dev", 1, 0), ("task:adult", "dev", 2, 1)])
+        self.assertEqual(self.db.execute("select count(*) from item where part='part:prop-2-2'").fetchone(), (0,))
+        self.assertEqual(self.db.execute("select eligible, objective from outcome where part='part:prop-2-2'").fetchone(),
+                         (0, build.OBJECTIVE))
+        self.assertEqual(self.db.execute("select eligible from outcome where part='part:prop-1-0'").fetchone(), (1,))
+        self.assertEqual(self.db.execute("select eligible, objective from outcome where part='part:prop-1-2'").fetchone(), (None, None))
+        self.assertNotIn("part:prop-2-2", {p["part"] for w in query.wins(self.db).values() for p in w["parts"]})
+
+    def test_store_refuses_to_classify_without_judge(self):
+        for body in (None, "raise ImportError('broken')\n", "x = 1\n"):   # missing, failing, lacking the shared rule
+            with tempfile.TemporaryDirectory() as code, unittest.mock.patch.object(build, "CODE_ROOT", code):
+                if body is not None:
+                    write(code, "runner/proposals/judge.py", body)
+                with self.assertRaises(RuntimeError):
+                    build.build(self.root, os.path.join(code, "f.db"))
 
     def test_every_proposal_has_an_outcome_and_a_failed_one_its_reason(self):
         got = {p: (t, res, why) for p, t, res, why in self.db.execute("select part, task, result, reason from outcome")}
-        self.assertEqual(len(got), 12)
+        self.assertEqual(len(got), 18)
         self.assertEqual({k: v[1:] for k, v in got.items() if k.startswith("part:prop-2")}, {
             "part:prop-2-0": ("not valid", "train.py crashed: IndexError"),
             "part:prop-2-1": ("not valid", "infer exited 3"),
@@ -150,12 +228,12 @@ class Store(unittest.TestCase):
             "part:prop-2-6": ("not valid", "train.py crashed: ValueError"),   # a record from before failed_why was kept: read from its log
             "part:prop-2-7": ("not valid", "no reason recorded")})
         self.assertEqual((got["part:prop-1-0"][1:], got["part:prop-1-2"][1:]), (("valid", None), ("not scored", "the scoring job failed")))
-        self.assertEqual(self.db.execute("select part, mean from outcome where result = 'not valid' and mean is not null").fetchall(), [("part:prop-2-2", 0.7)])
+        self.assertEqual(self.db.execute("select part, mean from outcome where result = 'not valid' and mean is not null").fetchall(), [("part:prop-2-2", 0.7), ("part:prop-3-3", 0.4)])
         self.assertEqual(self.db.execute("select count(*) from measure where part = 'part:prop-2-2'").fetchone(), (0,))   # measured below the floor
         parts = {i for i, in self.db.execute("select id from node where id like 'part:prop-2-%'")}
         self.assertEqual(sorted(parts), [f"part:prop-2-{k}" for k in (0, 1, 2, 3, 6, 7)])   # nobody proposed anything in 4 and 5
         o = query.outcomes(self.db)["task:adult"]
-        self.assertEqual(o["results"], {"not valid": 6, "no reply": 2})
+        self.assertEqual(o["results"], {"not valid": 8, "no reply": 3})   # prop-3-2, prop-3-3 since the review of #697
         self.assertEqual(o["not_valid_because"]["train.py crashed: IndexError"], 1)
 
     def test_coverage(self):

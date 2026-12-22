@@ -63,13 +63,38 @@ def no_reply(text):
     return f"no model reply: status {m.group(1)}: {' '.join(m.group(2).split())}"[:200]
 
 
-def _reply_beside(path):
-    """no_reply() for the reply.md in the same folder as path (reproduce.json, result.json); None if there is none."""
+REPLY_HEAD = 2000   # how much of reply.md no_reply() reads: propose.py's own "(no reply:" line comes first
+
+
+def unanswered(r):
+    """Whether record r may be a call the provider never answered, so that its reply.md decides. Shared with store/build.py
+    (2026-12-23 review of #697: the store had its own condition, and the two could read one record differently)."""
+    return r.get("extracted") is False and not str(r.get("not_scored_why") or "").startswith("no model reply")
+
+
+def with_reply(r, reply_text):
+    """r read beside the first REPLY_HEAD characters of its reply.md: an unanswered call becomes not scored, with the
+    provider's error as the reason. load_result and store/build.py both go through here."""
+    if unanswered(r):
+        why = no_reply((reply_text or "")[:REPLY_HEAD])
+        if why:
+            return dict(r, extract="not scored", not_scored_why=why)
+    return r
+
+
+def _reply_text(path):
+    """The first REPLY_HEAD characters of the reply.md in the same folder as path; None if there is none."""
     try:
         with open(os.path.join(os.path.dirname(path), "reply.md"), errors="replace") as f:
-            return no_reply(f.read(2000))
+            return f.read(REPLY_HEAD)
     except OSError:
         return None
+
+
+def _reply_beside(path):
+    """no_reply() for the reply.md in the same folder as path (reproduce.json, result.json); None if there is none."""
+    t = _reply_text(path)
+    return no_reply(t) if t is not None else None
 
 
 def load_result(path):
@@ -77,11 +102,7 @@ def load_result(path):
     answer: it is read as not scored. So is one whose score job never ran (propose.yml then writes "not scored" and no
     reason), or a dead batch would look like the end of an outage. The file itself is never rewritten."""
     r = json.load(open(path))
-    if r.get("extracted") is False and not str(r.get("not_scored_why") or "").startswith("no model reply"):
-        why = _reply_beside(path)
-        if why:
-            r = dict(r, extract="not scored", not_scored_why=why)
-    return r
+    return with_reply(r, _reply_text(path)) if unanswered(r) else r
 
 
 def own_fault(log_path, name):
