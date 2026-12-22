@@ -1,6 +1,6 @@
 """Tests for worker/change_facts.py and its use by the coder job (Q100). Run: python3 -m unittest worker/test_change_facts.py
 The cases are drafts from the record, cut down: the run number is where each comes from."""
-import json, os, re, subprocess, sys, tempfile, unittest
+import json, os, re, subprocess, sys, tempfile, time, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,8 +19,12 @@ TREE = {
     "router/analysis/variance.py": "import sys\nROWS = sys.argv[1:]\n\n\ndef spread(x):\n    return x\n",
     "experiments/test_experiments.py": "import os, sys, unittest\nHERE = os.path.dirname(os.path.abspath(__file__))\nsys.path.insert(0, HERE)\n\n\n"
                                        "class E(unittest.TestCase):\n    def test_e(self):\n        self.assertTrue(HERE)\n",
+    "experiments/run_one.py": "import importlib.util, os, sys\nHERE = os.path.dirname(os.path.abspath(__file__))\n\n\ndef load(name):\n    if HERE not in sys.path:\n        sys.path.insert(0, HERE)\n"
+                              "    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + '.py'))\n    m = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(m)\n    return m\n",
     "experiments/README.md": "Each experiment has PLAN, run and rule. Results name the cost_usd of a run.\n",
+    "runner/x.json": "{}\n",
 }
+EXPERIMENT = "PLAN = 'p'\n\n\ndef run():\n    return {}\n\n\ndef rule(r):\n    return {}\n"
 
 
 def repo(d, tree=TREE):
@@ -98,6 +102,36 @@ class FactLook(unittest.TestCase):
         p, _ = self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n        import pr_sync\n        self.assertEqual(pr_sync.WATCHED, pr_sync.LATE)\n        pr_sync.OTHER = 3\n"))
         self.assertEqual(p, [])   # a constant, a global set in a function, and an attribute the test itself sets
 
+    def test_a_name_that_no_longer_means_the_module(self):
+        for body in ("for S in [1]:\n    S.bit_length()\n", "S = S.plan(1)\nprint(S.real)\n", "a = [S.bit_length() for S in (1, 2)]\n", "a = (lambda S: S.bit_length())(1)\n",
+                     "def g():\n    try:\n        1 / 0\n    except Exception as S:\n        return S.args\n", "def g(v):\n    match v:\n        case {'k': 1, **S}:\n            return S.items()\n",
+                     "def init():\n    global S\n    S = 3\n\n\ndef g():\n    return S.bit_length()\n", "try:\n    import shadow_sched as S\nexcept ImportError:\n    pass\nS.due_times(1, 2)\n"):
+            self.assertEqual(self.look({"worker/x.py": "import pr_sync as S\n" + body})[0], [], body)
+        inside = "import pr_sync as S\n\n\nclass A:\n    import shadow_sched as S\n\n    def f(self):\n        return S.%s\n"   # a method does not see its class's names
+        self.assertEqual(self.look({"worker/x.py": inside % "WATCHED"})[0], [])
+        self.assertIn("worker/pr_sync.py defines no 'due_times'", self.look({"worker/x.py": inside % "due_times"})[0][0])
+
+    def test_names_that_are_made_or_missed_on_purpose(self):
+        for body in ("S.FAKE = 1\nprint(S.FAKE)\n", "setattr(S, 'FAKE', 1)\nprint(S.FAKE)\n", "v = S.opt() if hasattr(S, 'opt') else None\n", "v = getattr(S, 'opt', None) and S.opt()\n",
+                     "try:\n    S.newer()\nexcept AttributeError:\n    pass\n", "import unittest\nwith unittest.TestCase().assertRaises(AttributeError):\n    S.gone\n",
+                     "import unittest\nwith unittest.TestCase().assertRaises(TypeError):\n    S.plan()\n", "import unittest\nunittest.TestCase().assertRaises(TypeError, lambda: S.plan())\n",
+                     "from unittest import mock\nwith mock.patch.object(S, 'plan', lambda: 1):\n    S.plan()\n", "S.plan = lambda: 1\nS.plan()\n"):
+            self.assertEqual(self.look({"worker/x.py": "import pr_sync as S\n" + body})[0], [], body)
+        self.assertIn("defines no 'newer'", self.look({"worker/x.py": "import pr_sync as S\ntry:\n    S.newer()\nexcept Exception:\n    pass\n"})[0][0])   # never works, and hides it
+
+    def test_a_module_with_more_than_one_definition(self):
+        for lib in ("def f(a, b):\n    pass\n\n\ndef f(a):\n    pass\n", "def f(a, b):\n    pass\n\n\nf = lambda a: a\n", "import sys\nif sys.platform == 'x':\n    def f(a, b):\n        pass\nelse:\n    def f(a):\n        pass\n",
+                    "def f(a):\n    pass\n\n\nif 0:\n    def f(a, b):\n        pass\n", "def f(a, b):\n    pass\n\n\ndef g():\n    global f\n    f = 1\n"):
+            self.assertEqual(self.look({"worker/x.py": "from lib import f\nf(1)\n"}, tree=dict(TREE, **{"worker/lib.py": lib}))[0], [], lib)
+        for lib in ("globals()['f'] = 1\n", "vars().update(f=1)\n", "locals().update(f=1)\n", "import sys\nsetattr(sys.modules[__name__], 'f', 1)\n", "exec('f = 1')\n", "def __getattr__(k):\n    return 1\n",
+                    "from os.path import *\n", "match 1:\n    case f:\n        pass\n", "[f := 1 for _ in [1]]\n", "with open('x') as f:\n    pass\n"):
+            self.assertEqual(self.look({"worker/x.py": "from lib import f\nimport lib\nprint(lib.f)\n"}, tree=dict(TREE, **{"worker/lib.py": lib}))[0], [], lib)
+
+    def test_a_package_from_outside_with_the_name_of_a_file(self):
+        tree = dict(TREE, **{"tools/numpy.py": "def local():\n    pass\n"})
+        with mock.patch.object(F, "installed", lambda n: n == "numpy"):
+            self.assertEqual(self.look({"worker/x.py": "import numpy\nnumpy.zeros(3)\n"}, tree=tree)[0], [])
+
     def test_patching_what_is_not_there(self):
         body = "\n    def test_b(self):\n        import pr_sync\n        with mock.patch.object(pr_sync, 'reconcile'%s):\n            pass\n"
         self.assertIn("defines no 'reconcile'", self.look(self.add("worker/test_worker.py", body % ""))[0][0])
@@ -120,32 +154,75 @@ class FactLook(unittest.TestCase):
         p, _ = self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n        from fulltext import results_text\n        results_text('<p>')\n"))
         self.assertIn("results_text() misses its argument 'max_chars'; it is worker/fulltext.py:5 def results_text(html, max_chars)", p[0])
 
-    def test_a_module_that_cannot_be_loaded_where_the_test_runs(self):
-        """K319, K324, K358, K366: `from worker.fulltext import ...` works, but that file then imports a neighbour by its bare name."""
-        new = {"experiments/reach.py": "from worker.fulltext import results_text\n\nPLAN = 'p'\n\n\ndef run():\n    return results_text('', 5)\n"}
-        p, _ = self.look(new, test="experiments/test_experiments.py")
-        self.assertEqual(len(p), 1, p)
-        self.assertRegex(p[0], r"worker/fulltext\.py:2: `import research_job` fails when the tests run: it is worker/research_job\.py, .* puts worker/ on sys\.path")
-        ok = {"experiments/reach.py": "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'worker'))\n"
-                                      + new["experiments/reach.py"].replace("worker.fulltext", "fulltext")}
-        self.assertEqual(self.look(ok, test="experiments/test_experiments.py")[0], [])
+    def experiment(self, head, body=EXPERIMENT, more=None, tree=TREE):
+        """The problems of a new experiment that starts with these lines."""
+        return self.look({"experiments/reach.py": head + body, **(more or {})}, test="experiments/test_experiments.py", tree=tree)[0]
 
-    def test_a_folder_added_in_one_test_is_no_help_to_another(self):
-        more = ("\n    def test_b(self):\n        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'runner', 'proposals'))\n        import judge\n        self.assertTrue(judge.front([1]))\n"
-                "\n    def test_c(self):\n        import judge\n        self.assertTrue(judge)\n")
-        p, f = self.look(self.add("experiments/test_experiments.py", more), test="experiments/test_experiments.py")
-        self.assertEqual([x.split(":")[1] for x in p], ["16"])   # test_c's import, not test_b's
-        loop = more.split("\n    def test_c")[0].replace("sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'runner', 'proposals'))",
-                                                         "for q in ('worker', 'runner/proposals'):\n            sys.path.insert(0, os.path.join(os.path.dirname(HERE), q))")
-        self.assertEqual(self.look(self.add("experiments/test_experiments.py", loop), test="experiments/test_experiments.py")[0], [])
+    def test_an_experiment_its_runner_cannot_load(self):
+        """K319, K324, K347, K354, K358, K366: run_one.py starts a fresh process with experiments/ alone on sys.path; of the 142
+        recorded experiment drafts 55 could not be loaded there, and in the tests two of them worked by the order of the files."""
+        p = self.experiment("from worker.fulltext import results_text\n\n")
+        self.assertEqual(len(p), 1, p)
+        self.assertIn("experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there", p[0])
+        self.assertIn("`import worker.fulltext` (experiments/reach.py:1; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:2; it is worker/research_job.py)", p[0])
+        self.assertIn("Put the repository's root and worker/ on sys.path at the top of experiments/reach.py", p[0])   # both at once: the coder has one repair
+        self.assertIn("(experiments/reach.py:1; it is runner/proposals/)", self.experiment("from runner.proposals import judge\n")[0])
+        self.assertIn("Put runner/proposals/ on sys.path", self.experiment("import judge\n")[0])   # K356
+
+    def test_an_experiment_that_puts_its_folders_on_sys_path(self):
+        up = "os.path.dirname(os.path.dirname(os.path.abspath(__file__)))"
+        for head in (f"import os, sys\nsys.path.insert(0, os.path.join({up}, 'worker'))\nimport fulltext\n",
+                     f"import os, sys\nROOT = {up}\nfor d in ('worker', 'runner/proposals'):\n    if d not in sys.path:\n        sys.path.insert(0, os.path.join(ROOT, d))\nimport fulltext, judge\n",
+                     f"import os, sys\nROOT = {up}\nsys.path[:0] = [ROOT, os.path.join(ROOT, 'worker')]\nfrom worker.fulltext import results_text\n",
+                     "import sys\nfrom pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\nsys.path += [str(ROOT / 'runner' / 'proposals')]\nimport judge\n",
+                     "import test_experiments\nimport json, numpy\n"):
+            self.assertEqual(self.experiment(head), [], head)
+        self.assertIn("`import judge`", self.experiment(f"import os, sys\nimport judge\nsys.path.insert(0, os.path.join({up}, 'runner/proposals'))\n")[0])   # too late
+        self.assertIn("`import judge`", self.experiment(f"import os, sys\nsys.path.insert(0, os.path.join({up}, 'worker'))\nimport judge\n")[0])   # another folder
+
+    def test_what_the_text_does_not_settle_is_not_called_a_failure(self):
+        """A wrong report costs a good draft its place. The forms are those of the review of 2026-12-23, each run and green."""
+        for head in ("import os, sys\nsys.path.insert(0, os.environ['X'])\nimport judge\n", "import os, sys\nHERE = os.path.dirname(__file__)\nsys.path.insert(0, f'{HERE}/../runner/proposals')\nimport judge\n",
+                     "import os, sys\nsys.path.insert(0, os.path.join(os.getcwd(), 'runner/proposals'))\nimport judge\n", "import site\nsite.addsitedir('runner/proposals')\nimport judge\n",
+                     "from sys import path\npath.insert(0, 'runner/proposals')\nimport judge\n", "import sys as s\np = s.path\np.insert(0, 'runner/proposals')\nimport judge\n",
+                     "import runpy\nrunpy.run_path('x.py')\nimport judge\n", "import sys, types\nsys.modules['judge'] = types.ModuleType('judge')\nimport judge\n",
+                     "import sys\n\n\ndef add():\n    sys.path.insert(0, 'runner/proposals')\n\n\nadd()\nimport judge\n", "import run_one\nJ = run_one.load('judge')\nimport judge\n",
+                     "import os\nos.chdir('runner/proposals')\nimport judge\n", "try:\n    import judge\nexcept ImportError:\n    judge = None\n",
+                     "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import judge\n", "import contextlib\nwith contextlib.suppress(ImportError):\n    import judge\n",
+                     "import shutil, unittest\nif not shutil.which('lean'):\n    raise unittest.SkipTest('no lean')\nimport judge\n", "def later():\n    import judge\n    return judge\n",
+                     "if __name__ == '__main__':\n    import judge\n"):
+            self.assertEqual(self.experiment(head), [], head)
+
+    def test_the_contract_of_an_experiment(self):
+        """31 of the 142 recorded drafts lacked PLAN, run or rule, all before the coder was told of them (#627, 2026-12-19)."""
+        self.assertEqual(self.experiment("", "PLAN = 'p'\n"), ["experiments/reach.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)"])
+        self.assertEqual(self.experiment("from run_one import *\n", "PLAN = 'p'\n"), [])   # its names cannot be told
+        steps = "\n    def test_all(self):\n        import glob\n        for n in glob.glob('*.py'):\n            if n == 'reach':\n                continue\n"   # K51 run 44975208519
+        self.assertEqual(self.experiment("", "PLAN = 'p'\n", more=self.add("experiments/test_experiments.py", steps)), [])
+        here = {re.search(r'for k in (\(.*?\)):', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(F.__file__))), F.RUN_ONE)).read()).group(1)}
+        self.assertEqual(here, {str(F.CONTRACT).replace("'", '"')})   # the same three as the real runner's
+
+    def test_a_test_file_that_cannot_be_loaded(self):
+        """K148 run 47069250822, K366 run 50364907299. What a test function imports may work by the order of the tests, so it is left alone."""
+        old = TREE["experiments/test_experiments.py"]
+        p = self.look({"experiments/test_experiments.py": old.replace("sys.path.insert(0, HERE)\n", "sys.path.insert(0, HERE)\nimport judge\n")}, test="experiments/test_experiments.py")[0]
+        self.assertIn("experiments/test_experiments.py: python3 -m unittest cannot load it. sys.path holds only the repository's root there", p[0])
+        inner = "\n    def test_b(self):\n        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'runner/proposals'))\n        import judge\n\n    def test_c(self):\n        import judge\n"
+        self.assertEqual(self.look(self.add("experiments/test_experiments.py", inner), test="experiments/test_experiments.py")[0], [])
 
     def test_a_module_nobody_has(self):
         """K314 run 49980135545: aim_scores was another item's file, not there yet. numpy is imported by a file of the repository."""
         body = "\n    def test_b(self):\n        import numpy\n        import %s\n"
-        self.assertIn("`import aim_scores` fails when the tests run: no file of that name", self.look(self.add("worker/test_worker.py", body % "aim_scores"))[0][0])
+        self.assertIn("`import aim_scores` finds nothing: no file of the repository has that name", self.look(self.add("worker/test_worker.py", body % "aim_scores"))[0][0])
+        self.assertIn("`import runner.gone` finds nothing", self.look({"worker/x.py": "import runner.gone\n"})[0][0])
+        tree = dict(TREE, **{".github/workflows/m.yml": "    run: pip install -q modal mini-swe-agent==2.1\n", "record/requirements-w.txt": "sigstore==4.5.1 --hash=x\n"})
+        self.assertEqual(self.look({"worker/x.py": "import modal\nimport minisweagent.run\nimport sigstore\n"}, tree=tree)[0], [])   # modal.yml, 7443f8bdd
         self.assertEqual(self.look(self.add("worker/test_worker.py", body % "json"))[0], [])
-        soft = "\n    def test_b(self):\n        try:\n            import lief\n        except ImportError:\n            lief = None\n"
-        self.assertEqual(self.look(self.add("worker/test_worker.py", soft))[0], [])
+        for soft in ("        try:\n            import lief\n        except ImportError:\n            lief = None\n", "        with self.assertRaises(ImportError):\n            import lief\n",
+                     "        import importlib.util\n        if importlib.util.find_spec('lief'):\n            import lief\n", "        self.skipTest('no lief here')\n        import lief\n",
+                     "        import types\n        sys.modules['lief'] = types.ModuleType('lief')\n        import lief\n",
+                     "        d = os.getcwd()\n        open(os.path.join(d, 'lief.py'), 'w').close()\n        sys.path.insert(0, d)\n        import lief\n"):
+            self.assertEqual(self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n" + soft))[0], [], soft)
 
     def test_what_failed_before_the_change_is_not_its_fault(self):
         tree = dict(TREE, **{"worker/test_worker.py": TREE["worker/test_worker.py"] + "\n    def test_old(self):\n        import judge\n        import pr_sync\n        pr_sync.nope()\n"})
@@ -154,17 +231,22 @@ class FactLook(unittest.TestCase):
 
     def test_a_path_out_of_the_repository(self):
         """K396 run 51130592591: one dirname too many; the tests passed because they never read the file."""
-        src = "import os\n\n\ndef run():\n    here = os.path.dirname(os.path.abspath(__file__))\n    root = %s\n    return os.path.join(root, 'runner', 'x.json')\n"
+        src = "import os\n" + EXPERIMENT + "\n\ndef f():\n    here = os.path.dirname(os.path.abspath(__file__))\n    root = %s\n    return os.path.join(root, 'runner', 'x.json')\n"
         bad = self.look({"experiments/e.py": src % "os.path.dirname(os.path.dirname(here))"}, test="experiments/test_experiments.py")[0]
-        self.assertTrue(any("'../runner/x.json'" in x for x in bad), bad)
+        self.assertTrue(any("'../runner/x.json' seen from the repository's root, so outside it; runner/x.json is in it" in x for x in bad), bad)
         self.assertEqual(self.look({"experiments/e.py": src % "os.path.dirname(here)"}, test="experiments/test_experiments.py")[0], [])
-        lib = "from pathlib import Path\nROOT = Path(__file__).resolve().parents[%d]\nX = ROOT / 'runner' / 'x.json'\n"
+        lib = "from pathlib import Path\nROOT = Path(__file__).resolve().parents[%d]\nX = ROOT / 'runner' / 'x.json'\n" + EXPERIMENT
         self.assertTrue(self.look({"experiments/e.py": lib % 2}, test="experiments/test_experiments.py")[0])
         self.assertEqual(self.look({"experiments/e.py": lib % 1}, test="experiments/test_experiments.py")[0], [])
+        away = "import os\nX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'etc')\n" + EXPERIMENT   # meant to be outside, or a test of that
+        self.assertEqual(self.look({"experiments/e.py": away}, test="experiments/test_experiments.py")[0], [])
+        t = time.time()
+        self.look({"experiments/e.py": lib % 30000000}, test="experiments/test_experiments.py")
+        self.assertLess(time.time() - t, 5)
 
     def test_the_facts_a_judge_gets(self):
-        new = {"experiments/e.py": "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'runner/proposals'))\nimport judge\nfrom router.analysis.variance import spread\n\n\n"
-                                   "def run(rs):\n    out = {'made_here': 1}\n    return [r['beats_bar'] + r['_front'] + r.get('cost_usd') + r['asked_for'] + out['made_here'] + spread(1) for r in judge.front(rs)]\n"}
+        new = {"experiments/e.py": "import os, sys\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nsys.path[:0] = [ROOT, os.path.join(ROOT, 'runner/proposals')]\nimport judge\nfrom router.analysis.variance import spread\n\n\n"
+                                   "def run(rs):\n    out = {'made_here': 1}\n    return [r['beats_bar'] + r['_front'] + r.get('cost_usd') + r['asked_for'] + out['made_here'] + spread(1) for r in judge.front(rs)]\n\n\nPLAN, rule = 'p', len\n"}
         p, f = self.look(new, test="experiments/test_experiments.py", item={"next": "Count with runner/proposals/judge.py; the key is asked_for. Not worker/gone.py."})
         text = "\n".join(f)
         self.assertEqual(p, [])
@@ -253,7 +335,12 @@ class FactsInTheCoderJob(unittest.TestCase):
                 r, asked = self.draft([new, new], lambda *a: ([], []), item={"next": ask}, test="experiments/test_experiments.py")
             self.assertEqual([p for p, _ in asked if p == "coder"], ["coder"] * coder_calls, ask)
             self.assertEqual(any("the edits add no test" in q for _, q in asked), coder_calls == 2)
-        self.assertFalse(C.ASKS_TEST.search("Measure the latest contest results"))
+        for ask in ("Test in experiments/test_experiments.py: rule() is invalid on {}", "In experiments/test_experiments.py add a test that rule() holds", "Do the whole item, with a test",
+                    "Add to experiments/test_experiments.py a test that calls rule()", "Add one synthetic test per verdict"):
+            self.assertTrue(C.ASKS_TEST.search(ask), ask)
+        for ask in ("Measure the latest contest results", "Add test accuracy to the result row", "add a column for the paired sign test", "Do not add a test", "adds test-set scores",
+                    "then the repo's contract test failed (experiments/test_experiments.py requires PLAN, run() and rule())", "The existing tests must still pass"):
+            self.assertFalse(C.ASKS_TEST.search(ask), ask)
 
     def test_a_fault_in_the_script_costs_nothing(self):
         def broken(*a):
@@ -283,7 +370,8 @@ class MainFails(unittest.TestCase):
                 C.test(d, out)
                 t = json.load(open(os.path.join(out, "test.json")))
                 left = open(os.path.join(d, "worker/x.py")).read(), os.path.exists(os.path.join(d, "worker/new.py"))
-                C.apply(d, out)
+                with tempfile.TemporaryDirectory() as fresh:   # the land job starts from a checkout of its own
+                    C.apply(repo(fresh, tree), out)
             return t, json.load(open(os.path.join(out, "result.json"))), left
 
     def test_a_fault_of_the_place_is_not_the_changes(self):
@@ -305,10 +393,41 @@ class MainFails(unittest.TestCase):
         self.assertEqual((t["main_fails"], res["result"]), ([], "tests_failed"))
 
     def test_main_red_for_another_reason_is_no_excuse(self):
-        tree = {"worker/x.py": "x = 1\n", "worker/test_x.py": "import unittest\n\n\nclass A(unittest.TestCase):\n    def test_a(self):\n        pass\n\n"
-                                                              "    def test_old(self):\n        self.assertTrue(0)\n"}
+        head = "import unittest\n\n\nclass A(unittest.TestCase):\n    def test_a(self):\n        pass\n"
+        tree = {"worker/x.py": "x = 1\n", "worker/test_x.py": head + "\n    def test_old(self):\n        self.assertTrue(0)\n"}
         t, res, _ = self.run_job("        self.assertTrue(0)\n", tree)   # test_old fails on main; test_a only with the change
         self.assertEqual((t["main_fails"], res["result"]), ([], "tests_failed"))
+        # the failure of main fills the kept end of the output, and the change's own is cut off
+        long = dict(tree, **{"worker/test_x.py": head + "\n    def test_z(self):\n        raise OSError('e' * 3000)\n"})
+        self.assertEqual(self.run_job("        1 / 0\n", long)[0]["main_fails"], [])
+        # the same test, red on main for a value and with the change for a syntax error
+        same = {"worker/x.py": "x = 1\n", "worker/test_x.py": "import os, sys, unittest\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n\n\nclass A(unittest.TestCase):\n"
+                                                              "    def test_a(self):\n        import x\n        self.assertEqual(x.x, 5)\n        pass\n"}
+        self.assertEqual(self.run_job("        pass\n        pass\n", same)[0]["main_fails"], [])   # x is 2 with the change: another message
+        same["worker/test_x.py"] = same["worker/test_x.py"].replace("self.assertEqual(x.x, 5)", "self.assertTrue(x.x > 5)")
+        self.assertEqual(self.run_job("        pass\n        pass\n", same)[0]["main_fails"], ["worker/test_x.py"])   # False is not true, both times
+
+    def test_a_test_that_hangs_on_main_costs_nothing(self):
+        import code_job as C
+        real = subprocess.run
+
+        def run(cmd, *a, **k):
+            if "unittest" in cmd and k.get("timeout") != 600:   # the run without the change
+                raise subprocess.TimeoutExpired(cmd, 300)
+            return real(cmd, *a, **k)
+        with mock.patch.object(C.subprocess, "run", run):
+            t, res, _ = self.run_job("        self.assertTrue(1)\n")
+        self.assertEqual((t["main_fails"], res["result"]), ([], "tests_failed"))
+        with mock.patch.object(C, "TEST_S", 30):   # no time left in the job for it
+            t, res, _ = self.run_job("        self.assertTrue(1)\n")
+        self.assertEqual((t.get("main_fails"), res["result"]), (None, "tests_failed"))
+        with mock.patch.object(C, "main_fails", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt), tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            json.dump({"files": {"a.py": ""}, "test": "a.py"}, open(os.path.join(out, "bundle.json"), "w"))
+            json.dump({"proposal": {}}, open(os.path.join(out, "draft.json"), "w"))
+            try:
+                C.test(d, out)
+            finally:
+                self.assertFalse(json.load(open(os.path.join(out, "test.json")))["passed"])   # the record was there before
 
 
 class ReviewerProbe(unittest.TestCase):

@@ -11,7 +11,7 @@ key is: the edited code runs only in the test job, which has no secrets and a re
 directly: a passing change becomes a PR (the next tier or the owner merges), a failing one is released as failed.
 Refused paths: workflows, the ledger and queue machinery, anything with secrets in its name.
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -352,9 +352,12 @@ IT HAS THESE PROBLEMS (found by reading the code; nothing was run):
 Reply again with the complete corrected set of edit blocks, in the same form, and the NOTE line."""
 
 
-# An experiment may do without a test of its own (the contract test loads it), but not when its item asks for one: 15 such drafts
-# to 2026-12-22 lacked it, none was merged, and 12 were refused by the reviewer, which ends the attempt; a script check does not.
-ASKS_TEST = re.compile(r"experiments/test_experiments\.py|\badd(s|ing)?\b[^.]{0,60}\btests?\b|\btests? that\b|\bunit tests?\b", re.I)
+# An experiment may do without a test of its own (the contract test loads it), but not when its item asks for one: 14 such drafts
+# to 2026-12-22 lacked it, none was merged, and 11 were refused by the reviewer, which ends the attempt; a script check does not.
+# Request forms only, since a wrong hit refuses a draft: 86 of the 94 such items on record have one (queue.json, pilot 2026-12-23).
+ASKS_TEST = re.compile(r"(?<!not )\badd(?:s|ing)? (?:to \S*test_\w+\.py:? )?(?:first )?(?:a|an|one|two|the|\d+)? ?(?:\w+ )?"
+                       r"tests?(?=[:.,;]| (?:that|to|in|with|which|for|on|per|showing|calling|checking)\b)"
+                       r"|\btests? in \S*test_\w+\.py|\bin \S*test_\w+\.py,? (?:first )?add\b|(?<!not )\badd to \S*test_\w+\.py|\b(?:item|change),? with a test\b", re.I)
 
 
 def draft(out):
@@ -485,15 +488,27 @@ def draft(out):
         D.write_calls(out, calls)
 
 
-FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+ \([^)]*\))", re.M)
+FAILURE = re.compile(r"^={70}\n((?:FAIL|ERROR): .+?)\n-{70}\n(.*?)(?=^={70}\n|^-{70}\nRan |\Z)", re.M | re.S)
 
 
-def main_fails(repo, b, runs):
-    """The failed test files, if every one of them fails in the same way without the change: a package the tests need was missing
-    on 2026-12-10/11, and 21 drafts were refused one after another for it (No module named 'yaml'). Empty when the change is to
-    blame, or when the kept output does not name the tests that failed."""
-    failed = {x["test"]: set(FAILED.findall(x.get("tail") or "")) for x in runs if x["rc"]}
-    if not failed or not all(named and os.path.isfile(os.path.join(repo, t)) for t, named in failed.items()):
+def failures(output):
+    """What failed in a unittest output, one line a test: its name and the error it ended with, without the traceback."""
+    out = []
+    for name, body in FAILURE.findall(output):
+        said = [x for x in body.split("\n") if x.strip() and x[0] not in " \t" and not x.startswith("Traceback (")]
+        out.append(" ".join(f"{name}: {' '.join(said)}".split())[:400])
+    return sorted(out)
+
+
+TEST_S = 900   # what test() may take in all before it leaves the main check out: the job is cut off after 20 minutes, with its record
+
+
+def main_fails(repo, b, runs, left=300):
+    """The failed test files, if every one of them fails without the change too, in the same tests with the same errors: a
+    package the tests need was missing on 2026-12-10/11, and 21 drafts were refused one after another for it (No module named
+    'yaml'). Empty when the change may be to blame, when the output does not name what failed, or after `left` seconds."""
+    failed = {x["test"]: set(x.get("failed") or []) for x in runs if x["rc"]}
+    if not failed or not all(said and os.path.isfile(os.path.join(repo, t)) for t, said in failed.items()):
         return []
     for p, s in b["files"].items():
         path = os.path.join(repo, p)
@@ -501,10 +516,14 @@ def main_fails(repo, b, runs):
             os.remove(path)
         elif s != "":
             open(path, "w", encoding="utf-8").write(s)
-    for t, named in failed.items():
-        r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
-                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-        if not r.returncode or not named <= set(FAILED.findall(r.stdout + r.stderr)):
+    end = time.monotonic() + left
+    for t, said in failed.items():
+        try:
+            r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=max(1, end - time.monotonic()),
+                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        except subprocess.TimeoutExpired:
+            return []
+        if not said <= set(failures(r.stdout + r.stderr)):
             return []
     return list(failed)
 
@@ -513,6 +532,7 @@ def test(repo, out):
     """Runs where no secret is: apply the accepted edits to the checkout and run the item's test, then the CI suite. With
     a second draft (arm "two"), an approved second draft is tested when the first did not pass and was not approved, and
     the one that passes is chosen ("chosen" in test.json; the land job applies that one)."""
+    began = time.monotonic()
     b = json.load(open(os.path.join(out, "bundle.json")))
     d = json.load(open(os.path.join(out, "draft.json")))
     res = _test_one(repo, b, d["proposal"], d.get("model_fail"))
@@ -531,9 +551,10 @@ def test(repo, out):
             res = dict(r2, chosen="second", first=res)
         else:
             res["second"] = r2
-    if not res["passed"]:
-        res["main_fails"] = main_fails(repo, b, res["runs"])
     json.dump(res, open(os.path.join(out, "test.json"), "w"), indent=1)
+    if not res["passed"] and time.monotonic() - began < TEST_S - 60:   # written first: a fault in this check does not cost the tests' record
+        res["main_fails"] = main_fails(repo, b, res["runs"], min(300, TEST_S - (time.monotonic() - began)))
+        json.dump(res, open(os.path.join(out, "test.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k not in ("runs", "first", "second")}), [(x["test"], x["rc"]) for x in res["runs"]])
     return 0
 
@@ -552,7 +573,7 @@ def _test_one(repo, b, proposal, model_fail):
         for t in [b["test"]] + [x for x in CI_TESTS if x != b["test"]]:
             r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
-            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
+            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:], "failed": failures(r.stdout + r.stderr)[:100]})
             ok = ok and r.returncode == 0
         res["passed"] = ok
     return res
@@ -591,7 +612,7 @@ def apply(repo, out):
             res = {"result": "failed_call", "why": [f"reviewer gave no verdict: {verdict!r}"[:300]], "edits": 0}
         elif verdict != "approve":   # F010: only an explicit approval goes on (a missing or odd verdict used to pass)
             res = {"result": "rejected", "why": [f"reviewer: {verdict}: {(d.get('review') or {}).get('reason', '')}"[:300]], "edits": 0}
-        elif not t.get("passed") and t.get("main_fails"):   # nothing about the change: the wording is one that is not shown to the next attempt
+        elif not t.get("passed") and t.get("main_fails"):   # still counted as a failed run (transitions.classify); only the recorded cause differs
             res = {"result": "failed_call", "why": [f"tests did not run to a verdict: {', '.join(t['main_fails'])} fail without the change too"[:300]], "edits": 0}
         elif not t.get("passed"):
             res = {"result": "tests_failed", "why": [f"{x['test']} rc {x['rc']}" for x in t.get("runs", []) if x["rc"]] or ["tests did not run"], "edits": 0}

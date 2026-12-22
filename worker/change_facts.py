@@ -9,7 +9,11 @@ that ended the attempt. Counts: audit/notes/2026-12-11/failure-classes.md on the
 problems  certain defects: a name that only another function binds, a name its repo module does not define, a call its signature
           cannot take, a module nobody has, an experiment or test file that cannot be loaded, a path one step out of the
           repository. They go into the coder's repair round like the other script checks, so a wrong one costs a good draft:
-          what the text does not settle is not reported. Counts from replaying the record, @@COUNTS@@
+          what the text does not settle is not reported. Replayed on the 599 recorded drafts, each on the commit it was written
+          for: 78 of the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 8 of the 78.
+          Against real imports of the same drafts: every import and contract failure named, no working file called broken. On
+          the 497 commits of main that change Python: 3, of which one crashed when it ran (K201), one imported what its own
+          workflow installs, one is run from its own folder. Script and table: audit/notes/2026-12-22/change_facts_replay.py.
 facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the names the change uses are defined, what a module
           named in the item offers, keys that nothing in the repository holds, imported modules that are scripts. Kept on
           record; no live judge reads them yet (router/review/q100-facts).
@@ -300,7 +304,7 @@ def uses(tree, path, repo):
             elif call and isinstance(get(f), tuple):
                 out.append((*get(f), f.lineno, call))
             if call and isinstance(f, ast.Attribute) and f.attr == "object" and len(call.args) >= 2 and short(f.value).endswith("patch") \
-                    and isinstance(get(call.args[0]), str) and isinstance(call.args[1], ast.Constant) and not any(k.arg == "create" for k in call.keywords):
+                    and isinstance(get(call.args[0]), str) and isinstance(call.args[1], ast.Constant):
                 out.append((get(call.args[0]), str(call.args[1].value), call.lineno, None))   # mock.patch.object raises when there is none
         for n in nodes:
             if isinstance(n, FUNCS + (ast.ClassDef,)):
@@ -550,9 +554,9 @@ def loads(repo, was, changed, test, known):
         for n in ast.walk(repo.tree(RUN_ONE)):   # the folders run_one.py itself puts on sys.path
             if isinstance(n, ast.stmt) and not hasattr(n, "body") and "sys.path" in ast.unparse(n):
                 runner.effects([n], RUN_ONE)
-        lists = [{getattr(e, "value", None) for e in n.elts} for n in ast.walk(repo.tree(CONTRACT_TEST) or ast.Module([], []))
-                 if isinstance(n, (ast.Tuple, ast.List, ast.Set))]
-        exempt = set().union(*(x for x in lists if "run_one" in x))   # K51 landed an experiment in two steps and named it beside run_one there
+        # the test that loads every experiment may name one that it lets pass: K51 landed an experiment in two steps
+        every = [n for n in ast.walk(repo.tree(CONTRACT_TEST) or ast.Module([], [])) if isinstance(n, ast.FunctionDef) and "glob(" in ast.unparse(n)]
+        exempt = {c.value for n in every for c in ast.walk(n) if isinstance(c, ast.Constant)}
         for p in changed:
             if p.startswith("experiments/") and p != RUN_ONE and not posixpath.basename(p).startswith("test_"):
                 gone = [k for k in CONTRACT if k not in (repo.exports(p) or CONTRACT)]
@@ -590,9 +594,14 @@ def nowhere_to_find(repo, tree, known, texts):
 
 
 def packages(root):
-    """First part of every module name that some tracked Python file imports (git grep on the checkout, so before the change)."""
-    r = subprocess.run(["git", "-C", root, "grep", "-hoE", r"^\s*(import|from)\s+[A-Za-z_][A-Za-z0-9_]*", "--", "*.py"], capture_output=True, text=True)
-    return {x.split()[-1] for x in r.stdout.split("\n") if x.split()}
+    """Names under which this repository uses packages from outside: the first part of every module that some tracked Python file
+    imports, and what an `install` line or a requirements file names (git grep on the checkout, so before the change)."""
+    grep = lambda *a: subprocess.run(["git", "-C", root, "grep", "-hoE", *a], capture_output=True, text=True).stdout.split("\n")
+    out = {x.split()[-1] for x in grep(r"^\s*(import|from)\s+[A-Za-z_][A-Za-z0-9_]*", "--", "*.py") if x.split()}
+    for line in grep(r"\binstall .*", "--", ".github", "*.sh", "*.py") + grep(r"^[A-Za-z0-9][A-Za-z0-9._-]*", "--", "*requirements*.txt"):
+        for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9._-]*", line):   # mini-swe-agent is imported as minisweagent, opentimestamps-client as opentimestamps
+            out |= {w.replace("-", ""), w.replace("-", "_"), *w.split("-")}
+    return out
 
 
 def keys(tree, lines):
