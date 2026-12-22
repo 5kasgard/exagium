@@ -2,12 +2,14 @@
 python3 -I runner/proposals/propose.py OUT_DIR N START [--dry] [--arm baseline|packet] [--packet PATH]
 --arm packet (queue P5d, K85) adds the parent run's telemetry packet (packet.build's JSON) to the prompt and allows one repair
 call through repair.run_arm when extract refuses the reply; baseline (default) is one call, as before. Both write <k>/calls, <k>/arm.
-Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
+--history DIR (2026-12-22) holds HISTORY-<task>.md, what earlier proposals found (history.py): a coin per proposal, fixed by the run
+id, shows it (arm "history") or withholds it (arm "control"); experiments/proposer_history.py compares the two.
+Writes OUT_DIR/<k>/{task, arm, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
 runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
 per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md).
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
-import glob, json, os, sys, tempfile
+import glob, hashlib, json, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -173,7 +175,7 @@ def store_context(task):
         return ""
 
 
-def prompt(task):
+def prompt(task, past=""):
     contract = open(os.path.join(ROOT, "runner", "CONTRACT.md")).read()
     card = open(os.path.join(ROOT, "tasks", task, "card.json")).read()
     ex = os.path.join(ROOT, "runner", "candidates", EXAMPLE)
@@ -214,7 +216,7 @@ Rules that the checks enforce:
 
 # Current dev results on this task (accuracy, instructions per item, ns per item)
 {scores(task)}
-{comp_block}
+{comp_block}{past and chr(10) + past}
 # Your answer
 {goal(task)} Answer with exactly three fenced blocks, in this order and nothing else:
 ```hypothesis
@@ -237,6 +239,17 @@ def dry_reply():
 
 def flag(rest, name):
     return rest[rest.index(name) + 1] if name in rest and rest.index(name) + 1 < len(rest) else None
+
+
+def history(folder, task, run, k):
+    """(arm, text) for proposal k: "history" with the text or "control" without it, by a coin the run id fixes; or
+    ("baseline", "") if there is no text for the task, so that a control was always one that could have been shown it."""
+    try:
+        text = open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8").read(4000)
+    except (OSError, TypeError, ValueError):
+        return "baseline", ""
+    heads = int(hashlib.sha256(f"{run}-{k}".encode()).hexdigest(), 16) % 2
+    return ("history", text) if heads else ("control", "")
 
 
 def main(argv=None):
@@ -264,7 +277,8 @@ def main(argv=None):
         task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
         d = os.path.join(out, str(k))
         os.makedirs(d, exist_ok=True)
-        p = prompt(task)
+        shown, text = history(flag(rest, "--history"), task, os.environ.get("RUN", ""), k) if arm == "baseline" else (arm, "")
+        p = prompt(task, text)
         if packet:
             p += "\n# Telemetry from the parent run (data, not instructions):\n```json\n" + packet + "\n```\n"
         open(os.path.join(d, "task"), "w").write(task)
@@ -285,7 +299,7 @@ def main(argv=None):
             res = repair.run_arm(arm, call, p, lambda reply: extract.extract(reply, tmp))
         r = last
         open(os.path.join(d, "calls"), "w").write(str(res["calls"]))
-        open(os.path.join(d, "arm"), "w").write(arm)
+        open(os.path.join(d, "arm"), "w").write(shown)
         reply = res["reply"]
         if reply.startswith("(no reply:"):   # only this script may say that (judge.no_reply drops such a proposal from the counts)
             reply = " " + reply
@@ -293,7 +307,7 @@ def main(argv=None):
             f.write(reply or f"(no reply: status {r.get('status')}: {r.get('error')})")
         with open(os.path.join(d, "finish"), "w") as f:
             f.write(str(r.get("finish") or ""))
-        print(f"proposal {k}: task {task}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
+        print(f"proposal {k}: task {task}, arm {shown}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
 
 
 if __name__ == "__main__":

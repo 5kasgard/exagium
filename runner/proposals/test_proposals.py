@@ -638,6 +638,83 @@ DEGRADED = ("(no reply: status 400: {\"status\":400,\"title\":\"Bad Request\",\"
 NO_BLOCKS = "not extracted: missing block(s): hypothesis, python, c"
 
 
+
+class History(unittest.TestCase):
+    """2026-12-22: the proposer had never been shown a result of its own (26 prompts for 5,655 answered proposals)."""
+    LOG = ("FAILED: prop-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File \"/w/train.py\", line 9, in <module>\n    main()\n"
+           "  File \"/w/train.py\", line 5, in main\n    lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)\n")
+    SHAPE = "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) \n"
+
+    def reply(self, name):
+        return f"```hypothesis\nFamily: label-{name} (x).\n```\n```python\ndef main(): pass\n```\n```c\nint main(){{}}\n```\n"
+
+    def record(self, d, k, name, task="adult", log=None, **r):
+        p = os.path.join(d, f"prop-{k}-0")
+        os.makedirs(p)
+        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False}, **r), open(os.path.join(p, "result.json"), "w"))
+        open(os.path.join(p, "reply.md"), "w").write(self.reply(name))
+        if log:
+            open(os.path.join(p, "reproduce.txt"), "w").write(log)
+
+    def test_family_and_cause(self):
+        import history as H
+        self.assertEqual([H.family(self.reply(n)) for n in ("fm8", "mlp-32-tuned", "embed-mlp", "gru")], ["fm", "mlp-tuned", "embed-mlp", "gru"])
+        self.assertEqual(H.family("```hypothesis\nA tree.\n```"), "unnamed")
+        say, code = H.cause("adult", self.LOG + self.SHAPE)
+        self.assertTrue(say.startswith("W[np.arange(d), X.T] with X of shape (n, d)")); self.assertIsNone(code)
+        # arange as long as the other axis is another mistake: the advice would be wrong
+        say, code = H.cause("adult", self.LOG + self.SHAPE.replace("(14,) (14,64)", "(64,) (14,64,2)"))
+        self.assertTrue(say.startswith("IndexError: shape mismatch")); self.assertEqual(code, "lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)")
+        self.assertIn("256 rows", H.cause("text", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
+        self.assertNotIn("256 rows", H.cause("adult", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
+        self.assertIn("exit 3", H.cause("adult", "FAILED: prop-1-0: infer exited 3\n")[0])
+        self.assertEqual(H.cause("adult", "killed"), (None, None))
+        self.assertEqual(H.line("a `b`\n```c\x00 " + "x" * 200), "a b c " + "x" * 101 + "...")
+
+    def test_the_text_says_what_the_record_says(self):
+        import history as H
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(1, 16):
+                self.record(d, k, "fm8", log=self.LOG + self.SHAPE)
+            self.record(d, 16, "gam", valid=True, mean=0.8641, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0)
+            self.record(d, 17, "fm4", valid=True, mean=0.8690, se=0.004, ir_per_item=4000.0, ir_per_item_with_startup=4367.0)
+            self.record(d, 18, "tree", valid=True, mean=0.8000, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0)   # beaten by gam
+            self.record(d, 19, "tree", mean=0.70)   # ran, did not beat the floor: not a crash
+            self.assertEqual(H.text("adult", H.load(d)["adult"]), "")   # 19 answers: too few to say anything
+            self.record(d, 20, "x", extract="not scored", extracted=False)
+            self.record(d, 21, "tree", mean=0.70)
+            H.main(d, d)
+            t = open(os.path.join(d, "HISTORY-adult.md")).read()
+            self.assertEqual([f for f in os.listdir(d) if f.startswith("HISTORY")], ["HISTORY-adult.md"])
+        for want in ("(20 answered,", "Best accuracy so far: 0.8690 at 4367 instructions per item (fm). None of the 3 answers after it", "- fm: 16, 6%, 0.8690",
+                     "- tree: 3, 33%, 0.8000", "- gam: 1, 100%, 0.8641", "0.8641 at 447 (gam)", "15 programs crashed", "- 15 times: W[np.arange(d), X.T]"):
+            self.assertIn(want, t)
+        self.assertNotIn("0.8000 at", t)   # not on the front
+        self.assertLessEqual(len(t), H.MAX_CHARS + 1)
+
+    def test_a_coin_decides_who_sees_it_and_the_arm_is_kept(self):
+        import propose
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
+            arms_ = [propose.history(d, "adult", f"propose-{r}", k)[0] for r in range(400) for k in range(3)]
+            self.assertEqual(set(arms_), {"history", "control"})
+            self.assertAlmostEqual(arms_.count("history") / 1200, 0.5, delta=0.05)
+            self.assertEqual(propose.history(d, "text", "propose-1", 0), ("baseline", ""))   # no text for the task: no control either
+            self.assertEqual(propose.history(None, "adult", "propose-1", 0), ("baseline", ""))
+            seen = set()
+            for run in range(6):
+                out = os.path.join(d, str(run))
+                with unittest.mock.patch.dict(os.environ, {"RUN": f"propose-{run}"}):
+                    propose.main([out, "1", "0", "--dry", "--tasks", "adult", "--history", d])
+                arm, p = (open(os.path.join(out, "0", f)).read() for f in ("arm", "prompt.md"))
+                self.assertEqual("# What earlier proposals for this task found" in p, arm == "history")
+                self.assertLess(p.find("# What earlier"), p.index("# Your answer"))
+                v = judge.one("prop-1-0", "not extracted: x", os.path.join(out, "0", "reproduce.json"), "x", "adult")
+                self.assertEqual(v["arm"], arm); seen.add(arm)
+            self.assertEqual(seen, {"history", "control"})
+            self.assertNotIn("arm", judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult"))
+
+
 class NoReply(unittest.TestCase):
     """2026-12-22: 2,029 provider errors in a row were scored as failed ideas; arms.py retired every task on them and
     stopped the proposer. A call the provider did not answer proposes nothing, so nothing was tested."""

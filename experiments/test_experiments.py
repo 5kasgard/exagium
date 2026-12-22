@@ -1991,5 +1991,21 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class ProposerHistory(unittest.TestCase):
+    def test_the_comparison_is_the_registered_one(self):
+        import proposer_history as P
+        self.assertEqual(P.gain({"valid": False, "mean": 0.9}), 0.0)
+        self.assertAlmostEqual(P.gain({"valid": True, "task": "adult", "mean": 0.8680, "over_floor": 0.1}), 1.0)
+        def rs(good, n=600):   # the control arm gains 0.5 in half of its proposals, the history arm in `good` of 10
+            one = lambda arm, ok, t: {"arm": arm, "task": t, "extracted": True, "extract": "extracted", "valid": ok, **({"mean": P.BEST[t] - 0.05, "over_floor": 0.05} if ok else {})}
+            return [one(a, k % 10 < (good if a == "history" else 5), "adult" if k % 2 else "text") for a in ("history", "control") for k in range(n)]
+        self.assertEqual(P.rule(P.run(rs(7)))["verdict"], "holds")
+        self.assertEqual(P.rule(P.run(rs(5)))["verdict"], "fails")
+        self.assertEqual(P.rule(P.run(rs(3)))["verdict"], "fails")
+        self.assertEqual(P.rule(P.run(rs(9, 499)))["verdict"], "invalid")
+        self.assertEqual(P.rule(P.run([dict(r, extract="not scored") for r in rs(9)]))["verdict"], "invalid")   # no reply: not answered
+        self.assertIn("valid 0.70 against 0.50", P.rule(P.run(rs(7)))["why"])
+
+
 if __name__ == "__main__":
     unittest.main()

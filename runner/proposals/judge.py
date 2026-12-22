@@ -112,6 +112,12 @@ def own_fault(log_path, name):
 def one(name, extract_status, rep_path, dev_path, task=""):
     v = {"name": name, "task": task, "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
+    try:   # what the prompt showed (propose.py --history): kept in the record, or the two arms could not be compared
+        arm = open(os.path.join(os.path.dirname(rep_path), "arm")).read().strip()
+    except OSError:
+        arm = ""
+    if arm in ("history", "control", "packet"):
+        v["arm"] = arm
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
         if why:

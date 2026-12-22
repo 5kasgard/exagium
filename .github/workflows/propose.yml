@@ -97,6 +97,12 @@ jobs:
           TASKS: ${{ needs.reserve.outputs.tasks }}
         run: |
           set -- out "$N" "$START"; [ -n "$TASKS" ] && set -- "$@" --tasks "$TASKS"
+          # what earlier proposals found (runner/proposals/history.py, written by the record job): text for the prompt, never run.
+          # Without it (a failed fetch) the batch runs as before, in arm "baseline"
+          mkdir -p hist; for t in $(python3 -I runner/proposals/arms.py tasks); do
+            curl -fsS --retry 3 --max-time 30 -o "hist/HISTORY-$t.md" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || echo "no history for $t"
+          done
+          set -- "$@" --history hist
           if [ "$DRY" = 1 ]; then python3 -I runner/proposals/propose.py "$@" --dry
           else python3 -I runner/proposals/propose.py "$@"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -222,6 +228,7 @@ jobs:
               [ -f "$src/$k/result.json" ] || python3 -I runner/proposals/judge.py one "prop-$SRC-$k" "not scored" x x "$d/result.json"
             done
             python3 -I runner/proposals/judge.py board "$P/proposals"
+            python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals" || echo "history exit $?: the next batch reads the last one"
             # the feedback loop (arms.py): this batch's results decide the next batch's tasks; every decision is kept
             python3 -I runner/proposals/arms.py decide "$P/proposals" 3 "$RUN" "$P/proposals/DECISION.json" > "$RUNNER_TEMP/decision.txt"
             python3 -c "import json,sys; d=json.load(open(sys.argv[1])); d['run']=sys.argv[2]; print(json.dumps(d, separators=(',', ':')))" \
