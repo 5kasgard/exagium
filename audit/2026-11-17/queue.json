@@ -48765,7 +48765,7 @@
   {
    "id": "S1-07",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48822,6 +48822,21 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51158315322",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51158315322",
+     "edits": 0,
+     "why": [
+      "no edits"
+     ],
+     "worker": "worker-51158315322",
+     "at": "2026-12-22T20:20:29Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -48830,10 +48845,7 @@
     "experiment": 0.272
    },
    "work_types_key": "6235a0ab6b1efd52",
-   "work_types_at": "2026-12-11T23:11:08Z",
-   "claimed_by": "worker-51158315322",
-   "claimed_at": "2026-12-22T20:15:11Z",
-   "lease_until": "2026-12-22T22:15:11Z"
+   "work_types_at": "2026-12-11T23:11:08Z"
   },
   {
    "id": "R153",
