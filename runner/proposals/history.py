@@ -3,7 +3,7 @@ python3 -I runner/proposals/history.py PROPOSALS_DIR OUT_DIR   -> OUT_DIR/HISTOR
 
 Why: the proposer never saw a result of its own. Up to 2026-12-21 it had been sent 26 different prompts for 5,655 answered
 proposals (the task card, the hand-built families and their scores), so it drew from the same distribution again and
-again: 752 of 1,674 answers for adult were called label-fm, 330 of the adult programs crashed on one and the same numpy
+again: 752 of 1,674 answers for adult were called label-fm, 334 of the adult programs crashed on one and the same numpy
 mistake, and adult's best accuracy (0.8680) dates from the first quarter of them.
 Counted by script from the records; the only model-written words kept are family names and one line of code per crash,
 cut to one short line each. propose.py shows the text to half of the proposals (arm "history") and withholds it from the
