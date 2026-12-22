@@ -68676,7 +68676,7 @@
    "id": "R182",
    "title": "What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K400",
    "generated_at": "2026-12-22T20:32:21Z",
@@ -68703,7 +68703,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-22T20:32:23Z",
+     "worker": "generator-run51162222800",
+     "result": "decision model p=0.687; controls 0.992/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
