@@ -3222,6 +3222,28 @@ class TierSpineEvents(unittest.TestCase):
         self.assertEqual(call_m.call_args[0][1:3], ("p2", "m2"))
 
 
+class TierArm(unittest.TestCase):
+    """K403: arm assignment for free coder models is deterministic and balanced."""
+
+    def test_arm_deterministic(self):
+        import tier as T
+        for iid in ["K1", "K2", "abc", "xyz123"]:
+            a1 = T.arm(iid)
+            a2 = T.arm(iid)
+            self.assertEqual(a1, a2, f"arm not deterministic for {iid}")
+
+    def test_arm_returns_one_or_two(self):
+        import tier as T
+        for iid in ["K1", "K2", "abc", "xyz123", "foo", "bar", "baz", "qux"]:
+            a = T.arm(iid)
+            self.assertIn(a, ("one", "two"), f"arm returned {a!r} for {iid}")
+
+    def test_both_arms_occur(self):
+        import tier as T
+        arms = {T.arm(f"id{i}") for i in range(100)}
+        self.assertEqual(arms, {"one", "two"})
+
+
 class ProposerBoard(unittest.TestCase):
     """K300: pure proposer-board counts with design dedupe by hash."""
 

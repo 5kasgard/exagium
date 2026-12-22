@@ -155,6 +155,20 @@ DIFF_SEEN = 20000   # characters of the diff the reviewing model is shown; a lon
 MAX_REDOS = 1   # 2026-11-20: R4 was narrowed twice in a row; a second "no claims" after this tier's redo goes to the owner
 
 
+CANDIDATES = [
+    ("nvidia", "kimi/k3.1-pro"),
+    ("openrouter", "muse/ember-1.1-free"),
+    ("nvidia", "step/5"),
+]
+
+
+import hashlib
+def arm(item_id):
+    """Return 'one' or 'two' by sha256 parity of item_id, same rule as code_job.arm."""
+    h = hashlib.sha256(item_id.encode()).digest()
+    return "two" if h[-1] & 1 else "one"
+
+
 def tier_redos(i):
     return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith("tier-") and r.get("outcome") == "redo")
 
