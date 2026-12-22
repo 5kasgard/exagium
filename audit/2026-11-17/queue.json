@@ -68719,7 +68719,7 @@
    "id": "K401",
    "title": "Experiment: adoption rule for the relevance-filter control, checked against recorded probe results",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K400",
    "generated_at": "2026-12-22T20:32:42Z",
@@ -68751,7 +68751,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-22T20:32:44Z",
+     "worker": "generator-run51162222800",
+     "result": "decision model p=0.496; controls 0.996/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K402",
