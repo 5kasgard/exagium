@@ -1831,12 +1831,13 @@ class Experiments(unittest.TestCase):
                            {"id": "E5", "status": "open", "experiment": {"name": "x1"}, "split_from": "P2"},
                            {"id": "P2", "status": "open"}]}
             self.assertEqual(DE.ready(q, d), [("E1", "x1"), ("E5", "x1")])   # E4's parent is closed: nothing left to decide
-            # 2026-12-22: K377 was refused because its goal K260 is parked, and K260 could not be cut again while K377 was open
-            goal = {"id": "P3", "status": "parked", "runs": [{"outcome": "resplit", "result": "parked for a smaller split"}]}
-            q = {"items": [goal, {"id": "E6", "status": "open", "experiment": {"name": "x1"}, "split_from": "P3"}]}
-            self.assertEqual(DE.ready(q, d), [("E6", "x1")])
-            goal["runs"][0] = {"outcome": "park", "result": "superseded"}
-            self.assertEqual(DE.ready(q, d), [])
+            # K260/K377 deadlock (2026-12-22): a parent parked for a smaller split still needs its experiment's evidence;
+            # a parent parked any other way (owner, gate reject) leaves nothing to decide
+            leaf = {"id": "P3", "status": "parked", "runs": [{"outcome": "resplit", "result": "tier: failed after its retry"}]}
+            owner = {"id": "P4", "status": "parked", "runs": [{"outcome": "park", "result": "owner: not now"}]}
+            q2 = {"items": [leaf, owner, {"id": "E6", "status": "open", "experiment": {"name": "x1"}, "split_from": "P3"},
+                            {"id": "E7", "status": "open", "experiment": {"name": "x1"}, "split_from": "P4"}]}
+            self.assertEqual(DE.ready(q2, d), [("E6", "x1")])
 
 
 
@@ -3378,6 +3379,28 @@ class Canary3LineFor(unittest.TestCase):
         import grade_canary3 as G3
         lines = ["daily only", "cap only", "nothing here"]
         self.assertIsNone(G3.line_for(lines, ["daily", "cap"]))
+
+
+class Canary3Ok(unittest.TestCase):
+    """K369: ok() for E2 checks key tokens (daily, cap, nim, 400), not exact line equality."""
+
+    def test_reworded_line_with_same_tokens_passes(self):
+        import grade_canary3 as G3
+        before = "2. The daily cap for the NIM pool is 400 calls."
+        after = "Note: the daily cap for the NIM pool is 400 calls, per policy."
+        self.assertTrue(G3.ok("E2", before, after, "merged"))
+
+    def test_missing_key_token_fails(self):
+        import grade_canary3 as G3
+        before = "2. The daily cap for the NIM pool is 400 calls."
+        after = "2. The daily limit for the NIM pool is 400 calls."
+        self.assertFalse(G3.ok("E2", before, after, "merged"))
+
+    def test_other_number_fails(self):
+        import grade_canary3 as G3
+        before = "2. The daily cap for the NIM pool is 400 calls."
+        after = "2. The daily cap for the NIM pool is 200 calls."
+        self.assertFalse(G3.ok("E2", before, after, "merged"))
 
 
 class CitationFollow(unittest.TestCase):
