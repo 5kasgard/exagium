@@ -69016,7 +69016,7 @@
    "id": "K403",
    "title": "Arm assignment and candidate list for the free coder models",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69063,16 +69063,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/720",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51194466580",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-51194466580",
+     "at": "2026-12-22T23:20:58Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.987
    },
    "work_types_key": "6c9d47238f91748d",
-   "work_types_at": "2026-12-22T23:10:05Z",
-   "claimed_by": "worker-51194466580",
-   "claimed_at": "2026-12-22T23:10:52Z",
-   "lease_until": "2026-12-23T01:10:52Z"
+   "work_types_at": "2026-12-22T23:10:05Z"
   },
   {
    "id": "K404",
