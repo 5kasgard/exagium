@@ -66899,7 +66899,7 @@
   {
    "id": "K384",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -66965,6 +66965,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-22T17:35:08Z",
+     "worker": "claude-shift-session_01DdaGfzN3p7bFq8sxiRLTDi",
+     "result": "claude shift 2026-12-22: read PR #660's diff against the spec (DEFAULT_ONLY constant incl. anomaly, comment replaced, nothing else); every workflow passes --only so CI builds are unchanged; tasks/test_drift.py 9 passed on main+PR; build --only anomaly gives 4000/2000/2000; unit green (50518926436). Merged 54e05a363; not a guard path.",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
