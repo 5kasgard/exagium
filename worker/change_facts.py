@@ -1,20 +1,20 @@
-"""What a script can establish about a proposed change: for the coder that repairs it and the models that judge it (Q100).
+"""What a script can establish about a proposed change, without a model and without running it (queue Q100).
 
-    python3 -I worker/change_facts.py REPO BASE_REF [ITEM_TEXT]   # the facts about the working tree's changes since BASE_REF
+    python3 -I worker/change_facts.py REPO BASE_REF [ITEM_TEXT]   # about the working tree's changes since BASE_REF
 
-Both judges (code_job.REVIEW, tier.CODE_PROMPT) see the item and the diff, and reject when in doubt. So they refused changes
-for things nobody had looked up: a helper "without showing that worker/fulltext.py defines" it (it does; K347, two runs), a
-test that "will fail" to import (the run's own tests had passed: 27 of 166 refusals). And the coder guessed names, keys and
-paths that a look into the repository would have settled before a PR existed. Counts: audit/notes/2026-12-11/failure-classes.md
-on the pilot branch.
+The coder guessed names, keys and paths that a look into the repository settles, and learned of it, if at all, from a refusal
+that ended the attempt. Counts: audit/notes/2026-12-11/failure-classes.md on the pilot branch.
 
     look(repo, files, new, item) -> (problems, facts)
-problems  certain defects: a name no scope binds, a name its repo module does not define, a call its signature cannot take, a
-          path that leaves the repository. They go into the coder's repair round like the other script checks.
-facts     looked-up lines for the judges, at most MAX_FACTS: where the names the change uses are defined, what a module named
-          in the item offers, keys that nothing in the repository writes, imported modules that are scripts.
+problems  certain defects: a name that only another function binds, a name its repo module does not define, a call its signature
+          cannot take, an import that fails where the tests run, a path that leaves the repository. They go into the coder's
+          repair round like the other script checks. On the 599 recorded drafts, each on the commit it was written for: 44 of
+          the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 9 of the 44.
+facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the names the change uses are defined, what a module
+          named in the item offers, keys that nothing in the repository holds, imported modules that are scripts. Kept on
+          record; no live judge reads them yet (router/review/q100-facts).
 Lines, not files: added file context made diff review worse for all 8 models of SWE-PRBench (arXiv 2603.26130, cited in tier.py).
-Nothing here is executed: Python is read with ast and symtable. Standard library only (it runs in jobs that hold keys).
+Python is read with ast and symtable. Standard library only (it runs in jobs that hold keys).
 """
 import ast, builtins, collections, os, posixpath, re, subprocess, symtable, sys, warnings
 

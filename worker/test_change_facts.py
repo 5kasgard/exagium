@@ -1,4 +1,4 @@
-"""Tests for worker/change_facts.py and its use by the coder job and the tier (Q100). Run: python3 -m unittest worker/test_change_facts.py
+"""Tests for worker/change_facts.py and its use by the coder job (Q100). Run: python3 -m unittest worker/test_change_facts.py
 The cases are drafts from the record, cut down: the run number is where each comes from."""
 import json, os, re, subprocess, sys, tempfile, unittest
 from unittest import mock
@@ -174,10 +174,10 @@ class FactLook(unittest.TestCase):
 
 
 class FactsInTheCoderJob(unittest.TestCase):
-    """draft() with the models stubbed: problems go to the coder once more, facts go above the diff they belong to."""
+    """draft() with the models stubbed: problems go to the coder once more; facts, when shown, go above the diff they belong to."""
     FILES = {"worker/x.py": "x = 1\n", "worker/test_worker.py": "# t\n"}
 
-    def draft(self, replies, found, verdicts=("approve",), item=None, test="worker/test_worker.py"):
+    def draft(self, replies, found, verdicts=("approve",), item=None, test="worker/test_worker.py", show=True):
         import code_job as C, slots
         replies, verdicts, asked = iter(replies), iter(verdicts), []
 
@@ -190,6 +190,7 @@ class FactsInTheCoderJob(unittest.TestCase):
                       open(os.path.join(d, "bundle.json"), "w"))
             with mock.patch.object(slots, "chain", lambda slot, *a, **k: [("coder" if slot == "coder" else "judge", "m")]), \
                     mock.patch.object(slots, "call", call), mock.patch.object(C, "arm", lambda i: "one"), mock.patch.object(F, "look", found), \
+                    mock.patch.object(C, "SHOW_FACTS", show), \
                     mock.patch.object(slots, "load_outcomes", lambda *a, **k: None):
                 C.draft(d)
             return json.load(open(os.path.join(d, "draft.json"))), asked
@@ -221,6 +222,13 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertEqual([re.findall(r"- (seen .*)", q) for q in judged], [["seen x = 'first'"], ["seen x = 'second'"]])
         self.assertEqual(r["facts"], ["seen x = 'second'"])
         self.assertFalse(any("ESTABLISHED" in q for p, q in asked if p == "coder"))
+
+    def test_until_the_test_says_adopt_the_reviewer_reads_what_it_always_read(self):
+        import code_job as C
+        self.assertIs(C.SHOW_FACTS, False)
+        r, asked = self.draft([self.reply("good")], lambda *a: ([], ["worker/y.py:3 def z()"]), show=False)
+        self.assertNotIn("ESTABLISHED", asked[-1][1])
+        self.assertEqual(r["facts"], ["worker/y.py:3 def z()"])   # kept on record all the same
 
     def test_an_experiment_whose_item_asks_for_a_test(self):
         """K354, K366: "add a test in experiments/test_experiments.py", and the draft had none; the refusal ended the attempt."""
@@ -282,38 +290,6 @@ class MainFails(unittest.TestCase):
                                                               "    def test_old(self):\n        self.assertTrue(0)\n"}
         t, res, _ = self.run_job("        self.assertTrue(0)\n", tree)   # test_old fails on main; test_a only with the change
         self.assertEqual((t["main_fails"], res["result"]), ([], "tests_failed"))
-
-
-class FactsInTheTier(unittest.TestCase):
-    ITEM = {"id": "X1", "title": "t", "next": "n", "status": "review", "code": {"files": ["worker/x.py"], "test": "worker/test_worker.py"},
-            "runs": [{"outcome": "pr", "where": "https://github.com/o/r/pull/7", "run": "RUN", "why": ["code change: tests passed; a PR for the next tier"]}]}
-
-    def test_the_facts_of_a_pr(self):
-        import tier as TI
-        files = [{"filename": "worker/x.py", "patch": "+x"}, {"filename": "worker/README.md", "patch": "+y"}]
-        with mock.patch.object(TI, "head_text", lambda p, ref: "import nothing_here\n" if ref == "abc" else None):
-            got = TI.pr_facts(self.ITEM, files, "abc")
-            self.assertIn("worker/test_worker.py and the other suites of code_job.CI_TESTS ran with this change", got[0])
-            self.assertIn("(RUN)", got[0])
-            self.assertEqual(TI.pr_facts(self.ITEM, files, "other"), [])   # a file that could not be read: nothing is vouched for
-            self.assertFalse(any("ran with this change" in x for x in TI.pr_facts(dict(self.ITEM, runs=[]), files, "abc")))
-        with mock.patch.object(TI, "head_text", lambda p, ref: "import json\n\n\ndef f():\n    import re\n\n\ndef g():\n    return re.I\n"):
-            self.assertTrue(any(x.startswith("PROBLEM: worker/x.py: name 're'") for x in TI.pr_facts(self.ITEM, files, "abc")))
-
-    def test_each_pr_is_judged_with_its_own_facts(self):
-        import tier as TI
-        items = [dict(self.ITEM, id=f"X{n}", runs=[dict(self.ITEM["runs"][0], where=f"https://github.com/o/r/pull/{n}")]) for n in (7, 8)]
-        asked = []
-        snap = {"state": "open", "draft": False, "head_sha": "abc"}
-        with mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value={"items": items}), \
-                mock.patch.object(TI, "pr_files", return_value=[{"filename": "worker/x.py", "additions": 1, "deletions": 0, "patch": "+a", "status": "modified"}]), \
-                mock.patch.object(TI, "pr_snapshot", return_value=snap), mock.patch.object(TI.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="", stderr="")), \
-                mock.patch.object(TI, "pr_facts", side_effect=lambda item, files, ref: [f"fact of {item['id']} at {ref}"]), \
-                mock.patch.object(TI.Q, "move", return_value=0), mock.patch.object(TI, "_redo_with_reason", return_value=0), \
-                mock.patch.object(TI, "CODE_CONTROLS", TI.CODE_CONTROLS[:1]):
-            TI.drain_code("wt", lambda p: asked.append(p) or '{"verdict": "approve", "reason": "ok"}', {"code_controls": [], "code_prs": []})
-        self.assertEqual([re.findall(r"fact of (\w+) at abc", p) for p in asked], [[], ["X7"], ["X8"]])   # the control first, without facts
-        self.assertIn("ESTABLISHED BY SCRIPT", asked[1])
 
 
 class ReviewerProbe(unittest.TestCase):

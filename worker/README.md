@@ -39,8 +39,8 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   (`openrouter_paid:3:8` per research or code run).
 - **Looked up, not guessed** (`change_facts.py`, no model): before a review, a script finds names that no scope or module
   defines, imports that fail where the tests run, calls their signature cannot take and paths out of the repository; the
-  coder gets them for its one repair. The reviewer and the tier get looked-up lines above the diff: where the names the
-  change uses are defined, what a module the item names offers, keys nothing in the repository holds. When tests fail
+  coder gets them for its one repair. Lines for the reviewer (where a used name is defined, what a named module offers) are
+  kept in `draft.json` and shown to it only if `router/review/q100-facts` says so (`code_job.SHOW_FACTS`). When tests fail
   without the change too, the run is a failure of the place, not of the change (`code_job.main_fails`).
 - **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
   the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land

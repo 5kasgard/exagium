@@ -279,6 +279,7 @@ DIFF:
 # what holds for every draft that reaches the reviewer: the script checks sent the others back
 CHECKED = ("the changed Python files parse, every name they read is bound, and the imports they add resolve; the tests run after "
            "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
+SHOW_FACTS = False   # whether the live reviewer reads them: on if router/review/q100-facts says adopt (its PLAN.md), not before
 
 
 def judged(prompt, facts):
@@ -364,7 +365,8 @@ def draft(out):
     looked = {}   # the diff a reviewer is shown -> what look() found on that very draft
 
     def ask(pool, model, prompt):
-        prompt = judged(prompt, next(([CHECKED] + v for k, v in looked.items() if k and k in prompt), None))
+        if SHOW_FACTS:
+            prompt = judged(prompt, next(([CHECKED] + v for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r

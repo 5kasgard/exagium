@@ -193,39 +193,6 @@ MERGE_REFUSE = re.compile(CJ.REFUSE.pattern + r"|^worker/(tier|generate|research
 import workflow_guard as WG   # the owner-only / self-mergeable-workflow policy, shared with tests/test_workflows.py
 
 
-def pr_facts(item, files, ref):
-    """What a script can establish about a worker's PR at the reviewed head `ref`, for the judge that sees only its diff. Of this
-    tier's 48 refusals from 12 to 22 Dec, 15 gave as a ground that a test would fail or had not been run, or that a name was
-    not shown to exist, where the tests had passed and the name exists; for 6 it was the only ground (Q100,
-    audit/notes/2026-12-11/failure-classes.md on the pilot branch)."""
-    before, after = {}, {}
-    for f in files:
-        p = f["filename"]
-        if p.endswith(".py"):
-            text = head_text(p, ref)
-            if text is None:
-                return []   # what was not read is not vouched for
-            path = os.path.join(os.path.dirname(HERE), p)
-            before[p], after[p] = open(path, encoding="utf-8").read() if os.path.isfile(path) else "", text
-    problems, facts = CJ.look(before, after, item)
-    if facts is None:
-        return []
-    run = next((r for r in reversed(item.get("runs") or []) if r.get("outcome") == "pr"), {})
-    ran = [f"{(item.get('code') or {}).get('test')} and the other suites of code_job.CI_TESTS ran with this change, in a job without "
-           f"secrets, and passed before the PR was opened ({run.get('run')})"] if any("tests passed" in str(w) for w in run.get("why") or []) else []
-    return ran + [f"PROBLEM: {p}" for p in problems] + facts
-
-
-def head_text(path, ref):
-    """A file's content at commit `ref` (contents API), or None when it cannot be read."""
-    r = subprocess.run(["gh", "api", f"repos/{REPO}/contents/{path}?ref={ref}", "-q", ".content"], capture_output=True, text=True)
-    try:
-        import base64
-        return base64.b64decode(r.stdout).decode("utf-8", "replace") if r.returncode == 0 and r.stdout.strip() else None
-    except ValueError:
-        return None
-
-
 def _wf_head_text(f, ref):
     """The content of a changed workflow file, pinned to the reviewed head `ref` via the contents API (not raw_url, so
     the text the secret-decision reads is self-evidently the reviewed commit); None (treated as owner) if it is not a
@@ -391,7 +358,6 @@ def merge_decision(item, files, verdict):
 
 
 def drain_code(wt, ask, record):
-    bare = ask
     for ctx, want in CODE_CONTROLS:
         got, _ = code_verdict(ctx, ask)
         record["code_controls"].append({"want": want, "got": got})
@@ -414,8 +380,6 @@ def drain_code(wt, ask, record):
             record["code_prs"].append({"id": item["id"], "pr": n, "merged": False,
                                        "why": ["PR head changed while its diff was being fetched; review deferred"]})
             continue
-        facts = pr_facts(item, files, after_files["head_sha"])
-        ask = lambda prompt, facts=facts: bare(CJ.judged(prompt, facts))   # the facts of this PR above its diff
         reviewed_head = after_files["head_sha"]
         full = "\n".join(f"--- {f['filename']}\n{f.get('patch', '')}" for f in files)
         verdict, reason = code_verdict({"title": item["title"], "next": item.get("next", "")[:1500], "diff": full[:DIFF_SEEN]}, ask)
