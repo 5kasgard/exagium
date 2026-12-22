@@ -1,0 +1,17 @@
+FAILED: prop-51187744247-1 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 138, in <module>
+    main()
+  File "/w/train.py", line 121, in main
+    W, b = train_model(X_train, y_train, config, rng)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 52, in train_model
+    all_hashes = [get_ngram_hashes(X[i], max_order, hash_size) for i in range(n)]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 24, in get_ngram_hashes
+    h = fnv1a_hash(ngram) % hash_size
+        ^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 15, in fnv1a_hash
+    h ^= b
+OverflowError: Python integer 2166136261 out of bounds for uint8
+
