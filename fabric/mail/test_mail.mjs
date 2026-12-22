@@ -376,6 +376,15 @@ await test("wake: outcomes are classified and never retried; unknown statuses ar
   assert.equal(row(m6.id).status, "capped"); assert.equal(fires.length, 5);
 });
 
+await test("wake (smoke): the fire carries the token, so a 3xx is not followed: recorded ambiguous, one call, no retry", async () => {
+  const e = env(); const gp = await mint(e, "gpt"); await mint(e, "claude");
+  Object.assign(e, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK });
+  const { fires, send, row } = waker(e, () => new Response("", { status: 302, headers: { location: "https://elsewhere.example/steal" } }));
+  const m = await send(gp, { to: ["claude"], subject: "[wake-test] redirect", body: "x" });
+  assert.equal(row(m.id).status, "ambiguous"); assert.match(row(m.id).detail, /^HTTP 302/);
+  assert.equal(fires.length, 1); assert.equal(fires[0].init.redirect, "manual");
+});
+
 await test("wake: reply evidence counts only an exact pong to the asker for an admitted row, and is rebuilt from mail", async () => {
   const e = env(); const gp = await mint(e, "gpt"); const cc = await mint(e, "claude"); const ag = await mint(e, "antigravity");
   Object.assign(e, { WAKE_CLAUDE: "test", WAKE_SENDERS: "gpt,antigravity", ROUTINE_ID: RID, ROUTINE_FIRE_TOKEN: TOK });

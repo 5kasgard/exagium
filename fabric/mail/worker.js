@@ -1166,7 +1166,9 @@ export async function wake(env, msg, subject, fetchImpl = fetch) {
   };
   let res;
   try {
-    res = await fetchImpl(FIRE(env.ROUTINE_ID), { method: "POST", signal: AbortSignal.timeout(cap(env.WAKE_TIMEOUT_MS, 15000)), headers: {
+    // redirect "manual": this request carries the routine token, so a 3xx must never be followed (GPT's #690 review);
+    // it falls to the non-2xx branch below and is recorded ambiguous, never retried. Same option as the live path.
+    res = await fetchImpl(FIRE(env.ROUTINE_ID), { method: "POST", redirect: "manual", signal: AbortSignal.timeout(cap(env.WAKE_TIMEOUT_MS, 15000)), headers: {
       authorization: `Bearer ${env.ROUTINE_FIRE_TOKEN}`, "anthropic-version": "2026-10-21",
       "anthropic-beta": "experimental-cc-routine-2026-04-01", "content-type": "application/json" },
       body: JSON.stringify({ text: JSON.stringify({ thread: msg.thread, message_id: msg.id, corr }) }) });
