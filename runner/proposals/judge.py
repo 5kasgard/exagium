@@ -120,7 +120,7 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         v["arm"] = arm
     try:   # edits made by rule before it was scored (known_fix.py); the program is reply.md with these applied
         v["fixes"] = len(json.load(open(os.path.join(os.path.dirname(rep_path), "fixes.json"))))
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError):
         pass
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/

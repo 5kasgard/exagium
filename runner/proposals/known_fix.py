@@ -5,10 +5,10 @@ python3 -I runner/proposals/known_fix.py list PROPOSALS_DIR        -> the propos
 
 One rule so far. W[np.arange(d), X.T] with X of shape (n, d) asks numpy to broadcast (d,) with (d, n) and stops with an
 IndexError; the row index has to be a column, np.arange(d)[:, None]. The error names both shapes, so the rule knows that
-arange counts the first axis: for these shapes no other reading of the line can run. It stopped 455 of 5,655 answered
-proposals up to 2026-12-21, 334 of the 1,674 for adult, and the rule fits the first crash of 417 of them. Tried on 24 drawn
-at random, on made-up data of the same shape: 15 then trained (some after 2 to 4 such lines), 7 stopped on another
-mistake, 2 did not fit the rule.
+arange counts the first axis: for these shapes no other reading of the line can run. It stopped 444 of the 5,655 answered
+proposals up to 2026-12-21, 334 of the 1,674 for adult; the rule fits the first crash of 409 of them (and of 8 more whose
+scoring job had failed). Tried on 48 drawn at random, on made-up data of the same shape and outside the jail: 35 then
+trained (some after 2 to 4 such lines), 10 stopped on another mistake, 1 ran out of time, 2 did not fit the rule.
 The edits are kept as data beside the model's own reply, which stays as it was: extract.py applies them, so every reader
 of a repaired proposal gets the program that was scored. Nothing here runs the program."""
 import ast, json, os, re, sys
@@ -33,7 +33,9 @@ def find(src, log):
     hits = [t.elts[0] for t in ast.walk(tree) if isinstance(t, ast.Tuple) and len(t.elts) > 1 and t.lineno <= at <= t.end_lineno
             and isinstance(t.elts[0], ast.Call) and isinstance(t.elts[0].func, ast.Attribute) and t.elts[0].func.attr == "arange"
             and len(t.elts[0].args) == 1 and not t.elts[0].keywords]
-    if len(hits) != 1:   # two such index tuples on the line: which one stopped is not known
+    other = [s for s in ast.walk(tree) if isinstance(s, ast.Subscript) and isinstance(s.slice, ast.Tuple) and s.lineno <= at <= s.end_lineno
+             and s.slice.elts[:1] != hits[:1] and sum(not isinstance(e, (ast.Slice, ast.Constant)) for e in s.slice.elts) > 1]
+    if len(hits) != 1 or other:   # two index tuples on the line: which one stopped is not known
         return None
     line, col = hits[0].end_lineno, hits[0].end_col_offset   # col counts bytes, as ast does
     fix = {"rule": "arange-row-index", "line": line, "col": col, "insert": INSERT}
