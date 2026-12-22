@@ -30,7 +30,7 @@ def run(pair):
  assert base.count(a)==1,(name,base.count(a))
  with tempfile.TemporaryDirectory(prefix='mail-mutant-') as td:
   p=Path(td)
-  for f in ['test_mail.mjs','schema.sql']: shutil.copy(root/f,p/f)
+  for f in ['test_mail.mjs','schema.sql','wrangler.toml']: shutil.copy(root/f,p/f)
   s=base.replace(a,b)
   if name=='reverse-pending-blocks-gpt':
    s=s.replace('SELECT 1 FROM live_wakes WHERE thread = ? AND claimed_at > ?', 'SELECT 1 FROM live_wakes WHERE 0 AND thread = ? AND claimed_at > ?')

@@ -1539,7 +1539,7 @@ await test("live wake: off, exact sender/recipient, privacy, no old test rows or
   const m = await send(gp, "claude", { reply_to_corr: "fake" }); // only internal replies get this marker
   assert.equal(w.fires.length, 6); assert.equal(row(m.id).status, "accepted"); assert.equal(row(m.id).session, "session_1");
   assert.deepEqual(Object.keys(JSON.parse(JSON.parse(w.fires.at(-1).init.body).text)).sort(), ["corr","message_id","thread"]);
-  assert.equal(w.fires.at(-1).init.redirect, "error");
+  assert.equal(w.fires.at(-1).init.redirect, "manual");
   assert.deepEqual(e.DB.raw.prepare("SELECT * FROM wakes ORDER BY message_id").all(), legacy);
   const corr = row(m.id).corr;
   assert.ok((await tool(gp,"wake_claim",{corr})).error);
@@ -1614,12 +1614,33 @@ await test("live wake: ambiguous dispatch is never retried; stale notice is stat
   let calls=0;
   const f=async (u,init)=>{ if(String(u).startsWith("https://api.anthropic.com/")) {calls++; throw new Error("timeout");} return fetchStub(u,init); };
   const r=await route(new Request(B+"/api/send",{method:"POST",headers:{authorization:`Bearer ${gp}`},body:JSON.stringify({to:["claude"],subject:"ambiguous",body:"x"})}),e,f);
-  const m=await r.json(), d=row(m.id); assert.equal(d.status,"ambiguous");
+  const m=await r.json(), d=row(m.id); assert.equal(d.status,"ambiguous"); assert.equal(d.detail,"no response (Error); not retried");
   const msg=e.DB.raw.prepare("SELECT * FROM messages WHERE id=?").get(m.id);
   await wake(e,parsedMail(msg),"ambiguous",f); assert.equal(calls,1);
   e.DB.raw.prepare("UPDATE live_wakes SET claimed_at='2000-01-01T00:00:00.000Z'").run();
   assert.equal(await checkLiveWakes(e,f),1); assert.equal(await checkLiveWakes(e,f),0); assert.equal(calls,1);
   assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_notices WHERE key LIKE 'wake:stale:%'").get().n,1);
+});
+
+await test("fetch options fit the deployed runtime: no redirect \"error\" before its compatibility date", () => {
+  // Cloudflare: redirect "error" needs compatibility_date >= 2026-12-22 or the fetch_redirect_error flag; otherwise
+  // fetch rejects before sending. Stubbed fetches cannot see this, which is how the 2026-12-22 reverse canary failed.
+  const toml = readFileSync(new URL("wrangler.toml", here), "utf8"), src = readFileSync(new URL("worker.js", here), "utf8");
+  const date = (toml.match(/^compatibility_date\s*=\s*"([\d-]+)"/m) || [])[1];
+  assert.ok(date, "wrangler.toml has a compatibility_date");
+  const flagOn = /^compatibility_flags\s*=.*"fetch_redirect_error"/m.test(toml);
+  // one-line compatibility_flags only; a missed flag errs toward requiring "manual", the safe side
+  if (date < "2026-12-22" && !flagOn) assert.ok(!/redirect:\s*["']error["']/.test(src), `worker.js uses redirect "error" but compatibility_date is ${date}`);
+});
+
+await test("live wake: a 3xx from the fire endpoint is ambiguous, not followed, not retried", async () => {
+  const {e,gp,row}=await reverseFixture();
+  const seen=[];
+  const f=async (u,init)=>{ if(String(u).startsWith("https://api.anthropic.com/")) { seen.push({u:String(u),redirect:init.redirect}); return new Response("", {status:302, headers:{location:"https://elsewhere.example/x"}}); } if(String(u).startsWith("https://elsewhere.example/")) seen.push({u:String(u)}); return fetchStub(u,init); };
+  const r=await route(new Request(B+"/api/send",{method:"POST",headers:{authorization:`Bearer ${gp}`},body:JSON.stringify({to:["claude"],subject:"redirected",body:"x"})}),e,f);
+  const m=await r.json(), d=row(m.id);
+  assert.equal(d.status,"ambiguous"); assert.equal(d.detail,"HTTP 302; not retried"); assert.equal(d.session,null);
+  assert.equal(seen.length,1); assert.equal(seen[0].redirect,"manual");
 });
 
 await test("live wake: concurrent opposite directions share one atomic pending slot", async () => {

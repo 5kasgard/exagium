@@ -1235,12 +1235,16 @@ async function liveWake(env, msg, subject, fetchImpl) {
   };
   let res;
   try {
-    res = await fetchImpl(FIRE(env.ROUTINE_ID), { method: "POST", redirect: "error",
+    // redirect "manual", as the other outbound POSTs here: "error" needs compatibility_date >= 2026-12-22 or the
+    // fetch_redirect_error flag, and without them fetch rejects before sending (Cloudflare docs, fetch_redirect_error).
+    // The 2026-12-22 reverse canary failed this way (live_wakes w189: ambiguous in 250 ms, no routine run).
+    // A 3xx is not followed and falls to the !res.ok branch below.
+    res = await fetchImpl(FIRE(env.ROUTINE_ID), { method: "POST", redirect: "manual",
       signal: AbortSignal.timeout(intVar(env.WAKE_TIMEOUT_MS, 15000, 1, 60000)), // existing smoke-test timeout; bounds are guesses
       headers: { authorization: `Bearer ${env.ROUTINE_FIRE_TOKEN}`, "anthropic-version": "2026-10-21",
         "anthropic-beta": "experimental-cc-routine-2026-04-01", "content-type": "application/json" },
       body: JSON.stringify({ text: JSON.stringify({ thread: msg.thread, message_id: msg.id, corr }) }) });
-  } catch { return done("ambiguous", "no response; not retried"); }
+  } catch (e) { return done("ambiguous", `no response (${String(e && e.name || "Error").replace(/[^A-Za-z]/g, "")}); not retried`); }
   if (!res.ok) return done(REJECT.has(res.status) ? "rejected" : "ambiguous", `HTTP ${res.status}; not retried`);
   let j = null;
   try { j = JSON.parse(await readCapped(res, 8192)); } catch { /* same response-size bound as smoke harness */ }

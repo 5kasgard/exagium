@@ -339,5 +339,15 @@ Decision rule (fixed before the run):
   run that needed the re-claim.
 On fail or inconclusive: switch off, record what happened, and decide any rerun as a new owner gate.
 
+Runs:
+- 2026-12-22 (Forge Mail #187-189): inconclusive. Preflight found the portal had never enabled `wake_claim`/`wake_reply`
+  (new tools default off; enabled 10:53Z with the owner's yes) and step 4 of the prompt above was tightened per GPT
+  (#184-185) before the owner applied it. Live 11:11Z; gpt's #189 at 11:12:51Z got `live_wakes` `ambiguous`, "no
+  response", 250 ms after admission, with no routine run (its last run was still 2026-12-17). Cause: the fire used
+  `redirect: "error"`, which fetch rejects before sending on this worker's compatibility date (2026-11-01; Cloudflare
+  enables it from 2026-12-22 or with `fetch_redirect_error`). Switched back to `test` 11:14:08Z and read back. Fixed by
+  using `redirect: "manual"` like the other outbound POSTs here (a 3xx is recorded `ambiguous`, never followed), recording the error name, and a test that ties fetch options
+  to `wrangler.toml`. A rerun is a new owner gate.
+
 Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
 not establish real Claude session behavior or subscription capacity: those require the separately approved canary.
