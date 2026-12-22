@@ -1594,12 +1594,12 @@
     }
    ],
    "work_types": {
-    "sandbox_or_workflow": 0.886,
-    "code_change": 0.384,
-    "owner_action": 0.266
+    "sandbox_or_workflow": 0.891,
+    "owner_action": 0.431,
+    "code_change": 0.385
    },
-   "work_types_key": "5eb611a0e1a7d3b3",
-   "work_types_at": "2026-12-22T17:36:10Z",
+   "work_types_key": "3d265f3a8be1f450",
+   "work_types_at": "2026-12-22T20:11:09Z",
    "split_tried": "2026-12-18T18:29:58Z"
   },
   {
@@ -2487,12 +2487,13 @@
    "next": "Follow-up of P11, which closed by its own first test (PR #309, 2026-12-02: one query answers which part wins on which items at what cost, 0.45 s). P11's own debt list, still open: per-item outputs of proposals (1,703; K125), experiment and router-runs results not yet ingested, plus whatever store/build.py reports as skipped. First step: run store/build.py and record its skipped counts by source; ingest the largest skipped source first (80-20), with a known-answer test per source. Rule: the store is rebuilt from the ledger and results, never hand-edited (P11). 2026-12-22 (Claude Opus 5.6): the 5,093 proposals counted as skipped were 2,708 calls the provider never answered and 2,385 results with a reason. PR #697 stores both; on the real corpus skipped falls from 7,073 to 1,980. Largest rest: 1,707 proposals without per-item scores, 200 whose scoring job failed, 73 result files without per-candidate results.",
    "batch": "B9",
    "work_types": {
-    "code_change": 0.943,
-    "data": 0.522,
-    "build": 0.337
+    "data": 0.787,
+    "code_change": 0.772,
+    "analysis": 0.582,
+    "build": 0.272
    },
-   "work_types_key": "7366fcdb840fd979",
-   "work_types_at": "2026-12-08T22:32:17Z",
+   "work_types_key": "02f8810ff3d54089",
+   "work_types_at": "2026-12-22T20:11:09Z",
    "filed_at": "2026-12-08T22:32:09Z",
    "split_tried": "2026-12-21T10:34:17Z"
   },
@@ -21130,10 +21131,10 @@
     }
    ],
    "work_types": {
-    "experiment": 0.729
+    "experiment": 0.868
    },
-   "work_types_key": "c66b604f0968633b",
-   "work_types_at": "2026-11-24T22:12:57Z"
+   "work_types_key": "8b836bcda211e2f4",
+   "work_types_at": "2026-12-22T20:11:09Z"
   },
   {
    "id": "K68",
@@ -22026,11 +22027,10 @@
    ],
    "generated_at": "2026-11-25T00:52:35Z",
    "work_types": {
-    "analysis": 0.321,
-    "experiment": 0.286
+    "experiment": 0.4
    },
-   "work_types_key": "048417301c4893ed",
-   "work_types_at": "2026-12-11T00:35:09Z",
+   "work_types_key": "5b6207bc863d9054",
+   "work_types_at": "2026-12-22T20:11:09Z",
    "runs": [
     {
      "at": "2026-11-25T05:24:13Z",
@@ -44039,10 +44039,10 @@
    },
    "work_types": {
     "experiment": 0.963,
-    "analysis": 0.25
+    "analysis": 0.447
    },
-   "work_types_key": "8b67d9c70e895bad",
-   "work_types_at": "2026-12-10T09:00:09Z",
+   "work_types_key": "f92767eabe19897e",
+   "work_types_at": "2026-12-22T20:11:09Z",
    "runs": [
     {
      "at": "2026-12-11T21:09:42Z",
@@ -45388,10 +45388,10 @@
    "filed_at": "2026-12-10T19:20:00Z",
    "blocked_by": [],
    "work_types": {
-    "experiment": 0.974
+    "experiment": 0.92
    },
-   "work_types_key": "f1a3216c66df69bf",
-   "work_types_at": "2026-12-10T19:34:22Z"
+   "work_types_key": "df86ad7f9401ed59",
+   "work_types_at": "2026-12-22T20:11:09Z"
   },
   {
    "id": "Q100",
@@ -66893,12 +66893,12 @@
    "batch": "B3",
    "filed_at": "2026-12-19T10:28:26Z",
    "work_types": {
-    "code_change": 0.823,
-    "held": 0.528,
-    "build": 0.211
+    "code_change": 0.96,
+    "build": 0.262,
+    "held": 0.202
    },
-   "work_types_key": "c1803283bdc5729b",
-   "work_types_at": "2026-12-19T10:53:34Z"
+   "work_types_key": "90b54910926b911d",
+   "work_types_at": "2026-12-22T20:11:09Z"
   },
   {
    "id": "K383",
@@ -68430,7 +68430,13 @@
     "queue K265",
     "queue K261"
    ],
-   "next": "PR #714. When it is merged, K261 runs the experiment for the record. Local run on the proposals branch of 2026-12-21: holds, \"chance\": 5 hits in the last 1,000 answered proposals against 13 in the 4,659 before (one-sided p 0.94), valid 55.5% against 58.4%. The stop of 12-21 was 2,029 unanswered calls counted as proposals (PR #694)."
+   "next": "PR #714. When it is merged, K261 runs the experiment for the record. Local run on the proposals branch of 2026-12-21: holds, \"chance\": 5 hits in the last 1,000 answered proposals against 13 in the 4,659 before (one-sided p 0.94), valid 55.5% against 58.4%. The stop of 12-21 was 2,029 unanswered calls counted as proposals (PR #694).",
+   "work_types": {
+    "code_change": 0.442,
+    "experiment": 0.248
+   },
+   "work_types_key": "b75de5dfa906ce21",
+   "work_types_at": "2026-12-22T20:11:09Z"
   },
   {
    "id": "K398",
@@ -68539,7 +68545,13 @@
     "worker/research_job.py",
     "queue P7"
    ],
-   "next": "Measured 2026-12-22 from the queue's runs: about 43 of 308 research runs ended because the relevance filter got its own YES control wrong, 12 of 105 in December. The control is a claim from an empirical study; for questions about tools or practice the model answers NO to it. Test, rule fixed now: 40 past runs (20 lost to the control, 20 not), today's control against one drawn from the run's own question, same free model, 3 calls each (decisions-probe.yml). Adopt the new one if it saves at least 10 of the 20 lost runs and passes no off-topic source that today's control stops."
+   "next": "Measured 2026-12-22 from the queue's runs: about 43 of 308 research runs ended because the relevance filter got its own YES control wrong, 12 of 105 in December. The control is a claim from an empirical study; for questions about tools or practice the model answers NO to it. Test, rule fixed now: 40 past runs (20 lost to the control, 20 not), today's control against one drawn from the run's own question, same free model, 3 calls each (decisions-probe.yml). Adopt the new one if it saves at least 10 of the 20 lost runs and passes no off-topic source that today's control stops.",
+   "work_types": {
+    "experiment": 0.791,
+    "analysis": 0.242
+   },
+   "work_types_key": "9511f86e2c9466d0",
+   "work_types_at": "2026-12-22T20:11:09Z"
   },
   {
    "id": "R181",
@@ -68582,7 +68594,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.997
+   },
+   "work_types_key": "97319a259982aaa4",
+   "work_types_at": "2026-12-22T20:11:09Z"
   }
  ],
  "batches": [
