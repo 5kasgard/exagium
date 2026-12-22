@@ -763,7 +763,6 @@ DEGRADED = ("(no reply: status 400: {\"status\":400,\"title\":\"Bad Request\",\"
 NO_BLOCKS = "not extracted: missing block(s): hypothesis, python, c"
 
 
-
 class NoReply(unittest.TestCase):
     """2026-12-22: 2,029 provider errors in a row were scored as failed ideas; arms.py retired every task on them and
     stopped the proposer. A call the provider did not answer proposes nothing, so nothing was tested."""
