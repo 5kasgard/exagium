@@ -174,11 +174,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | R181 | B3 |  | minor | high | test | Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and rever | Worker job (research): literature card for S1-07. Why: The answer selects only candidates that are both cheaper and at least as reliable as Haiku, directly determining which models pass the controls-gated A/B arm. | queue S1-07; queue P27 (generator) |
+| R182 | B3 |  | minor | medium | test | What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts? | Worker job (research): literature card for K400. Why: Identifying how empirical claims are linguistically marked will let the revised YES control accept tool-and-practice runs that cite studies while rejecting off-topic sources. | queue K400; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -300,7 +301,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K189 | B3 |  | minor | medium | fix | experiment.yml record job: a lost push race is never retried (the retry loop re-runs git commit, which finds nothing to commit) | Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged. | independent review of PR #420, 2026-12-08 (reproduced in a local bare repo) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (12)
+## Escalated (a check failed; the next tier takes it) (11)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -315,7 +316,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K387 | B3 |  | minor | medium | test | Run experiment perf_xcheck (Q72) | Runs experiments/perf_xcheck.py once K386 lands; its own rule decides. | queue K386; experiments/README.md |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 | R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
-| R182 | B3 |  | minor | medium | test | What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts? | Worker job (research): literature card for K400. Why: Identifying how empirical claims are linguistically marked will let the revised YES control accept tool-and-practice runs that cite studies while rejecting off-topic sources. | queue K400; queue P27 (generator) |
 
 ## Needs the owner (2)
 

@@ -68696,18 +68696,17 @@
    "id": "R182",
    "title": "What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K400",
    "generated_at": "2026-12-22T20:32:21Z",
    "research": {
-    "question": "What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts?",
+    "question": "Do rhetorical move or hedging markers in software engineering abstracts reliably separate empirical result claims from tool or system descriptions?",
     "queries": [
-     "empirical study claim wording abstract software engineering",
-     "linguistic markers empirical versus practice discussion technical abstracts",
-     "tool description vs empirical evaluation abstract phrasing",
-     "Stack Exchange empirical evidence claim versus tool recommendation",
-     "Hacker News empirical study versus tool practice distinction"
+     "rhetorical moves software engineering abstracts",
+     "move analysis research abstracts computer science",
+     "hedging empirical claims software engineering papers",
+     "structured abstract tool paper versus empirical study"
     ]
    },
    "touches": [
@@ -68756,13 +68755,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-22T21:27:54Z",
+     "worker": "tier-claude-haiku-5-5-run51174164954",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The only source read was a Stack Overflow dataset paper, which does not address abstract or post rhetoric, but the question is narrow enough that published discourse-analysis work on abstract moves and hedging should be findable.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "4b505ca8f648037c",
-   "work_types_at": "2026-12-22T20:32:54Z"
+   "work_types_at": "2026-12-22T20:32:54Z",
+   "research_history": [
+    {
+     "question": "What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts?",
+     "queries": [
+      "empirical study claim wording abstract software engineering",
+      "linguistic markers empirical versus practice discussion technical abstracts",
+      "tool description vs empirical evaluation abstract phrasing",
+      "Stack Exchange empirical evidence claim versus tool recommendation",
+      "Hacker News empirical study versus tool practice distinction"
+     ]
+    }
+   ]
   },
   {
    "id": "K401",
