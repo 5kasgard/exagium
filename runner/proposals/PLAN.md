@@ -71,3 +71,12 @@ the run id: "history" sees the text, "control" does not. Same model, same one ca
 answer that did not run or did not beat the floor, 1 for one as accurate as today's best) must be higher with the text by
 at least 2 standard errors, tasks weighted by their share. Then every proposal gets it; otherwise the text goes, or is changed
 and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).
+
+**Amendment 2026-12-22 (third): a crash with exactly one right fix is repaired by rule.** 455 of the 5,655 answered proposals
+stopped on one numpy slip, `W[np.arange(d), X.T]`, before anything about the idea could be measured. The error names the two
+shapes, so there is one way to read the line, and `known_fix.py` makes that edit and runs the program again (at most 8 edits,
+no model call). The model's reply is kept as it was; the edits lie beside it in `fixes.json`, `extract.py` applies them for
+every reader, and the result and the leaderboard say that a proposal was repaired. Validity, the front and every comparison
+are judged on the program that ran. In both arms of the comparison above it works the same. Expected from 24 drawn at random
+(15 then trained): about 6 in 10 of these crashes become a measured proposal. Checked by the leaderboard's count after the
+first 20 repairs: at least 8 valid, or the rule goes.

@@ -118,6 +118,10 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         arm = ""
     if arm in ("history", "control", "packet"):
         v["arm"] = arm
+    try:   # edits made by rule before it was scored (known_fix.py); the program is reply.md with these applied
+        v["fixes"] = len(json.load(open(os.path.join(os.path.dirname(rep_path), "fixes.json"))))
+    except (OSError, ValueError):
+        pass
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
         if why:
@@ -298,6 +302,11 @@ def board(d):
     if outages:
         lines += [f"No model reply (provider error, nothing was proposed; not counted): {len(outages)}, the latest "
                   f"{max(outages, key=lambda n: _proposal_sort_key({'name': n}))}.", ""]
+    fixed = [r for r in rs if r.get("fixes")]
+    if fixed:
+        lines += [f"Repaired by rule before scoring (runner/proposals/known_fix.py; the program is reply.md with fixes.json applied): "
+                  f"{len(fixed)}, valid {sum(bool(r.get('valid')) for r in fixed)}, on the front "
+                  f"{', '.join(r['name'] for r in fixed if r['name'] in fr) or 'none'}.", ""]
     rv = rolling_verdict(rs, fr)
     lines += [f"Rolling (last {rv['window']} proposals): {rv['front_hits']} on the front -> {rv['verdict']} "
               "(S1-01; window sourced from 13 front entries in 4,694 proposals).", ""]
