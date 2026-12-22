@@ -40,6 +40,21 @@ class Contract(unittest.TestCase):
         self.assertEqual(b[1], {"n": 500, "valid": 250, "hits": 50})
         self.assertEqual(b[2], {"n": 200, "valid": 100, "hits": 10})
 
+    def test_proposer_stall_run_and_rule(self):
+        # 3000 records: 6 blocks of 500, all valid, 50 hits per block (p=0.1) -> holds from chance
+        records = []
+        for block in range(6):
+            for i in range(500):
+                hit = i < 50
+                records.append({"valid": True, "hit": hit})
+        res = proposer_stall.run(records)
+        self.assertEqual(res["n"], 3000)
+        self.assertEqual(len(res["blocks"]), 6)
+        for i, b in enumerate(res["blocks"]):
+            self.assertEqual(b, {"n": 500, "valid": 500, "hits": 50})
+        self.assertEqual(res["verdict"], "holds")
+        self.assertEqual(res["why"], "consistent with chance")
+
     def test_aim_kinds_run_and_rule(self):
         kinds = aim_kinds.run()
         self.assertIsInstance(kinds, list)

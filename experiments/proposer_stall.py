@@ -1,10 +1,14 @@
 """Proposer stall experiment: reads per-proposal records {valid: bool, hit: bool} in run order,
 where hit means the proposal entered the front or beat the fixed bar as runner/proposals/judge.py counts them.
 It tells chance, validity collapse, exhaustion and a harder front apart."""
+import json, os
+
 PLAN = ("This experiment reads per-proposal records {valid: bool, hit: bool} in run order, "
         "where hit means the proposal entered the front or beat the fixed bar as "
         "runner/proposals/judge.py counts them. It tells chance, validity collapse, exhaustion "
         "and a harder front apart.")
+
+SCORED_RECORDS_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "proposals", "scored-records.json")
 
 
 def blocks(results, size=500):
@@ -21,8 +25,29 @@ def blocks(results, size=500):
 
 
 def run(results=None):
-    return {"blocks": blocks(results or [])}
+    if results is None:
+        if not os.path.exists(SCORED_RECORDS_PATH):
+            return {"verdict": "invalid", "why": "no scored records", "n": 0}
+        with open(SCORED_RECORDS_PATH) as f:
+            results = json.load(f)
+    b = blocks(results, 500)
+    r = rule(b)
+    return {"blocks": b, "n": len(results), "verdict": r["verdict"], "why": r["why"]}
 
 
-def rule(r):
-    return {"verdict": "invalid", "why": "not implemented"}
+def rule(blocks):
+    if not blocks:
+        return {"verdict": "invalid", "why": "no blocks"}
+    total_valid = sum(b["valid"] for b in blocks)
+    total_hits = sum(b["hits"] for b in blocks)
+    if total_valid == 0:
+        return {"verdict": "invalid", "why": "no valid proposals"}
+    p = total_hits / total_valid
+    for i, b in enumerate(blocks):
+        if b["valid"] == 0:
+            continue
+        expected = b["valid"] * p
+        sigma = (b["valid"] * p * (1 - p)) ** 0.5
+        if sigma > 0 and abs(b["hits"] - expected) > 2 * sigma:
+            return {"verdict": "fails", "why": f"block {i} deviates from chance"}
+    return {"verdict": "holds", "why": "consistent with chance"}
