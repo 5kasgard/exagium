@@ -68540,6 +68540,39 @@
     "queue P7"
    ],
    "next": "Measured 2026-12-22 from the queue's runs: about 43 of 308 research runs ended because the relevance filter got its own YES control wrong, 12 of 105 in December. The control is a claim from an empirical study; for questions about tools or practice the model answers NO to it. Test, rule fixed now: 40 past runs (20 lost to the control, 20 not), today's control against one drawn from the run's own question, same free model, 3 calls each (decisions-probe.yml). Adopt the new one if it saves at least 10 of the 20 lost runs and passes no off-topic source that today's control stops."
+  },
+  {
+   "id": "R181",
+   "title": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and rever",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "S1-07",
+   "generated_at": "2026-12-22T20:10:53Z",
+   "research": {
+    "question": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and reversion/redo rates no worse than Haiku’s?",
+    "queries": [
+     "free LLM intelligence index cost per task above Claude Haiku coding",
+     "Kimi K3.1 Pro Muse Ember 1.1 Step 5 code generation benchmark",
+     "Claude Haiku code control pass rate reversion rate evaluation",
+     "public LLM leaderboard coding reliability free models 2026",
+     "open model code generation failure rate Stack Exchange GitHub"
+    ]
+   },
+   "touches": [
+    "research/cards/R181.md"
+   ],
+   "refs": [
+    "queue S1-07",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for S1-07. Why: The answer selects only candidates that are both cheaper and at least as reliable as Haiku, directly determining which models pass the controls-gated A/B arm.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
