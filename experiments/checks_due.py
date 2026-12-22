@@ -1,4 +1,4 @@
-"""One run that answers the five checks PRs #694 to #700 fixed before they were merged (2026-12-22)."""
+"""One run that answers the six checks PRs #694 to #700 and #718 fixed before they were merged (2026-12-22 and 23)."""
 import bisect, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -8,12 +8,13 @@ PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to
         "reasons (#695): of the first 100 code retries, at least 36% reach a PR or at most 12% fail for the same reason again "
         "(28% and 19% before; worker/digest.py retry_yield). dry_run (#698): of the first 11 experiment runs of items the "
         "splitter filed since, at least 8 give a verdict (3 of 11 before). repair (#700): of the first 20 proposals repaired by "
-        "rule, at least 8 are valid. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
+        "rule, at least 8 are valid. lookup (#718): of the first 10 code attempts whose first draft had a defect found by look-up, "
+        "at least 5 have none left after the repair. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
         "main, or has too few cases, is pending. Rule: fails if any check fails; invalid if all are pending; holds otherwise.")
 # check -> (text the change added, file): the change reached main with the first commit that added it
 LANDED = {"stream": ("def no_reply", "runner/proposals/judge.py"), "reasons": ("def retry_yield", "worker/digest.py"),
           "dry_run": ("def dry_run", "worker/code_job.py"), "repair": ("def find(src, log)", "runner/proposals/known_fix.py"),
-          "history": ("def rule(r)", "experiments/proposer_history.py")}
+          "lookup": ("def look(files, new, item)", "worker/code_job.py"), "history": ("def rule(r)", "experiments/proposer_history.py")}
 QUEUE = "origin/pilot/lgn-20261115:audit/2026-11-17/queue.json"
 
 
@@ -54,6 +55,12 @@ def repair(since, results):
     return {"n": len(rows), "need": 20, "valid": sum(bool(r.get("valid")) for r in rows)}
 
 
+def lookup(since, q):
+    """`looked` is [defects in the first draft, defects left in the last], on the runs whose first draft had one (code_job.apply)."""
+    rows = sorted((r["at"], r["looked"]) for i in q["items"] for r in i.get("runs") or [] if r.get("looked") and str(r.get("at") or "") >= since)[:10]
+    return {"n": len(rows), "need": 10, "mended": sum(left == 0 for _, (_, left) in rows)}
+
+
 def history(since, _):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import proposer_history as P
@@ -67,7 +74,8 @@ def proposals():
 
 
 SOURCES = {"stream": lambda: [json.loads(x) for x in git("show", "origin/worker-runs:ledger/calls.jsonl").decode().splitlines() if x.strip()],
-           "reasons": lambda: json.loads(git("show", QUEUE)), "dry_run": lambda: json.loads(git("show", QUEUE)), "repair": proposals, "history": lambda: None}
+           "reasons": lambda: json.loads(git("show", QUEUE)), "dry_run": lambda: json.loads(git("show", QUEUE)),
+           "lookup": lambda: json.loads(git("show", QUEUE)), "repair": proposals, "history": lambda: None}
 
 
 def run():
@@ -79,7 +87,7 @@ def run():
 
 
 PASS = {"stream": lambda r: r["cut"] < 0.02 * r["n"], "reasons": lambda r: r["pr"] >= 36 or r["same"] <= 12, "dry_run": lambda r: r["verdict"] >= 8,
-        "repair": lambda r: r["valid"] >= 8}
+        "repair": lambda r: r["valid"] >= 8, "lookup": lambda r: r["mended"] >= 5}
 
 
 def one(check, r):

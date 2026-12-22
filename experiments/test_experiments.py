@@ -1926,7 +1926,7 @@ class TestAimScores(unittest.TestCase):
 
 
 class ChecksDue(unittest.TestCase):
-    """2026-12-22: five changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
+    """2026-12-22: six changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
     T0 = "2026-12-23T00:00:00Z"
 
     def test_only_the_first_cases_since_the_change_count(self):
@@ -1948,6 +1948,15 @@ class ChecksDue(unittest.TestCase):
         res = [{"name": f"prop-{k}-0", "fixes": 1, "valid": k < 109} for k in range(99, 121)] + [{"name": "prop-1-0", "valid": True}]
         self.assertEqual(C.repair(self.T0, res[::-1]), {"n": 20, "need": 20, "valid": 10})   # 99 to 118, by number
         self.assertEqual([C.one("repair", {"n": 20, "need": 20, "valid": v, "since": "x"})[0] for v in (8, 7)], ["holds", "fails"])
+
+    def test_defects_found_by_look_up_are_mended_or_not(self):
+        import checks_due as C
+        run = lambda k, looked, day="24": {"at": f"2026-12-{day}T00:{k:02}:00Z", **({"looked": looked} if looked else {})}
+        q = {"items": [{"id": "A", "runs": [run(k, [2, 0] if k < 5 else [1, 1]) for k in range(9, -1, -1)] + [run(11, [1, 0]), run(3, None)]},
+                       {"id": "B", "runs": [run(1, [1, 0], day="22")]}, {"id": "C"}]}
+        r = C.lookup(self.T0, q)
+        self.assertEqual(r, {"n": 10, "need": 10, "mended": 5})   # not the run before the change, not the eleventh, not those without a defect
+        self.assertEqual([C.one("lookup", dict(r, since="x", **o))[0] for o in ({}, {"mended": 4}, {"n": 9})], ["holds", "fails", "pending"])
 
     def test_retries_are_counted_up_to_the_hundredth(self):
         import types, unittest.mock
