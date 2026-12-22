@@ -7,10 +7,9 @@ that ended the attempt. Counts: audit/notes/2026-12-11/failure-classes.md on the
 
     look(repo, files, new, item) -> (problems, facts)
 problems  certain defects: a name that only another function binds, a name its repo module does not define, a call its signature
-          cannot take, an import that fails where the tests run, a path that leaves the repository. They go into the coder's
-          repair round like the other script checks. On the 599 recorded drafts, each on the commit it was written for: 43 of
-          the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 9 of the 43. On the
-          497 commits of main that change Python (to ccd4d4893): one, a test that is run from inside its own folder.
+          cannot take, a module nobody has, an experiment or test file that cannot be loaded, a path one step out of the
+          repository. They go into the coder's repair round like the other script checks, so a wrong one costs a good draft:
+          what the text does not settle is not reported. Counts from replaying the record, @@COUNTS@@
 facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the names the change uses are defined, what a module
           named in the item offers, keys that nothing in the repository holds, imported modules that are scripts. Kept on
           record; no live judge reads them yet (router/review/q100-facts).
@@ -57,32 +56,53 @@ def added_lines(before, after):
     return {i for i, line in enumerate(after.split("\n"), 1) if line not in old}
 
 
-def unbound(src):
-    """{name: line} for names that are read where no scope binds them, though the file binds them somewhere else: an import or
-    a variable of another function. (A name the file binds nowhere is code_job.static_problems' to report.) symtable applies
-    Python's own scope rules."""
-    tree = parse(src)
-    if tree is None or any(isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names) for n in ast.walk(tree)) \
-            or "globals()" in src:
-        return {}
+def tables(src):
+    """Python's own symbol tables of a source that parses: the module's first, then those of every scope in it."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        top = symtable.symtable(src, "<change>", "exec")
-    tables, bound, elsewhere = [top], set(IMPLICIT), set()
-    for t in tables:   # grows while it is read
-        tables += t.get_children()
-        for s in t.get_symbols():
-            binds = s.is_assigned() or s.is_imported() or s.is_namespace()
-            elsewhere |= {s.get_name()} if binds or s.is_parameter() else set()
-            bound |= {s.get_name()} if binds and (t is top or s.is_declared_global()) else set()
+        out = [symtable.symtable(src, "<change>", "exec")]
+    for t in out:   # grows while it is read
+        out += t.get_children()
+    return out
+
+
+def binds(s):
+    return s.is_assigned() or s.is_imported() or s.is_namespace()
+
+
+def module_names(ts):
+    """The names bound at the top of a module, also by `global` in a function or `:=` in a comprehension."""
+    return {s.get_name() for t in ts for s in t.get_symbols() if t is ts[0] and (binds(s) or s.is_declared_global()) or binds(s) and s.is_declared_global()}
+
+
+def made_at_run_time(tree):
+    """Whether this module may have names that its text does not show."""
+    return any(isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names)
+               or isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("globals", "exec")
+               or isinstance(n, ast.Subscript) and ast.unparse(n) == "sys.modules[__name__]"
+               or isinstance(n, FUNCS[:2]) and n.name == "__getattr__" for n in ast.walk(tree)) \
+        or any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("vars", "locals") and not n.args for n in in_scope(tree))
+
+
+def unbound(src):
+    """{name: line} for names that are read where no scope binds them, though the file binds them somewhere else: an import or
+    a variable of another function. (A name the file binds nowhere is code_job.static_problems' to report.)"""
+    tree = parse(src)
+    if tree is None or made_at_run_time(tree):
+        return {}
+    ts = tables(src)
+    bound, elsewhere = module_names(ts) | IMPLICIT, {s.get_name() for t in ts for s in t.get_symbols() if binds(s) or s.is_parameter()}
+    lines = [collections.defaultdict(list), collections.defaultdict(list)]   # where each name is read: at the module's top, anywhere
+    for reads, nodes in zip(lines, (in_scope(tree), ast.walk(tree))):
+        for n in nodes:
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+                reads[n.id].append(n.lineno)
     out = {}
-    for t in tables:
+    for t in ts:
         for s in t.get_symbols():
             k = s.get_name()
-            if s.is_referenced() and s.is_global() and k in elsewhere - bound:
-                near = [n.lineno for n in (in_scope(tree) if t is top else ast.walk(tree))
-                        if isinstance(n, ast.Name) and n.id == k and isinstance(n.ctx, ast.Load) and n.lineno >= t.get_lineno()]
-                out[k] = min(near + [out.get(k, 10 ** 9)])
+            if s.is_referenced() and s.is_global() and k in elsewhere and k not in bound:
+                out[k] = min([ln for ln in lines[t is not ts[0]][k] if ln >= t.get_lineno()] + [out.get(k, 10 ** 9)])
     return out
 
 
@@ -121,7 +141,7 @@ class Repo:
     """The repository's Python files as text, with the change laid over them."""
 
     def __init__(self, root, new=None):
-        self.root, self.new, self.by_name, self._exports, self._trees = root, new or {}, collections.defaultdict(set), {}, {}
+        self.root, self.new, self.by_name, self._exports, self._trees, self.about = root, new or {}, collections.defaultdict(set), {}, {}, {}
         for d, dirs, names in os.walk(root):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
             for n in names:
@@ -130,12 +150,28 @@ class Repo:
         for p in self.new:
             if p.endswith(".py"):
                 self.by_name[posixpath.basename(p)[:-3]].add(p)
+        self.folders = {posixpath.dirname(p) for ps in self.by_name.values() for p in ps} - {""}
+        for d in list(self.folders):
+            self.folders |= {d[:m.start()] for m in re.finditer("/", d)}
 
     def exists(self, p):
         return p in self.new or os.path.exists(os.path.join(self.root, p))
 
     def isdir(self, p):
         return os.path.isdir(os.path.join(self.root, p)) or any(x.startswith(p + "/") for x in self.new)
+
+    def called(self, rel):
+        """The files and folders with Python code that `import` could mean by a/b, whatever folder is on sys.path."""
+        name = rel.split("/")[-1]
+        hits = {q for q in self.by_name.get(name, ()) if q == f"{rel}.py" or q.endswith(f"/{rel}.py")}
+        return sorted(hits) or sorted(d + "/" for d in self.folders if d == rel or d.endswith("/" + rel))
+
+    def has(self, name):
+        return bool(self.by_name.get(name)) or any(d == name or d.endswith("/" + name) for d in self.folders)
+
+    def foreign(self, name, known):
+        """A package from outside: another file imports it and the repository has nothing of that name, or it is installed here."""
+        return installed(name) if self.has(name) else name in known or installed(name)
 
     def text(self, p):
         if p in self.new:
@@ -158,31 +194,23 @@ class Repo:
             for p in (f"{base}{rel}.py", f"{base}{rel}/__init__.py"):
                 if p in self.by_name.get(posixpath.basename(p)[:-3], ()):
                     return p
-        hits = self.by_name.get(mod, ()) if len(parts) == 1 and mod not in STDLIB else ()
+        hits = self.by_name.get(mod, ()) if len(parts) == 1 and mod not in STDLIB and not installed(mod) else ()
         return next(iter(hits)) if len(hits) == 1 else None   # another folder put on sys.path
 
     def exports(self, p):
-        """{name: node} bound at the top of module p; None when it cannot be told (star import, __getattr__, not parsed)."""
+        """{name: node} of module p's top level, the node only where one statement always gives the name its value (None for the
+        others); None for a module whose text does not show its names."""
         if p not in self._exports:
-            tree, out = self.tree(p), {}
-            stack = list(tree.body) if tree else []
-            while stack:
-                n = stack.pop()
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    out[n.name] = n
-                    for g in ast.walk(n):
-                        if isinstance(g, ast.Global):
-                            out.update({x: out.get(x, g) for x in g.names})
-                    continue
-                if isinstance(n, (ast.Import, ast.ImportFrom)):
-                    out.update({(a.asname or a.name).split(".")[0]: n for a in n.names})
-                for m in ast.walk(n):
-                    if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Store):
-                        out[m.id] = n
-                    elif isinstance(m, ast.ExceptHandler) and m.name:
-                        out[m.name] = n
-                stack += [c for c in ast.iter_child_nodes(n) if isinstance(c, (ast.stmt, ast.ExceptHandler))]
-            self._exports[p] = None if tree is None or "*" in out or "__getattr__" in out or "globals()" in self.text(p) else out
+            tree = self.tree(p)
+            if tree is None or made_at_run_time(tree):
+                self._exports[p] = None
+                return None
+            ts = tables(self.text(p))
+            times = collections.Counter(k for n in in_scope(tree) for k in given(n))
+            late = {s.get_name() for t in ts[1:] for s in t.get_symbols() if binds(s) and s.is_declared_global()}
+            self._exports[p] = dict.fromkeys(module_names(ts), None)
+            self._exports[p].update({k: n for n in tree.body for m in [n, *in_scope(n)] for k in given(m) if times[k] == 1 and k not in late
+                                     and isinstance(n, FUNCS[:2] + (ast.ClassDef, ast.Assign, ast.AnnAssign, ast.Import, ast.ImportFrom))})
         return self._exports[p]
 
     def where(self, p, name):
@@ -190,7 +218,7 @@ class Repo:
         n = (self.exports(p) or {}).get(name)
         if n is None:
             return None
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if isinstance(n, FUNCS[:2]):
             what, doc = signature(n), (ast.get_docstring(n) or "").strip().split("\n")[0]
         elif isinstance(n, ast.ClassDef):
             what, doc = f"class {name}", (ast.get_docstring(n) or "").strip().split("\n")[0]
@@ -201,56 +229,101 @@ class Repo:
         return f"{p}:{n.lineno} {what}" + (f"  # {doc[:110]}" if doc else "")
 
 
-def uses(tree, path, repo):
-    """[(module file, name, line, call or None)] for every name of another repo module that this file reads. Scope by scope:
-    the test files import different modules under one alias in different tests."""
-    out = []
+def given(n):
+    """The names that this one node binds in its scope."""
+    if isinstance(n, ast.Name):
+        return [] if isinstance(n.ctx, ast.Load) else [n.id]
+    if isinstance(n, FUNCS[:2] + (ast.ClassDef,)):
+        return [n.name]
+    if isinstance(n, (ast.Import, ast.ImportFrom)):
+        return [(a.asname or a.name).split(".")[0] for a in n.names]
+    return [x for x in (getattr(n, "name", None), getattr(n, "rest", None)) if isinstance(x, str) and not isinstance(n, ast.alias)]   # except, match
 
-    def scope(node, seen):
-        nodes, seen = list(in_scope(node)), dict(seen)   # seen: {alias: module file, or (module file, name)}
-        for n in nodes:   # whatever this scope binds hides the outer meaning
-            if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
-                seen.pop(n.id, None)
-            elif isinstance(n, FUNCS[:2] + (ast.ClassDef,)):
-                seen.pop(n.name, None)
-            elif isinstance(n, ast.arg):
-                seen.pop(n.arg, None)
-        bound = collections.Counter(n.id for n in nodes if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load))
+
+def installed(name):
+    """Whether a package of that name is installed here (this repository's own folders on sys.path do not count)."""
+    try:
+        spec = importlib.util.find_spec(name)
+    except (ImportError, ValueError):
+        return False
+    return spec is not None and "-packages" in f"{spec.origin} {spec.submodule_search_locations}"
+
+
+def expected(tree, errors):
+    """ids of the nodes whose failure the code itself waits for: in a `try` that catches one of these errors, or under assertRaises or suppress."""
+    out = set()
+    for n in ast.walk(tree):
+        if hasattr(n, "handlers") and any(re.search(errors, ast.unparse(h.type)) for h in n.handlers if h.type):
+            inside = n.body
+        elif isinstance(n, (ast.With, ast.AsyncWith)) and any(re.search("[rR]aises|suppress", ast.unparse(i.context_expr)) for i in n.items):
+            inside = n.body
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr.startswith("assertRaises"):
+            inside = n.args
+        else:
+            continue
+        out |= {id(x) for b in inside for x in ast.walk(b)}
+    return out
+
+
+def uses(tree, path, repo):
+    """[(module file, name, line, call or None)] for every name of another repo module that this file certainly reads. Scope by
+    scope: the test files import different modules under one alias in different tests. An alias that anything but an import
+    binds, in any scope of the file, is left alone."""
+    if made_at_run_time(tree):
+        return []
+    out, soft = [], expected(tree, "AttributeError|TypeError|ImportError")
+    loose = {k for n in ast.walk(tree) if not isinstance(n, (ast.Import, ast.ImportFrom))
+             for k in given(n) + ([n.arg] if isinstance(n, ast.arg) else n.names if isinstance(n, ast.Global) else [])}
+
+    def scope(node, outer):
+        nodes, here = list(in_scope(node)), collections.defaultdict(set)   # here: {alias: {module file, or (module file, name), or None}}
         for n in nodes:
             if isinstance(n, ast.Import):
                 for a in n.names:
-                    alias, p = a.asname or a.name.split(".")[0], repo.resolve(a.name, path)
-                    seen.pop(alias, None)
-                    if p and (a.asname or "." not in a.name) and not bound[alias]:
-                        seen[alias] = p
-            elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
-                p = repo.resolve(n.module, path)
+                    here[a.asname or a.name.split(".")[0]].add(repo.resolve(a.name, path) if a.asname or "." not in a.name else None)
+            elif isinstance(n, ast.ImportFrom):
+                p = repo.resolve(n.module, path) if n.module and not n.level else None
                 for a in n.names:
-                    alias, sub = a.asname or a.name, repo.resolve(f"{n.module}.{a.name}", path)
-                    seen.pop(alias, None)
-                    if sub and (not p or a.name not in (repo.exports(p) or {})):
-                        seen[alias] = sub
-                    elif p and a.name != "*":
+                    sub = repo.resolve(f"{n.module}.{a.name}", path) if n.module and not n.level else None
+                    if not sub and p and id(n) not in soft:
                         out.append((p, a.name, n.lineno, None))
-                        if not bound[alias]:
-                            seen[alias] = (p, a.name)
+                    here[a.asname or a.name].add(sub or (p and (p, a.name)))
+        seen = {**outer, **{k: next(iter(v)) if len(v) == 1 else None for k, v in here.items()}}
+        get = lambda x: seen.get(x.id) if isinstance(x, ast.Name) and x.id not in loose else None
         for n in nodes:
+            if id(n) in soft:
+                continue
             call = n if isinstance(n, ast.Call) else None
             f = call.func if call else n
-            if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and isinstance(seen.get(f.value.id), str) and isinstance(f.ctx, ast.Load):
-                out.append((seen[f.value.id], f.attr, f.lineno, call))
-            elif call and isinstance(f, ast.Name) and isinstance(seen.get(f.id), tuple):
-                out.append((*seen[f.id], f.lineno, call))
+            if isinstance(f, ast.Attribute) and isinstance(get(f.value), str) and isinstance(f.ctx, ast.Load):
+                out.append((get(f.value), f.attr, f.lineno, call))
+            elif call and isinstance(get(f), tuple):
+                out.append((*get(f), f.lineno, call))
             if call and isinstance(f, ast.Attribute) and f.attr == "object" and len(call.args) >= 2 and short(f.value).endswith("patch") \
-                    and isinstance(call.args[0], ast.Name) and isinstance(seen.get(call.args[0].id), str) \
-                    and isinstance(call.args[1], ast.Constant) and not any(k.arg == "create" for k in call.keywords):
-                out.append((seen[call.args[0].id], str(call.args[1].value), call.lineno, None))   # mock.patch.object raises when there is none
+                    and isinstance(get(call.args[0]), str) and isinstance(call.args[1], ast.Constant) and not any(k.arg == "create" for k in call.keywords):
+                out.append((get(call.args[0]), str(call.args[1].value), call.lineno, None))   # mock.patch.object raises when there is none
         for n in nodes:
             if isinstance(n, FUNCS + (ast.ClassDef,)):
-                scope(n, seen)
+                scope(n, outer if isinstance(node, ast.ClassDef) else seen)   # a method does not see the names of its class
 
     scope(tree, {})
     return out
+
+
+def set_at_run_time(tree):
+    """(asked, patched): names of attributes that a file sets, or asks for before it uses them, and those a test replaces for a while."""
+    asked, patched = set(), set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Attribute) and not isinstance(n.ctx, ast.Load):
+            asked.add(n.attr)
+        elif isinstance(n, ast.Call):
+            f, words = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", ""), [a.value for a in n.args if isinstance(a, ast.Constant)]
+            names = {str(w).split(".")[-1] for w in words if isinstance(w, str)}
+            if f in ("setattr", "hasattr", "delattr") or f == "getattr" and len(n.args) == 3 or any(k.arg == "create" for k in n.keywords):
+                asked |= names
+            elif f in ("object", "patch"):
+                patched |= names
+    return asked, patched
 
 
 def fold(n, path, env):
@@ -265,7 +338,7 @@ def fold(n, path, env):
     if isinstance(n, ast.Attribute):
         return up(fold(n.value, path, env)) if n.attr == "parent" else None
     if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Attribute) and n.value.attr == "parents" \
-            and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, int) and n.slice.value >= 0:
+            and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, int) and 0 <= n.slice.value < 32:
         p = fold(n.value.value, path, env)
         for _ in range(n.slice.value + 1):
             p = up(p)
@@ -278,7 +351,7 @@ def fold(n, path, env):
         f = n.func.attr if on is not None else getattr(n.func, "id", "")
         if f in ("resolve", "absolute") and not n.args:
             return fold(on, path, env)
-        if f in ("abspath", "realpath", "normpath", "Path") and len(n.args) == 1:
+        if f in ("abspath", "realpath", "normpath", "Path", "str", "fspath") and len(n.args) == 1:
             return fold(n.args[0], path, env)
         if f == "dirname" and len(n.args) == 1:
             return up(fold(n.args[0], path, env))
@@ -306,112 +379,214 @@ def fixed_names(tree, path):
     return env
 
 
-def outside(tree, path):
-    """[(line, path)] for expressions built on __file__ that leave the repository."""
+def outside(tree, path, repo):
+    """[(line, path, what was meant)] for expressions built on __file__ that leave the repository, though without the steps out
+    they name something in it: one dirname too many. Other paths out of it may be meant."""
     env, out = fixed_names(tree, path), []
     for n in ast.walk(tree):
         if isinstance(n, (ast.Call, ast.BinOp, ast.Attribute, ast.Subscript)):
             p = fold(n, path, env)
             if p and p.startswith("../") and any(isinstance(x, ast.Name) and (x.id == "__file__" or x.id in env) for x in ast.walk(n)):
-                out.append((n.lineno, p))
+                inside = re.sub(r"^(\.\./)+", "", p)
+                out += [(n.lineno, p, inside)] if inside != ".." and (repo.exists(inside) or repo.isdir(inside)) else []
     return out
 
 
-def path_folders(nodes, path, env):
-    """The folders these statements put on sys.path, seen from the root. One that cannot be read from the text, such as a
-    temporary folder in a test, is left out."""
-    out, nodes = set(), list(nodes)
-    loops = {n.target.id: n.iter for n in nodes if isinstance(n, ast.For) and isinstance(n.target, ast.Name)}
-    for n in nodes:
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ("insert", "append", "extend") \
-                and short(n.func.value).endswith("sys.path") and n.args:
-            got = n.args[-1]
-        elif isinstance(n, (ast.Assign, ast.AugAssign)) and "sys.path" in short(n.targets[0] if isinstance(n, ast.Assign) else n.target):
-            got = n.value
-        else:
-            continue
-        for x in got.elts if isinstance(got, (ast.List, ast.Tuple)) else [got]:
-            var = next((v.id for v in ast.walk(x) if isinstance(v, ast.Name) and v.id in loops), None)
-            each = loops[var].elts if var and isinstance(loops[var], (ast.List, ast.Tuple)) else [None]
-            for e in each:
-                p = fold(x, path, {**env, **({var: fold(e, path, env)} if e is not None else {})})
-                out |= {posixpath.normpath(p)} if p is not None else set()
+RUN_ONE, CONTRACT_TEST = "experiments/run_one.py", "experiments/test_experiments.py"
+CONTRACT = ("PLAN", "run", "rule")   # what run_one.load() asks of an experiment
+LOADERS = {"exec", "eval", "__import__", "importlib", "runpy", "site", "pkgutil", "imp"}
+LOADING = {"modules", "chdir", "meta_path", "path_hooks", "addsitedir", "exec_module", "run_path", "run_module", "import_module", "load_module"}
+
+
+class Loading:
+    """What sys.path holds while files run their top level in a fresh process, followed statement by statement. `may`: every
+    folder that is on it for certain or perhaps. `open`: the text no longer settles it (a computed folder, a loader, exec), and
+    from then on no import is called a failure. `bad`: [(file, line, module, files of that name)] for imports that must fail,
+    `good`: imports that a folder on sys.path makes work."""
+
+    def __init__(self, repo, known, may=()):
+        self.repo, self.known, self.may, self.open = repo, known, set(may), False
+        self.ran, self.later, self.busy, self.good, self.bad = set(), [], False, set(), []
+
+    def run(self, f, sure=True):
+        """Run file f's top level; sure: it runs for certain, so an import that fails in it fails the whole load."""
+        if f not in self.ran:
+            self.ran.add(f)
+            tree = self.repo.tree(f)
+            if tree is None:
+                self.open = True
+            else:
+                self.block(tree.body, f, sure)
+        return self
+
+    def names(self, f):
+        """(what f calls sys, its names for code of this repository, its fixed paths, the values its loops go through)"""
+        if f not in self.repo.about:
+            tree = self.repo.tree(f)
+            nodes = list(ast.walk(tree))
+            imports = [(n, a) for n in nodes if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names]
+            mine = {n.name for n in nodes if isinstance(n, FUNCS[:2] + (ast.ClassDef,))}
+            mine |= {(a.asname or a.name).split(".")[0] for n, a in imports if self.repo.has((getattr(n, "module", None) or a.name).split(".")[0])}
+            loops, stores = collections.defaultdict(list), collections.Counter(k for n in nodes for k in given(n) + ([n.arg] if isinstance(n, ast.arg) else []))
+            for n in nodes:
+                if isinstance(n, (ast.For, ast.comprehension)) and isinstance(n.target, ast.Name):
+                    loops[n.target.id].append(n.iter)
+            self.repo.about[f] = ({a.asname or a.name for n, a in imports if isinstance(n, ast.Import) and a.name == "sys"}, mine,
+                                  fixed_names(tree, f) if "__file__" in self.repo.text(f) else {},
+                                  {k: [e for it in its for e in it.elts] for k, its in loops.items()
+                                   if stores[k] == len(its) and all(isinstance(it, (ast.List, ast.Tuple)) for it in its)})
+        return self.repo.about[f]
+
+    def block(self, body, f, sure):
+        for n in body:
+            if isinstance(n, FUNCS[:2]):   # its body runs when something calls it
+                self.later.append((n.body, f))
+                self.effects(n.decorator_list + n.args.defaults + [d for d in n.args.kw_defaults if d], f, bool(n.decorator_list))
+            elif isinstance(n, ast.ClassDef):
+                self.effects(n.decorator_list + n.bases, f, bool(n.decorator_list))
+                self.block(n.body, f, sure)
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                self.imports(n, f, sure)
+            elif isinstance(n, ast.If) and "__name__" in short(n.test, 80):   # `if __name__ == "__main__":` does not run on import
+                continue
+            else:
+                inner = [b for k in ("body", "orelse", "finalbody") for b in [getattr(n, k, None)] if isinstance(b, list)]
+                inner += [c.body for k in ("handlers", "cases") for c in getattr(n, k, None) or []]
+                self.effects([c for c in ast.iter_child_nodes(n) if isinstance(c, (ast.expr, ast.withitem))] if inner else [n], f)
+                for b in inner:
+                    self.block(b, f, False)
+                sure = sure and not (inner and re.search(r"\braise\b|\bexit\(", ast.unparse(n)))   # the file may end here: `raise SkipTest` where a tool is missing
+
+    def effects(self, nodes, f, call=False):
+        """What running these expressions can do to sys.path."""
+        sysname, mine, env, loops = self.names(f)
+        nodes = [x for n in nodes for x in ast.walk(n)]
+        is_path = lambda x: isinstance(x, ast.Attribute) and x.attr == "path" and isinstance(x.value, ast.Name) and x.value.id in sysname
+        read = set()   # the mentions of sys.path that are understood
+        for n in nodes:
+            got = None
+            if isinstance(n, ast.Compare):
+                read |= {id(x) for x in [n.left, *n.comparators] if is_path(x)}
+            elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and is_path(n.func.value):
+                read.add(id(n.func.value))
+                if n.func.attr in ("insert", "append") and n.args:
+                    got = [n.args[-1]]
+                elif n.func.attr == "extend" and n.args:
+                    got = getattr(n.args[0], "elts", [None])
+            elif isinstance(n, (ast.Assign, ast.AugAssign)):
+                to = n.targets[0] if isinstance(n, ast.Assign) else n.target
+                to = to.value if isinstance(to, ast.Subscript) else to
+                if is_path(to):
+                    parts = [n.value.left, n.value.right] if isinstance(n.value, ast.BinOp) else [n.value]
+                    read |= {id(x) for x in [to, *parts] if is_path(x)}
+                    got = [e for x in parts if not is_path(x) for e in getattr(x, "elts", [None])]
+            for x in got or []:
+                var = next((v.id for v in ast.walk(x) if isinstance(v, ast.Name) and v.id in loops), None) if x is not None else None
+                each = [fold(x, f, {**env, var: fold(e, f, env)} if var else env) for e in (loops[var] if var else [None])] if x is not None else [None]
+                self.may |= {posixpath.normpath(p) for p in each if p}
+                self.open |= not all(each)
+        self.open |= any(is_path(x) and id(x) not in read or isinstance(x, ast.Name) and x.id in LOADERS or isinstance(x, ast.Attribute) and x.attr in LOADING
+                         for x in nodes)
+        if (call or any(isinstance(x, ast.Call) for x in nodes)) and any(isinstance(x, ast.Name) and x.id in mine for x in nodes):
+            self.call()
+
+    def call(self):
+        """Code of the repository is called: every function of the files that ran so far may run now."""
+        if not self.busy:
+            self.busy = True
+            while self.later:
+                self.block(*self.later.pop(), False)
+            self.busy = False
+
+    def imports(self, n, f, sure):
+        if isinstance(n, ast.ImportFrom) and (n.level or n.module == "sys" and any(a.name == "path" for a in n.names)) \
+                or any((getattr(n, "module", None) or a.name).split(".")[0] in LOADERS and (a.asname or isinstance(n, ast.ImportFrom)) for a in n.names):
+            self.open = True   # a relative import, sys.path or a loader under another name
+            return
+        for mod, names in [(a.name, []) for a in n.names] if isinstance(n, ast.Import) else [(n.module, [a.name for a in n.names])]:
+            rel, std = mod.replace(".", "/"), mod.split(".")[0] in STDLIB
+            found = []
+            for d in sorted(self.may):
+                at = posixpath.normpath(f"{d}/{rel}")
+                up = [f"{d}/{'/'.join(rel.split('/')[:i])}/__init__.py" for i in range(1, rel.count("/") + 1)]
+                files = [q for q in [posixpath.normpath(u) for u in up] + [f"{at}.py", f"{at}/__init__.py"] + [f"{at}/{x}.py" for x in names] if self.repo.exists(q)]
+                if self.repo.exists(f"{at}.py") or self.repo.isdir(at):
+                    found.append((d, files))
+            for d, files in found:
+                self.good |= {f"{mod} -> {files[-1]}"} if d != "." and files and not std else set()
+                for q in files:
+                    self.run(q, sure and len(found) == 1 and not std)
+            if not found and sure and not self.open and not std and not self.repo.foreign(mod.split(".")[0], self.known):
+                there = self.repo.called(rel)
+                if there:
+                    self.bad.append((f, n.lineno, mod, there))
+                    need = there[0][:-len(rel) - (3 if there[0].endswith(".py") else 1)].rstrip("/") or "."
+                    if len(there) > 1 or need in self.may:
+                        self.open = True
+                    else:   # go on as if that folder had been added, so that one repair can name every folder
+                        self.may.add(need)
+                        self.imports(n, f, sure)
+
+
+def cannot_load(load, was, start, may, how):
+    """The problem line for file start, which `load` ran with these folders on sys.path; None when nothing in it must fail, or
+    only what failed before the change (was: the repository without it)."""
+    if not load.bad or {x[::2] for x in load.bad} <= {x[::2] for x in Loading(was, load.known, may).run(start).bad}:
+        return None
+    folder = lambda d: "the repository's root" if d == "." else d + "/"
+    missing = [folder(d) for d in sorted(load.may - set(may)) if any(d == "." or q.startswith(d + "/") for *_, there in load.bad for q in there)]
+    return (f"{start}: {how} cannot load it. sys.path holds only {' and '.join(map(folder, sorted(may))) or 'the standard library'} there, so nothing is found for "
+            + ", ".join(f"`import {mod}` ({f}:{line}; it is {' or '.join(there[:3])})" for f, line, mod, there in load.bad)
+            + (f". Put {' and '.join(missing)} on sys.path at the top of {start}" if missing else ""))
+
+
+def loads(repo, was, changed, test, known):
+    """(problems, imports that a folder on sys.path makes work) when each changed experiment is loaded the way run_one.py does
+    it and the item's test file the way unittest does it. What the test functions import is not judged: which folders earlier
+    tests left on sys.path depends on their order."""
+    problems, starts, good = [], [], set()
+    if repo.exists(RUN_ONE):
+        runner = Loading(repo, known)
+        for n in ast.walk(repo.tree(RUN_ONE)):   # the folders run_one.py itself puts on sys.path
+            if isinstance(n, ast.stmt) and not hasattr(n, "body") and "sys.path" in ast.unparse(n):
+                runner.effects([n], RUN_ONE)
+        lists = [{getattr(e, "value", None) for e in n.elts} for n in ast.walk(repo.tree(CONTRACT_TEST) or ast.Module([], []))
+                 if isinstance(n, (ast.Tuple, ast.List, ast.Set))]
+        exempt = set().union(*(x for x in lists if "run_one" in x))   # K51 landed an experiment in two steps and named it beside run_one there
+        for p in changed:
+            if p.startswith("experiments/") and p != RUN_ONE and not posixpath.basename(p).startswith("test_"):
+                gone = [k for k in CONTRACT if k not in (repo.exports(p) or CONTRACT)]
+                if gone and posixpath.basename(p)[:-3] not in exempt:
+                    problems.append(f"{p}: {RUN_ONE} refuses it: it defines no {' and no '.join(gone)} (experiments/README.md)")
+                starts += [] if runner.open else [(p, runner.may, f"{RUN_ONE} (a fresh process, python3 -I)")]
+    if test and repo.exists(test):
+        starts.append((test, {"."}, "python3 -m unittest"))
+    for start, may, how in starts:
+        load = Loading(repo, known, may).run(start)
+        problems += [x for x in [cannot_load(load, was, start, may, how)] if x]
+        load.call()   # its functions too: a test file's tests
+        good |= load.good
+    return problems, good
+
+
+def nowhere_to_find(repo, tree, known, texts):
+    """{module: line} for the imports in this file of a module that nobody has: no file of the repository, not in the standard
+    library, not installed, imported by no other file. Left out: an import under an `if` or `try`, in a test that may skip or
+    expects the error, and a name that the change also holds as text (a stub in sys.modules, a file written by a test)."""
+    out, stack = {}, [(tree, False)]
+    while stack:
+        n, soft = stack.pop()
+        if isinstance(n, (ast.Import, ast.ImportFrom)) and not soft and not getattr(n, "level", 0):
+            for mod in [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module]:
+                first = mod.split(".")[0]
+                if first not in STDLIB and first not in texts and not repo.called(mod.replace(".", "/")) and not repo.foreign(first, known) \
+                        and not (repo.has(first) and installed(first)):
+                    out.setdefault(mod, n.lineno)
+        soft = soft or isinstance(n, (ast.If, ast.Try, getattr(ast, "TryStar", ast.Try))) \
+            or isinstance(n, (ast.With, ast.AsyncWith)) and any(re.search("[rR]aises|suppress|patch", ast.unparse(i.context_expr)) for i in n.items) \
+            or isinstance(n, FUNCS[:2] + (ast.ClassDef,)) and any(re.search("skip|Skip", ast.unparse(x)) for x in [*n.decorator_list, *(n.body if isinstance(n, FUNCS[:2]) else ())])
+        stack += [(c, soft) for c in ast.iter_child_nodes(n) if isinstance(c, (ast.stmt, ast.ExceptHandler, ast.match_case))]
     return out
-
-
-def imports_in(nodes):
-    """[(module, names or None, line)] these statements import, without those under `try: ... except ImportError`."""
-    nodes = list(nodes)
-    soft = {id(x) for n in nodes if isinstance(n, ast.Try) for h in n.handlers
-            if h.type is None or re.search("ImportError|ModuleNotFoundError|Exception", short(h.type, 99)) for x in ast.walk(n)}
-    out = []
-    for n in nodes:
-        if isinstance(n, ast.Import) and id(n) not in soft:
-            out += [(a.name, None, n.lineno) for a in n.names]
-        elif isinstance(n, ast.ImportFrom) and n.module and not n.level and id(n) not in soft:
-            out.append((n.module, [a.name for a in n.names], n.lineno))
-    return out
-
-
-def import_check(repo, test, changed, packages):
-    """What happens to imports when the tests job loads the item's test file from the root: (problems, {"m -> file"} for the
-    imports that work through a folder on sys.path). Each test function is looked at by itself, with what the file and the
-    modules it loads put on sys.path. packages: the names other files of the repository import, so that numpy is known and
-    a module nobody ever had is not."""
-    bad, good, memo = {}, set(), {}
-
-    def env(f):
-        if f not in memo:
-            memo[f] = fixed_names(repo.tree(f), f) if "__file__" in repo.text(f) else {}
-        return memo[f]
-
-    def top(f):
-        """(folders added, imports) of a file's own top level."""
-        if (f,) not in memo:
-            nodes = list(in_scope(repo.tree(f)))
-            memo[(f,)] = path_folders(nodes, f, env(f)), imports_in(nodes)
-        return memo[(f,)]
-
-    def load(todo, folders):
-        """Follow [(file, (folders added, imports))] into what each repo module does at its top; returns all folders added."""
-        seen, wants = set(), []
-        folders, todo = set(folders), list(todo)
-        while todo:
-            f, (more, imports) = todo.pop()
-            folders |= more
-            for mod, names, line in imports:
-                if mod.split(".")[0] in STDLIB:
-                    continue
-                rel = mod.replace(".", "/")
-                cand = [q for q in repo.by_name.get(rel.split("/")[-1], ()) if q == f"{rel}.py" or q.endswith(f"/{rel}.py")]
-                cand += [f"{rel}/{n}.py" for n in names or () if repo.exists(f"{rel}/{n}.py")]
-                wants.append((f, line, mod, rel, cand))
-                for q in cand if len(cand) == 1 or names else []:
-                    if q not in seen and repo.tree(q) is not None:
-                        seen.add(q)
-                        todo.append((q, top(q)))
-        for f, line, mod, rel, cand in wants:
-            hit = [d for d in folders if any(posixpath.normpath(f"{d}/{rel}{x}") in cand for x in (".py", "/__init__.py"))
-                   or repo.isdir(posixpath.normpath(f"{d}/{rel}"))]
-            if hit:
-                good.update({f"{mod} -> {sorted(hit)[0]}/{rel}.py"} if "." not in hit and cand else ())
-            elif len(cand) == 1:
-                bad[(f, line, mod)] = (f"it is {cand[0]}, and nothing that {test} loads before it puts {posixpath.dirname(cand[0])}/ on "
-                                       f"sys.path; import it as {cand[0][:-3].replace('/', '.')} or add that folder first")
-            elif not cand and mod.split(".")[0] not in packages and not repo.isdir(mod.split(".")[0]) and importlib.util.find_spec(mod.split(".")[0]) is None:
-                bad[(f, line, mod)] = "no file of that name in the repository, not in the standard library, not installed, and no other file imports it"
-        return folders
-
-    if repo.tree(test) is not None:
-        # experiments/test_experiments.py loads every experiments/*.py by its path (run_one.load), not by an import
-        by_path = [(p, top(p)) for p in changed if p.startswith("experiments/") and p != test and repo.tree(p) is not None]
-        base = load([(test, top(test))] + by_path, {"."})
-        for fn in [n for n in ast.walk(repo.tree(test)) if isinstance(n, FUNCS[:2])]:
-            nodes = list(in_scope(fn))
-            imports = imports_in(nodes)
-            if imports:
-                load([(test, (path_folders(nodes, test, env(test)), imports))], base)
-    return [f"{f}:{line}: `import {mod}` fails when the tests run: {why}" for (f, line, mod), why in sorted(bad.items())], good
 
 
 def packages(root):
@@ -469,14 +644,15 @@ def look(repo_dir, files, new, item=None):
     asked = f"{item.get('title', '')} {item.get('next', '')}"
     own = set((item.get("code") or {}).get("files") or []) | {(item.get("code") or {}).get("test")}
     problems, facts, used, scripts, reads, writes = [], [], {}, {}, {}, set()
-    for path, src in sorted(new.items()):
-        before, tree = files.get(path, ""), parse(src)
-        if not path.endswith(".py") or src == before or tree is None:
-            continue
+    changed = [p for p, src in sorted(new.items()) if p.endswith(".py") and src != files.get(p, "") and repo.tree(p) is not None]
+    test, known = (item.get("code") or {}).get("test"), packages(repo_dir) if changed else set()
+    trees = [repo.tree(p) for p in changed] + [t for t in [repo.tree(test) if test and test not in changed else None] if t]
+    asked_for, patched = (set().union(*x) for x in zip(*([set_at_run_time(t) for t in trees] or [(set(), set())])))
+    words = {n.value for t in trees for n in ast.walk(t) if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 200}
+    texts = {w.split(".")[0] for w in words} | {posixpath.basename(w)[:-3] for w in words if w.endswith(".py")}
+    for path in changed:
+        before, src, tree = files.get(path, ""), new[path], repo.tree(path)
         lines = added_lines(before, src)
-        # a file that asks whether a name is there may be written before it is: transfer/test_cp_fixture.py skips until families.py has it
-        optional = {n.args[1].value for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and len(n.args) >= 2
-                    and (n.func.id == "hasattr" or n.func.id == "getattr" and len(n.args) == 3) and isinstance(n.args[1], ast.Constant)}
         old = unbound(before)
         problems += [f"{path}: name '{k}' is used at line {ln}, but only another function imports or defines it"
                      for k, ln in sorted(unbound(src).items(), key=lambda x: x[1]) if k not in old]
@@ -484,42 +660,38 @@ def look(repo_dir, files, new, item=None):
             if ln not in lines or mod == path:
                 continue
             ex, twins = repo.exports(mod), repo.by_name[posixpath.basename(mod)[:-3]] - {mod}   # which of two files of one name is meant depends on
-            if name in optional or any(name in (repo.exports(q) or {name: 0}) for q in twins) and name not in (ex or {}):   # the order of sys.path
+            if name in asked_for or any(name in (repo.exports(q) or {name: 0}) for q in twins) and name not in (ex or {}):   # the order of sys.path
                 continue
             if ex is not None and name not in ex and not (name.startswith("__") and name.endswith("__")) \
-                    and not repo.exists(f"{posixpath.dirname(mod)}/{name}.py"):
-                offer = [k for k, n in ex.items() if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+                    and not repo.exists(f"{posixpath.dirname(mod)}/{name}.py") and not repo.isdir(f"{posixpath.dirname(mod)}/{name}"):
+                offer = [k for k, n in ex.items() if isinstance(n, FUNCS[:2] + (ast.ClassDef,))]
                 problems.append(f"{path}:{ln}: {mod} defines no '{name}'" + (f"; it defines {', '.join(sorted(offer)[:MAX_OFFER])}" if offer else ""))
                 continue
             used.setdefault((mod, name), ln)
             fn = (ex or {}).get(name)
-            why = misfit(call, fn) if call is not None and not twins and isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) else None
+            why = misfit(call, fn) if call is not None and not twins and name not in patched and isinstance(fn, FUNCS[:2]) else None
             if why:
                 problems.append(f"{path}:{ln}: {name}() {why}; it is {mod}:{fn.lineno} {signature(fn)}")
             if mod not in new and mod not in scripts:
-                t = parse(repo.text(mod))
+                t = repo.tree(mod)
                 scripts[mod] = script_lines(t) if t else []
+        problems += [f"{path}:{ln}: `import {mod}` finds nothing: no file of the repository has that name, it is not in the standard library, and no other file imports it"
+                     for mod, ln in nowhere_to_find(repo, tree, known, texts).items() if ln in lines]
         if "__file__" in src:
-            problems += [f"{path}:{ln}: this path is {p!r} seen from the repository's root: outside it" for ln, p in outside(tree, path) if ln in lines]
+            problems += [f"{path}:{ln}: this path is {p!r} seen from the repository's root, so outside it; {inside} is in it"
+                         for ln, p, inside in outside(tree, path, repo) if ln in lines]
         r, w = keys(tree, lines)
-        test = posixpath.basename(path).startswith("test_")
-        reads.update({} if test else {k: (path, ln) for k, ln in r.items()})
-        writes |= set() if test else w
-    test = (item.get("code") or {}).get("test")
-    if test and any(p.endswith(".py") and s != files.get(p, "") for p, s in new.items()):
-        changed, there = [p for p in new if p.endswith(".py") and new[p] != files.get(p, "")], packages(repo_dir)
-        bad, good = import_check(repo, test, changed, there)
-        if bad:   # only what the change brings: what already failed before it is not its fault
-            old = {re.sub(r":\d+: ", ": ", x) for x in import_check(Repo(repo_dir, {p: s for p, s in files.items() if s}), test,
-                                                                   [p for p in changed if files.get(p)], there)[0]}
-            problems += [x for x in bad if re.sub(r":\d+: ", ": ", x) not in old]
-        mine = set()
-        for p in changed:
-            lines = added_lines(files.get(p, ""), new[p])
-            mine |= {m for m, _, ln in imports_in(ast.walk(repo.tree(p) or ast.Module([], []))) if ln in lines}
+        is_test = posixpath.basename(path).startswith("test_")
+        reads.update({} if is_test else {k: (path, ln) for k, ln in r.items()})
+        writes |= set() if is_test else w
+    if changed:
+        bad, good = loads(repo, Repo(repo_dir, {p: s for p, s in files.items() if s}), changed, test, known)
+        problems += bad
+        mine = {m for p in changed for n in ast.walk(repo.tree(p)) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.lineno in added_lines(files.get(p, ""), new[p])
+                for m in ([a.name for a in n.names] if isinstance(n, ast.Import) else [n.module])}
         good = sorted(x for x in good if x.split(" -> ")[0] in mine)
         if good:
-            facts.append(f"these imports work when the tests run {test} from the root, because it puts their folder on sys.path: {', '.join(good)}")
+            facts.append(f"these imports work, because their folder is put on sys.path first: {', '.join(good)}")
     for (mod, name), _ in sorted(used.items(), key=lambda x: x[1]):
         line = repo.where(mod, name)
         if line and mod not in new:
