@@ -68676,7 +68676,7 @@
    "id": "R182",
    "title": "What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K400",
    "generated_at": "2026-12-22T20:32:21Z",
@@ -68720,16 +68720,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51162920461",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51162920461",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 1, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51162920461",
+     "at": "2026-12-22T20:37:50Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "4b505ca8f648037c",
-   "work_types_at": "2026-12-22T20:32:54Z",
-   "claimed_by": "worker-51162920461",
-   "claimed_at": "2026-12-22T20:33:48Z",
-   "lease_until": "2026-12-22T22:33:48Z"
+   "work_types_at": "2026-12-22T20:32:54Z"
   },
   {
    "id": "K401",
