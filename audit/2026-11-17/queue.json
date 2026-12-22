@@ -68748,7 +68748,7 @@
    "id": "K401",
    "title": "Experiment: adoption rule for the relevance-filter control, checked against recorded probe results",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K400",
    "generated_at": "2026-12-22T20:32:42Z",
@@ -68789,6 +68789,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-22T20:39:24Z",
+     "worker": "drain-script-run51163980374",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.496; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -68796,7 +68804,7 @@
    "id": "K402",
    "title": "Run experiment relevance_control (K400)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "K400",
    "generated_at": "2026-12-22T20:32:42Z",
@@ -68827,6 +68835,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-22T20:39:24Z",
+     "worker": "drain-script-run51163980374",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.496; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
