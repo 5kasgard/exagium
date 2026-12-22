@@ -3050,20 +3050,24 @@ class ExperimentDryRun(unittest.TestCase):
             self.assertLessEqual(C.DRY_S, 300)   # two drafts, one experiment each, inside the test job's 20 minutes
             with unittest.mock.patch.object(C, "DRY_S", 1):
                 open(os.path.join(d, "experiments", "slow.py"), "w").write("import time\n" + self.HEAD + "time.sleep(30)\n" + "def rule(r):\n    return 0\n")
-                self.assertEqual(C.dry_run(d, "slow", True), {"test": "dry run of experiments/slow.py: not judged, it ran over 1 s", "rc": 0, "tail": "not judged, it ran over 1 s"})
+                self.assertEqual(C.dry_run(d, "slow", True), {"test": "dry run of experiments/slow.py: not judged, it ran over 1 s (all experiments of a change together)", "rc": 0,
+                                                                "tail": "not judged, it ran over 1 s (all experiments of a change together)"})
+            self.assertIn("it ran over", C.dry_run(d, "slow", True, left=-60)["test"])   # the time was used up before it
             # a shallow checkout gets the branches the real run has; if that fails, nothing is held against the change
             os.makedirs(os.path.join(d, ".git")); open(os.path.join(d, ".git", "shallow"), "w").write("x")
-            real, cmds = C.subprocess.run, []
+            real, cmds, waits = C.subprocess.run, [], []
             for err, want in ((None, "holds: one"), (C.subprocess.TimeoutExpired("git", 1), "not judged, its branches"), (C.subprocess.CalledProcessError(128, "git"), "not judged, its branches")):
                 def run(cmd, **k):
                     cmds.append(cmd)
                     if cmd[0] != "git":
                         return real(cmd, **k)
+                    waits.append(k["timeout"])   # the fetch counts against the same limit
                     if err:
                         raise err
                 with unittest.mock.patch.object(C.subprocess, "run", run):
-                    self.assertIn(want, C.dry_run(d, "holds", True)["test"])
+                    self.assertIn(want, C.dry_run(d, "holds", True, *([7] if err else []))["test"])
             self.assertIn("--unshallow", cmds[0]); self.assertEqual(cmds[1][0], "python3")   # as experiment.yml runs it
+            self.assertEqual(waits, [C.DRY_S, 7, 7])
 
     def test_only_what_changed_is_run_and_only_after_the_tests_pass(self):
         import code_job as C
@@ -3073,18 +3077,23 @@ class ExperimentDryRun(unittest.TestCase):
             repo = self.repo(d, a="x = 1\n", b="x = 1\n", old="crashes(\n")
             open(os.path.join(repo, "experiments", "test_experiments.py"), "w").write(t)
             files = {**{f"experiments/{n}.py": open(os.path.join(repo, "experiments", n + ".py")).read() for n in ("a", "b", "old")}, "experiments/test_experiments.py": t}
-            def go(edits, own=None, rc=0):
-                b = {"files": files, "test": "experiments/test_experiments.py", "item": {"code": {"experiment": own} if own else {}}}
-                seen = []
-                with mock.patch.object(C, "CI_TESTS", []), mock.patch.object(C, "dry_run", side_effect=lambda r, n, p: seen.append((n, p)) or {"test": n, "rc": rc if n == "a" else 0, "tail": ""}):
+            clock, lefts = [0.0], []
+            def go(edits, own=None, rc=0, took=0):
+                b, seen = {"files": files, "test": "experiments/test_experiments.py", "item": {"code": {"experiment": own} if own else {}}}, []
+                def dry(repo, n, paired, left):
+                    seen.append((n, paired)); lefts.append(left); clock[0] += took
+                    return {"test": n, "rc": rc if n == "a" else 0, "tail": ""}
+                with mock.patch.object(C, "CI_TESTS", []), mock.patch.object(C, "dry_run", side_effect=dry), mock.patch.object(C.time, "monotonic", lambda: clock[0]):
                     res = C._test_one(repo, b, {"edits": edits}, None)
                 return seen, res["passed"]
             ed = lambda n, old="x = 1", new="x = 2": {"path": f"experiments/{n}.py", "old": old, "new": new}
             self.assertEqual(go([ed("a")]), ([("a", False)], True))                                   # old.py is in the bundle, not in the change
-            self.assertEqual(go([ed("a"), ed("b")], own="b"), ([("a", False), ("b", True)], True))
+            self.assertEqual(go([ed("a"), ed("b")], own="b"), ([("b", True), ("a", False)], True))   # the item's own run first
             self.assertEqual(go([ed("a"), ed("b")], rc=1), ([("a", False), ("b", False)], False))      # one refusal refuses the change
             self.assertEqual(go([ed("test_experiments", "True)", "1)")], own="b"), ([("b", True)], True))   # its run starts all the same
             self.assertEqual(go([ed("a"), ed("test_experiments", "True)", "False)")]), ([], False))   # the tests failed: nothing to try
+            go([ed("a"), ed("b")], took=100)
+            self.assertEqual(lefts[-2:], [C.DRY_S, C.DRY_S - 100])   # one limit for all of them: two drafts must fit into the test job's 20 minutes
 
     def test_the_test_job_refuses_it_and_the_record_says_why(self):
         import code_job as C
