@@ -69167,7 +69167,7 @@
    "id": "K405",
    "title": "Run the controls per candidate in drain_code and record the model",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69229,13 +69229,24 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-22T23:49:59Z",
+     "worker": "worker-51201572558",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "0670326aa3a95246",
-   "work_types_at": "2026-12-22T23:10:05Z"
+   "work_types_at": "2026-12-22T23:10:05Z",
+   "claimed_by": "worker-51201572558",
+   "claimed_at": "2026-12-22T23:49:59Z",
+   "lease_until": "2026-12-23T01:49:59Z"
   }
  ],
  "batches": [
