@@ -1991,5 +1991,66 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+
+class TestSkippedBySource(unittest.TestCase):
+    def test_real_store_report_known_answer(self):
+        import sqlite3
+        from contextlib import closing
+        m, _ = run_one.load("skipped_by_source")
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("create table skipped(path text, reason text)")
+            db.executemany("insert into skipped values (?,?)", [
+                ("proposals:p1/result.json", "no per-item scores"),
+                ("proposals:p2/result.json", "no per-item scores"),
+                ("runner/results/a/bad.json", "not JSON")])
+            r = m.report(m.load_builder(), db)
+        self.assertEqual(r["by_source"], {"proposals (no per-item scores)": 2, "runner/results/a": 1})
+        self.assertEqual(r["total_skipped"], 3)
+        self.assertEqual(r["db_count"], 3)
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        self.assertEqual(m.rule(dict(r, total_skipped=4))["verdict"], "fails")
+        self.assertEqual(m.rule(dict(r, db_count=4))["verdict"], "fails")
+        self.assertEqual(m.rule(dict(r, sources=99))["verdict"], "fails")
+        self.assertEqual(m.rule({"by_source": {}})["verdict"], "invalid")
+        self.assertEqual(m.rule({"error": "missing ref"})["verdict"], "invalid")
+
+    def test_full_build_of_pinned_fixture_and_missing_ref(self):
+        import subprocess
+        from pathlib import Path
+        m, _ = run_one.load("skipped_by_source")
+        def git(p, *args):
+            return subprocess.check_output(["git", "-C", str(p), *args], stderr=subprocess.PIPE, text=True).strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            git(p, "init", "-q")
+            git(p, "config", "user.name", "Fixture")
+            git(p, "config", "user.email", "fixture@example.invalid")
+            for name, body in {
+                "store/seeds.json": '{"problems":[]}',
+                "runner/results/a/bad.json": "not JSON",
+                "proposals/p1/result.json": '{"extract":"not scored"}',
+                "experiments/x/1/verdict.json": '{"name":"x","verdict":{"verdict":"holds","why":"fixture"}}',
+                "ledger/calls.jsonl": "",
+                "audit/2026-11-17/queue.json": '{"items":[]}',
+            }.items():
+                f = p / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(body)
+            git(p, "add", ".")
+            git(p, "commit", "-qm", "fixture")
+            self.assertEqual(m.rule(m.run(p))["verdict"], "invalid")
+            for branch in ("proposals", "router-runs", "worker-runs", "pilot/lgn-20261115"):
+                git(p, "branch", branch)
+            r = m.run(p)
+            self.assertEqual(m.rule(r)["verdict"], "holds", r)
+            self.assertEqual(r["by_source"], {"proposals (proposal not scored)": 1, "runner/results/a": 1})
+            self.assertEqual(set(r["refs"]), {"head", "proposals", "router_runs", "worker_runs", "pilot"})
+            self.assertEqual(len(set(r["refs"].values())), 1)
+            self.assertFalse((p / "store/forge.db").exists())
+            self.assertEqual(git(p, "status", "--porcelain"), "")
+            (p / "runner/results/a/untracked.json").write_text("not JSON")
+            self.assertIn("untracked build inputs", m.run(p)["error"])
+
+
 if __name__ == "__main__":
     unittest.main()
