@@ -362,11 +362,11 @@ def draft(out):
     engines.TIMEOUT = 600
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
-    looked = {}   # the diff a reviewer is shown -> what look() found on that very draft
+    looked, first = {}, []   # the diff a reviewer is shown -> what look() found on that very draft; how many problems the first had
 
     def ask(pool, model, prompt):
         if SHOW_FACTS:
-            prompt = judged(prompt, next(([CHECKED] + v for k, v in looked.items() if k and k in prompt), None))
+            prompt = judged(prompt, next(([CHECKED] + v[0] for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r
@@ -388,8 +388,9 @@ def draft(out):
                 and (not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
                      or bool(ASKS_TEST.search(f"{item.get('title')} {item.get('next')}")))
             found, known = look(b["files"], n, item) if n else ([], [])
+            first.append(len(found))
             if known is not None and n:
-                looked[D.diff(b["files"], n)[:20000]] = known
+                looked[D.diff(b["files"], n)[:20000]] = known, len(found)
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
                 f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + found + (
@@ -473,9 +474,10 @@ def draft(out):
                     rv2, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=item["next"][:1500],
                                                                          diff=D.diff(b["files"], n2)[:20000]), ask, obj)
                 alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2}
+        known, left = looked.get(D.diff(b["files"], new)[:20000], (None, 0)) if new else (None, 0)
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
                    "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
-                   "facts": looked.get(D.diff(b["files"], new)[:20000]) if new else None, "refused_edits": refused},
+                   "facts": known, "looked": [first[0], left] if first[0] else None, "refused_edits": refused},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
@@ -607,6 +609,8 @@ def apply(repo, out):
             res = {"result": "pr", "proposed": len(edits), "why": ["code change: tests passed; a PR for the next tier"],
                    "edits": len(edits), "review": d.get("review"), "tests": [(x["test"], x["rc"]) for x in t["runs"]], "code": True,
                    "arm": d.get("arm"), "chosen": t.get("chosen")}
+    if d.get("looked"):   # [defects change_facts found in the first draft, those left in the last]: kept in the queue's run record
+        res["looked"] = d["looked"]
     json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
     print(json.dumps(res)[:600])
     return 0

@@ -208,8 +208,9 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertIn("x = 'good'", r["proposal"]["edits"][0]["new"])
         self.assertIn("- worker/y.py:3 def z()\n", asked[2][1])
         self.assertLess(asked[2][1].index("ESTABLISHED BY SCRIPT"), asked[2][1].index("DIFF:\n---"))
-        self.assertEqual(r["facts"], ["worker/y.py:3 def z()"])
+        self.assertEqual((r["facts"], r["looked"]), (["worker/y.py:3 def z()"], [1, 0]))
         r, asked = self.draft([self.reply("bad"), self.reply("bad2")], found)
+        self.assertEqual(r["looked"], [1, 1])
         self.assertEqual([p for p, _ in asked], ["coder", "coder"])   # still broken: no review, nothing proposed
         self.assertEqual(r["proposal"]["edits"], [])
         self.assertIn("x = 'bad'", r["refused_edits"][0]["new"])   # what was refused stays on record
@@ -220,7 +221,7 @@ class FactsInTheCoderJob(unittest.TestCase):
         r, asked = self.draft([self.reply("first"), self.reply("second")], found, verdicts=("reject", "approve"))
         judged = [q for p, q in asked if p == "judge"]
         self.assertEqual([re.findall(r"- (seen .*)", q) for q in judged], [["seen x = 'first'"], ["seen x = 'second'"]])
-        self.assertEqual(r["facts"], ["seen x = 'second'"])
+        self.assertEqual((r["facts"], r["looked"]), (["seen x = 'second'"], None))
         self.assertFalse(any("ESTABLISHED" in q for p, q in asked if p == "coder"))
 
     def test_until_the_test_says_adopt_the_reviewer_reads_what_it_always_read(self):
@@ -264,7 +265,7 @@ class MainFails(unittest.TestCase):
             edits = [{"path": "worker/x.py", "old": "x = 1", "new": "x = 2"}, {"path": "worker/new.py", "old": "", "new": "y = 1\n"},
                      {"path": "worker/test_x.py", "old": "        pass\n", "new": new_test}]
             json.dump(b, open(os.path.join(out, "bundle.json"), "w"))
-            json.dump({"proposal": {"edits": edits}, "review": {"verdict": "approve"}}, open(os.path.join(out, "draft.json"), "w"))
+            json.dump({"proposal": {"edits": edits}, "review": {"verdict": "approve"}, "looked": [2, 0]}, open(os.path.join(out, "draft.json"), "w"))
             with mock.patch.object(C, "CI_TESTS", []), mock.patch("builtins.print"):
                 C.test(d, out)
                 t = json.load(open(os.path.join(out, "test.json")))
@@ -277,6 +278,11 @@ class MainFails(unittest.TestCase):
         self.assertEqual(t["main_fails"], ["worker/test_x.py"])
         self.assertEqual((res["result"], left), ("failed_call", ("x = 1\n", False)))
         self.assertIn("worker/test_x.py fail without the change too", res["why"][0])
+        with tempfile.TemporaryDirectory() as d:   # what the queue keeps of the run
+            json.dump(res, open(os.path.join(d, "result.json"), "w"))
+            subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "note.py"), os.path.join(d, "note.json"),
+                            "no accepted edit", "", "RUN", os.path.join(d, "result.json")], check=True, capture_output=True)
+            self.assertEqual(json.load(open(os.path.join(d, "note.json")))["looked"], [2, 0])
         import transitions
         self.assertEqual(transitions.classify(res, True, "none"), "failed")   # counted, so a broken main cannot be retried for ever
 
