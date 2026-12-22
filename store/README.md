@@ -23,12 +23,17 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   calls), and 200 waiting for a rescore. Also 97 measured below the floor before then, whose per-item scores are debt too.
 - **Eligibility is a column, not a deletion (2026-12-23):** `outcome.eligible` is 1 or 0 under `outcome.objective`, today
   judge.py's rule (extracted, reproduced, dev mean over the floor by 3 standard errors), and empty where nothing was judged
-  (no reply, not scored, unreadable). A proposal not eligible keeps whatever per-item scores it has in
+  (no reply, not scored, unreadable). It copies the verdict each `result.json` recorded when it was scored; it is not
+  recomputed under today's judge.py, and does not yet say which version of the rule produced it. A proposal not eligible keeps whatever per-item scores it has in
   `ineligible_item` (same columns as `item`), out of `wins` and every other query that reads `item`: under another
   objective or constraint it may be the part that helps. A damaged `result.json` is `unreadable` (and debt), never a
   failed proposal (so is one without a true/false `valid`), and a build that reads proposals stops if
   `runner/proposals/judge.py` cannot be loaded, since only it can tell an unanswered call from a failed idea. Scores of a
-  run that did not reproduce come from that one run.
+  run that did not reproduce come from that one run. A `peritem.json` that is damaged, inconsistent (its scores do not
+  match its `n`), unlabelled, or names another task or split is debt with that reason, never stored under the record's
+  task. A `result.json` that says valid but lacks its task, mean or se, or whose task or numbers have the wrong type, is
+  unreadable. The store is built beside `store/forge.db` and
+  moved into its place only when the build succeeds, so a build that stops leaves the previous store.
 - **First test (P11):** one query answers "which part wins on which items of which task, at what cost". It does;
   first reading in the README's Progress table (2026-12-02). Any-part-right is a ceiling, not a result.
 - **Ledger (P11 layer 2):** `ledger/entries/*.json` become `ledger_entries` (plans, verdicts, orphans); a verdict's
