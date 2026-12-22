@@ -31,8 +31,11 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   CLAUDE, VERIFY, BRIEF, SKILL, handoffs, .claude/), and cards with claims from forums, Q&A or Wikipedia (text anyone
   can write; cards also carry an untrusted-data banner); a new line may not add a link, HTML or mention; card text is
   cleaned to one line with no links, HTML, mentions or issue references; a card is never overwritten.
-- **Failures:** an item that fails twice waits on the owner instead of being retried hourly; a failed push to main falls
-  back to a PR.
+- **Failures:** a code item gets two runs, one retry by the tier with two more, then its parent is split again
+  (`transitions.py`, `tier.py`); a failed push to main falls back to a PR. Every later attempt, and the next split, is shown
+  why the earlier ones were refused: the failing tests by name, the script check's problems, the reviewer's words
+  (`code_job.refusal`, `code_job.earlier`, `split.outcome_line`; 2026-12-22, when 164 of 210 retries had been told only "no
+  accepted edit" or "model verdict: reject"). Whether retries learn from it is in the daily digest (`digest.retry_yield`).
 - **Budget:** a run checks headroom before it claims, then `ledger.py` reserves its calls by commit, against caps of
   half each free pool's daily allowance. Calls are counted exactly; Cloudflare neurons are projected (1,000 per call)
   and checked against recorded use, so one run can overshoot by the difference. Paid pools are reserved too

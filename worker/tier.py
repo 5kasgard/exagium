@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
 import generate as G
 import code_job as CJ
+import note as N
 
 MODEL = "claude-haiku-5-5"   # $0.10/$0.50 per M tokens up to 100k-token prompts (Anthropic pricing, 2026-11-20)
 
@@ -382,16 +383,21 @@ def drain_code(wt, ask, record):
             continue
         reviewed_head = after_files["head_sha"]
         full = "\n".join(f"--- {f['filename']}\n{f.get('patch', '')}" for f in files)
-        verdict, reason = code_verdict({"title": item["title"], "next": item.get("next", "")[:1500], "diff": full[:DIFF_SEEN]}, ask)
+        verdict, reason = code_verdict({"title": item["title"], "next": CJ.spec(item)[:1500], "diff": full[:DIFF_SEEN]}, ask)
         if verdict is None:   # no answer (outage, empty or unparsable reply) is not a judgement: leave it for the next run
             # audit 2026-11-21 (A F3, GLM F115): this closed good PRs and spent the redo
             record["code_prs"].append(_defer(wt, item, n, "no verdict from the reviewing model"))
             continue
         ok, why = merge_decision(item, files, verdict)
+        # what goes back to the coder: `why` says "model verdict: reject"; the reason was only in the event note, cut short (73 of
+        # 210 retries carried those three words and nothing else, 2026-12-22)
+        told = [w + (f": {N.clean(reason, 400)}" if w == "model verdict: reject" and reason else "") for w in why
+                if not (verdict == "reject" and w.startswith("files a person merges"))]   # who may merge is not a reason to redo
         unseen = len(full) > DIFF_SEEN or any(not f.get("patch") for f in files)
         if unseen and verdict == "approve":   # the reviewer could not see it whole (audit R2 F3: a payload after 20,000 characters)
             ok = False   # (a rejection stands as it is: what was seen was enough to reject, and its reason goes to the coder)
             why.append("the change is too long, or has a file with no diff, for the reviewer to see whole: make it smaller, text only")
+            told.append(why[-1])
         conflict = False
         if ok:
             latest = pr_snapshot(n)
@@ -419,13 +425,13 @@ def drain_code(wt, ask, record):
             subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
         person = not ok and verdict == "approve" and (unseen or any("files a person merges" in w for w in why))
         if not ok and not conflict and not person:   # rejected on its merits: close the PR; one retry with the reason, then a smaller split
-            rc = _close_and_retry(wt, item, n, why, note)
+            rc = _close_and_retry(wt, item, n, told, note)
         elif ok or conflict:
             rc = Q.move(wt, _actor(), item["id"], "confirm" if ok else "redo", note + ("; closed for a redo on today's main" if conflict else ""))
         elif any(WG.needs_owner(f["filename"], _wf_head_text(f, reviewed_head)) for f in files):   # guards + secret-bearing workflows: owner only
             rc = Q.move(wt, _actor(), item["id"], "escalate", "owner-only: guard-merge: " + note)   # seen whole or not: the owner reads it on GitHub
         elif unseen:   # an approval of a diff the reviewer saw only in part is not an approval: redone smaller (S1-F017 review)
-            rc = _close_and_retry(wt, item, n, why, note)
+            rc = _close_and_retry(wt, item, n, told, note)
         else:   # approved, on a path the free tier may not merge: the owner merges it from the daily digest list (owner
             # 2026-12-12, S1-F017). It was held for the Claude tier (owner 2026-11-25): 23 holds in 1-11 Dec, 15 merged by
             # Claude shifts, which were cut to nightly on 2026-12-11; the PR stays open with its evidence.
@@ -434,11 +440,13 @@ def drain_code(wt, ask, record):
 
 
 def _close_and_retry(wt, item, n, why, note):
-    """Close the PR; one retry with the reason in the next step, then a smaller split."""
+    """Close the PR; one retry, then a smaller split. The reasons go into the run log whole (`why`), where the next attempt's
+    prompt (code_job.earlier) and the next split (split.outcome_line) read them."""
     subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
+    why = [str(w)[:500] for w in why]
     if tier_redos(item) < MAX_REDOS:
-        return _redo_with_reason(wt, item["id"], "; ".join(str(w) for w in why)[:500], note)
-    return Q.move(wt, _actor(), item["id"], "resplit", note + "; parked for a smaller split")
+        return _redo_with_reason(wt, item["id"], why, note)
+    return Q.move(wt, _actor(), item["id"], "resplit", note + "; parked for a smaller split", why=why)
 
 
 def defers(item):
@@ -463,16 +471,16 @@ def _defer(wt, item, n, why):
 
 
 def _redo_with_reason(wt, item_id, why, note):
-    """review -> open with the rejection written into the item's next step (the coder never saw reasons before)."""
+    """review -> open, the reasons in the event (they were appended to the item's next step until 2026-12-22, which the
+    merging reviewer reads too: code_job.spec)."""
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
         it = next(x for x in q["items"] if x["id"] == item_id)
         if it["status"] != "review":
             return 1
-        it["next"] = (it.get("next", "") + f" PREVIOUS ATTEMPT REJECTED: {why}. Do the whole item, with a test, under 80 changed lines.")[:3000]
         to = Q.T.next_status("review", "redo")
-        Q.event(it, _actor(), "redo", "review", to, f"tier: one retry with the rejection reason in the next step: {note}"[:400])
+        Q.event(it, _actor(), "redo", "review", to, f"tier: one retry, told why: {note}"[:400], why=why)
         it["status"] = to
         Q.save(wt, q)
         if Q.commit_push(wt, f"tier: {item_id} redo with the rejection reason"):
@@ -481,13 +489,15 @@ def _redo_with_reason(wt, item_id, why, note):
 
 
 def retry_code(wt, record):
-    """Escalated code items get one more attempt with the last rejection written into their next step (script, no model):
-    K7 was refused for doing only part of the item; the coder never saw that reason. A second escalation goes to the owner."""
+    """Escalated code items get one more attempt (script, no model); code_job.earlier shows it why the last ones failed. A second
+    escalation is parked for a smaller split."""
     Q.sync(wt)
     q = Q.load(wt)
     for i in [x for x in q["items"] if x.get("status") == "escalated" and x.get("code")][:MAX_ITEMS]:
         last = (i.get("runs") or [{}])[-1]
-        why = str(last.get("result") or "")[:500]   # F019 (review 2026-11-22): run records carry 'result', never 'why' - the reason was always empty
+        # F019 (review 2026-11-22) said run records never carry 'why' and read 'result' here instead; worker/note.py has kept
+        # 'why' since 2026-11-18, so from 11-23 such a retry was told "no accepted edit" and not the reason (91 times)
+        why = (CJ.refusal(last) or str(last.get("result") or ""))[:500]
         if tier_redos(i) >= MAX_REDOS:   # parked with the reason; the splitter cuts its parent again, smaller
             rc = Q.move(wt, _actor(), i["id"], "resplit", f"tier: failed after its retry, parked for a smaller split; last: {why}")
             record.setdefault("code_retries", []).append({"id": i["id"], "escalated": True, "rc": rc}); continue
@@ -497,9 +507,8 @@ def retry_code(wt, record):
             it = next(x for x in q2["items"] if x["id"] == i["id"])
             if it["status"] != "escalated":
                 break
-            it["next"] = (it.get("next", "") + f" PREVIOUS ATTEMPT REJECTED: {why}. Do the whole item, with a test.")[:3000]
             to = Q.T.next_status("escalated", "redo")
-            Q.event(it, _actor(), "redo", "escalated", to, f"tier: one retry with the rejection reason in the next step: {why}"[:400])
+            Q.event(it, _actor(), "redo", "escalated", to, f"tier: one retry, told why: {why}"[:400])
             it["status"] = to
             Q.save(wt, q2)
             if Q.commit_push(wt, f"tier: {i['id']} retry with the rejection reason -> open"):

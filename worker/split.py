@@ -37,7 +37,9 @@ Only experiments/<name>.py and experiments/test_experiments.py merge without a p
 ITEM {id}: {title}
 NEXT STEP: {next}
 
-EARLIER SUB-ITEMS OF THIS ITEM AND WHAT HAPPENED (cut smaller where one failed; do not repeat a done one):
+EARLIER SUB-ITEMS OF THIS ITEM AND WHAT HAPPENED (do not repeat a done one; where one failed, "refused for" says why: cut
+the new step so that this reason cannot recur, e.g. name the existing test to update or the file that shows the data format
+as context, and cut smaller only when size was the reason):
 {history}
 
 THE PARTS MOST RELATED TO THIS ITEM (module purpose, functions with their first docstring line, and the tests that
@@ -109,6 +111,20 @@ def first_json(text):
         except json.JSONDecodeError:
             continue
     return {}
+
+
+def outcome_line(k):
+    """One earlier sub-item for the prompt: its state, title and, if it failed, the reason its newest refused attempt was
+    given. It showed the last log line instead, which is the drain's "closed by rule: ... last: no accepted edit": of the 10
+    sub-items cut from P44 for one step (2026-12-08..14), 4 died on the same existing test, and no split was told."""
+    runs = k.get("runs") or []
+    # a sub-item worker/drain.py closed is a failure, not done work: the prompt says "do not repeat a done one"
+    failed = str((runs or [{}])[-1].get("worker") or "").startswith("drain-script") or k.get("status") == "parked"
+    line = f"- {k['id']} ({'failed, closed' if failed and k['status'] == 'done' else k['status']}): {k['title'][:120]}"
+    why = next((w for w in (CJ.refusal(r) for r in reversed(runs)) if w), None) if failed else None
+    if why:
+        return line + f" | refused for: {' '.join(why.split())[:300]}"
+    return line + (f" | last: {str(runs[-1].get('result') or '')[:200]}" if runs else "")
 
 
 def check(sub, lines, tests):
@@ -346,10 +362,7 @@ def run(wt, repo, out, ask=None, decide_fn=None):
         tried = set()
         for parent in candidates(q)[:MAX_PARENTS]:
             parts = RI.show(RI.rank(mods, parent["title"] + " " + parent.get("next", ""), 8))
-            # a sub-item worker/drain.py closed is a failure, not done work: the prompt says "do not repeat a done one"
-            hist = [f"- {k['id']} ({'failed, closed' if str((k.get('runs') or [{}])[-1].get('worker') or '').startswith('drain-script') else k['status']}): {k['title'][:120]}"
-                    + (f" | last: {str((k.get('runs') or [{}])[-1].get('result') or '')[:200]}" if k.get("runs") else "")
-                    for k in q["items"] if k.get("split_from") == parent["id"]]
+            hist = [outcome_line(k) for k in q["items"] if k.get("split_from") == parent["id"]]
             reply = ask(PROMPT.format(id=parent["id"], title=parent["title"], next=parent.get("next", "")[:3000],
                                       files=listing, tests=", ".join(tests), parts=parts or "(none matched)",
                                       history="\n".join(hist) or "(none)"))
