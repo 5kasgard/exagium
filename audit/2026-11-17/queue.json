@@ -48765,7 +48765,7 @@
   {
    "id": "S1-07",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "follow-up",
    "severity": "minor",
    "needs": "free",
@@ -48916,6 +48916,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-22T23:02:20Z",
+     "worker": "tier-claude-haiku-5-5-run51192792762",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
