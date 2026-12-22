@@ -399,7 +399,7 @@ class KnownFix(unittest.TestCase):
                 open(os.path.join(d, "proposals", p, "reply.md"), "w").write(reply)
                 if fixes:
                     json.dump(fixes, open(os.path.join(d, "proposals", p, "fixes.json"), "w"))
-            git("add", "-A"); git("commit", "-qm", "x"); git("update-ref", "FETCH_HEAD", "HEAD")
+            git("add", "-A"); git("commit", "-qm", "x"); git("fetch", "-q", ".", "HEAD")   # as the step does: it leaves FETCH_HEAD
             os.makedirs(os.path.join(d, "runner", "candidates")); os.symlink(os.path.join(propose.ROOT, "runner", "proposals"), os.path.join(d, "runner", "proposals"))
             r = subprocess.run(["bash", "-eo", "pipefail", "-c", loop], cwd=d, capture_output=True, text=True, env=dict(os.environ, PROPS="prop-1-0 prop-1-1", RUNNER_TEMP=os.path.join(d, "t")))
             self.assertEqual((r.returncode, r.stdout.split("\n")[:2]), (0, ["prop-1-0: extracted", "prop-1-1: extracted"]), r.stderr)
