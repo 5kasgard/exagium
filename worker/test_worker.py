@@ -3017,11 +3017,11 @@ class ExperimentDryRun(unittest.TestCase):
         "text": ("return 1\ndef rule(r):\n    return 'holds'\n", 1, 1, "rule gave no valid verdict: holds"),                          # aim_kinds, aim_scores
         "crash": ("return {}['decisions']\ndef rule(r):\n    return {'verdict': 'holds', 'why': 'x'}\n", 1, 1, "KeyError: 'decisions'"),  # redo_arms
         "stub": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'probe not yet run'}\n", 1, 0, "probe not yet run"),     # perf_xcheck and four more
-        "net": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'network unreachable for all 8 papers'}\n", 0, 0, "network unreachable"),   # fulltext_reach
+        "net": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'Network unreachable for all 8 papers'}\n", 0, 0, "not judged, the network failed: Network unreachable"),   # fulltext_reach
         "net_crash": ("import urllib.error\n    raise urllib.error.URLError('x')\ndef rule(r):\n    return 0\n", 0, 0, "not judged, the network failed: urllib.error.URLError"),
         # review 2026-12-22: none of these is the network's fault, though each says so or looks like it
         "neural": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'neural network accuracy below the bar, 8 unreachable states'}\n", 1, 0, "neural network accuracy"),
-        "net_key": ("return {}['network']\ndef rule(r):\n    return 0\n", 1, 1, "run() failed: KeyError: 'network'"),
+        "net_key": ("return {}['TimeoutError']\ndef rule(r):\n    return 0\n", 1, 1, "run() failed: KeyError: 'TimeoutError'"),
         "net_word": ("return 1\ndef rule(r):\n    return {'verdict': 'H1', 'why': 'network unreachable'}\n", 1, 1, "H1"),
         "own_cap": ("import subprocess\n    subprocess.run(['sleep', '9'], timeout=0.1)\ndef rule(r):\n    return 0\n", 1, 1, "TimeoutExpired"),
         "exits": ("import sys; sys.exit(0)\ndef rule(r):\n    return 0\n", 1, 1, "SystemExit"),
@@ -3124,7 +3124,7 @@ class ExperimentDryRun(unittest.TestCase):
             self.assertIn("uncommitted changes", run().stderr)   # a result still needs a committed file
             self.assertEqual(run("--draft").returncode, 0)
             self.assertIs(json.load(open(os.path.join(d, "o", "verdict.json")))["draft"], True)
-            self.assertNotEqual(run("--darft").returncode, 0)   # a mistyped flag runs nothing
+            self.assertIn("--draft", run("--darft").stderr)   # a mistyped flag runs nothing: the usage text
 
 
 class GoalCompletion(unittest.TestCase):
