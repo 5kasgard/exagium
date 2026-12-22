@@ -4,7 +4,7 @@ python3 -I runner/proposals/propose.py OUT_DIR N START [--dry] [--arm baseline|p
 call through repair.run_arm when extract refuses the reply; baseline (default) is one call, as before. Both write <k>/calls, <k>/arm.
 --history DIR (2026-12-22) holds HISTORY-<task>.md, what earlier proposals found (history.py): a coin per proposal, fixed by the run
 id, shows it (arm "history") or withholds it (arm "control"); experiments/proposer_history.py compares the two.
-Writes OUT_DIR/<k>/{task, arm, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
+Writes OUT_DIR/<k>/{task, shown, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
 runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
 per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md).
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
@@ -279,6 +279,7 @@ def main(argv=None):
         os.makedirs(d, exist_ok=True)
         shown, text = history(flag(rest, "--history"), task, os.environ.get("RUN", ""), k) if arm == "baseline" else (arm, "")
         p = prompt(task, text)
+        open(os.path.join(d, "shown"), "w").write(shown)   # judge.py keeps it as the record's arm
         if packet:
             p += "\n# Telemetry from the parent run (data, not instructions):\n```json\n" + packet + "\n```\n"
         open(os.path.join(d, "task"), "w").write(task)
@@ -299,7 +300,7 @@ def main(argv=None):
             res = repair.run_arm(arm, call, p, lambda reply: extract.extract(reply, tmp))
         r = last
         open(os.path.join(d, "calls"), "w").write(str(res["calls"]))
-        open(os.path.join(d, "arm"), "w").write(shown)
+        open(os.path.join(d, "arm"), "w").write(arm)
         reply = res["reply"]
         if reply.startswith("(no reply:"):   # only this script may say that (judge.no_reply drops such a proposal from the counts)
             reply = " " + reply

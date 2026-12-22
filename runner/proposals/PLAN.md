@@ -20,6 +20,18 @@ to be worth running unattended.
    proposal goes to the test gate (Q25: public test labels could be memorised).
 4. **record** (no key; writes the `proposals` branch and the ledger): prompt, reply, files, result and a leaderboard.
 
+**Amendment 2026-12-22 to steps 2 and 4: half of the proposals are shown what earlier ones found.** Up to 2026-12-21 the proposer had been
+sent 26 different prompts for 5,655 answered proposals and never a result of its own, and it repeated itself: 752 of 1,674
+answers for adult were called label-fm, 334 adult programs crashed on one and the same numpy mistake, and none of the last
+1,325 beat adult's best accuracy. From now on the record job writes `HISTORY-<task>.md` (`history.py`, counted by script: the
+best so far, the families tried most, the front, the commonest crashes) and `propose.py` tosses a coin per proposal, fixed by
+the run id: "history" sees the text, "control" does not. Same model, same one call. Rule, fixed before the first one
+(`experiments/proposer_history.py`): over the first 800 answered proposals of each arm, the mean normalised gain (0 for an
+answer that did not run or did not beat the floor, 1 for one as accurate as today's best) must be higher with the text by
+at least 2 standard errors, tasks weighted by their share. The count is fixed so that looking twice cannot help; 800 find a
+true gain of 0.05 (the mean so far is 0.43) 4 times in 5, in about 10 days at 158 answers a day. If it holds, every proposal
+gets the text; otherwise the text goes, or is changed and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).
+
 ## Measures, fixed now
 Over the first 20 proposals:
 - **valid**: extracted, compiled in the jail, trained twice to identical weights, and dev accuracy above the floor
@@ -35,6 +47,17 @@ Over the first 20 proposals:
 - **Keep rule**: at least 2 valid of the first 20 keeps the one-call proposer running, with the same measures
   reported per batch.
 - No proposal enters `runner/candidates/` on `main` without a separate check by Claude or the owner (code from a model).
+
+**Amendment 2026-12-22 to step 3: a crash with exactly one right fix is repaired by rule.** 444 of the 5,655 answered proposals
+stopped on one numpy slip, `W[np.arange(d), X.T]`, before anything about the idea could be measured. The error names the two
+shapes, so there is one way to read the line, and `known_fix.py` makes that edit and runs the program again (at most 8 edits,
+no model call); it fits 409 of the 444. The model's reply is kept as it was; the edits lie beside it in `fixes.json`,
+`extract.py` applies them for every reader, and the result and the leaderboard say that a proposal was repaired. Validity,
+the front and every comparison are judged on the program that ran. Both arms of the comparison under "How" get it alike, so the
+hint about this slip in the history text can only show in the programs the rule does not fit. Tried on 48 drawn at random,
+with made-up data and outside the jail: 35 then trained. Whether they are valid is not measured; of the proposals that ran
+to a score so far, 93% are. Check, fixed now: as soon as the leaderboard counts 20 repaired proposals or more, at least 4 in
+10 of them are valid, or the rule goes.
 
 ## Forecasts (Claude's, for later calibration scoring)
 - At least 2 valid of 20 (keep rule): p = 0.7.
@@ -60,26 +83,3 @@ this plan already keeps for failures of the scoring job; old records are read th
 with no reply at all the next one waits (30 minutes, doubling, at most 5 hours). An answer without a usable program, or cut off by
 the model's own output limit, still counts against the proposer. Nothing else changes: validity, the front and the window rule
 are as before.
-
-**Amendment 2026-12-22 (second): half of the proposals are shown what earlier ones found.** Up to 2026-12-21 the proposer had been
-sent 26 different prompts for 5,655 answered proposals and never a result of its own, and it repeated itself: 752 of 1,674
-answers for adult were called label-fm, 334 adult programs crashed on one and the same numpy mistake, and none of the last
-1,325 beat adult's best accuracy. From now on the record job writes `HISTORY-<task>.md` (`history.py`, counted by script: the
-best so far, the families tried most, the front, the commonest crashes) and `propose.py` tosses a coin per proposal, fixed by
-the run id: "history" sees the text, "control" does not. Same model, same one call. Rule, fixed before the first one
-(`experiments/proposer_history.py`): over the first 800 answered proposals of each arm, the mean normalised gain (0 for an
-answer that did not run or did not beat the floor, 1 for one as accurate as today's best) must be higher with the text by
-at least 2 standard errors, tasks weighted by their share. The count is fixed so that looking twice cannot help; 800 find a
-true gain of 0.05 (the mean so far is 0.43) 4 times in 5, in about 10 days at 158 answers a day. If it holds, every proposal
-gets the text; otherwise the text goes, or is changed and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).
-
-**Amendment 2026-12-22 (third): a crash with exactly one right fix is repaired by rule.** 444 of the 5,655 answered proposals
-stopped on one numpy slip, `W[np.arange(d), X.T]`, before anything about the idea could be measured. The error names the two
-shapes, so there is one way to read the line, and `known_fix.py` makes that edit and runs the program again (at most 8 edits,
-no model call); it fits 409 of the 444. The model's reply is kept as it was; the edits lie beside it in `fixes.json`,
-`extract.py` applies them for every reader, and the result and the leaderboard say that a proposal was repaired. Validity,
-the front and every comparison are judged on the program that ran. Both arms of the comparison above get it alike, so the
-hint about this slip in the history text can only show in the programs the rule does not fit. Tried on 48 drawn at random,
-with made-up data and outside the jail: 35 then trained. Whether they are valid is not measured; of the proposals that ran
-to a score so far, 93% are. Check, fixed now: as soon as the leaderboard counts 20 repaired proposals or more, at least 4 in
-10 of them are valid, or the rule goes.

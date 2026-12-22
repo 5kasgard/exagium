@@ -259,6 +259,165 @@ class TestOwnFault(unittest.TestCase):
             self.assertEqual(v["extract"], "not scored", log)
 
 
+class KnownFix(unittest.TestCase):
+    """2026-12-22: 444 of 5,655 answered proposals stopped on W[np.arange(d), X.T]; the error names both shapes, so there is one fix."""
+    SRC = ("import numpy as np\ndef main():\n    d, n = 3, 5\n    X = np.arange(n * d).reshape(n, d) % 4\n    W = np.arange(d * 4.0).reshape(d, 4)\n"
+           "    lin = 'né' and W[np.arange(d), X.T].sum(axis=0)\n    return lin\n")
+    LOG = "File \"/w/train.py\", line 9, in <module>\n    main()\nFile \"/w/train.py\", line 6, in main\n    lin = ...\n" \
+          "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \n"
+
+    def test_the_repaired_line_means_what_was_meant(self):
+        import known_fix as K
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("no numpy")
+        run = lambda src: (lambda ns: (exec(src, ns), ns["main"]())[1])({})
+        with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,5\)"):
+            run(self.SRC)
+        fix = K.find(self.SRC, self.LOG)
+        self.assertEqual((fix["line"], fix["after"]), (6, "lin = 'né' and W[np.arange(d)[:, None], X.T].sum(axis=0)"))
+        got = run(K.apply(self.SRC, [fix]))
+        X, W = np.arange(15).reshape(5, 3) % 4, np.arange(12.0).reshape(3, 4)
+        self.assertEqual(list(got), [sum(W[j, X[i, j]] for j in range(3)) for i in range(5)])   # each item: the sum over its own features
+
+    def test_no_edit_where_another_reading_is_possible(self):
+        import known_fix as K
+        ok = lambda src=self.SRC, log=self.LOG: K.find(src, log) is not None
+        self.assertTrue(ok())
+        self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(5,) (3,5)")))      # arange counts the other axis: would have run, or is another slip
+        self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(3,) (3,3)")))
+        self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(3,) (4,5)")))
+        self.assertFalse(ok(log=self.LOG.replace("line 6", "line 5")))              # nothing of the kind on the line that stopped
+        self.assertFalse(ok(log=self.LOG.replace("line 6", "line 7")))
+        self.assertFalse(ok(log="killed")); self.assertFalse(ok(src="def (:\n")); self.assertFalse(ok(log=self.LOG.split("IndexError")[0]))
+        self.assertFalse(ok(self.SRC.replace("X.T]", "X.T] + W[np.arange(d), X.T]")))   # two on the line: which one stopped?
+        self.assertFalse(ok(self.SRC.replace("np.arange(d), X.T", "np.arange(0, d), X.T")))
+        self.assertFalse(ok(self.SRC.replace("np.arange(d), X.T", "idx, X.T")))
+        self.assertFalse(ok(self.SRC.replace("W[np.arange(d), X.T]", "W[(np.arange(d),)]")))
+        self.assertFalse(ok(self.SRC.replace("np.arange(d)", "np.arange(d, dtype=int)")))   # not among the forms seen: left alone
+        self.assertFalse(ok(self.SRC.replace("X.T].sum(axis=0)", "X.T].sum(axis=0) + P[idx, X.T]").replace("W[np.arange(d), X.T]", "W[idx, X.T] + P[np.arange(n), y]")))   # the other index stopped it
+        self.assertTrue(ok(self.SRC.replace("sum(axis=0)", "sum(axis=0) + W[0, 1] + W[:, k]")))   # these cannot raise a broadcast error
+        self.assertTrue(ok(self.SRC.replace("    return lin\n", "    g = W[np.arange(d), X.T]\n    return lin\n")))   # the same slip on another line
+        two = self.SRC.replace("W[np.arange(d), X.T]", "W[np.arange(\n        d), X.T]")   # the index spans two lines
+        self.assertIn("        d)[:, None], X.T]", K.apply(two, [K.find(two, self.LOG)]))
+
+    def test_edits_are_data_and_are_checked(self):
+        import known_fix as K
+        fix = K.find(self.SRC, self.LOG)
+        for bad in (dict(fix, insert="; import os"), dict(fix, col=3), dict(fix, col=10 ** 6), dict(fix, line=0), dict(fix, line=99), dict(fix, line="6"), {}):
+            self.assertIsNone(K.apply(self.SRC, [bad]), bad)
+        self.assertEqual(K.apply(self.SRC, []), self.SRC)
+        with tempfile.TemporaryDirectory() as d:
+            reply = f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n"
+            self.assertIsNone(extract.extract(reply, d, [fix]))
+            self.assertIn("np.arange(d)[:, None], X.T]", open(os.path.join(d, "train.py")).read())
+            self.assertEqual(extract.extract(reply, d, [dict(fix, line=2)]), "fixes.json does not fit this reply")
+            for text, want in ((json.dumps([fix, fix]), 2), ("[", None), ("5", None)):
+                open(os.path.join(d, "fixes.json"), "w").write(text)
+                self.assertEqual(judge.repaired(d), {"fixes": want} if want else {})
+
+    def test_the_list_names_the_runs_a_rescore_would_repair(self):
+        import contextlib, io
+        import known_fix as K
+        with tempfile.TemporaryDirectory() as d:
+            for name, log, fixed in (("prop-9-0", self.LOG, False), ("prop-10-1", self.LOG, False), ("prop-10-0", self.LOG, False), ("prop-11-0", self.LOG, True), ("prop-12-0", "killed", False)):
+                os.makedirs(os.path.join(d, name))
+                open(os.path.join(d, name, "reproduce.txt"), "w").write(log)
+                open(os.path.join(d, name, "reply.md"), "w").write(f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n")
+                if fixed:
+                    open(os.path.join(d, name, "fixes.json"), "w").write("[]")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(K.main(["list", d]), 0)
+            self.assertEqual(out.getvalue(), "10 prop-10-0 prop-10-1\n9 prop-9-0\n")   # the newest run first
+
+    def test_the_scoring_step_repairs_and_every_reader_gets_the_repaired_program(self):
+        """The step's own shell, with a stub in place of the jail that stops like numpy does until both lines are right."""
+        import subprocess
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("no yaml")
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        steps = yaml.safe_load(open(os.path.join(root, ".github", "workflows", "propose.yml")))["jobs"]["score"]["steps"]
+        sh = next(s["run"] for s in steps if "reproduce and score" in s.get("name", ""))
+        src = self.SRC.replace("    return lin\n", "    grad = W[np.arange(d), X.T]\n    return lin\n")
+        stub = ("#!/bin/bash\nif [ \"$2\" = tasks/build.py ]; then exit 0; fi\nc=runner/candidates/prop-77-0/train.py; echo \"$2\" >> \"$RUNNER_TEMP/calls\"\n"
+                "[ \"$2\" = reproduce ] || exit 1\nout=; while [ $# -gt 0 ]; do [ \"$1\" = --out ] && out=$2; shift; done\n"
+                "n=$(grep -n 'arange(d), X.T' $c | head -1 | cut -d: -f1)\n"
+                "if [ -n \"$n\" ]; then printf 'FAILED: prop-77-0 on adult: train.py exited 1:\\nTraceback (most recent call last):\\n  File \"/w/train.py\", line %s, in main\\n    x\\n"
+                "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \\n' $n; exit 1; fi\n"
+                "[ -n \"$STILL\" ] && { echo 'FAILED: prop-77-0 on adult: train.py exited 1:'; echo 'ValueError: x'; exit 1; }\necho '[{\"candidate\": \"prop-77-0\", \"identical\": true}]' > \"$out\"\n")
+        for still, runs, late in (("", 3, 0), ("1", 3, 0), ("", 1, 900)):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "w", "runner", "candidates"))   # the step writes here; the rest is the repository itself
+                for p in ("runner/proposals", "router", "tasks", "worker", "runner/candidates/label-linear"):
+                    os.symlink(os.path.join(root, p), os.path.join(d, "w", p))
+                out, tmp = os.path.join(d, "w", "out", "0"), os.path.join(d, "t")
+                os.makedirs(out); os.makedirs(os.path.join(tmp, "venv", "bin")); os.makedirs(os.path.join(tmp, "built", "adult"))
+                open(os.path.join(out, "task"), "w").write("adult")
+                open(os.path.join(out, "reply.md"), "w").write(f"```hypothesis\nx\n```\n```python\n{src}```\n```c\nint main(void){{return 0;}}\n```\n")
+                open(os.path.join(tmp, "venv", "bin", "python"), "w").write(stub); os.chmod(os.path.join(tmp, "venv", "bin", "python"), 0o755)
+                r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", f"SECONDS={late}\n{sh}"], cwd=os.path.join(d, "w"), capture_output=True, text=True, timeout=120,
+                                   env=dict(os.environ, K="0", SRC="77", RUNNER_TEMP=tmp, STILL=still))
+                self.assertEqual(r.returncode, 0, r.stderr[-800:])
+                self.assertEqual(open(os.path.join(tmp, "calls")).read().split().count("reproduce"), runs)
+                res = json.load(open(os.path.join(out, "result.json")))
+                if late:   # 15 minutes gone: two more trainings might not fit into the job
+                    self.assertNotIn("fixes", res); self.assertFalse(os.path.exists(os.path.join(out, "fixes.json")))
+                    continue
+                first = first if still else res
+                fixes = json.load(open(os.path.join(out, "fixes.json")))
+                self.assertEqual((res["fixes"], [f["line"] for f in fixes], res["reproduced"]), (2, [6, 7], not still))
+                scored = open(os.path.join(d, "w", "runner", "candidates", "prop-77-0", "train.py")).read()
+                again = subprocess.run([sys.executable, "-I", os.path.join(root, "runner", "proposals", "extract.py"), os.path.join(out, "reply.md"), os.path.join(d, "again")],
+                                       capture_output=True, text=True)
+                self.assertEqual((again.stdout.strip(), open(os.path.join(d, "again", "train.py")).read()), ("extracted", scored))
+                self.assertIn("W[np.arange(d), X.T]", open(os.path.join(out, "reply.md")).read())   # the model's own words stay
+        with tempfile.TemporaryDirectory() as d:
+            for k, r in enumerate((first, dict(first, valid=True, mean=0.86, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0),
+                                   dict(first, valid=True, mean=0.80, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0))):   # the last is beaten by the second
+                os.makedirs(os.path.join(d, f"prop-77-{k}")); json.dump(dict(r, name=f"prop-77-{k}", extract="extracted"), open(os.path.join(d, f"prop-77-{k}", "result.json"), "w"))
+            judge.board(d)
+            self.assertIn("with fixes.json applied): 3, valid 2, on the front prop-77-1.", open(os.path.join(d, "LEADERBOARD.md")).read())
+
+    def test_the_edits_travel_with_the_reply(self):
+        """Without them the record keeps, and a confirmation runs, another program than the one that was scored."""
+        import propose, subprocess
+        w = {n: open(os.path.join(propose.ROOT, ".github", "workflows", n + ".yml")).read() for n in ("propose", "confirm")}
+        self.assertRegex(w["propose"], r'rm -f "\$d/fixes\.json"[^\n]*\n\s+for f in task prompt\.md reply\.md fixes\.json ')
+        loop = w["confirm"][w["confirm"].index("for p in $PROPS; do"):]
+        loop = loop[:loop.index("\n          done") + len("\n          done")]
+        import known_fix as K
+        reply = f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n"
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True)
+            git("init", "-q")
+            for p, fixes in (("prop-1-0", [K.find(self.SRC, self.LOG)]), ("prop-1-1", None)):
+                os.makedirs(os.path.join(d, "proposals", p))
+                open(os.path.join(d, "proposals", p, "reply.md"), "w").write(reply)
+                if fixes:
+                    json.dump(fixes, open(os.path.join(d, "proposals", p, "fixes.json"), "w"))
+            git("add", "-A"); git("commit", "-qm", "x"); git("update-ref", "FETCH_HEAD", "HEAD")
+            os.makedirs(os.path.join(d, "runner", "candidates")); os.symlink(os.path.join(propose.ROOT, "runner", "proposals"), os.path.join(d, "runner", "proposals"))
+            r = subprocess.run(["bash", "-eo", "pipefail", "-c", loop], cwd=d, capture_output=True, text=True, env=dict(os.environ, PROPS="prop-1-0 prop-1-1", RUNNER_TEMP=os.path.join(d, "t")))
+            self.assertEqual((r.returncode, r.stdout.split("\n")[:2]), (0, ["prop-1-0: extracted", "prop-1-1: extracted"]), r.stderr)
+            got = [open(os.path.join(d, "runner", "candidates", p, "train.py")).read() for p in ("prop-1-0", "prop-1-1")]
+            self.assertEqual([g.count("np.arange(d)[:, None], X.T]") for g in got], [1, 0])
+
+    def test_it_stops_at_the_limit(self):
+        import known_fix as K
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "train.py"), "w").write(self.SRC); log, out = os.path.join(d, "log"), os.path.join(d, "f.json")
+            open(log, "w").write(self.LOG)
+            json.dump([{}] * 8, open(out, "w"))
+            self.assertEqual(K.main([d, log, out]), 1)
+            self.assertEqual(open(os.path.join(d, "train.py")).read(), self.SRC)
+            json.dump([{}] * 7, open(out, "w"))
+            self.assertEqual(K.main([d, log, out]), 0)
+
+
 class TestRepair(unittest.TestCase):
     def test_baseline_invalid_makes_one_call(self):
         import repair
@@ -389,6 +548,131 @@ class FamiliesSkipUnbuilt(unittest.TestCase):
                 self.assertEqual(propose.families(), "- label-a: A: one line.")
             finally:
                 propose.ROOT = old
+
+
+class History(unittest.TestCase):
+    """2026-12-22: the proposer had never been shown a result of its own (26 prompts for 5,655 answered proposals)."""
+    LOG = ("FAILED: prop-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File \"/w/train.py\", line 9, in <module>\n    main()\n"
+           "  File \"/w/train.py\", line 5, in main\n    lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)\n")
+    SHAPE = "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) \n"
+
+    def reply(self, name):
+        return f"```hypothesis\nFamily: label-{name} (x).\n```\n```python\ndef main(): pass\n```\n```c\nint main(){{}}\n```\n"
+
+    def record(self, d, k, name, task="adult", log=None, **r):
+        p = os.path.join(d, f"prop-{k}-0")
+        os.makedirs(p)
+        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False}, **r), open(os.path.join(p, "result.json"), "w"))
+        open(os.path.join(p, "reply.md"), "w").write(self.reply(name))
+        if log:
+            open(os.path.join(p, "reproduce.txt"), "w").write(log)
+
+    def test_family_and_cause(self):
+        import history as H
+        self.assertEqual([H.family(self.reply(n)) for n in ("fm8", "mlp-32-tuned", "embed-mlp", "gru")], ["fm", "mlp-tuned", "embed-mlp", "gru"])
+        self.assertEqual(H.family("```hypothesis\nA tree.\n```"), "unnamed")
+        self.assertEqual(H.family("```hypothesis\nA tree.\n```\nas label-gbdt"), "unnamed")   # named outside its own hypothesis
+        self.assertEqual(H.family("```hypothesis\n" + "x " * 200 + "label-gbdt\n```"), "unnamed")   # nor far down in it, where others are named
+        # the record job reads every reply in every batch: unclosed fences cost extract.FENCE 210 s at the 200,000 characters read
+        import time
+        t = time.monotonic()
+        self.assertEqual(H.family("```a\n" * 40_000), "unnamed")
+        self.assertLess(time.monotonic() - t, 5)
+        self.assertEqual(len({H.same(f) for f in ("embed-mlp", "embedding-mlp", "emb_mlp", "embmlp")}), 1)
+        self.assertEqual(len({H.same(f) for f in ("fm", "ffm", "mlp", "emb-mlp", "emb")}), 5)
+        say, code = H.cause("adult", self.LOG + self.SHAPE)
+        self.assertTrue(say.startswith("W[np.arange(d), X.T] with X of shape (n, d)")); self.assertIsNone(code)
+        # arange as long as the other axis is another mistake: the advice would be wrong
+        say, code = H.cause("adult", self.LOG + self.SHAPE.replace("(14,) (14,64)", "(64,) (14,64,2)"))
+        self.assertTrue(say.startswith("IndexError: shape mismatch")); self.assertEqual(code, "lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)")
+        self.assertIn("256 rows", H.cause("text", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
+        self.assertNotIn("256 rows", H.cause("adult", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
+        self.assertIn("exit code 3", H.cause("adult", "FAILED: prop-1-0: infer exited 3\n")[0])
+        self.assertEqual(H.cause("adult", "killed"), (None, None))
+        self.assertEqual(H.line("a `b`\n```c\x00 " + "x" * 200), "a b c " + "x" * 101 + "...")
+
+    def test_the_advice_is_right(self):
+        """The text goes into every other prompt: a wrong fix there would be copied hundreds of times."""
+        try:
+            import numpy as np
+        except ImportError:   # propose.yml's scoring job runs this file before every score, with the system's python3
+            self.skipTest("no numpy")
+        n, d, W = 7, 3, np.arange(3 * 5 * 2.0).reshape(3, 5, 2)
+        X = np.random.default_rng(0).integers(0, 5, (n, d))
+        with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,7\)"):
+            W[np.arange(d), X.T]
+        right = np.array([sum(W[j, X[i, j]] for j in range(d)) for i in range(n)])
+        self.assertTrue((np.sum(W[np.arange(d)[:, None], X.T], axis=0) == right).all())
+        self.assertEqual(W[np.arange(d)[:, None], X.T].shape, (d, n, 2))
+        b = np.frombuffer(bytes([200, 7]), np.uint8)
+        with self.assertRaisesRegex(OverflowError, "out of bounds for uint8"):
+            1 * 256 + b
+        self.assertEqual(list(1 * 256 + b.astype(np.int64)), [456, 263])
+
+    def test_the_text_says_what_the_record_says(self):
+        import unittest.mock
+        import history as H
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(1, 16):
+                self.record(d, k, "fm8", log=self.LOG + self.SHAPE)
+            self.record(d, 16, "gam", valid=True, mean=0.8641, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0)
+            self.record(d, 17, "fm4", valid=True, mean=0.8690, se=0.004, ir_per_item=4000.0, ir_per_item_with_startup=4367.0)
+            self.record(d, 18, "tree", valid=True, mean=0.8000, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0)   # beaten by gam
+            self.record(d, 19, "tree", mean=0.70, log="ValueError: a warning its own code printed\n")   # ran, did not beat the floor: not a crash
+            self.assertEqual(H.text("adult", H.load(d)["adult"]), "")   # 19 answers: too few to say anything
+            self.record(d, 20, "x", extract="not scored", extracted=False)
+            self.record(d, 21, "tree_4", mean=0.70)
+            self.record(d, 22, "emb-mlp", log="killed\n")   # stopped, and its log names no error
+            self.record(d, 23, "embedding-mlp", valid=True, mean=0.79, se=0.004, ir_per_item=5000.0, ir_per_item_with_startup=5367.0)
+            self.record(d, 24, "emb-mlp", mean=0.70)
+            H.main(d, d)
+            t = open(os.path.join(d, "HISTORY-adult.md")).read()
+            self.assertEqual([f for f in os.listdir(d) if f.startswith("HISTORY")], ["HISTORY-adult.md"])
+            with unittest.mock.patch.object(H, "MAX_CHARS", 300):
+                self.assertEqual(len(H.text("adult", H.load(d)["adult"])), 301)
+        for want in ("(23 answered,", "Best accuracy so far: 0.8690 at 4367 instructions per item (fm). None of the 6 answers after it", "- fm: 16, 6%, 0.8690",
+                     "- tree: 3, 33%, 0.8000", "- emb-mlp: 3, 33%, 0.7900", "- gam: 1, 100%, 0.8641", "4 families in all", "0.8641 at 447 (gam)",
+                     "16 programs stopped", "- 15 times: W[np.arange(d), X.T]"):
+            self.assertIn(want, t)
+        self.assertNotIn("0.8000 at", t)   # not on the front
+        self.assertNotIn("ValueError", t)
+        self.assertLessEqual(len(t), H.MAX_CHARS + 1)
+
+    def test_a_coin_decides_who_sees_it_and_the_arm_is_kept(self):
+        import unittest.mock
+        import propose
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
+            arms_ = [propose.history(d, "adult", f"propose-{r}", k)[0] for r in range(400) for k in range(3)]
+            self.assertEqual(set(arms_), {"history", "control"})
+            self.assertAlmostEqual(arms_.count("history") / 1200, 0.5, delta=0.05)
+            self.assertAlmostEqual(sum(len(set(arms_[i:i + 3])) > 1 for i in range(0, 1200, 3)) / 400, 0.75, delta=0.08)   # a coin per proposal, not per batch
+            self.assertEqual(propose.history(d, "text", "propose-1", 0), ("baseline", ""))   # no text for the task: no control either
+            self.assertEqual(propose.history(None, "adult", "propose-1", 0), ("baseline", ""))
+            seen, sections = set(), propose.prompt("adult").count("\n# ")
+            for want in ("history", "control"):   # the first run whose coin says so
+                run = next(r for r in range(99) if propose.history(d, "adult", f"propose-{r}", 0)[0] == want)
+                out = os.path.join(d, str(run))
+                with unittest.mock.patch.dict(os.environ, {"RUN": f"propose-{run}"}):
+                    propose.main([out, "1", "0", "--dry", "--tasks", "adult", "--history", d])
+                arm, p = (open(os.path.join(out, "0", f)).read() for f in ("shown", "prompt.md"))
+                self.assertEqual("# What earlier proposals for this task found" in p, arm == "history")
+                self.assertLess(p.find("# What earlier"), p.index("# Your answer"))
+                self.assertEqual(p.count("\n# "), sections + (arm == "history"))   # a section of its own
+                v = judge.one("prop-1-0", "not extracted: x", os.path.join(out, "0", "reproduce.json"), "x", "adult")
+                self.assertEqual(v["arm"], arm); seen.add(arm)
+            self.assertEqual(seen, {"history", "control"})
+            self.assertNotIn("arm", judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult"))
+            open(os.path.join(d, "shown"), "w").write("packet\n")
+            self.assertEqual(judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult")["arm"], "packet")
+
+    def test_the_workflow_writes_it_and_reads_it_back(self):
+        import propose
+        w = open(os.path.join(propose.ROOT, ".github", "workflows", "propose.yml")).read()
+        self.assertIn('set -- "$@" --history hist\n', w)
+        self.assertIn('https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || { rm -f "hist/HISTORY-$t.md"', w)
+        write, add = 'python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals"', 'git -C "$P" add -A'
+        self.assertLess(w.index("judge.py one"), w.index(write)); self.assertLess(w.index(write), w.index(add))   # after the batch, in its commit
 
 
 class PerItem(unittest.TestCase):
@@ -637,289 +921,6 @@ DEGRADED = ("(no reply: status 400: {\"status\":400,\"title\":\"Bad Request\",\"
             "DEGRADED function cannot be invoked\"})")
 NO_BLOCKS = "not extracted: missing block(s): hypothesis, python, c"
 
-
-
-class History(unittest.TestCase):
-    """2026-12-22: the proposer had never been shown a result of its own (26 prompts for 5,655 answered proposals)."""
-    LOG = ("FAILED: prop-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File \"/w/train.py\", line 9, in <module>\n    main()\n"
-           "  File \"/w/train.py\", line 5, in main\n    lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)\n")
-    SHAPE = "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) \n"
-
-    def reply(self, name):
-        return f"```hypothesis\nFamily: label-{name} (x).\n```\n```python\ndef main(): pass\n```\n```c\nint main(){{}}\n```\n"
-
-    def record(self, d, k, name, task="adult", log=None, **r):
-        p = os.path.join(d, f"prop-{k}-0")
-        os.makedirs(p)
-        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False}, **r), open(os.path.join(p, "result.json"), "w"))
-        open(os.path.join(p, "reply.md"), "w").write(self.reply(name))
-        if log:
-            open(os.path.join(p, "reproduce.txt"), "w").write(log)
-
-    def test_family_and_cause(self):
-        import history as H
-        self.assertEqual([H.family(self.reply(n)) for n in ("fm8", "mlp-32-tuned", "embed-mlp", "gru")], ["fm", "mlp-tuned", "embed-mlp", "gru"])
-        self.assertEqual(H.family("```hypothesis\nA tree.\n```"), "unnamed")
-        self.assertEqual(H.family("```hypothesis\nA tree.\n```\nas label-gbdt"), "unnamed")   # named outside its own hypothesis
-        self.assertEqual(H.family("```hypothesis\n" + "x " * 200 + "label-gbdt\n```"), "unnamed")   # nor far down in it, where others are named
-        # the record job reads every reply in every batch: unclosed fences cost extract.FENCE 210 s at the 200,000 characters read
-        import time
-        t = time.monotonic()
-        self.assertEqual(H.family("```a\n" * 40_000), "unnamed")
-        self.assertLess(time.monotonic() - t, 5)
-        self.assertEqual(len({H.same(f) for f in ("embed-mlp", "embedding-mlp", "emb_mlp", "embmlp")}), 1)
-        self.assertEqual(len({H.same(f) for f in ("fm", "ffm", "mlp", "emb-mlp", "emb")}), 5)
-        say, code = H.cause("adult", self.LOG + self.SHAPE)
-        self.assertTrue(say.startswith("W[np.arange(d), X.T] with X of shape (n, d)")); self.assertIsNone(code)
-        # arange as long as the other axis is another mistake: the advice would be wrong
-        say, code = H.cause("adult", self.LOG + self.SHAPE.replace("(14,) (14,64)", "(64,) (14,64,2)"))
-        self.assertTrue(say.startswith("IndexError: shape mismatch")); self.assertEqual(code, "lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)")
-        self.assertIn("256 rows", H.cause("text", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
-        self.assertNotIn("256 rows", H.cause("adult", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
-        self.assertIn("exit code 3", H.cause("adult", "FAILED: prop-1-0: infer exited 3\n")[0])
-        self.assertEqual(H.cause("adult", "killed"), (None, None))
-        self.assertEqual(H.line("a `b`\n```c\x00 " + "x" * 200), "a b c " + "x" * 101 + "...")
-
-    def test_the_advice_is_right(self):
-        """The text goes into every other prompt: a wrong fix there would be copied hundreds of times."""
-        try:
-            import numpy as np
-        except ImportError:   # propose.yml's scoring job runs this file before every score, with the system's python3
-            self.skipTest("no numpy")
-        n, d, W = 7, 3, np.arange(3 * 5 * 2.0).reshape(3, 5, 2)
-        X = np.random.default_rng(0).integers(0, 5, (n, d))
-        with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,7\)"):
-            W[np.arange(d), X.T]
-        right = np.array([sum(W[j, X[i, j]] for j in range(d)) for i in range(n)])
-        self.assertTrue((np.sum(W[np.arange(d)[:, None], X.T], axis=0) == right).all())
-        self.assertEqual(W[np.arange(d)[:, None], X.T].shape, (d, n, 2))
-        b = np.frombuffer(bytes([200, 7]), np.uint8)
-        with self.assertRaisesRegex(OverflowError, "out of bounds for uint8"):
-            1 * 256 + b
-        self.assertEqual(list(1 * 256 + b.astype(np.int64)), [456, 263])
-
-    def test_the_text_says_what_the_record_says(self):
-        import unittest.mock
-        import history as H
-        with tempfile.TemporaryDirectory() as d:
-            for k in range(1, 16):
-                self.record(d, k, "fm8", log=self.LOG + self.SHAPE)
-            self.record(d, 16, "gam", valid=True, mean=0.8641, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0)
-            self.record(d, 17, "fm4", valid=True, mean=0.8690, se=0.004, ir_per_item=4000.0, ir_per_item_with_startup=4367.0)
-            self.record(d, 18, "tree", valid=True, mean=0.8000, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0)   # beaten by gam
-            self.record(d, 19, "tree", mean=0.70, log="ValueError: a warning its own code printed\n")   # ran, did not beat the floor: not a crash
-            self.assertEqual(H.text("adult", H.load(d)["adult"]), "")   # 19 answers: too few to say anything
-            self.record(d, 20, "x", extract="not scored", extracted=False)
-            self.record(d, 21, "tree_4", mean=0.70)
-            self.record(d, 22, "emb-mlp", log="killed\n")   # stopped, and its log names no error
-            self.record(d, 23, "embedding-mlp", valid=True, mean=0.79, se=0.004, ir_per_item=5000.0, ir_per_item_with_startup=5367.0)
-            self.record(d, 24, "emb-mlp", mean=0.70)
-            H.main(d, d)
-            t = open(os.path.join(d, "HISTORY-adult.md")).read()
-            self.assertEqual([f for f in os.listdir(d) if f.startswith("HISTORY")], ["HISTORY-adult.md"])
-            with unittest.mock.patch.object(H, "MAX_CHARS", 300):
-                self.assertEqual(len(H.text("adult", H.load(d)["adult"])), 301)
-        for want in ("(23 answered,", "Best accuracy so far: 0.8690 at 4367 instructions per item (fm). None of the 6 answers after it", "- fm: 16, 6%, 0.8690",
-                     "- tree: 3, 33%, 0.8000", "- emb-mlp: 3, 33%, 0.7900", "- gam: 1, 100%, 0.8641", "4 families in all", "0.8641 at 447 (gam)",
-                     "16 programs stopped", "- 15 times: W[np.arange(d), X.T]"):
-            self.assertIn(want, t)
-        self.assertNotIn("0.8000 at", t)   # not on the front
-        self.assertNotIn("ValueError", t)
-        self.assertLessEqual(len(t), H.MAX_CHARS + 1)
-
-    def test_a_coin_decides_who_sees_it_and_the_arm_is_kept(self):
-        import unittest.mock
-        import propose
-        with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
-            arms_ = [propose.history(d, "adult", f"propose-{r}", k)[0] for r in range(400) for k in range(3)]
-            self.assertEqual(set(arms_), {"history", "control"})
-            self.assertAlmostEqual(arms_.count("history") / 1200, 0.5, delta=0.05)
-            self.assertAlmostEqual(sum(len(set(arms_[i:i + 3])) > 1 for i in range(0, 1200, 3)) / 400, 0.75, delta=0.08)   # a coin per proposal, not per batch
-            self.assertEqual(propose.history(d, "text", "propose-1", 0), ("baseline", ""))   # no text for the task: no control either
-            self.assertEqual(propose.history(None, "adult", "propose-1", 0), ("baseline", ""))
-            seen, sections = set(), propose.prompt("adult").count("\n# ")
-            for want in ("history", "control"):   # the first run whose coin says so
-                run = next(r for r in range(99) if propose.history(d, "adult", f"propose-{r}", 0)[0] == want)
-                out = os.path.join(d, str(run))
-                with unittest.mock.patch.dict(os.environ, {"RUN": f"propose-{run}"}):
-                    propose.main([out, "1", "0", "--dry", "--tasks", "adult", "--history", d])
-                arm, p = (open(os.path.join(out, "0", f)).read() for f in ("arm", "prompt.md"))
-                self.assertEqual("# What earlier proposals for this task found" in p, arm == "history")
-                self.assertLess(p.find("# What earlier"), p.index("# Your answer"))
-                self.assertEqual(p.count("\n# "), sections + (arm == "history"))   # a section of its own
-                v = judge.one("prop-1-0", "not extracted: x", os.path.join(out, "0", "reproduce.json"), "x", "adult")
-                self.assertEqual(v["arm"], arm); seen.add(arm)
-            self.assertEqual(seen, {"history", "control"})
-            self.assertNotIn("arm", judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult"))
-            open(os.path.join(d, "arm"), "w").write("packet\n")
-            self.assertEqual(judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult")["arm"], "packet")
-
-    def test_the_workflow_writes_it_and_reads_it_back(self):
-        import propose
-        w = open(os.path.join(propose.ROOT, ".github", "workflows", "propose.yml")).read()
-        self.assertIn('set -- "$@" --history hist\n', w)
-        self.assertIn('https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || { rm -f "hist/HISTORY-$t.md"', w)
-        write, add = 'python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals"', 'git -C "$P" add -A'
-        self.assertLess(w.index("judge.py one"), w.index(write)); self.assertLess(w.index(write), w.index(add))   # after the batch, in its commit
-
-class KnownFix(unittest.TestCase):
-    """2026-12-22: 444 of 5,655 answered proposals stopped on W[np.arange(d), X.T]; the error names both shapes, so there is one fix."""
-    SRC = ("import numpy as np\ndef main():\n    d, n = 3, 5\n    X = np.arange(n * d).reshape(n, d) % 4\n    W = np.arange(d * 4.0).reshape(d, 4)\n"
-           "    lin = 'né' and W[np.arange(d), X.T].sum(axis=0)\n    return lin\n")
-    LOG = "File \"/w/train.py\", line 9, in <module>\n    main()\nFile \"/w/train.py\", line 6, in main\n    lin = ...\n" \
-          "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \n"
-
-    def test_the_repaired_line_means_what_was_meant(self):
-        import known_fix as K
-        try:
-            import numpy as np
-        except ImportError:
-            self.skipTest("no numpy")
-        run = lambda src: (lambda ns: (exec(src, ns), ns["main"]())[1])({})
-        with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,5\)"):
-            run(self.SRC)
-        fix = K.find(self.SRC, self.LOG)
-        self.assertEqual((fix["line"], fix["after"]), (6, "lin = 'né' and W[np.arange(d)[:, None], X.T].sum(axis=0)"))
-        got = run(K.apply(self.SRC, [fix]))
-        X, W = np.arange(15).reshape(5, 3) % 4, np.arange(12.0).reshape(3, 4)
-        self.assertEqual(list(got), [sum(W[j, X[i, j]] for j in range(3)) for i in range(5)])   # each item: the sum over its own features
-
-    def test_no_edit_where_another_reading_is_possible(self):
-        import known_fix as K
-        ok = lambda src=self.SRC, log=self.LOG: K.find(src, log) is not None
-        self.assertTrue(ok())
-        self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(5,) (3,5)")))      # arange counts the other axis: would have run, or is another slip
-        self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(3,) (3,3)")))
-        self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(3,) (4,5)")))
-        self.assertFalse(ok(log=self.LOG.replace("line 6", "line 5")))              # nothing of the kind on the line that stopped
-        self.assertFalse(ok(log=self.LOG.replace("line 6", "line 7")))
-        self.assertFalse(ok(log="killed")); self.assertFalse(ok(src="def (:\n")); self.assertFalse(ok(log=self.LOG.split("IndexError")[0]))
-        self.assertFalse(ok(self.SRC.replace("X.T]", "X.T] + W[np.arange(d), X.T]")))   # two on the line: which one stopped?
-        self.assertFalse(ok(self.SRC.replace("np.arange(d), X.T", "np.arange(0, d), X.T")))
-        self.assertFalse(ok(self.SRC.replace("np.arange(d), X.T", "idx, X.T")))
-        self.assertFalse(ok(self.SRC.replace("W[np.arange(d), X.T]", "W[(np.arange(d),)]")))
-        self.assertFalse(ok(self.SRC.replace("np.arange(d)", "np.arange(d, dtype=int)")))   # not among the forms seen: left alone
-        self.assertFalse(ok(self.SRC.replace("X.T].sum(axis=0)", "X.T].sum(axis=0) + P[idx, X.T]").replace("W[np.arange(d), X.T]", "W[idx, X.T] + P[np.arange(n), y]")))   # the other index stopped it
-        self.assertTrue(ok(self.SRC.replace("sum(axis=0)", "sum(axis=0) + W[0, 1] + W[:, k]")))   # these cannot raise a broadcast error
-        self.assertTrue(ok(self.SRC.replace("    return lin\n", "    g = W[np.arange(d), X.T]\n    return lin\n")))   # the same slip on another line
-        two = self.SRC.replace("W[np.arange(d), X.T]", "W[np.arange(\n        d), X.T]")   # the index spans two lines
-        self.assertIn("        d)[:, None], X.T]", K.apply(two, [K.find(two, self.LOG)]))
-
-    def test_edits_are_data_and_are_checked(self):
-        import known_fix as K
-        fix = K.find(self.SRC, self.LOG)
-        for bad in (dict(fix, insert="; import os"), dict(fix, col=3), dict(fix, col=10 ** 6), dict(fix, line=0), dict(fix, line=99), dict(fix, line="6"), {}):
-            self.assertIsNone(K.apply(self.SRC, [bad]), bad)
-        self.assertEqual(K.apply(self.SRC, []), self.SRC)
-        with tempfile.TemporaryDirectory() as d:
-            reply = f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n"
-            self.assertIsNone(extract.extract(reply, d, [fix]))
-            self.assertIn("np.arange(d)[:, None], X.T]", open(os.path.join(d, "train.py")).read())
-            self.assertEqual(extract.extract(reply, d, [dict(fix, line=2)]), "fixes.json does not fit this reply")
-            for text, want in ((json.dumps([fix, fix]), 2), ("[", None), ("5", None)):
-                open(os.path.join(d, "fixes.json"), "w").write(text)
-                self.assertEqual(judge.one("prop-1-0", "extracted", os.path.join(d, "reproduce.json"), "x", "adult").get("fixes"), want)
-
-    def test_the_list_names_the_runs_a_rescore_would_repair(self):
-        import contextlib, io
-        import known_fix as K
-        with tempfile.TemporaryDirectory() as d:
-            for name, log, fixed in (("prop-9-0", self.LOG, False), ("prop-10-1", self.LOG, False), ("prop-10-0", self.LOG, False), ("prop-11-0", self.LOG, True), ("prop-12-0", "killed", False)):
-                os.makedirs(os.path.join(d, name))
-                open(os.path.join(d, name, "reproduce.txt"), "w").write(log)
-                open(os.path.join(d, name, "reply.md"), "w").write(f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n")
-                if fixed:
-                    open(os.path.join(d, name, "fixes.json"), "w").write("[]")
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                self.assertEqual(K.main(["list", d]), 0)
-            self.assertEqual(out.getvalue(), "10 prop-10-0 prop-10-1\n9 prop-9-0\n")   # the newest run first
-
-    def test_the_scoring_step_repairs_and_every_reader_gets_the_repaired_program(self):
-        """The step's own shell, with a stub in place of the jail that stops like numpy does until both lines are right."""
-        import subprocess
-        try:
-            import yaml
-        except ImportError:
-            self.skipTest("no yaml")
-        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        steps = yaml.safe_load(open(os.path.join(root, ".github", "workflows", "propose.yml")))["jobs"]["score"]["steps"]
-        sh = next(s["run"] for s in steps if "reproduce and score" in s.get("name", ""))
-        src = self.SRC.replace("    return lin\n", "    grad = W[np.arange(d), X.T]\n    return lin\n")
-        stub = ("#!/bin/bash\nif [ \"$2\" = tasks/build.py ]; then exit 0; fi\nc=runner/candidates/prop-77-0/train.py; echo \"$2\" >> \"$RUNNER_TEMP/calls\"\n"
-                "[ \"$2\" = reproduce ] || exit 1\nout=; while [ $# -gt 0 ]; do [ \"$1\" = --out ] && out=$2; shift; done\n"
-                "n=$(grep -n 'arange(d), X.T' $c | head -1 | cut -d: -f1)\n"
-                "if [ -n \"$n\" ]; then printf 'FAILED: prop-77-0 on adult: train.py exited 1:\\nTraceback (most recent call last):\\n  File \"/w/train.py\", line %s, in main\\n    x\\n"
-                "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \\n' $n; exit 1; fi\n"
-                "[ -n \"$STILL\" ] && { echo 'FAILED: prop-77-0 on adult: train.py exited 1:'; echo 'ValueError: x'; exit 1; }\necho '[{\"candidate\": \"prop-77-0\", \"identical\": true}]' > \"$out\"\n")
-        for still, runs, late in (("", 3, 0), ("1", 3, 0), ("", 1, 900)):
-            with tempfile.TemporaryDirectory() as d:
-                os.makedirs(os.path.join(d, "w", "runner", "candidates"))   # the step writes here; the rest is the repository itself
-                for p in ("runner/proposals", "router", "tasks", "worker", "runner/candidates/label-linear"):
-                    os.symlink(os.path.join(root, p), os.path.join(d, "w", p))
-                out, tmp = os.path.join(d, "w", "out", "0"), os.path.join(d, "t")
-                os.makedirs(out); os.makedirs(os.path.join(tmp, "venv", "bin")); os.makedirs(os.path.join(tmp, "built", "adult"))
-                open(os.path.join(out, "task"), "w").write("adult")
-                open(os.path.join(out, "reply.md"), "w").write(f"```hypothesis\nx\n```\n```python\n{src}```\n```c\nint main(void){{return 0;}}\n```\n")
-                open(os.path.join(tmp, "venv", "bin", "python"), "w").write(stub); os.chmod(os.path.join(tmp, "venv", "bin", "python"), 0o755)
-                r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", f"SECONDS={late}\n{sh}"], cwd=os.path.join(d, "w"), capture_output=True, text=True, timeout=120,
-                                   env=dict(os.environ, K="0", SRC="77", RUNNER_TEMP=tmp, STILL=still))
-                self.assertEqual(r.returncode, 0, r.stderr[-800:])
-                self.assertEqual(open(os.path.join(tmp, "calls")).read().split().count("reproduce"), runs)
-                res = json.load(open(os.path.join(out, "result.json")))
-                if late:   # 15 minutes gone: two more trainings might not fit into the job
-                    self.assertNotIn("fixes", res); self.assertFalse(os.path.exists(os.path.join(out, "fixes.json")))
-                    continue
-                first = first if still else res
-                fixes = json.load(open(os.path.join(out, "fixes.json")))
-                self.assertEqual((res["fixes"], [f["line"] for f in fixes], res["reproduced"]), (2, [6, 7], not still))
-                scored = open(os.path.join(d, "w", "runner", "candidates", "prop-77-0", "train.py")).read()
-                again = subprocess.run([sys.executable, "-I", os.path.join(root, "runner", "proposals", "extract.py"), os.path.join(out, "reply.md"), os.path.join(d, "again")],
-                                       capture_output=True, text=True)
-                self.assertEqual((again.stdout.strip(), open(os.path.join(d, "again", "train.py")).read()), ("extracted", scored))
-                self.assertIn("W[np.arange(d), X.T]", open(os.path.join(out, "reply.md")).read())   # the model's own words stay
-        with tempfile.TemporaryDirectory() as d:
-            for k, r in enumerate((first, dict(first, valid=True, mean=0.86, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0),
-                                   dict(first, valid=True, mean=0.80, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0))):   # the last is beaten by the second
-                os.makedirs(os.path.join(d, f"prop-77-{k}")); json.dump(dict(r, name=f"prop-77-{k}", extract="extracted"), open(os.path.join(d, f"prop-77-{k}", "result.json"), "w"))
-            judge.board(d)
-            self.assertIn("with fixes.json applied): 3, valid 2, on the front prop-77-1.", open(os.path.join(d, "LEADERBOARD.md")).read())
-
-    def test_the_edits_travel_with_the_reply(self):
-        """Without them the record keeps, and a confirmation runs, another program than the one that was scored."""
-        import propose, subprocess
-        w = {n: open(os.path.join(propose.ROOT, ".github", "workflows", n + ".yml")).read() for n in ("propose", "confirm")}
-        self.assertRegex(w["propose"], r'rm -f "\$d/fixes\.json"[^\n]*\n\s+for f in task prompt\.md reply\.md fixes\.json ')
-        loop = w["confirm"][w["confirm"].index("for p in $PROPS; do"):]
-        loop = loop[:loop.index("\n          done") + len("\n          done")]
-        import known_fix as K
-        reply = f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n"
-        with tempfile.TemporaryDirectory() as d:
-            git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True)
-            git("init", "-q")
-            for p, fixes in (("prop-1-0", [K.find(self.SRC, self.LOG)]), ("prop-1-1", None)):
-                os.makedirs(os.path.join(d, "proposals", p))
-                open(os.path.join(d, "proposals", p, "reply.md"), "w").write(reply)
-                if fixes:
-                    json.dump(fixes, open(os.path.join(d, "proposals", p, "fixes.json"), "w"))
-            git("add", "-A"); git("commit", "-qm", "x"); git("update-ref", "FETCH_HEAD", "HEAD")
-            os.makedirs(os.path.join(d, "runner", "candidates")); os.symlink(os.path.join(propose.ROOT, "runner", "proposals"), os.path.join(d, "runner", "proposals"))
-            r = subprocess.run(["bash", "-eo", "pipefail", "-c", loop], cwd=d, capture_output=True, text=True, env=dict(os.environ, PROPS="prop-1-0 prop-1-1", RUNNER_TEMP=os.path.join(d, "t")))
-            self.assertEqual((r.returncode, r.stdout.split("\n")[:2]), (0, ["prop-1-0: extracted", "prop-1-1: extracted"]), r.stderr)
-            got = [open(os.path.join(d, "runner", "candidates", p, "train.py")).read() for p in ("prop-1-0", "prop-1-1")]
-            self.assertEqual([g.count("np.arange(d)[:, None], X.T]") for g in got], [1, 0])
-
-    def test_it_stops_at_the_limit(self):
-        import known_fix as K
-        with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, "train.py"), "w").write(self.SRC); log, out = os.path.join(d, "log"), os.path.join(d, "f.json")
-            open(log, "w").write(self.LOG)
-            json.dump([{}] * 8, open(out, "w"))
-            self.assertEqual(K.main([d, log, out]), 1)
-            self.assertEqual(open(os.path.join(d, "train.py")).read(), self.SRC)
-            json.dump([{}] * 7, open(out, "w"))
-            self.assertEqual(K.main([d, log, out]), 0)
 
 
 class NoReply(unittest.TestCase):

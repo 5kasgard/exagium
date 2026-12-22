@@ -113,15 +113,11 @@ def one(name, extract_status, rep_path, dev_path, task=""):
     v = {"name": name, "task": task, "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
     try:   # what the prompt showed (propose.py --history): kept in the record, or the two arms could not be compared
-        arm = open(os.path.join(os.path.dirname(rep_path), "arm")).read().strip()
+        shown = open(os.path.join(os.path.dirname(rep_path), "shown")).read().strip()
     except OSError:
-        arm = ""
-    if arm in ("history", "control", "packet"):
-        v["arm"] = arm
-    try:   # edits made by rule before it was scored (known_fix.py); the program is reply.md with these applied
-        v["fixes"] = len(json.load(open(os.path.join(os.path.dirname(rep_path), "fixes.json"))))
-    except (OSError, ValueError, TypeError):
-        pass
+        shown = ""
+    if shown in ("history", "control", "packet"):
+        v["arm"] = shown
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
         if why:
@@ -190,6 +186,14 @@ COST = "ir_per_item_with_startup"   # whole-run Ir/item ranks the front (decided
 
 def _beaten(p, b, key):
     return b is not p and b["task"] == p["task"] and b["mean"] >= p["mean"] - p["se"] and b[key] < p[key]
+
+
+def repaired(d):
+    """{"fixes": n} if a proposal was edited by rule before it was scored (known_fix.py): the program is reply.md with these applied."""
+    try:
+        return {"fixes": len(json.load(open(os.path.join(d, "fixes.json"))))}
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 def fronts(rs):
@@ -292,6 +296,11 @@ def board(d):
              f"(no other valid proposal at least as accurate within 1 SE and cheaper in whole-run Ir/item, startup "
              f"included; the marginal Ir/item is shown, not ranked).", "",
              f"Distinct designs: {distinct} (of {k} valid).", ""]
+    fixed = [r for r in rs if r.get("fixes")]
+    if fixed:
+        lines += [f"Repaired by rule before scoring (runner/proposals/known_fix.py; the program is reply.md with fixes.json applied): "
+                  f"{len(fixed)}, valid {sum(bool(r.get('valid')) for r in fixed)}, on the front "
+                  f"{', '.join(r['name'] for r in fixed if r['name'] in fr) or 'none'}.", ""]
     if rc or prov:
         lines += [f"Scored before the whole-run count was recorded, on the front at the task's measured startup floor "
                   f"(marginal Ir/item plus the smallest startup cost measured on the task; front column 'rescore'): {len(rc)}"
@@ -302,11 +311,6 @@ def board(d):
     if outages:
         lines += [f"No model reply (provider error, nothing was proposed; not counted): {len(outages)}, the latest "
                   f"{max(outages, key=lambda n: _proposal_sort_key({'name': n}))}.", ""]
-    fixed = [r for r in rs if r.get("fixes")]
-    if fixed:
-        lines += [f"Repaired by rule before scoring (runner/proposals/known_fix.py; the program is reply.md with fixes.json applied): "
-                  f"{len(fixed)}, valid {sum(bool(r.get('valid')) for r in fixed)}, on the front "
-                  f"{', '.join(r['name'] for r in fixed if r['name'] in fr) or 'none'}.", ""]
     rv = rolling_verdict(rs, fr)
     lines += [f"Rolling (last {rv['window']} proposals): {rv['front_hits']} on the front -> {rv['verdict']} "
               "(S1-01; window sourced from 13 front entries in 4,694 proposals).", ""]
@@ -335,7 +339,7 @@ if __name__ == "__main__":
     if a[0] == "bar":   # the task's best-known baseline name, or nothing (propose.yml scores it beside the proposal)
         print(BAR.get(a[1], ("",))[0])
     elif a[0] == "one":
-        v = one(a[1], a[2], a[3], a[4], a[6] if len(a) > 6 else "")
+        v = dict(one(a[1], a[2], a[3], a[4], a[6] if len(a) > 6 else ""), **repaired(os.path.dirname(a[3])))
         json.dump(v, open(a[5], "w"), indent=1)
         print(json.dumps(v))
     else:
