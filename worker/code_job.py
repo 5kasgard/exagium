@@ -351,6 +351,11 @@ IT HAS THESE PROBLEMS (found by reading the code; nothing was run):
 Reply again with the complete corrected set of edit blocks, in the same form, and the NOTE line."""
 
 
+# An experiment may do without a test of its own (the contract test loads it), but not when its item asks for one: 15 such drafts
+# to 2026-12-22 lacked it, none was merged, and 12 were refused by the reviewer, which ends the attempt; a script check does not.
+ASKS_TEST = re.compile(r"experiments/test_experiments\.py|\badd(s|ing)?\b[^.]{0,60}\btests?\b|\btests? that\b|\bunit tests?\b", re.I)
+
+
 def draft(out):
     import engines, slots
     engines.TIMEOUT = 600
@@ -378,7 +383,8 @@ def draft(out):
                 n, e, w = None, [], w + [str(x)]
             only_test = bool(e) and {x["path"] for x in e} <= {b.get("test")} and any(p != b.get("test") for p in b["files"])
             no_test = bool(e) and b.get("test") in b["files"] and b.get("test") not in {x["path"] for x in e} \
-                and not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
+                and (not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
+                     or bool(ASKS_TEST.search(f"{item.get('title')} {item.get('next')}")))
             found, known = look(b["files"], n, item) if n else ([], [])
             if known is not None and n:
                 looked[D.diff(b["files"], n)[:20000]] = known

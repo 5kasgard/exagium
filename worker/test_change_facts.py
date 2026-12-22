@@ -177,7 +177,7 @@ class FactsInTheCoderJob(unittest.TestCase):
     """draft() with the models stubbed: problems go to the coder once more, facts go above the diff they belong to."""
     FILES = {"worker/x.py": "x = 1\n", "worker/test_worker.py": "# t\n"}
 
-    def draft(self, replies, found, verdicts=("approve",)):
+    def draft(self, replies, found, verdicts=("approve",), item=None, test="worker/test_worker.py"):
         import code_job as C, slots
         replies, verdicts, asked = iter(replies), iter(verdicts), []
 
@@ -186,7 +186,7 @@ class FactsInTheCoderJob(unittest.TestCase):
             text = next(replies) if pool == "coder" else json.dumps({"verdict": next(verdicts), "reason": "r"})
             return {"ok": True, "status": 200, "text": text}
         with tempfile.TemporaryDirectory() as d:
-            json.dump({"item": {"id": "K2", "title": "t", "next": "n"}, "files": self.FILES, "test": "worker/test_worker.py", "prompt": "P"},
+            json.dump({"item": dict({"id": "K2", "title": "t", "next": "n"}, **(item or {})), "files": self.FILES, "test": test, "prompt": "P"},
                       open(os.path.join(d, "bundle.json"), "w"))
             with mock.patch.object(slots, "chain", lambda slot, *a, **k: [("coder" if slot == "coder" else "judge", "m")]), \
                     mock.patch.object(slots, "call", call), mock.patch.object(C, "arm", lambda i: "one"), mock.patch.object(F, "look", found), \
@@ -220,6 +220,17 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertEqual([re.findall(r"- (seen .*)", q) for q in judged], [["seen x = 'first'"], ["seen x = 'second'"]])
         self.assertEqual(r["facts"], ["seen x = 'second'"])
         self.assertFalse(any("ESTABLISHED" in q for p, q in asked if p == "coder"))
+
+    def test_an_experiment_whose_item_asks_for_a_test(self):
+        """K354, K366: "add a test in experiments/test_experiments.py", and the draft had none; the refusal ended the attempt."""
+        import code_job as C
+        new = "<<<<<<< SEARCH experiments/e.py\n=======\nPLAN = 'p'\n>>>>>>> REPLACE\nNOTE: n"
+        for ask, coder_calls in (("Create experiments/e.py. Add a test that rule() says holds.", 2), ("Create experiments/e.py with PLAN, run and rule.", 1)):
+            with mock.patch.object(FactsInTheCoderJob, "FILES", {"experiments/e.py": "", "experiments/test_experiments.py": "# t\n"}):
+                r, asked = self.draft([new, new], lambda *a: ([], []), item={"next": ask}, test="experiments/test_experiments.py")
+            self.assertEqual([p for p, _ in asked if p == "coder"], ["coder"] * coder_calls, ask)
+            self.assertEqual(any("the edits add no test" in q for _, q in asked), coder_calls == 2)
+        self.assertFalse(C.ASKS_TEST.search("Measure the latest contest results"))
 
     def test_a_fault_in_the_script_costs_nothing(self):
         def broken(*a):
