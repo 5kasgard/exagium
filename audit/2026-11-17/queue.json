@@ -68714,6 +68714,72 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K401",
+   "title": "Experiment: adoption rule for the relevance-filter control, checked against recorded probe results",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K400",
+   "generated_at": "2026-12-22T20:32:42Z",
+   "code": {
+    "files": [
+     "experiments/relevance_control.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "router/review/relevance-control/replay.py",
+     "router/review/relevance-control/instr.py"
+    ],
+    "new": [
+     "experiments/relevance_control.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/relevance_control.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/relevance_control.py with a module-level PLAN string stating the test: 40 past research runs (20 that ended because the relevance filter's YES control refused them, 20 that did not), today's control versus a control drawn from each run's own question, same free model, 3 calls each, run by decisions-probe.yml. Pass rule in words: adopt the new control if it saves at least 10 of the 20 lost runs and passes no off-topic source that today's control stops. run() reads a JSON file at router/review/relevance-control/results.json if it exists (written by decisions-probe.yml) and returns {\"lost_saved\": int, \"off_topic_stopped_by_old_only\": int, \"off_topic_passed_by_new_only\": int, \"n_lost\": int, \"n_kept\": int}, or {\"missing\": true} when the file is absent. rule(result) is pure: 'invalid' with why 'no results' if missing or n_lost != 20 or n_kept != 20; 'holds' if lost_saved >= 10 and off_topic_passed_by_new_only == 0; otherwise 'fails' with the counts in why. Test in experiments/test_experiments.py: rule() returns 'invalid' for a missing result, 'holds' for lost_saved=10 with zero extra off-topic passes, and 'fails' for lost_saved=9 or for one extra off-topic pass. Keep the file under 80 lines Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue K400",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K402",
+   "title": "Run experiment relevance_control (K400)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K400",
+   "generated_at": "2026-12-22T20:32:42Z",
+   "experiment": {
+    "name": "relevance_control"
+   },
+   "touches": [
+    "router-runs:experiments/relevance_control/"
+   ],
+   "next": "Runs experiments/relevance_control.py once K401 lands; its own rule decides.",
+   "refs": [
+    "queue K401",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K401"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
