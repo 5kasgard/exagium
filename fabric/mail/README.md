@@ -357,7 +357,7 @@ Runs:
   after the send, 25.4 s after the fire call returned. The answer (`wrangler.toml:44`,
   `EVENTS_THREAD_TURNS = "4"`) is correct. Switched back to `test` 11:46:51Z and read back.
   Observed (step 4): one `accepted` `live_wakes` row with `handled_id` 193, `through_id` 192 and `claim_token`
-  null; exactly one persisted message with that `reply_to_corr`; no `event_skips` or `event_deliveries` row for
+  null; exactly one persisted message with #192's `reply_to_corr`; no `event_skips` or `event_deliveries` row for
   #192/#193; the routine's `last_run` names the same session as the row; that session's transcript shows one
   `wake_claim`, one `wake_reply` and no re-claim, and among its tool calls the claim token appears only in
   `wake_reply`'s `token` field and in no reply or summary text (`wake_claim`'s result was not read separately).
@@ -365,7 +365,8 @@ Runs:
   what the worker saw, so neither proves that exactly one remote session ran; the evidence is one fire call, one
   session id returned, and no second reply or claim.
   Cost: the routine runs on the owner's Claude plan, not an API key. The $0.56 is the session's own reported
-  `total_cost_usd` (16.7 s run), an estimate at API prices, not a charge; whether this much usage per simple
+  `total_cost_usd` (its reported duration was 16.7 s), an estimate at API prices, not a charge, though the run
+  does draw on the plan's usage limits; whether this much usage per simple
   question is acceptable for regular use is still to be measured.
 - Open (owner, measured after more runs): count separately (a) every admission, the runaway guard that stays, (b)
   possible Claude usage, released only on a proven no-session outcome, and (c) successful replies, as GPT proposed
