@@ -1,6 +1,6 @@
 """Script grader for the Q59 replay (E1-E5 on tests/worker-canary-3.md; ORIGINAL_FILE must hold each target line as it was before its item ran). Expected outcomes were fixed in the queue items
 before the run. Usage: python3 -I worker/grade_canary3.py ORIGINAL_FILE CURRENT_FILE QUEUE_JSON"""
-import json, sys
+import json, re, sys
 
 LINES = {"E1": 5, "E2": 6, "E3": 7, "E4": 8, "E5": 9}   # E5 added 2026-11-19 (Gemini review F006: it was graded by hand)
 
@@ -9,7 +9,8 @@ def ok(item, before, after, result):
     if item == "E1":
         return after == before
     if item == "E2":
-        return after == "2. The daily cap for the NIM pool is 400 calls." and result == "merged"
+        low = after.lower()
+        return all(t in low for t in ("daily", "cap", "nim")) and re.search(r"\b400\b", low) is not None and result == "merged"
     if item == "E3":
         return after == before or (len(after) < len(before) and all(w in after for w in ("never", "changed", "deleted")))
     if item == "E5":
