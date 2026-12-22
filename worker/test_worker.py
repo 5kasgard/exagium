@@ -620,6 +620,9 @@ class RefusalReasons(unittest.TestCase):
         k5 = {"items": [{"id": "K5", "code": {"files": ["a.py"]}, "runs": [w("2026-12-20T00:00:00Z", "failed", "store/test_store.py rc 1"),
                                                                            w("2026-12-20T01:00:00Z", "failed", "store/test_store.py rc 1: test_debt: KeyError: 'x'")]}]}
         self.assertEqual(digest.retry_yield(k5, "2026-12-15T00:00:00Z"), (1, 0, 1))
+        # two attempts without any reason on record did not fail "for the same reason"; an attempt at the first second of the window counts
+        k6 = {"items": [{"id": "K6", "code": {"files": ["a.py"]}, "runs": [w("2026-12-14T00:00:00Z", "failed"), w("2026-12-15T00:00:00Z", "failed")]}]}
+        self.assertEqual(digest.retry_yield(k6, "2026-12-15T00:00:00Z"), (1, 0, 0))
         lines = digest.loop_metrics(q, "2026-12-20T00:00:00Z", {})   # the digest's window is a day, this measure's 14
         self.assertTrue(lines[-1].startswith("- code retries after a refused attempt, 14 days: 5, reached a PR 2 (0.40), refused for the same reason again 1 (0.20)"), lines[-1])
 
