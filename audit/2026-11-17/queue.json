@@ -69011,6 +69011,113 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K403",
+   "title": "Arm assignment and candidate list for the free coder models",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-07",
+   "generated_at": "2026-12-22T23:09:49Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/pick_arm.py",
+     "router/workers/cards.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py add CANDIDATES = [('nvidia', '<Kimi K3.1 Pro id>'), ('openrouter', '<Muse Ember 1.1 free id>'), ('nvidia', '<Step 5 id>')], copying each pool's model id exactly as wiring.yml lists it, and add arm(item_id) that returns 'one' or 'two' by the same sha256 parity rule as code_job.arm (find it in worker/pick_arm.py). Test in worker/test_worker.py: arm() is deterministic for a fixed id, returns only 'one' or 'two', and both arms occur over a set of sample ids.",
+   "refs": [
+    "queue S1-07",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K404",
+   "title": "Pure choice of the coder model for arm two",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-07",
+   "generated_at": "2026-12-22T23:09:49Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/pick_arm.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py add choose_coder(item_id, control_results), where control_results is an ordered list of (pool, model, all_controls_passed) for the candidates in CANDIDATES order. It returns the first candidate that passed every control when arm(item_id) is 'two', otherwise the Haiku entry (use the existing Haiku coder id from tier.py). Test in worker/test_worker.py: first candidate failing one control makes arm two pick the second; all candidates failing returns Haiku; arm one always returns Haiku.",
+   "refs": [
+    "queue S1-07",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K405",
+   "title": "Run the controls per candidate in drain_code and record the model",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-07",
+   "generated_at": "2026-12-22T23:09:49Z",
+   "code": {
+    "files": [
+     "worker/tier.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/slots.py",
+     "worker/pick_arm.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/tier.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/tier.py drain_code, before a coder call run CODE_CONTROLS on Haiku and on each CANDIDATES entry through router slots.call with the given ask; build control_results and pass it to choose_coder(item_id, control_results) from the previous step. Write the chosen 'model' into each code_prs entry. Test in worker/test_worker.py with a fake ask that fails one control for the first candidate: arm 'two' items use the second candidate, and when every candidate fails they use Haiku and code_prs records that model.",
+   "refs": [
+    "queue S1-07",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
