@@ -623,7 +623,8 @@ class RefusalReasons(unittest.TestCase):
         # two attempts without any reason on record did not fail "for the same reason"; an attempt at the first second of the window counts
         k6 = {"items": [{"id": "K6", "code": {"files": ["a.py"]}, "runs": [w("2026-12-14T00:00:00Z", "failed"), w("2026-12-15T00:00:00Z", "failed")]}]}
         self.assertEqual(digest.retry_yield(k6, "2026-12-15T00:00:00Z"), (1, 0, 0))
-        lines = digest.loop_metrics(q, "2026-12-20T00:00:00Z", {})   # the digest's window is a day, this measure's 14
+        with unittest.mock.patch.object(digest, "idle_runs", return_value=None):   # it asks GitHub, 101 calls, wherever gh has a token
+            lines = digest.loop_metrics(q, "2026-12-20T00:00:00Z", {})   # the digest's window is a day, this measure's 14
         self.assertTrue(lines[-1].startswith("- code retries after a refused attempt, 14 days: 5, reached a PR 2 (0.40), refused for the same reason again 1 (0.20)"), lines[-1])
 
     def test_an_emptied_proposal_says_what_the_script_check_found(self):
