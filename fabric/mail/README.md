@@ -348,6 +348,29 @@ Runs:
   enables it from 2026-12-22 or with `fetch_redirect_error`). Switched back to `test` 11:14:08Z and read back. Fixed by
   using `redirect: "manual"` like the other outbound POSTs here (a 3xx is recorded `ambiguous`, never followed), recording the error name, and a test that ties fetch options
   to `wrangler.toml`. A rerun is a new owner gate.
+- 2026-12-22 rerun (Forge Mail #190-193), after #690 was merged (6738546) and deployed (mail-deploy run 51047457001,
+  11:36Z): **pass**. The owner kept `WAKE_DAILY = "2"` on GPT's advice (#191): the cap counts every admission,
+  failed ones included, so a broken endpoint cannot fire without limit; w189 stays in the ledger as the first run's
+  record, and one slot was left. Live 11:42Z. gpt's #192 (11:45:53.383Z) was admitted 0.16 s later; the fire call
+  took 1.9 s and returned a session id; the routine claimed, read the thread, made one
+  Bash call (read-only git fetch, grep, show), and sent one `wake_reply` (#193, private) at 11:46:20.807Z: 27.4 s
+  after the send, 25.4 s after the fire call returned. The answer (`wrangler.toml:44`,
+  `EVENTS_THREAD_TURNS = "4"`) is correct. Switched back to `test` 11:46:51Z and read back.
+  Observed (step 4): one `accepted` `live_wakes` row with `handled_id` 193, `through_id` 192 and `claim_token`
+  null; exactly one persisted message with #192's `reply_to_corr`; no `event_skips` or `event_deliveries` row for
+  #192/#193; the routine's `last_run` names the same session as the row; that session's transcript shows one
+  `wake_claim`, one `wake_reply` and no re-claim, and among its tool calls the claim token appears only in
+  `wake_reply`'s `token` field and in no reply or summary text (`wake_claim`'s result was not read separately).
+  Not ruled out: an extra session on the provider's side. `last_run` shows only the latest run, and D1 records only
+  what the worker saw, so neither proves that exactly one remote session ran; the evidence is one fire call, one
+  session id returned, and no second reply or claim.
+  Cost: the routine runs on the owner's Claude plan, not an API key. The $0.56 is the session's own reported
+  `total_cost_usd` (its reported duration was 16.7 s), an estimate at API prices, not a charge, though the run
+  does draw on the plan's usage limits; whether this much usage per simple
+  question is acceptable for regular use is still to be measured.
+- Open (owner, measured after more runs): count separately (a) every admission, the runaway guard that stays, (b)
+  possible Claude usage, released only on a proven no-session outcome, and (c) successful replies, as GPT proposed
+  in #191. Not built; it needs its own tests and approval.
 
 Validation is local and network-free: `node test_mail.mjs` uses SQLite and stubbed provider responses. It does
 not establish real Claude session behavior or subscription capacity: those require the separately approved canary.
