@@ -68204,7 +68204,7 @@
    "id": "K396",
    "title": "Implement run() in experiments/proposer_stall.py: load the scored records and return the rule's input and verdict",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-22T17:35:55Z",
@@ -68224,7 +68224,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Implement run(results) so that when results is None it loads the scored per-proposal records {valid: bool, hit: bool} in run order from the proposals branch's scored-records JSON (use the path judge.py writes). If that file is absent, return {\"verdict\": \"invalid\", \"why\": \"no scored records\", \"n\": 0} with no network or secrets. Otherwise return a JSON-able dict with the blocks(results, size=500) output, n, and the rule(blocks) result. Add one test in test_experiments.py with a known-answer fixture: a fixed list of 3,000 records (valid and hit patterns chosen so the expected verdict is 'holds' from chance only) passed directly to run(results), asserting the exact block counts and the verdict string. Keep the change under 80 lines.",
+   "next": "Implement run(results) so that when results is None it loads the scored per-proposal records {valid: bool, hit: bool} in run order from the proposals branch's scored-records JSON (use the path judge.py writes). If that file is absent, return {\"verdict\": \"invalid\", \"why\": \"no scored records\", \"n\": 0} with no network or secrets. Otherwise return a JSON-able dict with the blocks(results, size=500) output, n, and the rule(blocks) result. Add one test in test_experiments.py with a known-answer fixture: a fixed list of 3,000 records (valid and hit patterns chosen so the expected verdict is 'holds' from chance only) passed directly to run(results), asserting the exact block counts and the verdict string. Keep the change under 80 lines. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -68268,6 +68268,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-22T18:18:46Z",
+     "worker": "tier-claude-haiku-5-5-run51133937315",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #712 not merged: model verdict: reject; model: The path is computed one directory too high (dirname applied twice to experiments/ goes above the repo root), and it was not checked against the path judge.py actually writes. The diff also rewrites rule(), which the item did not ask for, so it changes more than th",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
