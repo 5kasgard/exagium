@@ -330,7 +330,7 @@ class Drain(unittest.TestCase):
         self.assertEqual(self.moves([self.GOAL, self.run_item("L", more=again, **lost)])["L"][:2], ("escalated", "decide_done"))   # lost again
 
     def test_a_late_verdict_settles_its_run(self):
-        import drain as D, provenance, split
+        import drain as D, split
         late = lambda v: self.run_item("V", out="late_result", text=f"late, after the item left scheduled: experiment x1: {v}: 3 of 4 (u)")
         for v in ("holds", "fails"):
             self.assertIn("own verdict", self.moves([self.GOAL, late(v)], "changed")["V"][2])
@@ -339,7 +339,7 @@ class Drain(unittest.TestCase):
         with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", return_value=q), mock.patch.object(D.Q, "save"), \
                 mock.patch.object(D.Q, "commit_push", return_value=True):
             D.apply("wt", D.plan_runs(q, lambda i: "same", self.NOW))
-        self.assertEqual((q["items"][1]["status"], provenance.classify_closure(q["items"][1])), ("done", "verified"))   # a result, not a clean-up
+        self.assertEqual((q["items"][1]["status"], split.evidence(self.GOAL, q)[0]), ("done", ["V"]))   # a verified result, not a clean-up
 
     def test_a_run_whose_goal_is_done_is_closed_not_started_again(self):
         """Review 2026-12-22: redo sent it to open, where the dispatcher refuses a closed goal's run: stuck for good."""
