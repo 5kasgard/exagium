@@ -155,7 +155,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q90 | None | Q95 | B8 | audit/periodic/indicators.py, audit/periodic/test_indicators.py |
 | K191 | B3 | Q99 | - | worker/code_job.py |
 | Q99 | - | K403 | B3 | worker/tier.py |
+| Q99 | - | K404 | B3 | worker/tier.py |
 | Q101 | - | K403 | B3 | worker/test_worker.py |
+| Q101 | - | K404 | B3 | worker/test_worker.py |
 | P45 | B3 | K397 | - | experiments/test_experiments.py |
 | K383 | B3 | K397 | - | experiments/test_experiments.py |
 
@@ -174,11 +176,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K403 | B3 |  | minor | high | fix | Arm assignment and candidate list for the free coder models | In worker/tier.py add CANDIDATES = [('nvidia', '<Kimi K3.1 Pro id>'), ('openrouter', '<Muse Ember 1.1 free id>'), ('nvidia', '<Step 5 id>')], copying each pool's model id exactly as wiring.yml lists it, and add arm(item_id) that returns 'one' or 'two' by the same sha256 parity rule as code_job.arm (find it in worker/pick_arm.py). Test in worker/test_worker.py: arm() is deterministic for a fixed id, returns only 'one' or 'two', and both arms occur over a set of sample ids. | queue S1-07; worker/split.py |
+| K404 | B3 |  | minor | high | fix | Pure choice of the coder model for arm two | In worker/tier.py add choose_coder(item_id, control_results), where control_results is an ordered list of (pool, model, all_controls_passed) for the candidates in CANDIDATES order. It returns the first candidate that passed every control when arm(item_id) is 'two', otherwise the Haiku entry (use the existing Haiku coder id from tier.py). Test in worker/test_worker.py: first candidate failing one control makes arm two pick the second; all candidates failing returns Haiku; arm one always returns Haiku. | queue S1-07; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -322,11 +325,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K404 | B3 |  | minor | high | fix | Pure choice of the coder model for arm two | In worker/tier.py add choose_coder(item_id, control_results), where control_results is an ordered list of (pool, model, all_controls_passed) for the candidates in CANDIDATES order. It returns the first candidate that passed every control when arm(item_id) is 'two', otherwise the Haiku entry (use the existing Haiku coder id from tier.py). Test in worker/test_worker.py: first candidate failing one control makes arm two pick the second; all candidates failing returns Haiku; arm one always returns Haiku. | queue S1-07; worker/split.py |
 | K405 | B3 |  | minor | high | fix | Run the controls per candidate in drain_code and record the model | In worker/tier.py drain_code, before a coder call run CODE_CONTROLS on Haiku and on each CANDIDATES entry through router slots.call with the given ask; build control_results and pass it to choose_coder(item_id, control_results) from the previous step. Write the chosen 'model' into each code_prs entry. Test in worker/test_worker.py with a fake ask that fails one control for the first candidate: arm 'two' items use the second candidate, and when every candidate fails they use Haiku and code_prs records that model. | queue S1-07; worker/split.py |
 
 ## Parked (69)

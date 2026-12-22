@@ -69062,7 +69062,7 @@
    "id": "K404",
    "title": "Pure choice of the coder model for arm two",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69091,7 +69091,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-22T23:09:54Z",
+     "worker": "generator-run51194103693",
+     "result": "decision model p=0.523; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K405",
