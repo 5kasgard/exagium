@@ -17,6 +17,28 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_every_rule_speaks_the_runner_s_words(self):
+        """2026-12-22: 4 of 12 runs without a verdict had one, in a word (mapping_no_guard, H1) or a shape (a bare string) that
+        run_one.py refuses; the tests of packaging_count and aim_scores asserted just that."""
+        import ast
+        for p in glob.glob(os.path.join(HERE, "*.py")):
+            n = os.path.basename(p)[:-3]
+            if n == "run_one" or n.startswith("test_"):
+                continue
+            rules = [f for f in ast.parse(open(p, encoding="utf-8").read()).body if isinstance(f, ast.FunctionDef) and f.name == "rule"]
+            def own(f):   # rule()'s nodes without those of a helper defined inside it
+                for c in ast.iter_child_nodes(f):
+                    if not isinstance(c, (ast.FunctionDef, ast.Lambda)):
+                        yield c
+                        yield from own(c)
+            for x in (x for f in rules for x in own(f)):
+                if isinstance(x, ast.Return):
+                    self.assertNotIsInstance(x.value, ast.Constant, f"{n}:{x.lineno} rule() returns {{'verdict': ..., 'why': ...}}")
+                if isinstance(x, ast.Dict):
+                    for k, v in zip(x.keys, x.values):
+                        if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
+                            self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
+
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
         records = []
@@ -1472,9 +1494,10 @@ class PackagingCountRule(unittest.TestCase):
         import packaging_count as P
         base = {"folders": {"runner": {"files": 1, "path_inserts": 1}}}
         self.assertEqual(P.rule({"folders": {}})["verdict"], "invalid")
-        self.assertEqual(P.rule(dict(base, probe_ok=False, guard_edits=[]))["verdict"], "no_install_path")
-        self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=[]))["verdict"], "mapping_no_guard")
-        self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=["worker/tier.py"]))["verdict"], "mapping_guard")
+        for r, verdict, path in (({"probe_ok": False, "guard_edits": []}, "fails", "no_install_path"), ({"probe_ok": True, "guard_edits": []}, "holds", "mapping_no_guard"),
+                                 ({"probe_ok": True, "guard_edits": ["worker/tier.py"]}, "holds", "mapping_guard")):
+            v = P.rule(dict(base, **r))
+            self.assertEqual((v["verdict"], v["why"].split(":")[0]), (verdict, path))   # why starts with the path Q96 takes
 
 
 class TestS110SelectorReplayRule(unittest.TestCase):
@@ -1918,11 +1941,13 @@ class TestAimScores(unittest.TestCase):
             "k1": {"headroom": None, "evaluable": True, "clean": None, "record": 2, "card_cost": 1.5},
             "k2": {"headroom": None, "evaluable": False, "clean": None, "record": 0, "card_cost": 3.0},
         }
-        self.assertEqual(S.rule(full), "holds")
+        self.assertEqual(S.rule(full)["verdict"], "holds")
         missing = {k: dict(v) for k, v in full.items()}
         del missing["k2"]["record"]
-        self.assertEqual(S.rule(missing), "invalid")
-        self.assertEqual(S.rule({}), "invalid")
+        self.assertEqual(S.rule(missing), {"verdict": "invalid", "why": "1 of 2 kinds have no record (first: k2)"})
+        self.assertEqual(S.rule({})["verdict"], "invalid")
+        full["k1"]["headroom"] = 2
+        self.assertEqual(S.rule(full)["verdict"], "fails")
 
 
 class TestWorkflowCodeRefs(unittest.TestCase):

@@ -1598,13 +1598,17 @@ class NewFiles(unittest.TestCase):
         base = {"title": "Add experiments/stall.py with PLAN and blocks()", "test": "experiments/test_experiments.py",
                 "files": ["experiments/stall.py"], "new": ["experiments/stall.py"], "experiment": "stall",
                 "next": "Do not add run() or rule() yet. " + "x" * 1600}
-        got = SP.check(base, lines, tests)[0]
-        self.assertTrue(got["next"].endswith(SP.EXP_CONTRACT))
-        self.assertLessEqual(len(got["next"]), 1500)
-        once = SP.check(dict(base, next="y" * 30 + " " + SP.EXP_CONTRACT), lines, tests)[0]["next"]
-        self.assertEqual(once.count(SP.EXP_CONTRACT), 1)
+        # 2026-12-22: the sub-item whose run starts when it lands is told that no stub passes; one with no run may stub rule()
+        for exp, contract, other in (("stall", SP.EXP_CONTRACT_PAIRED, SP.EXP_CONTRACT), (None, SP.EXP_CONTRACT, SP.EXP_CONTRACT_PAIRED)):
+            got = SP.check(dict(base, experiment=exp), lines, tests)[0]
+            self.assertTrue(got["next"].endswith(contract))
+            self.assertNotIn(other, got["next"])
+            self.assertLessEqual(len(got["next"]), 1500)
+            once = SP.check(dict(base, experiment=exp, next="y" * 30 + " " + contract), lines, tests)[0]["next"]
+            self.assertEqual(once.count(contract), 1)
+        self.assertIn("a stub rule() returning invalid is fine", SP.EXP_CONTRACT); self.assertIn("no stub", SP.EXP_CONTRACT_PAIRED)
         plain = SP.check(dict(base, files=["experiments/a.py"], new=[], experiment=None, next="z" * 30), lines, tests)[0]
-        self.assertNotIn(SP.EXP_CONTRACT, plain["next"])
+        self.assertEqual(plain["next"], "z" * 30)
 
 
 
@@ -1853,6 +1857,12 @@ class SplitTypes(unittest.TestCase):
                 "test": "experiments/test_experiments.py", "next": "x" * 30}
         self.assertEqual(SP.check(dict(base, experiment="q_x"), lines, tests)[0]["experiment"], "q_x")
         self.assertIsNone(SP.check(dict(base, experiment="other"), lines, tests)[0])
+        lines.update({"experiments/test_experiments.py": 50})
+        for exp, f in (("run_one", "experiments/run_one.py"), ("test_x", "experiments/test_x.py")):   # no run can start from these
+            self.assertIsNone(SP.check(dict(base, files=[f], new=[], experiment=exp), dict(lines, **{f: 40}), tests)[0], exp)
+        # 2026-12-22: the sub-item that completes a file an earlier one began gets the run (it could only go to the one that creates it)
+        done = SP.check(dict(base, files=["experiments/q_x.py"], new=[], experiment="q_x"), dict(lines, **{"experiments/q_x.py": 30}), tests)[0]
+        self.assertEqual((done["experiment"], done["new"]), ("q_x", []))
 
 
 
@@ -2982,6 +2992,139 @@ class SplitLane(unittest.TestCase):
         kids = [i for i in q["items"] if i.get("split_from") == "P900"]
         self.assertEqual(len(kids), 1)
         self.assertEqual(kids[0]["code"]["lane"], "auto")
+        self.assertNotIn("experiment", kids[0]["code"])   # no run starts when it lands: worker/code_job.py lets rule() say invalid
+        q["items"] = [parent]
+        parent.pop("split_tried", None)
+        reply = json.dumps({"subitems": [dict(self._sub(["experiments/exp_probe.py"], "experiments/test_experiments.py"), experiment="exp_probe")]})
+        with tempfile.TemporaryDirectory() as out, \
+             mock.patch.object(split.Q, "sync"), \
+             mock.patch.object(split.Q, "load", side_effect=lambda _wt: q), \
+             mock.patch.object(split.Q, "save"), \
+             mock.patch.object(split.Q, "commit_push", return_value=True), \
+             mock.patch.object(split, "repo_files", return_value=({"experiments/exp_probe.py": 40}, ["experiments/test_experiments.py"])):
+            split.run(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))), out,
+                      ask=lambda _p: reply, decide_fn=lambda pairs: ([0.99, 0.01] + [0.95] * (len(pairs) - 2), None))
+        code, run = [i for i in q["items"] if i.get("split_from") == "P900"]
+        self.assertEqual((code["code"]["experiment"], run["experiment"]["name"], run["blocked_by"]), ("exp_probe", "exp_probe", [code["id"]]))
+
+
+class ExperimentDryRun(unittest.TestCase):
+    """2026-12-22: 8 of the 11 experiments the splitter cut gave no verdict once merged. Each real cause is one case here."""
+    HEAD = "PLAN = 'counts the files, holds if there is one; long enough for the contract'\ndef run():\n    "
+    CASES = {   # source after HEAD -> (rc when its run starts on landing, rc when no run waits for it, part of the reason)
+        "holds": ("return 1\ndef rule(r):\n    return {'verdict': 'holds', 'why': 'one'}\n", 0, 0, "holds: one"),
+        "word": ("return 1\ndef rule(r):\n    return {'verdict': 'mapping_no_guard', 'why': 'works'}\n", 1, 1, "mapping_no_guard"),   # packaging_count, anomaly_scale
+        "text": ("return 1\ndef rule(r):\n    return 'holds'\n", 1, 1, "rule gave no valid verdict: holds"),                          # aim_kinds, aim_scores
+        "crash": ("return {}['decisions']\ndef rule(r):\n    return {'verdict': 'holds', 'why': 'x'}\n", 1, 1, "KeyError: 'decisions'"),  # redo_arms
+        "stub": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'probe not yet run'}\n", 1, 0, "probe not yet run"),     # perf_xcheck and four more
+        "net": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'network unreachable for all 8 papers'}\n", 0, 0, "network unreachable"),   # fulltext_reach
+        "net_crash": ("import urllib.error\n    raise urllib.error.URLError('x')\ndef rule(r):\n    return 0\n", 0, 0, "not judged, the network failed: urllib.error.URLError"),
+        # review 2026-12-22: none of these is the network's fault, though each says so or looks like it
+        "neural": ("return 1\ndef rule(r):\n    return {'verdict': 'invalid', 'why': 'neural network accuracy below the bar, 8 unreachable states'}\n", 1, 0, "neural network accuracy"),
+        "net_key": ("return {}['network']\ndef rule(r):\n    return 0\n", 1, 1, "run() failed: KeyError: 'network'"),
+        "net_word": ("return 1\ndef rule(r):\n    return {'verdict': 'H1', 'why': 'network unreachable'}\n", 1, 1, "H1"),
+        "own_cap": ("import subprocess\n    subprocess.run(['sleep', '9'], timeout=0.1)\ndef rule(r):\n    return 0\n", 1, 1, "TimeoutExpired"),
+        "exits": ("import sys; sys.exit(0)\ndef rule(r):\n    return 0\n", 1, 1, "SystemExit"),
+        "rule_dies": ("return 1\ndef rule(r):\n    return {'verdict': 'holds', 'why': 1 / 0}\n", 1, 1, "rule() failed: ZeroDivisionError"),
+        "long": ("raise ValueError('x' * 900)\ndef rule(r):\n    return 0\n", 1, 1, "run() failed: ValueError: xxx"),
+        "no_rule": ("return 1\n", 1, 1, "no rule")}
+
+    def repo(self, d, **files):
+        os.makedirs(os.path.join(d, "experiments"))
+        real = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "experiments", "run_one.py")
+        open(os.path.join(d, "experiments", "run_one.py"), "w").write(open(real).read())
+        for n, src in files.items():
+            open(os.path.join(d, "experiments", n + ".py"), "w").write(src)
+        return d
+
+    def test_each_cause_on_record(self):
+        import code_job as C
+        with tempfile.TemporaryDirectory() as d:
+            self.repo(d, **{n: self.HEAD + c[0] for n, c in self.CASES.items()})
+            for n, (_, paired, alone, text) in self.CASES.items():
+                for want, flag in ((paired, True), (alone, False)):
+                    x = C.dry_run(d, n, flag)
+                    self.assertEqual(x["rc"], want, (n, flag, x))
+                    self.assertIn(text, x["test"], (n, flag))   # the reason comes first in the label: the land job keeps 300 characters of it
+                    self.assertLessEqual(len(x["test"]), 280)
+            self.assertLessEqual(C.DRY_S, 300)   # two drafts, one experiment each, inside the test job's 20 minutes
+            with unittest.mock.patch.object(C, "DRY_S", 1):
+                open(os.path.join(d, "experiments", "slow.py"), "w").write("import time\n" + self.HEAD + "time.sleep(30)\n" + "def rule(r):\n    return 0\n")
+                self.assertEqual(C.dry_run(d, "slow", True), {"test": "dry run of experiments/slow.py: not judged, it ran over 1 s", "rc": 0, "tail": "not judged, it ran over 1 s"})
+            # a shallow checkout gets the branches the real run has; if that fails, nothing is held against the change
+            os.makedirs(os.path.join(d, ".git")); open(os.path.join(d, ".git", "shallow"), "w").write("x")
+            real, cmds = C.subprocess.run, []
+            for err, want in ((None, "holds: one"), (C.subprocess.TimeoutExpired("git", 1), "not judged, its branches"), (C.subprocess.CalledProcessError(128, "git"), "not judged, its branches")):
+                def run(cmd, **k):
+                    cmds.append(cmd)
+                    if cmd[0] != "git":
+                        return real(cmd, **k)
+                    if err:
+                        raise err
+                with unittest.mock.patch.object(C.subprocess, "run", run):
+                    self.assertIn(want, C.dry_run(d, "holds", True)["test"])
+            self.assertIn("--unshallow", cmds[0]); self.assertEqual(cmds[1][0], "python3")   # as experiment.yml runs it
+
+    def test_only_what_changed_is_run_and_only_after_the_tests_pass(self):
+        import code_job as C
+        mock = unittest.mock
+        with tempfile.TemporaryDirectory() as d:
+            t = "import unittest\nclass T(unittest.TestCase):\n    def test(self):\n        self.assertTrue(True)\n"
+            repo = self.repo(d, a="x = 1\n", b="x = 1\n", old="crashes(\n")
+            open(os.path.join(repo, "experiments", "test_experiments.py"), "w").write(t)
+            files = {**{f"experiments/{n}.py": open(os.path.join(repo, "experiments", n + ".py")).read() for n in ("a", "b", "old")}, "experiments/test_experiments.py": t}
+            def go(edits, own=None, rc=0):
+                b = {"files": files, "test": "experiments/test_experiments.py", "item": {"code": {"experiment": own} if own else {}}}
+                seen = []
+                with mock.patch.object(C, "CI_TESTS", []), mock.patch.object(C, "dry_run", side_effect=lambda r, n, p: seen.append((n, p)) or {"test": n, "rc": rc if n == "a" else 0, "tail": ""}):
+                    res = C._test_one(repo, b, {"edits": edits}, None)
+                return seen, res["passed"]
+            ed = lambda n, old="x = 1", new="x = 2": {"path": f"experiments/{n}.py", "old": old, "new": new}
+            self.assertEqual(go([ed("a")]), ([("a", False)], True))                                   # old.py is in the bundle, not in the change
+            self.assertEqual(go([ed("a"), ed("b")], own="b"), ([("a", False), ("b", True)], True))
+            self.assertEqual(go([ed("a"), ed("b")], rc=1), ([("a", False), ("b", False)], False))      # one refusal refuses the change
+            self.assertEqual(go([ed("test_experiments", "True)", "1)")], own="b"), ([("b", True)], True))   # its run starts all the same
+            self.assertEqual(go([ed("a"), ed("test_experiments", "True)", "False)")]), ([], False))   # the tests failed: nothing to try
+
+    def test_the_test_job_refuses_it_and_the_record_says_why(self):
+        import code_job as C
+        mock = unittest.mock
+        for n, want in (("stub", False), ("holds", True)):
+            with tempfile.TemporaryDirectory() as d:
+                repo, out, src = self.repo(os.path.join(d, "r")), os.path.join(d, "o"), self.HEAD + self.CASES[n][0]
+                os.makedirs(out)
+                t = "import unittest\nclass T(unittest.TestCase):\n    def test(self):\n        pass\n"
+                open(os.path.join(repo, "experiments", "test_experiments.py"), "w").write(t)
+                files = {"experiments/x1.py": "", "experiments/test_experiments.py": t}
+                item = {"id": "K1", "touches": ["experiments/x1.py"], "code": {"files": ["experiments/x1.py"], "new": ["experiments/x1.py"],
+                        "test": "experiments/test_experiments.py", "experiment": "x1"}}
+                json.dump({"files": files, "test": "experiments/test_experiments.py", "item": item}, open(os.path.join(out, "bundle.json"), "w"))
+                json.dump({"proposal": {"edits": [{"path": "experiments/x1.py", "old": "", "new": src}]}, "review": {"verdict": "approve"}},
+                          open(os.path.join(out, "draft.json"), "w"))
+                with mock.patch.object(C, "CI_TESTS", []):
+                    C.test(repo, out)
+                os.remove(os.path.join(repo, "experiments", "x1.py"))   # the land job starts from a clean checkout
+                C.apply(repo, out)
+                res = json.load(open(os.path.join(out, "result.json")))
+            self.assertEqual(res["result"], "pr" if want else "tests_failed", res)
+            if not want:
+                self.assertIn("gives no verdict, and its run would start as soon as this lands: probe not yet run", res["why"][0])
+
+    def test_only_experiments_are_run_and_a_draft_is_marked(self):
+        import code_job as C, subprocess
+        hits = [p for p in ("experiments/a_1.py", "experiments/run_one.py", "experiments/test_experiments.py", "worker/a.py", "experiments/README.md",
+                            "experiments/run_one_more.py") if C.EXPERIMENT.fullmatch(p)]
+        self.assertEqual(hits, ["experiments/a_1.py", "experiments/run_one_more.py"])
+        with tempfile.TemporaryDirectory() as d:
+            repo = self.repo(os.path.join(d, "r"), x1=self.HEAD + self.CASES["holds"][0])
+            git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t.invalid", *a], cwd=repo, check=True, capture_output=True)
+            git("init", "-q"); git("add", "-A"); git("commit", "-qm", "x")
+            open(os.path.join(repo, "experiments", "x1.py"), "a").write("# edited, not committed\n")
+            run = lambda *a: subprocess.run([sys.executable, "-I", "experiments/run_one.py", "x1", os.path.join(d, "o"), *a], cwd=repo, capture_output=True, text=True)
+            self.assertIn("uncommitted changes", run().stderr)   # a result still needs a committed file
+            self.assertEqual(run("--draft").returncode, 0)
+            self.assertIs(json.load(open(os.path.join(d, "o", "verdict.json")))["draft"], True)
+            self.assertNotEqual(run("--darft").returncode, 0)   # a mistyped flag runs nothing
 
 
 class GoalCompletion(unittest.TestCase):

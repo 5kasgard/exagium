@@ -467,6 +467,53 @@ def test(repo, out):
     return 0
 
 
+EXPERIMENT = re.compile(r"experiments/(?!test_|run_one\.)([a-z0-9_]+)\.py")
+DRY_S = 240   # 46 of the 61 experiment runs to 2026-12-22 took less, checkout and record job included (experiment.yml, GitHub API)
+# a failure of the network, not of the change: the exception that ended the program, or a rule's own words for it
+NET_CRASH = re.compile(r"(?:urllib\.error\.URLError|TimeoutError|socket\.\w+|ssl\.SSL\w+|http\.client\.\w+|Connection\w*Error|"
+                       r"urllib\.error\.HTTPError: HTTP Error (?:429|5\d\d))\b")
+NET_SAID = re.compile(r"network (?:is )?unreachable|name resolution|connection (?:reset|refused|aborted)|request timed out|HTTP(?: Error)? (?:429|5\d\d)", re.I)
+
+
+def dry_run(repo, name, paired):
+    """Run a changed experiment once before it lands: {"test", "rc", "tail"} like a test. 8 of the 11 experiments the splitter
+    cut (2026-11-25..12-19) gave no verdict when their run item started: a stub, input that did not exist, a crash, or a
+    word run_one.py does not know. Refused: a crash or a malformed verdict, always; "invalid" only if the item's own run
+    starts when this lands (paired), since a rule may be fixed before its data exist. Not judged, so not refused: a run over
+    DRY_S, one the network failed, one whose branches could not be fetched. The reason comes first in "test": that is
+    what the land job keeps, cut at 300 characters (worker/note.py)."""
+    import tempfile
+    label = f"dry run of experiments/{name}.py"
+    said = lambda rc, what, tail="": {"test": f"{label}: {what}"[:280], "rc": rc, "tail": (tail or what)[-1500:]}
+    try:
+        if os.path.exists(os.path.join(repo, ".git", "shallow")):   # the real run has every branch (experiment.yml, fetch-depth 0)
+            subprocess.run(["git", "fetch", "-q", "--unshallow", "origin", "+refs/heads/*:refs/remotes/origin/*"], cwd=repo, check=True,
+                           capture_output=True, timeout=DRY_S)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        return said(0, f"not judged, its branches could not be fetched: {type(e).__name__}")
+    with tempfile.TemporaryDirectory() as out:
+        try:   # the system's python3, as experiment.yml runs it: the tests' own environment has other packages
+            r = subprocess.run(["python3", "-I", os.path.join("experiments", "run_one.py"), name, out, "--draft"], cwd=repo,
+                               capture_output=True, text=True, timeout=DRY_S, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        except subprocess.TimeoutExpired:
+            return said(0, f"not judged, it ran over {DRY_S} s")
+        try:
+            v = json.load(open(os.path.join(out, "verdict.json")))["verdict"]
+            why = str(v["why"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return said(1, "no verdict: " + " ".join((r.stderr or r.stdout).split())[-200:])
+    last = " ".join((why.strip().split("\n") or [""])[-1].split())
+    if r.returncode and why.startswith(("run() failed", "rule() failed")):
+        return said(0, f"not judged, the network failed: {last[:150]}", why) if NET_CRASH.match(last) else said(1, f"{why.split(':')[0]}: {last[:200]}", why)
+    if r.returncode:
+        return said(1, " ".join(why.split())[:200], why)
+    if v.get("verdict") == "invalid" and paired:
+        if NET_SAID.search(why):
+            return said(0, f"not judged, the network failed: {last[:150]}", why)
+        return said(1, f"gives no verdict, and its run would start as soon as this lands: {' '.join(why.split())[:180]}", why)
+    return said(0, f"{v.get('verdict')}: {' '.join(why.split())[:200]}", why)
+
+
 def _test_one(repo, b, proposal, model_fail):
     edits, why = check_edits(b["files"], proposal.get("edits"))
     res = {"passed": False, "edits": len(edits), "why": why, "runs": []}
@@ -483,6 +530,12 @@ def _test_one(repo, b, proposal, model_fail):
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
             res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
             ok = ok and r.returncode == 0
+        own = ((b.get("item") or {}).get("code") or {}).get("experiment")   # split.py: this item's run starts when it lands
+        changed = {m.group(1) for p, m in ((p, EXPERIMENT.fullmatch(p)) for p in applied) if m and applied[p] != b["files"].get(p)}
+        for name in sorted(changed | ({own} if own else set())) if ok else []:
+            x = dry_run(repo, name, name == own)
+            res["runs"].append(x)
+            ok = ok and x["rc"] == 0
         res["passed"] = ok
     return res
 

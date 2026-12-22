@@ -14,3 +14,8 @@ and a read-only token; the record job runs no experiment code, saves the result 
 `experiments/<name>/<run>/`, and moves the item: holds or fails -> done (a result either way), invalid -> escalated, no
 result -> open (counted as a failure; twice escalates).
 Locally: `python3 -I experiments/run_one.py NAME OUT_DIR`.
+
+Before a worker-written experiment lands, the no-secrets test job runs it once (`worker/code_job.py` `dry_run`, 240 s): a crash or
+another verdict word is refused, and so is "invalid" when its run item starts as soon as it lands. Why: 8 of the 11
+experiments cut by the splitter up to 2026-12-22 gave no verdict. By hand, to see whether a file not committed yet gives a
+verdict: `python3 -I experiments/run_one.py NAME OUT_DIR --draft` (its output is marked as a draft and is never a result).
