@@ -16,7 +16,7 @@ facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the 
 Lines, not files: added file context made diff review worse for all 8 models of SWE-PRBench (arXiv 2603.26130, cited in tier.py).
 Python is read with ast and symtable. Standard library only (it runs in jobs that hold keys).
 """
-import ast, builtins, collections, os, posixpath, re, subprocess, symtable, sys, warnings
+import ast, builtins, collections, importlib.util, os, posixpath, re, subprocess, symtable, sys, warnings
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
 STDLIB = set(getattr(sys, "stdlib_module_names", ()))
@@ -397,8 +397,8 @@ def import_check(repo, test, changed, packages):
             elif len(cand) == 1:
                 bad[(f, line, mod)] = (f"it is {cand[0]}, and nothing that {test} loads before it puts {posixpath.dirname(cand[0])}/ on "
                                        f"sys.path; import it as {cand[0][:-3].replace('/', '.')} or add that folder first")
-            elif not cand and mod.split(".")[0] not in packages and not repo.isdir(mod.split(".")[0]):
-                bad[(f, line, mod)] = "no file of that name in the repository, not in the standard library, and no other file imports it"
+            elif not cand and mod.split(".")[0] not in packages and not repo.isdir(mod.split(".")[0]) and importlib.util.find_spec(mod.split(".")[0]) is None:
+                bad[(f, line, mod)] = "no file of that name in the repository, not in the standard library, not installed, and no other file imports it"
         return folders
 
     if repo.tree(test) is not None:
@@ -473,13 +473,18 @@ def look(repo_dir, files, new, item=None):
         if not path.endswith(".py") or src == before or tree is None:
             continue
         lines = added_lines(before, src)
+        # a file that asks whether a name is there may be written before it is: transfer/test_cp_fixture.py skips until families.py has it
+        optional = {n.args[1].value for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and len(n.args) >= 2
+                    and (n.func.id == "hasattr" or n.func.id == "getattr" and len(n.args) == 3) and isinstance(n.args[1], ast.Constant)}
         old = unbound(before)
         problems += [f"{path}: name '{k}' is used at line {ln}, but only another function imports or defines it"
                      for k, ln in sorted(unbound(src).items(), key=lambda x: x[1]) if k not in old]
         for mod, name, ln, call in uses(tree, path, repo):
             if ln not in lines or mod == path:
                 continue
-            ex = repo.exports(mod)
+            ex, twins = repo.exports(mod), repo.by_name[posixpath.basename(mod)[:-3]] - {mod}   # which of two files of one name is meant depends on
+            if name in optional or any(name in (repo.exports(q) or {name: 0}) for q in twins) and name not in (ex or {}):   # the order of sys.path
+                continue
             if ex is not None and name not in ex and not (name.startswith("__") and name.endswith("__")) \
                     and not repo.exists(f"{posixpath.dirname(mod)}/{name}.py"):
                 offer = [k for k, n in ex.items() if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
@@ -487,7 +492,7 @@ def look(repo_dir, files, new, item=None):
                 continue
             used.setdefault((mod, name), ln)
             fn = (ex or {}).get(name)
-            why = misfit(call, fn) if call is not None and isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) else None
+            why = misfit(call, fn) if call is not None and not twins and isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) else None
             if why:
                 problems.append(f"{path}:{ln}: {name}() {why}; it is {mod}:{fn.lineno} {signature(fn)}")
             if mod not in new and mod not in scripts:

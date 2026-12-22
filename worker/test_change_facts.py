@@ -103,6 +103,19 @@ class FactLook(unittest.TestCase):
         self.assertIn("defines no 'reconcile'", self.look(self.add("worker/test_worker.py", body % ""))[0][0])
         self.assertEqual(self.look(self.add("worker/test_worker.py", body % ", create=True"))[0], [])
 
+    def test_two_files_of_one_name(self):
+        """compose/test_compose.py (1360cc6f2) means distill/optdigits.py by `import optdigits`, though compose/ has one too."""
+        tree = dict(TREE, **{"router/shadow_sched.py": "def emit(a):\n    pass\n"})
+        body = "\n    def test_b(self):\n        import shadow_sched as S\n        S.%s\n"
+        self.assertEqual(self.look(self.add("worker/test_worker.py", body % "emit()"), tree=tree)[0], [])
+        self.assertIn("defines no 'nope'", self.look(self.add("worker/test_worker.py", body % "nope()"), tree=tree)[0][0])   # neither has it
+
+    def test_a_test_written_before_the_function(self):
+        """transfer/test_cp_fixture.py (487f21d3b): the known answers came first, skipped until the function is there."""
+        body = "\n    def test_b(self):\n        import pr_sync\n        if not hasattr(pr_sync, 'later'):\n            self.skipTest('not yet')\n        pr_sync.later(1)\n        pr_sync.never(1)\n"
+        p, _ = self.look(self.add("worker/test_worker.py", body))
+        self.assertEqual([re.findall(r"no '(\w+)'", x) for x in p], [["never"]])
+
     def test_a_call_with_an_argument_missing(self):
         p, _ = self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n        from fulltext import results_text\n        results_text('<p>')\n"))
         self.assertIn("results_text() misses its argument 'max_chars'; it is worker/fulltext.py:5 def results_text(html, max_chars)", p[0])
