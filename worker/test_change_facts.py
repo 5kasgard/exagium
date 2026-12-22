@@ -304,5 +304,39 @@ class FactsInTheTier(unittest.TestCase):
         self.assertIn("ESTABLISHED BY SCRIPT", asked[1])
 
 
+class ReviewerProbe(unittest.TestCase):
+    """router/review/q100-facts: the rule fixed before the calls, and the two prompts it compares."""
+
+    def setUp(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location("q100_probe", os.path.join(root, "router", "review", "q100-facts", "probe.py"))
+        self.P = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.P)
+
+    def verdict(self, a, b, c, drop=0):
+        """a, b, c: (refused with today's prompt, refused with the facts), of 26, 14 and 14 cases."""
+        cases = [{"run": f"{g}{i}", "group": g} for g, n in (("a", 26), ("b", 14), ("c", 14)) for i in range(n)]
+        rows = [{"run": f"{g}{i}", "arm": arm, "verdict": "reject" if i < pair[k] else "approve"}
+                for g, n, pair in (("a", 26, a), ("b", 14, b), ("c", 14, c)) for i in range(n) for k, arm in enumerate(("current", "facts"))]
+        return self.P.decide(rows[drop:], cases)[0]
+
+    def test_the_rule(self):
+        self.assertEqual(self.verdict((10, 5), (12, 9), (1, 2)), "adopt")
+        self.assertEqual(self.verdict((10, 6), (12, 12), (1, 1)), "does_not_help")   # less than half gone
+        self.assertEqual(self.verdict((6, 3), (12, 12), (1, 1)), "does_not_help")    # half, but only 3 cases
+        self.assertEqual(self.verdict((10, 2), (12, 8), (1, 1)), "does_not_help")    # right refusals lost
+        self.assertEqual(self.verdict((10, 2), (12, 12), (1, 3)), "does_not_help")   # good changes refused
+        self.assertEqual(self.verdict((3, 0), (12, 12), (1, 1)), "noise")
+        self.assertEqual(self.verdict((10, 5), (12, 9), (1, 2), drop=1), "invalid")
+
+    def test_the_arms_differ_only_in_the_facts(self):
+        case = {"id": "K1", "title": "t", "next": "n", "diff": "--- a/x.py\n+y = 1", "facts": ["worker/y.py:1 def y()"]}
+        now, facts = (self.P.prompt(case, a) for a in ("current", "facts"))
+        i, j = facts.index("ESTABLISHED BY SCRIPT"), facts.index("DIFF:\n---")
+        self.assertEqual(facts[:i] + facts[j:], now)
+        self.assertIn("- worker/y.py:1 def y()\n", facts[i:j])
+
+
 if __name__ == "__main__":
     unittest.main()
