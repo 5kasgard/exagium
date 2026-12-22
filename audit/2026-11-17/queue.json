@@ -68545,7 +68545,7 @@
    "id": "R181",
    "title": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and rever",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "S1-07",
    "generated_at": "2026-12-22T20:10:53Z",
@@ -68572,7 +68572,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-22T20:10:55Z",
+     "worker": "generator-run51157728835",
+     "result": "decision model p=0.958; controls 0.991/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
