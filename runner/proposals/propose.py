@@ -275,7 +275,7 @@ def main(argv=None):
             if dry:
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
-            r = engines.compat_call(ENGINE, MODEL, text, max_tokens=MAX_TOKENS)
+            r = engines.compat_call(ENGINE, MODEL, text, max_tokens=MAX_TOKENS, stream=True)   # a silent request is cut at 340 s (engines._stream_h)
             with open(os.path.join(out, "calls.jsonl"), "a") as f:
                 f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
             last.clear(); last.update(r)

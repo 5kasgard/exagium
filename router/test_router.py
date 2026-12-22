@@ -468,6 +468,91 @@ class CompatCallSchema(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class CompatCallStream(unittest.TestCase):
+    """engines._stream_h against a local server that behaves like NVIDIA's hosted endpoint: it drops a connection that has
+    been silent for CUT seconds, so a plain request for a slow answer never comes back (2026-12-22: 640 calls at 340 s)."""
+    CUT = 0.6
+
+    @classmethod
+    def setUpClass(cls):
+        import http.server, threading, time
+        cut = cls.CUT
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                kind = body["messages"][0]["content"]
+                if kind == "refused":
+                    self.send_response(400); self.end_headers(); self.wfile.write(b'{"detail": "DEGRADED"}'); return
+                if not body.get("stream"):
+                    time.sleep(cut)   # the answer takes longer than the gateway waits: closed with nothing sent
+                    self.close_connection = True; return
+                if kind == "plain":   # a server that ignores "stream"
+                    out = json.dumps({"choices": [{"message": {"content": "whole"}, "finish_reason": "stop"}], "usage": {"total_tokens": 7}}).encode()
+                    self.send_response(200); self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+
+                def ev(**c):
+                    self.wfile.write(b"data: " + json.dumps({"id": "x", "choices": [dict({"index": 0}, **c)]}).encode() + b"\n\n"); self.wfile.flush()
+                ev(delta={"role": "assistant"})
+                for _ in range(6):   # 1.5 x CUT in all, never silent for CUT
+                    time.sleep(cut / 4)
+                    ev(delta={"reasoning_content": "hm"})
+                self.wfile.write(b": keep-alive\n\n")
+                if kind == "stream error":
+                    self.wfile.write(b'data: {"error": {"message": "worker lost"}}\n\n'); return
+                ev(delta={"content": "caf\u00e9 "}); ev(delta={"content": "ok"})
+                if kind == "cut":   # the forum's case: the stream just ends
+                    return
+                ev(delta={}, finish_reason="length" if kind == "long" else "stop")
+                self.wfile.write(b"data: [DONE]\n\n")
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown(); cls.srv.server_close()
+
+    def ask(self, kind, stream=True, timeout=30):
+        base = (f"http://127.0.0.1:{self.srv.server_port}", "NVIDIA_API_KEY")
+        with mock.patch.dict(engines.OPENAI_COMPAT, {"nvidia": base}), mock.patch.object(engines, "TIMEOUT", timeout), \
+                mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "stub-0", "no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"}):
+            return engines.compat_call("nvidia", "m", kind, stream=stream)
+
+    def test_a_slow_answer_is_lost_without_streaming_and_kept_with_it(self):
+        r = self.ask("slow", stream=False)
+        self.assertEqual((r["ok"], r["status"]), (False, 0))
+        self.assertIn("RemoteDisconnected", r["error"])
+        r = self.ask("slow")
+        self.assertEqual((r["ok"], r["status"], r["text"], r["finish"], r["error"]), (True, 200, "caf\u00e9 ok", "stop", None))
+        self.assertGreater(r["latency_s"], self.CUT)
+        self.assertEqual(self.ask("long")["finish"], "length")   # propose.py records an answer cut by its own limit as such
+
+    def test_a_stream_that_stops_early_is_a_failed_call_not_a_short_answer(self):
+        r = self.ask("cut")
+        self.assertEqual((r["ok"], r["status"], r["text"]), (False, 0, None))
+        self.assertIn("without a finish_reason after 7 characters", r["error"])
+        r = self.ask("stream error")
+        self.assertEqual((r["ok"], r["text"]), (False, None))
+        self.assertIn("worker lost", r["error"])
+
+    def test_other_answers_pass_through(self):
+        r = self.ask("refused")
+        self.assertEqual((r["ok"], r["status"]), (False, 400))
+        self.assertIn("DEGRADED", r["error"])
+        r = self.ask("plain")
+        self.assertEqual((r["ok"], r["text"], r["usage"]), (True, "whole", {"total_tokens": 7}))
+
+    def test_the_whole_stream_has_a_time_limit(self):
+        r = self.ask("slow", timeout=self.CUT / 2)   # each silence is shorter than this; the answer is not
+        self.assertEqual((r["ok"], r["status"]), (False, 0))
+        self.assertIn("TimeoutError", r["error"])
+
+
 class ClaimControlProbe(unittest.TestCase):
     """K163/K174: router/review/claim-control/probe.py replays decide_claims with two controls per run (Q85)."""
     def test_one_failed_control_names_its_run(self):

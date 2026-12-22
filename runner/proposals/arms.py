@@ -17,11 +17,15 @@ Here the results decide instead:
 - choice: decayed Thompson sampling over the active arms through router/selector.order (the router's own mechanism):
   an untried arm starts at Beta(1, 1), so new tasks get tried and then earn their share or lose it;
 - verdict: CONTINUE while any arm is active; STOP (with the reason) when every arm is retired: new arms are needed
-  (another task, model or harness), which is a finding to act on, not a quiet halt.
+  (another task, model or harness), which is a finding to act on, not a quiet halt; WAIT when the newest batch got no
+  reply from the provider (judge.no_reply): the next batch starts after wait_minutes instead of at once.
+- a proposal with no model reply is not a scored proposal: it is in no history, window or retirement (judge.load_result).
+  Counting them stopped the proposer on 2026-12-21: 2,029 provider errors in a row had retired all four arms, among them
+  anomaly, whose last gain was 12 replies before the outage began. The same record without them has 4 arms active.
 
 Writes the decision with its evidence, so every choice can be checked against the results it came from.
 
-    python3 runner/proposals/arms.py decide PROPOSALS_DIR N SEED OUT.json   # prints tasks=a,b,c and verdict=...
+    python3 runner/proposals/arms.py decide PROPOSALS_DIR N SEED OUT.json   # prints tasks=a,b,c, verdict=..., wait_minutes=
     python3 runner/proposals/arms.py check TASK                             # exit 0 if TASK is an arm
 """
 import glob, json, math, os, random, re, sys
@@ -152,6 +156,23 @@ def window(hist):
     return max(FLOOR_W, 2 * max(gaps)) if gaps else FLOOR_W
 
 
+# A whole batch (propose.yml sends 3) without one reply is an outage, not bad luck: outside the 12-19..21 outage a call got
+# no reply 10.4% of the time (679 of 6,538 on the proposals branch, 2026-12-22), so 3 in a row by chance is about 1 in 900
+# batches, and a wrong WAIT costs 30 minutes. The wait doubles per dead batch and stays under keeper.yml's one-job sleep
+# (20,400 s). Replayed on the 40 h outage: 11 batches instead of 677.
+OUTAGE, WAIT_MIN, WAIT_MAX = 3, 30, 300
+
+
+def dead_streak(results):
+    """How many of the newest proposals in a row got no model reply."""
+    n = 0
+    for r in sorted(results, key=judge._proposal_sort_key, reverse=True):
+        if not str(r.get("not_scored_why") or "").startswith("no model reply"):
+            break
+        n += 1
+    return n
+
+
 def decide(results, n, seed, root=ROOT):
     arms = tasks(root)
     hist, basis = histories(results, arms, root)
@@ -171,7 +192,14 @@ def decide(results, n, seed, root=ROOT):
     verdict = "CONTINUE" if active else "STOP"
     why = (f"{len(active)} of {len(arms)} arms active (window {w})" if active else
            f"every arm has {w}+ proposals and no hit in its last {w}: new arms are needed (task, model or harness)")
+    dead, wait = dead_streak(results), 0
+    if active and dead >= OUTAGE:
+        wait = min(WAIT_MAX, WAIT_MIN * 2 ** min(10, dead // OUTAGE - 1))
+        verdict = "WAIT"
+        why = f"the newest {dead} proposals got no model reply (provider outage): next batch in {wait} min; {why}"
     return {"verdict": verdict, "why": why, "tasks": chosen, "window": w, "seed": seed, "arms": stats,
+            "no_reply": sum(str(r.get("not_scored_why") or "").startswith("no model reply") for r in results),
+            "wait_minutes": wait,
             "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"}
 
 
@@ -179,7 +207,7 @@ def load(d):
     out = []
     for p in sorted(glob.glob(os.path.join(d, "*", "result.json"))):
         try:
-            r = json.load(open(p))
+            r = judge.load_result(p)
         except (OSError, ValueError):
             continue
         r.setdefault("name", os.path.basename(os.path.dirname(p)))
@@ -200,6 +228,7 @@ def main(argv=None):
         print("tasks=" + ",".join(d["tasks"]))
         print("verdict=" + d["verdict"])
         print("why=" + d["why"])
+        print(f"wait_minutes={d['wait_minutes']}")
         return 0
     print(__doc__, file=sys.stderr)
     return 2

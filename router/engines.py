@@ -191,6 +191,46 @@ def _send_h(req):
         return 0, {"_error": _scrub(f"{type(e).__name__}: {e}")[:600]}, {}
 
 
+def _stream_h(req):
+    """_send_h for a request with "stream": true: reads the server-sent events to the end and returns the reply in the
+    shape a plain request gets, so callers need not know. Why: NVIDIA's hosted endpoint drops a request that stays
+    silent for about 340 s, and a plain request is silent until the whole answer is ready. 640 of the 732 Nemotron 3
+    Ultra calls that ended with status 0 since 2026-11-20 ended at 340.0-340.3 s, against 7,077 answered calls of which
+    9 took longer than 340 s (worker-runs ledger/calls.jsonl, 2026-12-22); an outside measurement of the same endpoint
+    found a 300 s limit on silence and a stream that ran 1,513 s (NVIDIA developer forum, thread 378789, 2026-07-31).
+    A stream that stops before its finish_reason is a failed call, never a short answer. The model's schema has no
+    stream_options (docs.api.nvidia.com, nemotron-3-ultra-550b-a55b), so a streamed reply may carry no usage."""
+    text, finish, usage, end = [], None, None, time.time() + TIMEOUT
+    try:
+        with urllib.request.urlopen(_ua(req), timeout=TIMEOUT) as r:
+            limits = {k.lower(): v for k, v in r.headers.items() if "ratelimit" in k.lower() or "retry" in k.lower()}
+            if "text/event-stream" not in (r.headers.get("Content-Type") or ""):   # the server answered in one piece
+                return r.status, json.loads(r.read().decode()), limits
+            for raw in r:
+                if time.time() > end:   # the socket timeout only bounds each silence
+                    raise TimeoutError(f"stream still open after {TIMEOUT} s")
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):   # blank separators, comments, event names
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                j = json.loads(data)
+                if j.get("error"):
+                    return 0, {"_error": _scrub("error in the stream: " + json.dumps(j["error"]))[:600]}, limits
+                usage = j.get("usage") or usage
+                for c in j.get("choices") or []:
+                    text.append((c.get("delta") or {}).get("content") or "")
+                    finish = c.get("finish_reason") or finish
+        if finish is None:
+            return 0, {"_error": f"the stream ended without a finish_reason after {sum(map(len, text))} characters"}, limits
+        return 200, {"choices": [{"message": {"content": "".join(text) or None}, "finish_reason": finish}], "usage": usage}, limits
+    except urllib.error.HTTPError as e:
+        return e.code, {"_error": _scrub(e.read().decode(errors="replace"))[:600]}, {}
+    except Exception as e:
+        return 0, {"_error": _scrub(f"{type(e).__name__}: {e}")[:600]}, {}
+
+
 def compat_models(name):
     """(status, [model ids] or error text, rate-limit headers) for one OpenAI-compatible pool."""
     base, key = compat_base(name), os.environ[OPENAI_COMPAT[name][1]]
@@ -200,7 +240,8 @@ def compat_models(name):
     return st, sorted(m.get("id", "") for m in j.get("data", []) if isinstance(m, dict)), h
 
 
-def compat_call(name, model, prompt, max_tokens=64, schema=None):
+def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False):
+    """stream=True asks for the reply as it is written (see _stream_h); the record returned is the same."""
     paid_guard(name, len(prompt), max_tokens)
     worker_guard(name, model, len(prompt), max_tokens)
     t0 = time.time()
@@ -208,11 +249,13 @@ def compat_call(name, model, prompt, max_tokens=64, schema=None):
             "messages": [{"role": "user", "content": prompt}]}
     if schema is not None:   # K102: (name, schema) tuple; None keeps the body exactly as it was
         body["response_format"] = schema_response_format(*schema)
+    if stream:
+        body["stream"] = True
     base, key = compat_base(name), os.environ[OPENAI_COMPAT[name][1]]
     req = urllib.request.Request(base + "/chat/completions", method="POST",
                                  data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
-    st, j, h = _send_h(req)
+    st, j, h = _stream_h(req) if stream else _send_h(req)
     text = (j.get("choices") or [{}])[0].get("message", {}).get("content") if st == 200 else None
     finish = (j.get("choices") or [{}])[0].get("finish_reason") if st == 200 else None   # "length" = cut off (P5, 2026-11-19)
     return log_usage({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "engine": name, "model": model,

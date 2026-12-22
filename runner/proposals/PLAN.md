@@ -49,3 +49,14 @@ held above every family but an interpolated modified Kneser-Ney reference beat i
 (`runner/results/2026-12-02-p5d/`). From now on, where `judge.py`'s `BAR` names a task's best known method (text:
 `label-kn`), `propose.yml` scores it beside each proposal, the prompt asks to beat it, and the result and leaderboard
 record `beats_bar` (above it by more than 2 paired SE). Validity and `beats_linear` are unchanged.
+
+**Amendment 2026-12-22: a call the provider did not answer is not a proposal.** Of 8,567 records on the `proposals` branch
+(f45668ee), 2,708 hold no model reply, only a provider error, and 2,029 of those are one unbroken run (2026-12-19 15:49Z to
+12-21 08:07Z, 677 workflow runs: "DEGRADED function cannot be invoked"). They were scored as proposals without a program, so
+they lowered the valid rate and filled `arms.py`'s windows with misses: on 12-21 it retired all four tasks and stopped. The
+same record without them gives four active tasks (anomaly's last gain is 12 answered proposals before the outage), and the
+12-16 `SWITCH` becomes `KEEP` (1 hit in the last 1,000 answered proposals). From now on such a call is `not scored`, the class
+this plan already keeps for failures of the scoring job; old records are read that way and not rewritten. A batch with no
+reply at all makes the next one wait (30 minutes, doubling, at most 5 hours). An answer without a usable program, or cut off by
+the model's own output limit, still counts against the proposer. Nothing else changes: validity, the front and the window rule
+are as before.

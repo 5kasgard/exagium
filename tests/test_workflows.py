@@ -232,6 +232,76 @@ class PauseStopsSpending(unittest.TestCase):
         self.assertIn("needs.claim.outputs.stopped == ''", idle)   # so a stop reason (now: paused) keeps the idle job off
 
 
+class ProposerDecisionIsActedOn(unittest.TestCase):
+    """propose.yml's record job turns arms.py's verdict into a next run. The real shell is run with a stub gh: on
+    2026-12-19..21 a verdict that knew only "go on at once" or "stop" chained 677 dead runs, then stopped for good."""
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def tail(self, decision, gh_exit=0):
+        import subprocess, tempfile
+        wf = yaml.safe_load(open(os.path.join(self.ROOT, ".github", "workflows", "propose.yml"), encoding="utf-8"))
+        run = next(s["run"] for s in wf["jobs"]["record"]["steps"] if "arms.py decides by itself" in s.get("run", ""))
+        code = run[run.index("verdict=$("):]
+        code = "have=9\n" + re.sub(r"\$\{\{.*?\}\}", "X", code)
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "decision.txt"), "w").write(decision)
+            for name, body in (("gh", f'#!/bin/sh\necho "$@" >> "{d}/calls"\nexit {gh_exit}\n'), ("sleep", "#!/bin/sh\n")):
+                open(os.path.join(d, name), "w").write(body)
+                os.chmod(os.path.join(d, name), 0o755)
+            r = subprocess.run(["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", code], cwd=d, capture_output=True, text=True,
+                               env={"PATH": d + os.pathsep + os.environ["PATH"], "RUNNER_TEMP": d, "PROPOSE_RESULT": "success", "RESCORE": ""})
+            calls = open(os.path.join(d, "calls")).read().splitlines() if os.path.exists(os.path.join(d, "calls")) else []
+        return r, calls
+
+    def test_continue_wait_and_stop(self):
+        import time
+        r, calls = self.tail("tasks=text,adult,text\nverdict=CONTINUE\nwhy=x\nwait_minutes=0\n")
+        self.assertEqual((r.returncode, len(calls)), (0, 1), r.stderr)
+        self.assertIn("workflow run propose.yml", calls[0])
+        self.assertIn("tasks=text,adult,text", calls[0])
+        r, calls = self.tail("tasks=text,adult,text\nverdict=WAIT\nwhy=the newest 6 proposals got no model reply\nwait_minutes=60\n")
+        self.assertEqual((r.returncode, len(calls)), (0, 1), r.stderr)
+        self.assertIn("workflow run keeper.yml", calls[0])
+        self.assertIn("workflow=propose.yml", calls[0])
+        at = int(re.search(r"at=(\d+)", calls[0]).group(1))
+        self.assertLess(abs(at - time.time() - 3600), 60)
+        r, calls = self.tail("tasks=\nverdict=STOP\nwhy=every arm\nwait_minutes=0\n")
+        self.assertEqual((r.returncode, calls), (0, []), r.stderr)
+        self.assertIn("not chaining (every arm)", r.stdout)
+
+    def restart(self, last, paused=False):
+        """The idle job's look at the proposer, with a stub gh whose newest propose run is `last` (status, conclusion, sha, age)."""
+        import subprocess, tempfile
+        wf = yaml.safe_load(open(os.path.join(self.ROOT, ".github", "workflows", "worker.yml"), encoding="utf-8"))
+        run = next(s["run"] for s in wf["jobs"]["idle"]["steps"] if "propose.yml chains itself" in s.get("run", ""))
+        code = run[run.index("if [ ! -f runner/proposals/PAUSE ]; then"):]
+        with tempfile.TemporaryDirectory() as d:
+            if paused:
+                os.makedirs(os.path.join(d, "runner", "proposals")); open(os.path.join(d, "runner", "proposals", "PAUSE"), "w").close()
+            row = "\\t".join(map(str, last))
+            open(os.path.join(d, "gh"), "w").write(
+                f"#!/bin/sh\ncase \"$*\" in *propose.yml/runs*) printf '{row}\\n' ;; *commits/main*) echo HEADSHA ;; "
+                f"*) echo \"$@\" >> {d}/calls ;; esac\n")
+            os.chmod(os.path.join(d, "gh"), 0o755)
+            r = subprocess.run(["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", code], cwd=d, capture_output=True,
+                               text=True, env={"PATH": d + os.pathsep + os.environ["PATH"], "R": "o/r"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return open(os.path.join(d, "calls")).read().count("workflow run propose.yml") if os.path.exists(os.path.join(d, "calls")) else 0
+
+    def test_a_stopped_proposer_is_judged_again_once_a_day(self):
+        day = 86400
+        self.assertEqual(self.restart(("completed", "success", "HEADSHA", day)), 1)      # a STOP a day old: one batch
+        self.assertEqual(self.restart(("completed", "success", "HEADSHA", day - 60)), 0)
+        self.assertEqual(self.restart(("completed", "success", "HEADSHA", day), paused=True), 0)
+        self.assertEqual(self.restart(("in_progress", "", "HEADSHA", 2 * day)), 0)
+        self.assertEqual(self.restart(("completed", "failure", "HEADSHA", 3600)), 0)     # the older rules still hold
+        self.assertEqual(self.restart(("completed", "failure", "OLDSHA", 3600)), 1)
+
+    def test_a_keeper_that_will_not_start_fails_the_run_after_three_tries(self):
+        r, calls = self.tail("tasks=text\nverdict=WAIT\nwhy=x\nwait_minutes=30\n", gh_exit=1)
+        self.assertEqual((r.returncode, len(calls)), (1, 3))
+
+
 class PaidAllowanceMatchesReservation(unittest.TestCase):
     """Audit 2026-11-21 (R3 F1): a step that runs a paid caller sets ROUTER_PAID_CALLS equal to the calls it reserves;
     without it every paid request is refused and the job stops quietly (review 2026-11-22)."""

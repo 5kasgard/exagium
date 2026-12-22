@@ -47,6 +47,42 @@ CODE_ERRORS = re.compile(r"^(IndexError|ValueError|TypeError|KeyError|ZeroDivisi
                          r"struct\.error|numpy\.linalg\.LinAlgError|LinAlgError|StopIteration|RecursionError|NotImplementedError)\b")
 
 
+NO_REPLY = re.compile(r"^\(no reply: status (\w+): (.*)", re.S)
+
+
+def no_reply(text):
+    """Why a proposal has no model reply at all (propose.py's own line, "(no reply: status 400: ..."), or None if the
+    model answered. A provider error is not a failed idea: nothing was proposed, so nothing was tested. Measured
+    2026-12-22 on the proposals branch: 2,708 of 8,567 recorded proposals had no reply, 2,029 of them in one unbroken
+    run (NVIDIA answered "DEGRADED function cannot be invoked" from 2026-12-19 15:49Z to 12-21 08:07Z, 677 workflow
+    runs); each was counted as an invalid proposal, and arms.py retired every task and stopped the proposer on them.
+    Status 200 stays the proposal's own failure: the model answered and spent its output limit without a program."""
+    m = NO_REPLY.match(text or "")
+    if not m or m.group(1) == "200":
+        return None
+    return f"no model reply: status {m.group(1)}: {' '.join(m.group(2).split())}"[:200]
+
+
+def _reply_beside(path):
+    """no_reply() for the reply.md in the same folder as path (reproduce.json, result.json); None if there is none."""
+    try:
+        with open(os.path.join(os.path.dirname(path), "reply.md"), errors="replace") as f:
+            return no_reply(f.read(2000))
+    except OSError:
+        return None
+
+
+def load_result(path):
+    """One recorded result. A record made before no_reply() existed says "missing block(s)" where the provider gave no
+    answer: it is read as not scored. The file itself is never rewritten."""
+    r = json.load(open(path))
+    if r.get("extracted") is False and r.get("extract") != "not scored":
+        why = _reply_beside(path)
+        if why:
+            r = dict(r, extract="not scored", not_scored_why=why)
+    return r
+
+
 def own_fault(log_path, name):
     """The candidate's own failure line from a step's log (reproduce.txt / dev.txt next to its json), or None.
     Only the first FAILED line is read: run.py prints one and exits, and anything after it is the candidate's own
@@ -76,6 +112,9 @@ def one(name, extract_status, rep_path, dev_path, task=""):
     v = {"name": name, "task": task, "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
     if not v["extracted"]:
+        why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
+        if why and extract_status != "not scored":
+            v.update(extract="not scored", not_scored_why=why)
         return v
     if not os.path.exists(rep_path):
         why = own_fault(os.path.splitext(rep_path)[0] + ".txt", name)
@@ -199,12 +238,13 @@ def rolling_verdict(rs, front_set, window=1000):
 
 def board(d):
     paths = sorted(glob.glob(os.path.join(d, "*", "result.json")))
-    allr = [(p, json.load(open(p))) for p in paths]
+    allr = [(p, load_result(p)) for p in paths]
     # "not scored" means the scoring job failed (e.g. a package mirror returned 503), not the proposal: it is pending a
     # rescore and stays out of the counts, so infrastructure faults can't lower the valid rate (2026-11-19, runs 44520331877, 44522134169)
     rs_pairs = [(p, r) for p, r in allr if r.get("extract") != "not scored"]
     rs = [r for _, r in rs_pairs]
-    pending = [r["name"] for _, r in allr if r.get("extract") == "not scored"]
+    outages = [r["name"] for _, r in allr if str(r.get("not_scored_why") or "").startswith("no model reply")]
+    pending = [r["name"] for _, r in allr if r.get("extract") == "not scored" and r["name"] not in set(outages)]
     n, k = len(rs), sum(r["valid"] for r in rs)
     lo, hi = wilson(k, n)
     calls = sum(r.get("calls", 1) for r in rs)
@@ -248,6 +288,9 @@ def board(d):
                   f"(front column 'provisional'): {len(prov)}.", ""]
     if pending:
         lines += [f"Not scored (scoring job failed; pending a rescore, not counted): {', '.join(pending)}.", ""]
+    if outages:
+        lines += [f"No model reply (provider error, nothing was proposed; not counted): {len(outages)}, the latest "
+                  f"{max(outages, key=lambda n: _proposal_sort_key({'name': n}))}.", ""]
     rv = rolling_verdict(rs, fr)
     lines += [f"Rolling (last {rv['window']} proposals): {rv['front_hits']} on the front -> {rv['verdict']} "
               "(S1-01; window sourced from 13 front entries in 4,694 proposals).", ""]

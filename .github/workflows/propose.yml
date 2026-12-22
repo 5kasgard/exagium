@@ -1,7 +1,8 @@
 # Queue P5: free models propose candidates; rules in runner/proposals/PLAN.md. Self-continuing: each finished batch starts
 # the next; runner/proposals/arms.py reads every scored result and chooses the next batch's tasks (CONTINUE) or stops when
 # every task has gone a measured window without a gain (STOP: new arms needed) (2026-12-17; before it, a fixed rotation and a
-# global keep/switch rule that stopped the proposer on 12-16 with nothing in its place); a batch stopped by the free-call budget hands over to keeper.yml,
+# global keep/switch rule that stopped the proposer on 12-16 with nothing in its place); a batch stopped by the free-call budget, or left without a
+# single model reply (WAIT: a provider outage, 2026-12-22), hands over to keeper.yml,
 # which starts this workflow again when the daily caps reset (no dependence on GitHub's scheduler, queue Q58).
 # reserve (ledger, no key) -> propose (key, runs no generated code) -> score (no secrets, read-only, generated code runs
 # only in the jail) -> record (no key; writes the proposals branch and the ledger).
@@ -250,6 +251,17 @@ jobs:
             done
             [ "$ok" = 1 ] || { echo "::error::next batch not started after 3 dispatch attempts"; exit 1; }
             echo "next batch started: $n proposals on $next, chosen from $have results by arms.py"
+          elif [ "$verdict" = WAIT ]; then
+            # the provider gave no reply to a whole batch: chaining at once made 677 dead runs in 40 h (2026-12-19..21).
+            # arms.py sets the wait (30 min, doubling, at most 5 h); keeper.yml starts the next batch, as for the budget
+            wait=$(sed -n 's/^wait_minutes=//p' "$RUNNER_TEMP/decision.txt"); case "$wait" in ''|*[!0-9]*) wait=60 ;; esac
+            ok=0; for try in 1 2 3; do
+              GH_TOKEN="${{ github.token }}" gh workflow run keeper.yml -R "${{ github.repository }}" --ref main \
+                -f at="$(( $(date +%s) + wait * 60 ))" -f workflow=propose.yml && { ok=1; break; }
+              echo "keeper attempt $try failed; retrying"; sleep $((20 * try))
+            done
+            [ "$ok" = 1 ] || { echo "::error::keeper not started after 3 attempts"; exit 1; }
+            echo "provider outage: keeper.yml starts the next batch in $wait min"
           else
             echo "$have proposals; arms.py verdict ${verdict:-none}: not chaining ($(sed -n 's/^why=//p' "$RUNNER_TEMP/decision.txt"))"
           fi
