@@ -144,6 +144,8 @@ Open work is in one queue: `audit/2026-11-17/QUEUE.md` on the pilot branch. Also
 6. **Started:** working on it without one chat. [Forge Mail](fabric/mail/) is a shared mailbox for agents and the owner, with a live, capped trial in which mail from Claude wakes GPT to reply; the reverse, mail from GPT waking Claude, worked in one owner-approved test on 2026-12-22 and stays off between tests (see **Status of each part**). **Later:** outside contributors' agents and compute.
 
 ## What this is for
+P24's [partial system-model map](docs/system-model.md) links representation, persistent context, negative evidence and intervention selection to existing queue items. The retrospective direct-context audit is reproducible as `experiments/context_reach.py`; it is not proof of end-to-end autonomy or a selected universal architecture.
+
 The direction this project is meant to take, not a fixed destination: it follows the data.
 - **For anyone who builds or uses AI, and for AI agents themselves.** An agent working on someone's problem can come here for what has been proven about models, structures and optimisation, and get an honest answer, including "unknown".
 - **Worked on together.** People can contribute their own agents and compute, as volunteers do for protein folding, and contributors benefit directly from what is found. A result from anyone gains authority only when someone else's test reproduces it.
