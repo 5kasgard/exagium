@@ -68196,7 +68196,7 @@
    "id": "K396",
    "title": "Implement run() in experiments/proposer_stall.py: load the scored records and return the rule's input and verdict",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-22T17:35:55Z",
@@ -68235,6 +68235,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-22T18:02:55Z",
+     "worker": "worker-51130592591",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -68242,7 +68250,10 @@
     "analysis": 0.7
    },
    "work_types_key": "e53e44f678032efd",
-   "work_types_at": "2026-12-22T17:36:10Z"
+   "work_types_at": "2026-12-22T17:36:10Z",
+   "claimed_by": "worker-51130592591",
+   "claimed_at": "2026-12-22T18:02:55Z",
+   "lease_until": "2026-12-22T20:02:55Z"
   }
  ],
  "batches": [
