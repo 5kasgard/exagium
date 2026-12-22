@@ -473,6 +473,32 @@ def draft(out):
         D.write_calls(out, calls)
 
 
+FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+ \([^)]*\))", re.M)
+
+
+def main_fails(repo, b, runs):
+    """The failed test files that fail in the same way without the change: a package the tests need was missing on 2026-12-10/11,
+    and 21 drafts were refused one after another for it (No module named 'yaml'). Empty when the change is to blame, or when
+    the kept output does not name the tests that failed."""
+    for p, s in b["files"].items():
+        path = os.path.join(repo, p)
+        if s == "" and os.path.exists(path):
+            os.remove(path)
+        elif s != "":
+            open(path, "w", encoding="utf-8").write(s)
+    out = []
+    for x in runs:
+        named = set(FAILED.findall(x.get("tail") or ""))
+        if not x["rc"] or not named or not os.path.isfile(os.path.join(repo, x["test"])):
+            continue
+        r = subprocess.run([sys.executable, "-m", "unittest", x["test"]], cwd=repo, capture_output=True, text=True, timeout=600,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        if r.returncode and named <= set(FAILED.findall(r.stdout + r.stderr)):
+            out.append(x["test"])
+    failed = [x["test"] for x in runs if x["rc"]]
+    return out if out == failed else []
+
+
 def test(repo, out):
     """Runs where no secret is: apply the accepted edits to the checkout and run the item's test, then the CI suite. With
     a second draft (arm "two"), an approved second draft is tested when the first did not pass and was not approved, and
@@ -520,32 +546,6 @@ def _test_one(repo, b, proposal, model_fail):
             ok = ok and r.returncode == 0
         res["passed"] = ok
     return res
-
-
-FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+ \([^)]*\))", re.M)
-
-
-def main_fails(repo, b, runs):
-    """The failed test files that fail in the same way without the change: a package the tests need was missing on 2026-12-10/11,
-    and 21 drafts were refused one after another for it (No module named 'yaml'). Empty when the change is to blame, or when
-    the kept output does not name the tests that failed."""
-    for p, s in b["files"].items():
-        path = os.path.join(repo, p)
-        if s == "" and os.path.exists(path):
-            os.remove(path)
-        elif s != "":
-            open(path, "w", encoding="utf-8").write(s)
-    out = []
-    for x in runs:
-        named = set(FAILED.findall(x.get("tail") or ""))
-        if not x["rc"] or not named or not os.path.isfile(os.path.join(repo, x["test"])):
-            continue
-        r = subprocess.run([sys.executable, "-m", "unittest", x["test"]], cwd=repo, capture_output=True, text=True, timeout=600,
-                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-        if r.returncode and named <= set(FAILED.findall(r.stdout + r.stderr)):
-            out.append(x["test"])
-    failed = [x["test"] for x in runs if x["rc"]]
-    return out if out == failed else []
 
 
 def apply(repo, out):
