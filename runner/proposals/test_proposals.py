@@ -681,6 +681,32 @@ class NoReply(unittest.TestCase):
             self.assertEqual([r["extract"] for r in arms.load(d)], [NO_BLOCKS] + ["not scored"] * 3)
             self.assertEqual({p: open(p, "rb").read() for p in before}, before)
 
+    def test_a_dead_call_whose_score_job_failed_is_still_a_dead_call(self):
+        # propose.yml then records "not scored" with no reason; read as a scored gap it ended the streak, and the chain with it
+        import arms
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(3):
+                r = judge.one(f"prop-1-{k}", NO_BLOCKS if k < 2 else "not scored", "x", "x")
+                self.write(d, f"prop-1-{k}", r, DEGRADED)
+            self.assertEqual(arms.dead_streak(arms.load(d)), 3)
+            self.write(d, "prop-2-0", judge.one("prop-2-0", "not scored", "x", "x"), "```python\ndef main(): pass\n```")
+            self.assertEqual([r["extract"] for r in arms.load(d)], ["not scored"] * 4)   # answered, its scoring failed: pending
+            self.assertEqual(arms.dead_streak(arms.load(d)), 0)
+            judge.board(d)
+            self.assertIn("pending a rescore, not counted): prop-2-0.", open(os.path.join(d, "LEADERBOARD.md")).read())
+
+    def test_a_model_cannot_call_its_own_answer_an_outage(self):
+        import propose
+        old = propose.engines.compat_call
+        propose.engines.compat_call = lambda *a, **k: {"ok": True, "status": 200, "text": DEGRADED, "finish": "stop"}
+        try:
+            with tempfile.TemporaryDirectory() as out:
+                propose.main([out, "1", "0"])
+                v = judge.one("prop-1-0", NO_BLOCKS, os.path.join(out, "0", "reproduce.json"), "x", "text")
+        finally:
+            propose.engines.compat_call = old
+        self.assertEqual(v["extract"], NO_BLOCKS)
+
     def outage_record(self, run, k=0, task="a"):
         return {"name": f"prop-{run}-{k}", "task": task, "extracted": False, "valid": False, "extract": "not scored",
                 "not_scored_why": "no model reply: status 400: x"}
@@ -699,7 +725,7 @@ class NoReply(unittest.TestCase):
             dec = arms.decide([hit] + dead, 3, "s", d)
             self.assertEqual((dec["verdict"], dec["wait_minutes"], dec["no_reply"]), ("WAIT", arms.WAIT_MAX, 300))
             self.assertEqual((dec["arms"]["a"]["proposals"], dec["arms"]["a"]["active"]), (1, True))
-            self.assertIn("provider outage", dec["why"])
+            self.assertIn("300 proposals got no model reply (last: status 400: x): next batch in 300 min", dec["why"])
             back = {"name": "prop-200-0", "task": "a", "valid": False, "extract": NO_BLOCKS}   # an answer, if a poor one
             dec = arms.decide([hit] + dead + [back], 3, "s", d)
             self.assertEqual((dec["verdict"], dec["wait_minutes"], dec["tasks"]), ("CONTINUE", 0, ["a"] * 3))
@@ -713,10 +739,8 @@ class NoReply(unittest.TestCase):
         for batches in range(1, 8):
             rs = [self.outage_record(run, k, "text") for run in range(1, batches + 1) for k in range(3)]
             got.append(arms.decide(rs, 3, "s")["wait_minutes"])
-        self.assertEqual(got, [30, 60, 120, 240, 300, 300, 300])
+        self.assertEqual(got, [0, 30, 60, 120, 240, 300, 300])   # one dead batch goes on at once: 3.5% of batches are, without an outage
         self.assertLess(arms.WAIT_MAX * 60, 20400)   # keeper.yml sleeps this long in one job
-        two = [self.outage_record(1, k, "text") for k in range(2)]
-        self.assertEqual(arms.decide(two, 3, "s")["verdict"], "CONTINUE")   # under a whole batch: chance, not an outage
 
 
 if __name__ == "__main__":

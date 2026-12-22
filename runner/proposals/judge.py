@@ -74,9 +74,10 @@ def _reply_beside(path):
 
 def load_result(path):
     """One recorded result. A record made before no_reply() existed says "missing block(s)" where the provider gave no
-    answer: it is read as not scored. The file itself is never rewritten."""
+    answer: it is read as not scored. So is one whose score job never ran (propose.yml then writes "not scored" and no
+    reason), or a dead batch would look like the end of an outage. The file itself is never rewritten."""
     r = json.load(open(path))
-    if r.get("extracted") is False and r.get("extract") != "not scored":
+    if r.get("extracted") is False and not str(r.get("not_scored_why") or "").startswith("no model reply"):
         why = _reply_beside(path)
         if why:
             r = dict(r, extract="not scored", not_scored_why=why)
@@ -113,7 +114,7 @@ def one(name, extract_status, rep_path, dev_path, task=""):
          "reproduced": False, "valid": False, "beats_linear": False}
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
-        if why and extract_status != "not scored":
+        if why:
             v.update(extract="not scored", not_scored_why=why)
         return v
     if not os.path.exists(rep_path):

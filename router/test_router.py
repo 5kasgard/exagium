@@ -470,7 +470,7 @@ class CompatCallSchema(unittest.TestCase):
 
 class CompatCallStream(unittest.TestCase):
     """engines._stream_h against a local server that behaves like NVIDIA's hosted endpoint: it drops a connection that has
-    been silent for CUT seconds, so a plain request for a slow answer never comes back (2026-12-22: 640 calls at 340 s)."""
+    been silent for CUT seconds, so a plain request for a slow answer never comes back (2026-12-22: 643 calls at 340 s)."""
     CUT = 0.6
 
     @classmethod

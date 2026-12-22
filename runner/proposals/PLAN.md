@@ -56,7 +56,7 @@ record `beats_bar` (above it by more than 2 paired SE). Validity and `beats_line
 they lowered the valid rate and filled `arms.py`'s windows with misses: on 12-21 it retired all four tasks and stopped. The
 same record without them gives four active tasks (anomaly's last gain is 12 answered proposals before the outage), and the
 12-16 `SWITCH` becomes `KEEP` (1 hit in the last 1,000 answered proposals). From now on such a call is `not scored`, the class
-this plan already keeps for failures of the scoring job; old records are read that way and not rewritten. A batch with no
-reply at all makes the next one wait (30 minutes, doubling, at most 5 hours). An answer without a usable program, or cut off by
+this plan already keeps for failures of the scoring job; old records are read that way and not rewritten. After two batches
+with no reply at all the next one waits (30 minutes, doubling, at most 5 hours). An answer without a usable program, or cut off by
 the model's own output limit, still counts against the proposer. Nothing else changes: validity, the front and the window rule
 are as before.

@@ -1,6 +1,6 @@
 """Every workflow file parses with no duplicate keys (2026-11-20: tier.yml defined 'actions' twice; yaml.safe_load took
 the last value silently, GitHub refused the file, and the scheduled tier stopped running)."""
-import glob, os, re, unittest
+import glob, os, re, sys, unittest
 import yaml
 
 
@@ -265,6 +265,13 @@ class ProposerDecisionIsActedOn(unittest.TestCase):
         self.assertIn("workflow=propose.yml", calls[0])
         at = int(re.search(r"at=(\d+)", calls[0]).group(1))
         self.assertLess(abs(at - time.time() - 3600), 60)
+        r, calls = self.tail("tasks=text\nverdict=WAIT\nwhy=the newest 18 proposals got no model reply (last: status 401: Unauthorized)\nwait_minutes=300\n")
+        self.assertEqual((r.returncode, len(calls)), (1, 1), r.stderr)   # red, so notify.yml posts it; the next batch is started all the same
+        self.assertIn("workflow run keeper.yml", calls[0])
+        sys.path.insert(0, os.path.join(self.ROOT, "worker"))
+        import diagnose
+        self.assertEqual(diagnose.classify(r.stdout), "auth")   # a key: an item for a person
+        self.assertEqual(diagnose.classify(r.stdout.replace("status 401: Unauthorized", "status 400: DEGRADED")), "transient")
         r, calls = self.tail("tasks=\nverdict=STOP\nwhy=every arm\nwait_minutes=0\n")
         self.assertEqual((r.returncode, calls), (0, []), r.stderr)
         self.assertIn("not chaining (every arm)", r.stdout)

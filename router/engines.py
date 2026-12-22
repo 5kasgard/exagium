@@ -194,8 +194,8 @@ def _send_h(req):
 def _stream_h(req):
     """_send_h for a request with "stream": true: reads the server-sent events to the end and returns the reply in the
     shape a plain request gets, so callers need not know. Why: NVIDIA's hosted endpoint drops a request that stays
-    silent for about 340 s, and a plain request is silent until the whole answer is ready. 640 of the 732 Nemotron 3
-    Ultra calls that ended with status 0 since 2026-11-20 ended at 340.0-340.3 s, against 7,077 answered calls of which
+    silent for about 340 s, and a plain request is silent until the whole answer is ready. 643 of the 719 Nemotron 3
+    Ultra calls that ended with status 0 since 2026-11-20 ended at 340.0-340.3 s, against 6,818 answered calls of which
     9 took longer than 340 s (worker-runs ledger/calls.jsonl, 2026-12-22); an outside measurement of the same endpoint
     found a 300 s limit on silence and a stream that ran 1,513 s (NVIDIA developer forum, thread 378789, 2026-07-31).
     A stream that stops before its finish_reason is a failed call, never a short answer. The model's schema has no
