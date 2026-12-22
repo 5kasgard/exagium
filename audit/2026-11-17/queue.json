@@ -68580,7 +68580,7 @@
    "id": "R181",
    "title": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and rever",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "S1-07",
    "generated_at": "2026-12-22T20:10:53Z",
@@ -68624,16 +68624,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51159204118",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51159204118",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 7, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51159204118",
+     "at": "2026-12-22T20:20:51Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "97319a259982aaa4",
-   "work_types_at": "2026-12-22T20:11:09Z",
-   "claimed_by": "worker-51159204118",
-   "claimed_at": "2026-12-22T20:16:02Z",
-   "lease_until": "2026-12-22T22:16:02Z"
+   "work_types_at": "2026-12-22T20:11:09Z"
   }
  ],
  "batches": [
