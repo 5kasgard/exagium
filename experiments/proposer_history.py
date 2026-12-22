@@ -6,10 +6,13 @@ PLAN = ("A coin per proposal (runner/proposals/propose.py --history) shows the t
         "history) and withholds it from the other half (arm control). Measured on the proposals branch, per answered proposal: "
         "the normalised gain, 0 if the program did not run or did not beat the floor, else its accuracy above the floor over "
         "BEST above the floor (BEST: each task's best accuracy on 2026-12-21, before the first toss). The difference history - "
-        "control is taken per task and weighted by the task's share of all answered proposals. Rule: invalid under 500 "
-        "answered proposals in either arm; holds if the difference is at least 2 standard errors above 0; fails otherwise.")
+        "control is taken per task and weighted by the task's share of all answered proposals. Only the first 800 answered "
+        "proposals of each arm count, in the order of their runs, so a later look sees the same numbers. Rule: invalid under "
+        "800 in either arm; holds if the difference is at least 2 standard errors above 0; fails otherwise.")
 BEST = {"adult": 0.8680, "text": 0.4998, "optdigits": 0.9906, "anomaly": 0.9770}   # proposals branch f45668ee
-NEED = 500   # per arm: the difference then has a standard error of 0.023 (SD within a task 0.357 over the 5,655 answered so far)
+# per arm: the difference then has a standard error of 0.018 (SD within a task 0.357 over the 5,655 answered so far), so a true
+# gain of 0.05 (on a mean of 0.43) is found 4 times in 5. About 10 days at the 158 answered a day of 2026-12-05..18
+NEED = 800
 
 
 def git(*a, data=None):
@@ -40,10 +43,11 @@ def run(rs=None):
         rs = records() if rs is None else rs
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch not readable: {e.stderr.decode(errors='replace')[-200:]}"}
-    out = {}
-    for r in rs:
-        if r.get("extract") == "not scored" or r.get("task") not in BEST:
+    out, taken = {}, {"history": 0, "control": 0}
+    for r in sorted(rs, key=lambda r: [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):   # prop-<run>-<k>
+        if r.get("extract") == "not scored" or r.get("task") not in BEST or taken[r["arm"]] >= NEED:
             continue
+        taken[r["arm"]] += 1
         a = out.setdefault(r["task"], {}).setdefault(r["arm"], {"n": 0, "sum": 0.0, "sq": 0.0, "valid": 0, "crashed": 0, "new_best": 0})
         g = gain(r)
         a["n"] += 1; a["sum"] += g; a["sq"] += g * g

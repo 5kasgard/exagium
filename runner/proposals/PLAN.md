@@ -67,7 +67,8 @@ answers for adult were called label-fm, 334 adult programs crashed on one and th
 1,325 beat adult's best accuracy. From now on the record job writes `HISTORY-<task>.md` (`history.py`, counted by script: the
 best so far, the families tried most, the front, the commonest crashes) and `propose.py` tosses a coin per proposal, fixed by
 the run id: "history" sees the text, "control" does not. Same model, same one call. Rule, fixed before the first one
-(`experiments/proposer_history.py`): with at least 500 answered proposals in each arm, the mean normalised gain (0 for an
+(`experiments/proposer_history.py`): over the first 800 answered proposals of each arm, the mean normalised gain (0 for an
 answer that did not run or did not beat the floor, 1 for one as accurate as today's best) must be higher with the text by
-at least 2 standard errors, tasks weighted by their share. Then every proposal gets it; otherwise the text goes, or is changed
-and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).
+at least 2 standard errors, tasks weighted by their share. The count is fixed so that looking twice cannot help; 800 find a
+true gain of 0.05 (the mean so far is 0.43) 4 times in 5, in about 10 days at 158 answers a day. If it holds, every proposal
+gets the text; otherwise the text goes, or is changed and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).

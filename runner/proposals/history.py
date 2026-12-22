@@ -13,17 +13,18 @@ import collections, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   # python3 -I leaves the script folder off sys.path
 import arms  # noqa: E402
-import extract  # noqa: E402
 import judge  # noqa: E402
 
 MAX_CHARS = 3000
+HEAD = re.compile(r"^```[ \t]*(?:hypothesis|text)\b[^\n]*\n(.{0,300})", re.S | re.M | re.I)   # extract.FENCE needs minutes on a long reply with unclosed fences
 NAME = re.compile(r"\blabel-([a-z][a-z0-9_-]*)")
 FRAME = re.compile(r'File "[^"]*train\.py", line \d+, in [^\n]*\n\s+([^\n]+)')
 ERROR = re.compile(r"^((?:\w+\.)*\w*(?:Error|Exception)\b[^\n]*)$", re.M)
 # causes seen often enough to say what to write instead (tasks: None = any): counted on the proposals branch, 2026-12-22
 CAUSES = [
     (re.compile(r"IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes \((\d+),\) \(\1,\d+\)"), None,
-     "W[np.arange(d), X.T] with X of shape (n, d): the two index arrays do not broadcast. Write W[np.arange(d), X], which has shape (n, d, ...)"),
+     "W[np.arange(d), X.T] with X of shape (n, d): the two index arrays do not broadcast. Write W[np.arange(d)[:, None], X.T], which has "
+     "shape (d, n, ...): the d inputs are axis 0, so sum over axis 0"),
     (re.compile(r"OverflowError: Python integer \d+ out of bounds for uint8"), None,
      "records read with np.frombuffer are uint8 and stay uint8, so j * 256 + X[:, j] or h * 31 + b overflows. Convert once: X = X.astype(np.int64)"),
     (re.compile(r"IndexError: index \d+ is out of bounds for axis \d+ with size 65\b"), ("text",),
@@ -31,7 +32,8 @@ CAUSES = [
     (re.compile(r"struct\.error: pack expected"), None,
      "the format string of struct.pack names another number of fields than it is given"),
     (re.compile(r"infer exited 3$", re.M), None,
-     "infer.c refused the weights file (exit 3): train.py wrote another size or header than infer.c expects"),
+     "infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it "
+     "expects: check that train.py writes exactly what infer.c reads"),
 ]
 
 
@@ -43,8 +45,14 @@ def line(s, n=110):
 
 def family(reply):
     """The family name a proposal gives itself (label-fm8 -> fm), or "unnamed"."""
-    m = NAME.search(extract.blocks(reply).get("hypothesis", "")[:300])
+    m = HEAD.search(reply)
+    m = m and NAME.search(m.group(1).split("\n```")[0])
     return line(re.sub(r"[-_]?\d+[a-z]?(?=[-_]|$)", "", m.group(1)).strip("-_") or "unnamed", 30) if m else "unnamed"
+
+
+def same(name):
+    """embed-mlp, embedding-mlp, emb-mlp and embmlp are one family (422 of 1,679 answers for text): the key they share."""
+    return re.sub(r"[-_]", "", re.sub(r"embeddings?|embed", "emb", name))
 
 
 def cause(task, log):
@@ -67,7 +75,7 @@ def load(d):
         p = os.path.join(d, r["name"])
         read = lambda f: open(os.path.join(p, f), errors="replace").read(200_000) if os.path.isfile(os.path.join(p, f)) else ""
         r = dict(r, family=family(read("reply.md")))
-        if r.get("extracted") and not r.get("valid") and r.get("mean") is None:
+        if r.get("extracted") and not r.get("valid") and r.get("mean") is None:   # it never ran to a score
             r["cause"] = cause(r["task"], read("reproduce.txt") + "\n" + read("dev.txt"))
         out[r["task"]].append(r)
     return out
@@ -84,30 +92,32 @@ def text(arm, rs):
         since = len(rs) - 1 - rs.index(next(r for r in rs if r.get("valid") and r["mean"] >= best["mean"]))
         out.append(f"Best accuracy so far: {best['mean']:.4f} at {best.get(judge.COST) or best['ir_per_item']:.0f} instructions per item ({best['family']}). "
                    f"None of the {since} answers after it did better.")
-    n, ok, top = collections.Counter(), collections.Counter(), {}
+    n, ok, top, names = collections.Counter(), collections.Counter(), {}, collections.defaultdict(collections.Counter)
     for r in rs:
-        n[r["family"]] += 1
+        f = same(r["family"])
+        n[f] += 1
+        names[f][r["family"]] += 1
         if r.get("valid"):
-            ok[r["family"]] += 1
-            top[r["family"]] = max(top.get(r["family"], 0), r["mean"])
+            ok[f] += 1
+            top[f] = max(top.get(f, 0), r["mean"])
     out.append("Families tried most (answers, share that ran and beat the floor, best accuracy):")
-    out += [f"- {f}: {k}, {ok[f] / k:.0%}, " + (f"{top[f]:.4f}" if f in top else "none valid") for f, k in n.most_common(9) if f != "unnamed"][:8]
-    out.append(f"{len(n)} names in all. Another variation of a family tried this often is unlikely to add anything.")
+    out += [f"- {names[f].most_common(1)[0][0]}: {k}, {ok[f] / k:.0%}, " + (f"{top[f]:.4f}" if f in top else "none valid")
+            for f, k in n.most_common(9) if f != "unnamed"][:8]
+    out.append(f"{len(n)} families in all.")
     names = judge.fronts(rs)[0]
     front = [r for r in valid if r["name"] in names]
     if front:
-        out.append("The accuracy-cost front now (nothing tried is as accurate and cheaper): "
+        out.append("The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): "
                    + "; ".join(f"{r['mean']:.4f} at {r[judge.COST]:.0f} ({r['family']})" for r in sorted(front, key=lambda r: -r["mean"])[:8]) + ".")
-    c, ex = collections.Counter(), {}
-    for r in rs:
-        say, code = r.get("cause") or (None, None)
+    c, ex, crashed = collections.Counter(), {}, [r["cause"] for r in rs if r.get("cause")]
+    for say, code in crashed:
         if say:
             c[say] += 1
             ex.setdefault(say, code)
     if c:
-        out.append(f"{sum(c.values())} programs crashed before they could be scored. The commonest causes:")
+        out.append(f"{len(crashed)} programs stopped before they could be scored. The commonest causes:")
         out += [f"- {k} times: {say}" + (f" (for example: {ex[say]})" if ex[say] else "") for say, k in c.most_common(5)]
-    out.append("Your proposal adds something only if it is more accurate than the best above, or close to a front entry at fewer instructions.")
+    out.append("The goal and the rules above are unchanged. This record is here so that you can avoid what failed and build on what worked.")
     return "\n".join(out)[:MAX_CHARS] + "\n"
 
 

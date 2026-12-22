@@ -100,7 +100,7 @@ jobs:
           # what earlier proposals found (runner/proposals/history.py, written by the record job): text for the prompt, never run.
           # Without it (a failed fetch) the batch runs as before, in arm "baseline"
           mkdir -p hist; for t in $(python3 -I runner/proposals/arms.py tasks); do
-            curl -fsS --retry 3 --max-time 30 -o "hist/HISTORY-$t.md" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || echo "no history for $t"
+            curl -fsS --retry 3 --max-time 30 -o "hist/HISTORY-$t.md" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || { rm -f "hist/HISTORY-$t.md"; echo "no history for $t"; }   # a transfer cut short leaves half a file
           done
           set -- "$@" --history hist
           if [ "$DRY" = 1 ]; then python3 -I runner/proposals/propose.py "$@" --dry

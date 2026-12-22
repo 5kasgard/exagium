@@ -1996,15 +1996,49 @@ class ProposerHistory(unittest.TestCase):
         import proposer_history as P
         self.assertEqual(P.gain({"valid": False, "mean": 0.9}), 0.0)
         self.assertAlmostEqual(P.gain({"valid": True, "task": "adult", "mean": 0.8680, "over_floor": 0.1}), 1.0)
-        def rs(good, n=600):   # the control arm gains 0.5 in half of its proposals, the history arm in `good` of 10
-            one = lambda arm, ok, t: {"arm": arm, "task": t, "extracted": True, "extract": "extracted", "valid": ok, **({"mean": P.BEST[t] - 0.05, "over_floor": 0.05} if ok else {})}
-            return [one(a, k % 10 < (good if a == "history" else 5), "adult" if k % 2 else "text") for a in ("history", "control") for k in range(n)]
+        # fixed before the first toss (runner/proposals/PLAN.md, 2026-12-22): a change here is another test
+        self.assertEqual((P.NEED, P.BEST), (800, {"adult": 0.8680, "text": 0.4998, "optdigits": 0.9906, "anomaly": 0.9770}))
+        def one(arm, ok, t, k=0):
+            return {"name": f"prop-{k}-0", "arm": arm, "task": t, "extracted": True, "extract": "extracted", "valid": ok, **({"mean": P.BEST[t] - 0.05, "over_floor": 0.05} if ok else {})}
+        def rs(good, n=800, first=0):   # the control arm gains 0.5 in half of its proposals, the history arm in `good` of 10
+            return [one(a, k % 10 < (good if a == "history" else 5), "adult" if k % 20 < 10 else "text", first + k) for a in ("history", "control") for k in range(n)]
         self.assertEqual(P.rule(P.run(rs(7)))["verdict"], "holds")
         self.assertEqual(P.rule(P.run(rs(5)))["verdict"], "fails")
         self.assertEqual(P.rule(P.run(rs(3)))["verdict"], "fails")
-        self.assertEqual(P.rule(P.run(rs(9, 499)))["verdict"], "invalid")
+        self.assertEqual(P.rule(P.run(rs(9, 799)))["verdict"], "invalid")
+        self.assertEqual(P.rule(P.run([r for r in rs(9, 2000) if r["arm"] == "history"] + [r for r in rs(9, 799) if r["arm"] == "control"]))["verdict"], "invalid")   # both arms
+        # a later look sees the same proposals: the first 800 of each arm by run number, whatever came after
+        first = P.rule(P.run(rs(5)))
+        self.assertEqual(P.rule(P.run(rs(10, 3000, first=800) + rs(5))), first)
+        self.assertEqual(P.rule(P.run([dict(r, name="prop-1000-0") for r in rs(10)] + [dict(r, name=f"prop-{999 - i % 800}-0") for i, r in enumerate(rs(5))])), first)   # by number, not as text
+        # 2 standard errors of 0.025: 38 more hits of 800 (each a gain of 1) are 0.0475
+        def flat(extra):
+            return [dict(one(a, k < 400 + (extra if a == "history" else 0), "adult", k), over_floor=0.1, mean=P.BEST["adult"]) for a in ("history", "control") for k in range(800)]
+        self.assertEqual([P.rule(P.run(flat(x)))["verdict"] for x in (26, 38, 42)], ["fails", "fails", "holds"])
+        self.assertIn("gain +0.075 (SE 0.025)", P.rule(P.run(flat(60)))["why"])
+        # tasks count by their share: a gain on 40 proposals of one task does not outweigh a loss on 760 of the other
+        def two(small, big):
+            return [one(a, k % 10 < (5 if a == "control" else small if k < 40 else big), "text" if k < 40 else "adult", k) for a in ("history", "control") for k in range(800)]
+        self.assertEqual(P.rule(P.run(two(10, 4)))["verdict"], "fails")
+        self.assertIn("gain -0.0", P.rule(P.run(two(10, 4)))["why"])
         self.assertEqual(P.rule(P.run([dict(r, extract="not scored") for r in rs(9)]))["verdict"], "invalid")   # no reply: not answered
         self.assertIn("valid 0.70 against 0.50", P.rule(P.run(rs(7)))["why"])
+
+    def test_it_reads_both_arms_from_the_branch(self):
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            for k, arm in enumerate(("history", "control", "packet", None)):
+                os.makedirs(os.path.join(d, "proposals", f"prop-1-{k}"))
+                with open(os.path.join(d, "proposals", f"prop-1-{k}", "result.json"), "w") as f:
+                    json.dump(dict({"name": f"prop-1-{k}", "task": "adult"}, **({"arm": arm} if arm else {})), f, indent=1)
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual([r["arm"] for r in P.records("proposals")], ["history", "control"])
+                self.assertIn("not readable", P.rule(P.run())["why"])   # no such ref: said, not a crash
 
 
 if __name__ == "__main__":
