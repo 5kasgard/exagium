@@ -68083,6 +68083,77 @@
    },
    "work_types_key": "00cac33f1498fb78",
    "work_types_at": "2026-12-21T07:20:01Z"
+  },
+  {
+   "id": "K395",
+   "title": "Implement rule(r) in experiments/proposer_stall.py with one synthetic test per verdict",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-22T17:35:55Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Replace the stub rule(r) so it takes the output of blocks(results, size=500). Use the last two blocks as the last 1,000 proposals and all earlier blocks as the earlier period. Return invalid with a 'fewer than 3,000 proposals' reason when the total n is under 3,000. 'chance' holds when the one-sided binomial P(X <= last-1,000 hits) under the earlier hit rate is >= 0.05; compute it in log space so n=1,000 does not underflow. 'validity' holds when the last-1,000 valid share is <= 0.75 x the earlier valid share. Return holds when exactly one of the two holds, otherwise fails. Each return is {\"verdict\": ..., \"why\": ...}. Keep the change under 80 lines. Add to test_experiments.py one synthetic block list per verdict (invalid, chance-only holds, validity-only holds, both hold giving fails, neither holds giving fails) and assert the verdict on each. Leave run() unchanged.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K396",
+   "title": "Implement run() in experiments/proposer_stall.py: load the scored records and return the rule's input and verdict",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K260",
+   "generated_at": "2026-12-22T17:35:55Z",
+   "code": {
+    "files": [
+     "experiments/proposer_stall.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/proposals/judge.py",
+     "runner/proposals/arms.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/proposer_stall.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Implement run(results) so that when results is None it loads the scored per-proposal records {valid: bool, hit: bool} in run order from the proposals branch's scored-records JSON (use the path judge.py writes). If that file is absent, return {\"verdict\": \"invalid\", \"why\": \"no scored records\", \"n\": 0} with no network or secrets. Otherwise return a JSON-able dict with the blocks(results, size=500) output, n, and the rule(blocks) result. Add one test in test_experiments.py with a known-answer fixture: a fixed list of 3,000 records (valid and hit patterns chosen so the expected verdict is 'holds' from chance only) passed directly to run(results), asserting the exact block counts and the verdict string. Keep the change under 80 lines.",
+   "refs": [
+    "queue K260",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
