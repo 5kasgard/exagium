@@ -68088,7 +68088,7 @@
    "id": "K395",
    "title": "Implement rule(r) in experiments/proposer_stall.py with one synthetic test per verdict",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-22T17:35:55Z",
@@ -68167,16 +68167,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/711",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51126900970",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51126900970",
+     "at": "2026-12-22T18:01:57Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "c258dacc42707b50",
-   "work_types_at": "2026-12-22T17:36:10Z",
-   "claimed_by": "worker-51126900970",
-   "claimed_at": "2026-12-22T17:48:19Z",
-   "lease_until": "2026-12-22T19:48:19Z"
+   "work_types_at": "2026-12-22T17:36:10Z"
   },
   {
    "id": "K396",
