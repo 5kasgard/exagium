@@ -31,3 +31,17 @@ Let x be the refusals with today's prompt and y those with the facts.
 
 It replaces the rest of K191's test: K191 adds one general sentence on imports, this gives the import in question. K191 stood at
 95 of 174 answers; of its three finished cases of group a, today's prompt refused one again.
+
+## The tier, by proxy (fixed 2026-12-23, before any answer was read)
+The tier's model is Claude Haiku 5.5 on paid credit, so it is not asked here. Four separate Claude Haiku agents of the author's own
+session judge 45 recorded PRs instead: two get the tier's text (`tier.CODE_PROMPT`), two the same with `tier.pr_facts` above the
+diff. Each reads 22 or 23 cases in one sitting and is told to judge each alone. Groups, by the author's reading of the 48
+refusals from 12 to 22 December:
+- **a** (15): a ground of the refusal was that a test would fail or had not been run, or that a name was not shown to exist or to be imported, where the
+  tests had passed and the name exists.
+- **b** (16): refused for a fault of the change itself.
+- **c** (14, seed 100): merged since 8 December.
+
+Rule: the facts go to the tier if approvals in a rise by at least 4, approvals in b rise by at most 2, and refusals in c rise by at most
+1. Otherwise `pr_facts` leaves `tier.py`. Limits: many cases in one sitting is not how the tier asks, and the author chose the
+groups; the comparison is between two arms that share both faults.
