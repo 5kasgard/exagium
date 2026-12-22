@@ -65,6 +65,18 @@ class Contract(unittest.TestCase):
         self.assertTrue(v["why"])
         self.assertNotIn("\n", v["why"])
 
+    def test_proposer_stall_run_and_rule_holds(self):
+        # 3000 records: all valid, 10% hit rate uniformly distributed
+        records = [{"valid": True, "hit": (i % 10 == 0)} for i in range(3000)]
+        res = proposer_stall.run(records)
+        self.assertEqual(res["n"], 3000)
+        self.assertEqual(len(res["blocks"]), 6)
+        for b in res["blocks"]:
+            self.assertEqual(b["n"], 500)
+            self.assertEqual(b["valid"], 500)
+            self.assertEqual(b["hits"], 50)
+        self.assertEqual(res["rule"]["verdict"], "holds")
+
     def test_minif2f_task_checker_guards(self):
         import importlib.util
         d = os.path.join(os.path.dirname(HERE), "tasks", "minif2f")
