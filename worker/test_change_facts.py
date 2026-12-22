@@ -178,6 +178,7 @@ class FactLook(unittest.TestCase):
                      "import test_experiments\nimport json, numpy\n"):
             self.assertEqual(self.experiment(head), [], head)
         self.assertIn("`import judge`", self.experiment(f"import os, sys\nimport judge\nsys.path.insert(0, os.path.join({up}, 'runner/proposals'))\n")[0])   # too late
+        self.assertIn("`import judge`", self.experiment("import sys\nif __name__ == '__main__':\n    sys.path.insert(0, 'runner/proposals')\nimport judge\n")[0])   # not when it is imported
         self.assertIn("`import judge`", self.experiment(f"import os, sys\nsys.path.insert(0, os.path.join({up}, 'worker'))\nimport judge\n")[0])   # another folder
 
     def test_what_the_text_does_not_settle_is_not_called_a_failure(self):
@@ -187,11 +188,11 @@ class FactLook(unittest.TestCase):
                      "from sys import path\npath.insert(0, 'runner/proposals')\nimport judge\n", "import sys as s\np = s.path\np.insert(0, 'runner/proposals')\nimport judge\n",
                      "import runpy\nrunpy.run_path('x.py')\nimport judge\n", "import sys, types\nsys.modules['judge'] = types.ModuleType('judge')\nimport judge\n",
                      "import sys\n\n\ndef add():\n    sys.path.insert(0, 'runner/proposals')\n\n\nadd()\nimport judge\n", "import run_one\nJ = run_one.load('judge')\nimport judge\n",
-                     "import os\nos.chdir('runner/proposals')\nimport judge\n", "try:\n    import judge\nexcept ImportError:\n    judge = None\n",
+                     "import os\nos.chdir('runner/proposals')\nimport judge\n", "exec(open('paths.py').read())\nimport judge\n", "import broken\nimport judge\n", "try:\n    import judge\nexcept ImportError:\n    judge = None\n",
                      "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import judge\n", "import contextlib\nwith contextlib.suppress(ImportError):\n    import judge\n",
                      "import shutil, unittest\nif not shutil.which('lean'):\n    raise unittest.SkipTest('no lean')\nimport judge\n", "def later():\n    import judge\n    return judge\n",
                      "if __name__ == '__main__':\n    import judge\n"):
-            self.assertEqual(self.experiment(head), [], head)
+            self.assertEqual(self.experiment(head, tree=dict(TREE, **{"experiments/broken.py": "def x(:\n"})), [], head)
 
     def test_the_contract_of_an_experiment(self):
         """31 of the 142 recorded drafts lacked PLAN, run or rule, all before the coder was told of them (#627, 2026-12-19)."""
@@ -208,7 +209,8 @@ class FactLook(unittest.TestCase):
         p = self.look({"experiments/test_experiments.py": old.replace("sys.path.insert(0, HERE)\n", "sys.path.insert(0, HERE)\nimport judge\n")}, test="experiments/test_experiments.py")[0]
         self.assertIn("experiments/test_experiments.py: python3 -m unittest cannot load it. sys.path holds only the repository's root there", p[0])
         inner = "\n    def test_b(self):\n        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'runner/proposals'))\n        import judge\n\n    def test_c(self):\n        import judge\n"
-        self.assertEqual(self.look(self.add("experiments/test_experiments.py", inner), test="experiments/test_experiments.py")[0], [])
+        p, f = self.look(self.add("experiments/test_experiments.py", inner), test="experiments/test_experiments.py")
+        self.assertEqual((p, [x for x in f if "judge -> runner/proposals/judge.py" in x]), ([], f[:1]))   # the import works, and a judge is told why
 
     def test_a_module_nobody_has(self):
         """K314 run 49980135545: aim_scores was another item's file, not there yet. numpy is imported by a file of the repository."""
@@ -219,7 +221,7 @@ class FactLook(unittest.TestCase):
         self.assertEqual(self.look({"worker/x.py": "import modal\nimport minisweagent.run\nimport sigstore\n"}, tree=tree)[0], [])   # modal.yml, 7443f8bdd
         self.assertEqual(self.look(self.add("worker/test_worker.py", body % "json"))[0], [])
         for soft in ("        try:\n            import lief\n        except ImportError:\n            lief = None\n", "        with self.assertRaises(ImportError):\n            import lief\n",
-                     "        import importlib.util\n        if importlib.util.find_spec('lief'):\n            import lief\n", "        self.skipTest('no lief here')\n        import lief\n",
+                     "        import importlib.util\n        if importlib.util.find_spec('lief'):\n            import lief\n", "        if sys.platform == 'win32':\n            import lief\n", "        self.skipTest('no lief here')\n        import lief\n",
                      "        import types\n        sys.modules['lief'] = types.ModuleType('lief')\n        import lief\n",
                      "        d = os.getcwd()\n        open(os.path.join(d, 'lief.py'), 'w').close()\n        sys.path.insert(0, d)\n        import lief\n"):
             self.assertEqual(self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n" + soft))[0], [], soft)
@@ -228,6 +230,11 @@ class FactLook(unittest.TestCase):
         tree = dict(TREE, **{"worker/test_worker.py": TREE["worker/test_worker.py"] + "\n    def test_old(self):\n        import judge\n        import pr_sync\n        pr_sync.nope()\n"})
         new = {"worker/test_worker.py": tree["worker/test_worker.py"].replace("import os, sys, unittest", "import os, sys, unittest\nX = 1")}
         self.assertEqual(self.look(new, tree=tree)[0], [])
+        top = TREE["experiments/test_experiments.py"].replace("\n\n\nclass", "\nimport judge\n\n\nclass")
+        tree = dict(TREE, **{"experiments/test_experiments.py": top, "experiments/reach.py": "import judge\n" + EXPERIMENT})
+        for p in ("experiments/test_experiments.py", "experiments/reach.py"):   # neither could be loaded before
+            self.assertEqual(self.look({p: tree[p] + "\n\nX = 1\n"}, tree=tree, test="experiments/test_experiments.py")[0], [], p)
+            self.assertEqual(len(self.look({p: tree[p] + "\n\nimport shadow_sched\n"}, tree=tree, test="experiments/test_experiments.py")[0]), 1, p)
 
     def test_a_path_out_of_the_repository(self):
         """K396 run 51130592591: one dirname too many; the tests passed because they never read the file."""

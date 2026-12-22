@@ -11,8 +11,8 @@ problems  certain defects: a name that only another function binds, a name its r
           repository. They go into the coder's repair round like the other script checks, so a wrong one costs a good draft:
           what the text does not settle is not reported. Replayed on the 599 recorded drafts, each on the commit it was written
           for: 78 of the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 8 of the 78.
-          Against real imports of the same drafts: every import and contract failure named, no working file called broken. On
-          the 497 commits of main that change Python: 3, of which one crashed when it ran (K201), one imported what its own
+          Against real imports of the same drafts: all 25 that failed named, and none of the 679 files that load called broken.
+          On the 497 commits of main that change Python: 3, of which one crashed when it ran (K201), one imported what its own
           workflow installs, one is run from its own folder. Script and table: audit/notes/2026-12-22/change_facts_replay.py.
 facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the names the change uses are defined, what a module
           named in the item offers, keys that nothing in the repository holds, imported modules that are scripts. Kept on
@@ -685,7 +685,7 @@ def look(repo_dir, files, new, item=None):
                 t = repo.tree(mod)
                 scripts[mod] = script_lines(t) if t else []
         problems += [f"{path}:{ln}: `import {mod}` finds nothing: no file of the repository has that name, it is not in the standard library, and no other file imports it"
-                     for mod, ln in nowhere_to_find(repo, tree, known, texts).items() if ln in lines]
+                     for mod, ln in nowhere_to_find(repo, tree, known, texts).items()]
         if "__file__" in src:
             problems += [f"{path}:{ln}: this path is {p!r} seen from the repository's root, so outside it; {inside} is in it"
                          for ln, p, inside in outside(tree, path, repo) if ln in lines]
