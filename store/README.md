@@ -12,6 +12,11 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   tags, OpenML's task types, with source URL and hash of what was fetched).
 - **Status is derived, not set:** seeded (outside list only), stubbed (exists, never scored), evaluated (scored).
 - **Debt is counted, not hidden:** every record not ingested is a row in `skipped` with its reason.
+- **A failure is a result, not debt:** `outcome` has a row for every proposal: valid, not valid with the reason (the error
+  that crashed it, what `infer` exited with, or that it ran below the floor), not scored, or no reply from the provider.
+  `query.outcomes` counts them per task. Until 2026-12-22 all of it was "proposal not valid" in `skipped`: 5,093 of 7,073
+  rows, more than half of them calls the provider had never answered. What is left there of the proposals (P44): 1,707
+  scored before per-item scores were kept (2026-12-02), which no ingestion can recover, and 200 waiting for a rescore.
 - **First test (P11):** one query answers "which part wins on which items of which task, at what cost". It does;
   first reading in the README's Progress table (2026-12-02). Any-part-right is a ceiling, not a result.
 - **Ledger (P11 layer 2):** `ledger/entries/*.json` become `ledger_entries` (plans, verdicts, orphans); a verdict's

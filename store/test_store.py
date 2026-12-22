@@ -65,6 +65,21 @@ class Store(unittest.TestCase):
         write(r, "proposals/prop-1-2/result.json", {"task": "optdigits", "extract": "not scored", "valid": False})
         write(r, "proposals/prop-1-3/result.json", {"task": "optdigits", "valid": True, "mean": 0.5, "se": 0.1})
         write(r, "proposals/prop-1-3/peritem.json", {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})
+        # what a failed proposal's record looks like, one of each kind on the branch (counts to 2026-12-21 in store/README.md)
+        crash = "FAILED: prop-2-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File \"/w/train.py\", line 3, in <module>\nIndexError: shape mismatch\n"
+        for k, (rec, files) in enumerate([
+                ({"extracted": True, "extract": "extracted", "failed_why": "FAILED: prop-2-0 on adult: train.py exited 1:"}, {"reproduce.txt": crash}),
+                ({"extracted": True, "extract": "extracted", "failed_why": "FAILED: prop-2-1: infer exited 3"}, {"reproduce.txt": "FAILED: prop-2-1: infer exited 3\n"}),
+                ({"extracted": True, "extract": "extracted", "mean": 0.7}, {}),
+                ({"extracted": False, "extract": "not extracted: missing block(s): c"}, {"reply.md": "I would rather not.\n"}),
+                ({"extracted": False, "extract": "not extracted: missing block(s): hypothesis, python, c"},
+                 {"reply.md": "(no reply: status 400: {\"detail\": \"DEGRADED function cannot be invoked\"})"}),
+                ({"extracted": False, "extract": "not scored"}, {"reply.md": "(no reply: status 0: TimeoutError)"}),
+                ({"extracted": True, "extract": "extracted"}, {"reproduce.txt": "FAILED: prop-2-6 on adult: train.py exited 1:\nTraceback:\nzlib.error: bad\nValueError: x\n"}),
+                ({"extracted": True, "extract": "extracted"}, {})]):
+            write(r, f"proposals/prop-2-{k}/result.json", {"name": f"prop-2-{k}", "task": "adult", "valid": False, **rec})
+            for f, t in files.items():
+                write(r, f"proposals/prop-2-{k}/{f}", t)
         git(r, "add", "-A"); git(r, "commit", "-qm", "proposals"); git(r, "checkout", "-q", "main")
         cls.db = build.build(r, os.path.join(r, "forge.db"))
 
@@ -117,10 +132,29 @@ class Store(unittest.TestCase):
 
     def test_debt_is_counted_not_hidden(self):
         d = query.debt(self.db)
-        self.assertEqual(d["no per-candidate results"], 1)
-        self.assertEqual(d["proposal not valid"], 1)
-        self.assertEqual(d["no per-item scores"], 1)
-        self.assertEqual(d["proposal not scored"], 1)
+        # a proposal that failed is a result with a reason (outcome table), not a gap; until 2026-12-22 it was counted here, and
+        # so was every call the provider had not answered
+        self.assertEqual({k: d.get(k) for k in ("no per-candidate results", "proposal not valid", "no per-item scores", "proposal not scored")},
+                         {"no per-candidate results": 1, "proposal not valid": None, "no per-item scores": 1, "proposal not scored": 1})
+
+    def test_every_proposal_has_an_outcome_and_a_failed_one_its_reason(self):
+        got = {p: (t, res, why) for p, t, res, why in self.db.execute("select part, task, result, reason from outcome")}
+        self.assertEqual(len(got), 12)
+        self.assertEqual({k: v[1:] for k, v in got.items() if k.startswith("part:prop-2")}, {
+            "part:prop-2-0": ("not valid", "train.py crashed: IndexError"),
+            "part:prop-2-1": ("not valid", "infer exited 3"),
+            "part:prop-2-2": ("not valid", "ran, but not above the floor by 3 standard errors"),
+            "part:prop-2-3": ("not valid", "not extracted: missing block(s): c"),
+            "part:prop-2-4": ("no reply", "no model reply: status 400: {\"detail\": \"DEGRADED function cannot be invoked\"})"),
+            "part:prop-2-5": ("no reply", "no model reply: status 0: TimeoutError)"),
+            "part:prop-2-6": ("not valid", "train.py crashed: ValueError"),   # a record from before failed_why was kept: read from its log
+            "part:prop-2-7": ("not valid", "no reason recorded")})
+        self.assertEqual((got["part:prop-1-0"][1:], got["part:prop-1-2"][1:]), (("valid", None), ("not scored", "the scoring job failed")))
+        parts = {i for i, in self.db.execute("select id from node where id like 'part:prop-2-%'")}
+        self.assertEqual(sorted(parts), [f"part:prop-2-{k}" for k in (0, 1, 2, 3, 6, 7)])   # nobody proposed anything in 4 and 5
+        o = query.outcomes(self.db)["task:adult"]
+        self.assertEqual(o["results"], {"not valid": 6, "no reply": 2})
+        self.assertEqual(o["not_valid_because"]["train.py crashed: IndexError"], 1)
 
     def test_coverage(self):
         c = query.coverage(self.db)
