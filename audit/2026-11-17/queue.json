@@ -68133,7 +68133,7 @@
    "id": "K396",
    "title": "Implement run() in experiments/proposer_stall.py: load the scored records and return the rule's input and verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-22T17:35:55Z",
@@ -68163,7 +68163,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-22T17:36:00Z",
+     "worker": "generator-run51124480583",
+     "result": "decision model p=0.820; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
