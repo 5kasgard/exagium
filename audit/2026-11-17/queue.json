@@ -68660,7 +68660,7 @@
    "id": "R181",
    "title": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and rever",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "S1-07",
    "generated_at": "2026-12-22T20:10:53Z",
@@ -68751,6 +68751,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-22T23:02:10Z",
+     "worker": "tier-claude-haiku-5-5-run51192792762",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which open-weight coding models report SWE-bench Verified pass rates in published evaluation tables that also include Claude Haiku?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
