@@ -78,7 +78,7 @@ def unbound(src):
     for t in tables:
         for s in t.get_symbols():
             k = s.get_name()
-            if s.is_referenced() and (s.is_global() or t is top) and k in elsewhere - bound:
+            if s.is_referenced() and s.is_global() and k in elsewhere - bound:
                 near = [n.lineno for n in (in_scope(tree) if t is top else ast.walk(tree))
                         if isinstance(n, ast.Name) and n.id == k and isinstance(n.ctx, ast.Load) and n.lineno >= t.get_lineno()]
                 out[k] = min(near + [out.get(k, 10 ** 9)])

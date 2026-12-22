@@ -91,6 +91,8 @@ class FactLook(unittest.TestCase):
         p, f = self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n        import shadow_sched as S\n        self.assertEqual(S.due_times('* * * * *', 1), [])\n"))
         self.assertEqual(p, [])
         self.assertIn("worker/shadow_sched.py:1 def due_times(cron, start, end=None)", f)
+        std = {"worker/x.py": "import pr_sync as S\n\n\ndef f():\n    import json as S\n    return S.dumps(1)\n\n\ndef g(S):\n    return S.anything\n\n\ndef h():\n    S = 1\n    return S.real\n"}
+        self.assertEqual(self.look(std)[0], [])   # an import, a parameter or a variable of the function hides the module
 
     def test_what_a_module_has_without_a_def(self):
         p, _ = self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n        import pr_sync\n        self.assertEqual(pr_sync.WATCHED, pr_sync.LATE)\n        pr_sync.OTHER = 3\n"))
@@ -133,7 +135,7 @@ class FactLook(unittest.TestCase):
         self.assertEqual(self.look(self.add("worker/test_worker.py", soft))[0], [])
 
     def test_what_failed_before_the_change_is_not_its_fault(self):
-        tree = dict(TREE, **{"worker/test_worker.py": TREE["worker/test_worker.py"] + "\n    def test_old(self):\n        import gone\n        import pr_sync\n        pr_sync.nope()\n"})
+        tree = dict(TREE, **{"worker/test_worker.py": TREE["worker/test_worker.py"] + "\n    def test_old(self):\n        import judge\n        import pr_sync\n        pr_sync.nope()\n"})
         new = {"worker/test_worker.py": tree["worker/test_worker.py"].replace("import os, sys, unittest", "import os, sys, unittest\nX = 1")}
         self.assertEqual(self.look(new, tree=tree)[0], [])
 
