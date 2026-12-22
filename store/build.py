@@ -64,7 +64,7 @@ create table measure(run text, part text, task text, split text, n int, mean rea
                      ir_per_item real, ns_per_item real, lane text, file text);
 create table item(run text, part text, task text, split text, idx int, score real);
 create table skipped(path text, reason text);
-create table outcome(part text primary key, task text, result text, reason text, file text);
+create table outcome(part text primary key, task text, result text, reason text, mean real, se real, ir_per_item real, file text);
 create table ledger_entries(seq int primary key, kind text, written_at text, by text, plan_seq int, outcome text,
                             verdict_due text, claim text, file text);
 create table forecasts(plan_seq int, text text, value real, predicted_outcome int, verdict_seq int,
@@ -214,7 +214,10 @@ def ingest_proposals(db, repo, ref):
     for name, r in recs.items():
         path = f"{ref}:proposals/{name}/result.json"
         result, reason = proposal_outcome(r, logs.get(name, ""))
-        db.execute("insert into outcome values (?,?,?,?,?)", ("part:" + name, "task:" + r["task"] if r.get("task") else None, result, reason, path))
+        # with its scores where it has any: a proposal measured below the floor is no part to compose with (so no measure row),
+        # but its numbers are a result
+        db.execute("insert into outcome values (?,?,?,?,?,?,?,?)", ("part:" + name, "task:" + r["task"] if r.get("task") else None, result, reason,
+                                                                    r.get("mean"), r.get("se"), r.get("ir_per_item"), path))
         if result == "no reply":   # nobody proposed anything: neither a part nor a result
             continue
         node(db, "part:" + name, "part", kind_of(name), LANE, path)

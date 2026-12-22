@@ -150,6 +150,8 @@ class Store(unittest.TestCase):
             "part:prop-2-6": ("not valid", "train.py crashed: ValueError"),   # a record from before failed_why was kept: read from its log
             "part:prop-2-7": ("not valid", "no reason recorded")})
         self.assertEqual((got["part:prop-1-0"][1:], got["part:prop-1-2"][1:]), (("valid", None), ("not scored", "the scoring job failed")))
+        self.assertEqual(self.db.execute("select part, mean from outcome where result = 'not valid' and mean is not null").fetchall(), [("part:prop-2-2", 0.7)])
+        self.assertEqual(self.db.execute("select count(*) from measure where part = 'part:prop-2-2'").fetchone(), (0,))   # measured below the floor
         parts = {i for i, in self.db.execute("select id from node where id like 'part:prop-2-%'")}
         self.assertEqual(sorted(parts), [f"part:prop-2-{k}" for k in (0, 1, 2, 3, 6, 7)])   # nobody proposed anything in 4 and 5
         o = query.outcomes(self.db)["task:adult"]
