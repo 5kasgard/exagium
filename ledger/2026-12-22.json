@@ -338,7 +338,8 @@
    "worker-51159204118": "311f0d05ee1d68a8e23888c758bef3651b46e5eabc5ba90ccb64338cabea16b4",
    "worker-51160406715": "c8c0b86d7aeb8a6802f836335e484f481ffb680b2e93d05244c0fd1fc9accfb9",
    "worker-51162920461": "fe92a9284313668bc1abd4029e3c0c4398070478d762fd9b22eab4567626e8d7",
-   "worker-51174901425": "8e60a749412f852d28ce958f70c69eeddeac7d515d073383cd069de753946718"
+   "worker-51174901425": "8e60a749412f852d28ce958f70c69eeddeac7d515d073383cd069de753946718",
+   "worker-51174906172": "ea55e00aa57a1d4b00dda5bda508eacda098b418f0935304dd26c313ea73cebb"
   }
  },
  "anthropic": {
@@ -502,12 +503,8 @@
   "calls": 1,
   "neurons": 132.43588256835938,
   "neurons_reserved": 2400,
-  "pending": {
-   "worker-51174906172": 600
-  },
-  "pending_calls": {
-   "worker-51174906172": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 4,
   "runs": [
    "worker-51159204118",
@@ -545,16 +542,15 @@
  "nvidia": {
   "by_dept": {
    "worker": {
-    "calls": 13,
+    "calls": 14,
     "neurons": 0.0
    }
   },
-  "calls": 13,
+  "calls": 14,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51174409650": 2,
-   "worker-51174906172": 1
+   "worker-51174409650": 2
   },
   "reserved": 18,
   "runs": [
@@ -570,7 +566,7 @@
    "worker-51174901425",
    "worker-51174906172"
   ],
-  "tokens": 244032
+  "tokens": 245251
  },
  "openrouter": {
   "by_dept": {
@@ -587,16 +583,14 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 14,
+    "calls": 18,
     "neurons": 0.0
    }
   },
-  "calls": 30,
+  "calls": 34,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51174906172": 4
-  },
+  "pending_calls": {},
   "reserved": 970,
   "runs": [
    "gen-50931892918",
@@ -935,12 +929,10 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51174409650": 3,
-   "worker-51174906172": 3
+   "worker-51174409650": 3
   },
   "pending_usd": {
-   "worker-51174409650": 0.051,
-   "worker-51174906172": 0.051
+   "worker-51174409650": 0.051
   },
   "reserved": 33,
   "runs": [
