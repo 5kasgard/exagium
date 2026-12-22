@@ -261,6 +261,33 @@ def static_problems(files, new):
     return out
 
 
+def look(files, new, item):
+    """(problems, facts) of a change from a look into this checkout (change_facts.py); a fault in that script costs no draft."""
+    try:
+        import change_facts
+        return change_facts.look(os.path.dirname(HERE), files, new, item)
+    except Exception as e:
+        print(f"change_facts failed: {type(e).__name__}: {e}", file=sys.stderr)
+        return [], None   # None: nothing was looked up, so a judge is told nothing
+
+
+FACTS = """ESTABLISHED BY SCRIPT, from the repository (not claims of the author, and no sign that the change is right):
+{lines}
+
+DIFF:
+"""
+# what holds for every draft that reaches the reviewer: the script checks sent the others back
+CHECKED = ("the changed Python files parse, every name they read is bound, and the imports they add resolve; the tests run after "
+           "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
+
+
+def judged(prompt, facts):
+    """The prompt of a model that judges a diff, with looked-up facts above the diff. Q100, 2026-12-22: 27 of 166 refusals named
+    a missing name, an import that cannot work or a test that will fail, and the same run's tests passed; 20 of them are
+    answered by a line look() gives (audit/notes/2026-12-11/failure-classes.md, pilot branch)."""
+    return prompt.replace("DIFF:\n", FACTS.format(lines="\n".join(f"- {x}" for x in facts)), 1) if facts else prompt
+
+
 # The tier merges no PR over 80 changed lines (worker/tier.py MERGE_MAX_LINES, sourced there; test_worker checks the two
 # agree; tier imports this module, so the value is repeated, not imported). Measured 2026-12-11 on the 214 draft.json
 # artifacts with edits from 307 failed code runs (runs 44738246050..48638451854): 67 (31%) were over it; the reviewer
@@ -329,8 +356,10 @@ def draft(out):
     engines.TIMEOUT = 600
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
+    looked = {}   # the diff a reviewer is shown -> what look() found on that very draft
 
     def ask(pool, model, prompt):
+        prompt = judged(prompt, next(([CHECKED] + v for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r
@@ -350,9 +379,12 @@ def draft(out):
             only_test = bool(e) and {x["path"] for x in e} <= {b.get("test")} and any(p != b.get("test") for p in b["files"])
             no_test = bool(e) and b.get("test") in b["files"] and b.get("test") not in {x["path"] for x in e} \
                 and not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
+            found, known = look(b["files"], n, item) if n else ([], [])
+            if known is not None and n:
+                looked[D.diff(b["files"], n)[:20000]] = known
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
-                f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
+                f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + found + (
                 size_problem(b["files"], n) if n else []) + (
                 [f"the edits change only the test file {b.get('test')}; the item needs the change itself in "
                  f"{', '.join(p for p in b['files'] if p != b.get('test'))}, with the test showing it"] if only_test else []) + (
@@ -432,7 +464,8 @@ def draft(out):
                                                                          diff=D.diff(b["files"], n2)[:20000]), ask, obj)
                 alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2}
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
-                   "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt},
+                   "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
+                   "facts": looked.get(D.diff(b["files"], new)[:20000]) if new else None},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
@@ -462,9 +495,37 @@ def test(repo, out):
             res = dict(r2, chosen="second", first=res)
         else:
             res["second"] = r2
+    if not res["passed"]:
+        res["main_fails"] = main_fails(repo, b, res["runs"])
     json.dump(res, open(os.path.join(out, "test.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k not in ("runs", "first", "second")}), [(x["test"], x["rc"]) for x in res["runs"]])
     return 0
+
+
+FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+ \([^)]*\))", re.M)
+
+
+def main_fails(repo, b, runs):
+    """The failed test files that fail in the same way without the change: a package the tests need was missing on 2026-12-10/11,
+    and 21 drafts were refused one after another for it (No module named 'yaml'). Empty when the change is to blame, or when
+    the kept output does not name the tests that failed."""
+    for p, s in b["files"].items():
+        path = os.path.join(repo, p)
+        if s == "" and os.path.exists(path):
+            os.remove(path)
+        elif s != "":
+            open(path, "w", encoding="utf-8").write(s)
+    out = []
+    for x in runs:
+        named = set(FAILED.findall(x.get("tail") or ""))
+        if not x["rc"] or not named or not os.path.isfile(os.path.join(repo, x["test"])):
+            continue
+        r = subprocess.run([sys.executable, "-m", "unittest", x["test"]], cwd=repo, capture_output=True, text=True, timeout=600,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        if r.returncode and named <= set(FAILED.findall(r.stdout + r.stderr)):
+            out.append(x["test"])
+    failed = [x["test"] for x in runs if x["rc"]]
+    return out if out == failed else []
 
 
 def _test_one(repo, b, proposal, model_fail):
@@ -520,6 +581,8 @@ def apply(repo, out):
             res = {"result": "failed_call", "why": [f"reviewer gave no verdict: {verdict!r}"[:300]], "edits": 0}
         elif verdict != "approve":   # F010: only an explicit approval goes on (a missing or odd verdict used to pass)
             res = {"result": "rejected", "why": [f"reviewer: {verdict}: {(d.get('review') or {}).get('reason', '')}"[:300]], "edits": 0}
+        elif not t.get("passed") and t.get("main_fails"):   # nothing about the change: the wording is one that is not shown to the next attempt
+            res = {"result": "failed_call", "why": [f"tests did not run to a verdict: {', '.join(t['main_fails'])} fail without the change too"[:300]], "edits": 0}
         elif not t.get("passed"):
             res = {"result": "tests_failed", "why": [f"{x['test']} rc {x['rc']}" for x in t.get("runs", []) if x["rc"]] or ["tests did not run"], "edits": 0}
         else:

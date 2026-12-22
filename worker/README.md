@@ -40,13 +40,18 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
 - **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
   the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
   (write, no keys).
+- **Looked up, not guessed** (`change_facts.py`, no model): before a review, a script finds names that no scope or module
+  defines, imports that fail where the tests run, calls their signature cannot take and paths out of the repository; the
+  coder gets them for its one repair. The reviewer and the tier get looked-up lines above the diff: where the names the
+  change uses are defined, what a module the item names offers, keys nothing in the repository holds. When tests fail
+  without the change too, the run is a failure of the place, not of the change (`code_job.main_fails`).
 - **Pause:** a file `worker/PAUSE` on main stops every run before it claims.
 
 **Measured** (`digest.py`, P9's first measures): claims, double claims (target 0), releases, expired leases, results
 by kind, budget used per pool. Spot-check acceptance is recorded per item by Claude or the owner.
 
 **Files.** `queue_ops.py` (claims), `ledger.py` (budget), `doc_job.py`, `research_job.py`, `code_job.py`,
-`transitions.py`, `tier.py`, `generate.py`, `split.py`, `diagnose.py`, `note.py`, `digest.py`,
+`change_facts.py`, `transitions.py`, `tier.py`, `generate.py`, `split.py`, `diagnose.py`, `note.py`, `digest.py`,
 `shift_brief.py`, `closeout.py`, `test_context_econ.py`, `test_worker.py`;
 workflows `worker.yml` (hourly) and `digest.yml` (daily, 06:23 Brisbane). Records: the queue's items (`runs`), and
 the `worker-runs` branch (`ledger/`, `digest/`).
