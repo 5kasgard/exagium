@@ -502,6 +502,26 @@ def test(repo, out):
     return 0
 
 
+def _test_one(repo, b, proposal, model_fail):
+    edits, why = check_edits(b["files"], proposal.get("edits"))
+    res = {"passed": False, "edits": len(edits), "why": why, "runs": []}
+    try:
+        applied = apply_edits(b["files"], edits) if edits else None
+    except ValueError as e:
+        applied, res["why"] = None, why + [str(e)]
+    if applied and not model_fail:
+        for p, s in applied.items():
+            open(os.path.join(repo, p), "w", encoding="utf-8").write(s)
+        ok = True
+        for t in [b["test"]] + [x for x in CI_TESTS if x != b["test"]]:
+            r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
+                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
+            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
+            ok = ok and r.returncode == 0
+        res["passed"] = ok
+    return res
+
+
 FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+ \([^)]*\))", re.M)
 
 
@@ -526,26 +546,6 @@ def main_fails(repo, b, runs):
             out.append(x["test"])
     failed = [x["test"] for x in runs if x["rc"]]
     return out if out == failed else []
-
-
-def _test_one(repo, b, proposal, model_fail):
-    edits, why = check_edits(b["files"], proposal.get("edits"))
-    res = {"passed": False, "edits": len(edits), "why": why, "runs": []}
-    try:
-        applied = apply_edits(b["files"], edits) if edits else None
-    except ValueError as e:
-        applied, res["why"] = None, why + [str(e)]
-    if applied and not model_fail:
-        for p, s in applied.items():
-            open(os.path.join(repo, p), "w", encoding="utf-8").write(s)
-        ok = True
-        for t in [b["test"]] + [x for x in CI_TESTS if x != b["test"]]:
-            r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
-                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
-            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
-            ok = ok and r.returncode == 0
-        res["passed"] = ok
-    return res
 
 
 def apply(repo, out):

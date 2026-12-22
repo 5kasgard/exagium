@@ -37,14 +37,14 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   half each free pool's daily allowance. Calls are counted exactly; Cloudflare neurons are projected (1,000 per call)
   and checked against recorded use, so one run can overshoot by the difference. Paid pools are reserved too
   (`openrouter_paid:3:8` per research or code run).
-- **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
-  the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
-  (write, no keys).
 - **Looked up, not guessed** (`change_facts.py`, no model): before a review, a script finds names that no scope or module
   defines, imports that fail where the tests run, calls their signature cannot take and paths out of the repository; the
   coder gets them for its one repair. The reviewer and the tier get looked-up lines above the diff: where the names the
   change uses are defined, what a module the item names offers, keys nothing in the repository holds. When tests fail
   without the change too, the run is a failure of the place, not of the change (`code_job.main_fails`).
+- **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
+  the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
+  (write, no keys).
 - **Pause:** a file `worker/PAUSE` on main stops every run before it claims.
 
 **Measured** (`digest.py`, P9's first measures): claims, double claims (target 0), releases, expired leases, results
