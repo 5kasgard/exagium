@@ -1,0 +1,99 @@
+"""One run that answers the five checks PRs #694 to #700 fixed before they were merged (2026-12-22)."""
+import bisect, json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to be judged. This run applies those rules to the "
+        "first cases recorded after the change reached main, so a later look sees the same cases. stream (#694): of the first 200 "
+        "calls of the proposer that were answered or cut off, under 2% are cut off (status 0 after 335 s or more; 9% before). "
+        "reasons (#695): of the first 100 code retries, at least 36% reach a PR or at most 12% fail for the same reason again "
+        "(28% and 19% before; worker/digest.py retry_yield). dry_run (#698): of the first 11 experiment runs of items the "
+        "splitter filed since, at least 8 give a verdict (3 of 11 before). repair (#700): of the first 20 proposals repaired by "
+        "rule, at least 8 are valid. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
+        "main, or has too few cases, is pending. Rule: fails if any check fails; invalid if all are pending; holds otherwise.")
+# check -> (text the change added, file): the change reached main with the first commit that added it
+LANDED = {"stream": ("def no_reply", "runner/proposals/judge.py"), "reasons": ("def retry_yield", "worker/digest.py"),
+          "dry_run": ("def dry_run", "worker/code_job.py"), "repair": ("def find(src, log)", "runner/proposals/known_fix.py"),
+          "history": ("def rule(r)", "experiments/proposer_history.py")}
+QUEUE = "origin/pilot/lgn-20261115:audit/2026-11-17/queue.json"
+
+
+def git(*a, data=None):
+    return subprocess.run(["git", "-C", ROOT, *a], input=data, capture_output=True, check=True, env=dict(os.environ, TZ="UTC")).stdout
+
+
+def landed(check):
+    """UTC time (ISO, Z) the change reached main, or None."""
+    text, path = LANDED[check]
+    out = git("log", "--reverse", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "-S" + text, "--", path).decode().split()
+    return out[0] if out else None
+
+
+def stream(since, calls):
+    rows = sorted((c for c in calls if str(c.get("run") or "").startswith("propose-") and c.get("status") in (0, 200) and str(c.get("t")) >= since), key=lambda c: c["t"])[:200]
+    return {"n": len(rows), "need": 200, "cut": sum(c["status"] == 0 and (c.get("latency_s") or 0) >= 335 for c in rows)}
+
+
+def reasons(since, q):
+    sys.path.insert(0, os.path.join(ROOT, "worker"))
+    import digest
+    until = lambda t: {"items": [dict(i, runs=[r for r in i.get("runs") or [] if str(r.get("at") or "") <= t]) for i in q["items"]]}
+    ts = sorted({str(r.get("at")) for i in q["items"] for r in i.get("runs") or [] if str(r.get("at") or "") >= since}) or [since]
+    k = min(bisect.bisect_left(ts, 100, key=lambda t: digest.retry_yield(until(t), since)[0]), len(ts) - 1)   # the moment of the 100th retry
+    n, pr, same = digest.retry_yield(until(ts[k]), since)
+    return {"n": n, "need": 100, "pr": pr, "same": same}
+
+
+def dry_run(since, q):
+    runs = sorted((r["at"], r["outcome"]) for i in q["items"] if i.get("experiment") and i.get("split_from") and i.get("origin") == "generated"
+                  and str(i.get("generated_at") or "") >= since for r in i.get("runs") or [] if r.get("outcome") in ("verdict", "invalid"))[:11]
+    return {"n": len(runs), "need": 11, "verdict": sum(o == "verdict" for _, o in runs)}
+
+
+def repair(since, results):
+    rows = sorted((r for r in results if r.get("fixes")), key=lambda r: [int(x) for x in re.findall(r"\d+", r["name"])])[:20]
+    return {"n": len(rows), "need": 20, "valid": sum(bool(r.get("valid")) for r in rows)}
+
+
+def history(since, _):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import proposer_history as P
+    return {"own": P.rule(P.run())}
+
+
+def proposals():
+    """The records on the proposals branch that a rule repaired."""
+    names = [n for n in git("ls-tree", "-r", "--name-only", "origin/proposals", "proposals/").decode().split() if n.endswith("/fixes.json")]
+    return [json.loads(git("show", f"origin/proposals:{n[:-len('fixes.json')]}result.json")) for n in names]
+
+
+SOURCES = {"stream": lambda: [json.loads(x) for x in git("show", "origin/worker-runs:ledger/calls.jsonl").decode().splitlines() if x.strip()],
+           "reasons": lambda: json.loads(git("show", QUEUE)), "dry_run": lambda: json.loads(git("show", QUEUE)), "repair": proposals, "history": lambda: None}
+
+
+def run():
+    out = {}
+    for check in LANDED:
+        since = landed(check)
+        out[check] = dict(globals()[check](since, SOURCES[check]()), since=since) if since else {"since": None}
+    return out
+
+
+PASS = {"stream": lambda r: r["cut"] < 0.02 * r["n"], "reasons": lambda r: r["pr"] >= 36 or r["same"] <= 12, "dry_run": lambda r: r["verdict"] >= 8,
+        "repair": lambda r: r["valid"] >= 8}
+
+
+def one(check, r):
+    """(holds | fails | pending, what was counted)"""
+    if not r.get("since"):
+        return "pending", "not on main"
+    if "own" in r:
+        return ("pending" if r["own"]["verdict"] == "invalid" else r["own"]["verdict"]), r["own"]["why"]
+    text = ", ".join(f"{k} {v}" for k, v in r.items() if k not in ("since", "need")) + f" of {r['need']}"
+    return ("pending" if r["n"] < r["need"] else "holds" if PASS[check](r) else "fails"), text
+
+
+def rule(r):
+    got = {c: one(c, r[c]) for c in LANDED}
+    states = [s for s, _ in got.values()]
+    verdict = "fails" if "fails" in states else "invalid" if set(states) == {"pending"} else "holds"
+    return {"verdict": verdict, "why": "; ".join(f"{c} {s} ({t})" for c, (s, t) in got.items())}

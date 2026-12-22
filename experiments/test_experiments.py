@@ -1991,5 +1991,77 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class ChecksDue(unittest.TestCase):
+    """2026-12-22: five changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
+    T0 = "2026-12-23T00:00:00Z"
+
+    def test_only_the_first_cases_since_the_change_count(self):
+        import checks_due as C
+        call = lambda k, st=200, lat=100, run="propose-1", day="24": {"t": f"2026-12-{day}T{k // 60:02}:{k % 60:02}:00Z", "status": st, "latency_s": lat, "run": run}
+        calls = [call(0, 0, 340, day="22")] * 9 + [call(k, 0, 340) for k in range(3)] + [call(3, 0, 20), call(4, 503), call(5, 400), call(6, 0, 340, run="tier-1")] \
+            + [call(k) for k in range(7, 203)] + [call(k, 0, 340) for k in range(203, 230)]
+        r = C.stream(self.T0, calls[::-1])
+        self.assertEqual(r, {"n": 200, "need": 200, "cut": 3})     # not the day before, other statuses, other callers, short failures or later calls
+        self.assertEqual(C.stream(self.T0, [call(1, 503), call(2, 400), call(3, 0, 340)])["n"], 1)   # an error the provider sent is neither
+        self.assertEqual(C.one("stream", dict(r, since="x"))[0], "holds"); self.assertEqual(C.one("stream", dict(r, cut=4, since="x"))[0], "fails")   # under 2%
+        ex = lambda k, *out, born="2026-12-24T00:00:00Z", **o: dict({"id": k, "experiment": {"name": "x"}, "split_from": "P1", "origin": "generated", "generated_at": born,
+                                                                  "runs": [{"at": f"2026-12-25T00:{n:02}:00Z", "outcome": x} for n, x in enumerate(out)]}, **o)
+        q = {"items": [ex(f"A{i}", "dispatch", "verdict") for i in range(8)] + [ex("B", "invalid", "invalid", "invalid", "verdict"), ex("C", "verdict", born="2026-12-20T00:00:00Z"),
+                                                                              ex("D", "verdict", split_from=None), ex("E", "verdict", origin="follow-up")]}
+        r = C.dry_run(self.T0, q)
+        self.assertEqual((r["n"], r["verdict"]), (11, 8))         # B's fourth run is the twelfth; C was cut before the change, D and E not by the splitter
+        self.assertEqual([C.one("dry_run", dict(r, verdict=v, since="x"))[0] for v in (8, 7)], ["holds", "fails"])
+        res = [{"name": f"prop-{k}-0", "fixes": 1, "valid": k < 109} for k in range(99, 121)] + [{"name": "prop-1-0", "valid": True}]
+        self.assertEqual(C.repair(self.T0, res[::-1]), {"n": 20, "need": 20, "valid": 10})   # 99 to 118, by number
+        self.assertEqual([C.one("repair", {"n": 20, "need": 20, "valid": v, "since": "x"})[0] for v in (8, 7)], ["holds", "fails"])
+
+    def test_retries_are_counted_up_to_the_hundredth(self):
+        import types, unittest.mock
+        import checks_due as C
+        runs = lambda q, since: [r for i in q["items"] for r in i["runs"] if r["at"] >= since and r["k"]]
+        fake = types.SimpleNamespace(retry_yield=lambda q, since: (len(runs(q, since)), sum(r["k"] == "pr" for r in runs(q, since)), sum(r["k"] == "same" for r in runs(q, since))))
+        kinds = ["pr"] * 36 + ["same"] * 13 + ["other"] * 51 + ["pr"] * 40       # what comes after the hundredth must not count
+        q = {"items": [{"id": "K", "runs": [{"at": f"2026-12-24T{n // 60:02}:{n % 60:02}:00Z", "k": k} for n, k in enumerate(kinds)]}, {"id": "L", "runs": [{"at": "2026-12-22T00:00:00Z", "k": "pr"}]}]}
+        with unittest.mock.patch.dict(sys.modules, {"digest": fake}):
+            r = C.reasons(self.T0, q)
+            self.assertEqual(r, {"n": 100, "need": 100, "pr": 36, "same": 13})
+            self.assertEqual(C.reasons(self.T0, {"items": [dict(q["items"][0], runs=q["items"][0]["runs"][:7])]})["n"], 7)
+            self.assertEqual(C.reasons(self.T0, {"items": []})["n"], 0)
+        self.assertEqual([C.one("reasons", dict(r, since="x", **o))[0] for o in ({}, {"pr": 35}, {"pr": 35, "same": 12}, {"n": 99})], ["holds", "fails", "holds", "pending"])
+
+    def test_the_verdict_names_every_check(self):
+        import checks_due as C
+        pend = {c: {"since": None} for c in C.LANDED}
+        self.assertEqual(C.rule(pend)["verdict"], "invalid")
+        ok = dict(pend, repair={"since": "x", "n": 20, "need": 20, "valid": 9})
+        self.assertEqual(C.rule(ok)["verdict"], "holds")
+        own = lambda v: dict(ok, history={"since": "x", "own": {"verdict": v, "why": "gain"}})
+        self.assertEqual([C.rule(own(v))["verdict"] for v in ("holds", "fails", "invalid")], ["holds", "fails", "holds"])
+        self.assertIn("repair holds (n 20, valid 9 of 20)", C.rule(own("fails"))["why"]); self.assertIn("history fails (gain)", C.rule(own("fails"))["why"])
+        self.assertIn("stream pending (not on main)", C.rule(ok)["why"]); self.assertIn("history pending (gain)", C.rule(own("invalid"))["why"])
+
+    def test_it_finds_when_a_change_landed_and_what_was_repaired(self):
+        import subprocess, unittest.mock
+        import checks_due as C
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, GIT_COMMITTER_DATE="2026-12-24T08:00:00+10:00", GIT_AUTHOR_DATE="2026-12-20T08:00:00+10:00")
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, env=env)
+            git("init", "-q")
+            for f, text in (("worker/digest.py", "x = 1\n"), ("worker/digest.py", "def retry_yield(q, since):\n    pass\n"), ("proposals/prop-1-0/result.json", '{"name": "prop-1-0", "fixes": 2}'),
+                            ("proposals/prop-1-0/fixes.json", "[]"), ("proposals/prop-1-1/result.json", '{"name": "prop-1-1"}')):
+                os.makedirs(os.path.join(d, os.path.dirname(f)), exist_ok=True)
+                with open(os.path.join(d, f), "w") as fh:
+                    fh.write(text)
+                git("add", "-A"); git("commit", "-qm", "x")
+            git("update-ref", "refs/remotes/origin/proposals", "HEAD")
+            env["GIT_COMMITTER_DATE"] = "2026-12-28T08:00:00+10:00"   # a later commit that touches the same text is not the landing
+            with open(os.path.join(d, "worker/digest.py"), "a") as fh:
+                fh.write("def retry_yield(q, since):\n    return 1\n")
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(C, "ROOT", d), unittest.mock.patch.dict(os.environ, {"TZ": "Australia/Brisbane"}):
+                self.assertEqual((C.landed("reasons"), C.landed("stream")), ("2026-12-23T22:00:00Z", None))   # the commit's own time, in UTC
+                self.assertEqual(C.proposals(), [{"name": "prop-1-0", "fixes": 2}])
+
+
 if __name__ == "__main__":
     unittest.main()
