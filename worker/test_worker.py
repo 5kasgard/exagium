@@ -466,6 +466,13 @@ class RefusalReasons(unittest.TestCase):
         self.assertEqual(C.refusal(w(outcome="guard_blocked", why=["reviewer: reject: the release step is gone"])), "reviewer: reject: the release step is gone")
         self.assertEqual(C.refusal(w(result="failed: the bundle held a second file", why=["code change: tests passed"])), "failed: the bundle held a second file")
         self.assertEqual(C.refusal(w(why="a plain string")), "a plain string")
+        # joint review 2026-12-22: a 429 in the code's own subject (K15, K43) or in what an experiment raised is no busy provider
+        for real in ("reviewer: reject: The code adds tests but does not implement 429 exhaustion handling in the ledger logic",
+                     "dry run of experiments/x1.py: run() failed: KeyError: '429'", "dry run of experiments/x1.py: proposer call failed rows: 0"):
+            self.assertEqual(C.refusal(w(why=[real])), real)
+        self.assertEqual(C.refusal(w(why=["reviewer call failed", "a.py rc 1: test_x: KeyError: 'n'"])), "a.py rc 1: test_x: KeyError: 'n'")
+        for busy in ("reader call failed", "quota: drafter call failed", "HTTP 429 HTTP Error 429: Too Many Requests", "coder: status 429"):
+            self.assertIsNone(C.refusal(w(why=[busy])), busy)
         old = lambda text, o="redo": {"worker": "tier-claude-haiku-5-5-run5", "outcome": o, "result":
                                       "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #687 not merged: " + text}
         for o in ("redo", "resplit"):

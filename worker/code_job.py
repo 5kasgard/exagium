@@ -91,8 +91,10 @@ def allowed(path):
 # (failed -> open) was told nothing at all. worker/digest.py retry_yield reports every day whether a retry does better than
 # the attempt before it, so the effect of this section is measured without anyone asking.
 EARLIER_KEEP, EARLIER_CHARS = 4, 400   # a retry chain is at most 4 worker runs (2 failures, one tier redo, 2 more)
-# what a run can end on that says nothing about the change: no model answer, a run that died, a busy provider, a moved main
-NOT_THE_CHANGE = re.compile(r"no usable reply|gave no verdict|could not judge it|call failed|\b429\b|controls wrong|tests did not run|^failed: no draft|"
+# what a run can end on that says nothing about the change: no model answer, a run that died, a busy provider, a moved main.
+# Not any "429": three refusals on record are about code that should handle one (K15, K43)
+NOT_THE_CHANGE = re.compile(r"no usable reply|gave no verdict|could not judge it|^(?:quota: )?[\w ]{0,30}call failed|\bHTTP(?: Error)? 429\b|\bstatus 429\b|"
+                            r"Too Many Requests|controls wrong|tests did not run|^failed: no draft|"
                             r"before a note was written|the check or apply step exited|conflicts with today's main|^lease (lost|expired)|^no edits$")
 
 
@@ -106,8 +108,8 @@ def refusal(run):
     kept = [" ".join(str(w).split()) for w in (kept if isinstance(kept, list) else [kept]) if str(w).strip()]
     if who.startswith("worker-") and run.get("outcome") in ("failed", "guard_blocked"):
         # a result of its own ("failed: ...") outranks `why`, which then still holds result.json's "tests passed"
-        why = res if res and res != "no accepted edit" else "; ".join(kept)
-        return why if why and not NOT_THE_CHANGE.search(why) else None
+        kept = [w for w in ([res] if res and res != "no accepted edit" else kept) if not NOT_THE_CHANGE.search(w)]
+        return "; ".join(kept) or None
     if who.startswith("tier-") and run.get("outcome") in ("redo", "resplit") and "not merged: " in res:
         why, _, model = res.split("not merged: ", 1)[1].partition("; model: ")
         if "merge conflicts" in why:
