@@ -682,7 +682,10 @@ class History(unittest.TestCase):
 
     def test_the_advice_is_right(self):
         """The text goes into every other prompt: a wrong fix there would be copied hundreds of times."""
-        import numpy as np
+        try:
+            import numpy as np
+        except ImportError:   # propose.yml's scoring job runs this file before every score, with the system's python3
+            self.skipTest("no numpy")
         n, d, W = 7, 3, np.arange(3 * 5 * 2.0).reshape(3, 5, 2)
         X = np.random.default_rng(0).integers(0, 5, (n, d))
         with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,7\)"):
@@ -696,6 +699,7 @@ class History(unittest.TestCase):
         self.assertEqual(list(1 * 256 + b.astype(np.int64)), [456, 263])
 
     def test_the_text_says_what_the_record_says(self):
+        import unittest.mock
         import history as H
         with tempfile.TemporaryDirectory() as d:
             for k in range(1, 16):
@@ -724,6 +728,7 @@ class History(unittest.TestCase):
         self.assertLessEqual(len(t), H.MAX_CHARS + 1)
 
     def test_a_coin_decides_who_sees_it_and_the_arm_is_kept(self):
+        import unittest.mock
         import propose
         with tempfile.TemporaryDirectory() as d:
             open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
@@ -733,15 +738,16 @@ class History(unittest.TestCase):
             self.assertAlmostEqual(sum(len(set(arms_[i:i + 3])) > 1 for i in range(0, 1200, 3)) / 400, 0.75, delta=0.08)   # a coin per proposal, not per batch
             self.assertEqual(propose.history(d, "text", "propose-1", 0), ("baseline", ""))   # no text for the task: no control either
             self.assertEqual(propose.history(None, "adult", "propose-1", 0), ("baseline", ""))
-            seen = set()
-            for run in range(6):
+            seen, sections = set(), propose.prompt("adult").count("\n# ")
+            for want in ("history", "control"):   # the first run whose coin says so
+                run = next(r for r in range(99) if propose.history(d, "adult", f"propose-{r}", 0)[0] == want)
                 out = os.path.join(d, str(run))
                 with unittest.mock.patch.dict(os.environ, {"RUN": f"propose-{run}"}):
                     propose.main([out, "1", "0", "--dry", "--tasks", "adult", "--history", d])
                 arm, p = (open(os.path.join(out, "0", f)).read() for f in ("arm", "prompt.md"))
                 self.assertEqual("# What earlier proposals for this task found" in p, arm == "history")
                 self.assertLess(p.find("# What earlier"), p.index("# Your answer"))
-                self.assertEqual(p.count("\n# "), propose.prompt("adult").count("\n# ") + (arm == "history"))   # a section of its own
+                self.assertEqual(p.count("\n# "), sections + (arm == "history"))   # a section of its own
                 v = judge.one("prop-1-0", "not extracted: x", os.path.join(out, "0", "reproduce.json"), "x", "adult")
                 self.assertEqual(v["arm"], arm); seen.add(arm)
             self.assertEqual(seen, {"history", "control"})
