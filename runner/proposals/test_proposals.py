@@ -391,6 +391,131 @@ class FamiliesSkipUnbuilt(unittest.TestCase):
                 propose.ROOT = old
 
 
+class History(unittest.TestCase):
+    """2026-12-22: the proposer had never been shown a result of its own (26 prompts for 5,655 answered proposals)."""
+    LOG = ("FAILED: prop-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File \"/w/train.py\", line 9, in <module>\n    main()\n"
+           "  File \"/w/train.py\", line 5, in main\n    lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)\n")
+    SHAPE = "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) \n"
+
+    def reply(self, name):
+        return f"```hypothesis\nFamily: label-{name} (x).\n```\n```python\ndef main(): pass\n```\n```c\nint main(){{}}\n```\n"
+
+    def record(self, d, k, name, task="adult", log=None, **r):
+        p = os.path.join(d, f"prop-{k}-0")
+        os.makedirs(p)
+        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False}, **r), open(os.path.join(p, "result.json"), "w"))
+        open(os.path.join(p, "reply.md"), "w").write(self.reply(name))
+        if log:
+            open(os.path.join(p, "reproduce.txt"), "w").write(log)
+
+    def test_family_and_cause(self):
+        import history as H
+        self.assertEqual([H.family(self.reply(n)) for n in ("fm8", "mlp-32-tuned", "embed-mlp", "gru")], ["fm", "mlp-tuned", "embed-mlp", "gru"])
+        self.assertEqual(H.family("```hypothesis\nA tree.\n```"), "unnamed")
+        self.assertEqual(H.family("```hypothesis\nA tree.\n```\nas label-gbdt"), "unnamed")   # named outside its own hypothesis
+        self.assertEqual(H.family("```hypothesis\n" + "x " * 200 + "label-gbdt\n```"), "unnamed")   # nor far down in it, where others are named
+        # the record job reads every reply in every batch: unclosed fences cost extract.FENCE 210 s at the 200,000 characters read
+        import time
+        t = time.monotonic()
+        self.assertEqual(H.family("```a\n" * 40_000), "unnamed")
+        self.assertLess(time.monotonic() - t, 5)
+        self.assertEqual(len({H.same(f) for f in ("embed-mlp", "embedding-mlp", "emb_mlp", "embmlp")}), 1)
+        self.assertEqual(len({H.same(f) for f in ("fm", "ffm", "mlp", "emb-mlp", "emb")}), 5)
+        say, code = H.cause("adult", self.LOG + self.SHAPE)
+        self.assertTrue(say.startswith("W[np.arange(d), X.T] with X of shape (n, d)")); self.assertIsNone(code)
+        # arange as long as the other axis is another mistake: the advice would be wrong
+        say, code = H.cause("adult", self.LOG + self.SHAPE.replace("(14,) (14,64)", "(64,) (14,64,2)"))
+        self.assertTrue(say.startswith("IndexError: shape mismatch")); self.assertEqual(code, "lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)")
+        self.assertIn("256 rows", H.cause("text", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
+        self.assertNotIn("256 rows", H.cause("adult", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
+        self.assertIn("exit code 3", H.cause("adult", "FAILED: prop-1-0: infer exited 3\n")[0])
+        self.assertEqual(H.cause("adult", "killed"), (None, None))
+        self.assertEqual(H.line("a `b`\n```c\x00 " + "x" * 200), "a b c " + "x" * 101 + "...")
+
+    def test_the_advice_is_right(self):
+        """The text goes into every other prompt: a wrong fix there would be copied hundreds of times."""
+        try:
+            import numpy as np
+        except ImportError:   # propose.yml's scoring job runs this file before every score, with the system's python3
+            self.skipTest("no numpy")
+        n, d, W = 7, 3, np.arange(3 * 5 * 2.0).reshape(3, 5, 2)
+        X = np.random.default_rng(0).integers(0, 5, (n, d))
+        with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,7\)"):
+            W[np.arange(d), X.T]
+        right = np.array([sum(W[j, X[i, j]] for j in range(d)) for i in range(n)])
+        self.assertTrue((np.sum(W[np.arange(d)[:, None], X.T], axis=0) == right).all())
+        self.assertEqual(W[np.arange(d)[:, None], X.T].shape, (d, n, 2))
+        b = np.frombuffer(bytes([200, 7]), np.uint8)
+        with self.assertRaisesRegex(OverflowError, "out of bounds for uint8"):
+            1 * 256 + b
+        self.assertEqual(list(1 * 256 + b.astype(np.int64)), [456, 263])
+
+    def test_the_text_says_what_the_record_says(self):
+        import unittest.mock
+        import history as H
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(1, 16):
+                self.record(d, k, "fm8", log=self.LOG + self.SHAPE)
+            self.record(d, 16, "gam", valid=True, mean=0.8641, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0)
+            self.record(d, 17, "fm4", valid=True, mean=0.8690, se=0.004, ir_per_item=4000.0, ir_per_item_with_startup=4367.0)
+            self.record(d, 18, "tree", valid=True, mean=0.8000, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0)   # beaten by gam
+            self.record(d, 19, "tree", mean=0.70, log="ValueError: a warning its own code printed\n")   # ran, did not beat the floor: not a crash
+            self.assertEqual(H.text("adult", H.load(d)["adult"]), "")   # 19 answers: too few to say anything
+            self.record(d, 20, "x", extract="not scored", extracted=False)
+            self.record(d, 21, "tree_4", mean=0.70)
+            self.record(d, 22, "emb-mlp", log="killed\n")   # stopped, and its log names no error
+            self.record(d, 23, "embedding-mlp", valid=True, mean=0.79, se=0.004, ir_per_item=5000.0, ir_per_item_with_startup=5367.0)
+            self.record(d, 24, "emb-mlp", mean=0.70)
+            H.main(d, d)
+            t = open(os.path.join(d, "HISTORY-adult.md")).read()
+            self.assertEqual([f for f in os.listdir(d) if f.startswith("HISTORY")], ["HISTORY-adult.md"])
+            with unittest.mock.patch.object(H, "MAX_CHARS", 300):
+                self.assertEqual(len(H.text("adult", H.load(d)["adult"])), 301)
+        for want in ("(23 answered,", "Best accuracy so far: 0.8690 at 4367 instructions per item (fm). None of the 6 answers after it", "- fm: 16, 6%, 0.8690",
+                     "- tree: 3, 33%, 0.8000", "- emb-mlp: 3, 33%, 0.7900", "- gam: 1, 100%, 0.8641", "4 families in all", "0.8641 at 447 (gam)",
+                     "16 programs stopped", "- 15 times: W[np.arange(d), X.T]"):
+            self.assertIn(want, t)
+        self.assertNotIn("0.8000 at", t)   # not on the front
+        self.assertNotIn("ValueError", t)
+        self.assertLessEqual(len(t), H.MAX_CHARS + 1)
+
+    def test_a_coin_decides_who_sees_it_and_the_arm_is_kept(self):
+        import unittest.mock
+        import propose
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
+            arms_ = [propose.history(d, "adult", f"propose-{r}", k)[0] for r in range(400) for k in range(3)]
+            self.assertEqual(set(arms_), {"history", "control"})
+            self.assertAlmostEqual(arms_.count("history") / 1200, 0.5, delta=0.05)
+            self.assertAlmostEqual(sum(len(set(arms_[i:i + 3])) > 1 for i in range(0, 1200, 3)) / 400, 0.75, delta=0.08)   # a coin per proposal, not per batch
+            self.assertEqual(propose.history(d, "text", "propose-1", 0), ("baseline", ""))   # no text for the task: no control either
+            self.assertEqual(propose.history(None, "adult", "propose-1", 0), ("baseline", ""))
+            seen, sections = set(), propose.prompt("adult").count("\n# ")
+            for want in ("history", "control"):   # the first run whose coin says so
+                run = next(r for r in range(99) if propose.history(d, "adult", f"propose-{r}", 0)[0] == want)
+                out = os.path.join(d, str(run))
+                with unittest.mock.patch.dict(os.environ, {"RUN": f"propose-{run}"}):
+                    propose.main([out, "1", "0", "--dry", "--tasks", "adult", "--history", d])
+                arm, p = (open(os.path.join(out, "0", f)).read() for f in ("shown", "prompt.md"))
+                self.assertEqual("# What earlier proposals for this task found" in p, arm == "history")
+                self.assertLess(p.find("# What earlier"), p.index("# Your answer"))
+                self.assertEqual(p.count("\n# "), sections + (arm == "history"))   # a section of its own
+                v = judge.one("prop-1-0", "not extracted: x", os.path.join(out, "0", "reproduce.json"), "x", "adult")
+                self.assertEqual(v["arm"], arm); seen.add(arm)
+            self.assertEqual(seen, {"history", "control"})
+            self.assertNotIn("arm", judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult"))
+            open(os.path.join(d, "shown"), "w").write("packet\n")
+            self.assertEqual(judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult")["arm"], "packet")
+
+    def test_the_workflow_writes_it_and_reads_it_back(self):
+        import propose
+        w = open(os.path.join(propose.ROOT, ".github", "workflows", "propose.yml")).read()
+        self.assertIn('set -- "$@" --history hist\n', w)
+        self.assertIn('https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || { rm -f "hist/HISTORY-$t.md"', w)
+        write, add = 'python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals"', 'git -C "$P" add -A'
+        self.assertLess(w.index("judge.py one"), w.index(write)); self.assertLess(w.index(write), w.index(add))   # after the batch, in its commit
+
+
 class PerItem(unittest.TestCase):
     """K125: one proposal's per-item scores and outputs kept beside result.json."""
     def test_extract_only_the_named_candidate(self):
@@ -637,131 +762,6 @@ DEGRADED = ("(no reply: status 400: {\"status\":400,\"title\":\"Bad Request\",\"
             "DEGRADED function cannot be invoked\"})")
 NO_BLOCKS = "not extracted: missing block(s): hypothesis, python, c"
 
-
-
-class History(unittest.TestCase):
-    """2026-12-22: the proposer had never been shown a result of its own (26 prompts for 5,655 answered proposals)."""
-    LOG = ("FAILED: prop-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File \"/w/train.py\", line 9, in <module>\n    main()\n"
-           "  File \"/w/train.py\", line 5, in main\n    lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)\n")
-    SHAPE = "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (14,) (14,64) \n"
-
-    def reply(self, name):
-        return f"```hypothesis\nFamily: label-{name} (x).\n```\n```python\ndef main(): pass\n```\n```c\nint main(){{}}\n```\n"
-
-    def record(self, d, k, name, task="adult", log=None, **r):
-        p = os.path.join(d, f"prop-{k}-0")
-        os.makedirs(p)
-        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False}, **r), open(os.path.join(p, "result.json"), "w"))
-        open(os.path.join(p, "reply.md"), "w").write(self.reply(name))
-        if log:
-            open(os.path.join(p, "reproduce.txt"), "w").write(log)
-
-    def test_family_and_cause(self):
-        import history as H
-        self.assertEqual([H.family(self.reply(n)) for n in ("fm8", "mlp-32-tuned", "embed-mlp", "gru")], ["fm", "mlp-tuned", "embed-mlp", "gru"])
-        self.assertEqual(H.family("```hypothesis\nA tree.\n```"), "unnamed")
-        self.assertEqual(H.family("```hypothesis\nA tree.\n```\nas label-gbdt"), "unnamed")   # named outside its own hypothesis
-        self.assertEqual(H.family("```hypothesis\n" + "x " * 200 + "label-gbdt\n```"), "unnamed")   # nor far down in it, where others are named
-        # the record job reads every reply in every batch: unclosed fences cost extract.FENCE 210 s at the 200,000 characters read
-        import time
-        t = time.monotonic()
-        self.assertEqual(H.family("```a\n" * 40_000), "unnamed")
-        self.assertLess(time.monotonic() - t, 5)
-        self.assertEqual(len({H.same(f) for f in ("embed-mlp", "embedding-mlp", "emb_mlp", "embmlp")}), 1)
-        self.assertEqual(len({H.same(f) for f in ("fm", "ffm", "mlp", "emb-mlp", "emb")}), 5)
-        say, code = H.cause("adult", self.LOG + self.SHAPE)
-        self.assertTrue(say.startswith("W[np.arange(d), X.T] with X of shape (n, d)")); self.assertIsNone(code)
-        # arange as long as the other axis is another mistake: the advice would be wrong
-        say, code = H.cause("adult", self.LOG + self.SHAPE.replace("(14,) (14,64)", "(64,) (14,64,2)"))
-        self.assertTrue(say.startswith("IndexError: shape mismatch")); self.assertEqual(code, "lin = w0 + np.sum(w[np.arange(d), xb.T], axis=0)")
-        self.assertIn("256 rows", H.cause("text", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
-        self.assertNotIn("256 rows", H.cause("adult", "IndexError: index 101 is out of bounds for axis 0 with size 65")[0])
-        self.assertIn("exit code 3", H.cause("adult", "FAILED: prop-1-0: infer exited 3\n")[0])
-        self.assertEqual(H.cause("adult", "killed"), (None, None))
-        self.assertEqual(H.line("a `b`\n```c\x00 " + "x" * 200), "a b c " + "x" * 101 + "...")
-
-    def test_the_advice_is_right(self):
-        """The text goes into every other prompt: a wrong fix there would be copied hundreds of times."""
-        try:
-            import numpy as np
-        except ImportError:   # propose.yml's scoring job runs this file before every score, with the system's python3
-            self.skipTest("no numpy")
-        n, d, W = 7, 3, np.arange(3 * 5 * 2.0).reshape(3, 5, 2)
-        X = np.random.default_rng(0).integers(0, 5, (n, d))
-        with self.assertRaisesRegex(IndexError, r"shapes \(3,\) \(3,7\)"):
-            W[np.arange(d), X.T]
-        right = np.array([sum(W[j, X[i, j]] for j in range(d)) for i in range(n)])
-        self.assertTrue((np.sum(W[np.arange(d)[:, None], X.T], axis=0) == right).all())
-        self.assertEqual(W[np.arange(d)[:, None], X.T].shape, (d, n, 2))
-        b = np.frombuffer(bytes([200, 7]), np.uint8)
-        with self.assertRaisesRegex(OverflowError, "out of bounds for uint8"):
-            1 * 256 + b
-        self.assertEqual(list(1 * 256 + b.astype(np.int64)), [456, 263])
-
-    def test_the_text_says_what_the_record_says(self):
-        import unittest.mock
-        import history as H
-        with tempfile.TemporaryDirectory() as d:
-            for k in range(1, 16):
-                self.record(d, k, "fm8", log=self.LOG + self.SHAPE)
-            self.record(d, 16, "gam", valid=True, mean=0.8641, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=447.0)
-            self.record(d, 17, "fm4", valid=True, mean=0.8690, se=0.004, ir_per_item=4000.0, ir_per_item_with_startup=4367.0)
-            self.record(d, 18, "tree", valid=True, mean=0.8000, se=0.004, ir_per_item=900.0, ir_per_item_with_startup=1200.0)   # beaten by gam
-            self.record(d, 19, "tree", mean=0.70, log="ValueError: a warning its own code printed\n")   # ran, did not beat the floor: not a crash
-            self.assertEqual(H.text("adult", H.load(d)["adult"]), "")   # 19 answers: too few to say anything
-            self.record(d, 20, "x", extract="not scored", extracted=False)
-            self.record(d, 21, "tree_4", mean=0.70)
-            self.record(d, 22, "emb-mlp", log="killed\n")   # stopped, and its log names no error
-            self.record(d, 23, "embedding-mlp", valid=True, mean=0.79, se=0.004, ir_per_item=5000.0, ir_per_item_with_startup=5367.0)
-            self.record(d, 24, "emb-mlp", mean=0.70)
-            H.main(d, d)
-            t = open(os.path.join(d, "HISTORY-adult.md")).read()
-            self.assertEqual([f for f in os.listdir(d) if f.startswith("HISTORY")], ["HISTORY-adult.md"])
-            with unittest.mock.patch.object(H, "MAX_CHARS", 300):
-                self.assertEqual(len(H.text("adult", H.load(d)["adult"])), 301)
-        for want in ("(23 answered,", "Best accuracy so far: 0.8690 at 4367 instructions per item (fm). None of the 6 answers after it", "- fm: 16, 6%, 0.8690",
-                     "- tree: 3, 33%, 0.8000", "- emb-mlp: 3, 33%, 0.7900", "- gam: 1, 100%, 0.8641", "4 families in all", "0.8641 at 447 (gam)",
-                     "16 programs stopped", "- 15 times: W[np.arange(d), X.T]"):
-            self.assertIn(want, t)
-        self.assertNotIn("0.8000 at", t)   # not on the front
-        self.assertNotIn("ValueError", t)
-        self.assertLessEqual(len(t), H.MAX_CHARS + 1)
-
-    def test_a_coin_decides_who_sees_it_and_the_arm_is_kept(self):
-        import unittest.mock
-        import propose
-        with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
-            arms_ = [propose.history(d, "adult", f"propose-{r}", k)[0] for r in range(400) for k in range(3)]
-            self.assertEqual(set(arms_), {"history", "control"})
-            self.assertAlmostEqual(arms_.count("history") / 1200, 0.5, delta=0.05)
-            self.assertAlmostEqual(sum(len(set(arms_[i:i + 3])) > 1 for i in range(0, 1200, 3)) / 400, 0.75, delta=0.08)   # a coin per proposal, not per batch
-            self.assertEqual(propose.history(d, "text", "propose-1", 0), ("baseline", ""))   # no text for the task: no control either
-            self.assertEqual(propose.history(None, "adult", "propose-1", 0), ("baseline", ""))
-            seen, sections = set(), propose.prompt("adult").count("\n# ")
-            for want in ("history", "control"):   # the first run whose coin says so
-                run = next(r for r in range(99) if propose.history(d, "adult", f"propose-{r}", 0)[0] == want)
-                out = os.path.join(d, str(run))
-                with unittest.mock.patch.dict(os.environ, {"RUN": f"propose-{run}"}):
-                    propose.main([out, "1", "0", "--dry", "--tasks", "adult", "--history", d])
-                arm, p = (open(os.path.join(out, "0", f)).read() for f in ("arm", "prompt.md"))
-                self.assertEqual("# What earlier proposals for this task found" in p, arm == "history")
-                self.assertLess(p.find("# What earlier"), p.index("# Your answer"))
-                self.assertEqual(p.count("\n# "), sections + (arm == "history"))   # a section of its own
-                v = judge.one("prop-1-0", "not extracted: x", os.path.join(out, "0", "reproduce.json"), "x", "adult")
-                self.assertEqual(v["arm"], arm); seen.add(arm)
-            self.assertEqual(seen, {"history", "control"})
-            self.assertNotIn("arm", judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult"))
-            open(os.path.join(d, "arm"), "w").write("packet\n")
-            self.assertEqual(judge.one("prop-1-0", "not extracted: x", os.path.join(d, "reproduce.json"), "x", "adult")["arm"], "packet")
-
-    def test_the_workflow_writes_it_and_reads_it_back(self):
-        import propose
-        w = open(os.path.join(propose.ROOT, ".github", "workflows", "propose.yml")).read()
-        self.assertIn('set -- "$@" --history hist\n', w)
-        self.assertIn('https://raw.githubusercontent.com/$GITHUB_REPOSITORY/proposals/proposals/HISTORY-$t.md" || { rm -f "hist/HISTORY-$t.md"', w)
-        write, add = 'python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals"', 'git -C "$P" add -A'
-        self.assertLess(w.index("judge.py one"), w.index(write)); self.assertLess(w.index(write), w.index(add))   # after the batch, in its commit
 
 
 class NoReply(unittest.TestCase):
