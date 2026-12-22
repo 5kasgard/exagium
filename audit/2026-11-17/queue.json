@@ -68088,7 +68088,7 @@
    "id": "K395",
    "title": "Implement rule(r) in experiments/proposer_stall.py with one synthetic test per verdict",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "K260",
    "generated_at": "2026-12-22T17:35:55Z",
@@ -68107,7 +68107,7 @@
     "experiments/proposer_stall.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Replace the stub rule(r) so it takes the output of blocks(results, size=500). Use the last two blocks as the last 1,000 proposals and all earlier blocks as the earlier period. Return invalid with a 'fewer than 3,000 proposals' reason when the total n is under 3,000. 'chance' holds when the one-sided binomial P(X <= last-1,000 hits) under the earlier hit rate is >= 0.05; compute it in log space so n=1,000 does not underflow. 'validity' holds when the last-1,000 valid share is <= 0.75 x the earlier valid share. Return holds when exactly one of the two holds, otherwise fails. Each return is {\"verdict\": ..., \"why\": ...}. Keep the change under 80 lines. Add to test_experiments.py one synthetic block list per verdict (invalid, chance-only holds, validity-only holds, both hold giving fails, neither holds giving fails) and assert the verdict on each. Leave run() unchanged.",
+   "next": "Replace the stub rule(r) so it takes the output of blocks(results, size=500). Use the last two blocks as the last 1,000 proposals and all earlier blocks as the earlier period. Return invalid with a 'fewer than 3,000 proposals' reason when the total n is under 3,000. 'chance' holds when the one-sided binomial P(X <= last-1,000 hits) under the earlier hit rate is >= 0.05; compute it in log space so n=1,000 does not underflow. 'validity' holds when the last-1,000 valid share is <= 0.75 x the earlier valid share. Return holds when exactly one of the two holds, otherwise fails. Each return is {\"verdict\": ..., \"why\": ...}. Keep the change under 80 lines. Add to test_experiments.py one synthetic block list per verdict (invalid, chance-only holds, validity-only holds, both hold giving fails, neither holds giving fails) and assert the verdict on each. Leave run() unchanged. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue K260",
     "worker/split.py"
@@ -68151,6 +68151,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-22T17:46:07Z",
+     "worker": "tier-claude-haiku-5-5-run51126884961",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #710 not merged: model verdict: reject; model: The diff adds no tests to test_experiments.py, which the item requires, and rule() calls math.log while math is imported only inside _log_binom_cdf, so it may raise NameError unless the module imports math at the top. It also adds unrequested 'fewer than 3 blocks' ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
