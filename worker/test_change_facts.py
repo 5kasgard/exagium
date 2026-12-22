@@ -211,6 +211,7 @@ class FactsInTheCoderJob(unittest.TestCase):
         r, asked = self.draft([self.reply("bad"), self.reply("bad2")], found)
         self.assertEqual([p for p, _ in asked], ["coder", "coder"])   # still broken: no review, nothing proposed
         self.assertEqual(r["proposal"]["edits"], [])
+        self.assertIn("x = 'bad'", r["refused_edits"][0]["new"])   # what was refused stays on record
 
     def test_each_review_gets_the_facts_of_its_own_draft(self):
         """After a refusal the coder repairs the draft: the second review must not read what was found on the first."""

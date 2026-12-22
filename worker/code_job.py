@@ -451,7 +451,9 @@ def draft(out):
                     if r3 is not None:   # the repaired draft replaces the first only when it passed the script and was reviewed
                         proposal, edits, why, new, problems, review, d = fixed, e3, w3, n3, p3, r3, d3
             review_repair.append(step)
+        refused = None
         if not edits and proposal.get("edits") and problems:
+            refused = proposal["edits"]   # kept to be read and replayed (Q100: 121 refused drafts had left no text), applied by nothing
             proposal = dict(proposal, edits=[])   # nothing that fails the static check reaches the test or land jobs
         alt = None
         if arm(item["id"]) == "two":
@@ -471,7 +473,7 @@ def draft(out):
                 alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2}
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
                    "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
-                   "facts": looked.get(D.diff(b["files"], new)[:20000]) if new else None},
+                   "facts": looked.get(D.diff(b["files"], new)[:20000]) if new else None, "refused_edits": refused},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
