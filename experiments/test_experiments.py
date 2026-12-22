@@ -1991,5 +1991,19 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestProposerStallRule(unittest.TestCase):
+    def test_verdicts(self):
+        import proposer_stall as PS
+        def mk(eh, ev, lh, lv, ne=4):
+            b = [{"n": 500, "valid": ev//ne, "hits": eh//ne}] * ne
+            b += [{"n": 500, "valid": lv//2, "hits": lh//2}, {"n": 500, "valid": lv-lv//2, "hits": lh-lh//2}]
+            return b
+        self.assertEqual(PS.rule([{"n": 500, "valid": 300, "hits": 100}] * 5)["verdict"], "invalid")
+        self.assertEqual(PS.rule(mk(400, 1200, 200, 600))["verdict"], "holds")
+        self.assertEqual(PS.rule(mk(400, 1200, 150, 400))["verdict"], "holds")
+        self.assertEqual(PS.rule(mk(400, 1200, 190, 400))["verdict"], "fails")
+        self.assertEqual(PS.rule(mk(400, 1200, 150, 500))["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()
