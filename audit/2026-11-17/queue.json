@@ -68739,7 +68739,7 @@
    "id": "R182",
    "title": "What linguistic patterns distinguish empirically supported claims from tool or practice descriptions in computer science abstracts and technical forum posts?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K400",
    "generated_at": "2026-12-22T20:32:21Z",
@@ -68814,6 +68814,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51174906172",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51174906172",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 1, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51174906172",
+     "at": "2026-12-22T21:34:57Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -68832,10 +68848,7 @@
       "Hacker News empirical study versus tool practice distinction"
      ]
     }
-   ],
-   "claimed_by": "worker-51174906172",
-   "claimed_at": "2026-12-22T21:31:13Z",
-   "lease_until": "2026-12-22T23:31:13Z"
+   ]
   },
   {
    "id": "K401",
