@@ -352,6 +352,21 @@ class Drain(unittest.TestCase):
         self.assertEqual((L["R1"]["lane"], L["R1"]["why"]), ("review", "drain: its goal P1 is done"))
         L = B.lanes({"items": [dict(done, status="parked"), code, dict(openrun, experiment={"name": "queue_drift"})]}, self.NOW)
         self.assertEqual(L["R1"]["lane"], "orphan")   # a parked goal may be reopened: nothing closes its run
+        # joint review 2026-12-22: a run that never waited for a code item cannot start either; the lanes called it settled, drain did not take it
+        free = self.run_item("R2", st="open", out="accept", who="generator-gate", blocked_by=[], experiment={"name": "queue_drift"})
+        self.assertIn("its goal P1 is done", self.moves([done, free], "same")["R2"][2])
+        self.assertEqual(B.lanes({"items": [done, free]}, self.NOW)["R2"]["lane"], "review")
+        self.assertEqual(self.moves([self.GOAL, free], "missing"), {})
+        mine = self.run_item("R3", st="open", out="decide_open", who="owner", blocked_by=[], experiment={"name": "queue_drift"})
+        self.assertEqual(self.moves([done, mine], "same"), {})   # a person reopened it: left alone, and shown
+        self.assertEqual(B.lanes({"items": [done, mine]}, self.NOW)["R3"]["lane"], "orphan")
+
+    def test_a_run_whose_goal_is_parked_is_not_reopened(self):
+        """Joint review 2026-12-22: its code changed, so it went back to open, where the dispatcher refuses it: stuck for good."""
+        parked = dict(self.GOAL, status="parked", runs=[{"at": "2026-12-18T00:00:00Z", "worker": "claude-shift", "outcome": "park", "result": "ruling"}])
+        self.assertEqual(self.moves([parked, self.run_item("A")], "changed"), {})
+        lost = self.run_item("L", out="lost", who="expiry", text="no experiment result within 8 h")
+        self.assertEqual(self.moves([parked, lost])["L"][:2], ("escalated", "decide_done"))
 
     def test_a_run_whose_file_never_landed_is_closed_after_a_day(self):
         """K196: its code item was superseded by another PR on 2026-12-09, so its file never existed; it kept P34 busy."""

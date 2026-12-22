@@ -121,15 +121,19 @@ def taken(i, q, now):
     """The automated part that will move this review or escalated item, or None. Each part is asked with its own selection
     rule, so this cannot drift from what they do. Before 2026-12-22 every such item was called "review: the tier, then the
     Claude shift": 15 waited 1 to 12 days that no part selected, 10 of them with nothing at all that could move them."""
-    import drain as D, pr_sync as PS, tier as T1
+    import pr_sync as PS, tier as T1
     one = {"items": [i]}
     if T1.candidates(one) or T1.code_prs(one) or (i.get("status") == "escalated" and i.get("code")):   # the last: tier.retry_code
         return "tier"
     if PS.watched(i) and PS.pr_number(i):
         return f"pr-sync, once a person merges or closes PR #{PS.pr_number(i)}"
-    if D.no_verdict(i) and any(m[0] == i["id"] for g in D.plan_runs(q, lambda x: "same" if x is i else None, now + dt.timedelta(days=1)) for m in g):
-        return "drain"
-    return None
+    return "drain" if drains(i, q, now) else None
+
+
+def drains(i, q, now):
+    """Whether worker/drain.py will settle this experiment run, by its own rule (within a day: a lost run waits that long)."""
+    import drain as D
+    return any(m[0] == i["id"] for g in D.plan_runs(q, lambda x: "same" if x is i else None, now + dt.timedelta(days=1)) for m in g)
 
 
 def lanes(q, now=None):
@@ -181,8 +185,8 @@ def lanes(q, now=None):
             if re.fullmatch(r"[a-z0-9_]+", n) and os.path.isfile(os.path.join(os.path.dirname(HERE), "experiments", n + ".py")):
                 if DE.moot(q, i):
                     goal = by[i["split_from"]]
-                    return ("review", f"drain: its goal {goal['id']} is done") if goal["status"] == "done" else (
-                        "orphan", f"its goal {goal['id']} is parked: the dispatcher does not start it")
+                    return ("review", f"drain: its goal {goal['id']} is done") if drains(i, q, now) else (
+                        "orphan", f"its goal {goal['id']} is {goal['status']}: the dispatcher does not start it")
                 return "worker", "experiment"   # worker/dispatch_experiments.py starts it from the idle job (K89 was shown as claude work)
             if i["id"] in ready:
                 return "worker", Q.job_type(i) or ""

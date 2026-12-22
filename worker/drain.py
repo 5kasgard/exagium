@@ -154,12 +154,14 @@ def late_verdict(i):
 
 
 def never_starts(i, by, now):
-    """An open run, last touched by a machine, whose code items all closed over a day ago (a day: this job's checkout of main
-    can be older than the queue it reads). Whether the file is really missing is code_state's to say."""
+    """An open run, last touched by a machine, that waits for nothing and still cannot start: its goal is done (the dispatcher
+    skips it, dispatch_experiments.moot), or its code items all closed over a day ago (a day: this job's checkout of main can be
+    older than the queue it reads). In the second case code_state says whether the file is really missing."""
     bl = [by.get(b) or {} for b in i.get("blocked_by") or []]
-    return (i.get("status") == "open" and bool((i.get("experiment") or {}).get("name")) and bool(bl) and all(b.get("status") == "done" for b in bl)
+    return (i.get("status") == "open" and bool((i.get("experiment") or {}).get("name")) and all(b.get("status") == "done" for b in bl)
             and str(_events(i)[-1].get("worker") or "generator").startswith(JOB)
-            and max(str(_last(b).get("at") or "9") for b in bl) < Q.iso(now - dt.timedelta(days=1)))
+            and ((by.get(i.get("split_from") or "") or {}).get("status") == "done"
+                 or bool(bl) and max(str(_last(b).get("at") or "9") for b in bl) < Q.iso(now - dt.timedelta(days=1))))
 
 
 def code_state(i, repo=None):
@@ -188,6 +190,7 @@ def code_state(i, repo=None):
 def plan_runs(q, state, now):
     """Pure but for state(item) (code_state): groups of (id, from, outcome, reason) for the experiment runs no other part
     moves; a group is applied whole or not at all."""
+    import dispatch_experiments as DE
     by, waiters = {i["id"]: i for i in q["items"]}, _waiters(q)
     groups = []
     for i in q["items"]:
@@ -202,10 +205,11 @@ def plan_runs(q, state, now):
             groups.append([(i["id"], frm, "decide_done", f"closed by its own verdict, which arrived after the run was written off: {why}"[:NOTE_MAX])])
             continue
         st = None if closed else state(i)
-        if dead and st == "changed":
+        again = dead and not DE.moot(q, i)   # a run whose goal is parked would be reopened only to wait for ever
+        if again and st == "changed":
             groups.append([(i["id"], frm, "redo", f"run again: experiments/{name}.py or run_one.py changed on main since; last: {why}"[:NOTE_MAX])])
             continue
-        if dead and st == "same" and last.get("outcome") == "lost" and not any(str(r.get("worker") or "").startswith(ACTOR) for r in _events(i)):
+        if again and st == "same" and last.get("outcome") == "lost" and not any(str(r.get("worker") or "").startswith(ACTOR) for r in _events(i)):
             if str(last.get("at") or "9") < Q.iso(now - dt.timedelta(days=1)):
                 groups.append([(i["id"], frm, "redo", f"run again once, a day later: no result came back, which says nothing about the experiment; last: {why}"[:NOTE_MAX])])
             continue
