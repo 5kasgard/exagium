@@ -1,0 +1,41 @@
+n	at	item	run	script	agent	informative	remedy	note
+1	2026-11-21T11:09:22Z	K44	44897513420	script_refused	script_refused	no	lookup	Undefined name unittest; also no test added
+2	2026-12-02T08:30:51Z	K136	46841351632	reviewer_refused	reviewer_refused	no	rule	Reviewer rejected pip install network call, detectable in text
+3	2026-12-02T02:31:34Z	K119	46795384381	pr_refused	pr_refused	no	none	Model found rule logic flaw on partial results
+4	2026-12-16T13:01:24Z	K282	49799901588	pr_refused	pr_refused	no	retry	Only recorded reason is no verdict from reviewing model
+5	2026-11-21T21:26:51Z	R26	44951270288	reader_none	reader_none	weak	none	Thirty sources read, no claims made
+6	2026-12-13T03:38:55Z	K238	49061998026	tests_failed	tests_failed	no	none	Change broke expected skip counts; KeyError in test
+7	2026-12-01T11:44:36Z	K95	46638004317	tests_failed	tests_failed	no	none	Runner test failure plus missing file in proposals test
+8	2026-12-15T19:31:33Z	K252	49626583447	tests_failed	tests_failed	no	none	Assertion failures on returned slots
+9	2026-11-26T01:46:09Z	K83	45737743795	pr_refused	pr_refused	no	lookup	Code assumed field name 'blocked_by'; also file restriction
+10	2026-12-01T22:37:45Z	K118	46761582450	not_started	not_applied	yes	none	Empty record; item closed because finding does not hold
+11	2026-12-04T09:03:17Z	R126	47302138752	quote_failed	quote_failed	no	none	All four claims failed word-for-word check
+12	2026-12-16T23:48:46Z	K321	49933985416	tests_failed	tests_failed	no	lookup	New test fails on another file's non-dict return
+13	2026-11-21T05:18:49Z	K35	44870046370	not_applied	not_applied	no	lookup	Search text on new empty file occurs zero times
+14	2026-12-05T06:38:55Z	K167	47489056178	reviewer_refused	reviewer_refused	no	rule	Required tests not added; API mismatch
+15	2026-11-21T06:58:01Z	K40	44877802652	script_refused	script_refused	no	rule	Only test file changed; required module missing
+16	2026-11-20T22:59:13Z	K27	44832463910	reviewer_refused	reviewer_refused	no	none	HOME not set; incomplete change
+17	2026-12-16T01:55:16Z	R159	49696362736	no_source	no_source	no	none	Relevance filter left no sources
+18	2026-12-02T07:36:04Z	K131	46833703056	pr_refused	pr_refused	no	retry	Reviewer gave no verdict and CI never ran
+19	2026-11-24T12:10:49Z	R33	45390176502	reader_none	reader_none	weak	none	Two loosely related sources, no claims
+20	2026-11-20T21:17:06Z	G12	44818632389	pr_refused	pr_refused	no	none	Model judged added subprocess and sys.exit out of scope
+21	2026-12-11T22:17:24Z	R153	48886674565	filter_failed	filter_failed	no	retry	Relevance filter controls wrong
+22	2026-12-11T21:20:24Z	S1-01	48876674627	tests_failed	tests_failed	no	lookup	KeyError 'task' missing from rows
+23	2026-11-22T03:24:49Z	R35	44980269550	filter_failed	filter_failed	no	retry	Relevance filter controls wrong
+24	2026-11-26T00:29:12Z	R74	45728666037	reader_none	reader_none	weak	none	Nine on-topic sources, no claims
+25	2026-11-22T07:55:42Z	R36	45000145833	checker_refused	checker_refused	no	none	Two claims passed quotes, second model kept none
+26	2026-11-25T02:12:24Z	R65	45530803190	checker_refused	checker_refused	no	none	Two claims passed quotes, second model kept none
+27	2026-12-17T13:14:10Z	K339	50058406329	tests_failed	tests_failed	no	lookup	NameError: T not defined in test
+28	2026-12-16T12:19:14Z	K269	49792790163	no_reply	no_reply	no	retry	Coder gave no usable reply in four calls
+29	2026-11-22T03:18:56Z	K52	44979598637	pr_refused	pr_refused	no	rule	Restricted files and unrequested move of checks
+30	2026-11-21T22:19:53Z	K54	44955611282	reviewer_refused	reviewer_refused	no	none	Wrong variance computation
+31	2026-11-21T10:34:26Z	K27	44894368645	reviewer_refused	reviewer_refused	no	none	HOME still not set
+32	2026-11-22T02:20:31Z	R29	44975364796	filter_failed	filter_failed	no	retry	Relevance filter control below threshold
+33	2026-12-18T22:55:58Z	K371	50404810543	tests_failed	tests_failed	no	lookup	NameError: T not defined in test
+34	2026-11-26T01:38:21Z	K83	45736852058	pr_refused	pr_refused	no	rule	Files a person merges, or not item's own
+35	2026-11-27T01:47:37Z	R89	45924292524	reader_none	reader_none	weak	none	Nineteen on-topic sources, no claims
+36	2026-12-10T21:30:03Z	R151	48651419317	filter_failed	filter_failed	no	retry	Relevance filter controls wrong
+37	2026-12-01T20:37:40Z	K104	46739395094	tests_failed	tests_failed	no	retry	Unrelated missing train.py, infrastructure fault
+38	2026-12-17T09:20:58Z	K333	50018214641	tests_failed	tests_failed	no	rule	Existing test requires run(); module lacks it
+39	2026-11-22T03:53:58Z	R38	44982436996	filter_failed	filter_failed	no	retry	Relevance filter control below threshold
+40	2026-12-01T14:38:38Z	K98	46667941060	tests_failed	tests_failed	no	retry	Unrelated missing train.py, infrastructure fault
