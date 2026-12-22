@@ -68605,18 +68605,17 @@
    "id": "R181",
    "title": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and rever",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "S1-07",
    "generated_at": "2026-12-22T20:10:53Z",
    "research": {
-    "question": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and reversion/redo rates no worse than Haiku’s?",
+    "question": "Which open-weight coding models have published HumanEval or SWE-bench pass rates and unneeded-edit or revert rates reported alongside Claude Haiku?",
     "queries": [
-     "free LLM intelligence index cost per task above Claude Haiku coding",
-     "Kimi K3.1 Pro Muse Ember 1.1 Step 5 code generation benchmark",
-     "Claude Haiku code control pass rate reversion rate evaluation",
-     "public LLM leaderboard coding reliability free models 2026",
-     "open model code generation failure rate Stack Exchange GitHub"
+     "open-weight code model pass@1 Claude Haiku comparison",
+     "unneeded edits revert rate coding agents benchmark",
+     "SWE-bench Verified open models Claude Haiku results",
+     "code generation evaluation control baseline pass rate"
     ]
    },
    "touches": [
@@ -68665,13 +68664,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-22T21:27:47Z",
+     "worker": "tier-claude-haiku-5-5-run51174164954",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The seven sources are off-topic: none reports Haiku's code pass or revert rates, and the named models in the question cannot be verified, so the question needs narrowing to what published benchmarks actually measure.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "97319a259982aaa4",
-   "work_types_at": "2026-12-22T20:11:09Z"
+   "work_types_at": "2026-12-22T20:11:09Z",
+   "research_history": [
+    {
+     "question": "Which free LLMs scoring above Claude Haiku on public intelligence/cost leaderboards have published code-generation evaluations with control pass rates and reversion/redo rates no worse than Haiku’s?",
+     "queries": [
+      "free LLM intelligence index cost per task above Claude Haiku coding",
+      "Kimi K3.1 Pro Muse Ember 1.1 Step 5 code generation benchmark",
+      "Claude Haiku code control pass rate reversion rate evaluation",
+      "public LLM leaderboard coding reliability free models 2026",
+      "open model code generation failure rate Stack Exchange GitHub"
+     ]
+    }
+   ]
   },
   {
    "id": "R182",
