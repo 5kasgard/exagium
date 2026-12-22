@@ -1,0 +1,1091 @@
+{
+ "tool": "audit/periodic/indicators.py",
+ "commit": "420a431471f0d978cb3ee5b8ae5a93112e56eada",
+ "date": "2026-12-22T02:52Z",
+ "tracked_files": 1082,
+ "size": {
+  "(root)": {
+   "docs": 361
+  },
+  ".github": {
+   "workflows": 5575
+  },
+  "agent": {
+   "data": 294,
+   "code": 217
+  },
+  "audit": {
+   "code": 724,
+   "docs": 960,
+   "data": 496
+  },
+  "authors": {
+   "docs": 46,
+   "data": 979
+  },
+  "compose": {
+   "docs": 8,
+   "data": 55,
+   "code": 975
+  },
+  "counter": {
+   "docs": 194,
+   "code": 1024,
+   "data": 96
+  },
+  "distill": {
+   "docs": 13,
+   "code": 1307,
+   "data": 105
+  },
+  "experiments": {
+   "docs": 16,
+   "code": 9269,
+   "data": 49
+  },
+  "fabric": {
+   "docs": 462,
+   "data": 9096,
+   "code": 2243
+  },
+  "facts": {
+   "code": 724,
+   "data": 273
+  },
+  "investigations": {
+   "code": 318
+  },
+  "kaggle": {
+   "docs": 21,
+   "code": 840
+  },
+  "ledger": {
+   "data": 18
+  },
+  "loop": {
+   "docs": 238,
+   "code": 2786,
+   "data": 8310
+  },
+  "modal_lane": {
+   "code": 53
+  },
+  "probe": {
+   "docs": 146,
+   "data": 4167,
+   "code": 1579
+  },
+  "record": {
+   "docs": 807,
+   "code": 1761,
+   "data": 946
+  },
+  "research": {
+   "docs": 1943
+  },
+  "router": {
+   "code": 7134,
+   "docs": 8436,
+   "data": 24742
+  },
+  "runner": {
+   "docs": 885,
+   "code": 6764,
+   "data": 1309138
+  },
+  "runs": {
+   "data": 4630
+  },
+  "store": {
+   "docs": 74,
+   "code": 1891,
+   "data": 422
+  },
+  "tasks": {
+   "data": 606,
+   "code": 1246
+  },
+  "tests": {
+   "docs": 47,
+   "code": 464,
+   "data": 24
+  },
+  "transfer": {
+   "docs": 172,
+   "code": 1060,
+   "data": 3572
+  },
+  "verifications": {
+   "docs": 209,
+   "data": 29027,
+   "code": 284
+  },
+  "worker": {
+   "docs": 281,
+   "code": 12634
+  }
+ },
+ "duplication": {
+  "function_lines": 39406,
+  "duplicated_lines": 672,
+  "share": 0.0171,
+  "groups": [
+   [
+    "runner/candidates/label-linear/train.py:main",
+    "runner/candidates/label-mlp16/train.py:main"
+   ],
+   [
+    "loop/candidates/mlp16/train.py:fit",
+    "loop/candidates/mlp32/train.py:fit",
+    "loop/candidates/mlp64/train.py:fit"
+   ],
+   [
+    "kaggle/jobs/prover_batch/script.py:main",
+    "kaggle/jobs/prover_timing/script.py:main"
+   ],
+   [
+    "kaggle/jobs/prover_batch/script.py:run_transformers",
+    "kaggle/jobs/prover_timing/script.py:run_transformers"
+   ],
+   [
+    "kaggle/jobs/prover_batch/script.py:run_vllm",
+    "kaggle/jobs/prover_timing/script.py:run_vllm"
+   ],
+   [
+    "loop/candidates/mlp16/train.py:main",
+    "loop/candidates/mlp32/train.py:main",
+    "loop/candidates/mlp64/train.py:main"
+   ],
+   [
+    "loop/baselines/linear/train.py:fit",
+    "loop/baselines/thermo/train.py:fit"
+   ],
+   [
+    "runner/candidates/label-kn-lut/train.py:model",
+    "runner/candidates/label-kn/train.py:model"
+   ],
+   [
+    "runner/candidates/label-kn-lut/train.py:counts",
+    "runner/candidates/label-kn/train.py:counts"
+   ],
+   [
+    "router/bench3/decide.py:interval",
+    "router/bench4/decide.py:interval"
+   ],
+   [
+    "runner/candidates/label-kn-lut/train.py:predict",
+    "runner/candidates/label-kn/train.py:predict"
+   ],
+   [
+    "experiments/epistemic_hygiene_audit.py:_ensure_ref",
+    "experiments/system_spine_audit.py:_ensure_ref"
+   ],
+   [
+    "loop/candidates/mlp16/train.py:quantize",
+    "loop/candidates/mlp32/train.py:quantize",
+    "loop/candidates/mlp64/train.py:quantize"
+   ],
+   [
+    "runner/candidates/label-kn-lut/train.py:sequences",
+    "runner/candidates/label-kn/train.py:sequences"
+   ],
+   [
+    "experiments/anomaly_baseline.py:numpy",
+    "experiments/drift_online.py:numpy"
+   ],
+   [
+    "experiments/s1_10_selector_replay.py:_ensure_ref",
+    "experiments/selector_nonstationary_replay.py:_ensure_ref"
+   ],
+   [
+    "experiments/s1_10_selector_replay.py:_parse_ts",
+    "experiments/selector_nonstationary_replay.py:_parse_ts",
+    "store/build.py:_parse_iso_ts",
+    "worker/provenance.py:_parse_ts"
+   ],
+   [
+    "runner/candidates/label-kn-lut/train.py:discounts",
+    "runner/candidates/label-kn/train.py:discounts"
+   ],
+   [
+    "distill/optdigits.py:_read_records_bytes",
+    "experiments/compose_cascade.py:_records",
+    "experiments/distill_optdigits.py:_records",
+    "experiments/distill_text.py:_records",
+    "runner/candidates/label-kn-lut/train.py:records"
+   ],
+   [
+    "experiments/s1_10_selector_replay.py:_mean_sd",
+    "experiments/selector_nonstationary_replay.py:_mean_sd"
+   ]
+  ]
+ },
+ "unreferenced": {
+  "count": 1,
+  "files": [
+   "experiments/minif2f_lean_check3.py"
+  ]
+ },
+ "cannot_fail": {
+  "count": 76,
+  "lines": [
+   ".github/workflows/anchor-test.yml:34: continue-on-error: true",
+   ".github/workflows/anchor-test.yml:45: cp \"${{ steps.att.outputs.bundle-path }}\" out/attestation.jsonl 2>/dev/null || true",
+   ".github/workflows/bench.yml:68: git -C ws add -A >/dev/null 2>&1; diffstat=$(git -C ws diff --cached --shortstat base 2>/dev/null ||",
+   ".github/workflows/bench2.yml:78: sudo chown -R \"$(id -u)\" \"$WS\" 2>/dev/null || true",
+   ".github/workflows/bench2.yml:79: git -C \"$WS\" add -A >/dev/null 2>&1; d=$(git -C \"$WS\" diff --cached --shortstat HEAD 2>/dev/null || ",
+   ".github/workflows/bench2.yml:83: git -C \"$WS\" diff --cached HEAD > \"$RUNNER_TEMP/out/agent.diff\" 2>/dev/null || true",
+   ".github/workflows/bench3.yml:139: echo \"CHECK_DROPS=$(sudo dmesg | grep -c 'B3DROP ' || true)\" >> \"$GITHUB_ENV\"",
+   ".github/workflows/bench3.yml:158: sudo chown -R \"$(id -u)\" \"$WS\" 2>/dev/null || true",
+   ".github/workflows/bench3.yml:160: $G -C \"$WS\" add -A -- . ':(exclude)conversations' >/dev/null 2>&1 || true",
+   ".github/workflows/bench3.yml:161: $G -C \"$WS\" diff --cached HEAD > \"$O/agent.diff\" 2>/dev/null || true",
+   ".github/workflows/bench3.yml:162: all=$(sudo dmesg | grep -c 'B3DROP ' || true)",
+   ".github/workflows/bench3.yml:163: sudo dmesg | grep 'B3DROP ' | grep -o 'DST=[0-9.]* .*DPT=[0-9]*' | sed 's/ LEN.*PROTO/ PROTO/; s/ SP",
+   ".github/workflows/bench4.yml:117: echo \"DROPS0=$(sudo dmesg | grep -c 'B4DROP ' || true)\" >> \"$GITHUB_ENV\"",
+   ".github/workflows/bench4.yml:140: all=$(sudo dmesg | grep -c 'B4DROP ' || true)",
+   ".github/workflows/bench4.yml:141: sudo dmesg | grep 'B4DROP ' | grep -o 'DST=[0-9.]* .*DPT=[0-9]*' | sed 's/ LEN.*PROTO/ PROTO/; s/ SP",
+   ".github/workflows/bench4.yml:143: sudo chown -R \"$(id -u)\" \"$WS\" \"$O\" 2>/dev/null || true",
+   ".github/workflows/bench5.yml:149: echo \"CHECK_DROPS=$(sudo dmesg | grep -c 'B5DROP ' || true)\" >> \"$GITHUB_ENV\"",
+   ".github/workflows/bench5.yml:173: sudo chown -R \"$(id -u)\" \"$WS\" 2>/dev/null || true",
+   ".github/workflows/bench5.yml:175: $G -C \"$WS\" add -A -- . ':(exclude)conversations' >/dev/null 2>&1 || true",
+   ".github/workflows/bench5.yml:176: $G -C \"$WS\" diff --cached HEAD > \"$O/agent.diff\" 2>/dev/null || true",
+   ".github/workflows/bench5.yml:177: all=$(sudo dmesg | grep -c 'B5DROP ' || true)",
+   ".github/workflows/bench5.yml:178: sudo dmesg | grep 'B5DROP ' | grep -o 'DST=[0-9.]* .*DPT=[0-9]*' | sed 's/ LEN.*PROTO/ PROTO/; s/ SP",
+   ".github/workflows/decisions-probe.yml:45: python3 -I router/review/search-breadth/breadth.py out/breadth.json $dry || true",
+   ".github/workflows/digest.yml:89: continue-on-error: true",
+   ".github/workflows/experiment.yml:37: git fetch -q origin pilot/lgn-20261115:refs/remotes/origin/pilot/lgn-20261115 || true",
+   ".github/workflows/experiment.yml:55: continue-on-error: true",
+   ".github/workflows/experiment.yml:91: (cd \"$RUNNER_TEMP/rr\" && git fetch -q origin router-runs && git rebase -q FETCH_HEAD) || true",
+   ".github/workflows/kaggle.yml:109: continue-on-error: true",
+   ".github/workflows/kaggle.yml:133: git fetch -q origin router-runs && git rebase -q FETCH_HEAD || true",
+   ".github/workflows/loop.yml:8: #      and the upload still run). Until 2026-11-18 every step ended in `|| true`, so CI could not fa",
+   ".github/workflows/loop.yml:42: grep -m1 -E 'model name|CPU part' /proc/cpuinfo >> out/host.txt || true",
+   ".github/workflows/loop.yml:104: mkdir -p out && { uname -r; id -u; grep -m1 -E 'model name|CPU part' /proc/cpuinfo || true; grep Sec",
+   ".github/workflows/loop.yml:105: { bwrap --unshare-all --ro-bind / / true 2>&1; echo \"bwrap exit $?\"; } >> out/host.txt || true",
+   ".github/workflows/loop.yml:106: /opt/venv/bin/python -c \"import sys; sys.path.insert(0, 'loop'); import loop; loop.check_jail(); pri",
+   ".github/workflows/loop.yml:116: done 2>&1 | tee out/valgrind-confine.txt || true",
+   ".github/workflows/mail-deploy.yml:57: c=$(curl -s -o /dev/null -w '%{http_code}' -X POST \"https://$h-mail.exagium.xyz/api/whoami\" -d '{}' ",
+   ".github/workflows/make-work.yml:36: python3 -I worker/split.py \"$RUNNER_TEMP/gq\" . \"$RUNNER_TEMP/split\" | tee \"$RUNNER_TEMP/split.log\" |",
+   ".github/workflows/make-work.yml:39: acc=$((acc + $(grep -c \"'accept')\" \"$RUNNER_TEMP/split.log\" || true)))",
+   ".github/workflows/make-work.yml:42: python3 -I worker/generate.py \"$RUNNER_TEMP/gq\" \"$RUNNER_TEMP/gen\" | tee \"$RUNNER_TEMP/gen.log\" || t",
+   ".github/workflows/make-work.yml:44: acc=$((acc + $(grep -c \"'accept')\" \"$RUNNER_TEMP/gen.log\" || true)))",
+   ".github/workflows/make-work.yml:48: python3 -I worker/classify.py \"$RUNNER_TEMP/gq\" \"$RUNNER_TEMP/cls\" 24 || true",
+   ".github/workflows/make-work.yml:52: [ \"$acc\" -gt 0 ] && gh workflow run worker.yml -R \"$GITHUB_REPOSITORY\" --ref main && echo \"worker st",
+   ".github/workflows/modal.yml:89: continue-on-error: true",
+   ".github/workflows/modal.yml:110: git fetch -q origin router-runs && git rebase -q FETCH_HEAD || true",
+   ".github/workflows/opencode.yml:123: run: '[ -s \"$RUNNER_TEMP/err.txt\" ] && tail -n 40 \"$RUNNER_TEMP/err.txt\" || true'",
+   ".github/workflows/propose.yml:143: st=$(python3 -I runner/proposals/extract.py \"out/$k/reply.md\" \"runner/candidates/$name\" | tail -1) |",
+   ".github/workflows/propose.yml:148: --out \"out/$k/reproduce.json\" > \"out/$k/reproduce.txt\" 2>&1 || true",
+   ".github/workflows/propose.yml:150: --split dev --rounds 3 --out \"out/$k/dev.json\" --records \"out/$k/records\" > \"out/$k/dev.txt\" 2>&1 ||",
+   ".github/workflows/propose.yml:151: tail -n 5 \"out/$k/reproduce.txt\" \"out/$k/dev.txt\" || true",
+   ".github/workflows/propose.yml:154: python3 -I runner/proposals/peritem.py \"out/$k/dev.json\" \"$name\" \"out/$k/peritem.json\" || true   # K",
+   ".github/workflows/propose.yml:174: continue-on-error: true",
+   ".github/workflows/propose.yml:180: continue-on-error: true",
+   ".github/workflows/propose.yml:216: [ -f \"$src/$k/$f\" ] && [ \"$(stat -c %s \"$src/$k/$f\")\" -le 2000000 ] && cp \"$src/$k/$f\" \"$d/\" || true",
+   ".github/workflows/propose.yml:219: [ -f \"$r\" ] && [ \"$(stat -c %s \"$r\")\" -le 2000000 ] && mkdir -p \"$d/records\" && cp \"$r\" \"$d/records/",
+   ".github/workflows/reader-bake.yml:75: cp \"$RUNNER_TEMP/bake.log\" \"$RUNNER_TEMP/bake/\" 2>/dev/null || true",
+   ".github/workflows/record.yml:186: for f in ledger/anchors/*.ots; do ots upgrade \"$f\" || true; done",
+   ".github/workflows/rerank-arm.yml:56: cp \"$RUNNER_TEMP/arm.log\" \"$RUNNER_TEMP/arm/\" 2>/dev/null || true",
+   ".github/workflows/workbench-deploy.yml:154: tail -n 5 \"$RUNNER_TEMP/build.log\" | grep -v -iE \"vercel\\.app|vercel\\.com/\" || true",
+   ".github/workflows/worker.yml:125: ready=$(python3 -I worker/queue_ops.py ready \"$RUNNER_TEMP/q\" | grep -c . || true)",
+   ".github/workflows/worker.yml:219: run: echo \"sums=$(cd job && { sha256sum draft.json bundle.json 2>/dev/null || true; } | sha256sum | ",
+   ".github/workflows/worker.yml:243: python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q numpy 2>/dev/null || t",
+   ".github/workflows/worker.yml:271: continue-on-error: true",
+   ".github/workflows/worker.yml:277: continue-on-error: true",
+   ".github/workflows/worker.yml:283: continue-on-error: true   # no App or a bad key: land falls back to the Actions token and records wh",
+   ".github/workflows/worker.yml:307: got=$(cd job && { sha256sum draft.json bundle.json 2>/dev/null || true; } | sha256sum | cut -c1-64)",
+   ".github/workflows/worker.yml:328: python3 -I worker/note.py note.json \"lease lost before landing: nothing pushed\" \"\" \"$RUN_URL\" job/re",
+   ".github/workflows/worker.yml:338: python3 -I worker/note.py note.json \"failed: the change conflicts with today's main\" \"\" \"$RUN_URL\" j",
+   ".github/workflows/worker.yml:343: echo \"OUTCOME=pr_not_created\" >> \"$GITHUB_ENV\"; python3 -I worker/note.py note.json \"pr not created;",
+   ".github/workflows/worker.yml:349: concl=$(gh api \"repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=unit\" --jq '[.check_runs",
+   ".github/workflows/worker.yml:355: python3 -I worker/note.py note.json merged \"$url\" \"$RUN_URL\" job/result.json || true; exit 0",
+   ".github/workflows/worker.yml:359: python3 -I worker/note.py note.json pr \"$url ($why)\" \"$RUN_URL\" job/result.json || true; exit 0",
+   ".github/workflows/worker.yml:365: python3 -I worker/note.py note.json \"failed: the change conflicts with today's main\" \"\" \"$RUN_URL\" j",
+   ".github/workflows/worker.yml:370: echo \"OUTCOME=pr\" >> \"$GITHUB_ENV\"; python3 -I worker/note.py note.json pr \"$url\" \"$RUN_URL\" job/res",
+   ".github/workflows/worker.yml:372: echo \"OUTCOME=pr_not_created\" >> \"$GITHUB_ENV\"; python3 -I worker/note.py note.json \"pr not created;",
+   ".github/workflows/worker.yml:467: git worktree remove --force \"$RUNNER_TEMP/dq\" || true",
+   ".github/workflows/worker.yml:497: n=$(grep -c \"'accept')\" \"$RUNNER_TEMP/split.log\" 2>/dev/null || true); n=${n:-0}   # grep -c prints "
+  ]
+ },
+ "ci_7d": {
+  "dash-snapshot": {
+   "runs": 21,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 21
+   }
+  },
+  "digest": {
+   "runs": 2,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 2
+   }
+  },
+  "mail-bridge": {
+   "runs": 3,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 3
+   }
+  },
+  "mail-deploy": {
+   "runs": 1,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 1
+   }
+  },
+  "models-rank": {
+   "runs": 1,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 1
+   }
+  },
+  "notify": {
+   "runs": 61,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "skipped": 32,
+    "success": 29
+   }
+  },
+  "propose": {
+   "runs": 54,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 54
+   }
+  },
+  "record": {
+   "runs": 1,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 1
+   }
+  },
+  "sandbox-eval": {
+   "runs": 7,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 7
+   }
+  },
+  "schedules": {
+   "runs": 21,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 21
+   }
+  },
+  "tests": {
+   "runs": 3,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 3
+   }
+  },
+  "tier": {
+   "runs": 8,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 8
+   }
+  },
+  "wiring": {
+   "runs": 5,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 5
+   }
+  },
+  "worker": {
+   "runs": 110,
+   "not_success": 0,
+   "share": 0.0,
+   "conclusions": {
+    "success": 110
+   }
+  }
+ },
+ "queue": {
+  "by_status": {
+   "parked": 63,
+   "done": 632,
+   "open": 101,
+   "waiting on the owner": 4,
+   "escalated": 10,
+   "review": 5
+  },
+  "open_age_hours": {
+   "Q09": 823.2,
+   "Q25": 823.2,
+   "Q28": 823.2,
+   "Q29": 823.2,
+   "Q36": 823.2,
+   "Q44": 823.2,
+   "Q54": 814.5,
+   "P3": 814.4,
+   "P6": 814.4,
+   "P9": 811.3,
+   "P10": 811.2,
+   "P7b": 807.8,
+   "P7c": 807.8,
+   "P7d": 807.8,
+   "P7e": 798.9,
+   "P44": 316.5,
+   "P12": 798.7,
+   "P13": 798.7,
+   "P14": 798.7,
+   "P15": 798.7,
+   "P16": 798.7,
+   "P17": 798.7,
+   "P18": 798.6,
+   "P19": 796.2,
+   "P20": 788.9,
+   "P20a": 788.9,
+   "P20b": 788.9,
+   "P20c": 788.9,
+   "P20d": 788.9,
+   "P20e": 788.9,
+   "P20f": 788.9,
+   "P21": 788.7,
+   "P22": 788.7,
+   "P23": 788.7,
+   "P24": 788.3,
+   "P5c": 762.0,
+   "P7f": 783.3,
+   "P25": 783.0,
+   "P26": 783.0,
+   "P28": 782.2,
+   "P29": 782.2,
+   "Q61": 772.8,
+   "Q62": 772.8,
+   "P31": 771.4,
+   "P32": 767.5,
+   "P26a": 748.9,
+   "P26c": 748.9,
+   "P26e": 748.9,
+   "P26g": 748.8,
+   "Q63": 748.7,
+   "Q64": 748.7,
+   "Q65": 748.7,
+   "Q66": 748.7,
+   "Q67": 748.7,
+   "Q69": 748.7,
+   "Q70": 748.7,
+   "Q71": 748.7,
+   "Q72": 748.7,
+   "Q74": 748.7,
+   "Q75": 748.7,
+   "Q78": 748.7,
+   "Q79": 748.7,
+   "Q80": 748.7,
+   "Q81": 748.7,
+   "P33": 663.3,
+   "P34": 663.3,
+   "P36": 663.3,
+   "Q84": 663.1,
+   "P5e": 652.8,
+   "P5d": 652.8,
+   "K71": 652.7,
+   "P38": 650.0,
+   "P39": 649.8,
+   "P40": 646.0,
+   "K86": 618.1,
+   "Q86": 486.4,
+   "Q88": 486.4,
+   "Q89": 486.4,
+   "Q90": 486.4,
+   "Q92": 484.9,
+   "K127": 475.9,
+   "K135": 474.7,
+   "Q93": 447.2,
+   "Q95": 447.2,
+   "Q96": 447.2,
+   "P42": 447.1,
+   "P43": 447.1,
+   "K189": 316.2,
+   "K191": 316.1,
+   "K196": 307.9,
+   "Q97": 282.1,
+   "Q98": 272.0,
+   "Q99": 271.9,
+   "Q100": 271.8,
+   "Q101": 271.7,
+   "K217": 270.6,
+   "R150": 270.3,
+   "R151": 270.0,
+   "Q102": 269.6,
+   "R152": 268.8,
+   "S1-07": 245.1,
+   "R153": 245.1,
+   "R155": 243.4,
+   "R158": 152.2,
+   "K261": 140.3,
+   "P45": 140.3,
+   "K265": 137.5,
+   "K311": 129.3,
+   "K313": 129.3,
+   "R166": 122.1,
+   "K346": 105.2,
+   "K369": 80.5,
+   "K377": 72.9,
+   "K380": 69.1,
+   "K382": 64.4,
+   "K383": 64.4,
+   "K384": 57.4,
+   "K385": 57.4,
+   "K387": 53.3,
+   "R180": 19.5
+  },
+  "claims": []
+ },
+ "stale_branches": [
+  "agent/oc-fixes (27 days)",
+  "agent/oc-state (27 days)",
+  "agent/opencode-issues (27 days)",
+  "agent/opencode-secrets (27 days)",
+  "agents/progress-and-green-main (20 days)",
+  "anchor-test (46 days)",
+  "architecture/chat-synthesis-2026-11-25 (26 days)",
+  "audit/experiment-load-failure (29 days)",
+  "audit/progress-indicator (20 days)",
+  "backlog/lanes-and-doc-budget (26 days)",
+  "ci/tests-on-every-pr (20 days)",
+  "claude/K85-propose-arm (25 days)",
+  "claude/K88-drift-task (25 days)",
+  "claude/K89-drift-online (25 days)",
+  "claude/backlog-experiment-lane (25 days)",
+  "claude/k122-route (19 days)",
+  "claude/k91-feedback-mode (20 days)",
+  "claude/online-logreg-dir (20 days)",
+  "claude/readme-1126b (25 days)",
+  "claude/readme-k89 (20 days)",
+  "docs/2026-11-24-hardening-handoff (27 days)",
+  "docs/agents-notes-in-repo (27 days)",
+  "docs/readme-2026-11-23 (28 days)",
+  "docs/readme-2026-11-24-queue (27 days)",
+  "docs/readme-p38-20261125 (26 days)",
+  "docs/readme-q82-merged (26 days)",
+  "docs/readme-shift-20261125 (26 days)",
+  "docs/readme-status-20261124 (27 days)",
+  "e2e-main (46 days)",
+  "fabric/act-allow (25 days)",
+  "fabric/act-allow-manage (26 days)",
+  "fabric/agent-final (25 days)",
+  "fabric/ask-probe2 (25 days)",
+  "fabric/ask-timing (25 days)",
+  "fabric/box-sizes (25 days)",
+  "fabric/box-sizes-fixed (25 days)",
+  "fabric/cf-connector (26 days)",
+  "fabric/cf-cron (25 days)",
+  "fabric/cf-domain (26 days)",
+  "fabric/cfbox-deploy-log (26 days)",
+  "fabric/cfbox-eval (26 days)",
+  "fabric/chat (26 days)",
+  "fabric/chat-hardening (26 days)",
+  "fabric/console (26 days)",
+  "fabric/dashboard (26 days)",
+  "fabric/discord-cards (25 days)",
+  "fabric/discord-control (25 days)",
+  "fabric/discord-listener (25 days)",
+  "fabric/discord-owner (25 days)",
+  "fabric/discord-personas (25 days)",
+  "fabric/forge-act (26 days)",
+  "fabric/forge-agent (25 days)",
+  "fabric/forge-box (26 days)",
+  "fabric/listener-fix (25 days)",
+  "fabric/listener-stats (25 days)",
+  "fabric/manage-errors (26 days)",
+  "fabric/mcp-connector (26 days)",
+  "fabric/model-rank (26 days)",
+  "fabric/notify (25 days)",
+  "fabric/preamble-box (25 days)",
+  "fabric/record (25 days)",
+  "fabric/sandbox-e2b-eval (26 days)",
+  "fabric/scheduler (26 days)",
+  "fabric/workbench (26 days)",
+  "fabric/workbench-agents (26 days)",
+  "fabric/workbench-apikey (26 days)",
+  "fabric/workbench-archive (26 days)",
+  "fabric/workbench-config1 (26 days)",
+  "fabric/workbench-config2 (26 days)",
+  "fabric/workbench-deploy-log (26 days)",
+  "fabric/workbench-dns-check (26 days)",
+  "fabric/workbench-domain (26 days)",
+  "fabric/workbench-logs (26 days)",
+  "fabric/workbench-manage (26 days)",
+  "fabric/workbench-mobile (26 days)",
+  "fabric/workbench-neon-org (26 days)",
+  "fabric/workbench-pg-like (26 days)",
+  "fabric/workbench-s3-endpoint (26 days)",
+  "fabric/workbench-team (26 days)",
+  "fabric/workbench-tools (26 days)",
+  "fabric/workbench-tpm (26 days)",
+  "feat/keys-probe (27 days)",
+  "fix/audit-fail-closed-edges (28 days)",
+  "fix/audit-grader-integrity (28 days)",
+  "fix/audit-trust-edges (28 days)",
+  "fix/audit-verify-edges (28 days)",
+  "fix/audit-workflow-edges (28 days)",
+  "fix/chain-cap-keeper (30 days)",
+  "fix/code-block-parser (30 days)",
+  "fix/count-integrity (30 days)",
+  "fix/experiment-evidence-guards-20261124 (27 days)",
+  "fix/experiment-loop (30 days)",
+  "fix/front-whole-run (30 days)",
+  "fix/guard-parsed-privilege (27 days)",
+  "fix/integrity-guards-20261124 (27 days)",
+  "fix/judge-candidate-crash (27 days)",
+  "fix/k68-packet (26 days)",
+  "fix/keys-probe-core (27 days)",
+  "fix/ledger-run-idempotency (27 days)",
+  "fix/logs-count (26 days)",
+  "fix/logs-timeout (26 days)",
+  "fix/manage-toggle (26 days)",
+  "fix/merge-allowlist (30 days)",
+  "fix/model-rank-free (26 days)",
+  "fix/opencode-if (26 days)",
+  "fix/ots-stale-explorer-is-uncheckable (27 days)",
+  "fix/own-fault-output-limit (27 days)",
+  "fix/paid-callsite (30 days)",
+  "fix/pause-stops-spend (30 days)",
+  "fix/pr-sync (26 days)",
+  "fix/propose-dispatch-retry (26 days)",
+  "fix/propose-skip-unbuilt-candidate (20 days)",
+  "fix/q82-warm-then-seal (26 days)",
+  "fix/quote-typography (30 days)",
+  "fix/r3-f2-paid-retry-counted (30 days)",
+  "fix/relevance-control (29 days)",
+  "fix/relevance-instruction (29 days)",
+  "fix/research-relevance (30 days)",
+  "fix/sandbox-eval-venv (26 days)",
+  "fix/split-all-types (30 days)",
+  "fix/stub-queue-and-json-guard (20 days)",
+  "fix/test-artifact (30 days)",
+  "fix/tier-merge-head-guard (27 days)",
+  "fix/tier-merge-preconditions-20261124 (27 days)",
+  "fix/tier-outage (30 days)",
+  "fix/timer-output-bound-20261124 (27 days)",
+  "fix/wire-semantic-scholar-key (27 days)",
+  "fix/worker-land-missing-new-file (20 days)",
+  "fix/workflow-quick-wins (27 days)",
+  "investigation/inference-economics-2026-11 (24 days)",
+  "keys/opencode (27 days)",
+  "owner/only-owner-decisions (26 days)",
+  "p10-indicators (33 days)",
+  "p25/gnomon-questions (27 days)",
+  "p28/attempt-grader (30 days)",
+  "p28/cap-test (24 days)",
+  "p28/step3-agent (26 days)",
+  "p28/step4-cap160 (24 days)",
+  "pilot/handoff-2026-12-06 (15 days)",
+  "q07-hardening (33 days)",
+  "q2-main (46 days)",
+  "q2-shadow (46 days)",
+  "readme-update (33 days)",
+  "research/foundational-scientific-intelligence (22 days)",
+  "review/2026-11-24-new-items (27 days)",
+  "review/2026-11-25-proposer-loop (27 days)",
+  "review/forge-os-20261125 (27 days)",
+  "review/k101-2026-12-02 (19 days)",
+  "review/opencode-wf-20261125 (27 days)",
+  "scale-meter (34 days)",
+  "search-v2 (32 days)",
+  "spine/p37b-events (27 days)",
+  "test/search-breadth (29 days)",
+  "workbench/add-jobtype (24 days)",
+  "workbench/graph-view (25 days)",
+  "workbench/improve-jobtype (24 days)",
+  "workbench/inference-economics-analyser (23 days)",
+  "workbench/queue-jobs-research-brief (24 days)",
+  "workbench/sandbox-decision-plan (26 days)",
+  "worker/G10-44818559722 (31 days)",
+  "worker/G11-44818797708 (31 days)",
+  "worker/G12-44818632389 (31 days)",
+  "worker/G13-44818985087 (31 days)",
+  "worker/G14-44820427252 (31 days)",
+  "worker/G14-44824841999 (31 days)",
+  "worker/G15-44822800380 (31 days)",
+  "worker/G15-44828534605 (31 days)",
+  "worker/G16-44819053363 (31 days)",
+  "worker/G17-44819315899 (31 days)",
+  "worker/G18-44824249016 (31 days)",
+  "worker/G19-44859310985 (30 days)",
+  "worker/G20-44819891521 (31 days)",
+  "worker/G20-44858849593 (31 days)",
+  "worker/G22-44852540159 (31 days)",
+  "worker/G22-44861338819 (30 days)",
+  "worker/G23-44819326176 (31 days)",
+  "worker/G3-44816156640 (31 days)",
+  "worker/G6-44817706916 (31 days)",
+  "worker/G7-44828832744 (31 days)",
+  "worker/G8-44819581751 (30 days)",
+  "worker/G9-44818285032 (31 days)",
+  "worker/K1-44728547174 (31 days)",
+  "worker/K10-44739865885 (31 days)",
+  "worker/K104-46746176610 (20 days)",
+  "worker/K104-46752913387 (20 days)",
+  "worker/K105-46753003748 (20 days)",
+  "worker/K106-46751921576 (20 days)",
+  "worker/K109-46756651414 (20 days)",
+  "worker/K11-44819759765 (31 days)",
+  "worker/K111-46769639619 (20 days)",
+  "worker/K112-46757095723 (20 days)",
+  "worker/K112-46768881324 (20 days)",
+  "worker/K113-46761058606 (20 days)",
+  "worker/K113-46769131251 (20 days)",
+  "worker/K114-46760901038 (20 days)",
+  "worker/K114-46772920670 (20 days)",
+  "worker/K116-46774076725 (20 days)",
+  "worker/K116-46794951787 (20 days)",
+  "worker/K119-46795384381 (20 days)",
+  "worker/K13-44820050609 (31 days)",
+  "worker/K131-46833703056 (19 days)",
+  "worker/K134-46836426598 (19 days)",
+  "worker/K136-46867500874 (19 days)",
+  "worker/K14-44829779485 (31 days)",
+  "worker/K140-46981350258 (19 days)",
+  "worker/K145-47010094368 (19 days)",
+  "worker/K146-47010452825 (19 days)",
+  "worker/K149-47103432171 (18 days)",
+  "worker/K149-47104664768 (18 days)",
+  "worker/K158-47430725403 (17 days)",
+  "worker/K16-44830669863 (31 days)",
+  "worker/K161-47444976677 (17 days)",
+  "worker/K161-47465075636 (17 days)",
+  "worker/K163-47470514388 (17 days)",
+  "worker/K163-47516733289 (16 days)",
+  "worker/K165-47474986620 (16 days)",
+  "worker/K169-47487014218 (16 days)",
+  "worker/K172-47501398780 (16 days)",
+  "worker/K173-47501431051 (16 days)",
+  "worker/K174-47534995980 (16 days)",
+  "worker/K175-47535408341 (16 days)",
+  "worker/K175-47551933037 (16 days)",
+  "worker/K179-47579765781 (16 days)",
+  "worker/K179-47596659442 (16 days)",
+  "worker/K18-44861905102 (27 days)",
+  "worker/K180-47602584632 (15 days)",
+  "worker/K182-47640710954 (15 days)",
+  "worker/K183-47640890907 (15 days)",
+  "worker/K184-47701493442 (15 days)",
+  "worker/K19-44830707394 (31 days)",
+  "worker/K2-44738206868 (31 days)",
+  "worker/K20-44831133653 (30 days)",
+  "worker/K24-44831177443 (31 days)",
+  "worker/K25-44831454297 (31 days)",
+  "worker/K32-44862197051 (30 days)",
+  "worker/K33-44864104395 (30 days)",
+  "worker/K33-44875375450 (30 days)",
+  "worker/K34-44864398324 (30 days)",
+  "worker/K39-44874417218 (30 days)",
+  "worker/K4-44739364442 (31 days)",
+  "worker/K41-44878871287 (30 days)",
+  "worker/K42-44879119273 (30 days)",
+  "worker/K42-44897130448 (30 days)",
+  "worker/K44-44960096801 (30 days)",
+  "worker/K45-44977852560 (30 days)",
+  "worker/K46-44978751938 (29 days)",
+  "worker/K47-44960126224 (30 days)",
+  "worker/K47-44961533922 (30 days)",
+  "worker/K48-44960424851 (30 days)",
+  "worker/K49-44946713484 (27 days)",
+  "worker/K5-44739405786 (31 days)",
+  "worker/K5-44858370158 (31 days)",
+  "worker/K50-44946913099 (30 days)",
+  "worker/K51-44975208519 (30 days)",
+  "worker/K52-44979598637 (29 days)",
+  "worker/K52-44992309893 (29 days)",
+  "worker/K53-44978770934 (30 days)",
+  "worker/K54-44980237705 (29 days)",
+  "worker/K54-44992972176 (29 days)",
+  "worker/K55-44992342207 (29 days)",
+  "worker/K56-44998288754 (29 days)",
+  "worker/K56-44998624003 (29 days)",
+  "worker/K57-44998430288 (29 days)",
+  "worker/K58-45385461595 (27 days)",
+  "worker/K58-45406557247 (27 days)",
+  "worker/K59-45384983582 (27 days)",
+  "worker/K60-45406618197 (27 days)",
+  "worker/K61-45413313499 (27 days)",
+  "worker/K62-45414013323 (26 days)",
+  "worker/K63-45393970529 (27 days)",
+  "worker/K64-45415263675 (27 days)",
+  "worker/K65-45454831728 (27 days)",
+  "worker/K66-45455240871 (27 days)",
+  "worker/K67-45456950055 (27 days)",
+  "worker/K67-45489846485 (27 days)",
+  "worker/K68-45504307519 (27 days)",
+  "worker/K68-45529813098 (27 days)",
+  "worker/K68-45576599605 (26 days)",
+  "worker/K69-45530066519 (27 days)",
+  "worker/K7-44858389752 (31 days)",
+  "worker/K70-45500486069 (27 days)",
+  "worker/K70-45504719901 (27 days)",
+  "worker/K72-45507653151 (27 days)",
+  "worker/K72-45576990074 (26 days)",
+  "worker/K75-45708031968 (26 days)",
+  "worker/K76-45732208234 (26 days)",
+  "worker/K76-45961976400 (24 days)",
+  "worker/K77-45708083532 (26 days)",
+  "worker/K79-45737233223 (26 days)",
+  "worker/K80-45708086135 (26 days)",
+  "worker/K81-45708579956 (26 days)",
+  "worker/K83-45736852058 (26 days)",
+  "worker/K83-45737743795 (26 days)",
+  "worker/K84-45786549561 (25 days)",
+  "worker/K87-45786598758 (25 days)",
+  "worker/K90-45907424407 (25 days)",
+  "worker/K90-45924262091 (25 days)",
+  "worker/K92-46076983900 (24 days)",
+  "worker/K93-46095327234 (24 days)",
+  "worker/K95-46119900850 (23 days)",
+  "worker/K95-46743662314 (20 days)",
+  "worker/K97-46258560528 (22 days)",
+  "worker/Q37-44822737591 (31 days)",
+  "worker/Q38-44293175153 (33 days)",
+  "worker/Q38-44467266240 (32 days)",
+  "worker/Q39-44292680790 (33 days)",
+  "worker/Q82-45393541132 (27 days)",
+  "worker/R1-44293175658 (33 days)",
+  "worker/R1-44293992968 (33 days)",
+  "worker/R10-44605612402 (32 days)",
+  "worker/R10-44643446371 (32 days)",
+  "worker/R105-46258815271 (22 days)",
+  "worker/R11-44606866156 (32 days)",
+  "worker/R13-44607591165 (32 days)",
+  "worker/R134-47617588051 (15 days)",
+  "worker/R15-44646792479 (32 days)",
+  "worker/R2-44294798172 (33 days)",
+  "worker/R26-44999574449 (29 days)",
+  "worker/R30-44999592062 (29 days)",
+  "worker/R32-44950895794 (30 days)",
+  "worker/R36-45002432150 (29 days)",
+  "worker/R36-45407151320 (27 days)",
+  "worker/R4-44479988125 (32 days)",
+  "worker/R43-45086870883 (29 days)",
+  "worker/R62-45303590627 (28 days)",
+  "worker/R83-45801936466 (25 days)",
+  "worker/R84-45802745438 (25 days)",
+  "worker/R85-45802915577 (25 days)",
+  "worker/convert-literature (26 days)",
+  "worker/main-red-gate (20 days)"
+ ],
+ "claims_without_evidence": {
+  "count": 10,
+  "lines": [
+   "README.md:33: | Nov 15\u201317 | Why mlp16 is slow: 6 causes ruled out by at least two independent runs (two other models' report",
+   "README.md:98: every family on 5,000 test items never scored before: 0.460 against gradient-boosted trees' 0.367, +0.093 \u00b1 0.",
+   "README.md:99: 0.30\u00d7 their instructions per item. It was first confirmed on a held-out 20% of train (P5c, +0.134 \u00b1 0.006). Bu",
+   "README.md:101: 0.482, +0.022 \u00b1 0.005 (4.4 SE), at 2.06\u00d7 the proposal's cost. So the loop rediscovered a weaker form of a know",
+   "README.md:107: | label-kn (Kneser-Ney reference, 1998) | 0.482 | 80,396 |",
+   "README.md:108: | label-ngram (proposed by a free model) | 0.460 | 38,966 |",
+   "README.md:109: | label-gbdt (strongest family before) | 0.367 | 131,154 |",
+   "README.md:110: | label-linear | 0.328 | 7,360 |",
+   "README.md:116: | mlp16 (the best small MLP) | 0.980 | 1\u00d7 | 104 ns (mlp16_chunked: 83) |",
+   "README.md:117: | lgn_d (logic-gate network) | 0.973 | 0.45\u00d7 | 55 ns (read by block: 31) |"
+  ]
+ },
+ "churn_7d": {
+  "worker": {
+   "code": 3110
+  },
+  "experiments": {
+   "code": 2055
+  },
+  "router": {
+   "code": 752
+  },
+  "store": {
+   "code": 665,
+   "docs": 29
+  },
+  "runner": {
+   "code": 472
+  },
+  "fabric": {
+   "docs": 402,
+   "data": 6402,
+   "code": 298
+  },
+  "transfer": {
+   "code": 135
+  },
+  "audit": {
+   "docs": 67,
+   "code": 69
+  },
+  "compose": {
+   "code": 20
+  },
+  "tasks": {
+   "code": 11,
+   "data": 10
+  },
+  "distill": {
+   "code": 2
+  },
+  ".github": {
+   "workflows": 186
+  },
+  "research": {
+   "docs": 67
+  },
+  "authors": {
+   "data": 324
+  },
+  "(root)": {
+   "docs": 33
+  }
+ },
+ "flow_7d": {
+  "window_days": 7,
+  "arrived": 172,
+  "arrived_by_origin": {
+   "generated": 152,
+   "follow-up": 20
+  },
+  "closed": 163,
+  "closed_per_day": 23.29,
+  "median_hours_to_done": 4.2,
+  "open_now": 120,
+  "littles_wait_days": 5.2
+ },
+ "progress_7d": {
+  "window_days": 7,
+  "worker_attempts": 218,
+  "failed_attempts": 128,
+  "research_nulls": 16,
+  "closed": 44,
+  "closed_by_class": {
+   "code": 30,
+   "result": 5,
+   "card": 9
+  },
+  "admin_drained": 115,
+  "superseded": 0,
+  "null_results": 6,
+  "goals_achieved": 4,
+  "raw_done": 163,
+  "result_share": 0.114,
+  "attempts_per_closure": 4.95
+ },
+ "autonomy_7d": {
+  "window_days": 7,
+  "human_blocks": 48,
+  "by_wall": {
+   "owner": 18,
+   "guard": 27,
+   "credential": 3
+  },
+  "owner_waiting": 4,
+  "owner_waiting_ids": [
+   "K369",
+   "K384",
+   "P16",
+   "Q29"
+  ]
+ },
+ "connectors": {
+  "used": 11,
+  "total": 11,
+  "by_connector": {
+   "task contract and checkers (runner, tasks)": "used",
+   "jail (rlimits, seccomp, jailed compile)": "used",
+   "meters (instructions, native ns, large-N cost)": "used",
+   "cross-task comparison": "used",
+   "free worker (claim, draft, check, land)": "used",
+   "results recorded in the ledger": "used",
+   "free proposer (a part not designed by Claude)": "used",
+   "knowledge store and spec cards": "used",
+   "composition (cascades, ensembles, routing)": "used",
+   "distillation": "used",
+   "outside results as baselines": "used"
+  }
+ },
+ "gravity_7d": {
+  "window_days": 7,
+  "ops": {
+   "added": 5701,
+   "removed": 391,
+   "net": 5310
+  },
+  "core": {
+   "added": 3124,
+   "removed": 79,
+   "net": 3045
+  },
+  "results": 5,
+  "closed": 44,
+  "result_share": 0.114,
+  "ops_outgrows_core": true,
+  "fires": false,
+  "drift_fires": true
+ },
+ "change": {
+  "duplication_share": {
+   "was": 0.0182,
+   "now": 0.0171
+  },
+  "stale_branches": {
+   "was": 274,
+   "now": 330
+  },
+  "code_lines": {
+   "was": 51302,
+   "now": 55297
+  },
+  "ci_not_success_runs": {
+   "was": 1,
+   "now": 0
+  },
+  "open_items": {
+   "was": 95,
+   "now": 101
+  },
+  "littles_wait_days": {
+   "was": 4.6,
+   "now": 5.2
+  },
+  "closed_7d": {
+   "was": 162,
+   "now": 44
+  },
+  "result_share": {
+   "was": 0.012,
+   "now": 0.114
+  },
+  "attempts_per_closure": {
+   "was": 1.17,
+   "now": 4.95
+  },
+  "ops_net_7d": {
+   "was": 4163,
+   "now": 5310
+  },
+  "core_net_7d": {
+   "was": 4143,
+   "now": 3045
+  },
+  "human_blocks_7d": {
+   "was": 34,
+   "now": 48
+  }
+ }
+}
