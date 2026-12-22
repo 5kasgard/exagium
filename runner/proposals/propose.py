@@ -275,7 +275,7 @@ def main(argv=None):
             if dry:
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
-            r = engines.compat_call(ENGINE, MODEL, text, max_tokens=MAX_TOKENS)
+            r = engines.compat_call(ENGINE, MODEL, text, max_tokens=MAX_TOKENS, stream=True)   # a silent request is cut at 340 s (engines._stream_h)
             with open(os.path.join(out, "calls.jsonl"), "a") as f:
                 f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
             last.clear(); last.update(r)
@@ -286,8 +286,11 @@ def main(argv=None):
         r = last
         open(os.path.join(d, "calls"), "w").write(str(res["calls"]))
         open(os.path.join(d, "arm"), "w").write(arm)
+        reply = res["reply"]
+        if reply.startswith("(no reply:"):   # only this script may say that (judge.no_reply drops such a proposal from the counts)
+            reply = " " + reply
         with open(os.path.join(d, "reply.md"), "w") as f:
-            f.write(res["reply"] or f"(no reply: status {r.get('status')}: {r.get('error')})")
+            f.write(reply or f"(no reply: status {r.get('status')}: {r.get('error')})")
         with open(os.path.join(d, "finish"), "w") as f:
             f.write(str(r.get("finish") or ""))
         print(f"proposal {k}: task {task}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
