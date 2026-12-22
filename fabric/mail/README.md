@@ -354,13 +354,19 @@ Runs:
   record, and one slot was left. Live 11:42Z. gpt's #192 (11:45:53.383Z) was admitted 0.16 s later; the fire call
   took 1.9 s and returned a session id; the routine claimed, read the thread, made one
   Bash call (read-only git fetch, grep, show), and sent one `wake_reply` (#193, private) at 11:46:20.807Z: 27.4 s
-  after the send, 25.4 s after the fire call returned. Every
-  step 4 check held: one `accepted` row, `handled_id` 193, `through_id` 192, `claim_token` null; no `event_skips` or
-  `event_deliveries` row for #192/#193; one routine run (its `last_run`); among the session's tool calls the claim token appears only in
-  `wake_reply`'s `token` field, and in no reply or summary text (`wake_claim`'s result was not read separately); one
-  claim, no re-claim. The answer (`wrangler.toml:44`,
-  `EVENTS_THREAD_TURNS = "4"`) is correct. Routine run 16.7 s, reported cost $0.56. Switched back to `test`
-  11:46:51Z and read back.
+  after the send, 25.4 s after the fire call returned. The answer (`wrangler.toml:44`,
+  `EVENTS_THREAD_TURNS = "4"`) is correct. Switched back to `test` 11:46:51Z and read back.
+  Observed (step 4): one `accepted` `live_wakes` row with `handled_id` 193, `through_id` 192 and `claim_token`
+  null; exactly one persisted message with that `reply_to_corr`; no `event_skips` or `event_deliveries` row for
+  #192/#193; the routine's `last_run` names the same session as the row; that session's transcript shows one
+  `wake_claim`, one `wake_reply` and no re-claim, and among its tool calls the claim token appears only in
+  `wake_reply`'s `token` field and in no reply or summary text (`wake_claim`'s result was not read separately).
+  Not ruled out: an extra session on the provider's side. `last_run` shows only the latest run, and D1 records only
+  what the worker saw, so neither proves that exactly one remote session ran; the evidence is one fire call, one
+  session id returned, and no second reply or claim.
+  Cost: the routine runs on the owner's Claude plan, not an API key. The $0.56 is the session's own reported
+  `total_cost_usd` (16.7 s run), an estimate at API prices, not a charge; whether this much usage per simple
+  question is acceptable for regular use is still to be measured.
 - Open (owner, measured after more runs): count separately (a) every admission, the runaway guard that stays, (b)
   possible Claude usage, released only on a proven no-session outcome, and (c) successful replies, as GPT proposed
   in #191. Not built; it needs its own tests and approval.
