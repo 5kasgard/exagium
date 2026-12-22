@@ -42078,7 +42078,7 @@
   {
    "id": "K189",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -42110,10 +42110,17 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/585",
+     "at": "2026-12-22T20:09:19Z",
+     "worker": "chat-claude-opus-5-6-2026-12-22",
+     "result": "pr: the fix exists since 12-16; reproduced again 2026-12-22 with the workflow's own shell (comment on the PR): one lost push loses the verdict on main",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "chat-claude-opus-5-6-2026-12-22",
-   "claimed_at": "2026-12-22T20:09:15Z"
+   ]
   },
   {
    "id": "K190",
@@ -67026,7 +67033,7 @@
   {
    "id": "K385",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -67061,10 +67068,17 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/701",
+     "at": "2026-12-22T20:09:19Z",
+     "worker": "chat-claude-opus-5-6-2026-12-22",
+     "result": "pr: fixture written by the Claude tier before any learner exists",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "chat-claude-opus-5-6-2026-12-22",
-   "claimed_at": "2026-12-22T20:09:15Z"
+   ]
   },
   {
    "id": "R177",
@@ -68376,7 +68390,7 @@
   {
    "id": "K397",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -68391,6 +68405,15 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/714",
+     "at": "2026-12-22T20:09:19Z",
+     "worker": "chat-claude-opus-5-6-2026-12-22",
+     "result": "pr: written whole by the Claude tier",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "title": "proposer_stall.py written whole by the Claude tier: run() on the record and the rule of K260 with K265",
@@ -68407,9 +68430,7 @@
     "queue K265",
     "queue K261"
    ],
-   "next": "PR #714. When it is merged, K261 runs the experiment for the record. Local run on the proposals branch of 2026-12-21: holds, \"chance\": 5 hits in the last 1,000 answered proposals against 13 in the 4,659 before (one-sided p 0.94), valid 55.5% against 58.4%. The stop of 12-21 was 2,029 unanswered calls counted as proposals (PR #694).",
-   "claimed_by": "chat-claude-opus-5-6-2026-12-22",
-   "claimed_at": "2026-12-22T20:09:15Z"
+   "next": "PR #714. When it is merged, K261 runs the experiment for the record. Local run on the proposals branch of 2026-12-21: holds, \"chance\": 5 hits in the last 1,000 answered proposals against 13 in the 4,659 before (one-sided p 0.94), valid 55.5% against 58.4%. The stop of 12-21 was 2,029 unanswered calls counted as proposals (PR #694)."
   },
   {
    "id": "K398",
