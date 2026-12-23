@@ -27,11 +27,15 @@ class SelectorTests(unittest.TestCase):
         # other exposes no observable information with which to choose a part.
         right_a=(0,)*20+(1,)*20
         right_b=(1,)*20+(0,)*20
-        informative={"a":(bytes([0]*20+[1]*20),right_a,2),
-                     "b":(bytes([1]*20+[0]*20),right_b,4)}
+        informative={"a":(bytes([2]*20+[0]*20),right_a,2),
+                     "b":(bytes([1]*40),right_b,4)}
         uninformative={"a":(bytes([0]*40),right_a,2),
                        "b":(bytes([1]*40),right_b,4)}
         idx=list(range(40))
+        truth=[1]*20+[0]*20
+        for parts in (informative,uninformative):
+            for out,right,_ in parts.values():
+                self.assertEqual(tuple(int(o==y) for o,y in zip(out,truth)),right)
         for kind in ("cascade","pair"):
             yes=S.fit(informative,"a","b",kind,idx)
             no=S.fit(uninformative,"a","b",kind,idx)
