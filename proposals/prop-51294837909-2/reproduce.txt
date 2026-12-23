@@ -1,0 +1,11 @@
+FAILED: prop-51294837909-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 127, in <module>
+    main()
+  File "/w/train.py", line 105, in main
+    grads = backward(xb, yb, logits, emb, conv_out, pooled)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 94, in backward
+    np.add.at(dE, x_idx.ravel(), demb.ravel())
+ValueError: array is not broadcastable to correct shape
+
