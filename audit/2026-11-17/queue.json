@@ -10573,7 +10573,7 @@
    "needs": "free",
    "cost": 0,
    "value": "medium",
-   "next": "GLM review findings F073-F076, F086, F088, F089: claims, evidence, repro and proposed fixes in audit/reviews/glm-20261120/findings.jsonl and fixes.jsonl; status in RESPONSE.md. Order: F076 (test the monitor offline and run it in a workflow), F073 (check anchor times against Rekor), F075 (crash-atomic ingest), F074 (a lagging explorer is cant-check), then the rest. Each reproduced first with a test that fails on the old code. Claude shift 2026-12-19: K375 parked: the split pointed F076 at worker/shadow_sched.py; F076 is record.py cmd_monitor (fixes.jsonl approach: offline tests stubbing _get/_refs/_git as the check-anchors tests do). Next split: record/test_record.py first (failing test of monitor's payloadHash match and the published-then-removed case), record/record.py only if it fails.",
+   "next": "GLM review findings F073-F076, F086, F088, F089: claims, evidence, repro and proposed fixes in audit/reviews/glm-20261120/findings.jsonl and fixes.jsonl; status in RESPONSE.md. Order: F076 (test the monitor offline and run it in a workflow), F073 (check anchor times against Rekor), F075 (crash-atomic ingest), F074 (a lagging explorer is cant-check), then the rest. Each reproduced first with a test that fails on the old code. Claude shift 2026-12-19: K375 parked: the split pointed F076 at worker/shadow_sched.py; F076 is record.py cmd_monitor (fixes.jsonl approach: offline tests stubbing _get/_refs/_git as the check-anchors tests do). Next split: record/test_record.py first (failing test of monitor's payloadHash match and the published-then-removed case), record/record.py only if it fails. 2026-12-23 (Claude Opus 5.6), one more, worker-sized: when record.py ingest refuses a proposal in check_body or _check_value, the BAD line does not name the file ('BAD: proposal.body.notes: floats ...'). test_one_bad_proposal_does_not_block_the_others should catch it and passes only because Python's 'unclosed file' warning holds the path: `cd record && python3 -W ignore -m unittest test_record` fails. Fix: the line says inbox/NAME, the file is closed, and the test looks only at lines that start with BAD.",
    "refs": [
     "owner 2026-11-21: every item ever mentioned",
     "claude/forge-tool-fit-register.md"
@@ -67172,7 +67172,7 @@
     "PR #655 (step a fixture, same pattern)",
     "PR #659 (cp_predict/cp_bytes, merged 68d658bbc)"
    ],
-   "next": "Claude tier, not a worker: the fixture must be written independently of the coder (as #655 was for step a). Add class TrainCP to transfer/test_cp_fixture.py, skipped until families.train_cp exists: (1) a 2-class table one bit separates exactly -> train accuracy 1.0 with at most 1 rule; (2) same seed -> identical rules; (3) labels independent of the bits -> no rule added (rules only while training accuracy rises), prediction = majority default; (4) rule count <= the cap H; (5) every learned model passes through cp_predict and cp_bytes without error. Then K382 (the learner) is unblocked.",
+   "next": "Claude tier, not a worker: the fixture must be written independently of the coder (as #655 was for step a). Add class TrainCP to transfer/test_cp_fixture.py, skipped until families.train_cp exists: (1) a 2-class table one bit separates exactly -> train accuracy 1.0 with at most 1 rule; (2) same seed -> identical rules; (3) labels independent of the bits -> no rule added (rules only while training accuracy rises), prediction = majority default; (4) rule count <= the cap H; (5) every learned model passes through cp_predict and cp_bytes without error. Then K382 (the learner) is unblocked. 2026-12-23 (Claude Opus 5.6): PR #701 is on main since 10:48Z. PR #696 lets worker/pr_sync.py close this item; merge #734 (the stronger fixture) before that, because closing it starts K382.",
    "filed_at": "2026-12-19T17:50:00Z",
    "work_types": {
     "code_change": 0.871
@@ -68601,7 +68601,7 @@
     "PR #699",
     "PR #700"
    ],
-   "next": "Runs experiments/checks_due.py (PR #715); its own rule decides, and why names each check. Act on it: stream holds -> give router/slots.py the same stream=True (74 worker calls were cut the same way), fails -> remove it from propose.py; reasons fails -> the reasons reach the coder but do not help: try Q99's change of strategy; dry_run fails -> remove the dry run from code_job.py; repair fails -> remove known_fix.py; history holds -> give every proposal the text, fails -> drop or change it. 2026-12-23 (Claude Opus 5.6): PR #715 now holds a sixth check, lookup (#718).",
+   "next": "Runs experiments/checks_due.py (PR #715); its own rule decides, and why names each check. Act on it: stream holds -> give router/slots.py the same stream=True (74 worker calls were cut the same way), fails -> remove it from propose.py; reasons fails -> the reasons reach the coder but do not help: try Q99's change of strategy; dry_run fails -> remove the dry run from code_job.py; repair fails -> remove known_fix.py; history holds -> give every proposal the text, fails -> drop or change it. 2026-12-23 (Claude Opus 5.6): PR #715 now holds a sixth check, lookup (#718). 2026-12-23 (Claude Opus 5.6, PR #715 at 059056214): until all six checks are settled the verdict is 'invalid: pending: N of 6 settled ...', and worker/drain.py (#696) starts the run again weekly, at most 12 times. Act on a check when it settles. stream: act on 'holds' only if its control, the worker's unstreamed calls to the same model, is still cut off; on 12-23 it was 0 of 25 and the proposer 0 of 168, so the provider had recovered and nothing showed that streaming helps.",
    "parked_reason": "deferred-until: the changes are on main and have had two weeks of cases"
   },
   {
@@ -69443,7 +69443,7 @@
     "queue Q100",
     "audit/notes/2026-12-11/failure-classes.md"
    ],
-   "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked).",
+   "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked). 2026-12-23 (Claude Opus 5.6): changed after GPT's review, head 5578806dc: a finding goes to the coder once and refuses nothing. Merge #698 before it.",
    "work_types": {
     "code_change": 0.74,
     "experiment": 0.533,
