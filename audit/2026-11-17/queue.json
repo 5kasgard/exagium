@@ -71113,7 +71113,7 @@
    "id": "R187",
    "title": "Under what conditions should experimental arms be re-run or reset in sequential online experiments?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K217",
    "generated_at": "2026-12-23T20:56:10Z",
@@ -71139,7 +71139,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T20:56:13Z",
+     "worker": "generator-run51435780657",
+     "result": "decision model p=0.472; controls 0.991/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R188",
