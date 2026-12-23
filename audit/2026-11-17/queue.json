@@ -69234,7 +69234,7 @@
    "id": "K405",
    "title": "Run the controls per candidate in drain_code and record the model",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69383,6 +69383,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T04:52:37Z",
+     "worker": "drain-script-run51250664041",
+     "result": "closed by rule: failed sub-item of S1-07 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -70143,7 +70151,7 @@
    "id": "R186",
    "title": "What conditions do tiered recheck rules use to decide whether to re-run an experiment after an upstream dependency lands?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K411",
    "generated_at": "2026-12-23T04:33:23Z",
@@ -70179,6 +70187,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T04:52:37Z",
+     "worker": "drain-script-run51250664041",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.332; controls 0.987/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
