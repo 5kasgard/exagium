@@ -492,6 +492,33 @@ class RefusalReasons(unittest.TestCase):
                         {"worker": "drain-script", "outcome": "decide_done", "result": "closed by rule"}, {}):
             self.assertIsNone(C.refusal(nothing), nothing)
 
+    def test_the_kind_of_a_run_decides_not_the_words_in_its_reason(self):
+        """GPT's review of 2026-12-23: a finding about code that must handle HTTP 429 was read as a busy provider and dropped."""
+        import code_job as C, subprocess
+        w = lambda kind, *why, **k: dict({"worker": "worker-1", "outcome": "failed", "result": "no accepted edit", "why": list(why)}, **({"kind": kind} if kind else {}), **k)
+        real = "The code must handle HTTP 429 from the provider and back off; the proposed change does not."
+        self.assertEqual(C.refusal(w(None, real)), real)
+        for kind in C.JUDGES:   # the job says that it judged the change: no word in the reason can say otherwise
+            for text in ("a.py rc 1: test_x: AssertionError: 'controls wrong' != 'ok'", "HTTP 429 is not handled", "a.py rc 1: test_y: tests did not run twice"):
+                self.assertEqual(C.refusal(w(kind, text)), text, kind)
+            for text in C.SAYS_NOTHING:
+                self.assertIsNone(C.refusal(w(kind, text)), kind)
+        for kind in ("failed_call", "quota", "stale", "guard_blocked"):
+            self.assertIsNone(C.refusal(w(kind, "x.py fails without the change too")), kind)
+        self.assertIsNone(C.refusal(w("pr", "code change: tests passed", result="failed: the change conflicts with today's main")))   # the run's own end outranks both
+        # what a model said when it refused is about the change, in every form it was recorded in
+        said = "It counts 'no usable reply' as a pass, and tests did not run for HTTP 429."
+        self.assertEqual(C.refusal(w(None, "reviewer: reject: " + said, outcome="guard_blocked")), "reviewer: reject: " + said)
+        tier = lambda res, **k: dict({"worker": "tier-x", "outcome": "redo", "result": "PR #7 not merged: " + res}, **k)
+        self.assertEqual(C.refusal(tier("model verdict: reject", why=["model verdict: reject: " + said])), "the PR was refused: model verdict: reject: " + said)
+        self.assertEqual(C.refusal(tier("model verdict: reject; model: " + said)), "the PR was refused: " + said)
+        with tempfile.TemporaryDirectory() as d:   # worker/note.py is where the kind enters the run log (queue_ops.release copies every field)
+            for res, want in (({"result": "tests_failed", "why": ["a.py rc 1"]}, "tests_failed"), ({"result": "x" * 99}, "x" * 40), ({}, "")):
+                json.dump(res, open(os.path.join(d, "r.json"), "w"))
+                subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "note.py"), os.path.join(d, "n.json"), "no accepted edit", "u", "u",
+                                os.path.join(d, "r.json")], check=True, capture_output=True)
+                self.assertEqual(json.load(open(os.path.join(d, "n.json")))["kind"], want)
+
     def test_the_prompt_lists_the_newest_reasons_and_only_when_there_are_any(self):
         import code_job as C
         runs = [{"worker": "worker-1", "at": f"2026-12-0{k}T00:00:00Z", "outcome": "failed", "result": "no accepted edit",
@@ -632,7 +659,15 @@ class RefusalReasons(unittest.TestCase):
         self.assertEqual(digest.retry_yield(k6, "2026-12-15T00:00:00Z"), (1, 0, 0))
         with unittest.mock.patch.object(digest, "idle_runs", return_value=None):   # it asks GitHub, 101 calls, wherever gh has a token
             lines = digest.loop_metrics(q, "2026-12-20T00:00:00Z", {})   # the digest's window is a day, this measure's 14
-        self.assertTrue(lines[-1].startswith("- code retries after a refused attempt, 14 days: 5, reached a PR 2 (0.40), refused for the same reason again 1 (0.20)"), lines[-1])
+        self.assertTrue(lines[-2].startswith("- code retries after a refused attempt, 14 days: 5, reached a PR 2 (0.40), refused for the same reason again 1 (0.20)"), lines[-2])
+        # GPT's review of 2026-12-23: a retry after nothing but unanswered calls says nothing about telling reasons; both kinds are shown
+        k7 = {"items": [{"id": "K7", "code": {"files": ["a.py"]}, "runs": [w("2026-12-20T00:00:00Z", "failed", "quota: coder gave no usable reply"), w("2026-12-20T01:00:00Z", "pr")]},
+                        {"id": "K8", "code": {"files": ["a.py"]}, "runs": [w("2026-12-20T00:00:00Z", "failed", tests), w("2026-12-20T01:00:00Z", "failed", "coder gave no usable reply"),
+                                                                           w("2026-12-20T02:00:00Z", "failed", tests)]},
+                        {"id": "K9", "code": {"files": ["a.py"]}, "runs": [w("2026-12-20T00:00:00Z", "failed", "coder gave no usable reply"), w("2026-12-20T01:00:00Z", "failed", tests)]}]}
+        self.assertEqual([digest.retry_yield(k7, "2026-12-15T00:00:00Z", t) for t in (None, True, False)], [(4, 1, 0), (2, 0, 0), (2, 1, 0)])   # K9 learned its reason in the retry itself
+        self.assertEqual([digest.retry_yield(q, "2026-12-15T00:00:00Z", t) for t in (True, False)], [(5, 2, 1), (0, 0, 0)])
+        self.assertIn("with a reason on record to tell: 5, 0.40, 0.20 (before", lines[-1]); self.assertIn("runs that died: 0 (before", lines[-1])
 
     def test_an_emptied_proposal_says_what_the_script_check_found(self):
         import code_job as C

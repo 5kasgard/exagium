@@ -91,24 +91,35 @@ def allowed(path):
 # (failed -> open) was told nothing at all. worker/digest.py retry_yield reports every day whether a retry does better than
 # the attempt before it, so the effect of this section is measured without anyone asking.
 EARLIER_KEEP, EARLIER_CHARS = 4, 400   # a retry chain is at most 4 worker runs (2 failures, one tier redo, 2 more)
-# what a run can end on that says nothing about the change: no model answer, a run that died, a busy provider, a moved main.
-# Not any "429": three refusals on record are about code that should handle one (K15, K43)
-NOT_THE_CHANGE = re.compile(r"no usable reply|gave no verdict|could not judge it|^(?:quota: )?[\w ]{0,30}call failed|\bHTTP(?: Error)? 429\b|\bstatus 429\b|"
-                            r"Too Many Requests|controls wrong|tests did not run|^failed: no draft|"
+# The kinds of result.json (apply) that judge the change; every other kind is a model that gave no answer, a spent allowance or a
+# moved file. In the run log since 2026-12-23 (worker/note.py), so that no word in a reason decides what it is about.
+JUDGES = ("rejected", "tests_failed", "no_edits")
+SAYS_NOTHING = ("no edits", "no edit proposed", "tests did not run")
+# For the records before that, and for the tier's: what a run can end on that says nothing about the change. A busy provider only
+# where the entry begins with it: GPT's review of 2026-12-23 had "The code must handle HTTP 429 from the provider" dropped.
+NOT_THE_CHANGE = re.compile(r"no usable reply|gave no verdict|could not judge it|^(?:quota: )?[\w ]{0,30}call failed|^(?:\w+: )?(?:HTTP(?: Error)?|status) 429\b|"
+                            r"controls wrong|tests did not run|^failed: no draft|"
                             r"before a note was written|the check or apply step exited|conflicts with today's main|^lease (lost|expired)|^no edits$")
+A_MODEL_REFUSED = re.compile(r"(?:reviewer|model verdict): reject\b")   # its words are about the change, whatever they mention
 
 
 def refusal(run):
     """The reason a run log entry gives for refusing an attempt, or None: a worker run's `why` (worker/note.py copies it
     from result.json), or why the tier did not merge its PR (kept whole in the event's `why` since 2026-12-22; before that
-    the note, cut at 400 characters). None where the entry says nothing about the change itself (NOT_THE_CHANGE), and for a
-    PR that was approved but no longer fits main."""
-    who, res = str(run.get("worker") or ""), str(run.get("result") or "")
+    the note, cut at 400 characters). None where the run did not judge the change (its kind; NOT_THE_CHANGE where no kind is
+    on record), and for a PR that was approved but no longer fits main."""
+    who, res, kind = str(run.get("worker") or ""), str(run.get("result") or ""), str(run.get("kind") or "")
     kept = run.get("why") or []
     kept = [" ".join(str(w).split()) for w in (kept if isinstance(kept, list) else [kept]) if str(w).strip()]
+    about = lambda w: bool(A_MODEL_REFUSED.match(w)) or not NOT_THE_CHANGE.search(w)
     if who.startswith("worker-") and run.get("outcome") in ("failed", "guard_blocked"):
         # a result of its own ("failed: ...") outranks `why`, which then still holds result.json's "tests passed"
-        kept = [w for w in ([res] if res and res != "no accepted edit" else kept) if not NOT_THE_CHANGE.search(w)]
+        if res and res != "no accepted edit":
+            kept = [res] if about(res) else []
+        elif kind:
+            kept = [w for w in kept if w not in SAYS_NOTHING] if kind in JUDGES else []
+        else:
+            kept = [w for w in kept if about(w)]
         return "; ".join(kept) or None
     if who.startswith("tier-") and run.get("outcome") in ("redo", "resplit") and "not merged: " in res:
         why, _, model = res.split("not merged: ", 1)[1].partition("; model: ")
@@ -116,9 +127,10 @@ def refusal(run):
             return None
         if not kept:   # the reviewer's sentence is a reason only if it rejected: an approval over the line limit praises the change
             # "files a person merges ..." is about who may merge, not about the change; "model verdict: reject" only says that
-            kept = [w for w in why.split("; ") if not re.match(r"files a person merges|model verdict", w)] + (
+            kept = [w for w in why.split("; ") if not re.match(r"files a person merges|model verdict", w) and about(w)] + (
                 [model] if model and "model verdict: reject" in why else [])
-        kept = [w for w in kept if not NOT_THE_CHANGE.search(w)]
+        else:
+            kept = [w for w in kept if about(w)]
         return "the PR was refused: " + "; ".join(kept) if kept else None
     return None
 

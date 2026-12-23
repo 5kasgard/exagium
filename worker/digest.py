@@ -200,26 +200,28 @@ def idle_runs(since):
     return n, len(ids)
 
 
-def retry_yield(q, since):
+def retry_yield(q, since, told=None):
     """(retries, reached a PR, refused for the same reason again): code attempts since `since` on an item whose last attempt was
     refused, by its own run or as a PR by the tier. A retry is only worth its run if it does something the last one did not
     (2026-12-22: 164 of 210 retries had been told nothing; code_job.earlier now shows every one the reasons). "Same reason"
-    compares the failing test files, or else the first words: before that day a failed test was recorded as "x.py rc 1"."""
+    compares the failing test files, or else the first words: before that day a failed test was recorded as "x.py rc 1".
+    told: only the retries of items with a reason on record by then (True), so that code_job.earlier has something to say, or
+    only the others (False: no model answer, a run that died). Telling reasons can only help the first (GPT's review, 2026-12-23)."""
     import code_job as CJ
     sig = lambda r: re.sub(r"\d+", "N", re.sub(r"(\.py rc \d+)[^;]*", r"\1", CJ.refusal(r) or ""))[:80]
     n = pr = same = 0
     for i in q["items"]:
-        prev = None
+        prev, known = None, False
         for r in (i.get("runs") or []) if i.get("code") else []:
             if str(r.get("worker") or "").startswith("tier-") and r.get("outcome") == "redo" and "not merged: " in str(r.get("result")):
                 prev = r if CJ.refusal(r) else None   # approved but no longer fitting main: the next attempt is a first one again
-            if not str(r.get("worker") or "").startswith("worker-") or r.get("outcome") not in ("failed", "guard_blocked", "pr", "merged"):
-                continue
-            if prev is not None and str(r.get("at") or "") >= since:
-                n += 1
-                pr += r["outcome"] in ("pr", "merged")
-                same += r["outcome"] not in ("pr", "merged") and bool(sig(r)) and sig(r) == sig(prev)
-            prev = r if r["outcome"] in ("failed", "guard_blocked") else None
+            if str(r.get("worker") or "").startswith("worker-") and r.get("outcome") in ("failed", "guard_blocked", "pr", "merged"):
+                if prev is not None and str(r.get("at") or "") >= since and told in (None, known):
+                    n += 1
+                    pr += r["outcome"] in ("pr", "merged")
+                    same += r["outcome"] not in ("pr", "merged") and bool(sig(r)) and sig(r) == sig(prev)
+                prev = r if r["outcome"] in ("failed", "guard_blocked") else None
+            known = known or bool(CJ.refusal(r))
     return n, pr, same
 
 
@@ -244,6 +246,7 @@ def loop_metrics(q, since, ledgers):
     idle = idle_runs(since)
     fortnight = (dt.datetime.fromisoformat(since.replace("Z", "+00:00")) - dt.timedelta(days=13)).strftime("%Y-%m-%dT%H:%M:%SZ")
     n, pr, same = retry_yield(q, fortnight)
+    share = lambda t: f"{t[0]}" + (f", {t[1] / t[0]:.2f}, {t[2] / t[0]:.2f}" if t[0] else "")
     return [f"- items landed (merged, confirmed, solved or decided done): {landed}",
             f"- moves by actor: {', '.join(f'{k} {v}' for k, v in sorted(acts.items())) or 'none'}",
             f"- outcomes: {', '.join(f'{k} {v}' for k, v in sorted(outcomes.items())) or 'none'}",
@@ -252,7 +255,9 @@ def loop_metrics(q, since, ledgers):
             f"- worker runs that found no ready item with budget left: " + (f"{idle[0]} of {idle[1]}" if idle else "not measured (no GH_TOKEN)"),
             "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by)),
             f"- code retries after a refused attempt, 14 days: {n}" + (f", reached a PR {pr} ({pr / n:.2f}), refused for the same reason "
-            f"again {same} ({same / n:.2f}); before retries were told the reason, 14 days to 2026-12-22: 205, 0.28, 0.19" if n else "")]
+            f"again {same} ({same / n:.2f}); before retries were told the reason, 14 days to 2026-12-22: 205, 0.28, 0.19" if n else ""),
+            f"  - of these, with a reason on record to tell: {share(retry_yield(q, fortnight, True))} (before: 149, 0.30, 0.26); "
+            f"with none, only calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 56, 0.23, 0.00)"]
 
 
 def flag(summary):
