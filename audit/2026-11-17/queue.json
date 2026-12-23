@@ -70886,7 +70886,7 @@
    "id": "K424",
    "title": "Static coverage proxy: pure indicator of code files no test imports",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P10",
    "generated_at": "2026-12-23T18:06:21Z",
@@ -70915,7 +70915,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B8"
+   "batch": "B8",
+   "runs": [
+    {
+     "at": "2026-12-23T18:06:23Z",
+     "worker": "generator-run51402024463",
+     "result": "decision model p=0.413; controls 0.995/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
