@@ -70513,6 +70513,209 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K417",
+   "title": "Findings-vs-infrastructure indicator: pure classifier of weekly commits",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P10",
+   "generated_at": "2026-12-23T17:42:05Z",
+   "code": {
+    "files": [
+     "worker/indicators.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/digest.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/indicators.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/indicators.py add a pure function findings_vs_infra(numstat_text) that reads `git log --numstat --format=` output (same input as net_by_group) and returns {'findings': n, 'infra': m, 'ratio': n/(m or 1)}. A commit is a finding when it adds a file under experiments/ or a results folder (runner/results/, router-runs-style result dirs) or touches a ledger verdict file; it is infra when it touches .github/, worker/, runner/ code or record/ code, and it is counted once per commit. Add a test class FindingsVsInfra in worker/test_worker.py with a fixed numstat fixture of 3 commits (1 finding, 2 infra) asserting findings=1, infra=2, ratio=0.5, and an empty input giving zeros.",
+   "refs": [
+    "queue P10",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
+  },
+  {
+   "id": "K418",
+   "title": "Direction check: build the free-model prompt and validate its reply by script",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P10",
+   "generated_at": "2026-12-23T17:42:05Z",
+   "code": {
+    "files": [
+     "worker/direction.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/digest.py"
+    ],
+    "new": [
+     "worker/direction.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/direction.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/direction.py (under 80 lines) with build_prompt(readme_text, churn_7d, completed_titles) returning a prompt that asks a model of a different family whether recent churn and completed items serve the README's stated purpose, answering JSON {\"verdict\": \"on_track\"|\"drifting\"|\"unclear\", \"why\": \"...\"}; and check_reply(reply) that takes the first JSON object with a valid verdict (no greedy regex), returns (verdict, why) or None on bad input. Add class DirectionCheck in worker/test_worker.py: a prompt contains the README text, the churn counts and each completed title; check_reply accepts a valid reply, rejects 'maybe' as a verdict, and extracts the object from prose around it.",
+   "refs": [
+    "queue P10",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
+  },
+  {
+   "id": "K419",
+   "title": "Isabelle arm, stage A: experiments/isabelle_arm.py with its staged rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-23T17:42:05Z",
+   "code": {
+    "files": [
+     "experiments/isabelle_arm.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/lean_arm.py",
+     "experiments/lean_arm_elaborate.py"
+    ],
+    "new": [
+     "experiments/isabelle_arm.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/isabelle_arm.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/isabelle_arm.py (under 80 lines) with PLAN, run() and rule(), all present from its first commit, modelled on lean_arm.py. PLAN: on CI, install a pinned Isabelle release, record cold setup minutes, cache fill minutes, cached-start minutes and cache bytes. Stage A measures only these; statements are not checked here. run() returns a JSON-able dict of those numbers. rule(result) returns 'holds' only if cached start is at most 10 minutes and cache bytes are recorded; 'fails' if cached start exceeds 10 minutes; 'invalid' if any number is missing or setup errored. Add tests to experiments/test_experiments.py: rule() returns holds for a 9-minute cached start, fails for an 11-minute one, and invalid when a field is missing. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue K127",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K420",
+   "title": "Run experiment isabelle_arm (K127)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-23T17:42:05Z",
+   "experiment": {
+    "name": "isabelle_arm"
+   },
+   "touches": [
+    "router-runs:experiments/isabelle_arm/"
+   ],
+   "next": "Runs experiments/isabelle_arm.py once K419 lands; its own rule decides.",
+   "refs": [
+    "queue K419",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K419"
+   ],
+   "batch": "B1"
+  },
+  {
+   "id": "K421",
+   "title": "HOL Light arm, stage A: experiments/hol_light_arm.py with its staged rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-23T17:42:05Z",
+   "code": {
+    "files": [
+     "experiments/hol_light_arm.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/lean_arm.py"
+    ],
+    "new": [
+     "experiments/hol_light_arm.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/hol_light_arm.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/hol_light_arm.py (under 80 lines) with PLAN, run() and rule(), all present from its first commit, the same shape as the Isabelle stage A file. PLAN: on CI, install a pinned HOL Light with its OCaml toolchain, record cold setup minutes, cache fill minutes, cached-start minutes and cache bytes. rule(result) returns 'holds' only if cached start is at most 10 minutes and cache bytes are recorded; 'fails' if cached start exceeds 10 minutes; 'invalid' if any number is missing or setup errored. Add tests to experiments/test_experiments.py covering the same three cases as the Isabelle file. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue K127",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K422",
+   "title": "Run experiment hol_light_arm (K127)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K127",
+   "generated_at": "2026-12-23T17:42:05Z",
+   "experiment": {
+    "name": "hol_light_arm"
+   },
+   "touches": [
+    "router-runs:experiments/hol_light_arm/"
+   ],
+   "next": "Runs experiments/hol_light_arm.py once K421 lands; its own rule decides.",
+   "refs": [
+    "queue K421",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K421"
+   ],
+   "batch": "B1"
   }
  ],
  "batches": [
