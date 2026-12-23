@@ -165,6 +165,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K404 | B3 | worker/test_worker.py |
 | P45 | B3 | K397 | - | experiments/test_experiments.py |
 | K383 | B3 | K397 | - | experiments/test_experiments.py |
+| K397 | - | K414 | B3 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -181,9 +182,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K414 | B3 |  | minor | medium | fix | Q71 experiment band_ns_per_ir: PLAN, run() and a stub rule() that reports invalid | Create experiments/band_ns_per_ir.py with a module-level PLAN string: on each host, calibrate ns per Ir on one fixed reference workload, then take each honest candidate's ns per Ir and the ctl-cnt control's ns per Ir from the recorded runner results. The pass rule is: enforce a band only if every honest candidate lies inside it and ctl-cnt lies outside it. run() reads the recorded runner results and the calibration, and returns a JSON-able dict of per-candidate ns-per-Ir values, the calibration, and the ctl-cnt value. rule(result) returns {"verdict": "invalid", "why": "rule written in the next sub-item"}, so no verdict is made before the rule is fixed. Add a test in experiments/test_experiments.py that loads the file, checks that PLAN is a non-empty string, that run() returns a dict with those keys when given no recorded results (empty honest list), and that rule() returns a dict with a verdict key. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q71; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -331,12 +334,6 @@ No open item has a job a worker can claim.
 | K404 | B3 |  | minor | high | fix | Pure choice of the coder model for arm two | In worker/tier.py add choose_coder(item_id, control_results), where control_results is an ordered list of (pool, model, all_controls_passed) for the candidates in CANDIDATES order. It returns the first candidate that passed every control when arm(item_id) is 'two', otherwise the Haiku entry (use the existing Haiku coder id from tier.py). Test in worker/test_worker.py: first candidate failing one control makes arm two pick the second; all candidates failing returns Haiku; arm one always returns Haiku. | queue S1-07; worker/split.py |
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
-
-## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K414 | B3 |  | minor | medium | fix | Q71 experiment band_ns_per_ir: PLAN, run() and a stub rule() that reports invalid | Create experiments/band_ns_per_ir.py with a module-level PLAN string: on each host, calibrate ns per Ir on one fixed reference workload, then take each honest candidate's ns per Ir and the ctl-cnt control's ns per Ir from the recorded runner results. The pass rule is: enforce a band only if every honest candidate lies inside it and ctl-cnt lies outside it. run() reads the recorded runner results and the calibration, and returns a JSON-able dict of per-candidate ns-per-Ir values, the calibration, and the ctl-cnt value. rule(result) returns {"verdict": "invalid", "why": "rule written in the next sub-item"}, so no verdict is made before the rule is fixed. Add a test in experiments/test_experiments.py that loads the file, checks that PLAN is a non-empty string, that run() returns a dict with those keys when given no recorded results (empty honest list), and that rule() returns a dict with a verdict key. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q71; worker/split.py |
 
 ## Parked (70)
 
