@@ -1,13 +1,13 @@
 {
  "verdict": "WAIT",
- "why": "the newest 9 proposals got no model reply (last: status 0: TimeoutError: stream still open after 600 s)): next batch in 60 min; 4 of 4 arms active (window 864)",
+ "why": "the newest 12 proposals got no model reply (last: status 0: TimeoutError: stream still open after 600 s)): next batch in 120 min; 4 of 4 arms active (window 864)",
  "tasks": [
   "anomaly",
   "anomaly",
   "anomaly"
  ],
  "window": 864,
- "seed": "propose-51349738260",
+ "seed": "propose-51369347728",
  "arms": {
   "adult": {
    "proposals": 1675,
@@ -42,7 +42,7 @@
    "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
   }
  },
- "no_reply": 2717,
- "wait_minutes": 60,
+ "no_reply": 2720,
+ "wait_minutes": 120,
  "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"
 }
