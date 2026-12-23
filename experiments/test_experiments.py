@@ -2011,5 +2011,16 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestBandNsPerIr(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import band_ns_per_ir as B
+        r = {"candidates": {"a": 1.0, "b": 100.0}, "band": (0.9, 1.1), "ctl_cnt": 0.5}
+        self.assertEqual(B.rule(r)["verdict"], "fails")
+        self.assertEqual(B.rule({})["verdict"], "invalid")
+        self.assertEqual(B.rule({"error": "x"})["verdict"], "invalid")
+        self.assertEqual(B.rule({"candidates": {}, "band": (0,1), "ctl_cnt": 1})["verdict"], "invalid")
+        self.assertEqual(B.rule({"candidates": {"a":1}, "band": None, "ctl_cnt": 1})["verdict"], "invalid")
+        self.assertEqual(B.rule({"candidates": {"a":1}, "band": (0,1), "ctl_cnt": None})["verdict"], "invalid")
+
 if __name__ == "__main__":
     unittest.main()
