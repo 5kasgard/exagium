@@ -230,6 +230,7 @@ class FactLook(unittest.TestCase):
         self.assertIn("`import band` finds nothing", self.look({"worker/x.py": "import band\nout = {}\nout['band'] = band.verdict()\nout.setdefault('band', 1)\n"})[0][0])   # K103: a key, not a stub
         tree = dict(TREE, **{".github/workflows/m.yml": "    run: pip install -q modal mini-swe-agent==2.1\n", "record/requirements-w.txt": "sigstore==4.5.1 --hash=x\n"})
         self.assertEqual(self.look({"worker/x.py": "import modal\nimport minisweagent.run\nimport sigstore\n"}, tree=tree)[0], [])   # modal.yml, 7443f8bdd
+        self.assertEqual(self.look({"worker/x.py": "try:\n    X = 1\nexcept ImportError:\n    raise SystemExit('pip install opentimestamps-client==0.8.0')\nimport opentimestamps\n"})[0], [])
         self.assertEqual(self.look(self.add("worker/test_worker.py", body % "json"))[0], [])
         for soft in ("        try:\n            import lief\n        except ImportError:\n            lief = None\n", "        with self.assertRaises(ImportError):\n            import lief\n",
                      "        import importlib.util\n        if importlib.util.find_spec('lief'):\n            import lief\n", "        if sys.platform == 'win32':\n            import lief\n", "        self.skipTest('no lief here')\n        import lief\n",

@@ -614,12 +614,13 @@ def nowhere_to_find(repo, tree, known, made):
     return out
 
 
-def packages(root):
+def packages(root, new=None):
     """Names under which this repository uses packages from outside: the first part of every module that some tracked Python file
-    imports, and what an `install` line or a requirements file names (git grep on the checkout, so before the change)."""
+    imports (git grep on the checkout, so before the change), and what an `install` line or a requirements file names."""
     grep = lambda *a: subprocess.run(["git", "-C", root, "grep", "-hoE", *a], capture_output=True, text=True).stdout.split("\n")
     out = {x.split()[-1] for x in grep(r"^\s*(import|from)\s+[A-Za-z_][A-Za-z0-9_]*", "--", "*.py") if x.split()}
-    for line in grep(r"\binstall .*", "--", ".github", "*.sh", "*.py") + grep(r"^[A-Za-z0-9][A-Za-z0-9._-]*", "--", "*requirements*.txt"):
+    for line in (grep(r"\binstall .*", "--", ".github", "*.sh", "*.py") + grep(r"^[A-Za-z0-9][A-Za-z0-9._-]*", "--", "*requirements*.txt")
+                 + [x for s in (new or {}).values() for x in re.findall(r"\binstall .*", s)]):
         for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9._-]*", line):   # mini-swe-agent is imported as minisweagent, opentimestamps-client as opentimestamps
             out |= {w.replace("-", ""), w.replace("-", "_"), *w.split("-")}
     return out
@@ -675,7 +676,7 @@ def look(repo_dir, files, new, item=None):
     own = set((item.get("code") or {}).get("files") or []) | {(item.get("code") or {}).get("test")}
     problems, facts, used, scripts, reads, writes = [], [], {}, {}, {}, set()
     changed = [p for p, src in sorted(new.items()) if p.endswith(".py") and src != files.get(p, "") and repo.tree(p) is not None]
-    test, known = (item.get("code") or {}).get("test"), packages(repo_dir) if changed else set()
+    test, known = (item.get("code") or {}).get("test"), packages(repo_dir, new) if changed else set()
     trees = [repo.tree(p) for p in dict.fromkeys(changed + [test] * bool(test)) if repo.tree(p) is not None]
     made = set().union(*map(modules_made, trees))
     set_by = {p: set_at_run_time(repo.tree(p)) for p in dict.fromkeys(changed + [test] * bool(test))}
@@ -706,7 +707,7 @@ def look(repo_dir, files, new, item=None):
             if mod not in new and mod not in scripts:
                 t = repo.tree(mod)
                 scripts[mod] = script_lines(t) if t else []
-        problems += [f"{path}:{ln}: `import {mod}` finds nothing: no file of the repository has that name, it is not in the standard library, and no other file imports it"
+        problems += [f"{path}:{ln}: `import {mod}` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it"
                      for mod, ln in nowhere_to_find(repo, tree, known, made).items()]
         if "__file__" in src:
             problems += [f"{path}:{ln}: this path is {p!r} seen from the repository's root, so outside it; without the step out it is {inside}"
