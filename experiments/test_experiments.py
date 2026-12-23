@@ -2223,5 +2223,19 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestAimCardCost(unittest.TestCase):
+    def test_every_kind_has_card_cost(self):
+        for k in aim_kinds.run():
+            self.assertIsInstance(k["card_cost"], (int, float), k["name"])
+            self.assertGreater(k["card_cost"], 0, k["name"])
+
+    def test_aim_scores_reports_no_missing_card_cost(self):
+        import aim_scores as S
+        costs = {k["name"]: k["card_cost"] for k in aim_kinds.run()}
+        out = S.run(card_costs=costs)
+        self.assertTrue(all(v["card_cost"] is not None for v in out.values()))
+        self.assertEqual(S.rule(out)["verdict"], "holds")
+
+
 if __name__ == "__main__":
     unittest.main()
