@@ -1,0 +1,9 @@
+FAILED: prop-51243899566-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 122, in <module>
+    main()
+  File "/w/train.py", line 106, in main
+    m, v = state[params.index(p)]
+                 ^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (8,5) (8,) 
+
