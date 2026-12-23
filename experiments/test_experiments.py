@@ -2064,6 +2064,42 @@ class ProposerHistory(unittest.TestCase):
         rep = [one(a, True, "adult", k, **({"fixes": 1, "after_repair": True} if a == "history" and k < 7 else {})) for a in ("history", "control") for k in range(800)]
         self.assertIn("repaired by rule 7 against 0", P.rule(P.run(rep))["why"])
 
+    def test_gpts_counterexamples_of_2026_12_23(self):
+        """The two counterexamples GPT reproduced on e3568a3c (owner's relay, 2026-12-23 19:00Z), as known-answer tests."""
+        import proposer_history as P
+        def one(arm, ok, k, lost=False):
+            if lost:
+                return {"name": f"prop-{k}-0", "arm": arm, "task": "adult", "extracted": False, "extract": "not scored", "valid": False}
+            return {"name": f"prop-{k}-0", "arm": arm, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    **({"mean": P.BEST["adult"] - 0.05, "over_floor": 0.05} if ok else {})}
+        # 1. History improves answered proposals (57% valid against 50%) but nearly doubles unanswered calls (190 against
+        # 100 of 800). Per attempted call it is no better (348 against 350 valid), so it must not hold. Both measures shown.
+        rs = ([one("history", k % 100 < 57, k, lost=k % 800 >= 610) for k in range(1200)]
+              + [one("control", k % 100 < 50, k, lost=k % 800 >= 700) for k in range(1200)])
+        v = P.rule(P.run(rs))
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("scored 610 and 700 of 800", v["why"])        # the lost-call cost, kept apart
+        self.assertIn("gain among scored only +0.", v["why"])        # the answered improvement, kept apart
+
+    def test_a_pending_result_scored_later_does_not_change_the_cohort(self):
+        """2. A proposal first recorded as not scored and scored by a later rescore keeps its first outcome."""
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            path = os.path.join(d, "proposals", "prop-1-0")
+            os.makedirs(path)
+            with open(os.path.join(path, "result.json"), "w") as f:
+                json.dump({"name": "prop-1-0", "task": "adult", "arm": "control", "extract": "not scored", "valid": False}, f)
+            git("add", "-A"); git("commit", "-qm", "pending")
+            with open(os.path.join(path, "result.json"), "w") as f:
+                json.dump({"name": "prop-1-0", "task": "adult", "arm": "control", "extract": "extracted", "valid": True, "mean": 0.9, "over_floor": 0.1}, f)
+            git("add", "-A"); git("commit", "-qm", "rescored later")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual([r["extract"] for r in P.records("proposals")], ["not scored"])
+
     def test_a_rescore_does_not_change_the_cohort(self):
         import subprocess
         import unittest.mock
