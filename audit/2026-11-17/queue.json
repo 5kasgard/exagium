@@ -10587,11 +10587,12 @@
    "filed_at": "2026-11-20T22:07:32Z",
    "split_tried": "2026-12-19T17:45:25Z",
    "work_types": {
-    "code_change": 0.938,
-    "sandbox_or_workflow": 0.302
+    "code_change": 0.897,
+    "sandbox_or_workflow": 0.319,
+    "review": 0.291
    },
-   "work_types_key": "e2a8271b3f734cb8",
-   "work_types_at": "2026-12-19T17:45:34Z"
+   "work_types_key": "664b47035f6fca48",
+   "work_types_at": "2026-12-23T12:47:35Z"
   },
   {
    "id": "Q64",
@@ -67175,10 +67176,10 @@
    "next": "Claude tier, not a worker: the fixture must be written independently of the coder (as #655 was for step a). Add class TrainCP to transfer/test_cp_fixture.py, skipped until families.train_cp exists: (1) a 2-class table one bit separates exactly -> train accuracy 1.0 with at most 1 rule; (2) same seed -> identical rules; (3) labels independent of the bits -> no rule added (rules only while training accuracy rises), prediction = majority default; (4) rule count <= the cap H; (5) every learned model passes through cp_predict and cp_bytes without error. Then K382 (the learner) is unblocked. 2026-12-23 (Claude Opus 5.6): PR #701 is on main since 10:48Z. PR #696 lets worker/pr_sync.py close this item; merge #734 (the stronger fixture) before that, because closing it starts K382.",
    "filed_at": "2026-12-19T17:50:00Z",
    "work_types": {
-    "code_change": 0.871
+    "code_change": 0.872
    },
-   "work_types_key": "5d047727130c2c9d",
-   "work_types_at": "2026-12-19T17:45:34Z",
+   "work_types_key": "2a21c294bb03f6c9",
+   "work_types_at": "2026-12-23T12:47:35Z",
    "split_tried": "2026-12-19T17:56:50Z",
    "runs": [
     {
@@ -69445,12 +69446,15 @@
    ],
    "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked). 2026-12-23 (Claude Opus 5.6): changed after GPT's review, head 5578806dc: a finding goes to the coder once and refuses nothing. Merge #698 before it.",
    "work_types": {
-    "code_change": 0.74,
-    "experiment": 0.533,
-    "analysis": 0.387
+    "owner_action": 0.447,
+    "sandbox_or_workflow": 0.387,
+    "analysis": 0.288,
+    "code_change": 0.285,
+    "experiment": 0.282,
+    "review": 0.201
    },
-   "work_types_key": "5ab89e21c7adb8ae",
-   "work_types_at": "2026-12-23T00:56:49Z"
+   "work_types_key": "c7287f7b9287a3c4",
+   "work_types_at": "2026-12-23T12:47:35Z"
   },
   {
    "id": "K407",
@@ -70407,7 +70411,14 @@
     "queue P3",
     "queue P5"
    ],
-   "next": "PR #735 (guard path: confirm.yml scores results, so the owner merges). Then P5f starts the one run."
+   "next": "PR #735 (guard path: confirm.yml scores results, so the owner merges). Then P5f starts the one run.",
+   "work_types": {
+    "experiment": 0.877,
+    "sandbox_or_workflow": 0.805,
+    "owner_action": 0.237
+   },
+   "work_types_key": "0c50e5f78fe8a83e",
+   "work_types_at": "2026-12-23T12:47:35Z"
   },
   {
    "id": "P5f",
@@ -70434,7 +70445,15 @@
     "queue P5",
     "runner/proposals/confirm/PLAN-P5f.md"
    ],
-   "next": "Not for a free worker: one dispatch by a Claude shift or the owner once PR #735 is on main (free compute, no model call, no secret): gh workflow run confirm.yml -f task=anomaly -f proposals='prop-50388001848-1 prop-51300380520-1 prop-51204074474-0 prop-51217519837-0 prop-50380682638-0' -f commit=48225e31b93df2ff8d62949796cdfffa097a026b -f seed=20261224. The plan is fixed: no other seed, candidate or second run. Then commit confirm.json and DECISION.md from the artifact to runner/results/<date>-p5f/ with a README that names the run, and act on rule 1 as the plan says. It holds for any of the five: README's Best result and Progress say 'above our trained families on a generated task', and the next plan asks whether it holds on the sealed test split (gate.yml knows the task once PR #709 is merged) and against a textbook detector written for these three anomalies. It holds for none: the dev leaderboard overstates progress here too, and arms.py's reward needs a held-out part. Forecast in the plan: at least 4 of the 5 hold (p = 0.85)."
+   "next": "Not for a free worker: one dispatch by a Claude shift or the owner once PR #735 is on main (free compute, no model call, no secret): gh workflow run confirm.yml -f task=anomaly -f proposals='prop-50388001848-1 prop-51300380520-1 prop-51204074474-0 prop-51217519837-0 prop-50380682638-0' -f commit=48225e31b93df2ff8d62949796cdfffa097a026b -f seed=20261224. The plan is fixed: no other seed, candidate or second run. Then commit confirm.json and DECISION.md from the artifact to runner/results/<date>-p5f/ with a README that names the run, and act on rule 1 as the plan says. It holds for any of the five: README's Best result and Progress say 'above our trained families on a generated task', and the next plan asks whether it holds on the sealed test split (gate.yml knows the task once PR #709 is merged) and against a textbook detector written for these three anomalies. It holds for none: the dev leaderboard overstates progress here too, and arms.py's reward needs a held-out part. Forecast in the plan: at least 4 of the 5 hold (p = 0.85).",
+   "work_types": {
+    "experiment": 0.884,
+    "held": 0.503,
+    "owner_action": 0.386,
+    "sandbox_or_workflow": 0.312
+   },
+   "work_types_key": "bbcde41d93856610",
+   "work_types_at": "2026-12-23T12:47:35Z"
   }
  ],
  "batches": [
