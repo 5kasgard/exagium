@@ -1,0 +1,13 @@
+{
+ "name": "perf_xcheck",
+ "plan": "Read the instructions:u count from `perf stat -x, -e instructions:u` on a fixed workload and cross-check it against cachegrind's Ir on the same workload, within a stated band. Holds only if a readable PMU counts and the two agree; invalid if no PMU is readable.",
+ "file": "experiments/perf_xcheck.py",
+ "file_commit": "bf58610432be674035b178294026320113410a94 2026-12-19T23:52:53Z",
+ "content_sha256": "993c6017bee27a4a76372982e73fb94f04cd44738be27fccaf165f4c5b2366cb",
+ "started": "2026-12-23T21:29:51Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "probe not yet run"
+ },
+ "finished": "2026-12-23T21:29:51Z"
+}
