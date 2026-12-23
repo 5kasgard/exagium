@@ -267,7 +267,10 @@ def splittable(i):
     wt = i.get("work_types")
     if wt:
         top = max(wt.items(), key=lambda kv: kv[1])[0]
-        return any(wt.get(t, 0) >= 0.5 for t in SPLITTABLE) and top not in NOT_NOW
+        # shift 2026-12-23: an item whose most likely type is splittable is a candidate below 0.5 too. Measured: the
+        # splitter had no candidate in 250 of 269 idle runs (2026-12-21 10:09Z..12-23 17:05Z) while the claude lane held
+        # 71; 6 of them (P21 P34 P38 K127 Q54 P10) had a splittable top type at p 0.21-0.48 and were never asked.
+        return (top in SPLITTABLE or any(wt.get(t, 0) >= 0.5 for t in SPLITTABLE)) and top not in NOT_NOW
     return i.get("kind") in ("build", "fix")
 
 

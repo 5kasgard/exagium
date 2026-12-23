@@ -1853,6 +1853,14 @@ class SplitTypes(unittest.TestCase):
             {"id": "K2", "status": "done", "split_from": "P4", "code": {"files": ["a.py"]}}]}
         self.assertEqual([i["id"] for i in SP.candidates(q)], ["P2", "P4"])   # held skipped; P3 busy; P4 next step
 
+    def test_splittable_top_type_below_half(self):
+        import split as SP
+        self.assertTrue(SP.splittable({"work_types": {"experiment": 0.41, "already_done": 0.39}}))
+        self.assertTrue(SP.splittable({"work_types": {"code_change": 0.22, "experiment": 0.2}}))
+        self.assertFalse(SP.splittable({"work_types": {"analysis": 0.4, "experiment": 0.29}}))   # top not splittable
+        self.assertFalse(SP.splittable({"work_types": {"sandbox_or_workflow": 0.89, "code_change": 0.39}}))
+        self.assertFalse(SP.splittable({"work_types": {"already_done": 0.6, "build": 0.55}}))   # not now wins
+
     def test_experiment_subitem_shape(self):
         import split as SP
         lines, tests = {"experiments/run_one.py": 40}, ["experiments/test_experiments.py"]
