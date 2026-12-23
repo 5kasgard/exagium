@@ -1,0 +1,13 @@
+{
+ "name": "tier_recheck_rule",
+ "plan": "K408 test in words: 40 tier decisions made after 2026-12-23, each labelled as should land or should not by a reader other than the item's author; compare today's text asked once against today's text asked two of three times, and the facts text asked once; adopt a variant only if it agrees with the reading in at least 4 more of the 40 than today's text once, and approves at most 1 more decision that should not land.",
+ "file": "experiments/tier_recheck_rule.py",
+ "file_commit": "85a6681ee804f797b92d96dfc3d7c4a53d46c5c3 2026-12-23T04:32:55Z",
+ "content_sha256": "cfc2af9f5749607287920a8d323128c1450c44552edb783bce14ec8917c041bf",
+ "started": "2026-12-23T04:53:37Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "need 40 labelled rows, have 0"
+ },
+ "finished": "2026-12-23T04:53:37Z"
+}
