@@ -387,8 +387,9 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertIn("# t2", r["refused_edits"][0]["new"])
         self.assertLess(asked[1][1].index("change only the test file"), asked[1][1].index(C.LOOKED))
         # a repair that a script check refuses never takes the place of a draft that only has findings
-        r, asked = self.draft([self.reply("bad"), test_only], found)
-        self.assertEqual(([p for p, _ in asked], len(r["proposal"]["edits"]), r["looked"]), (["coder", "coder", "judge"], 2, [1, 1]))
+        two = lambda root, files, new, item: (["f1", "f2"] if "bad" in new["worker/x.py"] else [], [])
+        r, asked = self.draft([self.reply("bad"), test_only], two)   # one problem against two findings: fewer in number, and worse
+        self.assertEqual(([p for p, _ in asked], len(r["proposal"]["edits"]), r["looked"]), (["coder", "coder", "judge"], 2, [2, 2]))
 
     def test_a_finding_in_the_repair_after_a_review(self):
         found = lambda root, files, new, item: ((["f1", "f2"] if "worse" in new["worker/x.py"] else ["f1"]) if "bad" in new["worker/x.py"] else [], [])
