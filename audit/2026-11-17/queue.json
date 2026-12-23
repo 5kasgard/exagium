@@ -71944,7 +71944,7 @@
    "id": "K429",
    "title": "Make redo_arms run() return a verdict on the 20-item sample",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T21:09:35Z",
@@ -72065,6 +72065,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T23:24:32Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() still selects items dynamically instead of reading the required sample file, violating the item requirements",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
