@@ -457,6 +457,11 @@ class KnownFix(unittest.TestCase):
                 fixes = json.load(open(os.path.join(out, "fixes.json")))
                 self.assertEqual((res["fixes"], res["after_repair"], [f["line"] for f in fixes], res["reproduced"]), (2, True, [6, 7], not still))
                 self.assertEqual(fixes[1]["sha256_before"], fixes[0]["sha256_after"])   # a chain, each edit on the text the last one left
+                # the model's own crash is kept beside the last run's log, and the reruns' cost is in the result
+                self.assertIn("shapes (3,) (3,5)", open(os.path.join(out, "reproduce.0.txt")).read())
+                self.assertIn("line 6,", open(os.path.join(out, "reproduce.0.txt")).read())
+                self.assertEqual(res["repair_cost"]["reruns"], 2)
+                self.assertGreaterEqual(res["repair_cost"]["cpu_s"], 0.0)
                 scored = open(os.path.join(d, "w", "runner", "candidates", "prop-77-0", "train.py")).read()
                 again = subprocess.run([sys.executable, "-I", os.path.join(root, "runner", "proposals", "extract.py"), os.path.join(out, "reply.md"), os.path.join(d, "again")],
                                        capture_output=True, text=True)
@@ -468,6 +473,23 @@ class KnownFix(unittest.TestCase):
                 os.makedirs(os.path.join(d, f"prop-77-{k}")); json.dump(dict(r, name=f"prop-77-{k}", extract="extracted"), open(os.path.join(d, f"prop-77-{k}", "result.json"), "w"))
             judge.board(d)
             self.assertIn("with fixes.json applied): 3, valid 2, on the front prop-77-1.", open(os.path.join(d, "LEADERBOARD.md")).read())
+
+    def test_a_replay_that_does_not_fit_is_not_a_failed_idea(self):
+        """GPT review of #700: recorded edits refused on replay say the record no longer fits, nothing about the proposal."""
+        v = judge.one("prop-1-0", "not extracted: fixes.json does not fit this reply", "x/reproduce.json", "x", "adult")
+        self.assertEqual((v["extract"], v["not_scored_why"]), ("not scored", "fixes.json does not fit this reply"))
+        self.assertEqual(judge.one("prop-1-0", "not extracted: missing block(s): c", "x/reproduce.json", "x", "adult")["extract"],
+                         "not extracted: missing block(s): c")   # the model's own missing block is still its own
+        with tempfile.TemporaryDirectory() as d:
+            json.dump([{}], open(os.path.join(d, "fixes.json"), "w"))
+            json.dump({"reruns": 1, "wall_s": 41.5, "cpu_s": 39.0}, open(os.path.join(d, "repair_cost.json"), "w"))
+            self.assertEqual(judge.repaired(d), {"fixes": 1, "after_repair": True, "repair_cost": {"reruns": 1, "wall_s": 41.5, "cpu_s": 39.0}})
+
+    def test_the_model_crash_log_is_recorded(self):
+        import propose
+        w = open(os.path.join(propose.ROOT, ".github", "workflows", "propose.yml")).read()
+        self.assertIn("for f in task prompt.md reply.md fixes.json reproduce.0.txt reproduce.txt ", w)
+        self.assertIn('rm -f "$d/fixes.json" "$d/reproduce.0.txt"', w)
 
     def test_the_edits_travel_with_the_reply(self):
         """Without them the record keeps, and a confirmation runs, another program than the one that was scored."""

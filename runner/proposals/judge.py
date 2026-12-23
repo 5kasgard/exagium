@@ -139,6 +139,9 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         shown = ""
     if shown in ("history", "control", "packet"):
         v["arm"] = shown
+    if extract_status.startswith("not extracted: fixes.json"):   # recorded edits that no longer fit: the record, not the idea
+        v.update(extract="not scored", not_scored_why=extract_status[len("not extracted: "):])
+        return v
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
         if why:
@@ -217,7 +220,13 @@ def repaired(d):
         n = len(json.load(open(os.path.join(d, "fixes.json"))))
     except (OSError, ValueError, TypeError):
         return {}
-    return {"fixes": n, "after_repair": n > 0}
+    v = {"fixes": n, "after_repair": n > 0}
+    try:   # the reruns' wall and CPU seconds (propose.yml): a repair is computation spent, counted beside the outcome
+        c = json.load(open(os.path.join(d, "repair_cost.json")))
+        v["repair_cost"] = {k: c[k] for k in ("reruns", "wall_s", "cpu_s")}
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return v
 
 
 def fronts(rs):

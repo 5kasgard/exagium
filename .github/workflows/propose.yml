@@ -151,14 +151,21 @@ jobs:
             echo "$name ($task): $st"
             if [ "$st" = extracted ]; then
               [ -d "$RUNNER_TEMP/built/$task" ] || "$PY" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$task"
+              pass=0; TIMEFORMAT='%R %U %S'
               while :; do
-                "$PY" runner/run.py reproduce --data "$RUNNER_TEMP/built" --task "$task" --cand "$name" \
-                  --out "out/$k/reproduce.json" > "out/$k/reproduce.txt" 2>&1 || true
+                { time "$PY" runner/run.py reproduce --data "$RUNNER_TEMP/built" --task "$task" --cand "$name" \
+                  --out "out/$k/reproduce.json" > "out/$k/reproduce.txt" 2>&1 || true; } 2>> "out/$k/times.txt"
+                # the model's own crash log is kept; each rerun overwrites reproduce.txt (GPT review of #700)
+                [ "$pass" = 0 ] && [ ! -f "out/$k/reproduce.json" ] && cp "out/$k/reproduce.txt" "out/$k/reproduce.0.txt"
+                pass=$((pass + 1))
                 # a crash with exactly one right fix is repaired by rule and run again (runner/proposals/known_fix.py, at most 8
                 # edits; not after 15 minutes: two more trainings and the evaluation, 30 minutes each at most, must fit into the job's 120)
                 [ ! -f "out/$k/reproduce.json" ] && [ "$SECONDS" -lt 900 ] \
                   && python3 -I runner/proposals/known_fix.py "runner/candidates/$name" "out/$k/reproduce.txt" "out/$k/fixes.json" || break
               done
+              # what the reruns after a repair cost, wall and CPU seconds (judge.py repaired() adds it to the result)
+              tail -n +2 "out/$k/times.txt" | awk '{w+=$1; c+=$2+$3; n++} END {if (n) printf "{\"reruns\": %d, \"wall_s\": %.1f, \"cpu_s\": %.1f}\n", n, w, c}' > "out/$k/repair_cost.json"
+              [ -s "out/$k/repair_cost.json" ] || rm -f "out/$k/repair_cost.json"
               "$PY" runner/run.py evaluate --data "$RUNNER_TEMP/built" --task "$task" --cand majority label-linear $(python3 -I runner/proposals/arms.py refs-cands "$task") "$name" \
                 --split dev --rounds 3 --out "out/$k/dev.json" --records "out/$k/records" > "out/$k/dev.txt" 2>&1 || true   # counter records kept (GLM F055)
               tail -n 5 "out/$k/reproduce.txt" "out/$k/dev.txt" || true
@@ -224,8 +231,8 @@ jobs:
             P="$RUNNER_TEMP/p$t"
             for k in $(seq 0 $((N - 1))); do
               [ -f "replies/$k/task" ] || continue
-              d="$P/proposals/prop-$SRC-$k"; mkdir -p "$d"; rm -f "$d/fixes.json"   # a rescore without edits must not leave the old ones beside its result
-              for f in task prompt.md reply.md fixes.json reproduce.txt dev.txt result.json peritem.json; do   # at most 2 MB each (review 44486820706, 6)
+              d="$P/proposals/prop-$SRC-$k"; mkdir -p "$d"; rm -f "$d/fixes.json" "$d/reproduce.0.txt"   # a rescore without edits must not leave the old ones beside its result
+              for f in task prompt.md reply.md fixes.json reproduce.0.txt reproduce.txt dev.txt result.json peritem.json; do   # at most 2 MB each (review 44486820706, 6)
                 [ -f "$src/$k/$f" ] && [ "$(stat -c %s "$src/$k/$f")" -le 2000000 ] && cp "$src/$k/$f" "$d/" || true
               done
               for r in "$src/$k"/records/*.json; do   # the counter records behind the board's Ir numbers (GLM F055)
