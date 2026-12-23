@@ -71522,7 +71522,7 @@
    "id": "K427",
    "title": "Score the 32 prover_batch outputs (run 48284906811) through the K147 checker: pass rate on a real sample",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-23T20:56:31Z",
@@ -71620,6 +71620,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:42:15Z",
+     "worker": "tier-claude-haiku-5-5-run51455516445",
+     "result": "tier: one retry, told why: reviewer: reject: The added code performs network installs, sudo sysctl, apt-get, and file deletions not requested, violating the constraints",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
