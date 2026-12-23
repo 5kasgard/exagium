@@ -1,0 +1,16 @@
+FAILED: prop-51297710529-1 on anomaly: train.py exited 1:
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/w/train.py", line 113, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grads = backward(Xb, conv_out, pool, logits, yb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 79, in backward
+    g_W_conv[c, t] = (g_conv[:, t, c][:, None] * Xb[:, t:t+1]).sum(axis=0)  # wait, shape mismatch
+    ~~~~~~~~^^^^^^
+ValueError: setting an array element with a sequence.
+
