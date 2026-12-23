@@ -210,11 +210,14 @@ def _beaten(p, b, key):
 
 
 def repaired(d):
-    """{"fixes": n} if a proposal was edited by rule before it was scored (known_fix.py): the program is reply.md with these applied."""
+    """{"fixes": n, "after_repair": True} if a proposal was edited by rule before it was scored (known_fix.py): the program is
+    reply.md with these applied, and the outcome is the repaired program's, not the model's own (which crashed on the first
+    edit's line). A result without the keys was scored as the model wrote it, so the two are counted apart."""
     try:
-        return {"fixes": len(json.load(open(os.path.join(d, "fixes.json"))))}
+        n = len(json.load(open(os.path.join(d, "fixes.json"))))
     except (OSError, ValueError, TypeError):
         return {}
+    return {"fixes": n, "after_repair": n > 0}
 
 
 def fronts(rs):

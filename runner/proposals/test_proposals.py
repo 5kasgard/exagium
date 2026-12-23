@@ -302,20 +302,102 @@ class KnownFix(unittest.TestCase):
         two = self.SRC.replace("W[np.arange(d), X.T]", "W[np.arange(\n        d), X.T]")   # the index spans two lines
         self.assertIn("        d)[:, None], X.T]", K.apply(two, [K.find(two, self.LOG)]))
 
+    # GPT's review of #700 (2026-12-23), each reproduced with numpy 2.5.3; the logs are as run.py records them
+    CHAINED = ("import numpy as np\ndef main():\n    d = 3\n    X = np.zeros((7, d), dtype=int)\n    W = np.zeros((d, 8))\n"
+               "    try:\n        return W[np.arange(d), X.T]\n    except IndexError:\n        return W[np.arange(d), np.array([0, 1, 999])]\nmain()\n")
+    CHAINED_LOG = ('FAILED: p-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File "/w/train.py", line 7, in main\n'
+                   "    return W[np.arange(d), X.T]\n           ~^^^^^^^^^^^^^^^^^^^\n"
+                   "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,7) \n\n"
+                   "During handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n"
+                   '  File "/w/train.py", line 10, in <module>\n    main()\n    ~~~~^^\n  File "/w/train.py", line 9, in main\n'
+                   "    return W[np.arange(d), np.array([0, 1, 999])]\n           ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"
+                   "IndexError: index 999 is out of bounds for axis 1 with size 8\n")
+    TUPLE = ("import numpy as np\ndef main():\n    d = 3\n    X = np.zeros((7, d), dtype=int)\n    W = np.zeros((d, 8))\n"
+             "    idx = (np.arange(d), X.T)\n    return (np.arange(d), X.T), W[idx]\nmain()\n")
+    TUPLE_LOG = ('FAILED: p-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File "/w/train.py", line 8, in <module>\n'
+                 '    main()\n    ~~~~^^\n  File "/w/train.py", line 7, in main\n    return (np.arange(d), X.T), W[idx]\n'
+                 "                                ~^^^^^\n"
+                 "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,7) \n")
+
+    def crash(self, src):
+        """The log of src run as train.py with this numpy, as run.py keeps it; skips without numpy."""
+        import subprocess
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("no numpy")
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "train.py"), "w").write(src)
+            r = subprocess.run([sys.executable, "-I", "train.py"], cwd=d, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        return "FAILED: p-1-0 on adult: train.py exited 1:\n" + r.stderr.replace(os.path.join(d, "train.py"), "/w/train.py")[-2000:]
+
+    def test_only_the_error_that_ended_the_run_is_repaired(self):
+        import known_fix as K
+        self.assertIsNone(K.find(self.CHAINED, self.CHAINED_LOG))   # it ended on index 999, which no edit of line 9 is for
+        self.assertIsNone(K.terminal(self.CHAINED_LOG))
+        self.assertIsNone(K.find(self.CHAINED, self.CHAINED_LOG.replace("During handling of the above exception, another exception occurred",
+                                                                         "The above exception was the direct cause of the following exception")))
+        cut = self.CHAINED_LOG[self.CHAINED_LOG.index("During handling"):].replace("Traceback (most recent call last):\n", "")
+        self.assertIsNone(K.find(self.CHAINED, cut))                 # the last header cut off: not known which error ended it
+        a, b = "return W[np.arange(d), X.T]", "return W[np.arange(d), np.array([0, 1, 999])]"
+        swapped = self.CHAINED.replace(a, "@").replace(b, a).replace("@", b)   # the shape error now comes last, on line 9
+        log = self.CHAINED_LOG.replace("index 999 is out of bounds for axis 1 with size 8",
+                                       "shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,7) ")
+        self.assertEqual(K.terminal(log), (9, ("3", "3", "7")))      # bound to the frame of its own traceback
+        self.assertEqual(K.find(swapped, log)["after"], "return W[np.arange(d)[:, None], X.T]")
+        self.assertIsNone(K.find(self.SRC, self.LOG.replace("\nIndexError", '\nFile "/usr/lib/numpy/x.py", line 3, in f\nIndexError')))   # raised elsewhere
+        self.assertIsNone(K.find(self.SRC, self.LOG.replace("(3,5) ", "(3,5) (3,)")))   # three index arrays
+
+    def test_only_the_indexing_itself_is_edited(self):
+        import known_fix as K
+        self.assertIsNone(K.find(self.TUPLE, self.TUPLE_LOG))   # the tuple literal on the line is not what stopped it, W[idx] is
+        line = "    lin = 'né' and W[np.arange(d), X.T].sum(axis=0)\n"
+        ok = lambda new: K.find(self.SRC.replace(line, new), self.LOG) is not None
+        self.assertTrue(ok("    lin = 'né' and W[np.arange(d), X.T, :].sum(axis=0)\n"))   # slices and constants may follow
+        self.assertTrue(ok("    lin = W[()] + W[np.arange(d), X.T] + W[-1, :]\n"))   # these cannot raise it
+        for new in ("    lin = W[np.arange(d), X.T, c].sum(axis=0)\n",          # c may be an array
+                    "    lin = V[c][np.arange(d), X.T].sum(axis=0)\n",          # V[c]: c may hold index arrays
+                    "    lin = W[np.arange(d), X.T].sum(axis=0) + W[idx]\n",
+                    "    lin = (np.arange(d), X.T)\n",                          # no indexing at all
+                    "    np.add.at(G, (np.arange(d), X.T), W[np.arange(d), X.T])\n",   # ufunc.at indexes too: which one stopped?
+                    "    lin = W[np.arange(d), *X.T].sum(axis=0)\n"):
+            self.assertFalse(ok(new), new)
+
+    def test_the_recorded_logs_are_what_numpy_reports(self):
+        import known_fix as K
+        for src, log in ((self.CHAINED, self.CHAINED_LOG), (self.TUPLE, self.TUPLE_LOG)):
+            live = self.crash(src)
+            self.assertEqual([l for l in live.split("\n") if l.strip().strip("~^")], [l for l in log.split("\n") if l.strip().strip("~^")])
+            self.assertIsNone(K.find(src, live))
+
     def test_edits_are_data_and_are_checked(self):
+        import subprocess
         import known_fix as K
         fix = K.find(self.SRC, self.LOG)
-        for bad in (dict(fix, insert="; import os"), dict(fix, col=3), dict(fix, col=10 ** 6), dict(fix, line=0), dict(fix, line=99), dict(fix, line="6"), {}):
+        for bad in (dict(fix, insert="; import os"), dict(fix, col=3), dict(fix, col=10 ** 6), dict(fix, line=0), dict(fix, line=99), dict(fix, line="6"), {},
+                    dict(fix, version=1), dict(fix, rule="x"), dict(fix, sha256_after="0" * 64),
+                    {k: v for k, v in fix.items() if not k.startswith("sha256")}):   # an edit not pinned to its text is not trusted
             self.assertIsNone(K.apply(self.SRC, [bad]), bad)
         self.assertEqual(K.apply(self.SRC, []), self.SRC)
+        self.assertIsNone(K.apply(self.SRC, 5))
+        other = self.SRC.replace("W[np.arange(d), X.T]", "W[np.square(d), X.T]")   # same bytes before the edit, another program
+        self.assertEqual(len(other), len(self.SRC))
+        self.assertIsNone(K.apply(other, [fix]))
+        self.assertIsNone(K.apply(self.SRC, [fix, fix]))   # each edit only on the text it was made on
         with tempfile.TemporaryDirectory() as d:
             reply = f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n"
             self.assertIsNone(extract.extract(reply, d, [fix]))
             self.assertIn("np.arange(d)[:, None], X.T]", open(os.path.join(d, "train.py")).read())
             self.assertEqual(extract.extract(reply, d, [dict(fix, line=2)]), "fixes.json does not fit this reply")
-            for text, want in ((json.dumps([fix, fix]), 2), ("[", None), ("5", None)):
+            r = os.path.join(d, "r", "reply.md"); os.makedirs(os.path.dirname(r)); open(r, "w").write(reply.replace("np.arange(d), X.T", "np.square(d), X.T"))
+            json.dump([fix], open(os.path.join(d, "r", "fixes.json"), "w"))
+            cli = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract.py"), r, os.path.join(d, "c")],
+                                 capture_output=True, text=True)
+            self.assertEqual((cli.returncode, cli.stdout.strip()), (1, "not extracted: fixes.json does not fit this reply"))   # fails closed
+            for text, want in ((json.dumps([fix, fix]), {"fixes": 2, "after_repair": True}), ("[]", {"fixes": 0, "after_repair": False}), ("[", {}), ("5", {})):
                 open(os.path.join(d, "fixes.json"), "w").write(text)
-                self.assertEqual(judge.repaired(d), {"fixes": want} if want else {})
+                self.assertEqual(judge.repaired(d), want)
 
     def test_the_list_names_the_runs_a_rescore_would_repair(self):
         import contextlib, io
@@ -369,7 +451,8 @@ class KnownFix(unittest.TestCase):
                     continue
                 first = first if still else res
                 fixes = json.load(open(os.path.join(out, "fixes.json")))
-                self.assertEqual((res["fixes"], [f["line"] for f in fixes], res["reproduced"]), (2, [6, 7], not still))
+                self.assertEqual((res["fixes"], res["after_repair"], [f["line"] for f in fixes], res["reproduced"]), (2, True, [6, 7], not still))
+                self.assertEqual(fixes[1]["sha256_before"], fixes[0]["sha256_after"])   # a chain, each edit on the text the last one left
                 scored = open(os.path.join(d, "w", "runner", "candidates", "prop-77-0", "train.py")).read()
                 again = subprocess.run([sys.executable, "-I", os.path.join(root, "runner", "proposals", "extract.py"), os.path.join(out, "reply.md"), os.path.join(d, "again")],
                                        capture_output=True, text=True)
@@ -411,10 +494,14 @@ class KnownFix(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             open(os.path.join(d, "train.py"), "w").write(self.SRC); log, out = os.path.join(d, "log"), os.path.join(d, "f.json")
             open(log, "w").write(self.LOG)
-            json.dump([{}] * 8, open(out, "w"))
+            last = {"sha256_after": K.sha(self.SRC)}   # train.py is what the last recorded edit left
+            json.dump([{}] * 7 + [last], open(out, "w"))
             self.assertEqual(K.main([d, log, out]), 1)
             self.assertEqual(open(os.path.join(d, "train.py")).read(), self.SRC)
-            json.dump([{}] * 7, open(out, "w"))
+            json.dump([{}] * 6 + [{"sha256_after": K.sha("x")}], open(out, "w"))
+            self.assertEqual(K.main([d, log, out]), 1)    # it is not: the chain would not replay
+            self.assertEqual(open(os.path.join(d, "train.py")).read(), self.SRC)
+            json.dump([{}] * 6 + [last], open(out, "w"))
             self.assertEqual(K.main([d, log, out]), 0)
 
 

@@ -3,7 +3,8 @@ python3 -I extract.py REPLY.md CAND_DIR   -> writes CAND_DIR/{train.py, infer.c,
 the reply does not hold exactly what is asked: a ```hypothesis block, one ```python block for train.py and one ```c
 block for infer.c (the first of each kind is taken), each within its size limit. Nothing in the reply is executed here.
 If fixes.json lies beside REPLY.md (known_fix.py, 2026-12-22), its edits are applied to train.py: the program that was scored
-is the repaired one, and whoever confirms or admits it must get the same."""
+is the repaired one, and whoever confirms or admits it must get the same. An edit that does not replay on exactly the text it
+was made on (sha256 before and after) fails the extraction."""
 import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python3 -I leaves the script folder off sys.path

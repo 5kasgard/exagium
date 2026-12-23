@@ -10,51 +10,114 @@ proposals up to 2026-12-21, 334 of the 1,674 for adult; the rule fits the first 
 scoring job had failed). Tried on 48 drawn at random, on made-up data of the same shape and outside the jail: 35 then
 trained (some after 2 to 4 such lines), 10 stopped on another mistake, 1 ran out of time, 2 did not fit the rule.
 The edits are kept as data beside the model's own reply, which stays as it was: extract.py applies them, so every reader
-of a repaired proposal gets the program that was scored. Nothing here runs the program."""
-import ast, json, os, re, sys
+of a repaired proposal gets the program that was scored. Nothing here runs the program.
+
+Version 2 (2026-12-23, after GPT's review of #700): only the exception that ended the run counts, with the frame of its own
+traceback; only the indexing W[np.arange(..), Y] itself is a candidate, and none if anything else on the line may index
+with arrays (W[idx], V[c][..], ufunc.at); each edit is pinned to the sha256 of the text before and after it, so a replay on
+any other text fails closed, and an edit without them is refused. On the proposals branch of 2026-12-23 version 1 fits
+419 saved replies and version 2 the same edit on 414 of them (none other); the 5 left are an ufunc.at line and four with
+a third index or an indexed array that might be the one that stopped."""
+import ast, hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHAPES = re.compile(r"IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes \((\d+),\) \((\d+),(\d+)\)")
-FRAME = re.compile(r'File "[^"]*train\.py", line (\d+), in ')
+RULE, VERSION = "arange-row-index", 2   # version 2 (2026-12-23): terminal exception only, subscripts only, hash-pinned edits
+SHAPES = re.compile(r"^IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes "
+                    r"\((\d+),\) \((\d+),(\d+)\)[ \t]*$", re.M)   # exactly two index arrays, (d,) and (d, n)
+HEADER = "Traceback (most recent call last):"
+CHAINED = ("During handling of the above exception", "The above exception was the direct cause")
+FRAME = re.compile(r'^\s*File "([^"]*)", line (\d+), in ')
 INSERT = "[:, None]"
 MAX_FIXES = 8   # the same slip is made again in the backward pass: up to 4 lines in the 24 tried
 
 
-def find(src, log):
-    """The edit for the crash in log, {"rule", "line", "col", "insert", "before", "after"}, or None. Pure."""
-    m, frames = SHAPES.search(log), FRAME.findall(log)
-    if not m or not frames or m.group(1) != m.group(2) or m.group(1) == m.group(3):
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def terminal(log):
+    """(line, shape groups) when the LAST exception in log is the broadcast error and its own traceback's innermost frame is
+    a line of train.py itself; else None. A chained traceback is read from its last header: the error that ended the run."""
+    block = log[log.rindex(HEADER) + len(HEADER):] if HEADER in log else log
+    if any(c in block for c in CHAINED):   # a chain whose last header was cut off: which error ended it is not known
         return None
-    at = int(frames[-1])
+    frames = []
+    for ln in block.split("\n"):
+        f = FRAME.match(ln)
+        if f:
+            frames.append(f)
+        elif frames and ln[:1].strip():   # the first unindented line after the frames is the exception
+            m = SHAPES.match(ln)
+            if not m or os.path.basename(frames[-1].group(1)) != "train.py":
+                return None
+            return int(frames[-1].group(2)), m.groups()
+    return None
+
+
+def _trivial(e):   # an index element that cannot take part in a broadcast of index arrays
+    return isinstance(e, (ast.Slice, ast.Constant)) or isinstance(e, ast.UnaryOp) and isinstance(e.operand, ast.Constant)
+
+
+def _arange(e):
+    return (isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) and e.func.attr == "arange" and len(e.args) == 1
+            and not isinstance(e.args[0], ast.Starred) and not e.keywords)
+
+
+def find(src, log):
+    """The edit for the crash in log, {"rule", "version", "line", "col", "insert", "sha256_before", "sha256_after", "before",
+    "after"}, or None. Pure. Only W[np.arange(...), Y] itself (slices and constants may follow), and only if it is the one
+    indexing on the failing line that could have raised the error."""
+    t = terminal(log)
+    if not t or t[1][0] != t[1][1] or t[1][0] == t[1][2]:
+        return None
+    at = t[0]
     try:
         tree = ast.parse(src)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
-    hits = [t.elts[0] for t in ast.walk(tree) if isinstance(t, ast.Tuple) and len(t.elts) > 1 and t.lineno <= at <= t.end_lineno
-            and isinstance(t.elts[0], ast.Call) and isinstance(t.elts[0].func, ast.Attribute) and t.elts[0].func.attr == "arange"
-            and len(t.elts[0].args) == 1 and not t.elts[0].keywords]
-    other = [s for s in ast.walk(tree) if isinstance(s, ast.Subscript) and isinstance(s.slice, ast.Tuple) and s.lineno <= at <= s.end_lineno
-             and s.slice.elts[:1] != hits[:1] and sum(not isinstance(e, (ast.Slice, ast.Constant)) for e in s.slice.elts) > 1]
-    if len(hits) != 1 or other:   # two index tuples on the line: which one stopped is not known
+    on = [s for s in ast.walk(tree) if isinstance(s, (ast.Subscript, ast.Call)) and s.lineno <= at <= s.end_lineno]
+    hits = [s for s in on if isinstance(s, ast.Subscript) and isinstance(s.slice, ast.Tuple) and s.slice.elts and _arange(s.slice.elts[0])
+            and sum(not _trivial(e) for e in s.slice.elts) == 2 and not any(isinstance(e, ast.Starred) for e in s.slice.elts)]
+    other = [s for s in on if s not in hits and (
+        isinstance(s, ast.Call) and isinstance(s.func, ast.Attribute) and s.func.attr == "at"   # ufunc.at indexes the same way
+        or isinstance(s, ast.Subscript) and (sum(not _trivial(e) for e in s.slice.elts) > 1 if isinstance(s.slice, ast.Tuple)
+                                             else not _trivial(s.slice)))]   # W[idx]: what idx holds is not known on this line
+    if len(hits) != 1 or other:   # which indexing stopped is not known
         return None
-    line, col = hits[0].end_lineno, hits[0].end_col_offset   # col counts bytes, as ast does
-    fix = {"rule": "arange-row-index", "line": line, "col": col, "insert": INSERT}
-    after = apply(src, [fix])
-    return dict(fix, before=src.split("\n")[line - 1].strip()[:200], after=after.split("\n")[line - 1].strip()[:200]) if after else None
+    a = hits[0].slice.elts[0]
+    fix = {"rule": RULE, "version": VERSION, "line": a.end_lineno, "col": a.end_col_offset, "insert": INSERT}   # col counts bytes, as ast does
+    after = _edit(src, fix)
+    if after is None:
+        return None
+    line = fix["line"] - 1
+    return dict(fix, sha256_before=sha(src), sha256_after=sha(after),
+                before=src.split("\n")[line].strip()[:200], after=after.split("\n")[line].strip()[:200])
+
+
+def _edit(src, f):
+    lines = src.split("\n")
+    n, col = f.get("line"), f.get("col")
+    if f.get("insert") != INSERT or not isinstance(n, int) or not isinstance(col, int) or not 1 <= n <= len(lines):
+        return None
+    b = lines[n - 1].encode()
+    if not 0 < col <= len(b) or b[col - 1:col] != b")":   # it goes right behind np.arange(...)
+        return None
+    lines[n - 1] = (b[:col] + INSERT.encode() + b[col:]).decode()
+    return "\n".join(lines)
 
 
 def apply(src, fixes):
-    """src with the edits, or None if one does not fit (another file, or not an edit of this script)."""
-    lines = src.split("\n")
+    """src with the edits, or None if one does not fit: each edit is replayed only on the exact text it was made on and must
+    give the exact text it gave (sha256 of both), under this rule and version. An edit without them is refused, not trusted."""
+    if not isinstance(fixes, (list, tuple)):
+        return None
     for f in fixes:
-        n, col = f.get("line"), f.get("col")
-        if f.get("insert") != INSERT or not isinstance(n, int) or not isinstance(col, int) or not 1 <= n <= len(lines):
+        if not isinstance(f, dict) or f.get("rule") != RULE or f.get("version") != VERSION or f.get("sha256_before") != sha(src):
             return None
-        b = lines[n - 1].encode()
-        if not 0 < col <= len(b) or b[col - 1:col] != b")":   # it goes right behind np.arange(...)
+        src = _edit(src, f)
+        if src is None or sha(src) != f.get("sha256_after"):
             return None
-        lines[n - 1] = (b[:col] + INSERT.encode() + b[col:]).decode()
-    return "\n".join(lines)
+    return src
 
 
 def main(a):
@@ -76,6 +139,8 @@ def main(a):
     path = os.path.join(cand, "train.py")
     fixes = json.load(open(out)) if os.path.exists(out) else []
     src = open(path, encoding="utf-8").read()
+    if fixes and (not isinstance(fixes, list) or not isinstance(fixes[-1], dict) or fixes[-1].get("sha256_after") != sha(src)):
+        return 1   # train.py is not what the last recorded edit left: the chain would not replay
     fix = find(src, open(log, errors="replace").read(200_000)) if len(fixes) < MAX_FIXES else None
     if not fix:
         return 1
