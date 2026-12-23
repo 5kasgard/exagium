@@ -59096,7 +59096,7 @@
    "id": "K313",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -59159,6 +59159,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-23T21:11:15Z",
+     "worker": "experiment-run51438796694",
+     "result": "experiment aim_scores: invalid: 12 of 12 kinds have no card_cost (first: Agda formalization) (https://github.com/5kasgard/exagium/actions/runs/51438796694; router-runs experiments/aim_scores/51438796694)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
