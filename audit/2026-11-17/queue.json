@@ -70692,7 +70692,7 @@
    "value": "high",
    "origin": "follow-up",
    "filed_at": "2026-12-23T12:41:19Z",
-   "status": "review",
+   "status": "done",
    "blocked_by": [],
    "runs": [
     {
@@ -70711,6 +70711,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T22:41:45Z",
+     "worker": "pr-sync-run51455516445",
+     "result": "PR #735 merged to main as a618aa9 (found by pr-sync)",
+     "outcome": "decide_done",
+     "from": "review",
+     "to": "done"
     }
    ],
    "title": "confirm.yml takes the anomaly task on new data; plan P5f fixed before any run",
