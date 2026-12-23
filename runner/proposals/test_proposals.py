@@ -485,6 +485,37 @@ class KnownFix(unittest.TestCase):
             json.dump({"reruns": 1, "wall_s": 41.5, "cpu_s": 39.0}, open(os.path.join(d, "repair_cost.json"), "w"))
             self.assertEqual(judge.repaired(d), {"fixes": 1, "after_repair": True, "repair_cost": {"reruns": 1, "wall_s": 41.5, "cpu_s": 39.0}})
 
+    def test_the_rerun_cost_counts_only_timings(self):
+        """Separate review of ecb6c27fe: bash writes "Killed" into the same file; it must not count as a run or as seconds."""
+        import subprocess
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("no yaml")
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        sh = next(s["run"] for s in yaml.safe_load(open(os.path.join(root, ".github", "workflows", "propose.yml")))["jobs"]["score"]["steps"]
+                  if "reproduce and score" in s.get("name", ""))
+        awk = next(l for l in sh.split("\n") if "repair_cost.json" in l and "awk" in l).strip()
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "out", "0"))
+            open(os.path.join(d, "out", "0", "times.txt"), "w").write(
+                "T 10.0 9.0 0.5\nstep.sh: line 157: 24641 Killed  run.py reproduce\nT 12.5 11.0 0.5\nT 1.0 0.5 0.25\n")
+            subprocess.run(["bash", "-c", f"k=0\n{awk}"], cwd=d, check=True)
+            self.assertEqual(json.load(open(os.path.join(d, "out", "0", "repair_cost.json"))), {"reruns": 2, "wall_s": 13.5, "cpu_s": 12.2})
+
+    def test_a_refused_replay_is_said_whatever_the_prefix(self):
+        import subprocess
+        v = judge.one("p", "not extracted: cut off by the model's output limit; fixes.json does not fit this reply", "x/r.json", "x", "adult")
+        self.assertEqual(v["extract"], "not scored")
+        with tempfile.TemporaryDirectory() as d:
+            reply = os.path.join(d, "reply.md")
+            open(reply, "w").write(f"```hypothesis\nx\n```\n```python\n{self.SRC}```\n```c\nint main(void){{return 0;}}\n```\n")
+            open(os.path.join(d, "fixes.json"), "w").write("{not json")
+            cli = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract.py"), reply, os.path.join(d, "o")],
+                                 capture_output=True, text=True)
+            self.assertEqual((cli.returncode, cli.stdout.strip()), (1, "not extracted: fixes.json does not fit this reply"))   # no traceback
+            self.assertFalse(os.path.exists(os.path.join(d, "o", "train.py")))
+
     def test_the_model_crash_log_is_recorded(self):
         import propose
         w = open(os.path.join(propose.ROOT, ".github", "workflows", "propose.yml")).read()

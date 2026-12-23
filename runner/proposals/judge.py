@@ -139,7 +139,8 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         shown = ""
     if shown in ("history", "control", "packet"):
         v["arm"] = shown
-    if extract_status.startswith("not extracted: fixes.json"):   # recorded edits that no longer fit: the record, not the idea
+    if extract_status.startswith("not extracted:") and "fixes.json does not fit" in extract_status:
+        # recorded edits that no longer fit their reply: a fault of the record, not of the idea (also after a cut-off prefix)
         v.update(extract="not scored", not_scored_why=extract_status[len("not extracted: "):])
         return v
     if not v["extracted"]:

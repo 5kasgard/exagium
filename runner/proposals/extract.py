@@ -49,7 +49,12 @@ def extract(reply, dst, fixes=()):
 
 if __name__ == "__main__":
     fx = os.path.join(os.path.dirname(sys.argv[1]), "fixes.json")
-    why = extract(open(sys.argv[1], encoding="utf-8", errors="replace").read(), sys.argv[2], json.load(open(fx)) if os.path.exists(fx) else ())
+    try:
+        fixes = json.load(open(fx)) if os.path.exists(fx) else ()
+    except (OSError, ValueError):
+        fixes = None   # unreadable edits fit no reply: refused below, never a crash or the reply without them
+    reply = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+    why = extract(reply, sys.argv[2], fixes) if fixes is not None else "fixes.json does not fit this reply"
     fin = os.path.join(os.path.dirname(sys.argv[1]), "finish")
     if why and os.path.exists(fin) and open(fin).read().strip() == "length":
         why = "cut off by the model's output limit; " + why   # a model limit, recorded as such (P20a)
