@@ -19,6 +19,7 @@ the splitter could not cut P42, Q99, P20e, Q69 and Q72 again. Now, for a run the
 - experiments/<name>.py or run_one.py changed on main since the run was started: redo, and dispatch_experiments.py starts it
   again (one more run per change, so it cannot loop);
 - lost twice (never started, or no result came back): that is the machinery first, so one more try a day later;
+- its rule said "pending: ..." (its data are still being collected): run again a week later, WAITS times at most;
 - otherwise it is closed as a failed sub-item, with the reason; the splitter shows it to the goal's next split.
 An open run that can never start is closed too: its goal is done, or its code item closed over a day ago without the file
 ever reaching main. Kept: a run with no goal to cut again (worker/backlog.py lists it as an orphan), one another live item
@@ -28,6 +29,10 @@ Kept parked (independent review, 2026-12-12): anything whose last event a person
 is a ruling, often with a written re-cut condition), anything with an owner parked_reason or owner wording, anything with
 a wake condition (backlog.wake_state), anything another live item is blocked by (closing it would unblock that item
 wrongly), and anything no rule matches.
+
+The plan is made, GitHub is asked, and only then is the queue fetched again and written. So the plan is made a second time on
+the queue as it is at the write, and only what both plans say word for word is done (apply; GPT's review, 2026-12-23: an item
+that began to wait on a run in between was let loose by closing it, because the run's own status had not changed).
 
 Usage: python3 -I worker/drain.py WT [--apply]     (without --apply: prints the plan, writes nothing)
 The runs need GH_TOKEN (reads commits); without it they are left alone.
@@ -131,6 +136,8 @@ def plan(q, wake=None):
 
 
 RUN_NAME = re.compile(r"[a-z0-9_]+")
+PENDING = re.compile(r"experiment [a-z0-9_]+: invalid: pending: ")   # experiment.yml's record of a rule that waits for data (experiments/README.md)
+WAIT_D, WAITS = 7, 12   # days between two runs, and how many: guesses (a run is a minute of free compute; a quarter of a year is long enough to ask why)
 JOB = ("experiment", "expiry", "generator", "gate", "split", "drain")   # actor prefixes of the parts that write a run item
 
 
@@ -213,6 +220,10 @@ def plan_runs(q, state, now):
             if str(last.get("at") or "9") < Q.iso(now - dt.timedelta(days=1)):
                 groups.append([(i["id"], frm, "redo", f"run again once, a day later: no result came back, which says nothing about the experiment; last: {why}"[:NOTE_MAX])])
             continue
+        if again and st == "same" and PENDING.match(why) and sum(bool(PENDING.match(str(r.get("result") or ""))) for r in _events(i)) <= WAITS:
+            if str(last.get("at") or "9") < Q.iso(now - dt.timedelta(days=WAIT_D)):
+                groups.append([(i["id"], frm, "redo", f"run again, {WAIT_D} days later: its data are still being collected; last: {why}"[:NOTE_MAX])])
+            continue
         if parent is None or ws is None or not (closed or st == "missing" or (dead and st == "same")):
             continue
         if stuck and closed:
@@ -224,18 +235,19 @@ def plan_runs(q, state, now):
     return groups
 
 
-def apply(wt, groups):
-    """One commit: each group of (id, from, outcome, reason) through the transition table, whole or not at all (an item that
-    moved since the plan leaves its group alone). Returns the number moved, 0 with no commit when nothing is left to
-    move, -1 if every push lost the race."""
+def apply(wt, groups, replan):
+    """One commit: each group of (id, from, outcome, reason) through the transition table, whole or not at all. A group is
+    left for the next run unless replan(the queue as it is now) gives it again word for word: a status alone does not show a
+    new waiter, a wake condition, an owner's ruling or a verdict that came in since. Returns the number moved, 0 with no
+    commit when nothing is left to move, -1 if every push lost the race."""
     act = _actor()
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
-        by = {i["id"]: i for i in q["items"]}
+        by, still = {i["id"]: i for i in q["items"]}, [list(g) for g in replan(q)]
         done = 0
         for g in groups:
-            if any((by.get(iid) or {}).get("status") != frm for iid, frm, _, _ in g):
+            if list(g) not in still or any((by.get(iid) or {}).get("status") != frm for iid, frm, _, _ in g):   # the status again: an earlier group may have moved it
                 continue
             for iid, frm, outcome, reason in g:
                 to = T.next_status(frm, outcome)
@@ -254,17 +266,25 @@ def apply(wt, groups):
 def main(a, state=code_state):
     wt, go = a[0], "--apply" in a
     import backlog as B
+    now, asked = Q.now(), {}
+
+    def code(i):   # GitHub is asked once for a run and its history, not again between the fetch and the push
+        k = (i["id"], len(i.get("runs") or []))
+        if k not in asked:
+            asked[k] = state(i)
+        return asked[k]
+
+    def make(q):
+        by = {i["id"]: i for i in q["items"]}
+        return plan_runs(q, code, now), [[(i, by[i]["status"], "decide_done", r)] for i, r in plan(q, wake=lambda i: B.wake_state(i, by, q["items"], now))]
     q = Q.load(wt)
-    by, now = {i["id"]: i for i in q["items"]}, Q.now()
-    closes = plan(q, wake=lambda i: B.wake_state(i, by, q["items"], now))
-    runs = plan_runs(q, state, now)
+    runs, closes = make(q)
     print(json.dumps({"parked": sum(i["status"] == "parked" for i in q["items"]), "closes": len(closes),
-                      "failed_sub_items": sum("failed sub-item" in r for _, r in closes),
-                      "gate_rejected": sum("generator gate" in r for _, r in closes),
+                      "failed_sub_items": sum("failed sub-item" in g[0][3] for g in closes),
+                      "gate_rejected": sum("generator gate" in g[0][3] for g in closes),
                       "runs": [[i, o, r[:200]] for g in runs for i, _, o, r in g]}, indent=1))
-    groups = runs + [[(i, by[i]["status"], "decide_done", r)] for i, r in closes]
-    if go and groups:
-        n = apply(wt, groups)
+    if go and runs + closes:
+        n = apply(wt, runs + closes, lambda q: sum(make(q), []))
         print(f"applied: {n}")
         return 0 if n >= 0 else 1
     return 0

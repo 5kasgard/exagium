@@ -131,9 +131,9 @@ def taken(i, q, now):
 
 
 def drains(i, q, now):
-    """Whether worker/drain.py will settle this experiment run, by its own rule (within a day: a lost run waits that long)."""
+    """Whether worker/drain.py will move this experiment run, by its own rule (within WAIT_D days: the longest any of its rules waits)."""
     import drain as D
-    return any(m[0] == i["id"] for g in D.plan_runs(q, lambda x: "same" if x is i else None, now + dt.timedelta(days=1)) for m in g)
+    return any(m[0] == i["id"] for g in D.plan_runs(q, lambda x: "same" if x is i else None, now + dt.timedelta(days=D.WAIT_D)) for m in g)
 
 
 def lanes(q, now=None):

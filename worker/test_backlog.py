@@ -338,7 +338,8 @@ class Drain(unittest.TestCase):
         q = {"items": [self.GOAL, late("holds")]}
         with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", return_value=q), mock.patch.object(D.Q, "save"), \
                 mock.patch.object(D.Q, "commit_push", return_value=True):
-            D.apply("wt", D.plan_runs(q, lambda i: "same", self.NOW))
+            plan = lambda q: D.plan_runs(q, lambda i: "same", self.NOW)
+            D.apply("wt", plan(q), plan)
         self.assertEqual((q["items"][1]["status"], split.evidence(self.GOAL, q)[0]), ("done", ["V"]))   # a verified result, not a clean-up
 
     def test_a_run_whose_goal_is_done_is_closed_not_started_again(self):
@@ -411,9 +412,52 @@ class Drain(unittest.TestCase):
                   [("R3", "escalated", "decide_done", "closed by rule: x"), ("W", "open", "decide_done", "closed by rule: waited on R3")]]
         with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", return_value=q), mock.patch.object(D.Q, "save"), \
                 mock.patch.object(D.Q, "commit_push", return_value=True):
-            self.assertEqual(D.apply("wt", groups), 2)
+            self.assertEqual(D.apply("wt", groups, lambda q: groups), 2)
         self.assertEqual([i["status"] for i in q["items"]], ["open", "done", "scheduled", "open"])
         self.assertTrue(q["items"][1]["runs"][-1]["worker"].startswith("drain-script"))   # split.outcome_line reads this as "failed, closed"
+
+    def test_what_changed_since_the_plan_leaves_its_group_alone(self):
+        """GPT's review of #696 (2026-12-23): K2 began to wait on K1 after the plan; K1's status was the same, so K1 was closed and K2 let
+        loose. A status shows none of these changes; the plan made again on the fresh queue shows them all."""
+        import contextlib, copy, io
+        import drain as D
+        tier = {"at": "2026-12-19T00:00:00Z", "worker": "tier-x", "outcome": "resplit", "result": "parked for a smaller split"}
+        it = lambda id, st, runs=(), **k: dict({"id": id, "status": st, "title": id, "next": "x", "runs": list(runs)}, **k)
+        base = {"items": [dict(self.GOAL), it("P2", "open"), self.run_item("K1"), it("K9", "parked", [tier], split_from="P1"), it("W9", "open", split_from="P1", blocked_by=["K9"])]}
+        at = lambda q, id: next(i for i in q["items"] if i["id"] == id)
+        def late(q): at(q, "K1")["runs"].append(dict(self.run_item("x", out="late_result", text="late, after the item left scheduled: experiment x1: holds: 3 of 4 (u)")["runs"][0]))
+        def fixed(q): at(q, "K1")["runs"][-1]["result"] = "experiment x1: invalid: another reason"
+        cases = {"nothing": (lambda q: None, ["done", "done", "done"]),
+                 "another split's item waits on the run": (lambda q: q["items"].append(it("K2", "open", split_from="P2", blocked_by=["K1"])), ["escalated", "done", "done"]),
+                 "its verdict came in late": (late, ["escalated", "done", "done"]), "its last word changed": (fixed, ["escalated", "done", "done"]),
+                 "a person wrote to it": (lambda q: at(q, "K1")["runs"].append({"at": "2026-12-20T00:00:00Z", "worker": "owner", "outcome": "decide_open", "result": "mine"}), ["escalated", "done", "done"]),
+                 "the owner keeps it": (lambda q: at(q, "K9").update(parked_reason="owner: keep"), ["done", "parked", "open"]),
+                 "it got a wake date": (lambda q: at(q, "K9").update(wake=[{"after": "2027-06-01"}]), ["done", "parked", "open"]),
+                 "its goal was closed": (lambda q: at(q, "P1").update(status="done"), ["escalated", "parked", "done"]),   # their reasons name the goal's state; W9 can start neither way
+                 "an item was filed elsewhere": (lambda q: q["items"].append(it("N1", "open")), ["done", "done", "done"])}
+        for name, (change, want) in cases.items():
+            q1, q2, asked = copy.deepcopy(base), copy.deepcopy(base), []
+            change(q2)
+            with mock.patch.object(D.Q, "sync"), mock.patch.object(D.Q, "load", side_effect=[q1, q2]), mock.patch.object(D.Q, "save"), \
+                    mock.patch.object(D.Q, "commit_push", return_value=True), mock.patch.object(D.Q, "now", return_value=self.NOW), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(D.main(["wt", "--apply"], state=lambda i: asked.append(i["id"]) or "same"), 0)
+            self.assertEqual([at(q2, k)["status"] for k in ("K1", "K9", "W9")], want, name)
+            if name in ("nothing", "an item was filed elsewhere"):
+                self.assertEqual(asked, ["K1"], name)   # GitHub is not asked again between the fetch and the push
+
+    def test_a_run_that_waits_for_data_runs_again_each_week(self):
+        """GPT's review of #715 (2026-12-23): "not enough cases yet" is no failure, and nothing came back to look again. K411 is the same case."""
+        import drain as D
+        wait = lambda at="2026-12-10T00:00:00Z", n=1, **k: self.run_item("W", at=at, text="experiment x1: invalid: pending: 12 of 100 (u)", more=[
+            {"at": f"2026-09-{d + 1:02}T00:00:00Z", "worker": "experiment-run1", "outcome": "invalid", "result": "experiment x1: invalid: pending: 1 of 100 (u)"} for d in range(n - 1)], **k)
+        self.assertEqual(self.moves([self.GOAL, wait()])["W"][:2], ("escalated", "redo"))
+        self.assertEqual(self.moves([wait(split_from=None)])["W"][:2], ("escalated", "redo"))   # also with no goal to cut again
+        self.assertEqual(self.moves([self.GOAL, wait(at="2026-12-16T00:00:00Z")]), {})            # six days: not yet, and not closed
+        self.assertEqual(B.lanes({"items": [self.GOAL, wait(at="2026-12-16T00:00:00Z")]}, self.NOW)["W"]["why"], "escalated: drain")
+        self.assertEqual(self.moves([self.GOAL, wait(n=D.WAITS)])["W"][1], "redo")
+        self.assertEqual(self.moves([self.GOAL, wait(n=D.WAITS + 1)])["W"][1], "decide_done")     # waited long enough: the reason goes to the goal's next split
+        self.assertEqual(self.moves([dict(self.GOAL, status="done"), wait()])["W"][1], "decide_done")
+        self.assertEqual(self.moves([self.GOAL, self.run_item("N", text="experiment x1: invalid: the cases are pending: no")])["N"][1], "decide_done")   # only the rule's first word counts
 
     def test_main_applies_both_plans(self):
         import contextlib, io

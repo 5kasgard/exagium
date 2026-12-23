@@ -13,5 +13,6 @@ Run: `.github/workflows/experiment.yml` with `name` (and `item`, the queue item 
 and a read-only token; the record job runs no experiment code, saves the result to router-runs
 `experiments/<name>/<run>/`, and moves the item: holds or fails -> done (a result either way), invalid -> escalated, no
 result -> open (counted as a failure; twice escalates). An escalated run starts again if its file or `run_one.py` changes on
-main; otherwise `worker/drain.py` closes it and the goal's next split is told why (2026-12-22).
+main; otherwise `worker/drain.py` closes it and the goal's next split is told why (2026-12-22). A rule whose data are still being
+collected says `invalid` with a `why` that starts with `pending: `: its run starts again a week later, 12 times at most.
 Locally: `python3 -I experiments/run_one.py NAME OUT_DIR`.
