@@ -69470,7 +69470,7 @@
    "id": "R183",
    "title": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals,",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K408",
    "generated_at": "2026-12-23T00:56:27Z",
@@ -69538,6 +69538,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T01:38:18Z",
+     "worker": "worker-51220185172",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -69556,7 +69564,10 @@
       "LLM refusal reversal on repeated identical code review prompts"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51220185172",
+   "claimed_at": "2026-12-23T01:38:18Z",
+   "lease_until": "2026-12-23T03:38:18Z"
   },
   {
    "id": "K410",
