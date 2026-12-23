@@ -70939,7 +70939,7 @@
    "id": "K425",
    "title": "Lint indicator: pure count of unused imports per Python file, via ast",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P10",
    "generated_at": "2026-12-23T18:18:20Z",
@@ -70966,7 +70966,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B8"
+   "batch": "B8",
+   "runs": [
+    {
+     "at": "2026-12-23T18:18:23Z",
+     "worker": "generator-run51404513911",
+     "result": "decision model p=0.163; controls 0.997/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K426",
