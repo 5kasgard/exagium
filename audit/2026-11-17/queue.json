@@ -69701,6 +69701,71 @@
    },
    "work_types_key": "6de405a80f9a659a",
    "work_types_at": "2026-12-23T01:04:18Z"
+  },
+  {
+   "id": "R184",
+   "title": "How do production LLM serving and experimentation systems use SHA-256 hash parity to deterministically assign requests to arms while maintaining stable candidat",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K403",
+   "generated_at": "2026-12-23T01:35:26Z",
+   "research": {
+    "question": "How do production LLM serving and experimentation systems use SHA-256 hash parity to deterministically assign requests to arms while maintaining stable candidate endpoint lists across providers?",
+    "queries": [
+     "SHA-256 parity deterministic arm assignment experimentation systems",
+     "consistent hashing LLM model serving router candidate endpoints",
+     "deterministic request sharding large language model inference traffic splitting",
+     "SHA256 hash modulo load balancing model endpoints production",
+     "experimentation arm assignment deterministic hashing ML serving systems"
+    ]
+   },
+   "touches": [
+    "research/cards/R184.md"
+   ],
+   "refs": [
+    "queue K403",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K403. Why: It surfaces published patterns for hash-based arm routing and cross-provider candidate validation so the worker/tier.py implementation can follow established practice instead of inventing model IDs.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R185",
+   "title": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K405",
+   "generated_at": "2026-12-23T01:35:26Z",
+   "research": {
+    "question": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
+    "queries": [
+     "LLM router pre-call control candidate fallback default model",
+     "code generation model candidate validation before invocation",
+     "fallback when every candidate fails safety control LLM",
+     "GitHub LLM router slots call candidate control results"
+    ]
+   },
+   "touches": [
+    "research/cards/R185.md"
+   ],
+   "refs": [
+    "queue K405",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K405. Why: Published work on router-based candidate controls and default-model fallback will shape how worker/tier.py runs CODE_CONTROLS, calls choose_coder, and records the chosen model in code_prs.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
