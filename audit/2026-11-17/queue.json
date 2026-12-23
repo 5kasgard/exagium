@@ -72789,7 +72789,7 @@
    "id": "K436",
    "title": "redo_arms.run() reads the fixed 20-item sample instead of selecting items dynamically",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T23:47:49Z",
@@ -72819,7 +72819,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T23:47:51Z",
+     "worker": "generator-run51465078938",
+     "result": "decision model p=0.361; controls 0.998/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K437",
