@@ -11,13 +11,15 @@ Rule, per item whose status is "waiting on the owner", "escalated" or "review" a
 (a later claim, redo or reopen means the PR is history: tier.py closes rejected PRs itself and sends the item back):
 - PR merged to main  -> decide_done ("merged to main as <sha>"); one merged into another branch (a stacked PR) is not on main: nothing
 - PR closed unmerged -> park (the PR holds the reason; a PR closed because another replaced it is parked too, and the
-                        replacing PR's own item records the work); a code item still in review whose PR the tier itself closed
-                        goes back to open: the tier closes a PR and then moves its item, and stopped between the two
+                        replacing PR's own item records the work). Not for an item in review: who closed it and why is the
+                        tier's decision, which this job cannot read (GPT review of #739, 2026-12-23), so it stays as it is
 - PR open or unknown -> nothing (an open PR is the owner's or the tier's to judge; a failed fetch changes nothing)
 Items in "review" were left to worker/tier.py until 2026-12-22, but the tier judges open code PRs only. A research card
 drawn from text anyone can write is merged by a person (worker/research_job.py), and nothing told its item: R150, R152
 and R155 sat in review for 10 days after their PRs #483, #485 and #510 were merged. The tier's own moves are not raced:
 both run in the tier job, this one first. Each move is decided again at write time, on the queue and the PR as they are then.
+Only an authoritative worker record names the PR: a late record from a worker that had lost its lease, or one whose move
+was refused, is history the queue kept, not the item's current PR (queue_ops.release; GPT review of #739).
 """
 import json, os, re, subprocess, sys
 
@@ -27,7 +29,6 @@ import queue_ops as Q  # noqa: E402
 import transitions as T  # noqa: E402
 
 ACTOR = "pr-sync"
-TIER_LOGIN = "github-actions[bot]"   # tier.yml's token closes PRs under this name (#723, #727, #728, #729)
 WATCH = ("waiting on the owner", "escalated", "review")
 PR_URL = re.compile(r"/pull/(\d+)")
 
@@ -39,9 +40,14 @@ def _actor():
 LATER = set(T.WORKER) | {"claim", "redo", "decide_open", "resplit"}
 
 
+def authoritative(run):
+    """False for a record queue_ops.release appended without moving the item: the lease was lost, or the move was refused."""
+    return not run.get("lost_lease") and "refused" not in run
+
+
 def pr_number(item):
     """The PR number if the item's latest worker-side event is a PR, else None."""
-    run = next((r for r in reversed(item.get("runs") or []) if r.get("outcome") in LATER), None)
+    run = next((r for r in reversed(item.get("runs") or []) if r.get("outcome") in LATER and authoritative(r)), None)
     if not run or run.get("outcome") != "pr":
         return None
     m = PR_URL.search(str(run.get("where", "")))
@@ -53,51 +59,28 @@ def watched(item):
     return item.get("status") in WATCH
 
 
-def redos(item):
-    """Retries given after a rejected PR: the tier's own (tier.tier_redos) and those this job gave in its place."""
-    return sum(1 for r in item.get("runs") or [] if r.get("outcome") == "redo" and str(r.get("worker", "")).startswith(("tier-", ACTOR)))
-
-
-def _max_redos():
-    import tier   # its limit, not a copy (imported late: decide() stays cheap for items that never reach here)
-    return tier.MAX_REDOS
-
-
 def decide(item, pr):
-    """(outcome, reason) for one item given its PR's state {"number", "state", "merged", "sha", "base", "closed_by"}, or None. Pure."""
+    """(outcome, reason) for one item given its PR's state {"number", "state", "merged", "sha", "base"}, or None. Pure."""
     if not watched(item) or not isinstance(pr, dict) or pr.get("number") != pr_number(item):
         return None
     if pr.get("merged") is True:
         return ("decide_done", f"PR #{pr['number']} merged to main as {str(pr.get('sha') or '')[:7]} (found by {ACTOR})") if pr.get("base") == "main" else None
     if pr.get("state") == "closed" and pr.get("merged") is False:
-        who = pr.get("closed_by")
-        if item.get("code") and item.get("status") == "review" and who in (None, "", TIER_LOGIN):   # not known who: nothing
-            if not who:
-                return None
-            # the tier's own rule (tier._close_and_retry): one retry, then a smaller split. Retries this job gave count too.
-            if redos(item) >= _max_redos():
-                return "resplit", f"PR #{pr['number']} was closed by the tier after its retry, which stopped before it parked the item for a smaller split (found by {ACTOR})"
-            return "redo", f"PR #{pr['number']} was closed by the tier, which stopped before it sent the item back (found by {ACTOR})"
+        if item.get("status") == "review":   # the tier's call, not this job's: left as it is
+            return None
         return "park", f"PR #{pr['number']} closed without merging (found by {ACTOR}); the PR holds the reason"
     return None
 
 
 def fetch(n, repo=None):
     repo = repo or os.environ.get("GITHUB_REPOSITORY", "5kasgard/exagium")
-
-    def ask(path, want):
-        try:
-            r = subprocess.run(["gh", "api", f"repos/{repo}/{path}/{n}", "-q", want], capture_output=True, text=True, timeout=60)
-            d = json.loads(r.stdout) if r.returncode == 0 else None
-        except (subprocess.TimeoutExpired, json.JSONDecodeError):
-            return None
-        return d if isinstance(d, dict) else None
-    d = ask("pulls", "{state, merged, sha: .merge_commit_sha, base: .base.ref}")
-    if d is None:
+    try:
+        r = subprocess.run(["gh", "api", f"repos/{repo}/pulls/{n}", "-q", "{state, merged, sha: .merge_commit_sha, base: .base.ref}"],
+                           capture_output=True, text=True, timeout=60)
+        d = json.loads(r.stdout) if r.returncode == 0 else None
+    except (subprocess.TimeoutExpired, json.JSONDecodeError):
         return None
-    if d.get("state") == "closed" and d.get("merged") is False:   # only the issue of the same number says who closed it
-        d.update(ask("issues", "{closed_by: .closed_by.login}") or {})
-    return dict(d, number=n)
+    return dict(d, number=n) if isinstance(d, dict) else None
 
 
 def plan(q, get=fetch):
