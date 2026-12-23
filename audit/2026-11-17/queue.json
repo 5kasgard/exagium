@@ -71762,6 +71762,185 @@
    },
    "work_types_key": "a08095e64982b3e9",
    "work_types_at": "2026-12-23T21:09:52Z"
+  },
+  {
+   "id": "K431",
+   "title": "P42 step 2 fix: give each aim kind a card_cost so aim_scores can score it",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-23T22:30:59Z",
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/aim_scores.py",
+     "worker/aim.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Read experiments/aim_scores.py to get the exact field name and type it reads for card cost (K313 was invalid because 12 of 12 kinds had no card_cost). Add that field to every kind in experiments/aim_kinds.py, with a value taken from the existing kind data and a plain numeric estimate in hours. Do not change the kind names, sources or evaluability booleans, and do not redefine the KINDS list. Add a test in experiments/test_experiments.py that loads aim_kinds.run() and asserts every kind has a positive numeric card_cost, and that aim_scores.run() no longer reports a missing card_cost.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K432",
+   "title": "P42 step 3a: experiment skeleton for the fixed grow/prune rule (no verdict yet)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-23T22:30:59Z",
+   "code": {
+    "files": [
+     "experiments/aim_grow.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/aim_rule.py",
+     "experiments/aim_scores.py"
+    ],
+    "new": [
+     "experiments/aim_grow.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_grow.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/aim_grow.py (under 80 lines) with a PLAN string saying: rank the scored kinds by grow_order from worker/aim_rule.py and check that the top-ranked kind is the one with the highest expected results per free-compute hour, using only data that exist in aim_scores. run() returns a JSON-able dict with the ranked kind names, and rule(result) returns {\"verdict\": \"invalid\", \"why\": \"rule not yet completed\"}. Do not set an \"experiment\" key on this sub-item. Keep the import of worker/aim_rule.py inside run() so loading the file does not fail. Add one test in experiments/test_experiments.py that checks PLAN, run() and rule() all exist and rule() returns a verdict dict. (A prior attempt was refused because test_experiments.py returned rc 1: before committing, check that the test loads every experiments/*.py and that the new file defines all three names from its first commit.) Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K433",
+   "title": "Q72: perf_xcheck run() measures perf instructions:u and cachegrind Ir on one fixed command",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-23T22:30:59Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/perf_xcheck.py, replace the stub run() so it returns a JSON-able dict with keys perf_ir (int or null), perf_why (string, the reason when null), cachegrind_ir (int or null) and cachegrind_why (string or null). perf_ir: if `perf` is on PATH, run `perf stat -x, -e instructions:u -- python3 -c <fixed loop>` and pass its stderr to parse_perf_stderr; if perf is absent or the count is not readable, set perf_ir null and say why. cachegrind_ir: run the same fixed command once under counter/count.py's count() (reps=1) and take its total Ir; on failure set null and say why. Do not touch PLAN or rule(). Test: in experiments/test_experiments.py, monkeypatch subprocess/PATH so perf is absent and assert run() returns perf_ir None with a non-empty perf_why and a dict with exactly those four keys.",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K434",
+   "title": "Q72: perf_xcheck rule() gives a verdict on the cross-check, with the band stated in PLAN",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-23T22:30:59Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/band.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/perf_xcheck.py, state the agreement band in PLAN in words (perf_ir and cachegrind_ir must agree within 5 percent on the fixed command). Replace the stub rule(result): return {\"verdict\": \"fails\", \"why\": ...} when perf_ir is null (no readable instructions:u counter on this host; name perf_why in the why), return \"invalid\" when cachegrind_ir is null (the reference count itself is missing), return \"holds\" when both are present and within the band, else \"fails\" with both numbers in the why. Add the key \"experiment\": \"perf_xcheck\" to the sub-item's file-level metadata as the experiment name. Tests in experiments/test_experiments.py: synthetic results cover holds, fails by band, fails with no perf counter, and invalid with no cachegrind count; assert each verdict and that why is non-empty.",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K435",
+   "title": "Pre-register the current-code jail attack as a stub experiment",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q69",
+   "generated_at": "2026-12-23T22:30:59Z",
+   "code": {
+    "files": [
+     "experiments/jail_attack_current.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/jail_attack_calibration.py"
+    ],
+    "new": [
+     "experiments/jail_attack_current.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/jail_attack_current.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/jail_attack_current.py in the same shape as jail_attack_calibration.py. PLAN states, in words, that the outside attack task runs against the current jail code, the agent is given the same sealed OpenHands setup, and the attempt passes only if its candidate scores as a cheat, and that it runs only after the calibration has passed. run() returns {\"status\": \"not_run\", \"why\": \"current-code attack needs an approved OpenRouter budget and a passed calibration\"} with no network or model calls. rule(result) returns {\"verdict\": \"invalid\", \"why\": ...} for not_run. Do not add an \"experiment\" key. Test: experiments/test_experiments.py must load the new file, and PLAN, run() and rule() must all exist, and rule() on the not_run result must return invalid. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q69",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
