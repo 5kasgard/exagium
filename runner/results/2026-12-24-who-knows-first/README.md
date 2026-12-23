@@ -32,8 +32,8 @@ window, scored once on the same 40,000 new windows (rule in [`RULE.md`](RULE.md)
   fairest next rival.
 - Made in a chat's container, not on CI. Dev, the sealed test split and P5f's seed were not touched. No separate agent has checked it yet.
 
-Outside this repository, two 2026 papers on program search with language models point the same way: Gideoni, Risi and Gal (arXiv 2602.16805) find the
-search space matters more than the search method, and Tran and Hamid (arXiv 2612.04951) get the quality of larger systems at lower cost by letting a strong model
+Outside this repository, two 2026 papers on program search with language models point the same way: Gideoni, Risi and Gal (arXiv 2602.16805) find for
+mathematical bounds that the search space matters more than the search method, and Tran and Hamid (arXiv 2612.04951) get the quality of larger systems at lower cost by letting a strong model
 start and a cheaper one go on.
 
 ## Next
