@@ -61,7 +61,7 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     lines += [f"- {a}: {b} -> {c}. {d}" for a, b, c, d in changed] or ["- none"]
     merges = owner_merges(q)
     share = owner_share(q, since)
-    lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}; approved and tested, on paths only a person merges)"] + (
+    lines = lines[:2] + [f"## Waiting on your merge ({len(merges)}: tested and approved code on paths only a person merges; [card] = a research card from text anyone can write)"] + (
         merges or ["- none"]) + [f"- Owner-merge share of new code items: {share[0]}/{share[1]}"] + [""] + lines[2:]
     lines += ["", f"## Worker runs ({len(runs)})"]
     lines += [f"- {a}: {r.get('result')} by {r.get('worker') or 'a chat'} at {r.get('at')}; {r.get('where', '')} {('(lease lost)' if r.get('lost_lease') else '')}".rstrip()
@@ -88,18 +88,21 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
 
 def owner_merges(q):
     """The owner's one daily list (S1-F017, 2026-12-12): approved, tested PRs on paths only a person may merge, each with
-    the evidence the tier recorded. Items waiting on the owner whose last move is keyed-merge or guard-merge."""
-    import transitions as T
+    the evidence the tier recorded. Items waiting on the owner whose last move is keyed-merge or guard-merge. Also a PR the
+    worker left in review because only a person may merge it (a research card whose claims come from text anyone can write):
+    no list named those until 2026-12-22, and R158's PR #540 had waited 7 days."""
+    import pr_sync as PS, transitions as T
     out = []
     for i in q["items"]:
-        if i.get("status") != "waiting on the owner":
-            continue
         r = (i.get("runs") or [{}])[-1]
-        cat = T.owner_only(r.get("result"))
-        if cat in ("keyed-merge", "guard-merge"):
-            pr = re.search(r"PR #(\d+)", str(r.get("result", "")))
-            out.append(f"- {i['id']} [{cat}] PR #{pr.group(1) if pr else '?'}: {i['title'][:100]} | "
-                       f"{str(r.get('result', ''))[len('owner-only: ' + cat + ': '):][:240]}")
+        if i.get("status") == "waiting on the owner":
+            cat = T.owner_only(r.get("result"))
+            if cat in ("keyed-merge", "guard-merge"):
+                pr = re.search(r"PR #(\d+)", str(r.get("result", "")))
+                out.append(f"- {i['id']} [{cat}] PR #{pr.group(1) if pr else '?'}: {i['title'][:100]} | "
+                           f"{str(r.get('result', ''))[len('owner-only: ' + cat + ': '):][:240]}")
+        elif i.get("status") == "review" and not i.get("code") and PS.pr_number(i):
+            out.append(f"- {i['id']} [card] PR #{PS.pr_number(i)}: {i['title'][:100]} | {'; '.join(map(str, r.get('why') or []))[:240]}")
     return out
 
 

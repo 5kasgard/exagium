@@ -40,6 +40,12 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
 - **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
   the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
   (write, no keys).
+- **What moves an item that no worker holds:** a code PR in review, a refused or failed code item, and research that found
+  or read nothing: the tier (`tier.py`). A PR only a person may merge: `pr_sync.py`, once it is merged or closed. An
+  experiment run without a verdict: `drain.py`, which runs it again if its code changed, each week while its rule says
+  `pending: ` (its data are still being collected; its goal can be cut further meanwhile), and otherwise closes it with the
+  reason for the goal's next split. `backlog.taken` asks each part itself and `backlog.py` lists what none of them takes;
+  `test_backlog.py` (`EveryWaitingStateHasAnExit`) fails if a new outcome has no way out.
 - **Pause:** a file `worker/PAUSE` on main stops every run before it claims.
 
 **Measured** (`digest.py`, P9's first measures): claims, double claims (target 0), releases, expired leases, results

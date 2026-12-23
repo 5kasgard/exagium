@@ -1,5 +1,6 @@
 """The tier above the free workers, on the owner's Claude API credit (queue P31; owner 2026-11-20: judgement off the
-subscription the owner also uses). v1 drains escalated research items whose last run found no claims.
+subscription the owner also uses). v1 drains escalated research items whose last run found no claims, or never got to
+read a source (2026-12-22).
 
 python3 -I worker/tier.py QUEUE_WT OUT_DIR   (needs CLAUDE_API_KEY and GH_TOKEN; writes OUT_DIR/calls.jsonl for the ledger)
 
@@ -109,6 +110,15 @@ def summarise(item, art):
             "n": len(s.get("sources") or []), "titles": titles, "claims": "\n".join(lines) or "(none)", "log": log or "(none)"}
 
 
+def summarise_unread(item):
+    """The same summary for a question the relevance filter refused (filter_refused): the reason, and what a new wording can change."""
+    why = "; ".join(str(w) for w in item["runs"][-1].get("why") or [])[:300]
+    return {"question": item["research"]["question"], "queries": item["research"]["queries"], "n": 0, "titles": "(none: no source was read)",
+            "claims": f"(none: the job stopped before reading. {why}. That check asks a model whether an article answering exactly this "
+                      "QUESTION would be on topic. It fails for a question with several parts, or one that no single article answers; a "
+                      "narrower question with one part passes it.)", "log": "(not judged)"}
+
+
 def decide(ctx, ask):
     reply = ask(PROMPT.format(question=ctx["question"], queries="; ".join(ctx["queries"]), n=ctx["n"], titles=ctx["titles"],
                               claims=ctx["claims"], log=ctx["log"]))
@@ -156,14 +166,32 @@ MAX_REDOS = 1   # 2026-11-20: R4 was narrowed twice in a row; a second "no claim
 
 
 def tier_redos(i):
-    return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith("tier-") and r.get("outcome") == "redo")
+    """Retries given after a refusal: this tier's, and those pr_sync.py gave in its place (this tier closed the PR and stopped)."""
+    return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith(("tier-", "pr-sync")) and r.get("outcome") == "redo")
+
+
+def filter_refused(i):
+    """Escalated research that never read a source because the relevance filter's known-answer control failed. The control is
+    built from the question's own words, so the same question tends to fail again (8 of 14 second tries did, to
+    2026-12-22); the one that got a new wording (R93) passed and its card was merged. So: a new wording, once."""
+    r = (i.get("runs") or [{}])[-1]
+    return (i.get("status") == "escalated" and bool(i.get("research")) and r.get("outcome") == "failed"
+            and "relevance filter failed" in " ".join(str(w) for w in r.get("why") or []))
+
+
+def job_failed(i):
+    """Escalated research whose job failed twice for another reason (a model call, a crash, a lease): nothing is wrong with
+    the question, so the same question goes again, once."""
+    r = (i.get("runs") or [{}])[-1]
+    return (i.get("status") == "escalated" and bool(i.get("research")) and r.get("outcome") in ("failed", "lease_expired")
+            and not filter_refused(i))
 
 
 def candidates(q):
     out = []
     for i in q["items"]:
         runs = i.get("runs") or []
-        if i.get("status") == "escalated" and i.get("research") and runs and runs[-1].get("outcome") == "no_claims":
+        if i.get("status") == "escalated" and i.get("research") and runs and runs[-1].get("outcome") == "no_claims" or filter_refused(i) or job_failed(i):
             out.append(i)
     return out[:MAX_ITEMS]
 
@@ -527,10 +555,22 @@ def run(wt, out, ask=None):
             return 0
         Q.sync(wt)
         for item in candidates(Q.load(wt)):
-            art = os.path.join(out, item["id"])
-            if not artifact(item["runs"][-1].get("run"), art):
+            art, unread, last = os.path.join(out, item["id"]), filter_refused(item), item["runs"][-1]
+            def park(text):   # never "null result": that says the literature has no answer, and here it was not asked
+                rc = Q.move(wt, _actor(), item["id"], "park", f"tier: not answered, and not a null result: {text}; last: "
+                                                              f"{'; '.join(map(str, last.get('why') or [last.get('result')]))}"[:400])
+                record["items"].append({"id": item["id"], "decision": {"decision": "park"}, "rc": rc})
+            if (unread or job_failed(item)) and tier_redos(item) >= MAX_REDOS:
+                park("no source was read, also after a narrower question" if unread else "its job kept failing"); continue
+            if job_failed(item):
+                rc = Q.move(wt, _actor(), item["id"], "redo", f"tier: the job failed, not the question: the same question once more; last: "
+                                                              f"{'; '.join(map(str, last.get('why') or [last.get('result')]))}"[:400])
+                record["items"].append({"id": item["id"], "decision": {"decision": "redo"}, "rc": rc}); continue
+            if not unread and not artifact(last.get("run"), art):
                 record["items"].append({"id": item["id"], "skipped": "no artifact"}); continue
-            d, why = decide(summarise(item, art), ask)
+            d, why = decide(summarise_unread(item) if unread else summarise(item, art), ask)
+            if unread and d and d["decision"] != "redo":
+                park(f"no source was read, and the model sees no better question: {str(d.get('reason'))[:150]}"); continue
             if not d:
                 record["items"].append({"id": item["id"], "skipped": why}); continue
             if d["decision"] == "redo" and tier_redos(item) >= MAX_REDOS:

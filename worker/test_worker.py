@@ -836,9 +836,53 @@ class Tier(unittest.TestCase):
     def test_candidates(self):
         import tier as TI
         q = {"items": [{"id": "R1", "status": "escalated", "research": {"question": "q"}, "runs": [{"outcome": "no_claims"}]},
-                       {"id": "R2", "status": "escalated", "research": {"question": "q"}, "runs": [{"outcome": "failed"}]},
+                       {"id": "R2", "status": "escalated", "research": {"question": "q"}, "runs": [{"outcome": "failed", "why": ["relevance filter failed: controls wrong"]}]},
+                       {"id": "R4", "status": "escalated", "research": {"question": "q"}, "runs": [{"outcome": "failed", "why": ["reader call failed"]}]},
                        {"id": "R3", "status": "open", "research": {"question": "q"}, "runs": [{"outcome": "no_claims"}]}]}
-        self.assertEqual([i["id"] for i in TI.candidates(q)], ["R1"])
+        self.assertEqual([i["id"] for i in TI.candidates(q)], ["R1", "R2", "R4"])   # R2, R4: failed twice, nobody's to move until 2026-12-22
+        self.assertEqual([TI.filter_refused(i) for i in q["items"]], [False, True, False, False])
+        self.assertEqual([TI.job_failed(i) for i in q["items"]], [False, False, True, False])
+        self.assertEqual(len(TI.candidates({"items": q["items"] * 3})), TI.MAX_ITEMS)   # the paid calls a run reserves
+
+    def test_research_that_never_read_a_source_is_reworded_once_then_parked(self):
+        import tier as TI, tempfile
+        FILTER = ["relevance filter failed: batch 1 of 3: controls wrong (answering 0.09, unrelated 0.00)"]
+        fail = lambda why: {"outcome": "failed", "worker": "worker-1", "result": "no accepted edit", "why": why}
+        mock = unittest.mock
+        def tier(item, answer):
+            asked, q = [], {"items": [item]}
+            def ask(p):
+                asked.append(p)
+                if "Which A, and how do B?" in p:
+                    return json.dumps(answer)
+                want = "escalate" if "YouTube" in p else "redo"
+                return json.dumps({"decision": want, "question": TI.CONTROLS[0][0]["question"], "queries": ["x y", "y z", "z w"], "reason": "r"})
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value=q), \
+                    mock.patch.object(TI.Q, "save"), mock.patch.object(TI.Q, "commit_push", return_value=True), \
+                    mock.patch.object(TI, "drain_code"), mock.patch.object(TI, "retry_code"), \
+                    mock.patch.object(TI, "artifact", side_effect=AssertionError("no source was read: there is no artifact to fetch")):
+                self.assertEqual(TI.run("wt", d, ask=ask), 0)
+            return asked[2:]   # after the two controls
+        new = {"decision": "redo", "question": "Which published guidance recommends A for parsing UTC timestamps?",
+               "queries": ["a timestamp parsing", "b utc guidance", "c iso 8601"], "reason": "two parts"}
+        item = lambda why, *before: {"id": "R1", "status": "escalated", "title": "t", "research": {"question": "Which A, and how do B?", "queries": ["a"]}, "runs": [*before, fail(why)]}
+        it = item(FILTER)
+        asked = tier(it, new)
+        self.assertEqual((it["status"], it["research"]["question"][:24]), ("open", "Which published guidance"))
+        self.assertIn("answering 0.09", asked[0]); self.assertIn("narrower question with one part", asked[0])
+        it["status"] = "escalated"; it["runs"] += [fail(FILTER), fail(FILTER)]
+        self.assertEqual((tier(it, new), it["status"]), ([], "parked"))   # refused again: no call spent, and it is not called an answer
+        self.assertIn("not a null result", it["runs"][-1]["result"])
+        # review 2026-12-22: the model's "escalate" recorded "null result (source not reachable free)" for a question nobody had looked up
+        it = item(FILTER)
+        tier(it, {"decision": "escalate", "reason": "needs a paid source"})
+        self.assertEqual(it["status"], "parked")
+        self.assertIn("not answered, and not a null result", it["runs"][-1]["result"]); self.assertIn("needs a paid source", it["runs"][-1]["result"])
+        # another failure is the job's: the same question once more, with no model call, then parked
+        it = item(["reader call failed"])
+        self.assertEqual((tier(it, new), it["status"], it["research"]["question"]), ([], "open", "Which A, and how do B?"))
+        it["status"] = "escalated"; it["runs"].append(fail(["reader call failed"]))
+        self.assertEqual((tier(it, new), it["status"]), ([], "parked"))
 
     def test_summarise(self):
         import tier as TI, tempfile
@@ -1093,9 +1137,14 @@ class TierOutcomes(unittest.TestCase):
         import pr_sync as PS
         held = {"id": "K9", "status": "review", "runs": [{"outcome": "pr", "where": "https://github.com/o/r/pull/5"},
                                                          {"outcome": "hold", "result": "held for the Claude tier"}]}
-        self.assertEqual(PS.decide(held, {"number": 5, "merged": True, "sha": "abc1234"})[0], "decide_done")
-        judged = dict(held, runs=held["runs"][:1])   # an item still being judged by the tier is not touched
-        self.assertIsNone(PS.decide(judged, {"number": 5, "merged": False, "state": "closed"}))
+        self.assertEqual(PS.decide(held, {"number": 5, "merged": True, "sha": "abc1234", "base": "main"})[0], "decide_done")
+        judged = dict(held, runs=held["runs"][:1])   # an item still being judged by the tier is not touched: its PR is open
+        self.assertIsNone(PS.decide(judged, {"number": 5, "merged": False, "state": "open"}))
+        # closed without merging and still in review: a person closed it, and the tier skips closed PRs for ever (tier.drain_code).
+        # The tier's own close-then-redo cannot be seen half done: this script runs in the tier's job, before it
+        self.assertEqual(PS.decide(judged, {"number": 5, "merged": False, "state": "closed"})[0], "park")
+        wf = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", "tier.yml")).read()
+        self.assertLess(wf.index("worker/pr_sync.py \"$RUNNER_TEMP/q\""), wf.index("worker/tier.py \"$RUNNER_TEMP/q\""))
 
     def test_deferrals_are_bounded(self):
         import tier as TI
@@ -1186,6 +1235,8 @@ class TierRedoCap(unittest.TestCase):
         i = {"runs": [{"worker": "tier-claude-haiku-5-5", "outcome": "redo"}, {"worker": "worker-1", "outcome": "no_claims"},
                       {"worker": "claude-shift-x", "outcome": "redo"}]}
         self.assertEqual(TI.tier_redos(i), 1)
+        i["runs"].append({"worker": "pr-sync-run7", "outcome": "redo"})   # given in this tier's place: the one retry is spent
+        self.assertEqual(TI.tier_redos(i), 2)
 
 
 class Split(unittest.TestCase):
@@ -1672,10 +1723,14 @@ class DigestOwnerMerges(unittest.TestCase):
             {"id": "K1", "status": "waiting on the owner", "title": "a", "runs": [{"result": "owner-only: keyed-merge: tier (m): PR #12 not merged: files a person merges; model: ok"}]},
             {"id": "K2", "status": "waiting on the owner", "title": "b", "runs": [{"result": "owner-only: credentials: needs a key"}]},
             {"id": "K3", "status": "review", "title": "c", "runs": [{"result": "owner-only: keyed-merge: PR #13"}]}]}
+        pr = lambda **k: dict({"outcome": "pr", "worker": "worker-1", "where": "https://github.com/o/r/pull/540", "why": ["claims from text anyone can write (Q&A): merged only by a person"]}, **k)
+        q["items"] += [{"id": "R158", "status": "review", "title": "d", "research": {"question": "q"}, "runs": [pr()]},   # waited 7 days unseen (2026-12-22)
+                       {"id": "K4", "status": "review", "title": "e", "code": {"files": ["a.py"]}, "runs": [pr()]}]          # the tier judges code
         out = digest.owner_merges(q)
-        self.assertEqual(len(out), 1)
+        self.assertEqual(len(out), 2)
         self.assertIn("K1 [keyed-merge] PR #12", out[0])
         self.assertIn("tier (m)", out[0])
+        self.assertIn("R158 [card] PR #540: d | claims from text anyone can write", out[1])
 
 
 class DigestBudgetWindow(unittest.TestCase):
@@ -2224,7 +2279,7 @@ class CallSites(unittest.TestCase):
 
 
 class PrSync(unittest.TestCase):
-    """P38: a merged or closed PR moves its waiting item; an open one, an unfetched one or a review item does not."""
+    """P38: a merged or closed PR moves its waiting item; an open one or an unfetched one does not."""
 
     def item(self, status, runs):
         return {"id": "K1", "status": status, "runs": runs}
@@ -2234,11 +2289,34 @@ class PrSync(unittest.TestCase):
         runs = [{"outcome": "pr", "where": "https://github.com/o/r/pull/7"}, {"outcome": "escalate"}]
         it = self.item("waiting on the owner", runs)
         self.assertEqual(S.pr_number(it), 7)
-        self.assertEqual(S.decide(it, {"number": 7, "state": "closed", "merged": True, "sha": "abc1234ff"})[0], "decide_done")
+        merged = {"number": 7, "state": "closed", "merged": True, "sha": "abc1234ff", "base": "main"}
+        self.assertEqual(S.decide(it, merged)[0], "decide_done")
+        for base in ("claude/a-parent-branch", None):   # GPT, 2026-12-23: a stacked PR merged into its parent is not on main; nor is one whose base is not known
+            self.assertIsNone(S.decide(it, dict(merged, base=base)))
         self.assertEqual(S.decide(it, {"number": 7, "state": "closed", "merged": False})[0], "park")
         self.assertIsNone(S.decide(it, {"number": 7, "state": "open", "merged": False}))
         self.assertIsNone(S.decide(it, None))   # a failed fetch changes nothing
-        self.assertIsNone(S.decide(self.item("review", runs), {"number": 7, "state": "closed", "merged": True}))
+        # 2026-12-22: a card or code PR in review that a person merged or closed (R150, R152, R155 waited 10 days); an open one is the tier's
+        rev = self.item("review", [{"outcome": "pr", "where": "https://github.com/o/r/pull/7"}, {"outcome": "defer"}])
+        self.assertEqual(S.decide(rev, merged)[0], "decide_done")
+        self.assertEqual(S.decide(rev, {"number": 7, "state": "closed", "merged": False})[0], "park")
+        # K385 (2026-12-23): its PR #701 was on main, and the learner that waits for it (K382) could not start
+        self.assertEqual(S.plan({"items": [dict(rev, id="K385")]}, lambda n: merged), [("K385", 7, "decide_done", "PR #7 merged to main as abc1234 (found by pr-sync)")])
+        # GPT, 2026-12-23: the tier closes a PR and then sends its item back; if it stops between the two, parking the item would lose the retry
+        code, closed = dict(rev, code={"files": ["a.py"]}), {"number": 7, "state": "closed", "merged": False}
+        for who, want in (("github-actions[bot]", "redo"), ("5kasgard", "park"), ("another-app[bot]", "park"), (None, None)):   # not known who: nothing, the next run asks again
+            self.assertEqual((S.decide(code, dict(closed, closed_by=who)) or (None,))[0], want, who)
+            if want:
+                self.assertIn(S.T.next_status("review", want), ("open", "parked"))
+        # the tier's retry was already spent: the item goes where the tier would have sent it (a smaller split), not back to open
+        spent = dict(code, runs=[{"outcome": "pr", "where": "/pull/3"}, {"worker": "tier-run1", "outcome": "redo"}] + code["runs"])
+        self.assertEqual(S.redos(spent), 1)
+        self.assertEqual(S.decide(spent, dict(closed, closed_by="github-actions[bot]"))[0], "resplit")
+        self.assertEqual(S.T.next_status("review", "resplit"), "parked")
+        given = dict(code, runs=[{"outcome": "pr", "where": "/pull/3"}, {"worker": "pr-sync-run9", "outcome": "redo"}] + code["runs"])
+        self.assertEqual(S.decide(given, dict(closed, closed_by="github-actions[bot]"))[0], "resplit")   # a retry this job gave counts too
+        self.assertEqual(S.decide(rev, dict(closed, closed_by="github-actions[bot]"))[0], "park")   # the tier never judges a card
+        self.assertIsNone(S.decide(rev, {"number": 7, "state": "open", "merged": False}))
         self.assertIsNone(S.pr_number(self.item("escalated", [{"outcome": "failed", "where": "x/pull/3"}])))
 
     def test_latest_pr_wins(self):
@@ -2263,11 +2341,44 @@ class PrSync(unittest.TestCase):
         import pr_sync as S
         q = {"items": [self.item("in progress", [{"outcome": "pr", "where": "/pull/5"}])]}
         mock = unittest.mock
+        merged = lambda n: {"number": n, "state": "closed", "merged": True, "sha": "abc1234ff", "base": "main"}
+        why = "PR #5 merged to main as abc1234 (found by pr-sync)"
         with mock.patch.object(S.Q, "sync"), mock.patch.object(S.Q, "load", return_value=q), \
                 mock.patch.object(S.Q, "save") as save, mock.patch.object(S.Q, "commit_push") as push:
-            self.assertIsNone(S.apply("wt", "K1", 5, "park", "r"))
+            self.assertIsNone(S.apply("wt", "K1", 5, "decide_done", why, merged))
         save.assert_not_called(); push.assert_not_called()
         self.assertEqual(q["items"][0]["status"], "in progress")
+        q = {"items": [self.item("review", [{"outcome": "pr", "where": "/pull/6"}])]}
+        with mock.patch.object(S.Q, "sync"), mock.patch.object(S.Q, "load", return_value=q), mock.patch.object(S.Q, "save") as save:
+            self.assertIsNone(S.apply("wt", "K1", 5, "decide_done", why, merged))   # a newer PR since the plan
+            q["items"][0]["runs"][0]["where"] = "/pull/5"
+            for now in ({"number": 5, "state": "open", "merged": False}, None):   # reopened since the plan, or GitHub does not answer
+                self.assertIsNone(S.apply("wt", "K1", 5, "park", "PR #5 closed without merging (found by pr-sync); the PR holds the reason", lambda n: now))
+        save.assert_not_called()
+        for st in ("review", "escalated", "waiting on the owner"):   # every state plan() moves, apply() moves: a held review item never was
+            q = {"items": [self.item(st, [{"outcome": "pr", "where": "/pull/5"}])]}
+            with mock.patch.object(S.Q, "sync"), mock.patch.object(S.Q, "load", return_value=q), \
+                    mock.patch.object(S.Q, "save"), mock.patch.object(S.Q, "commit_push", return_value=True):
+                self.assertTrue(S.apply("wt", "K1", 5, "decide_done", why, merged), st)
+                self.assertEqual(q["items"][0]["status"], "done")
+                self.assertIsNone(S.apply("wt", "K1", 5, "decide_done", why, merged), st)   # a second run finds nothing to do
+
+    def test_fetch_asks_who_closed_it_only_when_that_matters(self):
+        import pr_sync as S, subprocess
+        asked = []
+
+        def gh(replies):
+            def run(cmd, **k):
+                asked.append(cmd[2])
+                r = replies[cmd[2].split("/")[3]]
+                return subprocess.CompletedProcess(cmd, 0 if r else 1, json.dumps(r) if r else "", "")
+            return run
+        closed, merged = ({"state": "closed", "merged": m, "sha": "abc", "base": "main"} for m in (False, True))
+        for replies, want in (({"pulls": merged}, dict(merged, number=7)), ({"pulls": closed, "issues": {"closed_by": "5kasgard"}}, dict(closed, number=7, closed_by="5kasgard")),
+                              ({"pulls": closed, "issues": None}, dict(closed, number=7)), ({"pulls": None}, None)):
+            with unittest.mock.patch.object(S.subprocess, "run", gh(replies)):
+                self.assertEqual(S.fetch(7, "o/r"), want)
+        self.assertEqual(asked, ["repos/o/r/pulls/7", "repos/o/r/pulls/7", "repos/o/r/issues/7", "repos/o/r/pulls/7", "repos/o/r/issues/7", "repos/o/r/pulls/7"])
 
 
 

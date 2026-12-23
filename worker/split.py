@@ -283,6 +283,7 @@ def splittable(i):
 
 
 def candidates(q):
+    import drain as DR
     by = {i["id"]: i for i in q["items"]}
     kids = {}
     for i in q["items"]:
@@ -291,7 +292,8 @@ def candidates(q):
             # hold the parent busy (shift 2026-12-16: Q86 behind K259 -> K258, K260 behind its own sub-item K265; the
             # drain also keeps the parked blocker, so neither path ever ran: a deadlock, orphans 6)
             orphan = any(by.get(b, {}).get("status") == "parked" for b in i.get("blocked_by", []))
-            kids.setdefault(i["split_from"], []).append("parked" if orphan else i.get("status"))
+            # nor does a run that waits for data: it can take weeks (drain.waits), and the goal has other steps
+            kids.setdefault(i["split_from"], []).append("parked" if orphan or DR.waits(i) else i.get("status"))
     # a parent is split again once every earlier sub-item is finished (done or parked): its next step, not a repeat
     busy = {p for p, ss in kids.items() if any(s not in ("done", "parked") for s in ss)}
     goal = lambda i: ((i.get("status") == "open" and splittable(i) and not Q.job_type(i) and not i.get("experiment")
