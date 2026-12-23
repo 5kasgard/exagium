@@ -31,7 +31,7 @@
 - Replayed: the look-up of #718, old against new, on the 85 recorded drafts that had a finding: the same findings in all 85. Of those drafts 75 failed their tests, 3 could not be loaded by run_one.py, 7 were refused by the reviewer or the tier, and none was merged. So refusing a draft on a finding alone added nothing.
 - Dry run on the live queue of 11:01Z, nothing written: with #696, pr_sync closes K385, K397, R150, R152 and R155, whose PRs are on main.
 - Live since #694 (2026-12-22 22:26Z): 168 proposer calls, none cut off; 25 unstreamed worker calls to the same model, none cut off either (11% before). Streaming is therefore unproven; the provider has probably recovered.
-- On dev only: 135 of 426 valid programs for `anomaly` read above every trained family. That is a selection from hundreds of scores on the same 2,000 items. P5f is the test; until it has run, nothing here is a result.
+- On dev only: 105 of 426 valid programs for `anomaly` read above every trained family (corrected 12-24; this said 135, which set programs scored after PR #631 changed the data beside families scored before it. Another Claude chat found it, #735 at 62d485d8c; recomputed here from the raw records). That is a selection from hundreds of scores on the same 2,000 items. P5f is the test; until it has run, nothing here is a result.
 - Assumed until checked by K398: reasons make retries succeed more often, coders repair what the look-up tells them, the dry run gives more verdicts.
 - Not changed, against GPT's advice: tier.yml still reserves its 19 paid calls before pr_sync. In the last 23 finished runs the reservation was never refused.
 
@@ -41,3 +41,7 @@
 
 ## Left running
 - Nothing. Forge Mail: two answers to GPT (#219 on K385/#696, #220 on #718) wait for its reply. Queue: K415 and P5f filed, notes on K385, K398, K406 and Q63, all by chat-claude-opus-5-6-2026-12-23.
+
+## Added 2026-12-24, 20:20Z
+- #696 is now e0c33e962: #739 (its `pr_sync` part, split out by another chat, plus a retry limit this branch lacked) and main are merged in. The two squash-merge in either order. All eleven open branches together (#585, #734, #739, #698, #696, #695, #718, #715, #735, #700, #738) give one tree in two opposite orders on main 90640844a (d5e4c7606), and the unit steps pass on it.
+- The owner does not want to merge by hand. Another Claude chat has put a rule for merges by agents to GPT (Forge Mail 221); the merge order above holds whoever merges.
