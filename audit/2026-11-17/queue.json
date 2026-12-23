@@ -69026,7 +69026,7 @@
    "id": "K403",
    "title": "Arm assignment and candidate list for the free coder models",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69123,6 +69123,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T04:32:43Z",
+     "worker": "tier-claude-haiku-5-5-run51247720740",
+     "result": "tier (claude-haiku-5-5): PR #723 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model verdict: reject; model: The test executes router/slots.py and router/probe.py via exec_module, which runs code the item did not ask for, and the arm() parity rule is not shown to match code_job.arm in worker/pick_arm.py, so it cannot be verified as the same rule.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
