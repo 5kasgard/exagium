@@ -1,0 +1,13 @@
+{
+ "name": "proposer_stall",
+ "plan": "The rolling verdict stopped the proposer on 2026-12-16 because none of its last 1,000 proposals reached the front. Four explanations, tested on every proposal the model answered, in run order, the last 1,000 against all earlier ones. A hit is what runner/proposals/judge.py counts: on its task's accuracy-cost front, or better than the task's best known method. chance: the hits of the last 1,000 are consistent with the earlier rate (one-sided exact binomial p >= 0.05). validity: the valid share is at most 0.75 x the earlier one. exhaustion: the share of programs identical to an earlier one for the same task is at least 1.5 x the earlier one, and validity does not hold. harder_front: hits fell beyond chance, but the share that beats label-linear, the original fixed bar, did not. Rule: invalid under 3,000 proposals; holds if exactly one explanation holds (why names it); fails otherwise. Calls the provider never answered are left out, because nothing was proposed in them; what the same rule says with them counted is reported beside it.",
+ "file": "experiments/proposer_stall.py",
+ "file_commit": "cb47e4547b50eba7e9e012297eff9b091668e841 2026-12-23T10:48:40Z",
+ "content_sha256": "ea94f77647e82de486ef9cb978ead277a97e084b9386fe22e714ef5d0830854e",
+ "started": "2026-12-23T22:55:01Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "chance: last 1,000 against 4,824 before: hits 5 against 13 (p 0.944); valid 57.2% against 57.9%; repeats 0.6% against 1.7%; beat label-linear 21.3% against 17.2%. With 2,726 unanswered calls counted as proposals: chance and validity. New front entries when scored, per 300 answers: adult 4/4/0/1/1/0; anomaly 4/9/1; optdigits 17/3/2/2/2/0; text 9/3/2/0/0/0"
+ },
+ "finished": "2026-12-23T22:55:24Z"
+}
