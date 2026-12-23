@@ -70557,11 +70557,20 @@
    "value": "high",
    "origin": "follow-up",
    "filed_at": "2026-12-23T12:41:19Z",
-   "status": "open",
+   "status": "in progress",
    "blocked_by": [
     "K415"
    ],
-   "runs": [],
+   "runs": [
+    {
+     "at": "2026-12-23T21:06:18Z",
+     "worker": "chat-claude-opus-5-6-2026-12-23",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    }
+   ],
    "title": "P5f: do the proposer's programs for the anomaly windows hold on 8,000 new windows?",
    "kind": "test",
    "touches": [
