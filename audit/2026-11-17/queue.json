@@ -69193,7 +69193,7 @@
    "id": "K405",
    "title": "Run the controls per candidate in drain_code and record the model",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69213,7 +69213,7 @@
     "worker/tier.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/tier.py drain_code, before a coder call run CODE_CONTROLS on Haiku and on each CANDIDATES entry through router slots.call with the given ask; build control_results and pass it to choose_coder(item_id, control_results) from the previous step. Write the chosen 'model' into each code_prs entry. Test in worker/test_worker.py with a fake ask that fails one control for the first candidate: arm 'two' items use the second candidate, and when every candidate fails they use Haiku and code_prs records that model.",
+   "next": "In worker/tier.py drain_code, before a coder call run CODE_CONTROLS on Haiku and on each CANDIDATES entry through router slots.call with the given ask; build control_results and pass it to choose_coder(item_id, control_results) from the previous step. Write the chosen 'model' into each code_prs entry. Test in worker/test_worker.py with a fake ask that fails one control for the first candidate: arm 'two' items use the second candidate, and when every candidate fails they use Haiku and code_prs records that model. PREVIOUS ATTEMPT REJECTED: no accepted edit. Do the whole item, with a test.",
    "refs": [
     "queue S1-07",
     "worker/split.py"
@@ -69279,6 +69279,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T01:34:36Z",
+     "worker": "tier-claude-haiku-5-5-run51219472998",
+     "result": "tier: one retry with the rejection reason in the next step: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
