@@ -66867,7 +66867,7 @@
    "id": "K380",
    "title": "Run experiment jail_attack_calibration (Q69)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66930,6 +66930,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-23T21:11:27Z",
+     "worker": "experiment-run51438826568",
+     "result": "experiment jail_attack_calibration: invalid: calibration not run: no budget approved (https://github.com/5kasgard/exagium/actions/runs/51438826568; router-runs experiments/jail_attack_calibration/51438826568)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {

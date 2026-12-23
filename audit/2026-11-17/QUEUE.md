@@ -334,7 +334,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K189 | B3 |  | minor | medium | fix | experiment.yml record job: a lost push race is never retried (the retry loop re-runs git commit, which finds nothing to commit) | Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged. | independent review of PR #420, 2026-12-08 (reproduced in a local bare repo) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (6)
+## Escalated (a check failed; the next tier takes it) (7)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -342,6 +342,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K346 | B3 |  | minor | high | test | Run experiment p20e_lanes_test (P20e) | Runs experiments/p20e_lanes_test.py once K345 lands; its own rule decides. | queue K345; experiments/README.md |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
 | R185 | B3 |  | minor | high | test | What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail? | Worker job (research): literature card for K405. Why: Published work on router-based candidate controls and default-model fallback will shape how worker/tier.py runs CODE_CONTROLS, calls choose_coder, and records the chosen model in code_prs. | queue K405; queue P27 (generator) |
+| K380 | B3 |  | minor | medium | test | Run experiment jail_attack_calibration (Q69) | Runs experiments/jail_attack_calibration.py once K379 lands; its own rule decides. | queue K379; experiments/README.md |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 | R166 | B3 |  | minor | medium | test | How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the ` | Worker job (research): literature card for K327. Why: Published guidance on truthiness versus identity checks determines whether replacing the `or` chain with `is not None` is the accepted idiom for preserving zero values. | queue K327; queue P27 (generator) |
 
@@ -359,12 +360,6 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K428 | B3 |  | minor | high | test | Run experiment minif2f_lean_batch_score (P34) | Runs experiments/minif2f_lean_batch_score.py once K427 lands; its own rule decides. (blocked by K427) | queue K427; experiments/README.md |
-
-## Scheduled (1)
-
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K380 | B3 |  | minor | medium | test | Run experiment jail_attack_calibration (Q69) | Runs experiments/jail_attack_calibration.py once K379 lands; its own rule decides. | queue K379; experiments/README.md |
 
 ## Parked (70)
 
