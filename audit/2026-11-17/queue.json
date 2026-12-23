@@ -22027,10 +22027,10 @@
    ],
    "generated_at": "2026-11-25T00:52:35Z",
    "work_types": {
-    "experiment": 0.4
+    "experiment": 0.21
    },
-   "work_types_key": "5b6207bc863d9054",
-   "work_types_at": "2026-12-22T20:11:09Z",
+   "work_types_key": "85708955e45be260",
+   "work_types_at": "2026-12-23T00:56:49Z",
    "runs": [
     {
      "at": "2026-11-25T05:24:13Z",
@@ -42184,8 +42184,8 @@
    "batch": "B3",
    "filed_at": "2026-12-08T22:52:00Z",
    "work_types": {},
-   "work_types_key": "90ab0bc8a85df85b",
-   "work_types_at": "2026-12-10T09:35:01Z",
+   "work_types_key": "d0def21e00323f66",
+   "work_types_at": "2026-12-23T00:56:49Z",
    "runs": [
     {
      "at": "2026-12-09T08:57:41Z",
@@ -69093,10 +69093,10 @@
     }
    ],
    "work_types": {
-    "code_change": 0.987
+    "code_change": 0.983
    },
-   "work_types_key": "6c9d47238f91748d",
-   "work_types_at": "2026-12-22T23:10:05Z"
+   "work_types_key": "abe74d85f5a7684e",
+   "work_types_at": "2026-12-23T00:56:49Z"
   },
   {
    "id": "K404",
@@ -69315,7 +69315,14 @@
     "queue Q100",
     "audit/notes/2026-12-11/failure-classes.md"
    ],
-   "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked)."
+   "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked).",
+   "work_types": {
+    "code_change": 0.74,
+    "experiment": 0.533,
+    "analysis": 0.387
+   },
+   "work_types_key": "5ab89e21c7adb8ae",
+   "work_types_at": "2026-12-23T00:56:49Z"
   },
   {
    "id": "K407",
@@ -69344,7 +69351,13 @@
     "queue K191",
     "queue Q100"
    ],
-   "next": "When PR #718 is on main: gh workflow run decisions-probe.yml -f checker=review:q100-facts (at most 40 free Groq calls; 108 in all, so three dispatches, one a day beside the worker). After each, commit the artifact's rows.jsonl to router/review/q100-facts/. Rule in PLAN.md, applied by probe.decide: adopt -> a one-line PR sets code_job.SHOW_FACTS = True (guard path: owner merges); does_not_help or noise -> SHOW_FACTS and judged leave draft(), and with noise test asking a second time after a refusal. A dispatch on the unmerged branch was refused by the session's permission check on 12-23; the cases were frozen again that day, still before any call."
+   "next": "When PR #718 is on main: gh workflow run decisions-probe.yml -f checker=review:q100-facts (at most 40 free Groq calls; 108 in all, so three dispatches, one a day beside the worker). After each, commit the artifact's rows.jsonl to router/review/q100-facts/. Rule in PLAN.md, applied by probe.decide: adopt -> a one-line PR sets code_job.SHOW_FACTS = True (guard path: owner merges); does_not_help or noise -> SHOW_FACTS and judged leave draft(), and with noise test asking a second time after a refusal. A dispatch on the unmerged branch was refused by the session's permission check on 12-23; the cases were frozen again that day, still before any call.",
+   "work_types": {
+    "experiment": 0.956,
+    "held": 0.31
+   },
+   "work_types_key": "901f4683e428bfd3",
+   "work_types_at": "2026-12-23T00:56:49Z"
   },
   {
    "id": "K408",
@@ -69369,7 +69382,12 @@
     "queue Q100",
     "audit/notes/2026-12-11/failure-classes.md"
    ],
-   "next": "Why: the tier refuses 67% of the PRs that passed tests and review (192 of 285), the largest and dearest class of lost attempts. Asked again with the same text, Haiku approved 7 of 15 PRs it had refused on a ground that did not hold, and 2 of 16 it had refused for a real fault (proxy test 2026-12-23). In K191's rows the free reviewer approved 6 of 9 when asked again about wrong refusals and 0 of 9 about right ones. Hypothesis: a refusal that must repeat (two of three) loses few right refusals and about half of the wrong ones. Test: 40 tier decisions made after 2026-12-23, each read first by someone other than this item's author (GPT or the owner) as should land / should not; then today's text once, today's text two of three, and the facts text once. Rule, fixed now: adopt the variant that agrees with the reading in at least 4 more of the 40 than today's text once, and approves at most 1 more that should not land. Cost: about 200 Haiku calls of 2,500 tokens, some $0.10 on the tier's key, which needs the owner's word; or agents of a Claude session."
+   "next": "Why: the tier refuses 67% of the PRs that passed tests and review (192 of 285), the largest and dearest class of lost attempts. Asked again with the same text, Haiku approved 7 of 15 PRs it had refused on a ground that did not hold, and 2 of 16 it had refused for a real fault (proxy test 2026-12-23). In K191's rows the free reviewer approved 6 of 9 when asked again about wrong refusals and 0 of 9 about right ones. Hypothesis: a refusal that must repeat (two of three) loses few right refusals and about half of the wrong ones. Test: 40 tier decisions made after 2026-12-23, each read first by someone other than this item's author (GPT or the owner) as should land / should not; then today's text once, today's text two of three, and the facts text once. Rule, fixed now: adopt the variant that agrees with the reading in at least 4 more of the 40 than today's text once, and approves at most 1 more that should not land. Cost: about 200 Haiku calls of 2,500 tokens, some $0.10 on the tier's key, which needs the owner's word; or agents of a Claude session.",
+   "work_types": {
+    "experiment": 0.912
+   },
+   "work_types_key": "e4f91ba8811f26e8",
+   "work_types_at": "2026-12-23T00:56:49Z"
   },
   {
    "id": "K409",
@@ -69454,7 +69472,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.997
+   },
+   "work_types_key": "d431fed597143efa",
+   "work_types_at": "2026-12-23T00:56:49Z"
   }
  ],
  "batches": [
