@@ -87,5 +87,21 @@ class CPExports(unittest.TestCase):
         self.assertEqual([int(v) for v in families.cp_predict(m, X)], [0, 0, 0, 0])
 
 
+class TrainCPLearns(unittest.TestCase):
+    """train_cp is exported, reads CP_H, and learns a single bit that decides the class (not skipped, so it runs now)."""
+
+    def test_train_cp_is_exported_and_learns_one_bit(self):
+        import families
+        import numpy as np
+        self.assertTrue(callable(getattr(families, "train_cp", None)))
+        self.assertGreaterEqual(families.CP_H, 1)
+        X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]] * 5)
+        y = X[:, 0].copy()
+        card = {"types": ["ordinal", "ordinal"], "d": 2, "n_classes": 2}
+        m = families.train_cp(card, X, y, 0)
+        self.assertEqual(int((np.asarray(families.cp_predict(m, X)) == y).sum()), len(y))
+        self.assertEqual(len(m["rules"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -322,6 +322,32 @@ def cp_bytes(m, d):
     return out
 
 
+CP_H = 16   # most rules a CP model may have; read at call time so tests can patch it
+
+
+def train_cp(card, X, y, seed):
+    """Greedy Horn-clause learner for cp_predict. Bits come from lgn_bits; default is the most frequent class.
+    Each step adds the single-bit rule (bit -> class) that raises training accuracy most; ties go to the candidate
+    the seed puts first. Training stops when no rule raises accuracy or when CP_H rules are in. Never writes X or y."""
+    bits = lgn_bits(card, X)
+    C, nb = card["n_classes"], len(bits)
+    cands = [[[i], nb + c] for i in range(nb) for c in range(C)]
+    cands = [cands[k] for k in np.random.default_rng(seed).permutation(len(cands))]
+    m = {"bits": bits, "rules": [], "C": C, "default": int(np.bincount(y).argmax())}
+    best = int((cp_predict(m, X) == y).sum())
+    while len(m["rules"]) < CP_H:
+        pick, gain = None, 0
+        for r in cands:
+            acc = int((cp_predict(dict(m, rules=m["rules"] + [r]), X) == y).sum())
+            if acc - best > gain:
+                pick, gain = r, acc - best
+        if pick is None:
+            break
+        m["rules"].append(pick)
+        best += gain
+    return m
+
+
 def main():
     task, fam, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     card, X, y, EX = load(task)
