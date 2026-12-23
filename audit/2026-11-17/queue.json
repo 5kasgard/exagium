@@ -69685,7 +69685,7 @@
   {
    "id": "K406",
    "severity": "minor",
-   "status": "review",
+   "status": "done",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -69709,6 +69709,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T22:41:42Z",
+     "worker": "pr-sync-run51455516445",
+     "result": "PR #718 merged to main as e00fd09 (found by pr-sync)",
+     "outcome": "decide_done",
+     "from": "review",
+     "to": "done"
     }
    ],
    "title": "Names, imports, calls and paths of a draft are looked up before its review (worker/change_facts.py)",
