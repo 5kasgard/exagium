@@ -69026,7 +69026,7 @@
    "id": "K403",
    "title": "Arm assignment and candidate list for the free coder models",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69046,7 +69046,7 @@
     "worker/tier.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/tier.py add CANDIDATES = [('nvidia', '<Kimi K3.1 Pro id>'), ('openrouter', '<Muse Ember 1.1 free id>'), ('nvidia', '<Step 5 id>')], copying each pool's model id exactly as wiring.yml lists it, and add arm(item_id) that returns 'one' or 'two' by the same sha256 parity rule as code_job.arm (find it in worker/pick_arm.py). Test in worker/test_worker.py: arm() is deterministic for a fixed id, returns only 'one' or 'two', and both arms occur over a set of sample ids. 2026-12-23 (Claude Opus 5.6): the draft (PR #720) invented all three model ids; tests and reviewer passed it. Real ones, router/slots.py on main: ('nvidia', 'moonshotai/kimi-k3.1-pro'), ('nvidia', 'stepfun-ai/step-5-preview'). wiring.yml holds none of the three, and no file has an id for Muse Ember: leave it out until OpenRouter's list has been read. Add a test that every pair in CANDIDATES is in router/slots.py or router/probe.py. Evidence: comment on PR #720.",
+   "next": "In worker/tier.py add CANDIDATES = [('nvidia', '<Kimi K3.1 Pro id>'), ('openrouter', '<Muse Ember 1.1 free id>'), ('nvidia', '<Step 5 id>')], copying each pool's model id exactly as wiring.yml lists it, and add arm(item_id) that returns 'one' or 'two' by the same sha256 parity rule as code_job.arm (find it in worker/pick_arm.py). Test in worker/test_worker.py: arm() is deterministic for a fixed id, returns only 'one' or 'two', and both arms occur over a set of sample ids. 2026-12-23 (Claude Opus 5.6): the draft (PR #720) invented all three model ids; tests and reviewer passed it. Real ones, router/slots.py on main: ('nvidia', 'moonshotai/kimi-k3.1-pro'), ('nvidia', 'stepfun-ai/step-5-preview'). wiring.yml holds none of the three, and no file has an id for Muse Ember: leave it out until OpenRouter's list has been read. Add a test that every pair in CANDIDATES is in router/slots.py or router/probe.py. Evidence: comment on PR #720. PREVIOUS ATTEMPT REJECTED: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue S1-07",
     "worker/split.py"
@@ -69090,6 +69090,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T01:34:11Z",
+     "worker": "tier-claude-haiku-5-5-run51219472998",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #720 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model verdict: reject; model: CANDIDATES uses invented model ids ('kimi/k3.1-pro', 'muse/ember-1.1-free', 'step/5') instead of the real ones in router/slots.py, includes the Muse Ember OpenRouter entry that the",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
