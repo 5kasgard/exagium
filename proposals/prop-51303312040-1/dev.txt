@@ -1,0 +1,12 @@
+FAILED: prop-51303312040-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 141, in main
+    loss, grads = loss_and_grad(Xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 113, in loss_and_grad
+    dW_conv[f] += np.sum(window * grad, axis=0)  # (K, E)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (4,5) (5,4) (4,5) 
+
