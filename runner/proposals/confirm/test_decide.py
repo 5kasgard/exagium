@@ -25,7 +25,7 @@ class Rules(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cp, bp = os.path.join(d, "c.json"), os.path.join(d, "b.md")
             json.dump({"candidates": r}, open(cp, "w"))
-            open(bp, "w").write("".join(f"| {p} | optdigits | True | True | True | 0.9864 ± 0.0037 | x | 1 | 1 |\n" for p in decide.PROPS))
+            open(bp, "w").write("".join(f"| {p} | optdigits | True | True | True | 0.9864 ± 0.0037 | +0.0251 ± 0.0057 | 1 | 1 |\n" for p in decide.PROPS))
             out = io.StringIO()
             with redirect_stdout(out):
                 decide.main(cp, bp)
@@ -59,8 +59,8 @@ class OtherTask(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cp, bp = os.path.join(d, "c.json"), os.path.join(d, "b.md")
             json.dump({"candidates": r}, open(cp, "w"))
-            open(bp, "w").write("| prop-1-0 | text | True | True | True | 0.4998 ± 0.0065 | x | 1 | 1 |\n"
-                                "| prop-2-0 | text | True | True | True | 0.4527 ± 0.0064 | x | 1 | 1 |\n")
+            open(bp, "w").write("| prop-1-0 | text | True | True | True | 0.4998 ± 0.0065 | +0.1623 ± 0.0060 | 1 | 1 |\n"
+                                "| prop-2-0 | text | True | True | True | 0.4527 ± 0.0064 | +0.1152 ± 0.0060 | 1 | 1 |\n")
             out = io.StringIO()
             with redirect_stdout(out):
                 decide.main(cp, bp, "text", props)
@@ -75,7 +75,7 @@ class OtherTask(unittest.TestCase):
 class NewData(unittest.TestCase):
     """P5f: the anomaly windows have a generator, so the held-out set is new; and that task has a fourth family."""
 
-    def decided(self, drop=None, **scores):
+    def decided(self, drop=None, linear=0.9290, **scores):
         n = 1000
         right = {"label-gbdt": 924, "label-mlp16": 929, "label-linear": 924, "label-mlp2l": 940, "prop-1-0": 960, "prop-2-0": 945, **scores}
         cost = {"label-gbdt": 3000, "label-mlp16": 7700, "label-linear": 1900, "label-mlp2l": 33800, "prop-1-0": 3380, "prop-2-0": 2300}
@@ -83,7 +83,8 @@ class NewData(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cp, bp = os.path.join(d, "c.json"), os.path.join(d, "b.md")
             json.dump({"candidates": r}, open(cp, "w"))
-            open(bp, "w").write("".join(f"| {p} | anomaly | True | True | True | {x} ± 0.0044 | x | 1 | 1 |\n" for p, x in (("prop-1-0", 0.965), ("prop-2-0", 0.9595))))
+            vs = lambda x: "" if linear is None else f"{x - linear:+.4f} ± 0.0040"
+            open(bp, "w").write("".join(f"| {p} | anomaly | True | True | True | {x} ± 0.0044 | {vs(x)} | 1 | 1 |\n" for p, x in (("prop-1-0", 0.965), ("prop-2-0", 0.9595))))
             out = io.StringIO()
             with redirect_stdout(out):
                 decide.main(cp, bp, "anomaly", ["prop-1-0", "prop-2-0"])
@@ -100,6 +101,14 @@ class NewData(unittest.TestCase):
         txt = self.decided(drop="label-mlp2l")
         self.assertIn("**0 of 2** hold", txt); self.assertIn("undecidable (a baseline is missing)", txt)
         self.assertEqual({len(x.split("|")) for x in txt.split("\n") if x.startswith("|")}, {13})   # every row has the header's columns, also a missing one
+
+    def test_scores_from_two_versions_of_the_data_are_not_compared(self):
+        """PR #631 doubled the anomalies on 2026-12-18; the plan's baselines were scored before it, its candidates after."""
+        self.assertIn("baselines", self.decided())
+        for linear, said in ((0.9240, "label-linear had 0.9240 beside it"), (None, "no difference from label-linear on the board")):
+            with self.assertRaises(SystemExit) as e:
+                self.decided(linear=linear)
+            self.assertIn(said, str(e.exception))
 
     def built(self, d, n=10):
         import struct

@@ -13,8 +13,9 @@ MORE = {"anomaly": ["label-mlp2l"]}   # P5f: that task's most accurate family is
 DEV_BASES = {"optdigits": {"label-gbdt": 0.9791, "label-mlp16": 0.9770, "label-linear": 0.9613},
              "text": {"label-gbdt": 0.3923, "label-mlp16": 0.3260, "label-linear": 0.3375},
              "adult": {"label-gbdt": 0.8664, "label-mlp16": 0.8591, "label-linear": 0.8524},
-             # scored beside the task's first proposal: `refs` of prop-49895111921-1 (proposals branch)
-             "anomaly": {"label-gbdt": 0.9240, "label-mlp16": 0.9290, "label-linear": 0.9240, "label-mlp2l": 0.9405}}
+             # `refs` of each of P5f's five candidates (proposals branch). Not those of the task's first proposals (0.9240, 0.9290,
+             # 0.9240, 0.9405), which this held until 2026-12-24: they are from the data before PR #631 changed it (2026-12-18)
+             "anomaly": {"label-gbdt": 0.9315, "label-mlp16": 0.9345, "label-linear": 0.9290, "label-mlp2l": 0.9500}}
 
 
 def dev_scores(board, props=None):
@@ -31,10 +32,29 @@ def dev_scores(board, props=None):
     return out
 
 
+def same_data(board, props, task):
+    """Stop unless the candidates' dev scores are from the data that the baselines' dev scores above are from. The board gives a
+    candidate's accuracy and its difference from label-linear on the same items, so the two give label-linear's accuracy there.
+    Without it rule 3 can set a drop between two different tasks: P5f's plan did, and two reviews read past it (2026-12-24)."""
+    want, seen = DEV_BASES[task]["label-linear"], {}
+    for line in open(board):
+        c = [x.strip() for x in line.split("|")]
+        if len(c) > 7 and c[1] in props:
+            try:
+                seen[c[1]] = float(c[6].split("±")[0]) - float(c[7].split("±")[0])
+            except ValueError:
+                pass
+    bad = [f"{p}: " + (f"label-linear had {seen[p]:.4f} beside it" if p in seen else "no difference from label-linear on the board")
+           for p in props if abs(seen.get(p, 9) - want) > 0.00015]   # both numbers are rounded to four places
+    if bad:
+        raise SystemExit(f"{task}: the baselines' dev scores (label-linear {want:.4f}) are not from the candidates' data: " + "; ".join(bad))
+
+
 def main(conf_path, board, task="optdigits", props=None):
     PROPS, BASE = props or globals()["PROPS"], globals()["BASE"] + MORE.get(task, [])
     r = json.load(open(conf_path))["candidates"]
     dev = dev_scores(board, PROPS)
+    same_data(board, PROPS, task)
     DEV_BASE = DEV_BASES[task]
     L = [f"# {'P5b' if props is None else 'P5f' if task == 'anomaly' else 'P5c'} decision, {task} (rules fixed before the run)", "",
          "| candidate | confirmation acc | SE | Ir/item | ns/item | " + " | ".join("vs " + b[len("label-"):] for b in BASE) + " | rule 1 | rule 2 |",
