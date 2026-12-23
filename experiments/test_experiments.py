@@ -2079,6 +2079,25 @@ class ProposerHistory(unittest.TestCase):
             write(0, True); write(1, True); git("add", "-A"); git("commit", "-qm", "rescore, and a new one")
             with unittest.mock.patch.object(P, "ROOT", d):
                 self.assertEqual(sorted((r["name"], r["valid"]) for r in P.records("proposals")), [("prop-1-0", False), ("prop-1-1", True)])
+                # a shallow clone cannot say which version came first: refused, not read as the newest
+                with tempfile.TemporaryDirectory() as sh:
+                    subprocess.run(["git", "clone", "-q", "--depth", "1", "-b", "proposals", "file://" + d, sh], check=True, capture_output=True)
+                    with unittest.mock.patch.object(P, "ROOT", sh):
+                        self.assertRaises(RuntimeError, P.records, "origin/proposals")
+                        self.assertIn("shallow clone", P.rule(P.run())["why"])
+            # a result added only in a merge commit has no commit that adds it in the log: refused, not dropped
+            git("checkout", "-q", "-b", "side"); write(4, True); git("add", "-A"); git("commit", "-qm", "side")
+            git("checkout", "-q", "proposals"); git("merge", "-q", "--no-ff", "-m", "merge", "side")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual(len(P.records("proposals")), 3)   # git log shows a no-ff merge's branch commit: found
+                git("checkout", "-q", "-b", "squashy", "proposals~1"); write(5, True)
+                git("add", "-A"); git("commit", "-qm", "five")
+                git("checkout", "-q", "proposals"); git("merge", "-q", "--no-ff", "--no-commit", "squashy")
+                os.makedirs(os.path.join(d, "proposals", "prop-1-6"))
+                with open(os.path.join(d, "proposals", "prop-1-6", "result.json"), "w") as f:
+                    f.write("{}")
+                git("add", "-A"); git("commit", "-qm", "evil merge")
+                self.assertRaises(RuntimeError, P.records, "proposals")   # prop-1-6 exists only in the merge commit
 
     def test_it_reads_both_arms_from_the_branch(self):
         import subprocess

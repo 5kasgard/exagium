@@ -27,21 +27,28 @@ def git(*a, data=None):
 
 def records(ref="origin/proposals"):
     """Every result.json on the branch that names an arm of this test, as it was first committed: the record job adds it
-    once, and a rescore that rewrites it later cannot change a cohort already counted (GPT review of #699, 2026-12-23)."""
-    log, first, commit = git("log", "--reverse", "--diff-filter=A", "--format=@%H", "--name-only", ref, "--", "proposals/").decode(), {}, None
+    once, and a rescore that rewrites it later cannot change a cohort already counted (GPT review of #699, 2026-12-23).
+    Fails closed (RuntimeError) where "first committed" cannot be known: a shallow clone, whose oldest commit seems to add
+    every file, or a result.json whose adding commit the log does not show (a merge) or whose content is missing."""
+    if git("rev-parse", "--is-shallow-repository").decode().strip() == "true":
+        raise RuntimeError("shallow clone: the first version of each result is not known (fetch the full proposals history)")
+    log, first, commit = git("log", "--reverse", "--no-renames", "--diff-filter=A", "--format=@%H", "--name-only", ref, "--", "proposals/").decode(), {}, None
     for line in log.splitlines():
         if line.startswith("@"):
             commit = line[1:]
         elif line.endswith("/result.json") and line not in first:
             first[line] = commit
+    now = [n for n in git("ls-tree", "-r", "--name-only", ref, "proposals/").decode().split() if n.endswith("/result.json")]
+    lost = [n for n in now if n not in first]
+    if lost:
+        raise RuntimeError(f"{len(lost)} results with no commit that adds them, e.g. {lost[0]}")
     names = sorted(first)
     raw, out, i = git("cat-file", "--batch", data="".join(f"{first[n]}:{n}\n" for n in names).encode()), [], 0
     while i < len(raw):
         nl = raw.index(b"\n", i)
         head = raw[i:nl].split()
         if head[-1] == b"missing":
-            i = nl + 1
-            continue
+            raise RuntimeError(f"missing object: {head[0].decode(errors='replace')}")
         size = int(head[2])
         body, i = raw[nl + 1:nl + 1 + size], nl + 2 + size
         if re.search(rb'"arm":\s*"(history|control)"', body):
@@ -60,6 +67,8 @@ def run(rs=None):
         rs = records() if rs is None else rs
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch not readable: {e.stderr.decode(errors='replace')[-200:]}"}
+    except RuntimeError as e:
+        return {"error": f"proposals branch not usable for a fixed cohort: {e}"}
     out, taken = {}, {"history": 0, "control": 0}
     for r in sorted(rs, key=lambda r: [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):   # prop-<run>-<k>
         if r.get("arm") not in taken or taken[r["arm"]] >= NEED:
