@@ -70459,7 +70459,7 @@
    "id": "K416",
    "title": "pick: used_fraction counts rolling neurons on their own (split from K285)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G4",
    "generated_at": "2026-12-23T15:21:44Z",
@@ -70486,7 +70486,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T15:21:46Z",
+     "worker": "generator-run51367237236",
+     "result": "decision model p=0.059; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
