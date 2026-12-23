@@ -72835,7 +72835,7 @@
    "id": "K437",
    "title": "redo_arms.rule() decides the Q99 arm comparison from recorded outcomes",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T23:47:49Z",
@@ -72864,7 +72864,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T23:47:53Z",
+     "worker": "generator-run51465078938",
+     "result": "decision model p=0.642; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
