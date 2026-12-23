@@ -1,0 +1,6 @@
+FAILED: prop-51269060109-1 on anomaly: train.py exited 1:
+  File "/w/train.py", line 35
+    Xf = (X.astype(np.float32) - 127.5f) / 127.5f  # (n, 64)
+                                     ^
+SyntaxError: invalid decimal literal
+
