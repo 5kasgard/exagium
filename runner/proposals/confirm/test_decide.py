@@ -1,9 +1,12 @@
 """Offline test of P5b's decision rules on synthetic results."""
-import io, json, os, sys, tempfile, unittest
+import importlib.util, io, json, os, sys, tempfile, unittest
 from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(__file__))
 import decide  # noqa: E402
+_spec = importlib.util.spec_from_file_location("confirm_split", os.path.join(os.path.dirname(os.path.abspath(__file__)), "split.py"))
+split = importlib.util.module_from_spec(_spec)   # by its path: CI runs worker/split.py's tests in the same process
+_spec.loader.exec_module(split)
 
 
 def cand(scores, ir):
@@ -107,7 +110,7 @@ class NewData(unittest.TestCase):
         json.dump({"task": "anomaly", "test_gate": "plan"}, open(os.path.join(d, "tasks", "anomaly", "card.json"), "w"))
 
     def split(self, d, seed, fresh=()):
-        import hashlib, split, types
+        import hashlib, types
         from unittest import mock
         asked = []
         gen = types.SimpleNamespace(generate=lambda *a: asked.append(a) or ([[200 + i] * 4 for i in range(a[1])], [1] * a[1]))   # numpy is not installed where this runs
@@ -129,7 +132,6 @@ class NewData(unittest.TestCase):
             self.assertEqual((got["dev.in"], got["dev.key"]), ([bytes([200 + i] * 4) for i in range(3)], [b"\x01"] * 3))
             with self.assertRaises(SystemExit):
                 self.split(d, "2027", ["3"])   # the task's own seed gives its own items
-            import split
             self.assertRaises(SystemExit, split.new_items, "text", 1, 3)
 
     def test_without_it_a_fifth_of_train_as_before(self):
