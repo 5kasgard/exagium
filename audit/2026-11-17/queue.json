@@ -71288,7 +71288,7 @@
    "id": "K427",
    "title": "Score the 32 prover_batch outputs (run 48284906811) through the K147 checker: pass rate on a real sample",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-23T20:56:31Z",
@@ -71329,7 +71329,17 @@
     "review": 0.367
    },
    "work_types_key": "5e8747b4e2fb6479",
-   "work_types_at": "2026-12-23T20:56:40Z"
+   "work_types_at": "2026-12-23T20:56:40Z",
+   "runs": [
+    {
+     "at": "2026-12-23T21:09:15Z",
+     "worker": "generator-run51438227721",
+     "result": "decision model p=0.756; controls 0.994/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K428",
