@@ -60832,7 +60832,7 @@
    "id": "R166",
    "title": "How should Python code distinguish missing dictionary keys from valid falsy values like 0 when applying fallback defaults, and what published idioms avoid the `",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K327",
    "generated_at": "2026-12-17T00:44:59Z",
@@ -60947,6 +60947,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:42:03Z",
+     "worker": "tier-claude-haiku-5-5-run51455516445",
+     "result": "tier: not answered, and not a null result: no source was read, also after a narrower question; last: relevance filter failed: batch 1 of 4: controls wrong (answering 0.16, unrelated 0.00)",
+     "outcome": "park",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
