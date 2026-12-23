@@ -1,0 +1,16 @@
+FAILED: prop-51211039739-1 on anomaly: train.py exited 1:
+TypeError: only 0-dimensional arrays can be converted to Python scalars
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/w/train.py", line 176, in <module>
+    main()
+  File "/w/train.py", line 146, in main
+    params = train_model(X_tr_n, y_tr, X_val_n, y_val, **cfg, rng=rng)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 106, in train_model
+    grad_W_conv[k, l] = (grad_conv[:, k, :] * xp[:, l:l+d]).sum(0)
+    ~~~~~~~~~~~^^^^^^
+ValueError: setting an array element with a sequence.
+
