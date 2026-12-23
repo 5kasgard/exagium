@@ -59096,7 +59096,7 @@
    "id": "K313",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -59167,6 +59167,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:30:06Z",
+     "worker": "drain-script-run51453372590",
+     "result": "closed by rule: failed sub-item of P42 (parent live); last: experiment aim_scores: invalid: 12 of 12 kinds have no card_cost (first: Agda formalization) (https://github.com/5kasgard/exagium/actions/runs/51438796694; router-runs experiments/aim_scores/51438796694)",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -62768,7 +62776,7 @@
    "id": "K346",
    "title": "Run experiment p20e_lanes_test (P20e)",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62839,6 +62847,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:30:06Z",
+     "worker": "drain-script-run51453372590",
+     "result": "closed by rule: failed sub-item of P20e (parent live); last: experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found (https://github.com/5kasgard/exagium/actions/runs/51438811626; router-runs experiments/p20e_lanes_test/51438811626)",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -66867,7 +66883,7 @@
    "id": "K380",
    "title": "Run experiment jail_attack_calibration (Q69)",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66938,6 +66954,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:30:06Z",
+     "worker": "drain-script-run51453372590",
+     "result": "closed by rule: failed sub-item of Q69 (parent live); last: experiment jail_attack_calibration: invalid: calibration not run: no budget approved (https://github.com/5kasgard/exagium/actions/runs/51438826568; router-runs experiments/jail_attack_calibration/51438826568)",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -67516,7 +67540,7 @@
    "id": "K387",
    "title": "Run experiment perf_xcheck (Q72)",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-19T21:35:48Z",
@@ -67587,6 +67611,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:30:06Z",
+     "worker": "drain-script-run51453372590",
+     "result": "closed by rule: failed sub-item of Q72 (parent live); last: experiment perf_xcheck: invalid: probe not yet run (https://github.com/5kasgard/exagium/actions/runs/51442397770; router-runs experiments/perf_xcheck/51442397770)",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
