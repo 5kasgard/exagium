@@ -137,7 +137,7 @@ class RunTelemetry(unittest.TestCase):
 
     def test_a_failing_probe_never_changes_the_outcome(self):
         """The probe itself fails, from its first call (before run()) or its second (after it, or while it raises)."""
-        real, usage = run_one.signal, run_one.resource
+        real, usage = run_one._signal, run_one.resource
         for exc in (OSError("probe"), SystemExit(0), asyncio.CancelledError()):   # the last is not an Exception
             said = "reading failed: " + type(exc).__name__
             def flaky(ok, good):
@@ -150,7 +150,7 @@ class RunTelemetry(unittest.TestCase):
                 return probe
             for ok in (0, 1):
                 fields = property(flaky(2 * ok, lambda u: 0.0))   # read twice (self, children) at each end
-                broken = (("signal", types.SimpleNamespace(SIGCHLD=real.SIGCHLD, SIG_IGN=real.SIG_IGN, getsignal=flaky(ok, real.getsignal)),
+                broken = (("_signal", types.SimpleNamespace(getsignal=flaky(ok, real.getsignal)),
                            CPU[2:], "cannot tell whether SIGCHLD is ignored: " + said),
                           ("resource", types.SimpleNamespace(RUSAGE_SELF=0, RUSAGE_CHILDREN=-1, getrusage=flaky(2 * ok, usage.getrusage)), CPU, said),
                           ("resource", types.SimpleNamespace(RUSAGE_SELF=0, RUSAGE_CHILDREN=-1, getrusage=lambda who, f=fields: type(
@@ -175,8 +175,8 @@ class RunTelemetry(unittest.TestCase):
             self.assertNotIn("in probe", v["verdict"]["why"])
 
     def test_what_an_experiment_replaces_neither_reaches_telemetry_nor_is_used_up_by_it(self):
-        """The first review of PR #726 (signal.getsignal raising turned a holds into an invalid without result.json) and the second
-        (simulated clocks lost ticks; a Decimal round left half a verdict.json). Each in its own process, as experiment.yml runs
+        """The first review of PR #726 (signal.getsignal raising turned a holds into an invalid without result.json), the second
+        (simulated clocks lost ticks; a Decimal round left half a verdict.json) and the third (a SIGCHLD handler's own == ran). Each in its own process, as experiment.yml runs
         it. The outcomes are those of the runner before telemetry (84485fa) on the same bodies."""
         bad = "import asyncio, builtins, decimal, itertools, resource, signal, time\ndef bad(*a):\n    raise OSError('probe')\n"
         replaced = {"signal.getsignal = bad": ("{}", {}), "resource.getrusage = bad": ("{}", {}), "builtins.round = bad": ("{}", {}),
@@ -184,6 +184,9 @@ class RunTelemetry(unittest.TestCase):
                     "T = iter([0., 1.]); time.monotonic = lambda: next(T)": ("{'d': -time.monotonic() + time.monotonic()}", {"d": 1.0}),
                     "C = itertools.count(); time.monotonic = lambda: float(next(C))": ("{'t': time.monotonic()}", {"t": 0.0}),
                     "time.monotonic = lambda: 100.0": ("{}", {}),
+                    # the third review: an experiment's own SIGCHLD handler was asked == SIG_IGN by telemetry, running its code from there
+                    "C = []; signal.signal(signal.SIGCHLD, type('H', (), {'__eq__': lambda s, o: C.append(o) or False, '__hash__': object.__hash__, "
+                    "'__call__': lambda s, *a: None})())": ("{'compared': len(C)}", {"compared": 0}),
                     # GPT's second review of PR #726: a CPU clock simulated through getattr lost both its ticks, and the verdict with them
                     "real, C = builtins.getattr, iter([1., 2.]); builtins.getattr = lambda o, n, *a: next(C) if n == 'ru_utime' else real(o, n, *a)": (
                         "{'d': -getattr(resource.getrusage(0), 'ru_utime') + getattr(resource.getrusage(0), 'ru_utime')}", {"d": 1.0})}
@@ -205,6 +208,21 @@ class RunTelemetry(unittest.TestCase):
                         self.assertEqual(t["unavailable"], {})
                         self.assertGreaterEqual(t["wall_s"], 0.019)   # the real clock, not the experiment's
 
+    def test_a_replaced_builtin_that_signal_getsignal_would_use_keeps_its_answers(self):
+        """The third review of PR #726: signal.getsignal is Python and looks up isinstance (and int, and the enum machinery) each
+        time it runs, so telemetry's SIGCHLD reading used up an answer the experiment had kept for rule(). The runner before
+        telemetry (fd24a20) gives exit 0 and holds with why (True, False) on this experiment."""
+        body = ("import builtins\nreal, A = builtins.isinstance, iter([True, False])\n"
+                "def fake(o, c):\n    return next(A) if c is int and type(o) is int and o == 0 else real(o, c)\n"
+                "def run():\n    builtins.isinstance = fake\n    return {}\n")
+        rule = ("def rule(r):\n    try:\n        got = (isinstance(0, int), isinstance(0, int))\n    finally:\n        builtins.isinstance = real\n"
+                "    return {'verdict': 'holds' if got == (True, False) else 'fails', 'why': repr(got)}\n")
+        rc, files, err = self.process(body, rule)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(files["verdict.json"]["verdict"], {"verdict": "holds", "why": "(True, False)"})
+        self.assertEqual(files["result.json"], {})
+        self.assertEqual(files["verdict.json"]["telemetry"]["unavailable"], {})
+
     def test_after_the_load_telemetry_names_nothing_an_experiment_can_replace(self):
         """The same review, for every name and not only getattr: what the methods that run after the load look up must be the
         runner's own, so neither a builtin nor a module."""
@@ -219,11 +237,11 @@ class RunTelemetry(unittest.TestCase):
         self.assertEqual({n for n in used if n not in own or isinstance(own[n], types.ModuleType)}, set())
         self.assertLessEqual({"getattr", "round", "BaseException"}, used)   # the check sees the names it is about
 
-    def process(self, body):
+    def process(self, body, rule=RULE):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy(run_one.__file__, d)
             with open(os.path.join(d, "tmp_probe.py"), "w") as f:
-                f.write("PLAN = 'x' * 50\n" + body + RULE)
+                f.write("PLAN = 'x' * 50\n" + body + rule)
             r = subprocess.run([sys.executable, "-I", os.path.join(d, "run_one.py"), "tmp_probe", os.path.join(d, "out")],
                                capture_output=True, text=True)
             files = {}

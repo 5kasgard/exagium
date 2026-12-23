@@ -5,7 +5,7 @@ rule gave no valid verdict (verdict.json then says invalid, with the reason).
 --draft runs a file that is not committed yet, only to see whether a verdict comes out (worker/code_job.py dry_run); its
 verdict.json says "draft": true and is never a result.
 verdict.json also carries "telemetry": what run() cost, measured here and never part of the verdict (Telemetry below)."""
-import functools, hashlib, importlib.util, json, os, re, signal, subprocess, sys, time, traceback
+import _signal, functools, hashlib, importlib.util, json, os, re, signal, subprocess, sys, time, traceback
 try:
     import resource
 except ImportError:   # not a Unix: CPU is then unavailable, not zero
@@ -14,7 +14,7 @@ except ImportError:   # not a Unix: CPU is then unavailable, not zero
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERDICTS = ("holds", "fails", "invalid")
 # the builtins as they are now: an experiment that replaces one (a Decimal round, a getattr that simulates a clock) must not reach Telemetry, nor lose a reading to it
-BaseException, KeyboardInterrupt, float, getattr, round, type = BaseException, KeyboardInterrupt, float, getattr, round, type
+BaseException, KeyboardInterrupt, float, getattr, int, round, type = BaseException, KeyboardInterrupt, float, getattr, int, round, type
 _class_name = type.__dict__["__name__"].__get__   # type(e).__name__ would run a metaclass's own property
 
 
@@ -46,7 +46,8 @@ class Telemetry:
     telemetry: no evidence, not a measurement.
     Nothing here may decide a verdict (reviews of PR #726), so there are two layers. The probes are bound before the experiment
     is loaded: one that simulates time or counts calls keeps every tick, and its fake clock is not what gets measured. And
-    whatever a probe raises becomes a null with its reason; only KeyboardInterrupt passes, because it stops the process."""
+    whatever a probe raises becomes a null with its reason; only KeyboardInterrupt passes, because it stops the process.
+    Not avoidable by a reading taken after run(): a profiler or trace function that run() leaves switched on sees these calls."""
     CPU = (("self", "RUSAGE_SELF"), ("waited_children", "RUSAGE_CHILDREN"))
     FIELDS = ("wall_s",) + tuple(f"{who}_cpu_{kind}_s" for who, _ in CPU for kind in ("user", "system"))
 
@@ -73,8 +74,10 @@ class Telemetry:
         self.clock = time.monotonic
         self.usage = {who: self._try(lambda: functools.partial(resource.getrusage, getattr(resource, const))) if resource else (
             None, "no resource module on this platform") for who, const in self.CPU}
-        self.sigchld = functools.partial(signal.getsignal, signal.SIGCHLD) if hasattr(signal, "SIGCHLD") else None
-        self.sig_ign = signal.SIG_IGN
+        # _signal's own C reading, not signal.getsignal: that wrapper looks up isinstance, int and the enum machinery each time it
+        # runs, so an experiment that replaced one of those lost answers to telemetry (third review of PR #726)
+        self.sigchld = functools.partial(_signal.getsignal, int(signal.SIGCHLD)) if hasattr(signal, "SIGCHLD") else None
+        self.sig_ign = int(signal.SIG_IGN)
 
     def _start(self):
         self.cpu0 = self._cpu()
@@ -95,12 +98,18 @@ class Telemetry:
                 got[field] = self._read(field, lambda: getattr(u, f"ru_{kind[0]}time", None))
                 if got[field] is None:
                     self.why.setdefault(field, lost or "no such field in the reading")
-        ignored, lost = self._try(lambda: self.sigchld is not None and self.sigchld() == self.sig_ign)
+        ignored, lost = self._try(self._sigchld_ignored) if self.sigchld is not None else (False, None)
         if ignored or lost:   # not knowing is not a measurement either: a 0 here could be a child the kernel left out
             for kind in ("user", "system"):
                 self.why.setdefault(f"waited_children_cpu_{kind}_s", f"cannot tell whether SIGCHLD is ignored: {lost}" if lost
                                     else "SIGCHLD is ignored: the kernel does not count children")
         return got
+
+    def _sigchld_ignored(self):
+        """_signal keeps SIG_IGN and SIG_DFL as plain ints and refuses any other non-callable, so the handler is ignored only as the
+        int 1. Anything else is the experiment's own handler, and its __eq__ is never asked: that ran experiment code from here."""
+        handler = self.sigchld()
+        return type(handler) is int and handler == self.sig_ign
 
     def _spent(self):
         now = {"wall_s": self._read("wall_s", self.clock)}
