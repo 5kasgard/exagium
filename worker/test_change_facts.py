@@ -107,6 +107,9 @@ class FactLook(unittest.TestCase):
                      "def g():\n    try:\n        1 / 0\n    except Exception as S:\n        return S.args\n", "def g(v):\n    match v:\n        case {'k': 1, **S}:\n            return S.items()\n",
                      "def init():\n    global S\n    S = 3\n\n\ndef g():\n    return S.bit_length()\n", "try:\n    import shadow_sched as S\nexcept ImportError:\n    pass\nS.due_times(1, 2)\n"):
             self.assertEqual(self.look({"worker/x.py": "import pr_sync as S\n" + body})[0], [], body)
+        # another function's own S says nothing about this one (K27 run 44894368645, G1 run 44818029606)
+        other = "import pr_sync as S\n\n\ndef f():\n    return S.gone\n\n\ndef g(S):\n    return S.real\n\n\ndef h():\n    S = 1\n    return S.real\n"
+        self.assertEqual([re.findall(r"no '(\w+)'", x) for x in self.look({"worker/x.py": other})[0]], [["gone"]])
         inside = "import pr_sync as S\n\n\nclass A:\n    import shadow_sched as S\n\n    def f(self):\n        return S.%s\n"   # a method does not see its class's names
         self.assertEqual(self.look({"worker/x.py": inside % "WATCHED"})[0], [])
         self.assertIn("worker/pr_sync.py defines no 'due_times'", self.look({"worker/x.py": inside % "due_times"})[0][0])
@@ -118,6 +121,13 @@ class FactLook(unittest.TestCase):
                      "from unittest import mock\nwith mock.patch.object(S, 'plan', lambda: 1):\n    S.plan()\n", "S.plan = lambda: 1\nS.plan()\n"):
             self.assertEqual(self.look({"worker/x.py": "import pr_sync as S\n" + body})[0], [], body)
         self.assertIn("defines no 'newer'", self.look({"worker/x.py": "import pr_sync as S\ntry:\n    S.newer()\nexcept Exception:\n    pass\n"})[0][0])   # never works, and hides it
+
+    def test_what_only_a_test_creates_is_missing_without_it(self):
+        """K214 run 48639736434: the tests passed, because they put the function that queue_ops lacks into it."""
+        new = {"worker/x.py": "import pr_sync as S\n\n\ndef f():\n    return S.ladder(1)\n",
+               **self.add("worker/test_worker.py", "\n    def test_b(self):\n        import pr_sync, x\n        with unittest.mock.patch.object(x.S, 'ladder', lambda n: n, create=True):\n"
+                                                   "            self.assertEqual(x.f(), 1)\n            self.assertEqual(pr_sync.ladder(1), 1)\n")}
+        self.assertEqual([x.split(":")[0] for x in self.look(new)[0]], ["worker/x.py"])
 
     def test_a_module_with_more_than_one_definition(self):
         for lib in ("def f(a, b):\n    pass\n\n\ndef f(a):\n    pass\n", "def f(a, b):\n    pass\n\n\nf = lambda a: a\n", "import sys\nif sys.platform == 'x':\n    def f(a, b):\n        pass\nelse:\n    def f(a):\n        pass\n",
@@ -217,12 +227,14 @@ class FactLook(unittest.TestCase):
         body = "\n    def test_b(self):\n        import numpy\n        import %s\n"
         self.assertIn("`import aim_scores` finds nothing: no file of the repository has that name", self.look(self.add("worker/test_worker.py", body % "aim_scores"))[0][0])
         self.assertIn("`import runner.gone` finds nothing", self.look({"worker/x.py": "import runner.gone\n"})[0][0])
+        self.assertIn("`import band` finds nothing", self.look({"worker/x.py": "import band\nout = {}\nout['band'] = band.verdict()\nout.setdefault('band', 1)\n"})[0][0])   # K103: a key, not a stub
         tree = dict(TREE, **{".github/workflows/m.yml": "    run: pip install -q modal mini-swe-agent==2.1\n", "record/requirements-w.txt": "sigstore==4.5.1 --hash=x\n"})
         self.assertEqual(self.look({"worker/x.py": "import modal\nimport minisweagent.run\nimport sigstore\n"}, tree=tree)[0], [])   # modal.yml, 7443f8bdd
         self.assertEqual(self.look(self.add("worker/test_worker.py", body % "json"))[0], [])
         for soft in ("        try:\n            import lief\n        except ImportError:\n            lief = None\n", "        with self.assertRaises(ImportError):\n            import lief\n",
                      "        import importlib.util\n        if importlib.util.find_spec('lief'):\n            import lief\n", "        if sys.platform == 'win32':\n            import lief\n", "        self.skipTest('no lief here')\n        import lief\n",
-                     "        import types\n        sys.modules['lief'] = types.ModuleType('lief')\n        import lief\n",
+                     "        import types\n        sys.modules['lief'] = types.ModuleType('x')\n        import lief\n", "        with unittest.mock.patch.dict('sys.modules', {'lief': 1}):\n            pass\n        import lief\n",
+                     "        import types\n        for m in [types.ModuleType('lief')]:\n            sys.modules[m.__name__] = m\n        import lief\n",
                      "        d = os.getcwd()\n        open(os.path.join(d, 'lief.py'), 'w').close()\n        sys.path.insert(0, d)\n        import lief\n"):
             self.assertEqual(self.look(self.add("worker/test_worker.py", "\n    def test_b(self):\n" + soft))[0], [], soft)
 
@@ -240,7 +252,9 @@ class FactLook(unittest.TestCase):
         """K396 run 51130592591: one dirname too many; the tests passed because they never read the file."""
         src = "import os\n" + EXPERIMENT + "\n\ndef f():\n    here = os.path.dirname(os.path.abspath(__file__))\n    root = %s\n    return os.path.join(root, 'runner', 'x.json')\n"
         bad = self.look({"experiments/e.py": src % "os.path.dirname(os.path.dirname(here))"}, test="experiments/test_experiments.py")[0]
-        self.assertTrue(any("'../runner/x.json' seen from the repository's root, so outside it; runner/x.json is in it" in x for x in bad), bad)
+        self.assertTrue(any("'../runner/x.json' seen from the repository's root, so outside it; without the step out it is runner/x.json" in x for x in bad), bad)
+        gone = self.look({"experiments/e.py": (src % "os.path.dirname(os.path.dirname(here))").replace("x.json", "made-elsewhere.json")}, test="experiments/test_experiments.py")[0]
+        self.assertTrue(any("without the step out it is runner/made-elsewhere.json" in x for x in gone), gone)   # K396: the file is on another branch, its folder is here
         self.assertEqual(self.look({"experiments/e.py": src % "os.path.dirname(here)"}, test="experiments/test_experiments.py")[0], [])
         lib = "from pathlib import Path\nROOT = Path(__file__).resolve().parents[%d]\nX = ROOT / 'runner' / 'x.json'\n" + EXPERIMENT
         self.assertTrue(self.look({"experiments/e.py": lib % 2}, test="experiments/test_experiments.py")[0])
@@ -259,6 +273,8 @@ class FactLook(unittest.TestCase):
         self.assertEqual(p, [])
         self.assertIn("runner/proposals/judge.py:1 def front(rs)", f)
         self.assertIn("the item names runner/proposals/judge.py, whose functions are: front(rs)", f)
+        many = dict(TREE, **{"worker/many.py": "".join(f"def {k}():\n    pass\n\n\n" for k in "zyxabc") + "for i in ():\n    pass\n"})
+        self.assertIn("whose functions are: z(), y(), x(), a(), b(), c()", self.look({"worker/x.py": "Q = 1\n"}, tree=many, item={"next": "Use worker/many.py."})[1][0])   # in the file's order, always
         self.assertIn("importing router/analysis/variance.py runs it as a script: it reads sys.argv at line 2", f)
         self.assertEqual(re.findall(r"key '(\w+)'", text), ["_front"])   # beats_bar and cost_usd are in the repository, asked_for in the item, made_here in the change
         self.assertIn("judge -> runner/proposals/judge.py", text)

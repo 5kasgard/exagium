@@ -212,9 +212,9 @@ class Repo:
             ts = tables(self.text(p))
             times = collections.Counter(k for n in in_scope(tree) for k in given(n))
             late = {s.get_name() for t in ts[1:] for s in t.get_symbols() if binds(s) and s.is_declared_global()}
-            self._exports[p] = dict.fromkeys(module_names(ts), None)
-            self._exports[p].update({k: n for n in tree.body for m in [n, *in_scope(n)] for k in given(m) if times[k] == 1 and k not in late
-                                     and isinstance(n, FUNCS[:2] + (ast.ClassDef, ast.Assign, ast.AnnAssign, ast.Import, ast.ImportFrom))})
+            out = {k: n for n in tree.body for m in [n, *in_scope(n)] for k in given(m) if times[k] == 1 and k not in late
+                   and isinstance(n, FUNCS[:2] + (ast.ClassDef, ast.Assign, ast.AnnAssign, ast.Import, ast.ImportFrom))}
+            self._exports[p] = {**out, **{k: None for k in sorted(module_names(ts)) if k not in out}}   # in the file's order
         return self._exports[p]
 
     def where(self, p, name):
@@ -271,13 +271,12 @@ def expected(tree, errors):
 
 def uses(tree, path, repo):
     """[(module file, name, line, call or None)] for every name of another repo module that this file certainly reads. Scope by
-    scope: the test files import different modules under one alias in different tests. An alias that anything but an import
-    binds, in any scope of the file, is left alone."""
+    scope: the test files import different modules under one alias in different tests. Where anything but one import binds the
+    alias, it is left alone, there and in the functions inside; a name declared global or nonlocal, everywhere."""
     if made_at_run_time(tree):
         return []
     out, soft = [], expected(tree, "AttributeError|TypeError|ImportError")
-    loose = {k for n in ast.walk(tree) if not isinstance(n, (ast.Import, ast.ImportFrom))
-             for k in given(n) + ([n.arg] if isinstance(n, ast.arg) else n.names if isinstance(n, ast.Global) else [])}
+    loose = {k for n in ast.walk(tree) if isinstance(n, (ast.Global, ast.Nonlocal)) for k in n.names}
 
     def scope(node, outer):
         nodes, here = list(in_scope(node)), collections.defaultdict(set)   # here: {alias: {module file, or (module file, name), or None}}
@@ -292,6 +291,9 @@ def uses(tree, path, repo):
                     if not sub and p and id(n) not in soft:
                         out.append((p, a.name, n.lineno, None))
                     here[a.asname or a.name].add(sub or (p and (p, a.name)))
+            elif not isinstance(n, ast.alias):
+                for k in given(n) + ([n.arg] if isinstance(n, ast.arg) else []):
+                    here[k].add(None)
         seen = {**outer, **{k: next(iter(v)) if len(v) == 1 else None for k, v in here.items()}}
         get = lambda x: seen.get(x.id) if isinstance(x, ast.Name) and x.id not in loose else None
         for n in nodes:
@@ -385,14 +387,15 @@ def fixed_names(tree, path):
 
 def outside(tree, path, repo):
     """[(line, path, what was meant)] for expressions built on __file__ that leave the repository, though without the steps out
-    they name something in it: one dirname too many. Other paths out of it may be meant."""
+    they name something in it, or in a folder of it: one dirname too many. Other paths out of it may be meant."""
     env, out = fixed_names(tree, path), []
     for n in ast.walk(tree):
         if isinstance(n, (ast.Call, ast.BinOp, ast.Attribute, ast.Subscript)):
             p = fold(n, path, env)
             if p and p.startswith("../") and any(isinstance(x, ast.Name) and (x.id == "__file__" or x.id in env) for x in ast.walk(n)):
                 inside = re.sub(r"^(\.\./)+", "", p)
-                out += [(n.lineno, p, inside)] if inside != ".." and (repo.exists(inside) or repo.isdir(inside)) else []
+                folder = posixpath.dirname(inside)
+                out += [(n.lineno, p, inside)] if inside != ".." and (repo.exists(inside) or repo.isdir(inside) or folder and repo.isdir(folder)) else []
     return out
 
 
@@ -400,6 +403,9 @@ RUN_ONE, CONTRACT_TEST = "experiments/run_one.py", "experiments/test_experiments
 CONTRACT = ("PLAN", "run", "rule")   # what run_one.load() asks of an experiment
 LOADERS = {"exec", "eval", "__import__", "importlib", "runpy", "site", "pkgutil", "imp"}
 LOADING = {"modules", "chdir", "meta_path", "path_hooks", "addsitedir", "exec_module", "run_path", "run_module", "import_module", "load_module"}
+
+
+MAKERS = {"ModuleType", "SimpleNamespace", "spec_from_file_location", "spec_from_loader", "SourceFileLoader", "import_module", "__import__", "find_spec", "importorskip"}
 
 
 class Loading:
@@ -573,17 +579,32 @@ def loads(repo, was, changed, test, known):
     return problems, good
 
 
-def nowhere_to_find(repo, tree, known, texts):
+def modules_made(tree):
+    """Names of modules that a file makes or looks for while it runs: a stub in sys.modules, a file it writes, a loader's argument."""
+    out = set()
+    for n in ast.walk(tree):
+        text = lambda: {c.value for c in ast.walk(n) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.endswith(".py"):
+            out.add(posixpath.basename(n.value)[:-3])
+        elif isinstance(n, ast.Call) and (n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")) in MAKERS:
+            out |= {w.split(".")[0] for w in text()}
+        elif isinstance(n, (ast.Assign, ast.Call)) and any(isinstance(x, ast.Attribute) and x.attr == "modules" or isinstance(x, ast.Constant) and x.value == "sys.modules"
+                                                           for x in ast.walk(n)):
+            out |= {w.split(".")[0] for w in text()}
+    return out
+
+
+def nowhere_to_find(repo, tree, known, made):
     """{module: line} for the imports in this file of a module that nobody has: no file of the repository, not in the standard
     library, not installed, imported by no other file. Left out: an import under an `if` or `try`, in a test that may skip or
-    expects the error, and a name that the change also holds as text (a stub in sys.modules, a file written by a test)."""
+    expects the error, and a module that the change itself makes (modules_made)."""
     out, stack = {}, [(tree, False)]
     while stack:
         n, soft = stack.pop()
         if isinstance(n, (ast.Import, ast.ImportFrom)) and not soft and not getattr(n, "level", 0):
             for mod in [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module]:
                 first = mod.split(".")[0]
-                if first not in STDLIB and first not in texts and not repo.called(mod.replace(".", "/")) and not repo.foreign(first, known) \
+                if first not in STDLIB and first not in made and not repo.called(mod.replace(".", "/")) and not repo.foreign(first, known) \
                         and not (repo.has(first) and installed(first)):
                     out.setdefault(mod, n.lineno)
         soft = soft or isinstance(n, (ast.If, ast.Try, getattr(ast, "TryStar", ast.Try))) \
@@ -655,13 +676,14 @@ def look(repo_dir, files, new, item=None):
     problems, facts, used, scripts, reads, writes = [], [], {}, {}, {}, set()
     changed = [p for p, src in sorted(new.items()) if p.endswith(".py") and src != files.get(p, "") and repo.tree(p) is not None]
     test, known = (item.get("code") or {}).get("test"), packages(repo_dir) if changed else set()
-    trees = [repo.tree(p) for p in changed] + [t for t in [repo.tree(test) if test and test not in changed else None] if t]
-    asked_for, patched = (set().union(*x) for x in zip(*([set_at_run_time(t) for t in trees] or [(set(), set())])))
-    words = {n.value for t in trees for n in ast.walk(t) if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 200}
-    texts = {w.split(".")[0] for w in words} | {posixpath.basename(w)[:-3] for w in words if w.endswith(".py")}
+    trees = [repo.tree(p) for p in dict.fromkeys(changed + [test] * bool(test)) if repo.tree(p) is not None]
+    made = set().union(*map(modules_made, trees))
+    set_by = {p: set_at_run_time(repo.tree(p)) for p in dict.fromkeys(changed + [test] * bool(test))}
     for path in changed:
         before, src, tree = files.get(path, ""), new[path], repo.tree(path)
-        lines = added_lines(before, src)
+        lines, is_test = added_lines(before, src), posixpath.basename(path).startswith("test_")
+        # what only a test sets or creates is missing when the code runs without it (K214: `mock.patch.object(Q, "gpu_qualifies", create=True)`)
+        asked_for, patched = (set().union(*(v[i] for p, v in set_by.items() if is_test or not posixpath.basename(p).startswith("test_"))) for i in (0, 1))
         old = unbound(before)
         problems += [f"{path}: name '{k}' is used at line {ln}, but only another function imports or defines it"
                      for k, ln in sorted(unbound(src).items(), key=lambda x: x[1]) if k not in old]
@@ -685,12 +707,11 @@ def look(repo_dir, files, new, item=None):
                 t = repo.tree(mod)
                 scripts[mod] = script_lines(t) if t else []
         problems += [f"{path}:{ln}: `import {mod}` finds nothing: no file of the repository has that name, it is not in the standard library, and no other file imports it"
-                     for mod, ln in nowhere_to_find(repo, tree, known, texts).items()]
+                     for mod, ln in nowhere_to_find(repo, tree, known, made).items()]
         if "__file__" in src:
-            problems += [f"{path}:{ln}: this path is {p!r} seen from the repository's root, so outside it; {inside} is in it"
+            problems += [f"{path}:{ln}: this path is {p!r} seen from the repository's root, so outside it; without the step out it is {inside}"
                          for ln, p, inside in outside(tree, path, repo) if ln in lines]
         r, w = keys(tree, lines)
-        is_test = posixpath.basename(path).startswith("test_")
         reads.update({} if is_test else {k: (path, ln) for k, ln in r.items()})
         writes |= set() if is_test else w
     if changed:
