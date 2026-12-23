@@ -1,0 +1,15 @@
+FAILED: prop-51256780658-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 202, in <module>
+    main()
+  File "/w/train.py", line 169, in main
+    params, acc = train_one(X_tr_n, y_tr, X_val_n, y_val, cfg, rng)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 120, in train_one
+    grad_x, grad_W, grad_b = conv1d_backward(x, grad_h, W, K)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 78, in conv1d_backward
+    grad_x[:, i] += grad_out[:, i, f] @ W[f]
+                    ~~~~~~~~~~~~~~~~~~^~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 3 is different from 64)
+

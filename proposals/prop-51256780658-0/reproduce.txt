@@ -1,0 +1,12 @@
+FAILED: prop-51256780658-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 158, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    logits, conv_out, pooled = forward(Xb, embed)
+                               ^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 48, in forward
+    Xf = embed[Xb.ravel()].reshape(n, d, EMBED_DIM)   # (n, d, 1)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 4096 into shape (4000,64,1)
+
