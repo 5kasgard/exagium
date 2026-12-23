@@ -71949,7 +71949,7 @@
    "id": "K435",
    "title": "Pre-register the current-code jail attack as a stub experiment",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -71980,7 +71980,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T22:31:12Z",
+     "worker": "generator-run51453372590",
+     "result": "decision model p=0.929; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
