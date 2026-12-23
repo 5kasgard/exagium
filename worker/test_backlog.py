@@ -327,8 +327,7 @@ class Drain(unittest.TestCase):
         """2026-12-22: 7 such runs had waited 3 to 12 days and kept five goals from being cut again."""
         R = self.run_item
         items = [self.GOAL, R("CHG"), R("SAME"), R("GONE"), R("UNK"), R("TOP", split_from=None), R("MAN", who="claude-shift"),
-                 R("NOTED", more=()), R("HELD"), R("USER", st="in progress", blocked_by=["HELD"]), R("PAIR"), R("NEXT", st="open", blocked_by=["PAIR"]),
-                 R("RULED", next="owner: leave it")]
+                 R("NOTED", more=()), R("HELD"), R("USER", st="in progress", blocked_by=["HELD"]), R("PAIR"), R("NEXT", st="open", blocked_by=["PAIR"])]
         items[7]["runs"].append({"at": "2026-12-20T00:00:00Z", "worker": "claude-chat", "outcome": "note", "result": "see P1"})   # a note moves nothing
         moves = self.moves(items, lambda i: {"CHG": "changed", "UNK": None, "GONE": "missing"}.get(i["id"], "same"))
         self.assertEqual(set(moves), {"CHG", "SAME", "GONE", "NOTED", "PAIR", "NEXT"})
@@ -453,7 +452,6 @@ class Drain(unittest.TestCase):
                  "a person wrote to it": (lambda q: at(q, "K1")["runs"].append({"at": "2026-12-20T00:00:00Z", "worker": "owner", "outcome": "decide_open", "result": "mine"}), ["escalated", "done", "done"]),
                  "the owner keeps it": (lambda q: at(q, "K9").update(parked_reason="owner: keep"), ["done", "parked", "open"]),
                  "it got a wake date": (lambda q: at(q, "K9").update(wake=[{"after": "2027-06-01"}]), ["done", "parked", "open"]),
-                 "the owner ruled on the run": (lambda q: at(q, "K1").update(next="owner: leave it"), ["escalated", "done", "done"]),
                  "its goal was closed": (lambda q: at(q, "P1").update(status="done"), ["escalated", "parked", "done"]),   # their reasons name the goal's state; W9 can start neither way
                  "an item was filed elsewhere": (lambda q: q["items"].append(it("N1", "open")), ["done", "done", "done"])}
         for name, (change, want) in cases.items():

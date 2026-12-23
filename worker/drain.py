@@ -209,7 +209,7 @@ def plan_runs(q, state, now):
     groups = []
     for i in q["items"]:
         dead, stuck = no_verdict(i), never_starts(i, by, now)
-        if not dead and not stuck or _owner_ruled(i):   # what the owner wrote on a run stands, as on a parked item
+        if not dead and not stuck:
             continue
         last, name = _events(i)[-1], i["experiment"]["name"]
         why, frm = str(last.get("result") or "").strip(), i["status"]
