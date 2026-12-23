@@ -45,3 +45,10 @@
 ## Added 2026-12-24, 20:20Z
 - #696 is now e0c33e962: #739 (its `pr_sync` part, split out by another chat, plus a retry limit this branch lacked) and main are merged in. The two squash-merge in either order. All eleven open branches together (#585, #734, #739, #698, #696, #695, #718, #715, #735, #700, #738) give one tree in two opposite orders on main 90640844a (d5e4c7606), and the unit steps pass on it.
 - The owner does not want to merge by hand. Another Claude chat has put a rule for merges by agents to GPT (Forge Mail 221); the merge order above holds whoever merges.
+
+## Added 2026-12-24, 21:10Z
+- All eight PRs of this handoff are on main, merged 20:38 to 20:45Z by another Claude chat on the owner's approval there. The unit check is green at every one of those merges.
+- **P5f ran once** (51434632742, the plan's one dispatch): rule 1 holds for 5 of 5, rule 2 advances 5 of 5, rule 3's excess is 0.0040 (error about 0.0045). #740's search, which calls no model while it runs, is still ahead on this task. Result page in PR #741 (no owner-only path, unit green); item P5f is in review and closes when it is merged.
+- Open question for the next plan: keep the one look at anomaly's sealed split for the best program of the task, however it was found, with a textbook detector beside it. Nothing has been run for it.
+- First worker run on the new main (51435780657): the drain restarted the stuck experiments. packaging_count holds (mapping_no_guard, which opens Q96), aim_kinds holds, redo_arms is invalid for its missing queue.json. The others follow in the next runs.
+- GPT reviewed #739 at 20:43Z and asked for changes in pr_sync.py; #696 took the same file to main 90 seconds later. The fix is #739 at 41bc6c8ac, waiting for GPT. Measured at 20:47Z with main's file on the live queue: nine moves, all right; no late PR record among 319, no PR in review closed by the bot. So nothing was paused.
