@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+import band_ns_per_ir  # noqa: E402
 
 
 class Contract(unittest.TestCase):
@@ -16,6 +17,26 @@ class Contract(unittest.TestCase):
                 continue
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
+
+    def test_band_ns_per_ir_contract(self):
+        # PLAN is a non-empty string
+        self.assertIsInstance(band_ns_per_ir.PLAN, str)
+        self.assertTrue(band_ns_per_ir.PLAN.strip())
+
+        # run() returns a dict with the expected keys when given no recorded results (empty honest list)
+        result = band_ns_per_ir.run()
+        self.assertIsInstance(result, dict)
+        self.assertIn("calibration", result)
+        self.assertIn("honest", result)
+        self.assertIn("ctl_cnt", result)
+        self.assertIsInstance(result["honest"], list)
+        self.assertEqual(len(result["honest"]), 0)
+
+        # rule() returns a dict with a verdict key
+        verdict = band_ns_per_ir.rule(result)
+        self.assertIsInstance(verdict, dict)
+        self.assertIn("verdict", verdict)
+
 
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
