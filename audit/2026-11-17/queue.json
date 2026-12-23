@@ -69507,7 +69507,7 @@
    "id": "K410",
    "title": "Fixed adoption rule for the tier re-ask test (K408), as an experiment that reports invalid until 40 labelled decisions exist",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -69578,6 +69578,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/722",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51218054019",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51218054019",
+     "at": "2026-12-23T01:33:10Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -69586,10 +69603,7 @@
     "analysis": 0.718
    },
    "work_types_key": "8bd87890aee53035",
-   "work_types_at": "2026-12-23T01:04:18Z",
-   "claimed_by": "worker-51218054019",
-   "claimed_at": "2026-12-23T01:25:17Z",
-   "lease_until": "2026-12-23T03:25:17Z"
+   "work_types_at": "2026-12-23T01:04:18Z"
   },
   {
    "id": "K411",
