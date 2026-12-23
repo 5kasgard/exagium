@@ -69412,6 +69412,39 @@
    ],
    "next": "27 of 244 failed attempts from 12 to 22 December were refused at the 80-line limit after their one repair; 10 of them ended at 81 to 90 lines. 6 of 77 first drafts over the limit landed, 18 of 120 clean ones. The limit itself has a source and stays. With the texts of 20 such drafts: count what they spend the lines on (blank lines, tests, the change itself). Then the rule, before any change: if at least half would fit without blank and comment lines, a second repair that names them; otherwise the splitter gets the draft and cuts the item.",
    "parked_reason": "deferred-until: 20 refused drafts with their text (draft.json refused_edits, from PR #718 on)"
+  },
+  {
+   "id": "R183",
+   "title": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals,",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K408",
+   "generated_at": "2026-12-23T00:56:27Z",
+   "research": {
+    "question": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals, compared with a single request?",
+    "queries": [
+     "LLM self-consistency majority vote repeated prompts false negatives",
+     "large language model code review pull request false refusal repeat",
+     "repeating identical LLM prompts changes verdict consistency",
+     "self-consistency multiple samples large language model evaluation",
+     "LLM refusal reversal on repeated identical code review prompts"
+    ]
+   },
+   "touches": [
+    "research/cards/R183.md"
+   ],
+   "refs": [
+    "queue K408",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K408. Why: It establishes whether repeated agreement can salvage wrongly refused PRs without wrongly accepting bad ones, which is exactly the two-of-three rule being tested.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
