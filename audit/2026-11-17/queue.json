@@ -70518,7 +70518,7 @@
    "id": "K417",
    "title": "Findings-vs-infrastructure indicator: pure classifier of weekly commits",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P10",
    "generated_at": "2026-12-23T17:42:05Z",
@@ -70547,7 +70547,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B8"
+   "batch": "B8",
+   "runs": [
+    {
+     "at": "2026-12-23T17:42:07Z",
+     "worker": "generator-run51397019658",
+     "result": "decision model p=0.069; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K418",
