@@ -29,8 +29,13 @@ Tables
                                                 proposer rolling-1000 and worker loop health indicators
   edges(src, rel, dst, source, recorded_at)     all typed triples: every `edge` row plus ledger, card, author, and actor links
                                                 (part evaluates task, verdict grades plan, card informs item, actor fills slot ...)
-Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never scored),
-evaluated (has a measure, experiment verdict, actor measurement, or for author nodes has a contribution link). Grow and prune rules come later, from measured spread (forge-library doc).
+Status is derived, never set by hand: seeded (outside source only), stubbed (exists, never tested, or its record is
+unreadable), evaluated (has a measure, experiment verdict, actor measurement, below-floor scores in outcome or
+ineligible_item, or for author nodes has a contribution link), failed (a proposal judged not valid without any score).
+outcome(part, task, result, reason, mean, se, ir_per_item, file, eligible, objective)
+                                                every proposal: valid, not valid, not scored, no reply or unreadable
+ineligible_item(run, part, task, split, idx, score)
+                                                per-item scores of proposals not eligible under outcome.objective Grow and prune rules come later, from measured spread (forge-library doc).
 """
 import argparse
 import base64
@@ -39,6 +44,7 @@ import datetime as dt
 import glob
 import importlib.util
 import json
+import math
 import os
 import re
 import sqlite3
@@ -64,6 +70,9 @@ create table measure(run text, part text, task text, split text, n int, mean rea
                      ir_per_item real, ns_per_item real, lane text, file text);
 create table item(run text, part text, task text, split text, idx int, score real);
 create table skipped(path text, reason text);
+create table outcome(part text primary key, task text, result text, reason text, mean real, se real, ir_per_item real, file text,
+                     eligible int, objective text);
+create table ineligible_item(run text, part text, task text, split text, idx int, score real);
 create table ledger_entries(seq int primary key, kind text, written_at text, by text, plan_seq int, outcome text,
                             verdict_due text, claim text, file text);
 create table forecasts(plan_seq int, text text, value real, predicted_outcome int, verdict_seq int,
@@ -162,36 +171,197 @@ def ingest_results(db, repo):
                             for i, it in enumerate(c.get("items") or [])))
 
 
+CRASH = re.compile(r"^((?:\w+\.)*\w*(?:Error|Exception))\b", re.M)
+
+
+def proposal_outcome(r, log=""):
+    """(result, reason) of one proposal record: "valid", "not valid", "not scored" or "no reply". A proposal that failed is a
+    result, with a reason, not a gap in the store. r is judge.load_result's reading; log is its reproduce.txt."""
+    if r.get("extract") == "not scored":
+        why = str(r.get("not_scored_why") or "the scoring job failed")
+        return ("no reply" if why.startswith("no model reply") else "not scored"), why[:160]
+    if r.get("valid"):
+        return "valid", None
+    if r.get("extracted") is False:
+        return "not valid", str(r.get("extract"))[:160]
+    if r.get("mean") is not None:
+        return "not valid", "ran, but not above the floor by 3 standard errors"
+    first = next((x for x in [str(r.get("failed_why") or ""), *log.splitlines()] if x.startswith("FAILED: ")), "")
+    m = re.match(r"FAILED: \S+(?: on \w+)?: ([^\n]*)", first)
+    what = m.group(1).strip(" :") if m else str(r.get("judge_error") or
+                                                ("did not reproduce" if r.get("reproduced") is False else "no reason recorded"))
+    errs = CRASH.findall(log) if what.startswith("train.py exited") else []
+    return "not valid", (f"train.py crashed: {errs[-1]}" if errs else what)[:160]
+
+
+# What decides eligibility today (runner/proposals/judge.py one(): valid = mean over the floor by 3 standard errors > 0). An
+# ineligible proposal keeps its measurements: under another objective, task or constraint it may be the part that helps
+# (owner, 2026-12-23), so eligibility is a column, not a deletion.
+OBJECTIVE = "dev mean above the majority floor by 3 standard errors (runner/proposals/judge.py)"
+
+
+def _load_judge():
+    """runner/proposals/judge.py, which decides what a proposal record means. Fails closed: without it an unanswered call
+    would be read as a failed idea (2,708 of them on 2026-12-22), so the build stops instead of guessing."""
+    full = os.path.join(CODE_ROOT, "runner", "proposals", "judge.py")
+    try:
+        spec = importlib.util.spec_from_file_location("_store_judge", full)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as exc:
+        raise RuntimeError(f"cannot load {full} to classify proposals; refusing to build: {exc!r}") from exc
+    missing = [a for a in ("unanswered", "with_reply", "fronts", "rolling_verdict") if not callable(getattr(mod, a, None))]
+    if missing:
+        raise RuntimeError(f"{full} lacks {', '.join(missing)}; refusing to classify proposals without them")
+    return mod
+
+
+def read_record(body):
+    """(record, None) for a result.json that is a non-empty JSON object, else (None, why not). Unreadable evidence is not
+    a failed proposal (2026-12-23 review of #697: a corrupt file used to come out as "not valid")."""
+    try:
+        r = json.loads(body)
+    except ValueError:
+        return None, "result.json is not valid JSON"
+    if not isinstance(r, dict) or not r:
+        return None, "result.json is not a JSON object with fields"
+    if not isinstance(r.get("valid"), bool) or ("extracted" in r and not isinstance(r["extracted"], bool)):
+        return None, "result.json lacks a true/false valid or extracted"   # judge.board() would stop on it too
+    if r.get("task") is not None and not isinstance(r["task"], str):
+        return None, "result.json has a task that is not text"
+    for k in NUMBERS:
+        if r.get(k) is not None and not _number(r[k]):
+            return None, f"result.json has a {k} that is not a finite number"
+    if r["valid"] and not (r.get("task") and _number(r.get("mean")) and _number(r.get("se"))):
+        return None, "result.json says valid but lacks its task, mean or se"   # a measure row and judge.fronts() need all three
+    return r, None
+
+
+NUMBERS = ("mean", "se", "ir_per_item", "ir_per_item_with_startup", "ns_per_item")
+
+
+def _number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def read_peritem(p, task):
+    """(scores, None) from a proposal's peritem.json for its dev split of task, or (None, why not). A damaged or
+    inconsistent file, or one that names another task or split, is not read as scores (2026-12-23 review of ace311c: it
+    crashed the build, or was stored under the record's task and dev split whatever it said)."""
+    if p is None:
+        return None, None
+    if not isinstance(p, dict) or not p:
+        return None, "damaged per-item scores"
+    if not p.get("task") or not p.get("split"):   # every real file names both (1,734 on 2026-12-22)
+        return None, "per-item scores without their task or split"
+    if (task and p["task"] != task) or p["split"] != "dev":
+        return None, "per-item scores for another task or split"
+    n = p.get("n")
+    try:
+        if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+            raise ValueError("n")
+        if "score_bits" in p:
+            bits = base64.b64decode(p["score_bits"], validate=True)
+            if len(bits) != (n + 7) // 8:
+                raise ValueError("score_bits length")
+            scores = [(bits[i // 8] >> (i % 8)) & 1 for i in range(n)]
+        else:
+            scores = p.get("scores")
+            if not isinstance(scores, list) or len(scores) != n or not all(_number(x) for x in scores):
+                raise ValueError("scores")
+    except (ValueError, TypeError):   # binascii.Error is a ValueError
+        return None, "damaged per-item scores"
+    return scores, None
+
+
 def ingest_proposals(db, repo, ref):
     try:
         names = git(repo, "ls-tree", "-r", "--name-only", ref, "proposals/").decode().split()
     except subprocess.CalledProcessError:
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
+    have = set(names)
     results = [n for n in names if n.endswith("/result.json")]
-    blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, results)) if results else b""
+    if not results:
+        return
+    judge = _load_judge()
+    blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, results))
     per = [n for n in names if n.endswith("/peritem.json")]   # K125: kept by propose.yml from 2026-12-02 on
     per_blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, per)) if per else b""
-    peritem = {path.split("/")[1]: r for path, r in zip(per, split_batch(per_blobs))}
+    peritem = {}
+    for path, body in zip(per, split_raw(per_blobs)):
+        try:
+            pj = json.loads(body)
+        except ValueError:
+            pj = {}
+        peritem[path.split("/")[1]] = pj if pj is not None else {}   # damaged: read_peritem says so, not "no per-item scores"
+    recs, unreadable = {}, {}
+    for path, body in zip(results, split_raw(blobs)):
+        r, why = read_record(body)
+        if r is None:
+            unreadable[path.split("/")[1]] = why
+        else:
+            recs[path.split("/")[1]] = r
+
+    def beside(f, want):   # {proposal: the text of its file f} for the records that need it
+        paths = [f"proposals/{n}/{f}" for n in want if f"proposals/{n}/{f}" in have]
+        raw = git(repo, "cat-file", "--batch", data=input_lines(ref, paths)) if paths else b""
+        return {p.split("/")[1]: t.decode("utf-8", "replace") for p, t in zip(paths, split_raw(raw))}
+
+    # a record made before 2026-12-22 says "missing block(s)" where the provider gave no answer: judge.py decides, the same
+    # way for the store as for the leaderboard
+    need = [n for n, r in recs.items() if judge.unanswered(r)]
+    replies = beside("reply.md", need)
+    for n in need:
+        recs[n] = judge.with_reply(recs[n], replies.get(n))
+    logs = beside("reproduce.txt", [n for n, r in recs.items() if r.get("extracted") and not r.get("valid") and r.get("mean") is None])
     scored_rs = []
-    for path, r in zip(results, split_batch(blobs)):
-        name = path.split("/")[1]
-        node(db, "part:" + name, "part", kind_of(name), LANE, ref + ":" + path)
-        if r.get("extract") == "not scored":  # LEADERBOARD.md: scoring job failed, pending a rescore, not counted
-            db.execute("insert into skipped values (?,?)", (ref + ":" + path, "proposal not scored")); continue
+    for res in results:
+        name = res.split("/")[1]
+        path = f"{ref}:{res}"
+        if name in unreadable:   # the evidence is damaged: neither a valid nor a failed proposal, and counted as debt
+            db.execute("insert into outcome values (?,?,?,?,?,?,?,?,?,?)",
+                       ("part:" + name, None, "unreadable", unreadable[name], None, None, None, path, None, None))
+            node(db, "part:" + name, "part", kind_of(name), LANE, path)
+            db.execute("insert into skipped values (?,?)", (path, "unreadable result.json")); continue
+        r = recs[name]
+        result, reason = proposal_outcome(r, logs.get(name, ""))
+        eligible = {"valid": 1, "not valid": 0}.get(result)
+        task = "task:" + r["task"] if r.get("task") else None
+        # with its scores where it has any: a proposal measured below the floor is no part to compose with under today's
+        # objective (so no measure or item row), but its numbers are kept, marked ineligible
+        db.execute("insert into outcome values (?,?,?,?,?,?,?,?,?,?)",
+                   ("part:" + name, task, result, reason, r.get("mean"), r.get("se"), r.get("ir_per_item"), path,
+                    eligible, OBJECTIVE if eligible is not None else None))
+        if result == "no reply":   # nobody proposed anything: neither a part nor a result
+            continue
+        node(db, "part:" + name, "part", kind_of(name), LANE, path)
+        if result == "not scored":  # LEADERBOARD.md: scoring job failed, pending a rescore, not counted
+            db.execute("insert into skipped values (?,?)", (path, "proposal not scored")); continue
         scored_rs.append({**r, "name": r.get("name") or name})
-        if not r.get("valid"):
-            db.execute("insert into skipped values (?,?)", (ref + ":" + path, "proposal not valid")); continue
+        items, bad = read_peritem(peritem.get(name), r.get("task"))
+        if bad:   # present but not usable as this proposal's dev scores: debt with its reason, never guessed at
+            db.execute("insert into skipped values (?,?)", (f"{ref}:proposals/{name}/peritem.json", bad))
+        if result != "valid":
+            if items:   # kept apart from item, which wins() and the other queries read
+                pt = peritem[name].get("task")
+                it = task or ("task:" + pt if isinstance(pt, str) and pt else None)   # an old record without its task
+                db.executemany("insert into ineligible_item values (?,?,?,?,?,?)",
+                               ((name, "part:" + name, it, "dev", i, sc) for i, sc in enumerate(items)))
+            elif r.get("mean") is not None and not bad:   # measured, but from before K125: its per-item scores are debt too
+                db.execute("insert into skipped values (?,?)", (path, "no per-item scores (below the floor)"))
+            continue
         db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
                    (name, "part:" + name, "task:" + r["task"], "dev", None, r["mean"], r.get("se"),
-                    r.get("ir_per_item"), r.get("ns_per_item"), LANE, ref + ":" + path))
-        items = unpack_peritem(peritem.get(name))
+                    r.get("ir_per_item"), r.get("ns_per_item"), LANE, path))
         if not items:   # scored before K125 kept per-item outputs: counted as debt, not invented
-            db.execute("insert into skipped values (?,?)", (ref + ":" + path, "no per-item scores")); continue
+            if not bad:
+                db.execute("insert into skipped values (?,?)", (path, "no per-item scores"))
+            continue
         # the run is the proposal's own scoring run; every proposal of a task is scored on the same dev split, so
         # proposals compare item by item with each other (baselines come from the runner results' own runs)
         db.executemany("insert into item values (?,?,?,?,?,?)",
                        ((name, "part:" + name, "task:" + r["task"], "dev", i, sc) for i, sc in enumerate(items)))
-    _ingest_proposer_loop(db, ref, scored_rs)
+    _ingest_proposer_loop(db, ref, scored_rs, judge)
 
 
 def unpack_peritem(p):
@@ -231,17 +401,23 @@ def input_lines(ref, paths):
     return "".join(f"{ref}:{p}\n" for p in paths)
 
 
-def split_batch(raw):
+def split_raw(raw):
+    """The bodies of a `git cat-file --batch` reply, in order."""
     i = 0
     while i < len(raw):
         nl = raw.index(b"\n", i)
         size = int(raw[i:nl].split()[2])
-        body = raw[nl + 1:nl + 1 + size]
+        yield raw[nl + 1:nl + 1 + size]
         i = nl + 1 + size + 1
+
+
+def split_batch(raw):
+    for body in split_raw(raw):
         try:
             yield json.loads(body)
         except ValueError:
             yield {}
+
 
 KINDS = ("plan", "verdict", "orphan")
 FORECAST = re.compile(r"forecasts?\b[^;]*?\bm near (\d+(?:\.\d+)?)(?:[^;]{0,80}?outcome (\d+))?")
@@ -598,19 +774,13 @@ def _load_worker_spine_mods():
         return None, None
 
 
-def _ingest_proposer_loop(db, ref, scored_rs):
+def _ingest_proposer_loop(db, ref, scored_rs, judge):
+    """The proposer's rolling verdict, by judge.py itself (the module ingest_proposals loaded, fail-closed): one rule, no
+    second, simpler one in the store (2026-12-23 review of #697)."""
     if not scored_rs:
         return
-    judge = _load_code_module(os.path.join("runner", "proposals", "judge.py"), "_store_judge")
-    if judge is not None:
-        front_set = judge.fronts(scored_rs)[0]
-        rv = judge.rolling_verdict(scored_rs, front_set)
-    else:
-        tail = sorted(scored_rs, key=lambda r: str(r.get("name") or ""))[-1000:]
-        hits = sum(1 for r in tail if r.get("beats_bar") or r.get("valid"))
-        verdict = "SWITCH" if len(scored_rs) >= 1000 and hits == 0 else "KEEP"
-        rv = {"window": 1000, "total": len(scored_rs), "evaluated": len(tail),
-              "front_hits": hits, "verdict": verdict}
+    front_set = judge.fronts(scored_rs)[0]
+    rv = judge.rolling_verdict(scored_rs, front_set)
     src = f"{ref}:LEADERBOARD.md"
     node(db, "loop:proposer", "loop", "proposer", None, src)
     db.execute("insert or replace into loop_health values (?,?,?,?,?,?,?)",
@@ -767,6 +937,14 @@ def derive_status(db):
                " or (axis='experiment' and id in (select 'exp:' || name from experiments))"
                " or (axis='actor' and id in (select actor from actor_measure))"
                " or (axis='loop' and id in (select loop from loop_health))")
+    # a proposal that ran and was measured below the floor is evaluated (its scores are in outcome or ineligible_item); one
+    # judged not valid without a score (crashed, did not reproduce, no program in the reply) failed: both were tested,
+    # neither is a stub
+    db.execute("update node set status='evaluated' where status is null and axis='part' and"
+               " (id in (select part from outcome where result='not valid' and mean is not null)"
+               " or id in (select part from ineligible_item))")
+    db.execute("update node set status='failed' where status is null and axis='part' and id in"
+               " (select part from outcome where result='not valid')")
     db.execute("update node set status='evaluated' where axis='author' and id in"
                " (select src from edges where rel in ('authored', 'verified', 'integrated'))")
     db.execute("update node set status='seeded' where status is null and axis='problem'"
@@ -803,9 +981,30 @@ def skipped_report(db):
 
 
 def build(repo, out, ref="proposals", router_runs_ref=None, worker_runs_ref=None, pilot_ref=None):
-    if os.path.exists(out):
-        os.remove(out)
-    db = sqlite3.connect(out)
+    """Build into a file beside OUT and put it in OUT's place only when the whole build succeeded, so a build that stops
+    (as it must when judge.py cannot be loaded) leaves the previous store as it was (2026-12-23 review of ace311c)."""
+    if out == ":memory:":
+        raise ValueError("build() writes a file; give it a path")
+    tmp = f"{out}.building-{os.getpid()}"
+    leftovers = [tmp + x for x in ("", "-journal", "-wal", "-shm")]
+    for f in leftovers:
+        if os.path.exists(f):
+            os.remove(f)
+    db = sqlite3.connect(tmp)
+    try:
+        _build_into(db, repo, ref, router_runs_ref, worker_runs_ref, pilot_ref)
+        db.close()
+        os.replace(tmp, out)
+    except BaseException:
+        db.close()
+        for f in leftovers:
+            if os.path.exists(f):
+                os.remove(f)
+        raise
+    return sqlite3.connect(out)
+
+
+def _build_into(db, repo, ref, router_runs_ref, worker_runs_ref, pilot_ref):
     db.executescript(SCHEMA)
     ingest_seeds(db, repo)
     ingest_tasks(db, repo)
@@ -822,7 +1021,6 @@ def build(repo, out, ref="proposals", router_runs_ref=None, worker_runs_ref=None
     derive_edges(db)
     derive_status(db)
     db.commit()
-    return db
 
 
 if __name__ == "__main__":
@@ -835,7 +1033,7 @@ if __name__ == "__main__":
     p.add_argument("--out", default="store/forge.db")
     a = p.parse_args()
     db = build(a.repo, a.out, a.proposals_ref, a.router_runs_ref, a.worker_runs_ref, a.pilot_ref)
-    for t in ("node", "edge", "measure", "item", "skipped", "ledger_entries", "forecasts",
+    for t in ("node", "edge", "measure", "item", "outcome", "ineligible_item", "skipped", "ledger_entries", "forecasts",
               "research_cards", "author_cards", "contributions", "experiments",
               "actor_measure", "loop_health", "edges"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])

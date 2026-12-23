@@ -545,6 +545,10 @@ jobs:
             elif { [ "$st" = queued ] || [ "$st" = pending ] || [ "$st" = waiting ] || [ "$st" = requested ]; } && [ "${age:-0}" -ge 1800 ] 2>/dev/null; then
               # a run stuck before the queue never starts and never fails (2026-12-07 19:20Z run 47900089528, no jobs)
               gh workflow run propose.yml -R "$R" --ref main && echo "propose: newest run $st for ${age}s (stuck): restarted"
+            elif [ "$st" = completed ] && [ "${age:-0}" -ge 86400 ] 2>/dev/null; then
+              # a chain that ended on purpose (arms.py STOP) had no way back: it stopped on 2026-12-21 08:10Z on 2,029 provider
+              # errors counted as failed ideas. One batch a day (3 free calls) judges a STOP again with today's code, tasks and record
+              gh workflow run propose.yml -R "$R" --ref main && echo "propose: last batch ${age}s ago: one batch to judge the stop again"
             else echo "propose: $st/$co on ${sha:0:9}: nothing to restart"; fi
           fi
       - name: wait 10 minutes, then start the worker unless paused or already started
