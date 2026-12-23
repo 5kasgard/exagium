@@ -70114,6 +70114,39 @@
    },
    "work_types_key": "adb5b96381b9410d",
    "work_types_at": "2026-12-23T04:12:04Z"
+  },
+  {
+   "id": "R186",
+   "title": "What conditions do tiered recheck rules use to decide whether to re-run an experiment after an upstream dependency lands?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K411",
+   "generated_at": "2026-12-23T04:33:23Z",
+   "research": {
+    "question": "What conditions do tiered recheck rules use to decide whether to re-run an experiment after an upstream dependency lands?",
+    "queries": [
+     "tiered recheck rule re-run experiment upstream dependency",
+     "automatic experiment re-execution after dependency merge CI/CD",
+     "conditional experiment scheduling rule engine tiered release",
+     "GitHub Actions rerun dependent workflow after upstream completes",
+     "published criteria for recheck rules in automated experimentation"
+    ]
+   },
+   "touches": [
+    "research/cards/R186.md"
+   ],
+   "refs": [
+    "queue K411",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K411. Why: The answer will define the trigger conditions the script should implement to decide whether K411 runs once K410 lands.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
