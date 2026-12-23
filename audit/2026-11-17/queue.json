@@ -67287,7 +67287,7 @@
    "id": "K382",
    "title": "Q54 step b: train_cp (greedy per-class Horn clauses over lgn_bits), after its own known-answer fixture",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67335,11 +67335,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/746",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51456076470",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51456076470",
+     "at": "2026-12-23T22:50:03Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51456076470",
-   "claimed_at": "2026-12-23T22:45:50Z",
-   "lease_until": "2026-12-24T00:45:50Z"
+   ]
   },
   {
    "id": "K383",
