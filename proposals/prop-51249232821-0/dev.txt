@@ -1,0 +1,9 @@
+FAILED: prop-51249232821-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 132, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    dh[b, pool_idx[b, f], f] = (g[b] @ W_fc[f])[0]  # scalar
+                               ~~~~~~~~~~~~~~~~^^^
+IndexError: invalid index to scalar variable.
+

@@ -1,0 +1,9 @@
+FAILED: prop-51249232821-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 93, in main
+    g_relu = g_relu * (relu > 0)                     # (b, d, F)
+             ~~~~~~~^~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,8,1) (64,64,8) 
+

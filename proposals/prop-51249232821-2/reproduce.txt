@@ -1,0 +1,15 @@
+FAILED: prop-51249232821-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 214, in <module>
+    main()
+  File "/w/train.py", line 188, in main
+    params, val_acc = train_loop(X_tr, y_tr, X_val, y_val, lr, epochs, cfg_rng)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 104, in train_loop
+    logits, _ = forward(xb, emb, W_conv, b_conv, W_fc, b_fc)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 62, in forward
+    conv_out[:, f, t] = np.sum(window * W_conv[f][None, :, :], axis=(1,2)) + b_conv[f]
+                               ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,5,8) (1,8,5) 
+
