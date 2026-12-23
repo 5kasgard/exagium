@@ -667,7 +667,10 @@ class RefusalReasons(unittest.TestCase):
                         {"id": "K9", "code": {"files": ["a.py"]}, "runs": [w("2026-12-20T00:00:00Z", "failed", "coder gave no usable reply"), w("2026-12-20T01:00:00Z", "failed", tests)]}]}
         self.assertEqual([digest.retry_yield(k7, "2026-12-15T00:00:00Z", t) for t in (None, True, False)], [(4, 1, 0), (2, 0, 0), (2, 1, 0)])   # K9 learned its reason in the retry itself
         self.assertEqual([digest.retry_yield(q, "2026-12-15T00:00:00Z", t) for t in (True, False)], [(5, 2, 1), (0, 0, 0)])
-        self.assertIn("with a reason on record to tell: 5, 0.40, 0.20 (before", lines[-1]); self.assertIn("runs that died: 0 (before", lines[-1])
+        self.assertIn("after a refusal that judged the change: 5, 0.40, 0.20 (before", lines[-1]); self.assertIn("runs that died: 0 (before", lines[-1])
+        # review 2026-12-23: until 12-22 a draft the script check refused was recorded as "no edits"; it counts as judged then as it does now, or the baseline would be another group's
+        k10 = {"items": [{"id": "K10", "code": {"files": ["a.py"]}, "runs": [dict(w("2026-12-20T00:00:00Z", "failed", "no edits"), **k), w("2026-12-20T01:00:00Z", "pr")]} for k in ({}, {"kind": "no_edits"})]}
+        self.assertEqual([digest.retry_yield(k10, "2026-12-15T00:00:00Z", t)[0] for t in (True, False)], [1, 1])   # with its kind on record, "no edits" is a coder that proposed none
 
     def test_an_emptied_proposal_says_what_the_script_check_found(self):
         import code_job as C

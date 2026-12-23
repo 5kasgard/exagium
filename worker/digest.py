@@ -205,10 +205,12 @@ def retry_yield(q, since, told=None):
     refused, by its own run or as a PR by the tier. A retry is only worth its run if it does something the last one did not
     (2026-12-22: 164 of 210 retries had been told nothing; code_job.earlier now shows every one the reasons). "Same reason"
     compares the failing test files, or else the first words: before that day a failed test was recorded as "x.py rc 1".
-    told: only the retries of items with a reason on record by then (True), so that code_job.earlier has something to say, or
-    only the others (False: no model answer, a run that died). Telling reasons can only help the first (GPT's review, 2026-12-23)."""
+    told: only the retries of items that an earlier run had judged and refused (True), or only the others (False: no model answer, a
+    run that died). Telling reasons can only help the first (GPT's review, 2026-12-23). A bare "no edits" of the time before kinds
+    were recorded is a refusal whose reason was lost: that is how a draft the script check refused was written down."""
     import code_job as CJ
     sig = lambda r: re.sub(r"\d+", "N", re.sub(r"(\.py rc \d+)[^;]*", r"\1", CJ.refusal(r) or ""))[:80]
+    judged = lambda r: bool(CJ.refusal(r)) or "kind" not in r and "no edits" in (r.get("why") or [])
     n = pr = same = 0
     for i in q["items"]:
         prev, known = None, False
@@ -221,7 +223,7 @@ def retry_yield(q, since, told=None):
                     pr += r["outcome"] in ("pr", "merged")
                     same += r["outcome"] not in ("pr", "merged") and bool(sig(r)) and sig(r) == sig(prev)
                 prev = r if r["outcome"] in ("failed", "guard_blocked") else None
-            known = known or bool(CJ.refusal(r))
+            known = known or judged(r)
     return n, pr, same
 
 
@@ -256,8 +258,8 @@ def loop_metrics(q, since, ledgers):
             "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by)),
             f"- code retries after a refused attempt, 14 days: {n}" + (f", reached a PR {pr} ({pr / n:.2f}), refused for the same reason "
             f"again {same} ({same / n:.2f}); before retries were told the reason, 14 days to 2026-12-22: 205, 0.28, 0.19" if n else ""),
-            f"  - of these, with a reason on record to tell: {share(retry_yield(q, fortnight, True))} (before: 149, 0.30, 0.26); "
-            f"with none, only calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 56, 0.23, 0.00)"]
+            f"  - of these, after a refusal that judged the change: {share(retry_yield(q, fortnight, True))} (before: 196, 0.29, 0.19); "
+            f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
 def flag(summary):
