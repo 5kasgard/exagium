@@ -72543,7 +72543,7 @@
    "id": "R190",
    "title": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority m",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K429",
    "generated_at": "2026-12-23T22:53:30Z",
@@ -72644,6 +72644,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51464987642",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51464987642",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 7, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51464987642",
+     "at": "2026-12-23T23:41:29Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -72662,10 +72679,7 @@
       "GitHub open source experiment framework per arm pass count free calls verdict"
      ]
     }
-   ],
-   "claimed_by": "worker-51464987642",
-   "claimed_at": "2026-12-23T23:37:26Z",
-   "lease_until": "2026-12-24T01:37:26Z"
+   ]
   },
   {
    "id": "R191",
