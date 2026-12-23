@@ -1,0 +1,12 @@
+FAILED: prop-51219622472-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 125, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    conv_out, relu_out, pool_out, logits = forward(Xb)
+                                           ^^^^^^^^^^^
+  File "/w/train.py", line 60, in forward
+    logits = pool_out @ W_lin.T + b_lin  # (B, C)
+             ~~~~~~~~~^~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 16)
+
