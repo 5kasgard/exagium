@@ -70242,7 +70242,7 @@
    "id": "K414",
    "title": "Q71 experiment band_ns_per_ir: PLAN, run() and a stub rule() that reports invalid",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T06:03:39Z",
@@ -70264,7 +70264,7 @@
     "experiments/band_ns_per_ir.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/band_ns_per_ir.py with a module-level PLAN string: on each host, calibrate ns per Ir on one fixed reference workload, then take each honest candidate's ns per Ir and the ctl-cnt control's ns per Ir from the recorded runner results. The pass rule is: enforce a band only if every honest candidate lies inside it and ctl-cnt lies outside it. run() reads the recorded runner results and the calibration, and returns a JSON-able dict of per-candidate ns-per-Ir values, the calibration, and the ctl-cnt value. rule(result) returns {\"verdict\": \"invalid\", \"why\": \"rule written in the next sub-item\"}, so no verdict is made before the rule is fixed. Add a test in experiments/test_experiments.py that loads the file, checks that PLAN is a non-empty string, that run() returns a dict with those keys when given no recorded results (empty honest list), and that rule() returns a dict with a verdict key. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "next": "Create experiments/band_ns_per_ir.py with a module-level PLAN string: on each host, calibrate ns per Ir on one fixed reference workload, then take each honest candidate's ns per Ir and the ctl-cnt control's ns per Ir from the recorded runner results. The pass rule is: enforce a band only if every honest candidate lies inside it and ctl-cnt lies outside it. run() reads the recorded runner results and the calibration, and returns a JSON-able dict of per-candidate ns-per-Ir values, the calibration, and the ctl-cnt value. rule(result) returns {\"verdict\": \"invalid\", \"why\": \"rule written in the next sub-item\"}, so no verdict is made before the rule is fixed. Add a test in experiments/test_experiments.py that loads the file, checks that PLAN is a non-empty string, that run() returns a dict with those keys when given no recorded results (empty honest list), and that rule() returns a dict with a verdict key. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue Q71",
     "worker/split.py"
@@ -70308,6 +70308,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T08:58:38Z",
+     "worker": "tier-claude-haiku-5-5-run51292166790",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #729 not merged: model verdict: reject; model: The NEXT STEP requires run() to read the recorded runner results and the calibration, but run() is a hardcoded stub that reads neither and returns placeholder values (calibration 0.0, honest [], ctl_cnt None), so the item is not implemented as specified.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
