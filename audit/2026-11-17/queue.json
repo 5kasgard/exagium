@@ -70934,6 +70934,72 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K425",
+   "title": "Lint indicator: pure count of unused imports per Python file, via ast",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P10",
+   "generated_at": "2026-12-23T18:18:20Z",
+   "code": {
+    "files": [
+     "worker/indicators.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/indicators.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/indicators.py add a pure function unused_imports(source_text) that parses the source with the stdlib ast module and returns the count of names bound by import or from-import statements that never appear as an ast.Name id or ast.Attribute base elsewhere in the module. Return 0 for a file that fails to parse, and never do I/O. In worker/test_worker.py add a class LintIndicator with three cases: a file with one unused 'import os' returns 1; a file where that import is used in a function body returns 0; a file with a syntax error returns 0. Run python3 -m unittest worker/test_worker.py and check that it passes.",
+   "refs": [
+    "queue P10",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
+  },
+  {
+   "id": "K426",
+   "title": "Direction check: pure validator for the free model's reply",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P10",
+   "generated_at": "2026-12-23T18:18:20Z",
+   "code": {
+    "files": [
+     "worker/indicators.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/indicators.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/indicators.py add a pure function direction_reply(text) that takes the free model's raw reply, finds the first JSON object in it that parses (scanning from each '{' with json.JSONDecoder.raw_decode, not a greedy regex), and returns the dict {verdict, why} only when verdict is one of 'on', 'drift', 'unclear' and why is a non-empty string of at most 500 characters. Otherwise it returns None. In worker/test_worker.py add a class DirectionReply with cases: a valid reply with prose before and after returns the dict; a verdict of 'maybe' returns None; an empty why returns None; two JSON objects where the first is invalid returns the second valid one. Run python3 -m unittest worker/test_worker.py and check that it passes.",
+   "refs": [
+    "queue P10",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
   }
  ],
  "batches": [
