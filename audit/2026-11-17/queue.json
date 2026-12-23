@@ -71471,7 +71471,7 @@
    "id": "K430",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T21:09:35Z",
@@ -71493,7 +71493,17 @@
    "blocked_by": [
     "K429"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T21:09:40Z",
+     "worker": "generator-run51438227721",
+     "result": "decision model p=0.647; controls 0.996/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
