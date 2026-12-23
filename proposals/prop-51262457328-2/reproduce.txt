@@ -1,0 +1,12 @@
+FAILED: prop-51262457328-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 134, in <module>
+    main()
+  File "/w/train.py", line 108, in main
+    grads, _ = backward(grad_logits, pool, h, conv, xb)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 78, in backward
+    grad_h[h > 0] = np.repeat(grad_pool[:, :, None], OUT_LEN, axis=2)[h > 0]
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 8 but size of corresponding boolean axis is 64
+
