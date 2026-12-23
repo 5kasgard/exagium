@@ -2223,5 +2223,16 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestAimGrow(unittest.TestCase):
+    def test_plan_run_rule_exist_and_rule_returns_verdict(self):
+        import run_one as R
+        m, _ = R.load("aim_grow")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        self.assertIsInstance(m.run(), dict)
+        got = m.rule(m.run())
+        self.assertIsInstance(got, dict)
+        self.assertIn(got["verdict"], ("holds", "fails", "invalid"))
+
+
 if __name__ == "__main__":
     unittest.main()
