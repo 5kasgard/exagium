@@ -69987,7 +69987,7 @@
    "id": "K412",
    "title": "Q71 experiment: pre-registered calibrated ns-per-Ir band check on recorded runner results",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -70069,6 +70069,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/728",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51249574048",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51249574048",
+     "at": "2026-12-23T04:50:50Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -70076,10 +70093,7 @@
     "code_change": 0.834
    },
    "work_types_key": "ddb08f3193cd12ef",
-   "work_types_at": "2026-12-23T04:33:40Z",
-   "claimed_by": "worker-51249574048",
-   "claimed_at": "2026-12-23T04:44:26Z",
-   "lease_until": "2026-12-23T06:44:26Z"
+   "work_types_at": "2026-12-23T04:33:40Z"
   },
   {
    "id": "K413",
