@@ -2,24 +2,29 @@
  "_meta": {
   "recorded_runs": {
    "gen-51204803545": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-   "propose-51201910237": "9d85af349702eff571453dd3cb46a66435dc72a3ba7f41c11f151d2b4dbcbfc4"
+   "propose-51201910237": "9d85af349702eff571453dd3cb46a66435dc72a3ba7f41c11f151d2b4dbcbfc4",
+   "split-51204803545": "72dc887c23db46915b772683875d084bfad2b463f59a965f6683f238fc26b40f"
   }
  },
  "anthropic": {
-  "calls": 0,
+  "by_dept": {
+   "split": {
+    "calls": 1,
+    "neurons": 0.0,
+    "usd": 0.001433
+   }
+  },
+  "calls": 1,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "split-51204803545": 6
-  },
-  "pending_usd": {
-   "split-51204803545": 0.018
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 6,
   "runs": [
    "split-51204803545"
   ],
-  "tokens": 0
+  "tokens": 11579,
+  "usd": 0.001433
  },
  "nvidia": {
   "by_dept": {
@@ -44,9 +49,7 @@
   "calls": 0,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "split-51204803545": 1
-  },
+  "pending_calls": {},
   "reserved": 5,
   "runs": [
    "gen-51204803545",
