@@ -44031,7 +44031,7 @@
   {
    "id": "Q97",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -44084,6 +44084,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T20:56:45Z",
+     "worker": "experiment-dispatch-run51435780657",
+     "result": "experiment packaging_count started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ]
   },
