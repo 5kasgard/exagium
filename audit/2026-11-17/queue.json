@@ -69026,7 +69026,7 @@
    "id": "K403",
    "title": "Arm assignment and candidate list for the free coder models",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69131,6 +69131,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T04:33:02Z",
+     "worker": "drain-script-run51247729574",
+     "result": "closed by rule: failed sub-item of S1-07 (parent live); last: tier (claude-haiku-5-5): PR #723 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model verdict: reject; model: The test executes router/slots.py and router/probe.py via exec_module, which runs code the item did not ask for, and the arm() parity rule is not shown to match code_job.arm in w",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
