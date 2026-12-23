@@ -49089,7 +49089,7 @@
    "id": "R153",
    "title": "What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue ",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "S1-04",
    "generated_at": "2026-12-11T21:49:17Z",
@@ -49186,6 +49186,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51455835246",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51455835246",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 23, reader_claims 3, script_dropped 1, script_kept 2, checker_kept 0"
+     ],
+     "worker": "worker-51455835246",
+     "at": "2026-12-23T22:50:31Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -49204,10 +49221,7 @@
       "Stack Overflow distributed queue event correlation ID actor"
      ]
     }
-   ],
-   "claimed_by": "worker-51455835246",
-   "claimed_at": "2026-12-23T22:45:37Z",
-   "lease_until": "2026-12-24T00:45:37Z"
+   ]
   },
   {
    "id": "S1-08",
