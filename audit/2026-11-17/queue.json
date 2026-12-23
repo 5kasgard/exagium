@@ -70389,17 +70389,18 @@
    "id": "R185",
    "title": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K405",
    "generated_at": "2026-12-23T01:35:26Z",
    "research": {
-    "question": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
+    "question": "What published LLM routing or cascade systems fall back to a default model when every candidate model fails?",
     "queries": [
-     "LLM router pre-call control candidate fallback default model",
-     "code generation model candidate validation before invocation",
-     "fallback when every candidate fails safety control LLM",
-     "GitHub LLM router slots call candidate control results"
+     "LLM cascade fallback default model",
+     "model routing fallback when all models fail",
+     "LLM router candidate models failover",
+     "FrugalGPT LLM cascade",
+     "RouteLLM routing between language models"
     ]
    },
    "touches": [
@@ -70471,13 +70472,32 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T23:24:04Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The original question bundled several parts (per-model pre-call control, validation, and default fallback), so the relevance check failed, and a narrower question about fallback routing in published systems should be answerable from the literature.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "803d5aa0646e56c1",
-   "work_types_at": "2026-12-23T01:35:44Z"
+   "work_types_at": "2026-12-23T01:35:44Z",
+   "research_history": [
+    {
+     "question": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
+     "queries": [
+      "LLM router pre-call control candidate fallback default model",
+      "code generation model candidate validation before invocation",
+      "fallback when every candidate fails safety control LLM",
+      "GitHub LLM router slots call candidate control results"
+     ]
+    }
+   ]
   },
   {
    "id": "K412",
