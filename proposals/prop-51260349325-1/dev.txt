@@ -1,0 +1,8 @@
+FAILED: prop-51260349325-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 118, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    grad += L2 * W
+ValueError: operands could not be broadcast together with shapes (64,2) (2,25) (64,2) 
+
