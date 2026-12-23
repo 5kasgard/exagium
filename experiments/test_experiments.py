@@ -1935,8 +1935,12 @@ class ChecksDue(unittest.TestCase):
         calls = [call(0, 0, 340, day="22")] * 9 + [call(k, 0, 340) for k in range(3)] + [call(3, 0, 20), call(4, 503), call(5, 400), call(6, 0, 340, run="tier-1")] \
             + [call(k) for k in range(7, 203)] + [call(k, 0, 340) for k in range(203, 230)]
         r = C.stream(self.T0, calls[::-1])
-        self.assertEqual(r, {"n": 200, "need": 200, "cut": 3})     # not the day before, other statuses, other callers, short failures or later calls
+        self.assertEqual(r, {"n": 200, "need": 200, "cut": 3, "unstreamed": "1/1"})     # not the day before, other statuses, other callers, short failures or later calls
         self.assertEqual(C.stream(self.T0, [call(1, 503), call(2, 400), call(3, 0, 340)])["n"], 1)   # an error the provider sent is neither
+        # 2026-12-23: in the first 13 hours no streamed call was cut off, and none of the worker's 25 unstreamed ones: the provider had recovered
+        others = [dict(call(k, st, 340, run="worker-1"), model=m) for k, st, m in ((3, 200, None), (4, 0, None), (5, 0, "another"), (6, 503, None), (250, 0, None))]
+        self.assertEqual(C.stream(self.T0, [call(k) for k in range(1, 9)] + others)["unstreamed"], "1/2")   # the same model, answered or cut off, while ours were counted
+        self.assertEqual(C.stream(self.T0, []), {"n": 0, "need": 200, "cut": 0, "unstreamed": "0/0"})
         self.assertEqual(C.one("stream", dict(r, since="x"))[0], "holds"); self.assertEqual(C.one("stream", dict(r, cut=4, since="x"))[0], "fails")   # under 2%
         res = [{"name": f"prop-{k}-0", "fixes": 1, "valid": k < 109} for k in range(99, 121)] + [{"name": "prop-1-0", "valid": True}]
         self.assertEqual(C.repair(self.T0, res[::-1]), {"n": 20, "need": 20, "valid": 10})   # 99 to 118, by number

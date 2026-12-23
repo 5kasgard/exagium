@@ -4,7 +4,9 @@ import bisect, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to be judged. This run applies those rules to the "
         "first cases recorded after the change reached main, so a later look sees the same cases. stream (#694): of the first 200 "
-        "calls of the proposer that were answered or cut off, under 2% are cut off (status 0 after 335 s or more; 9% before). "
+        "calls of the proposer that were answered or cut off, under 2% are cut off (status 0 after 335 s or more; 9% before); beside it, "
+        "not deciding, the worker's calls to the same model in the same time, which are not streamed (11% cut off from 12-08 to 12-19): if "
+        "those are not cut off either, the provider recovered, and holds says nothing about streaming. "
         "reasons (#695): of the first 100 code retries, at least 36% reach a PR or at most 12% fail for the same reason again "
         "(28% and 19% before; worker/digest.py retry_yield); beside it, not deciding, the same for the retries that had a reason on record "
         "(30% and 26% before). dry_run (#698): of the first 11 experiments the splitter filed since whose run was started, at least 8 "
@@ -37,8 +39,13 @@ def landed(check):
 
 
 def stream(since, calls):
-    rows = sorted((c for c in calls if str(c.get("run") or "").startswith("propose-") and c.get("status") in (0, 200) and str(c.get("t")) >= since), key=lambda c: c["t"])[:200]
-    return {"n": len(rows), "need": 200, "cut": sum(c["status"] == 0 and (c.get("latency_s") or 0) >= 335 for c in rows)}
+    ours = lambda c: str(c.get("run") or "").startswith("propose-")
+    cut = lambda cs: sum(c["status"] == 0 and (c.get("latency_s") or 0) >= 335 for c in cs)
+    back = sorted((c for c in calls if c.get("status") in (0, 200) and str(c.get("t")) >= since), key=lambda c: c["t"])
+    rows = [c for c in back if ours(c)][:200]
+    models = {c.get("model") for c in rows}   # the same model, asked by the worker without streaming, up to the last call counted
+    other = [c for c in back if not ours(c) and c.get("model") in models and c["t"] <= rows[-1]["t"]]
+    return {"n": len(rows), "need": 200, "cut": cut(rows), "unstreamed": f"{cut(other)}/{len(other)}"}
 
 
 def reasons(since, q):
