@@ -1093,9 +1093,14 @@ class TierOutcomes(unittest.TestCase):
         import pr_sync as PS
         held = {"id": "K9", "status": "review", "runs": [{"outcome": "pr", "where": "https://github.com/o/r/pull/5"},
                                                          {"outcome": "hold", "result": "held for the Claude tier"}]}
-        self.assertEqual(PS.decide(held, {"number": 5, "merged": True, "sha": "abc1234"})[0], "decide_done")
-        judged = dict(held, runs=held["runs"][:1])   # an item still being judged by the tier is not touched
-        self.assertIsNone(PS.decide(judged, {"number": 5, "merged": False, "state": "closed"}))
+        self.assertEqual(PS.decide(held, {"number": 5, "merged": True, "sha": "abc1234", "base": "main"})[0], "decide_done")
+        judged = dict(held, runs=held["runs"][:1])   # an item still being judged by the tier is not touched: its PR is open
+        self.assertIsNone(PS.decide(judged, {"number": 5, "merged": False, "state": "open"}))
+        # closed without merging and still in review: a person closed it, and the tier skips closed PRs for ever (tier.drain_code).
+        # The tier's own close-then-redo cannot be seen half done: this script runs in the tier's job, before it
+        self.assertEqual(PS.decide(judged, {"number": 5, "merged": False, "state": "closed"})[0], "park")
+        wf = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", "tier.yml")).read()
+        self.assertLess(wf.index("worker/pr_sync.py \"$RUNNER_TEMP/q\""), wf.index("worker/tier.py \"$RUNNER_TEMP/q\""))
 
     def test_deferrals_are_bounded(self):
         import tier as TI
@@ -2214,7 +2219,7 @@ class CallSites(unittest.TestCase):
 
 
 class PrSync(unittest.TestCase):
-    """P38: a merged or closed PR moves its waiting item; an open one, an unfetched one or a review item does not."""
+    """P38: a merged or closed PR moves its waiting item; an open one or an unfetched one does not."""
 
     def item(self, status, runs):
         return {"id": "K1", "status": status, "runs": runs}
@@ -2224,11 +2229,27 @@ class PrSync(unittest.TestCase):
         runs = [{"outcome": "pr", "where": "https://github.com/o/r/pull/7"}, {"outcome": "escalate"}]
         it = self.item("waiting on the owner", runs)
         self.assertEqual(S.pr_number(it), 7)
-        self.assertEqual(S.decide(it, {"number": 7, "state": "closed", "merged": True, "sha": "abc1234ff"})[0], "decide_done")
+        merged = {"number": 7, "state": "closed", "merged": True, "sha": "abc1234ff", "base": "main"}
+        self.assertEqual(S.decide(it, merged)[0], "decide_done")
+        for base in ("claude/a-parent-branch", None):   # GPT, 2026-12-23: a stacked PR merged into its parent is not on main; nor is one whose base is not known
+            self.assertIsNone(S.decide(it, dict(merged, base=base)))
         self.assertEqual(S.decide(it, {"number": 7, "state": "closed", "merged": False})[0], "park")
         self.assertIsNone(S.decide(it, {"number": 7, "state": "open", "merged": False}))
         self.assertIsNone(S.decide(it, None))   # a failed fetch changes nothing
-        self.assertIsNone(S.decide(self.item("review", runs), {"number": 7, "state": "closed", "merged": True}))
+        # 2026-12-22: a card or code PR in review that a person merged or closed (R150, R152, R155 waited 10 days); an open one is the tier's
+        rev = self.item("review", [{"outcome": "pr", "where": "https://github.com/o/r/pull/7"}, {"outcome": "defer"}])
+        self.assertEqual(S.decide(rev, merged)[0], "decide_done")
+        self.assertEqual(S.decide(rev, {"number": 7, "state": "closed", "merged": False})[0], "park")
+        # K385 (2026-12-23): its PR #701 was on main, and the learner that waits for it (K382) could not start
+        self.assertEqual(S.plan({"items": [dict(rev, id="K385")]}, lambda n: merged), [("K385", 7, "decide_done", "PR #7 merged to main as abc1234 (found by pr-sync)")])
+        # GPT, 2026-12-23: the tier closes a PR and then sends its item back; if it stops between the two, parking the item would lose the retry
+        code, closed = dict(rev, code={"files": ["a.py"]}), {"number": 7, "state": "closed", "merged": False}
+        for who, want in (("github-actions[bot]", "redo"), ("5kasgard", "park"), ("another-app[bot]", "park"), (None, None)):   # not known who: nothing, the next run asks again
+            self.assertEqual((S.decide(code, dict(closed, closed_by=who)) or (None,))[0], want, who)
+            if want:
+                self.assertIn(S.T.next_status("review", want), ("open", "parked"))
+        self.assertEqual(S.decide(rev, dict(closed, closed_by="github-actions[bot]"))[0], "park")   # the tier never judges a card
+        self.assertIsNone(S.decide(rev, {"number": 7, "state": "open", "merged": False}))
         self.assertIsNone(S.pr_number(self.item("escalated", [{"outcome": "failed", "where": "x/pull/3"}])))
 
     def test_latest_pr_wins(self):
@@ -2253,11 +2274,44 @@ class PrSync(unittest.TestCase):
         import pr_sync as S
         q = {"items": [self.item("in progress", [{"outcome": "pr", "where": "/pull/5"}])]}
         mock = unittest.mock
+        merged = lambda n: {"number": n, "state": "closed", "merged": True, "sha": "abc1234ff", "base": "main"}
+        why = "PR #5 merged to main as abc1234 (found by pr-sync)"
         with mock.patch.object(S.Q, "sync"), mock.patch.object(S.Q, "load", return_value=q), \
                 mock.patch.object(S.Q, "save") as save, mock.patch.object(S.Q, "commit_push") as push:
-            self.assertIsNone(S.apply("wt", "K1", 5, "park", "r"))
+            self.assertIsNone(S.apply("wt", "K1", 5, "decide_done", why, merged))
         save.assert_not_called(); push.assert_not_called()
         self.assertEqual(q["items"][0]["status"], "in progress")
+        q = {"items": [self.item("review", [{"outcome": "pr", "where": "/pull/6"}])]}
+        with mock.patch.object(S.Q, "sync"), mock.patch.object(S.Q, "load", return_value=q), mock.patch.object(S.Q, "save") as save:
+            self.assertIsNone(S.apply("wt", "K1", 5, "decide_done", why, merged))   # a newer PR since the plan
+            q["items"][0]["runs"][0]["where"] = "/pull/5"
+            for now in ({"number": 5, "state": "open", "merged": False}, None):   # reopened since the plan, or GitHub does not answer
+                self.assertIsNone(S.apply("wt", "K1", 5, "park", "PR #5 closed without merging (found by pr-sync); the PR holds the reason", lambda n: now))
+        save.assert_not_called()
+        for st in ("review", "escalated", "waiting on the owner"):   # every state plan() moves, apply() moves: a held review item never was
+            q = {"items": [self.item(st, [{"outcome": "pr", "where": "/pull/5"}])]}
+            with mock.patch.object(S.Q, "sync"), mock.patch.object(S.Q, "load", return_value=q), \
+                    mock.patch.object(S.Q, "save"), mock.patch.object(S.Q, "commit_push", return_value=True):
+                self.assertTrue(S.apply("wt", "K1", 5, "decide_done", why, merged), st)
+                self.assertEqual(q["items"][0]["status"], "done")
+                self.assertIsNone(S.apply("wt", "K1", 5, "decide_done", why, merged), st)   # a second run finds nothing to do
+
+    def test_fetch_asks_who_closed_it_only_when_that_matters(self):
+        import pr_sync as S, subprocess
+        asked = []
+
+        def gh(replies):
+            def run(cmd, **k):
+                asked.append(cmd[2])
+                r = replies[cmd[2].split("/")[3]]
+                return subprocess.CompletedProcess(cmd, 0 if r else 1, json.dumps(r) if r else "", "")
+            return run
+        closed, merged = ({"state": "closed", "merged": m, "sha": "abc", "base": "main"} for m in (False, True))
+        for replies, want in (({"pulls": merged}, dict(merged, number=7)), ({"pulls": closed, "issues": {"closed_by": "5kasgard"}}, dict(closed, number=7, closed_by="5kasgard")),
+                              ({"pulls": closed, "issues": None}, dict(closed, number=7)), ({"pulls": None}, None)):
+            with unittest.mock.patch.object(S.subprocess, "run", gh(replies)):
+                self.assertEqual(S.fetch(7, "o/r"), want)
+        self.assertEqual(asked, ["repos/o/r/pulls/7", "repos/o/r/pulls/7", "repos/o/r/issues/7", "repos/o/r/pulls/7", "repos/o/r/issues/7", "repos/o/r/pulls/7"])
 
 
 
