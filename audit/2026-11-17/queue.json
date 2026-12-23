@@ -70686,7 +70686,7 @@
    "id": "K421",
    "title": "HOL Light arm, stage A: experiments/hol_light_arm.py with its staged rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-23T17:42:05Z",
@@ -70717,7 +70717,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-23T17:42:14Z",
+     "worker": "generator-run51397019658",
+     "result": "decision model p=0.073; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K422",
