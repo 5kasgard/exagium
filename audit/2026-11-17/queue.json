@@ -69435,18 +69435,18 @@
    "id": "R183",
    "title": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals,",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K408",
    "generated_at": "2026-12-23T00:56:27Z",
    "research": {
-    "question": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals, compared with a single request?",
+    "question": "Does majority voting over repeated identical LLM classifications reduce false rejections of correct inputs without increasing false acceptances of incorrect ones?",
     "queries": [
-     "LLM self-consistency majority vote repeated prompts false negatives",
-     "large language model code review pull request false refusal repeat",
-     "repeating identical LLM prompts changes verdict consistency",
-     "self-consistency multiple samples large language model evaluation",
-     "LLM refusal reversal on repeated identical code review prompts"
+     "majority voting LLM binary classification false rejection",
+     "repeated sampling LLM judge precision recall tradeoff",
+     "self-consistency LLM classifier threshold agreement",
+     "LLM-as-judge majority vote accuracy",
+     "LLM nondeterminism repeated identical prompts verdict"
     ]
    },
    "touches": [
@@ -69495,13 +69495,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T01:34:02Z",
+     "worker": "tier-claude-haiku-5-5-run51219472998",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources are general self-consistency and judge-variance studies that never address code review, pull requests, or the false-negative versus correct-refusal tradeoff, so a narrower binary-classification question that published work can answer is needed.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.997
    },
    "work_types_key": "d431fed597143efa",
-   "work_types_at": "2026-12-23T00:56:49Z"
+   "work_types_at": "2026-12-23T00:56:49Z",
+   "research_history": [
+    {
+     "question": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals, compared with a single request?",
+     "queries": [
+      "LLM self-consistency majority vote repeated prompts false negatives",
+      "large language model code review pull request false refusal repeat",
+      "repeating identical LLM prompts changes verdict consistency",
+      "self-consistency multiple samples large language model evaluation",
+      "LLM refusal reversal on repeated identical code review prompts"
+     ]
+    }
+   ]
   },
   {
    "id": "K410",
