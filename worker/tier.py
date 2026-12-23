@@ -11,7 +11,7 @@ the model chooses: "redo" with a narrower question and new queries (both script-
 "escalate" (no free source can answer it), recorded since 2026-11-25 as a null result, as is a second "no claims" after a redo (owner: nothing goes to the owner that data can settle). The move goes through queue_ops.move, so transitions.py and render.py check it.
 Nothing the model writes is executed; its question and queries are data the research job searches with.
 """
-import json, os, re, subprocess, sys, zipfile, io
+import hashlib, json, os, re, subprocess, sys, zipfile, io
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -21,6 +21,19 @@ import generate as G
 import code_job as CJ
 
 MODEL = "claude-haiku-5-5"   # $0.10/$0.50 per M tokens up to 100k-token prompts (Anthropic pricing, 2026-11-20)
+
+# Free coder models for the code tier (K403). Model IDs from router/slots.py on main.
+# Muse Ember 1.1 free is not yet listed in wiring.yml or router/slots.py; add when available.
+CANDIDATES = [
+    ("nvidia", "moonshotai/kimi-k3.1-pro"),
+    ("nvidia", "stepfun-ai/step-5-preview"),
+]
+
+
+def arm(item_id: str) -> str:
+    """Return 'one' or 'two' by sha256 parity of the item_id (same rule as code_job.arm)."""
+    h = hashlib.sha256(item_id.encode()).digest()
+    return "one" if h[-1] & 1 == 0 else "two"
 
 
 def _actor():

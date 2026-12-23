@@ -3354,6 +3354,45 @@ class CitationFollow(unittest.TestCase):
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
+class TierArm(unittest.TestCase):
+    """K403: arm assignment for free coder models."""
+
+    def test_arm_deterministic(self):
+        for _ in range(10):
+            self.assertEqual(TierModule.arm("Q123"), TierModule.arm("Q123"))
+
+    def test_arm_returns_one_or_two(self):
+        for i in range(100):
+            a = TierModule.arm(f"item-{i}")
+            self.assertIn(a, ("one", "two"))
+
+    def test_both_arms_occur(self):
+        arms = {TierModule.arm(f"item-{i}") for i in range(1000)}
+        self.assertEqual(arms, {"one", "two"})
+
+    def test_candidates_in_router_slots_or_probe(self):
+        import importlib.util, sys
+        # Load router/slots.py and router/probe.py to check model IDs
+        slots_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "router", "slots.py")
+        probe_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "router", "probe.py")
+        slots_spec = importlib.util.spec_from_file_location("slots", slots_path)
+        probe_spec = importlib.util.spec_from_file_location("probe", probe_path)
+        slots_mod = importlib.util.module_from_spec(slots_spec)
+        probe_mod = importlib.util.module_from_spec(probe_spec)
+        slots_spec.loader.exec_module(slots_mod)
+        probe_spec.loader.exec_module(probe_mod)
+        # Collect all (pool, model) pairs mentioned in slots.py and probe.py
+        import re
+        slots_text = open(slots_path).read()
+        probe_text = open(probe_path).read()
+        # Pattern: ("pool", "model") or ('pool', 'model')
+        pairs = set(re.findall(r'\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']\s*\)', slots_text))
+        pairs.update(re.findall(r'\(\s*["\']([^"\']+)["\']\s*,\s*["\']([^"\']+)["\']\s*\)', probe_text))
+        for pool, model in TierModule.CANDIDATES:
+            self.assertIn((pool, model), pairs,
+                          f"Candidate ({pool}, {model}) not found in router/slots.py or router/probe.py")
+
+
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
