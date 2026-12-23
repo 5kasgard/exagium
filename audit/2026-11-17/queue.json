@@ -49090,7 +49090,7 @@
    "id": "R153",
    "title": "What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue ",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "S1-04",
    "generated_at": "2026-12-11T21:49:17Z",
@@ -49204,6 +49204,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T23:24:00Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Do published studies or standards describe propagating trace context (trace ID and span ID) in message headers so that queue events can be joined to downstream log records?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
