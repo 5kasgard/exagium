@@ -2002,6 +2002,139 @@ class TestAimScores(unittest.TestCase):
         self.assertEqual(S.rule(full)["verdict"], "fails")
 
 
+class ChecksDue(unittest.TestCase):
+    """2026-12-22: six changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
+    T0 = "2026-12-23T00:00:00Z"
+
+    def test_only_the_first_cases_since_the_change_count(self):
+        import checks_due as C
+        call = lambda k, st=200, lat=100, run="propose-1", day="24": {"t": f"2026-12-{day}T{k // 60:02}:{k % 60:02}:00Z", "status": st, "latency_s": lat, "run": run}
+        calls = [call(0, 0, 340, day="22")] * 9 + [call(k, 0, 340) for k in range(3)] + [call(3, 0, 20), call(4, 503), call(5, 400), call(6, 0, 340, run="tier-1")] \
+            + [call(k) for k in range(7, 203)] + [call(k, 0, 340) for k in range(203, 230)]
+        r = C.stream(self.T0, calls[::-1])
+        self.assertEqual(r, {"n": 200, "need": 200, "cut": 3, "unstreamed": "1/1"})     # not the day before, other statuses, other callers, short failures or later calls
+        self.assertEqual(C.stream(self.T0, [call(1, 503), call(2, 400), call(3, 0, 340)])["n"], 1)   # an error the provider sent is neither
+        # 2026-12-23: in the first 13 hours no streamed call was cut off, and none of the worker's 25 unstreamed ones: the provider had recovered
+        others = [dict(call(k, st, 340, run="worker-1"), model=m) for k, st, m in ((3, 200, None), (4, 0, None), (5, 0, "another"), (6, 503, None), (250, 0, None))]
+        self.assertEqual(C.stream(self.T0, [call(k) for k in range(1, 9)] + others)["unstreamed"], "1/2")   # the same model, answered or cut off, while ours were counted
+        self.assertEqual(C.stream(self.T0, []), {"n": 0, "need": 200, "cut": 0, "unstreamed": "0/0"})
+        self.assertEqual(C.one("stream", dict(r, since="x"))[0], "holds"); self.assertEqual(C.one("stream", dict(r, cut=4, since="x"))[0], "fails")   # under 2%
+        res = [{"name": f"prop-{k}-0", "fixes": 1, "valid": k < 109} for k in range(99, 121)] + [{"name": "prop-1-0", "valid": True}]
+        self.assertEqual(C.repair(self.T0, res[::-1]), {"n": 20, "need": 20, "valid": 10})   # 99 to 118, by number
+        self.assertEqual([C.one("repair", {"n": 20, "need": 20, "valid": v, "since": "x"})[0] for v in (8, 7)], ["holds", "fails"])
+
+    def test_the_first_eleven_experiments_are_fixed_by_when_they_started(self):
+        """GPT's review of 2026-12-23: 8 lost runs were passed over and the next 11 verdicts read as 11 of 11."""
+        import checks_due as C
+        say = {"holds": ("verdict", "experiment x: holds: 3 (u)"), "late": ("late_result", "late, after the item left scheduled: experiment x: fails: 3 (u)"),
+               "late_invalid": ("late_result", "late, after the item left scheduled: experiment x: invalid: 3 (u)")}
+        ex = lambda k, *out, h=1, status="done", born="2026-12-24T00:00:00Z", **o: dict({"id": k, "status": status, "experiment": {"name": "x"}, "split_from": "P1", "origin": "generated",
+            "generated_at": born, "runs": [{"at": f"2026-12-25T{h:02}:{n:02}:00Z", "outcome": say.get(x, (x, x))[0], "result": say.get(x, (x, x))[1]} for n, x in enumerate(out)]}, **o)
+        count = lambda *items: C.dry_run(self.T0, {"items": list(items)[::-1]})
+        verdicts = [ex(f"V{i:02}", "dispatch", "holds", h=9) for i in range(11)]
+        lost = lambda st: [ex(f"L{i}", "dispatch", "lost", status=st) for i in range(8)]
+        r = count(*lost("done"), *verdicts)
+        self.assertEqual(r, {"n": 11, "need": 11, "verdict": 3, "invalid": 0, "lost": 8, "waiting": 0})
+        self.assertEqual(C.one("dry_run", dict(r, since="x"))[0], "fails")
+        r = count(*lost("open"), *verdicts)                       # they will be started again: nothing is decided, and nobody takes their place
+        self.assertEqual((r["n"], r["waiting"], C.one("dry_run", dict(r, since="x"))[0]), (3, 8, "pending"))
+        one = lambda *out, **o: next(k for k, v in count(ex("A", *out, **o)).items() if k not in ("n", "need") and v)
+        self.assertEqual([one("dispatch", "lost", "dispatch", "holds"), one("dispatch", "invalid", "redo", "dispatch", "holds"), one("dispatch", "lost", "late"),
+                          one("dispatch", "lost", "late_invalid"), one("dispatch", status="scheduled"), one("dispatch", "lost", "lost", status="escalated"), one("dispatch", "lost", status="parked")],
+                         ["verdict", "invalid", "verdict", "invalid", "waiting", "waiting", "lost"])   # K274; the first word that comes back counts
+        for other in (ex("C", "dispatch", "holds", born="2026-12-20T00:00:00Z"), ex("D", "dispatch", "holds", split_from=None), ex("E", "dispatch", "holds", origin="follow-up"),
+                      ex("F", "decide_done"), dict(ex("G", "dispatch", "holds"), experiment=None)):   # cut before the change, not by the splitter, never started, no experiment
+            self.assertEqual(count(other)["n"] + count(other)["waiting"], 0, other["id"])
+        self.assertEqual([C.one("dry_run", dict(r, n=11, verdict=v, since="x"))[0] for v in (8, 7)], ["holds", "fails"])
+
+    def test_defects_found_by_look_up_are_mended_or_not(self):
+        import checks_due as C
+        run = lambda k, looked, day="24": {"at": f"2026-12-{day}T00:{k:02}:00Z", **({"looked": looked} if looked else {})}
+        q = {"items": [{"id": "A", "runs": [run(k, [2, 0] if k < 5 else [1, 1]) for k in range(9, -1, -1)] + [run(11, [1, 0]), run(3, None)]},
+                       {"id": "B", "runs": [run(1, [1, 0], day="22")]}, {"id": "C"}]}
+        r = C.lookup(self.T0, q)
+        self.assertEqual(r, {"n": 10, "need": 10, "mended": 5, "unknown": 0})   # not the run before the change, not the eleventh, not those without a defect
+        self.assertEqual([C.one("lookup", dict(r, since="x", **o))[0] for o in ({}, {"mended": 4}, {"n": 9})], ["holds", "fails", "pending"])
+        # GPT's review of 2026-12-23: a last draft that could not be looked up is not one without defects
+        q["items"][0]["runs"] += [run(k, [3, None]) for k in (0, 4)] + [run(30, [3, None])]
+        self.assertEqual(C.lookup(self.T0, q), {"n": 10, "need": 10, "mended": 5, "unknown": 2})   # the one after the tenth is not counted
+        self.assertEqual(C.lookup(self.T0, {"items": [{"runs": [run(1, [3, None]), run(2, [1, 0])]}]}), {"n": 1, "need": 10, "mended": 1, "unknown": 1})
+
+    def test_retries_are_counted_up_to_the_hundredth(self):
+        import types, unittest.mock
+        import checks_due as C
+        runs = lambda q, since: [r for i in q["items"] for r in i["runs"] if r["at"] >= since and r["k"]]
+        fake = types.SimpleNamespace(retry_yield=lambda q, since, told=None: (len(runs(q, since)), sum(r["k"] == "pr" for r in runs(q, since)), sum(r["k"] == "same" for r in runs(q, since)))
+                                     if told is None else (60, 20, 9))
+        kinds = ["pr"] * 36 + ["same"] * 13 + ["other"] * 51 + ["pr"] * 40       # what comes after the hundredth must not count
+        q = {"items": [{"id": "K", "runs": [{"at": f"2026-12-24T{n // 60:02}:{n % 60:02}:00Z", "k": k} for n, k in enumerate(kinds)]}, {"id": "L", "runs": [{"at": "2026-12-22T00:00:00Z", "k": "pr"}]}]}
+        with unittest.mock.patch.dict(sys.modules, {"digest": fake}):
+            r = C.reasons(self.T0, q)
+            self.assertEqual(r, {"n": 100, "need": 100, "pr": 36, "same": 13, "told": [60, 20, 9]})   # told: beside it, never deciding
+            self.assertEqual(C.reasons(self.T0, {"items": [dict(q["items"][0], runs=q["items"][0]["runs"][:7])]})["n"], 7)
+            self.assertEqual(C.reasons(self.T0, {"items": []})["n"], 0)
+        self.assertEqual([C.one("reasons", dict(r, since="x", **o))[0] for o in ({}, {"pr": 35}, {"pr": 35, "same": 12}, {"n": 99})], ["holds", "fails", "holds", "pending"])
+
+    def test_the_verdict_names_every_check(self):
+        import checks_due as C
+        pend = {c: {"since": None} for c in C.LANDED}
+        got = C.rule(pend)
+        self.assertEqual((got["verdict"], got["why"][:26]), ("invalid", "pending: 0 of 6 settled. s"))
+        # GPT's review of 2026-12-23: one check that held closed the item, and the other five were never looked at again
+        ok = {"stream": {"n": 200, "need": 200, "cut": 1}, "reasons": {"n": 100, "need": 100, "pr": 40, "same": 5, "told": [60, 30, 4]}, "dry_run": {"n": 11, "need": 11, "verdict": 9},
+              "repair": {"n": 20, "need": 20, "valid": 9}, "lookup": {"n": 10, "need": 10, "mended": 6, "unknown": 0}, "history": {"own": {"verdict": "holds", "why": "gain"}, "n": 800, "need": 800}}
+        ok = {c: dict(v, since="x") for c, v in ok.items()}
+        self.assertEqual(C.rule(ok)["verdict"], "holds")
+        for c in C.LANDED:   # each of them alone keeps the item open, whatever the others say
+            got = C.rule(dict(ok, **{c: {"since": None}}))
+            self.assertEqual((got["verdict"], got["why"].startswith("pending: 5 of 6 settled. ")), ("invalid", True), c)
+        bad = dict(ok, repair=dict(ok["repair"], valid=7))
+        self.assertEqual(C.rule(bad)["verdict"], "fails")
+        self.assertTrue(C.rule(bad)["why"].startswith("repair fails (20/20: valid 7); stream holds (200/200: cut 1)"), C.rule(bad)["why"])
+        # review 2026-12-23: with its whole cohort assigned and too few of it scored, the comparison stays invalid for ever; read as a wait it kept five settled checks open
+        void = dict(ok, history={"since": "x", "own": {"verdict": "invalid", "why": "only 500 scored"}, "n": 800, "need": 800})
+        got = C.rule(void)
+        self.assertEqual((got["verdict"], got["why"][:43]), ("invalid", "history undecidable (only 500 scored); stre"))   # no "pending: ": the drain closes it, with the reason
+        self.assertEqual(C.rule(dict(void, repair=bad["repair"]))["verdict"], "fails")
+        got = C.rule(dict(bad, history={"since": "x", "own": {"verdict": "invalid", "why": "12 of 800 " + "x" * 900}, "n": 12, "need": 800}))
+        self.assertTrue(got["why"].startswith("pending: 5 of 6 settled. repair fails (20/20: valid 7)"), got["why"])   # what is settled is named at once, first what failed
+        self.assertLess(len(got["why"]), 420); self.assertIn("history pending (12 of 800", got["why"])
+        import run_one
+        self.assertIn(got["verdict"], run_one.VERDICTS)
+
+    def test_the_history_check_counts_who_was_assigned(self):
+        import types, unittest.mock
+        import checks_due as C
+        run = lambda h, c: {"tasks": {"a": {"history": {"gains": [0] * h}, "control": {"gains": [0] * c}}, "b": {"history": {"gains": [0] * 5}}}}
+        for r, n in ((run(795, 800), 800), (run(795, 799), 799), ({"error": "not readable"}, 0)):   # a run that failed is tried again
+            with unittest.mock.patch.dict(sys.modules, {"proposer_history": types.SimpleNamespace(run=lambda: r, rule=lambda x: {"verdict": "invalid", "why": "w"}, NEED=800)}):
+                got = C.history(self.T0, None)
+            self.assertEqual(got, {"own": {"verdict": "invalid", "why": "w"}, "n": n, "need": 800})
+            self.assertEqual(C.one("history", dict(got, since="x"))[0], "undecidable" if n == 800 else "pending")
+
+    def test_it_finds_when_a_change_landed_and_what_was_repaired(self):
+        import subprocess, unittest.mock
+        import checks_due as C
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, GIT_COMMITTER_DATE="2026-12-24T08:00:00+10:00", GIT_AUTHOR_DATE="2026-12-20T08:00:00+10:00")
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, env=env)
+            git("init", "-q")
+            for f, text in (("worker/digest.py", "x = 1\n"), ("worker/digest.py", "def retry_yield(q, since):\n    pass\n"), ("proposals/prop-1-0/result.json", '{"name": "prop-1-0", "fixes": 2}'),
+                            ("proposals/prop-1-0/fixes.json", "[]"), ("proposals/prop-1-1/result.json", '{"name": "prop-1-1"}')):
+                os.makedirs(os.path.join(d, os.path.dirname(f)), exist_ok=True)
+                with open(os.path.join(d, f), "w") as fh:
+                    fh.write(text)
+                git("add", "-A"); git("commit", "-qm", "x")
+            git("update-ref", "refs/remotes/origin/proposals", "HEAD")
+            env["GIT_COMMITTER_DATE"] = "2026-12-28T08:00:00+10:00"   # a later commit that touches the same text is not the landing
+            with open(os.path.join(d, "worker/digest.py"), "a") as fh:
+                fh.write("def retry_yield(q, since):\n    return 1\n")
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(C, "ROOT", d), unittest.mock.patch.dict(os.environ, {"TZ": "Australia/Brisbane"}):
+                self.assertEqual((C.landed("reasons"), C.landed("stream")), ("2026-12-23T22:00:00Z", None))   # the commit's own time, in UTC
+                self.assertEqual(C.proposals(), [{"name": "prop-1-0", "fixes": 2}])
+
+
 class TestWorkflowCodeRefs(unittest.TestCase):
     def test_rule_verdicts(self):
         import workflow_code_refs as W
