@@ -70454,6 +70454,39 @@
    },
    "work_types_key": "bbcde41d93856610",
    "work_types_at": "2026-12-23T12:47:35Z"
+  },
+  {
+   "id": "K416",
+   "title": "pick: used_fraction counts rolling neurons on their own (split from K285)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G4",
+   "generated_at": "2026-12-23T15:21:44Z",
+   "code": {
+    "files": [
+     "router/pick.py"
+    ],
+    "test": "router/test_pick.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/pick.py",
+    "router/test_pick.py"
+   ],
+   "next": "In router/test_pick.py, add a test in class Pick that calls run() with a ledger where cloudflare has calls 0 and neurons 4900 (rolling term set near its cap) and nvidia has calls 100, then asserts cloudflare is not chosen first. Confirm the test fails on the current code. In router/pick.py, make used_fraction take the larger of the calls fraction and the rolling-neurons fraction for that pool, changing nothing else, so the test passes. Do not touch tie-breaking, pending reservations, or the missing-ledger path in this sub-item.",
+   "refs": [
+    "queue G4",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
