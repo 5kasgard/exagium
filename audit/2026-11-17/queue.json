@@ -44031,7 +44031,7 @@
   {
    "id": "Q97",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -44092,6 +44092,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-23T20:58:07Z",
+     "worker": "experiment-run51436300011",
+     "result": "experiment packaging_count: holds: mapping_no_guard: probe works and no guard file needs an edit (https://github.com/5kasgard/exagium/actions/runs/51436300011; router-runs experiments/packaging_count/51436300011)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   },
