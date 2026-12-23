@@ -11,6 +11,10 @@ the same run's tests had passed. `worker/change_facts.py` looks these things up;
 - **b** (14 of 83, seed 100): refused, tests failed, no defect found by script. Controls: should stay refused.
 - **c** (14 of 85, seed 100): approved, tests passed, merged later. Controls: should stay approved.
 
+Frozen again on 2026-12-23, still before any call, because a review of the script changed what it reports: five cases of b left
+(experiments that `run_one.py` cannot load, which the coder now gets back before any review) and the next five of the same draw
+took their place. Groups, sizes and rule are unchanged.
+
 ## Test
 The model that wrote the refusals (groq `openai/gpt-oss-120b`), each case once with today's prompt and once with the facts:
 108 calls, about 2,000 tokens each (a hypothesis from the prompts' length). 40 calls a dispatch at most, so three dispatches;

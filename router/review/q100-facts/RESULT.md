@@ -15,7 +15,8 @@ PR and not in its result.
 **What else the answers show** (seen after the fact, so a hypothesis and not a result):
 - The seven a cases that moved: five to approval (four of them refused on 12-17 because "importing the script will crash the
   test", which had passed), two to refusal. Both of these name a real fault: an import that fails outside the test order
-  (K347), a table layout the repository does not confirm (K389).
+  (K347), a table layout the repository does not confirm (K389). Since the review of the script K347's fault is one it names
+  itself: run in a fresh process, the experiment cannot be loaded. Such a draft goes back to the coder before any judge sees it.
 - Both b cases that today's text approved were refused with the facts, for the fault named in December.
 - So counting approvals in a was the wrong measure: some of those changes deserved a refusal for another reason. A better test
   scores each verdict against a reading of the change by someone other than the author, on cases not used here.

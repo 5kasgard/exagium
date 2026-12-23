@@ -10,10 +10,10 @@ problems  certain defects: a name that only another function binds, a name its r
           cannot take, a module nobody has, an experiment or test file that cannot be loaded, a path one step out of the
           repository. They go into the coder's repair round like the other script checks, so a wrong one costs a good draft:
           what the text does not settle is not reported. Replayed on the 599 recorded drafts, each on the commit it was written
-          for: 78 of the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 8 of the 78.
-          Against real imports of the same drafts: all 25 that failed named, and none of the 679 files that load called broken.
-          On the 497 commits of main that change Python: 3, of which one crashed when it ran (K201), one imported what its own
-          workflow installs, one is run from its own folder. Script and table: audit/notes/2026-12-22/change_facts_replay.py.
+          for: 85 of the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 10 of the 85.
+          Checked against real imports of the same drafts: all 25 failed imports named, none of the 679 files that load called
+          broken. On the 497 commits of main that change Python: 4, of which one crashed when it ran (K201), two import a new
+          package and one is a test run from its own folder. Scripts and table: audit/notes/2026-12-22/change-facts-replay.md.
 facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the names the change uses are defined, what a module
           named in the item offers, keys that nothing in the repository holds, imported modules that are scripts. Kept on
           record; no live judge reads them yet (router/review/q100-facts).

@@ -105,7 +105,7 @@ class FactLook(unittest.TestCase):
     def test_a_name_that_no_longer_means_the_module(self):
         for body in ("for S in [1]:\n    S.bit_length()\n", "S = S.plan(1)\nprint(S.real)\n", "a = [S.bit_length() for S in (1, 2)]\n", "a = (lambda S: S.bit_length())(1)\n",
                      "def g():\n    try:\n        1 / 0\n    except Exception as S:\n        return S.args\n", "def g(v):\n    match v:\n        case {'k': 1, **S}:\n            return S.items()\n",
-                     "def init():\n    global S\n    S = 3\n\n\ndef g():\n    return S.bit_length()\n", "try:\n    import shadow_sched as S\nexcept ImportError:\n    pass\nS.due_times(1, 2)\n"):
+                     "def init():\n    global S\n    S = 3\n\n\ndef g():\n    return S.bit_length()\n", "try:\n    import shadow_sched as S\nexcept ImportError:\n    pass\nS.due_times(1, 2)\nprint(S.WATCHED)\n"):
             self.assertEqual(self.look({"worker/x.py": "import pr_sync as S\n" + body})[0], [], body)
         # another function's own S says nothing about this one (K27 run 44894368645, G1 run 44818029606)
         other = "import pr_sync as S\n\n\ndef f():\n    return S.gone\n\n\ndef g(S):\n    return S.real\n\n\ndef h():\n    S = 1\n    return S.real\n"
@@ -220,7 +220,7 @@ class FactLook(unittest.TestCase):
         self.assertIn("experiments/test_experiments.py: python3 -m unittest cannot load it. sys.path holds only the repository's root there", p[0])
         inner = "\n    def test_b(self):\n        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'runner/proposals'))\n        import judge\n\n    def test_c(self):\n        import judge\n"
         p, f = self.look(self.add("experiments/test_experiments.py", inner), test="experiments/test_experiments.py")
-        self.assertEqual((p, [x for x in f if "judge -> runner/proposals/judge.py" in x]), ([], f[:1]))   # the import works, and a judge is told why
+        self.assertEqual((p, [x for x in f if "->" in x]), ([], ["these imports work, because their folder is put on sys.path first: judge -> runner/proposals/judge.py"]))
 
     def test_a_module_nobody_has(self):
         """K314 run 49980135545: aim_scores was another item's file, not there yet. numpy is imported by a file of the repository."""
