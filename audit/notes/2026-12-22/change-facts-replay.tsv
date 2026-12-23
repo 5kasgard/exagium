@@ -1,0 +1,600 @@
+at	item	run	main commit	class	recorded tests	defects named	run_one.py	test file	what look() said
+2026-11-20T11:34:55Z	K1	44728547174	dc14d3c0d885f821504ffe5dd3a376524e2f0024	ok	passed			loads	
+2026-11-20T12:50:55Z	K2	44738206868	e249ac874d990bc978fc26ad47e0cc061d80af45	pr_refused	passed			loads	
+2026-11-20T12:54:16Z	K4	44739364442	c6ca3cc67dfa7af70255ea2f9ef78598f8a4b674	pr_refused	passed			loads	
+2026-11-20T12:54:26Z	K5	44739405786	c6ca3cc67dfa7af70255ea2f9ef78598f8a4b674	pr_refused	passed			loads	
+2026-11-20T12:58:00Z	K7	44739409358	af002bbaa3080c7a80cbdcb676f99760801b6ed2	reviewer_refused	passed			loads	
+2026-11-20T13:01:36Z	K10	44739865885	af002bbaa3080c7a80cbdcb676f99760801b6ed2	pr_refused	passed			loads	
+2026-11-20T13:09:52Z	K5	44741501702	04c095c65dcf53dbb2f4d63aa651fdd8be86adf9	reviewer_refused	failed			loads	
+2026-11-20T13:09:54Z	K2	44741427388	04c095c65dcf53dbb2f4d63aa651fdd8be86adf9	reviewer_refused	failed	name of another function		loads	router/test_router.py: name 'tempfile' is used at line 197, but only another function imports or defines it | router/test_router.py: name 'json' is used at line 205, but only another function imports or defines it
+2026-11-20T13:10:24Z	K7	44741505743	04c095c65dcf53dbb2f4d63aa651fdd8be86adf9	reviewer_refused	passed			loads	
+2026-11-20T20:28:09Z	K2	44811341754	583894fc71770d28aa4e56799fe3a15ea989adce	reviewer_refused	failed			loads	
+2026-11-20T20:30:53Z	K5	44811392590	583894fc71770d28aa4e56799fe3a15ea989adce	tests_failed	failed			loads	
+2026-11-20T20:50:12Z	K5	44814304949	025f4f555f64843e0f2eb8e9e20d732d59070195	landing_failed	passed			loads	
+2026-11-20T21:00:31Z	G2	44816160097	9be1aac0ad52139dbeaa5e6bd322e561f97df0d9	tests_failed	failed			loads	
+2026-11-20T21:00:35Z	G3	44816156640	9be1aac0ad52139dbeaa5e6bd322e561f97df0d9	ok	passed			loads	
+2026-11-20T21:03:19Z	G2	44816472786	9be1aac0ad52139dbeaa5e6bd322e561f97df0d9	reviewer_refused	failed			loads	
+2026-11-20T21:03:48Z	G4	44816521832	9be1aac0ad52139dbeaa5e6bd322e561f97df0d9	tests_failed	failed			loads	
+2026-11-20T21:04:10Z	K5	44816112985	9be1aac0ad52139dbeaa5e6bd322e561f97df0d9	reviewer_refused	failed			loads	
+2026-11-20T21:05:34Z	G5	44816899200	9be1aac0ad52139dbeaa5e6bd322e561f97df0d9	reviewer_refused	passed			loads	
+2026-11-20T21:10:48Z	G6	44817706916	022e470c27a41c9bef84e68568bb6087f1b3afd6	ok	passed			loads	
+2026-11-20T21:12:26Z	G4	44817703417	022e470c27a41c9bef84e68568bb6087f1b3afd6	reviewer_refused	failed			loads	
+2026-11-20T21:14:16Z	G9	44818285032	022e470c27a41c9bef84e68568bb6087f1b3afd6	pr_refused	passed			loads	
+2026-11-20T21:14:48Z	G1	44818029606	022e470c27a41c9bef84e68568bb6087f1b3afd6	reviewer_refused	failed	call does not fit		loads	runner/test_runner.py:220: timed() misses its argument 'cpu'; it is runner/run.py:113 def timed(c, inp, n, timer, cpu)
+2026-11-20T21:15:56Z	G10	44818559722	022e470c27a41c9bef84e68568bb6087f1b3afd6	pr_refused	passed			loads	
+2026-11-20T21:16:59Z	G7	44818079100	022e470c27a41c9bef84e68568bb6087f1b3afd6	reviewer_refused	failed			loads	
+2026-11-20T21:17:06Z	G12	44818632389	022e470c27a41c9bef84e68568bb6087f1b3afd6	pr_refused	passed			loads	
+2026-11-20T21:17:37Z	G11	44818797708	022e470c27a41c9bef84e68568bb6087f1b3afd6	ok	passed			loads	
+2026-11-20T21:19:26Z	G16	44819053363	0133a3973350ff65aee504fd58ef3c9f985ee6dd	ok	passed			loads	
+2026-11-20T21:21:07Z	G17	44819315899	0133a3973350ff65aee504fd58ef3c9f985ee6dd	ok	passed			loads	
+2026-11-20T21:21:53Z	G23	44819326176	0133a3973350ff65aee504fd58ef3c9f985ee6dd	ok	passed			loads	
+2026-11-20T21:22:14Z	G13	44818985087	331234f4765bedccb0a6795c98b2e64d308c5ee8	ok	passed			loads	
+2026-11-20T21:23:14Z	G8	44819581751	331234f4765bedccb0a6795c98b2e64d308c5ee8	ok	passed			loads	
+2026-11-20T21:24:16Z	K11	44819759765	9831bd6bda8156954e043bb691a11e39bee630ad	pr_refused	passed			loads	
+2026-11-20T21:26:53Z	G1	44819711199	9831bd6bda8156954e043bb691a11e39bee630ad	reviewer_refused	failed			loads	
+2026-11-20T21:28:02Z	G20	44819891521	9831bd6bda8156954e043bb691a11e39bee630ad	pr_refused	passed			loads	
+2026-11-20T21:30:13Z	G21	44820599087	9831bd6bda8156954e043bb691a11e39bee630ad	reviewer_refused	passed			loads	
+2026-11-20T21:30:37Z	K13	44820050609	5a46e1cccfc506af7440e4a26063b5043ed8c1a1	pr_refused	passed			loads	
+2026-11-20T21:32:44Z	G22	44820911128	5a46e1cccfc506af7440e4a26063b5043ed8c1a1	landing_failed	passed			loads	
+2026-11-20T21:34:22Z	G14	44820427252	ea5c6bfddb190f9616f2aed9909be961fcde8b9c	pr_refused	passed			loads	
+2026-11-20T21:37:31Z	G22	44821701950	ea5c6bfddb190f9616f2aed9909be961fcde8b9c	reviewer_refused	passed			loads	
+2026-11-20T21:39:26Z	G15	44821643289	dc79cb6f57ad94595381811d2949daee57538bdc	tests_failed	failed			loads	
+2026-11-20T21:44:29Z	Q37	44822737591	4581c789ac36adfea6ab9fef8822beb2dbfda2fb	ok	passed			loads	
+2026-11-20T21:48:14Z	Q39	44823009550	c264dbd2e4113416a457867f116824aa65aea8ce	reviewer_refused	passed			loads	
+2026-11-20T21:48:18Z	G15	44822800380	c264dbd2e4113416a457867f116824aa65aea8ce	pr_refused	passed			loads	
+2026-11-20T21:50:54Z	K17	44822804280	8eb8ba922ed5242fe617d8de3d0377f30f3eb63c	tests_failed	failed			loads	
+2026-11-20T21:53:03Z	G4	44823462228	196958df60b41626d1bbf48d55982a404e32e5b8	reviewer_refused	failed			loads	
+2026-11-20T21:54:02Z	Q39	44824041292	196958df60b41626d1bbf48d55982a404e32e5b8	reviewer_refused	passed			loads	
+2026-11-20T21:54:37Z	G5	44824109522	418d4b33f948fc72afa450bc1a2f0defffba46f4	reviewer_refused	passed			loads	
+2026-11-20T21:57:19Z	G18	44824249016	418d4b33f948fc72afa450bc1a2f0defffba46f4	ok	passed			loads	
+2026-11-20T21:58:17Z	G2	44824377734	418d4b33f948fc72afa450bc1a2f0defffba46f4	tests_failed	failed	call does not fit		loads	worker/test_worker.py:554: paid_guard() has no parameter 'allow_paid'; it is router/engines.py:90 def paid_guard(engine, prompt_chars, max_tokens)
+2026-11-20T22:04:34Z	G14	44824841999	2073613349c269916c2ec6aea4b33ea01e113f11	ok	passed			loads	
+2026-11-20T22:25:14Z	G2	44828472921	9d241eb3401a5d06a10aede86b6a048659e85223	reviewer_refused	failed			loads	
+2026-11-20T22:26:44Z	G15	44828534605	9d241eb3401a5d06a10aede86b6a048659e85223	ok	passed			loads	
+2026-11-20T22:32:07Z	G19	44829035781	9d241eb3401a5d06a10aede86b6a048659e85223	reviewer_refused	failed			loads	
+2026-11-20T22:32:09Z	G7	44828832744	9d241eb3401a5d06a10aede86b6a048659e85223	pr_refused	passed			loads	
+2026-11-20T22:36:27Z	K15	44829835095	9d241eb3401a5d06a10aede86b6a048659e85223	reviewer_refused	failed	name the module lacks		loads	worker/test_worker.py:848: worker/ledger.py defines no 'is_exhausted'; it defines check, day_path, e, git, headroom, load, parse, push, record, reserve, rolling_neurons, sync | worker/test_worker.py:847: worker/ledger.py defines no 'Q'; it defines check, day_path, e, git, headroom, load, parse, push, record, reserve, rolling_neurons, sync | worker/test_worker.py:844: worker/ledger.py defines no 'is_exhausted'; it defines check, day_path, e, git, headroom, load, parse, push, record, reserve, rolling_neurons, sync | worker/test_worker.py:843: worker/ledger.py defines no 'mark_exhausted'; it defi
+2026-11-20T22:38:30Z	K18	44830376140	9d241eb3401a5d06a10aede86b6a048659e85223	reviewer_refused	passed			loads	
+2026-11-20T22:38:35Z	K14	44829779485	9d241eb3401a5d06a10aede86b6a048659e85223	pr_refused	passed			loads	
+2026-11-20T22:42:15Z	K19	44830707394	9d241eb3401a5d06a10aede86b6a048659e85223	pr_refused	passed			loads	
+2026-11-20T22:42:22Z	K16	44830669863	9d241eb3401a5d06a10aede86b6a048659e85223	ok	passed			loads	
+2026-11-20T22:44:37Z	K20	44831133653	9d241eb3401a5d06a10aede86b6a048659e85223	pr_refused	passed			loads	
+2026-11-20T22:45:19Z	K24	44831177443	9d241eb3401a5d06a10aede86b6a048659e85223	pr_refused	passed			loads	
+2026-11-20T22:45:48Z	K23	44831161261	ca9c0c93a07c94b49952036f86290625a2b3879c	reviewer_refused	failed		loads	loads	
+2026-11-20T22:46:41Z	K25	44831454297	ef9b4ade87cf669aa6c96249ca8b1665d1a2b996	ok	passed			loads	
+2026-11-20T22:48:58Z	K26	44831543970	ef9b4ade87cf669aa6c96249ca8b1665d1a2b996	reviewer_refused	passed			loads	
+2026-11-20T22:51:49Z	G19	44831679656	ef9b4ade87cf669aa6c96249ca8b1665d1a2b996	reviewer_refused	failed			loads	
+2026-11-20T22:54:27Z	G21	44832419315	ef9b4ade87cf669aa6c96249ca8b1665d1a2b996	reviewer_refused	failed	module nobody has		loads	worker/test_worker.py:934: `import update_proposer_readme` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-11-20T22:59:13Z	K27	44832463910	ef9b4ade87cf669aa6c96249ca8b1665d1a2b996	reviewer_refused	failed			loads	
+2026-11-21T01:52:26Z	G22	44852540159	ef9b4ade87cf669aa6c96249ca8b1665d1a2b996	pr_refused	passed			loads	
+2026-11-21T02:33:42Z	G22	44856256546	654be913c4814331c13b026ccbf917bf2e10ae96	landing_failed	passed			loads	
+2026-11-21T02:39:44Z	K17	44856298764	d10fd933118a2c42ca49eb48ed4b624efbd093ff	reviewer_refused	failed			loads	
+2026-11-21T02:56:01Z	K7	44858389752	d10fd933118a2c42ca49eb48ed4b624efbd093ff	ok	passed			loads	
+2026-11-21T02:58:42Z	G4	44858555176	d10fd933118a2c42ca49eb48ed4b624efbd093ff	reviewer_refused	passed			loads	
+2026-11-21T02:58:48Z	K5	44858370158	d10fd933118a2c42ca49eb48ed4b624efbd093ff	pr_refused	passed			loads	
+2026-11-21T03:00:06Z	G2	44858527128	d10fd933118a2c42ca49eb48ed4b624efbd093ff	tests_failed	failed	call does not fit		loads	worker/test_worker.py:567: paid_guard() has no parameter 'allow_paid'; it is router/engines.py:90 def paid_guard(engine, prompt_chars, max_tokens)
+2026-11-21T03:03:47Z	G20	44858849593	d10fd933118a2c42ca49eb48ed4b624efbd093ff	pr_refused	passed			loads	
+2026-11-21T03:05:19Z	G1	44858744808	57cff4028d10990534cbe0b440954c38ed9a3be9	reviewer_refused	failed	name of another function		loads	runner/test_runner.py: name 'mock' is used at line 285, but only another function imports or defines it
+2026-11-21T03:07:02Z	G21	44859176440	57cff4028d10990534cbe0b440954c38ed9a3be9	reviewer_refused	passed			loads	
+2026-11-21T03:08:49Z	K17	44858782802	57cff4028d10990534cbe0b440954c38ed9a3be9	tests_failed	failed			loads	
+2026-11-21T03:10:14Z	G20	44859461140	57cff4028d10990534cbe0b440954c38ed9a3be9	reviewer_refused	failed			loads	
+2026-11-21T03:10:55Z	G19	44859310985	57cff4028d10990534cbe0b440954c38ed9a3be9	ok	passed			loads	
+2026-11-21T03:30:56Z	G22	44861338819	57cff4028d10990534cbe0b440954c38ed9a3be9	ok	passed			loads	
+2026-11-21T03:35:26Z	K15	44861540571	57cff4028d10990534cbe0b440954c38ed9a3be9	reviewer_refused	failed	name the module lacks		loads	worker/test_worker.py:1078: worker/tier.py defines no 'engines'; it defines _pool_reset_time, _redo_with_reason, artifact, candidates, code_prs, code_verdict, decide, drain_code, mark_pool_exhausted, merge_decision, pool_exhausted, pool_remaining_budget, pr_files, redo
+2026-11-21T03:38:13Z	K18	44861905102	57cff4028d10990534cbe0b440954c38ed9a3be9	ok	passed			loads	
+2026-11-21T03:40:16Z	K19	44862163792	7251a96af1ee3c8eaf8d36ebdea1a5707e1074a7	reviewer_refused	passed			loads	
+2026-11-21T03:40:58Z	K32	44862197051	458ae5f410750ae12de32e16fd55f4835dbe7136	ok	passed			loads	
+2026-11-21T04:05:43Z	K33	44864104395	458ae5f410750ae12de32e16fd55f4835dbe7136	pr_refused	passed			loads	
+2026-11-21T04:06:15Z	K28	44864073729	458ae5f410750ae12de32e16fd55f4835dbe7136	reviewer_refused	passed			loads	
+2026-11-21T04:07:57Z	K34	44864398324	458ae5f410750ae12de32e16fd55f4835dbe7136	pr_refused	passed			loads	
+2026-11-21T04:10:08Z	K30	44864442435	458ae5f410750ae12de32e16fd55f4835dbe7136	tests_failed	failed			loads	
+2026-11-21T04:30:46Z	K30	44866310858	458ae5f410750ae12de32e16fd55f4835dbe7136	reviewer_refused	failed	module nobody has		loads	router/engines.py:99: `import worker.cards` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-11-21T06:22:38Z	K39	44874417218	458ae5f410750ae12de32e16fd55f4835dbe7136	pr_refused	passed			loads	
+2026-11-21T06:25:28Z	K19	44875349796	ec7e832d2c72dde9e7362acde5333be593ef3f17	reviewer_refused	passed			loads	
+2026-11-21T06:27:24Z	K33	44875375450	ec7e832d2c72dde9e7362acde5333be593ef3f17	pr_refused	passed			loads	
+2026-11-21T06:29:18Z	K34	44875636894	ec7e832d2c72dde9e7362acde5333be593ef3f17	reviewer_refused	passed			loads	
+2026-11-21T06:35:05Z	K39	44875660808	ec7e832d2c72dde9e7362acde5333be593ef3f17	tests_failed	failed			loads	
+2026-11-21T06:55:06Z	K39	44877159369	ec7e832d2c72dde9e7362acde5333be593ef3f17	reviewer_refused	passed			loads	
+2026-11-21T07:08:43Z	K26	44878364308	ec7e832d2c72dde9e7362acde5333be593ef3f17	reviewer_refused	passed			loads	
+2026-11-21T07:11:51Z	K41	44878871287	ec7e832d2c72dde9e7362acde5333be593ef3f17	pr_refused	passed			loads	
+2026-11-21T07:14:03Z	K42	44879119273	ec7e832d2c72dde9e7362acde5333be593ef3f17	pr_refused	passed			loads	
+2026-11-21T07:15:54Z	K43	44879302209	ec7e832d2c72dde9e7362acde5333be593ef3f17	reviewer_refused	passed			loads	
+2026-11-21T08:11:51Z	K37	44883506463	5301510d9e07ffec8884718d6c918ea79469dc99	reviewer_refused	passed		loads	loads	
+2026-11-21T10:34:26Z	K27	44894368645	5301510d9e07ffec8884718d6c918ea79469dc99	reviewer_refused	failed	name the module lacks		loads	runner/test_runner.py:138: runner/run.py defines no 'compile_candidate'; it defines cand, check, cmd_evaluate, cmd_reproduce, count, digests, main, mean_se, prepare, rel, require_plan, sha_file, task, timed
+2026-11-21T10:49:35Z	K41	44896039437	5301510d9e07ffec8884718d6c918ea79469dc99	reviewer_refused	failed	name of another function		loads	router/test_router.py: name 'time' is used at line 273, but only another function imports or defines it
+2026-11-21T10:51:41Z	K42	44896181351	5301510d9e07ffec8884718d6c918ea79469dc99	tests_failed	failed	name of another function		loads	router/test_router.py: name 'time' is used at line 294, but only another function imports or defines it
+2026-11-21T11:03:47Z	K42	44897130448	5301510d9e07ffec8884718d6c918ea79469dc99	pr_refused	passed			loads	
+2026-11-21T11:06:22Z	K29	44897345605	5301510d9e07ffec8884718d6c918ea79469dc99	reviewer_refused	failed			loads	
+2026-11-21T14:16:02Z	K30	44912445555	532cac6ee68324229b69274ccfae4a6aace8610e	reviewer_refused	passed			loads	
+2026-11-21T16:50:27Z	K37	44926486397	532cac6ee68324229b69274ccfae4a6aace8610e	reviewer_refused	failed	contract	SystemExit: claim_roots: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/claim_roots.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-11-21T20:08:11Z	K51	44944477773	f18ea46fb0679057a8a8169289a3cf1005788160	reviewer_refused	failed	contract	SystemExit: claim_roots: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/claim_roots.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-11-21T20:31:02Z	K48	44946524587	08c9e1558269f2787aed08056e32e0d2a6955ca3	reviewer_refused	failed	name the module lacks		loads	router/test_router.py:342: router/calibration.py defines no 'score' | router/test_router.py:341: router/calibration.py defines no 'score' | router/test_router.py:340: router/calibration.py defines no 'record' | router/test_router.py:338: router/calibration.py defines no 'record' | router/test_router.py:336: router/calibration.py defines no 'record' | router/test_router.py:335: router/calibration.py defines no 'record' | router/test_router.py:330: router/calibration.py defines no 'score' | router/test_router.py:329: router/calibration.py defines no 'load' | router/test_router.py:327: router/cal
+2026-11-21T20:33:16Z	K49	44946713484	08c9e1558269f2787aed08056e32e0d2a6955ca3	ok	passed			loads	
+2026-11-21T20:35:10Z	K52	44946553105	08c9e1558269f2787aed08056e32e0d2a6955ca3	reviewer_refused	failed			SyntaxError: too many statically nested blocks (test_runner.py, line 310) (<string>:11)	
+2026-11-21T20:36:05Z	K50	44946913099	08c9e1558269f2787aed08056e32e0d2a6955ca3	pr_refused	passed			loads	
+2026-11-21T20:46:12Z	K43	44947485189	08c9e1558269f2787aed08056e32e0d2a6955ca3	tests_failed	failed	name of another function		loads	router/test_router.py: name 'time' is used at line 328, but only another function imports or defines it
+2026-11-21T22:19:53Z	K54	44955611282	a7611b20519eb54bc0fdae223de574217f5d6214	reviewer_refused	failed			loads	
+2026-11-21T23:08:14Z	K44	44960096801	d3b20767581a7db0684ffd746e2ad6348814361f	pr_refused	passed			loads	
+2026-11-21T23:11:16Z	K47	44960126224	d3b20767581a7db0684ffd746e2ad6348814361f	pr_refused	passed			loads	
+2026-11-21T23:11:26Z	K48	44960424851	d3b20767581a7db0684ffd746e2ad6348814361f	pr_refused	passed			loads	
+2026-11-21T23:24:35Z	K48	44961532086	d3b20767581a7db0684ffd746e2ad6348814361f	reviewer_refused	failed			loads	
+2026-11-21T23:24:56Z	K47	44961533922	d3b20767581a7db0684ffd746e2ad6348814361f	pr_refused	passed			loads	
+2026-11-22T02:16:57Z	K51	44975208519	cceaa24437908a4b2aada1812af289d08a6ce42a	ok	passed		SystemExit: claim_roots: no run (see experiments/README.md) (experiments/run_one.py:20)	loads	
+2026-11-22T02:29:04Z	K46	44975179428	4c827c969d56d87f8ab0eabfdaad7356eff51d86	tests_failed	failed			loads	
+2026-11-22T02:58:33Z	K53	44978372158	4c827c969d56d87f8ab0eabfdaad7356eff51d86	reviewer_refused	passed			loads	
+2026-11-22T03:01:05Z	K45	44977852560	4c827c969d56d87f8ab0eabfdaad7356eff51d86	pr_refused	passed			loads	
+2026-11-22T03:04:08Z	K53	44978770934	4c827c969d56d87f8ab0eabfdaad7356eff51d86	ok	passed			loads	
+2026-11-22T03:11:13Z	K46	44978751938	7566a44385ab9dd07061f4a048e3ee3bc694d980	pr_refused	passed			loads	
+2026-11-22T03:12:48Z	K55	44979426618	7566a44385ab9dd07061f4a048e3ee3bc694d980	reviewer_refused	passed			loads	
+2026-11-22T03:18:56Z	K52	44979598637	7566a44385ab9dd07061f4a048e3ee3bc694d980	pr_refused	passed			loads	
+2026-11-22T03:25:59Z	K54	44980237705	7566a44385ab9dd07061f4a048e3ee3bc694d980	pr_refused	passed			loads	
+2026-11-22T06:10:13Z	K55	44992342207	07e41a0c7c77426d81c9896a15db0f0cfce0d424	pr_refused	passed			loads	
+2026-11-22T06:16:06Z	K52	44992309893	07e41a0c7c77426d81c9896a15db0f0cfce0d424	pr_refused	passed			loads	
+2026-11-22T06:20:40Z	K54	44992972176	07e41a0c7c77426d81c9896a15db0f0cfce0d424	ok	passed			loads	
+2026-11-22T07:00:56Z	K46	44995327457	07e41a0c7c77426d81c9896a15db0f0cfce0d424	tests_failed	failed			loads	
+2026-11-22T07:25:44Z	K46	44997077745	f2d85baa54a75e404c91fc0d7dbd1ee154211dfc	tests_failed	failed			loads	
+2026-11-22T07:28:54Z	K56	44998288754	b490c69d845c8762fd8111d249b56e96c198a9a3	pr_refused	passed			loads	
+2026-11-22T07:31:16Z	K57	44998430288	b490c69d845c8762fd8111d249b56e96c198a9a3	pr_refused	passed			loads	
+2026-11-22T07:33:13Z	K56	44998624003	b490c69d845c8762fd8111d249b56e96c198a9a3	pr_refused	passed			loads	
+2026-11-22T08:31:57Z	K57	45003136531	e2e713496c833492e6c83409c12a8a9b7613855a	reviewer_refused	passed			loads	
+2026-11-24T11:33:22Z	K58	45384936100	6a3284dafce05aee17ba0122ee66f28afaabbe74	reviewer_refused	failed			loads	
+2026-11-24T11:33:54Z	K59	45384983582	70fa790a4663e7218e27b83877d666838a6ef74b	ok	passed			loads	
+2026-11-24T12:28:58Z	Q82	45393541132	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed			loads	
+2026-11-24T12:33:15Z	K63	45393970529	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed		loads	loads	
+2026-11-24T13:46:22Z	K58	45406557247	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed			loads	
+2026-11-24T13:49:26Z	K60	45406618197	eb18319f07312d91f93249f12e3c362c9f55b602	ok	passed			loads	
+2026-11-24T13:52:01Z	K63	45407222130	eb18319f07312d91f93249f12e3c362c9f55b602	reviewer_refused	passed	name of another function	loads	loads	experiments/graph_questions.py: name 'x' is used at line 39, but only another function imports or defines it
+2026-11-24T14:11:51Z	K61	45410386282	eb18319f07312d91f93249f12e3c362c9f55b602	tests_failed	failed			loads	
+2026-11-24T14:25:37Z	K61	45413313499	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed			loads	
+2026-11-24T14:28:59Z	K62	45414013323	eb18319f07312d91f93249f12e3c362c9f55b602	ok	passed			loads	
+2026-11-24T14:31:26Z	K61	45414629289	eb18319f07312d91f93249f12e3c362c9f55b602	reviewer_refused	passed			loads	
+2026-11-24T14:35:21Z	K64	45415263675	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed		SystemExit: graph_truth: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	
+2026-11-24T17:42:26Z	K64	45450980772	eb18319f07312d91f93249f12e3c362c9f55b602	tests_failed	failed	contract	SystemExit: graph_truth: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/graph_truth.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-11-24T17:59:18Z	K64	45453394313	eb18319f07312d91f93249f12e3c362c9f55b602	tests_failed	failed	contract	SystemExit: graph_truth: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/graph_truth.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-11-24T18:02:41Z	K65	45454831728	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed			loads	
+2026-11-24T18:07:43Z	K66	45455240871	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed			loads	
+2026-11-24T18:11:06Z	K65	45456180507	eb18319f07312d91f93249f12e3c362c9f55b602	reviewer_refused	passed			loads	
+2026-11-24T18:14:44Z	K67	45456950055	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed		loads	loads	
+2026-11-24T21:21:20Z	K67	45489846485	eb18319f07312d91f93249f12e3c362c9f55b602	pr_refused	passed		loads	loads	
+2026-11-24T21:22:19Z	K66	45489782677	eb18319f07312d91f93249f12e3c362c9f55b602	tests_failed	failed			loads	
+2026-11-24T21:46:44Z	K66	45493814805	eb18319f07312d91f93249f12e3c362c9f55b602	tests_failed	failed			loads	
+2026-11-24T22:11:17Z	K48	45498081417	eb18319f07312d91f93249f12e3c362c9f55b602	reviewer_refused	failed			loads	
+2026-11-24T22:26:38Z	K68	45500420148	afb21e772b2482be6917cd8e6e4fbeda36ebc569	reviewer_refused	passed			loads	
+2026-11-24T22:26:41Z	K70	45500486069	afb21e772b2482be6917cd8e6e4fbeda36ebc569	pr_refused	passed		loads	loads	
+2026-11-24T22:50:22Z	K67	45504237944	5343f55b5f2949250d31d1288df85a572215122a	reviewer_refused	passed		SystemExit: graph_truth: no run (see experiments/README.md) (experiments/run_one.py:20)	loads	
+2026-11-24T22:50:45Z	K68	45504307519	5343f55b5f2949250d31d1288df85a572215122a	pr_refused	passed			loads	
+2026-11-24T22:53:52Z	K70	45504719901	5343f55b5f2949250d31d1288df85a572215122a	ok	passed		loads	loads	
+2026-11-24T22:59:11Z	K69	45504664203	da793ed546119f93cd9aa686165c02761b384b62	reviewer_refused	failed			loads	
+2026-11-24T23:13:09Z	K72	45507653151	016dec4cc2f029dd06aab298370502b75d101d8c	pr_refused	passed			loads	
+2026-11-24T23:18:48Z	K73	45508085806	016dec4cc2f029dd06aab298370502b75d101d8c	tests_failed	failed	module nobody has		loads	runner/proposals/replay.py:4: `import staged` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-11-24T23:21:54Z	Q82	45507596168	016dec4cc2f029dd06aab298370502b75d101d8c	reviewer_refused	failed			loads	
+2026-11-24T23:29:12Z	K73	45509387601	016dec4cc2f029dd06aab298370502b75d101d8c	tests_failed	failed	module nobody has		loads	runner/proposals/replay.py:6: `import runner.proposals.staged` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-11-25T02:02:07Z	K68	45529813098	ddade13cc0746cbe32e2d629feae8139c3436e13	pr_refused	passed			loads	
+2026-11-25T02:08:17Z	K69	45530066519	ddade13cc0746cbe32e2d629feae8139c3436e13	pr_refused	passed			loads	
+2026-11-25T02:14:09Z	Q82	45529756903	ddade13cc0746cbe32e2d629feae8139c3436e13	tests_failed	failed			loads	
+2026-11-25T02:18:07Z	K73	45530752119	2e73426e792a4a9c703a75c391dfdb0b8e3d4ad8	reviewer_refused	passed			loads	
+2026-11-25T02:27:59Z	Q82	45531810474	2e73426e792a4a9c703a75c391dfdb0b8e3d4ad8	reviewer_refused	failed			loads	
+2026-11-25T08:30:55Z	K68	45576599605	fc858dcada73073e5b3634babbec31e6d5ec883a	pr_refused	passed			loads	
+2026-11-25T08:37:00Z	K72	45576990074	a315a4dc9ff40570b9dad36dfca6d7a491315e6d	ok	passed			loads	
+2026-11-25T21:52:47Z	K77	45708083532	38d8599e91075216a56ef191151ed54d2930efc3	pr_refused	passed		loads	loads	
+2026-11-25T21:53:34Z	K75	45708031968	38d8599e91075216a56ef191151ed54d2930efc3	ok	passed			loads	
+2026-11-25T21:54:02Z	K80	45708086135	38d8599e91075216a56ef191151ed54d2930efc3	ok	passed			loads	
+2026-11-25T21:55:47Z	K77	45708535035	38d8599e91075216a56ef191151ed54d2930efc3	reviewer_refused	passed		loads	loads	
+2026-11-25T21:57:42Z	K81	45708579956	38d8599e91075216a56ef191151ed54d2930efc3	pr_refused	passed			loads	
+2026-11-25T21:59:25Z	K76	45708489532	38d8599e91075216a56ef191151ed54d2930efc3	reviewer_refused	passed			loads	
+2026-11-25T22:11:31Z	K82	45708799478	67a827997193279efde7fda97f33c9c8b697d97c	no_reply	passed			loads	
+2026-11-25T22:31:54Z	K78	45713643801	67a827997193279efde7fda97f33c9c8b697d97c	tests_failed	failed			loads	
+2026-11-25T22:35:46Z	K82	45713690250	67a827997193279efde7fda97f33c9c8b697d97c	tests_failed	failed			loads	
+2026-11-26T00:58:37Z	K76	45732208234	25b64fc19e5efc4d52c001ce36f34d7eaa2de771	pr_refused	passed			loads	
+2026-11-26T00:59:10Z	K81	45732257265	25b64fc19e5efc4d52c001ce36f34d7eaa2de771	reviewer_refused	passed			loads	
+2026-11-26T01:10:34Z	K78	45732548349	30b6321b9816147f443710179cc7acb80f4d5e80	tests_failed	failed			loads	
+2026-11-26T01:16:26Z	K78	45733922130	8bc8174d62b519b8a203576b0e7e9b9ebb508bf0	tests_failed	failed			loads	
+2026-11-26T01:38:21Z	K83	45736852058	b2e38f42414014dd6af3cd5093c9ee87a7aa5e1e	pr_refused	passed			loads	
+2026-11-26T01:43:43Z	K79	45737233223	65c825635104d26a12c640fddb4769cf8a2bda59	pr_refused	passed			loads	
+2026-11-26T01:46:09Z	K83	45737743795	a464a5ac53a9d14f587e409792d640c06abf4e3f	pr_refused	passed			loads	
+2026-11-26T03:46:38Z	K82	45749731291	35b38802fcffd8b7f42cbc1fc60c50a12e96238f	reviewer_refused	failed			loads	
+2026-11-26T08:52:25Z	K84	45786549561	eaaac8378358ca3ad8b9a1bfd69bf1850c2efc2b	ok	passed			loads	
+2026-11-26T08:52:44Z	K87	45786598758	eaaac8378358ca3ad8b9a1bfd69bf1850c2efc2b	ok	passed			loads	
+2026-11-26T10:36:14Z	K85	45801871473	51940c85d0fa4d970c3c0d9b6e9b0f6b0e45f769	reviewer_refused	passed			loads	
+2026-11-26T13:55:29Z	K85	45832292796	9dbe577632cc4ba1e823209df285ef972291eb22	reviewer_refused	failed	call does not fit		loads	runner/proposals/test_proposals.py:127: main() takes at most 0 positional arguments, gets 1; it is runner/proposals/propose.py:143 def main() | runner/proposals/test_proposals.py:109: main() takes at most 0 positional arguments, gets 1; it is runner/proposals/propose.py:143 def main()
+2026-11-26T22:56:56Z	K90	45907424407	296358b831fd1561c14024fa63281a2c3613d5bc	pr_refused	passed			loads	
+2026-11-27T01:50:38Z	K90	45924262091	608638ba5714ea61fd7fd055b8ecff59cc943c83	pr_refused	passed			loads	
+2026-11-27T07:58:50Z	K76	45961976400	afd5fcdc0952bf611198f2606c11007b29f99a19	ok	passed			loads	
+2026-11-27T22:32:04Z	K92	46076983900	e510c505e6b5e0642d818bf88f1f14c2c15d18b1	pr_refused	passed			loads	
+2026-11-27T22:44:59Z	K92	46078322441	e510c505e6b5e0642d818bf88f1f14c2c15d18b1	reviewer_refused	passed			loads	
+2026-11-28T01:54:36Z	K93	46095327234	cf6d9b8c4f7768a1df66c109d5dac0a3bba923a7	ok	passed			loads	
+2026-11-28T07:17:54Z	K95	46119900850	cf6d9b8c4f7768a1df66c109d5dac0a3bba923a7	pr_refused	passed			loads	
+2026-11-29T11:44:06Z	K96	46258521188	87af666768c24164ee2e72bfc351ff138c91b501	reviewer_refused	passed			loads	
+2026-11-29T11:44:11Z	K97	46258560528	87af666768c24164ee2e72bfc351ff138c91b501	ok	passed			loads	
+2026-11-29T11:47:16Z	K96	46258766655	87af666768c24164ee2e72bfc351ff138c91b501	reviewer_refused	passed			loads	
+2026-12-01T11:39:47Z	K98	46638008839	199dfc513b74542da84c628bc567f6319fd20f29	tests_failed	failed			loads	
+2026-12-01T11:43:50Z	K98	46638684874	244743812589045e9a668608d8b155f41b46330b	tests_failed	failed			loads	
+2026-12-01T11:44:13Z	K99	46638747316	244743812589045e9a668608d8b155f41b46330b	reviewer_refused	failed			loads	
+2026-12-01T11:44:36Z	K95	46638004317	244743812589045e9a668608d8b155f41b46330b	tests_failed	failed			loads	
+2026-12-01T12:04:26Z	K99	46641997167	244743812589045e9a668608d8b155f41b46330b	reviewer_refused	passed			loads	
+2026-12-01T12:11:58Z	K95	46641917708	244743812589045e9a668608d8b155f41b46330b	tests_failed	failed			loads	
+2026-12-01T12:19:41Z	K102	46644511758	244743812589045e9a668608d8b155f41b46330b	tests_failed	failed			loads	
+2026-12-01T12:22:55Z	K102	46645098784	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T14:05:16Z	K98	46662279288	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T14:06:45Z	K95	46662186175	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T14:08:50Z	K99	46662273925	e9e14673d40055e7bafff197628521eb7341566a	reviewer_refused	failed			loads	
+2026-12-01T14:35:27Z	K95	46667845723	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T14:36:00Z	K99	46667945833	e9e14673d40055e7bafff197628521eb7341566a	reviewer_refused	failed			loads	
+2026-12-01T14:38:38Z	K98	46667941060	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T16:18:26Z	K103	46686677709	e9e14673d40055e7bafff197628521eb7341566a	reviewer_refused	failed	module nobody has		loads	runner/run.py:29: `import band` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-12-01T19:05:56Z	K102	46721955568	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T19:24:31Z	K103	46722036686	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T19:39:18Z	K103	46728033625	e9e14673d40055e7bafff197628521eb7341566a	reviewer_refused	failed	module nobody has		loads	runner/run.py:29: `import band` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it | runner/test_runner.py:276: `import band` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-12-01T19:42:29Z	K102	46727950659	e9e14673d40055e7bafff197628521eb7341566a	tests_failed	failed			loads	
+2026-12-01T20:37:31Z	K105	46739475613	14f44d0f6ff981bf79a94223a2f6a62c081b9b6a	tests_failed	failed			loads	
+2026-12-01T20:37:40Z	K104	46739395094	14f44d0f6ff981bf79a94223a2f6a62c081b9b6a	tests_failed	failed			loads	
+2026-12-01T21:03:59Z	K99	46743756483	b4c71345cb4a4ed791a552298b740d181661efd2	reviewer_refused	failed			loads	
+2026-12-01T21:11:43Z	K102	46744750377	b4c71345cb4a4ed791a552298b740d181661efd2	ok	passed			loads	
+2026-12-01T21:13:37Z	K95	46743662314	b4c71345cb4a4ed791a552298b740d181661efd2	pr_refused	passed			loads	
+2026-12-01T21:14:21Z	K104	46746176610	b4c71345cb4a4ed791a552298b740d181661efd2	pr_refused	passed			loads	
+2026-12-01T21:23:04Z	K105	46746741057	52c8c042695317c41c89d78456f9f04e87aeea99	landing_failed	passed			loads	
+2026-12-01T21:31:31Z	K103	46746670837	e25271303dccf335477a6842697557faa8b8d452	tests_failed	failed	module nobody has		loads	runner/run.py:29: `import band` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-12-01T21:32:28Z	K98	46748276571	e25271303dccf335477a6842697557faa8b8d452	ok	passed			loads	
+2026-12-01T21:40:36Z	K103	46750029161	e25271303dccf335477a6842697557faa8b8d452	reviewer_refused	passed			loads	
+2026-12-01T21:46:50Z	K106	46751921576	e25271303dccf335477a6842697557faa8b8d452	pr_refused	passed		loads	loads	
+2026-12-01T21:50:42Z	K105	46753003748	e25271303dccf335477a6842697557faa8b8d452	pr_refused	passed			loads	
+2026-12-01T21:50:45Z	K106	46753009255	e25271303dccf335477a6842697557faa8b8d452	reviewer_refused	passed		loads	loads	
+2026-12-01T21:51:37Z	K104	46752913387	e25271303dccf335477a6842697557faa8b8d452	pr_refused	passed			loads	
+2026-12-01T22:10:57Z	K109	46756651414	c818a53148658531dc9ffeb2b6847e89e5ddefa7	pr_refused	passed			loads	
+2026-12-01T22:11:17Z	K108	46756704734	c818a53148658531dc9ffeb2b6847e89e5ddefa7	tests_failed	failed	name the module lacks		loads	worker/test_transitions.py:124: worker/transitions.py defines no 'TIER'; it defines NotAllowed, classify, main, next_status, owner_only
+2026-12-01T22:12:27Z	K110	46756785164	c818a53148658531dc9ffeb2b6847e89e5ddefa7	tests_failed	failed			loads	
+2026-12-01T22:13:28Z	K111	46757046942	c818a53148658531dc9ffeb2b6847e89e5ddefa7	tests_failed	failed			loads	
+2026-12-01T22:14:03Z	K112	46757095723	c818a53148658531dc9ffeb2b6847e89e5ddefa7	pr_refused	passed		loads	loads	
+2026-12-01T22:32:44Z	K110	46760398060	c818a53148658531dc9ffeb2b6847e89e5ddefa7	tests_failed	failed			loads	
+2026-12-01T22:33:57Z	K117	46760509101	c818a53148658531dc9ffeb2b6847e89e5ddefa7	tests_failed	failed			FileNotFoundError: [Errno 2] No such file or directory: 'T' (router/review.py:11)	
+2026-12-01T22:36:00Z	K113	46761058606	c818a53148658531dc9ffeb2b6847e89e5ddefa7	pr_refused	passed			loads	
+2026-12-01T22:36:18Z	K117	46761139755	c818a53148658531dc9ffeb2b6847e89e5ddefa7	tests_failed	failed			FileNotFoundError: [Errno 2] No such file or directory: 'T' (router/review.py:11)	
+2026-12-01T22:36:20Z	K114	46760901038	c818a53148658531dc9ffeb2b6847e89e5ddefa7	pr_refused	passed			loads	
+2026-12-01T22:39:52Z	K108	46761797693	c818a53148658531dc9ffeb2b6847e89e5ddefa7	reviewer_refused	passed			loads	
+2026-12-01T22:40:24Z	K109	46761875845	c818a53148658531dc9ffeb2b6847e89e5ddefa7	ok	passed			loads	
+2026-12-01T22:57:13Z	K111	46764674533	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	tests_failed	failed			loads	
+2026-12-01T22:57:35Z	K110	46764679460	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	tests_failed	failed			loads	
+2026-12-01T23:20:37Z	K111	46768485957	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	tests_failed	failed			loads	
+2026-12-01T23:22:07Z	K110	46768490127	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	reviewer_refused	passed			loads	
+2026-12-01T23:23:14Z	K112	46768881324	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	pr_refused	passed		loads	loads	
+2026-12-01T23:25:22Z	K113	46769131251	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	pr_refused	passed			loads	
+2026-12-01T23:25:55Z	K114	46769310024	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	tests_failed	failed			loads	
+2026-12-01T23:31:13Z	K111	46769639619	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	pr_refused	passed			loads	
+2026-12-01T23:51:30Z	K114	46772920670	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	pr_refused	passed			loads	
+2026-12-01T23:58:02Z	K116	46774076725	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	pr_refused	passed			loads	
+2026-12-02T00:01:39Z	K115	46774887189	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	reviewer_refused	passed			loads	
+2026-12-02T00:30:50Z	K116	46779248996	fcffe155f6d11de5c0c9a4fddd968c5b79acf8a2	reviewer_refused	passed			loads	
+2026-12-02T02:25:27Z	K115	46794263166	7ae31738a774affb593f65a49d9e7b3761dcab99	ok	passed			loads	
+2026-12-02T02:27:38Z	K116	46794951787	7ae31738a774affb593f65a49d9e7b3761dcab99	pr_refused	passed			loads	
+2026-12-02T02:31:34Z	K119	46795384381	7ae31738a774affb593f65a49d9e7b3761dcab99	pr_refused	passed		loads	loads	
+2026-12-02T07:36:04Z	K131	46833703056	2fc165f560add9bc07d4aaa56bf021f05cdaaa16	pr_refused	passed		loads	loads	
+2026-12-02T07:38:29Z	K133	46834030862	2fc165f560add9bc07d4aaa56bf021f05cdaaa16	tests_failed	failed	contract	SystemExit: proof_arms: no run (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/proof_arms.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-02T07:51:09Z	K119	46835755842	2fc165f560add9bc07d4aaa56bf021f05cdaaa16	ok	passed		loads	loads	
+2026-12-02T07:53:25Z	K133	46836109485	2fc165f560add9bc07d4aaa56bf021f05cdaaa16	tests_failed	failed	contract	SystemExit: proof_arms: no run (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/proof_arms.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-02T08:03:23Z	K134	46836426598	2fc165f560add9bc07d4aaa56bf021f05cdaaa16	pr_refused	passed		loads	loads	
+2026-12-02T08:30:51Z	K136	46841351632	2b658bdf6d42a6b32fede5644e76e03a4aea04b8	reviewer_refused	passed		loads	loads	
+2026-12-02T10:50:41Z	K134	46864207094	30656003b35bb0dfea988c2247c2f3501dd8c0ed	reviewer_refused	passed		loads	loads	
+2026-12-02T11:06:47Z	K136	46867500874	30656003b35bb0dfea988c2247c2f3501dd8c0ed	pr_refused	passed		loads	loads	
+2026-12-02T22:07:37Z	K140	46981350258	30656003b35bb0dfea988c2247c2f3501dd8c0ed	pr_refused	passed			loads	
+2026-12-02T22:13:09Z	K141	46981767103	30656003b35bb0dfea988c2247c2f3501dd8c0ed	tests_failed	failed			loads	
+2026-12-02T22:26:48Z	K140	46984501235	30656003b35bb0dfea988c2247c2f3501dd8c0ed	reviewer_refused	failed			NameError: name 'actor' is not defined (worker/digest.py:122)	
+2026-12-02T22:32:35Z	K141	46985091981	30656003b35bb0dfea988c2247c2f3501dd8c0ed	reviewer_refused	failed			loads	
+2026-12-03T00:00:51Z	K145	46999362753	1a9417097878665d7e3fa2f92cdc05e0362503f0	reviewer_refused	passed		loads	loads	
+2026-12-03T00:05:42Z	K146	46999723254	1a9417097878665d7e3fa2f92cdc05e0362503f0	reviewer_refused	passed	name the module lacks	loads	loads	experiments/minif2f_heldout.py:18: experiments/minif2f_statements.py defines no 'load_split'; it defines fetch, knife, rule, run, sh, unescape
+2026-12-03T01:18:11Z	K145	47010094368	c92cd640676d22883e3598a3805da30981397deb	pr_refused	passed		loads	loads	
+2026-12-03T01:22:22Z	K146	47010452825	c92cd640676d22883e3598a3805da30981397deb	pr_refused	passed	name the module lacks	loads	loads	experiments/minif2f_heldout.py:17: experiments/minif2f_statements.py defines no 'load_split'; it defines fetch, knife, rule, run, sh, unescape
+2026-12-03T08:54:07Z	K148	47069250822	229ebf6e12c951bd3e02b822e9b36d0507d2862e	reviewer_refused	failed	test file cannot be loaded		ModuleNotFoundError: No module named 'engines' (runner/proposals/confirm/decide.py:9)	runner/proposals/confirm/test_decide.py: python3 -m unittest cannot load it. sys.path holds only the repository's root there, so nothing is found for `import engines` (runner/proposals/confirm/decide.py:9; it is router/engines.py). Put router/ on sys.path at the top of runner/proposals/confirm/test_decide.py
+2026-12-03T11:49:54Z	K148	47099309660	793b8056be48a689a01eb05a31cf1c5c644d9259	reviewer_refused	passed			loads	
+2026-12-03T11:50:06Z	K151	47099332285	793b8056be48a689a01eb05a31cf1c5c644d9259	ok	passed			loads	
+2026-12-03T12:19:19Z	K149	47103432171	4fad9f026fb6f510d63397be819f90bd96cbf810	pr_refused	passed			loads	
+2026-12-03T12:24:30Z	K149	47104664768	4fad9f026fb6f510d63397be819f90bd96cbf810	pr_refused	passed			loads	
+2026-12-04T05:58:23Z	K153	47277469174	2a97c9f928814d21851863faa88e72ac4692d63a	ok	passed			loads	
+2026-12-04T08:57:43Z	K154	47301530973	14b5a44c17019ae63c5726d49c5a358adefd643f	ok	passed			loads	
+2026-12-04T21:37:59Z	K156	47429039206	4855539cd1937b95100729af49778a5b3775d11c	reviewer_refused	passed			loads	
+2026-12-04T21:41:27Z	K158	47430725403	4855539cd1937b95100729af49778a5b3775d11c	pr_refused	passed		loads	loads	
+2026-12-04T21:45:08Z	K158	47431303438	4855539cd1937b95100729af49778a5b3775d11c	ok	passed		loads	loads	
+2026-12-04T21:51:28Z	K156	47431222400	079f9acc96bb4be4215b69851145ab3a27531950	reviewer_refused	failed			loads	
+2026-12-04T22:59:40Z	K155	47442061662	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	ok	passed			loads	
+2026-12-04T23:04:26Z	K159	47443028776	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	passed			loads	
+2026-12-04T23:15:40Z	K161	47444976677	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	pr_refused	passed		loads	loads	
+2026-12-05T02:04:25Z	K161	47465075636	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	pr_refused	passed		loads	loads	
+2026-12-05T02:05:01Z	K159	47465022350	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	ok	passed			loads	
+2026-12-05T03:00:14Z	K164	47470516619	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	passed			loads	
+2026-12-05T03:03:53Z	K162	47470481166	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	passed		loads	loads	
+2026-12-05T03:04:07Z	K163	47470514388	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	pr_refused	passed			loads	
+2026-12-05T03:47:11Z	K165	47474986620	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	pr_refused	passed			loads	
+2026-12-05T03:50:33Z	K164	47475289328	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	passed			loads	
+2026-12-05T03:53:00Z	K162	47475244425	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	passed		loads	loads	
+2026-12-05T05:19:03Z	K166	47482969113	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	ok	passed			loads	
+2026-12-05T05:23:16Z	K167	47483010687	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	failed	contract	SystemExit: source_domain_credibility: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/source_domain_credibility.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md)
+2026-12-05T06:06:23Z	K169	47487014218	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	pr_refused	passed		loads	loads	
+2026-12-05T06:11:15Z	K167	47487276115	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	tests_failed	failed	contract	SystemExit: source_domain_credibility: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/source_domain_credibility.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md)
+2026-12-05T06:38:55Z	K167	47489056178	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	failed	contract	SystemExit: source_domain_credibility: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/source_domain_credibility.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md)
+2026-12-05T06:41:33Z	K169	47490031263	51e2c1e6185f83ffa2c62778d3c5cc59180a5498	reviewer_refused	passed		loads	loads	
+2026-12-05T08:47:43Z	K171	47500444123	6c8a112149bbf11a0fc70e138653439d789fbc16	ok	passed			loads	
+2026-12-05T08:51:44Z	K163	47500936196	6c8a112149bbf11a0fc70e138653439d789fbc16	reviewer_refused	passed			loads	
+2026-12-05T08:56:08Z	K173	47501431051	96617d2fef5cd0596f71dccfab12d7bea3670499	ok	passed		loads	loads	
+2026-12-05T08:58:08Z	K172	47501398780	96617d2fef5cd0596f71dccfab12d7bea3670499	pr_refused	passed			loads	
+2026-12-05T11:55:49Z	K163	47516733289	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	pr_refused	passed			loads	
+2026-12-05T12:16:56Z	K172	47518419696	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	reviewer_refused	passed			loads	
+2026-12-05T15:17:51Z	K174	47534995980	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	pr_refused	passed			loads	
+2026-12-05T15:18:35Z	K176	47535033563	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	ok	passed			loads	
+2026-12-05T15:23:10Z	K175	47535408341	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	pr_refused	passed			loads	
+2026-12-05T15:24:11Z	K177	47535446070	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	reviewer_refused	passed			loads	
+2026-12-05T18:12:02Z	K175	47551933037	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	pr_refused	passed			loads	
+2026-12-05T18:16:36Z	K177	47551972550	bb9724d8fa6fe3d5b35fa93cd069ddc7ec9c0a06	reviewer_refused	passed			loads	
+2026-12-05T22:57:14Z	K178	47579308126	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	ok	passed			loads	
+2026-12-05T23:01:41Z	K179	47579765781	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	pr_refused	passed			loads	
+2026-12-06T02:11:06Z	K179	47596659442	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	pr_refused	passed			loads	
+2026-12-06T03:20:49Z	K180	47602584632	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	pr_refused	passed			loads	
+2026-12-06T03:24:46Z	K180	47602909025	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	ok	passed			loads	
+2026-12-06T08:31:11Z	K181	47626892231	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	reviewer_refused	failed			loads	
+2026-12-06T10:06:03Z	K181	47635500351	3a7c2f75ed872e60d72a081c6a9422b29786dfd2	reviewer_refused	failed			loads	
+2026-12-06T10:53:45Z	K182	47640710954	3af2c444a78326e4babcf70dbebebd9f88a49996	pr_refused	passed			loads	
+2026-12-06T10:58:07Z	K183	47640890907	3af2c444a78326e4babcf70dbebebd9f88a49996	pr_refused	passed			loads	
+2026-12-06T21:06:31Z	K184	47701493442	3af2c444a78326e4babcf70dbebebd9f88a49996	pr_refused	passed			loads	
+2026-12-08T19:43:20Z	K185	48143951632	c394b1400766bcbcafbae8745197495e3b89c579	ok	passed			loads	
+2026-12-08T22:14:42Z	K186	48172653840	922439bf4af5a338535fe74c54358b771a67a0bc	tests_failed	failed			loads	
+2026-12-08T22:30:39Z	K186	48176181442	922439bf4af5a338535fe74c54358b771a67a0bc	reviewer_refused	passed			loads	
+2026-12-08T22:44:59Z	K187	48178137595	93d2c3cf71534474361f539f55eecd8ef68eb280	ok	passed			loads	
+2026-12-08T22:52:10Z	K186	48179756636	93d2c3cf71534474361f539f55eecd8ef68eb280	landing_failed	passed			loads	
+2026-12-08T23:03:06Z	K188	48180182943	ff888d2d2efb000c520ccefcd3df9ce1fac6397f	pr_refused	passed			loads	
+2026-12-08T23:08:44Z	K186	48182186490	b8877f3a7151095e232bc42d1b8e36e82027eb7b	pr_refused	passed			loads	
+2026-12-08T23:20:30Z	K193	48184349590	00569b8ef9b900a4e535a2208ad87b51041a3166	pr_refused	passed			loads	
+2026-12-08T23:33:32Z	K193	48186519404	00569b8ef9b900a4e535a2208ad87b51041a3166	reviewer_refused	passed			loads	
+2026-12-08T23:37:34Z	K194	48187870362	00569b8ef9b900a4e535a2208ad87b51041a3166	pr_refused	passed			loads	
+2026-12-09T02:36:09Z	K194	48213273739	8f2d88670023760f83d77ab9a2ce3672003cacba	pr_refused	passed			loads	
+2026-12-09T02:43:21Z	K188	48213051809	d5053ce2a8ab9637c4ce278769c01256a301a564	tests_failed	failed			loads	
+2026-12-09T03:18:37Z	K188	48216999899	d5053ce2a8ab9637c4ce278769c01256a301a564	tests_failed	failed			loads	
+2026-12-09T07:08:51Z	K195	48248079519	7443f8bddaa166aa3ecb29a75c10bc31505e022c	reviewer_refused	passed		loads	loads	
+2026-12-09T22:49:45Z	K192	48423345621	bd2da47d922232f9d5de25b8ec6fbfaec050ee51	ok	passed			loads	
+2026-12-09T22:54:14Z	K198	48423778809	164cf949260ffec97f648b41c6de36757c97bb07	pr_refused	passed			loads	
+2026-12-09T23:21:12Z	K199	48428141611	1e3280091a5f0ab91362e271c6291eddd88341ba	pr_refused	passed		loads	loads	
+2026-12-09T23:28:52Z	K199	48429888097	1e3280091a5f0ab91362e271c6291eddd88341ba	ok	passed		loads	loads	
+2026-12-09T23:38:26Z	K200	48431290435	1e3280091a5f0ab91362e271c6291eddd88341ba	pr_refused	passed			loads	
+2026-12-10T02:35:46Z	K200	48456936370	3ef8ad0af3fa611b49f001fa0e837d5c05553778	pr_refused	passed			loads	
+2026-12-10T08:58:52Z	Q94	48508589449	f7754b4de8c50731149e1d69f0d5b274001b0ae8	reviewer_refused	passed		loads	loads	
+2026-12-10T09:18:58Z	Q94	48511788293	86d62db47431312965873eefc0cbac5e0cfcd2a4	pr_refused	passed		loads	loads	
+2026-12-10T09:26:38Z	Q94	48513306545	86d62db47431312965873eefc0cbac5e0cfcd2a4	reviewer_refused	passed		loads	loads	
+2026-12-10T09:33:43Z	K201	48514634534	86d62db47431312965873eefc0cbac5e0cfcd2a4	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'experiments' (experiments/anomaly_scale.py:3)	loads	experiments/anomaly_scale.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/anomaly_scale.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only the standard library there, so nothing is found for `import experiments.anomaly_baseline` (experiments/anomaly_scale.py:3; it is experiments/anomaly_baseline.py). Put the repository's root on sys.path at the top of experiments/anomaly_scale.py
+2026-12-10T12:05:46Z	K203	48540930299	43ffc6ddb8ab5772ea800a246f77337d94a35a71	tests_failed	failed			loads	
+2026-12-10T12:23:52Z	K203	48543845904	43ffc6ddb8ab5772ea800a246f77337d94a35a71	reviewer_refused	failed			loads	
+2026-12-10T12:42:06Z	K204	48545188225	43ffc6ddb8ab5772ea800a246f77337d94a35a71	reviewer_refused	failed			loads	
+2026-12-10T12:53:42Z	K201	48548593115	43ffc6ddb8ab5772ea800a246f77337d94a35a71	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'experiments' (experiments/anomaly_scale.py:7)	loads	experiments/anomaly_scale.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/anomaly_scale.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only the standard library there, so nothing is found for `import experiments.anomaly_baseline` (experiments/anomaly_scale.py:7; it is experiments/anomaly_baseline.py). Put the repository's root on sys.path at the top of experiments/anomaly_scale.py
+2026-12-10T13:01:16Z	K205	48549075375	43ffc6ddb8ab5772ea800a246f77337d94a35a71	pr_refused	passed			loads	
+2026-12-10T13:07:43Z	K203	48550396556	43ffc6ddb8ab5772ea800a246f77337d94a35a71	tests_failed	failed			loads	
+2026-12-10T13:17:51Z	K204	48552892856	43ffc6ddb8ab5772ea800a246f77337d94a35a71	tests_failed	failed	module nobody has		loads	worker/test_workflow_guard.py:69: `import workflow_rule` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it | worker/workflow_evidence.py:34: `import workflow_rule` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it
+2026-12-10T13:49:56Z	K204	48558307257	43ffc6ddb8ab5772ea800a246f77337d94a35a71	reviewer_refused	failed			loads	
+2026-12-10T16:09:45Z	K205	48586264455	43ffc6ddb8ab5772ea800a246f77337d94a35a71	pr_refused	passed			loads	
+2026-12-10T18:45:21Z	K208	48618200070	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	pr_refused	passed			loads	
+2026-12-10T18:48:47Z	K211	48618901631	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	tests_failed	failed			loads	
+2026-12-10T18:55:55Z	K210	48620841374	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	pr_refused	passed			loads	
+2026-12-10T18:56:54Z	K211	48620846284	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	tests_failed	failed			loads	
+2026-12-10T18:57:05Z	K208	48620010437	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	tests_failed	failed			loads	
+2026-12-10T19:24:13Z	K208	48626249583	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	ok	passed			loads	
+2026-12-10T19:31:47Z	K210	48627761434	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	ok	passed			loads	
+2026-12-10T19:33:51Z	K211	48628241539	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	tests_failed	failed			loads	
+2026-12-10T19:43:25Z	K209	48627960253	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	tests_failed	failed			loads	
+2026-12-10T20:02:40Z	K211	48634457269	4a5258f715d955fd7fbb6c41e7623c27f9fb3cd1	tests_failed	failed			loads	
+2026-12-10T20:15:39Z	K209	48633938314	574d743859b132f5b49da041a4f2d7725ae3811d	tests_failed	failed			loads	
+2026-12-10T20:18:31Z	K212	48636987755	574d743859b132f5b49da041a4f2d7725ae3811d	ok	passed			loads	
+2026-12-10T20:25:05Z	K213	48638032819	65cb7d56a245d7f038b08b1dab0e9d6fcbba6400	ok	passed			loads	
+2026-12-10T20:29:56Z	K216	48638674081	65cb7d56a245d7f038b08b1dab0e9d6fcbba6400	ok	passed		loads	loads	
+2026-12-10T20:31:46Z	K214	48639736434	65cb7d56a245d7f038b08b1dab0e9d6fcbba6400	pr_refused	passed	name the module lacks		loads	worker/dispatch_experiments.py:49: worker/queue_ops.py defines no 'GPU_LADDER'; it defines _overlap, claim, commit_push, covered, e, event, expire, failures, gate_code, git, held, iso, job_type, live_claim | worker/dispatch_experiments.py:43: worker/queue_ops.py defines no 'gpu_qualifies'; it defines _overlap, claim, commit_push, covered, e, event, expire, failures, gate_code, git, held, iso, job_type, live_claim
+2026-12-10T20:43:10Z	K215	48641672024	65cb7d56a245d7f038b08b1dab0e9d6fcbba6400	reviewer_refused	passed			loads	
+2026-12-10T20:52:19Z	K218	48643223564	13b5740bf2e9aa5ea4bf4af8485e7ed8d6ecc5bc	tests_failed	failed			loads	
+2026-12-10T21:21:53Z	K214	48648630728	13b5740bf2e9aa5ea4bf4af8485e7ed8d6ecc5bc	reviewer_refused	failed			loads	
+2026-12-10T21:22:36Z	K218	48649264248	13b5740bf2e9aa5ea4bf4af8485e7ed8d6ecc5bc	tests_failed	failed			loads	
+2026-12-10T21:30:24Z	K219	48650539829	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-10T21:35:16Z	K215	48650675118	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-10T22:00:23Z	K215	48655960683	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-10T22:01:58Z	K219	48656739992	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-10T22:13:55Z	K218	48659127139	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-10T22:16:34Z	K220	48658984014	8c228e2fae81a4688a8e78e56d0483c788ee190a	pr_refused	passed			loads	
+2026-12-10T22:43:04Z	K218	48663736024	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-11T01:18:00Z	K219	48687801299	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-11T01:21:26Z	K220	48688265620	8c228e2fae81a4688a8e78e56d0483c788ee190a	pr_refused	passed			loads	
+2026-12-11T01:28:59Z	K219	48689485740	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-11T04:35:13Z	K221	48713417727	8c228e2fae81a4688a8e78e56d0483c788ee190a	reviewer_refused	failed			loads	
+2026-12-11T05:58:18Z	K221	48723756702	8c228e2fae81a4688a8e78e56d0483c788ee190a	tests_failed	failed			loads	
+2026-12-11T06:16:29Z	K221	48726004725	8c228e2fae81a4688a8e78e56d0483c788ee190a	reviewer_refused	failed			loads	
+2026-12-11T09:15:18Z	K222	48750770012	8c228e2fae81a4688a8e78e56d0483c788ee190a	reviewer_refused	passed			loads	
+2026-12-11T12:13:28Z	K222	48778937430	211ad96ec5439ede5c20f53e180aeb7e442db3db	ok	passed			loads	
+2026-12-11T17:39:28Z	Q94	48836793212	326e582435d16faea862b85628ce4f9992cf3cea	ok	passed		loads	loads	
+2026-12-11T17:44:02Z	K201	48838738000	326e582435d16faea862b85628ce4f9992cf3cea	pr_refused	passed	experiment cannot be loaded	ModuleNotFoundError: No module named 'anomaly_baseline' (experiments/anomaly_scale.py:4)	loads	experiments/anomaly_scale.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only the standard library there, so nothing is found for `import anomaly_baseline` (experiments/anomaly_scale.py:4; it is experiments/anomaly_baseline.py). Put experiments/ on sys.path at the top of experiments/anomaly_scale.py
+2026-12-11T21:10:27Z	K223	48874984542	27aadb1898db723bc08cbe69faeca25cd21d7f3e	pr_refused	passed			loads	
+2026-12-11T21:16:20Z	K226	48876670097	c99d6f27f7aabc3f722aa5725a98200681246f01	pr_refused	passed			loads	
+2026-12-11T21:16:46Z	K224	48876476111	6d311691a1324f56ccf51bd45905db4ca11fac02	pr_refused	passed			loads	
+2026-12-11T21:20:24Z	S1-01	48876674627	c99d6f27f7aabc3f722aa5725a98200681246f01	tests_failed	failed			loads	
+2026-12-11T21:24:54Z	K225	48877597994	c99d6f27f7aabc3f722aa5725a98200681246f01	ok	passed			loads	
+2026-12-11T21:47:50Z	S1-01	48881722121	c99d6f27f7aabc3f722aa5725a98200681246f01	tests_failed	failed			loads	
+2026-12-11T21:52:09Z	S1-02	48882099380	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:02:43Z	K223	48883535644	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:03:01Z	S1-06	48883765773	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:04:27Z	S1-01	48883640635	b5f18acea5a666848278517156f6449e09359ccd	tests_failed	failed			loads	
+2026-12-11T22:09:49Z	S1-01	48885197302	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:11:43Z	K224	48885254727	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:21:09Z	S1-08	48886952580	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:21:33Z	S1-02	48886353665	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-11T22:28:34Z	S1-03	48888185852	b5f18acea5a666848278517156f6449e09359ccd	ok	passed			loads	
+2026-12-11T22:38:11Z	S1-08	48889601853	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	passed			loads	
+2026-12-11T23:22:32Z	K227	48895672258	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	passed			loads	
+2026-12-11T23:31:22Z	K228	48897663081	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	passed			loads	
+2026-12-11T23:32:07Z	S1-04	48897323029	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	failed			NameError: name 'MODEL' is not defined (worker/tier.py:16)	
+2026-12-11T23:41:20Z	S1-05	48898572861	b5f18acea5a666848278517156f6449e09359ccd	tests_failed	failed			loads	
+2026-12-12T00:18:29Z	K230	48903623511	b5f18acea5a666848278517156f6449e09359ccd	no_reply	passed			loads	
+2026-12-12T06:15:34Z	K227	48939432505	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-12T06:25:01Z	K230	48940674908	b5f18acea5a666848278517156f6449e09359ccd	tests_failed	failed			loads	
+2026-12-12T06:26:01Z	K228	48940604251	b5f18acea5a666848278517156f6449e09359ccd	tests_failed	failed			loads	
+2026-12-12T06:53:58Z	K228	48943325284	b5f18acea5a666848278517156f6449e09359ccd	tests_failed	failed			loads	
+2026-12-12T06:54:56Z	K230	48943541400	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-12T07:02:38Z	K229	48944040299	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	failed			loads	
+2026-12-12T10:35:49Z	K231	48963103764	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed	name the module lacks	loads	loads	experiments/pmu_crosscheck.py:30: counter/count.py defines no 'run'; it defines Failure, _recheck, _validate, cache_args, canonical, check, client_request_code, confine_prefix, count, debug_dir_libraries, fingerprint, fresh_sandbox, host, interpreter | experiments/pmu_crosscheck.py:31: counter/count.py defines no 'run'; it defines Failure, _recheck, _validate, cache_args, canonical, check, client_request_code, confine_prefix, count, debug_dir_libraries, fingerprint, fresh_sandbox, host, interpreter
+2026-12-12T10:46:41Z	K233	48964149608	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-12T14:03:21Z	K233	48982493897	b5f18acea5a666848278517156f6449e09359ccd	pr_refused	passed			loads	
+2026-12-12T15:03:17Z	K234	48987638566	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	passed			loads	
+2026-12-12T18:24:50Z	K234	49008554341	b5f18acea5a666848278517156f6449e09359ccd	reviewer_refused	failed			loads	
+2026-12-13T00:32:47Z	K239	49045623158	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	pr_refused	passed			loads	
+2026-12-13T00:36:30Z	K237	49045269345	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T00:39:48Z	K240	49046258195	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	reviewer_refused	passed			loads	
+2026-12-13T00:57:33Z	K238	49047641552	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T01:17:03Z	K238	49049442920	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T03:30:00Z	K239	49061345317	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	ok	passed			loads	
+2026-12-13T03:33:24Z	K237	49061124047	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	reviewer_refused	passed			loads	
+2026-12-13T03:38:55Z	K238	49061998026	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T04:01:57Z	K240	49064076404	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	reviewer_refused	passed			loads	
+2026-12-13T04:04:57Z	K238	49063970268	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T06:15:38Z	K241	49074848649	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	pr_refused	passed			loads	
+2026-12-13T06:44:00Z	K242	49077343638	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T09:32:25Z	K241	49092140369	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	pr_refused	passed			loads	
+2026-12-13T10:03:41Z	K242	49095114072	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	tests_failed	failed			loads	
+2026-12-13T19:17:52Z	K244	49150647343	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	reviewer_refused	failed			loads	
+2026-12-13T21:41:01Z	K244	49166238651	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	reviewer_refused	failed			loads	
+2026-12-14T00:49:19Z	K245	49186479213	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	pr_refused	passed			loads	
+2026-12-14T03:58:24Z	K245	49207770056	f1309662cc87b3099d6e4f8592c9cc8e0a4a4a82	pr_refused	passed			loads	
+2026-12-15T17:54:05Z	K250	49606120845	0203a966ae38a34f09a0d246de4d390307663e71	ok	passed			loads	
+2026-12-15T18:07:37Z	K251	49608228142	0203a966ae38a34f09a0d246de4d390307663e71	reviewer_refused	failed			loads	
+2026-12-15T18:15:08Z	K252	49611043184	0203a966ae38a34f09a0d246de4d390307663e71	tests_failed	failed			loads	
+2026-12-15T18:36:34Z	K252	49614730287	0203a966ae38a34f09a0d246de4d390307663e71	tests_failed	failed			loads	
+2026-12-15T18:41:20Z	K253	49617016158	0203a966ae38a34f09a0d246de4d390307663e71	ok	passed			loads	
+2026-12-15T19:05:00Z	K251	49619452611	0203a966ae38a34f09a0d246de4d390307663e71	reviewer_refused	failed			loads	
+2026-12-15T19:12:44Z	K252	49622839769	0203a966ae38a34f09a0d246de4d390307663e71	tests_failed	failed			loads	
+2026-12-15T19:31:33Z	K252	49626583447	0203a966ae38a34f09a0d246de4d390307663e71	tests_failed	failed			loads	
+2026-12-15T23:59:33Z	K255	49676040500	0203a966ae38a34f09a0d246de4d390307663e71	reviewer_refused	passed			loads	
+2026-12-16T01:15:42Z	K255	49688459319	0203a966ae38a34f09a0d246de4d390307663e71	pr_refused	passed			loads	
+2026-12-16T04:37:00Z	K258	49718672713	b40b3451ad975fb92c6ebefe63233c556d472e0c	pr_refused	passed		loads	loads	
+2026-12-16T05:00:41Z	K258	49721231928	b40b3451ad975fb92c6ebefe63233c556d472e0c	reviewer_refused	passed		loads	loads	
+2026-12-16T09:51:14Z	K264	49767072761	fffd053b20bd97824b90d8f9b4c63281a5c626f2	tests_failed	failed	contract	SystemExit: coder_register_data: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/coder_register_data.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-12-16T10:11:54Z	K264	49770309429	43d8433474b53870e04c2d1ca4f1f667f4b094ee	tests_failed	failed	contract	SystemExit: coder_register_data: no PLAN (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/coder_register_data.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-12-16T10:16:38Z	K267	49771000063	43d8433474b53870e04c2d1ca4f1f667f4b094ee	pr_refused	passed			loads	
+2026-12-16T10:16:45Z	K269	49772209629	43d8433474b53870e04c2d1ca4f1f667f4b094ee	tests_failed	failed	contract	SystemExit: budget_shares: no run (see experiments/README.md) (experiments/run_one.py:20)	loads	experiments/budget_shares.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md)
+2026-12-16T10:42:24Z	K269	49775004857	6879e6608509445dcacdfbd0c682aea6fdc9b843	pr_refused	passed		loads	loads	
+2026-12-16T10:58:15Z	K275	49778754736	6879e6608509445dcacdfbd0c682aea6fdc9b843	tests_failed	failed			loads	
+2026-12-16T11:32:52Z	K281	49784899293	6879e6608509445dcacdfbd0c682aea6fdc9b843	pr_refused	passed			loads	
+2026-12-16T11:41:20Z	K275	49784894596	6879e6608509445dcacdfbd0c682aea6fdc9b843	tests_failed	failed			loads	
+2026-12-16T11:45:04Z	K267	49786846331	6879e6608509445dcacdfbd0c682aea6fdc9b843	reviewer_refused	failed			loads	
+2026-12-16T11:55:00Z	K280	49788300683	6879e6608509445dcacdfbd0c682aea6fdc9b843	pr_refused	passed			loads	
+2026-12-16T12:29:03Z	K281	49793527811	6879e6608509445dcacdfbd0c682aea6fdc9b843	pr_refused	passed			loads	
+2026-12-16T12:39:11Z	K273	49795000484	6879e6608509445dcacdfbd0c682aea6fdc9b843	ok	passed		loads	loads	
+2026-12-16T13:01:24Z	K282	49799901588	6879e6608509445dcacdfbd0c682aea6fdc9b843	pr_refused	passed			loads	
+2026-12-16T13:01:53Z	K277	49799099794	6879e6608509445dcacdfbd0c682aea6fdc9b843	reviewer_refused	passed		loads	loads	
+2026-12-16T13:19:18Z	K288	49804570630	6879e6608509445dcacdfbd0c682aea6fdc9b843	pr_refused	passed			loads	
+2026-12-16T13:33:48Z	K287	49806141204	6879e6608509445dcacdfbd0c682aea6fdc9b843	ok	passed			loads	
+2026-12-16T14:10:25Z	K290	49814223896	644e4af5df6039bfcf430298e7cf9877733df19c	tests_failed	failed			loads	
+2026-12-16T14:56:02Z	K300	49823957152	644e4af5df6039bfcf430298e7cf9877733df19c	ok	passed			loads	
+2026-12-16T15:08:38Z	K307	49826258126	644e4af5df6039bfcf430298e7cf9877733df19c	pr_refused	passed			loads	
+2026-12-16T17:49:10Z	K316	49862205732	a9c55a5b21791a4433bc4795282dc877049aa9c1	ok	passed			loads	
+2026-12-16T17:52:14Z	K308	49861447904	a9c55a5b21791a4433bc4795282dc877049aa9c1	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-16T17:58:57Z	K317	49864752819	a9c55a5b21791a4433bc4795282dc877049aa9c1	ok	passed			loads	
+2026-12-16T18:02:31Z	K308	49863958842	a9c55a5b21791a4433bc4795282dc877049aa9c1	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:5)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals.judge` (experiments/proposer_stall.py:5; it is runner/proposals/judge.py). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-16T18:25:00Z	K310	49869820262	a9c55a5b21791a4433bc4795282dc877049aa9c1	ok	passed		loads	loads	
+2026-12-16T18:30:40Z	K318	49870542750	a9c55a5b21791a4433bc4795282dc877049aa9c1	tests_failed	failed	name of another function		loads	worker/test_worker.py: name 'now' is used at line 112, but only another function imports or defines it
+2026-12-16T18:39:38Z	K312	49871540197	a9c55a5b21791a4433bc4795282dc877049aa9c1	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/aim_scores.py:3)	loads	experiments/aim_scores.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/aim_scores.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.aim` (experiments/aim_scores.py:3; it is worker/aim.py). Put the repository's root on sys.path at the top of experiments/aim_scores.py
+2026-12-16T18:48:45Z	K318	49875267210	a9c55a5b21791a4433bc4795282dc877049aa9c1	ok	passed			loads	
+2026-12-16T18:51:27Z	K314	49874595689	a9c55a5b21791a4433bc4795282dc877049aa9c1	reviewer_refused	failed	module nobody has; contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/aim_grow.py:6)	loads	experiments/aim_grow.py:7: `import aim_scores` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it | experiments/aim_grow.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/aim_grow.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.aim_rule` (experiments/aim_grow.py:6; it is worker/aim_rule.py). Put the repository's root on sys.path at the top of experiments
+2026-12-16T20:29:26Z	K288	49895352687	44acd8ba36fbef0c068486203c73717d2a41fa38	pr_refused	passed			loads	
+2026-12-16T20:59:58Z	K307	49901692806	44acd8ba36fbef0c068486203c73717d2a41fa38	tests_failed	failed			loads	
+2026-12-16T21:28:39Z	K307	49907312129	44acd8ba36fbef0c068486203c73717d2a41fa38	reviewer_refused	failed			loads	
+2026-12-16T22:15:24Z	K319	49916408877	44acd8ba36fbef0c068486203c73717d2a41fa38	pr_refused	passed		loads	loads	
+2026-12-16T22:25:39Z	K277	49919251324	44acd8ba36fbef0c068486203c73717d2a41fa38	pr_refused	passed		loads	loads	
+2026-12-16T22:26:18Z	K275	49918884221	44acd8ba36fbef0c068486203c73717d2a41fa38	reviewer_refused	failed			loads	
+2026-12-16T23:30:41Z	K321	49930978875	2593314f56dfecff3e0bc7749ac696c05079b91a	tests_failed	failed		loads	loads	
+2026-12-16T23:48:46Z	K321	49933985416	45bfdf7240b130951681f864b42bcde1bd0ae1e1	tests_failed	failed		loads	loads	
+2026-12-17T00:12:48Z	K280	49937490235	45bfdf7240b130951681f864b42bcde1bd0ae1e1	ok	passed			loads	
+2026-12-17T00:13:45Z	K319	49937784329	45bfdf7240b130951681f864b42bcde1bd0ae1e1	tests_failed	failed	experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_yield.py:3)	loads	experiments/fulltext_yield.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_yield.py:3; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_yield.py
+2026-12-17T00:20:03Z	K289	49937780514	45bfdf7240b130951681f864b42bcde1bd0ae1e1	reviewer_refused	passed			loads	
+2026-12-17T00:25:43Z	K290	49939156836	45bfdf7240b130951681f864b42bcde1bd0ae1e1	reviewer_refused	passed			loads	
+2026-12-17T00:28:22Z	K319	49939734693	45bfdf7240b130951681f864b42bcde1bd0ae1e1	pr_refused	passed		loads	loads	
+2026-12-17T00:34:34Z	K322	49941235456	45bfdf7240b130951681f864b42bcde1bd0ae1e1	pr_refused	passed			loads	
+2026-12-17T00:36:22Z	K323	49941651277	45bfdf7240b130951681f864b42bcde1bd0ae1e1	ok	passed		loads	loads	
+2026-12-17T00:43:30Z	K324	49942849925	45bfdf7240b130951681f864b42bcde1bd0ae1e1	pr_refused	passed		loads	loads	
+2026-12-17T00:46:58Z	K326	49943178243	45bfdf7240b130951681f864b42bcde1bd0ae1e1	pr_refused	passed			loads	
+2026-12-17T00:48:09Z	K303	49942910673	45bfdf7240b130951681f864b42bcde1bd0ae1e1	pr_refused	passed			loads	
+2026-12-17T00:55:42Z	K327	49944601581	45bfdf7240b130951681f864b42bcde1bd0ae1e1	pr_refused	passed			loads	
+2026-12-17T03:55:18Z	K326	49970365080	a9997d71b53ec4203ba3e39e986bd08a6c453452	pr_refused	passed			loads	
+2026-12-17T04:26:28Z	K327	49974553634	a9997d71b53ec4203ba3e39e986bd08a6c453452	pr_refused	passed			loads	
+2026-12-17T04:27:00Z	K308	49974550745	a9997d71b53ec4203ba3e39e986bd08a6c453452	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:2)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals` (experiments/proposer_stall.py:2; it is runner/proposals/). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-17T04:36:00Z	K312	49975716237	a9997d71b53ec4203ba3e39e986bd08a6c453452	ok	passed		loads	loads	
+2026-12-17T04:45:53Z	K324	49976984581	a9997d71b53ec4203ba3e39e986bd08a6c453452	reviewer_refused	failed	experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_yield.py:3)	loads	experiments/fulltext_yield.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_yield.py:3; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_yield.py
+2026-12-17T04:49:53Z	K282	49977112330	a9997d71b53ec4203ba3e39e986bd08a6c453452	pr_refused	passed			loads	
+2026-12-17T04:56:49Z	K330	49978804620	a9997d71b53ec4203ba3e39e986bd08a6c453452	pr_refused	passed			loads	
+2026-12-17T05:07:51Z	K314	49980135545	a9997d71b53ec4203ba3e39e986bd08a6c453452	tests_failed	failed	module nobody has; contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/aim_grow.py:14)	loads	experiments/aim_grow.py:15: `import aim_scores` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it | experiments/test_experiments.py:14: `import aim_scores` finds nothing: no file of the repository has that name, it is not in the standard library, no other file imports it, and no workflow installs it | experiments/aim_grow.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/aim_grow.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys
+2026-12-17T05:11:13Z	K330	49980402964	a9997d71b53ec4203ba3e39e986bd08a6c453452	pr_refused	passed			loads	
+2026-12-17T05:27:43Z	K321	49982639047	a9997d71b53ec4203ba3e39e986bd08a6c453452	tests_failed	failed		loads	loads	
+2026-12-17T05:44:43Z	K321	49985283530	a9997d71b53ec4203ba3e39e986bd08a6c453452	tests_failed	failed		loads	loads	
+2026-12-17T05:52:39Z	K333	49986161775	a9997d71b53ec4203ba3e39e986bd08a6c453452	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:2)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals` (experiments/proposer_stall.py:2; it is runner/proposals/). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-17T06:11:17Z	K335	49987527946	8331f93cb6e022ef3b750641bbf6b8f8ea49fb66	reviewer_refused	failed		loads	loads	
+2026-12-17T09:03:15Z	K333	50014747155	8331f93cb6e022ef3b750641bbf6b8f8ea49fb66	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:13)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals.judge` (experiments/proposer_stall.py:13; it is runner/proposals/judge.py). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-17T09:20:58Z	K333	50018214641	8331f93cb6e022ef3b750641bbf6b8f8ea49fb66	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-17T09:29:18Z	K335	50019525937	8331f93cb6e022ef3b750641bbf6b8f8ea49fb66	tests_failed	failed		loads	loads	
+2026-12-17T09:48:53Z	K335	50022861034	8331f93cb6e022ef3b750641bbf6b8f8ea49fb66	tests_failed	failed		loads	loads	
+2026-12-17T12:15:35Z	K338	50049015570	0e0cc70af0525f530f1e575a8c4ab5d606b3b950	ok	passed		loads	loads	
+2026-12-17T12:26:20Z	K339	50050950498	0e0cc70af0525f530f1e575a8c4ab5d606b3b950	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:5)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals.judge` (experiments/proposer_stall.py:5; it is runner/proposals/judge.py). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-17T12:49:03Z	K339	50054450424	0e0cc70af0525f530f1e575a8c4ab5d606b3b950	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md)
+2026-12-17T13:14:10Z	K339	50058406329	71fc378cbad865fb83ba7bbc85132fccb8353a8b	tests_failed	failed	name of another function; contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/test_experiments.py: name 'T' is used at line 103, but only another function imports or defines it | experiments/test_experiments.py: name 'ok' is used at line 103, but only another function imports or defines it | experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md)
+2026-12-17T13:33:23Z	K339	50063276956	71fc378cbad865fb83ba7bbc85132fccb8353a8b	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md)
+2026-12-17T16:26:27Z	K341	50098483689	71fc378cbad865fb83ba7bbc85132fccb8353a8b	ok	passed			loads	
+2026-12-17T16:38:18Z	K342	50100916967	71fc378cbad865fb83ba7bbc85132fccb8353a8b	pr_refused	passed			loads	
+2026-12-17T17:02:40Z	K343	50106242932	71fc378cbad865fb83ba7bbc85132fccb8353a8b	pr_refused	passed		loads	loads	
+2026-12-17T17:56:23Z	K345	50116741876	d1a3ba8e2ee277dbdeb2f6749c8d09276e7f4323	ok	passed		loads	loads	
+2026-12-17T18:30:38Z	K343	50124549264	6ff983b799557713251d6e04510deb2043338c03	pr_refused	passed		loads	loads	
+2026-12-17T18:38:29Z	K347	50126920810	6ff983b799557713251d6e04510deb2043338c03	pr_refused	passed		loads	loads	
+2026-12-17T19:22:59Z	K351	50134409510	4681d9d6ed0dc9d5fa06ab719ed33b3aea109527	tests_failed	failed	contract	SystemExit: proposer_stall: no rule (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no rule (experiments/README.md)
+2026-12-17T19:23:46Z	K353	50135332946	4681d9d6ed0dc9d5fa06ab719ed33b3aea109527	pr_refused	passed			loads	
+2026-12-17T19:33:55Z	K347	50137603386	4681d9d6ed0dc9d5fa06ab719ed33b3aea109527	pr_refused	passed	experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_yield.py:4)	loads	experiments/fulltext_yield.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_yield.py:4; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_yield.py
+2026-12-17T19:36:44Z	K353	50138007460	4681d9d6ed0dc9d5fa06ab719ed33b3aea109527	tests_failed	failed			loads	
+2026-12-17T19:51:29Z	K353	50141379063	3e48d2290b76b54ebc9acb3cf527dc7e7b7b86d4	pr_refused	passed			loads	
+2026-12-17T19:57:54Z	K349	50140583170	3e48d2290b76b54ebc9acb3cf527dc7e7b7b86d4	ok	passed		loads	loads	
+2026-12-17T22:57:09Z	K351	50176793428	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract	SystemExit: proposer_stall: no PLAN (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no PLAN and no rule (experiments/README.md)
+2026-12-17T23:07:22Z	K354	50178489518	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_reach.py:13)	loads	experiments/fulltext_reach.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/fulltext_reach.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_reach.py:13; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_reach.py
+2026-12-18T00:46:27Z	K354	50193692051	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'research_job' (worker/fulltext.py:4)	loads	experiments/fulltext_reach.py: experiments/run_one.py refuses it: it defines no PLAN (experiments/README.md) | experiments/fulltext_reach.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_reach.py
+2026-12-18T00:49:32Z	K342	50193237455	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	passed			loads	
+2026-12-18T00:59:44Z	K356	50195867557	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:2)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals` (experiments/proposer_stall.py:2; it is runner/proposals/). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-18T01:20:06Z	K356	50198835407	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract	NameError: name 'os' is not defined (experiments/proposer_stall.py:3)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T03:50:02Z	K356	50218794662	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'judge' (experiments/proposer_stall.py:2)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import judge` (experiments/proposer_stall.py:2; it is runner/proposals/judge.py). Put runner/proposals/ on sys.path at the top of experiments/proposer_stall.py
+2026-12-18T04:08:30Z	K356	50221393840	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T04:18:33Z	K357	50222677229	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	ok	passed			loads	
+2026-12-18T04:29:39Z	K358	50223702621	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_oa_reach.py:2)	loads	experiments/fulltext_oa_reach.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_oa_reach.py:2; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_oa_reach.py
+2026-12-18T04:38:23Z	K360	50225324830	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T04:59:55Z	K360	50227479119	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	passed		loads	loads	
+2026-12-18T08:03:56Z	K358	50251359317	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	pr_refused	passed		loads	loads	
+2026-12-18T08:13:58Z	K360	50253378359	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:3)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals.judge` (experiments/proposer_stall.py:3; it is runner/proposals/judge.py). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-18T09:45:06Z	K362	50267773354	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T12:45:56Z	K362	50296973807	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run (experiments/README.md)
+2026-12-18T13:01:22Z	K362	50298914979	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T16:02:10Z	K363	50332029939	4e934524ed06cefb6a64d3e13ac712f7e6ea5106	reviewer_refused	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T17:57:51Z	K363	50352902186	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T17:58:42Z	K288	50352332217	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	pr_refused	passed			loads	
+2026-12-18T18:00:04Z	K322	50352897988	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	tests_failed	failed			loads	
+2026-12-18T18:14:21Z	K322	50355332816	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	ok	passed			loads	
+2026-12-18T18:30:49Z	K366	50359394076	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	reviewer_refused	passed	experiment cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_reach.py:3)	loads	experiments/fulltext_reach.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_reach.py:3; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_reach.py
+2026-12-18T18:32:55Z	K368	50359965486	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	tests_failed	failed			loads	
+2026-12-18T18:42:30Z	K368	50361288051	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	pr_refused	passed			loads	
+2026-12-18T18:43:03Z	K370	50361976528	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	tests_failed	failed	contract	SystemExit: proposer_stall: no PLAN (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no PLAN and no run and no rule (experiments/README.md)
+2026-12-18T18:49:28Z	K369	50363431481	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	pr_refused	passed			loads	
+2026-12-18T18:50:38Z	K370	50363870008	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	tests_failed	failed	contract; experiment cannot be loaded	ModuleNotFoundError: No module named 'runner' (experiments/proposer_stall.py:2)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md) | experiments/proposer_stall.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import runner.proposals.judge` (experiments/proposer_stall.py:2; it is runner/proposals/judge.py). Put the repository's root on sys.path at the top of experiments/proposer_stall.py
+2026-12-18T18:59:52Z	K366	50364907299	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	tests_failed	failed	experiment cannot be loaded; test file cannot be loaded	ModuleNotFoundError: No module named 'worker' (experiments/fulltext_reach.py:3)	ModuleNotFoundError: No module named 'research_job' (worker/fulltext.py:4)	experiments/fulltext_reach.py: experiments/run_one.py (a fresh process, python3 -I) cannot load it. sys.path holds only experiments/ there, so nothing is found for `import worker.fulltext` (experiments/fulltext_reach.py:3; it is worker/fulltext.py), `import research_job` (worker/fulltext.py:4; it is worker/research_job.py). Put the repository's root and worker/ on sys.path at the top of experiments/fulltext_reach.py | experiments/test_experiments.py: python3 -m unittest cannot load it. sys.path holds only the repository's root there, so nothing is found for `import research_job` (worker/fullte
+2026-12-18T19:07:07Z	K368	50365709078	4af752535ff130a9e6cca62fecb6ec0295fb1ea2	pr_refused	passed			loads	
+2026-12-18T19:09:45Z	K366	50367179169	7c2a64bb42981daaff079785e75f8d34bb7c2777	pr_refused	passed		loads	loads	
+2026-12-18T19:29:53Z	K370	50370491969	7c2a64bb42981daaff079785e75f8d34bb7c2777	tests_failed	failed	contract	SystemExit: proposer_stall: no run (see experiments/README.md) (experiments/run_one.py:24)	loads	experiments/proposer_stall.py: experiments/run_one.py refuses it: it defines no run and no rule (experiments/README.md)
+2026-12-18T22:55:58Z	K371	50404810543	b33e7833bcee1055619ec488a5556be12b0484e7	tests_failed	failed	name of another function	loads	loads	experiments/test_experiments.py: name 'T' is used at line 86, but only another function imports or defines it | experiments/test_experiments.py: name 'ok' is used at line 86, but only another function imports or defines it
+2026-12-19T01:13:32Z	K375	50422548699	b33e7833bcee1055619ec488a5556be12b0484e7	pr_refused	passed			loads	
+2026-12-19T01:24:06Z	K371	50423759950	b33e7833bcee1055619ec488a5556be12b0484e7	tests_failed	failed	name of another function	loads	loads	experiments/test_experiments.py: name 'T' is used at line 86, but only another function imports or defines it | experiments/test_experiments.py: name 'ok' is used at line 86, but only another function imports or defines it
+2026-12-19T01:54:44Z	K371	50426968875	b33e7833bcee1055619ec488a5556be12b0484e7	pr_refused	passed		loads	loads	
+2026-12-19T02:04:12Z	K373	50428403207	b33e7833bcee1055619ec488a5556be12b0484e7	ok	passed		loads	loads	
+2026-12-19T02:19:59Z	K376	50429271521	b33e7833bcee1055619ec488a5556be12b0484e7	pr_refused	passed		loads	loads	
+2026-12-19T05:19:50Z	K376	50447442435	45b4c93b1e3644024b6956b1442c7367a0700576	ok	passed		loads	loads	
+2026-12-19T05:41:41Z	K378	50449542149	45b4c93b1e3644024b6956b1442c7367a0700576	ok	passed			loads	
+2026-12-19T05:53:06Z	K379	50450432460	71c4732f5951fd2d7feb7e72602d1e19ebcad0eb	ok	passed		loads	loads	
+2026-12-19T12:00:04Z	K381	50483943164	487f21d3b4dec0772a4c8df32af233b64bb86f1d	ok	passed			loads	
+2026-12-19T17:43:19Z	K384	50517916267	68d658bbcb6034842703cb5d927669b5f110d9b2	ok	passed			loads	
+2026-12-19T17:47:45Z	K369	50517696992	68d658bbcb6034842703cb5d927669b5f110d9b2	ok	passed			loads	
+2026-12-19T21:48:37Z	K386	50542738339	1b903786eef9a468deff10313a5c24b8ebb655b5	ok	passed		loads	loads	
+2026-12-20T03:46:44Z	K389	50576330198	bf58610432be674035b178294026320113410a94	pr_refused	passed		loads	loads	
+2026-12-20T03:53:41Z	K389	50577508120	bf58610432be674035b178294026320113410a94	pr_refused	passed		loads	loads	
+2026-12-21T07:18:02Z	K393	50748128715	307ed2af6e52b62b825cde298c2629c76fcf9baf	pr_refused	passed		loads	loads	
+2026-12-21T07:27:45Z	K393	50750311807	307ed2af6e52b62b825cde298c2629c76fcf9baf	reviewer_refused	passed		loads	loads	
+2026-12-22T17:44:59Z	K395	51124968733	ccd4d4893b94fd3df3573bb15ae8d3dc469af2c7	pr_refused	passed	name of another function	loads	loads	experiments/proposer_stall.py: name 'math' is used at line 77, but only another function imports or defines it
+2026-12-22T18:01:57Z	K395	51126900970	ccd4d4893b94fd3df3573bb15ae8d3dc469af2c7	pr_refused	passed		loads	loads	
+2026-12-22T18:17:21Z	K396	51130592591	ccd4d4893b94fd3df3573bb15ae8d3dc469af2c7	pr_refused	passed	path out of the repository	loads	loads	experiments/proposer_stall.py:29: this path is '../runner/proposals/scored-records.json' seen from the repository's root, so outside it; without the step out it is runner/proposals/scored-records.json
+2026-12-22T18:42:04Z	K396	51136643700	ccd4d4893b94fd3df3573bb15ae8d3dc469af2c7	pr_refused	passed		loads	loads	

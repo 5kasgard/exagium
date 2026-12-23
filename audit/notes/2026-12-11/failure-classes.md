@@ -80,3 +80,11 @@ Also found: 21 drafts on 2026-12-10/11 were refused because a package was missin
 - That the fixes raise the share that lands. The replay shows what the lookup would have found, not what a coder or a judge would then have done.
 - Why free Nemotron lands 6%. The first draft was clean by script in 120 of 218 attempts since 12-12, and 18 of those landed (15%).
 - Size: 77 first drafts since 12-11 were over the limit; 49 came back within it after the repair, 8 of them with a new fault; 6 of the 77 landed. Whether a second repair, or cutting the item at once, is cheaper is not known. From PR #718 on, `draft.json` keeps the refused edits, so that this can be replayed.
+
+## Added 2026-12-23, after a review of the lookup
+- The first version of the lookup named a defect in 44 of the 499 refused or failed drafts. After a review, and checked against
+  real imports, it is 85, still none of the 93 merged ones: `audit/notes/2026-12-22/change-facts-replay.md`.
+- **More exact on refusals whose tests had passed.** Of the reviewer's 27, one named a real fault (K63, run 45407222130: `x` is
+  another function's variable, and the tests never reach it); for the other 26 the lookup finds nothing that supports the ground.
+  Of the tier's 15, one draft had a real fault that the refusal did not name (K347, PR #615: the runner could not have loaded it).
+- Of the 22 experiments without PLAN, run or rule, the lookup now names every one before a review.
