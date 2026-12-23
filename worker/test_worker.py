@@ -2248,6 +2248,13 @@ class PrSync(unittest.TestCase):
             self.assertEqual((S.decide(code, dict(closed, closed_by=who)) or (None,))[0], want, who)
             if want:
                 self.assertIn(S.T.next_status("review", want), ("open", "parked"))
+        # the tier's retry was already spent: the item goes where the tier would have sent it (a smaller split), not back to open
+        spent = dict(code, runs=[{"outcome": "pr", "where": "/pull/3"}, {"worker": "tier-run1", "outcome": "redo"}] + code["runs"])
+        self.assertEqual(S.redos(spent), 1)
+        self.assertEqual(S.decide(spent, dict(closed, closed_by="github-actions[bot]"))[0], "resplit")
+        self.assertEqual(S.T.next_status("review", "resplit"), "parked")
+        given = dict(code, runs=[{"outcome": "pr", "where": "/pull/3"}, {"worker": "pr-sync-run9", "outcome": "redo"}] + code["runs"])
+        self.assertEqual(S.decide(given, dict(closed, closed_by="github-actions[bot]"))[0], "resplit")   # a retry this job gave counts too
         self.assertEqual(S.decide(rev, dict(closed, closed_by="github-actions[bot]"))[0], "park")   # the tier never judges a card
         self.assertIsNone(S.decide(rev, {"number": 7, "state": "open", "merged": False}))
         self.assertIsNone(S.pr_number(self.item("escalated", [{"outcome": "failed", "where": "x/pull/3"}])))
