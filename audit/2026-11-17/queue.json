@@ -54042,7 +54042,7 @@
    "id": "K261",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "experiment": {
@@ -54078,6 +54078,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-23T22:55:49Z",
+     "worker": "experiment-run51457883944",
+     "result": "experiment proposer_stall: holds: chance: last 1,000 against 4,824 before: hits 5 against 13 (p 0.944); valid 57.2% against 57.9%; repeats 0.6% against 1.7%; beat label-linear 21.3% against 17.2%. With 2,726 unanswered calls counted as proposals: chance and validity. New front entries when scored, per 300 answers: adult 4/4/0/1/1/0; (https://github.com/5kasgard/exagium/actions/runs/51457883944; router-runs experiments/proposer_stall/51457883944)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ]
   },
