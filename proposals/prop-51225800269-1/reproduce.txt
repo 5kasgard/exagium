@@ -1,0 +1,9 @@
+FAILED: prop-51225800269-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 225, in <module>
+    main()
+  File "/w/train.py", line 216, in main
+    header = struct.pack("<5i", magic, d, E, K, F, C)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: pack expected 5 items for packing (got 6)
+
