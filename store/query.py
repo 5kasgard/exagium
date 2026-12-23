@@ -83,6 +83,19 @@ def debt(db):
     return dict(db.execute("select reason, count(*) from skipped group by 1 order by 2 desc").fetchall())
 
 
+def outcomes(db, top=8):
+    """What became of every proposal, per task: counts by result, and the commonest reasons why one was not valid (2026-12-22:
+    2,385 of them were in the store only as "skipped", without the reason)."""
+    out = {}
+    for task, result, reason, n in db.execute(
+            "select coalesce(task, 'unknown'), result, reason, count(*) from outcome group by 1, 2, 3 order by 4 desc, 3"):
+        t = out.setdefault(task, {"results": {}, "not_valid_because": {}})
+        t["results"][result] = t["results"].get(result, 0) + n
+        if result == "not valid" and len(t["not_valid_because"]) < top:
+            t["not_valid_because"][reason] = n
+    return out
+
+
 def ledger(db):
     """Entries by kind, plans with their verdict (None while ungraded), and forecasts beside what happened."""
     return {"entries": dict(db.execute("select kind, count(*) from ledger_entries group by 1 order by 1")),
@@ -194,4 +207,4 @@ if __name__ == "__main__":
                       "ledger": ledger(db), "cards": cards(db), "authors": authors(db),
                       "experiments": experiments(db), "lineage": lineage(db),
                       "actors": actors(db), "loops": loops(db),
-                      "edges": edge_counts(db), "debt": debt(db)}, indent=1))
+                      "edges": edge_counts(db), "proposal_outcomes": outcomes(db), "debt": debt(db)}, indent=1))

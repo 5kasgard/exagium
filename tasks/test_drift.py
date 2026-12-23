@@ -97,3 +97,14 @@ class AnomalyTask(unittest.TestCase):
         self.assertEqual(man["items"], card["items"])
         self.assertEqual(man["files"], card["data"])
         self.assertEqual(len(card["input"]["types"]), card["input"]["bytes"])
+
+
+class Anomaly(unittest.TestCase):
+    def test_default_list_has_anomaly(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        spec = importlib.util.spec_from_file_location("tasks_build_k384", os.path.join(here, "build.py"))
+        B = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(B)
+        self.assertIn("anomaly", B.DEFAULT_ONLY)
+        earlier = ["optdigits", "text", "adult", "sat", "drift"]
+        self.assertEqual([x for x in B.DEFAULT_ONLY if x in earlier], earlier)
