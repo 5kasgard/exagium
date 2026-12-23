@@ -203,6 +203,33 @@ def idle_runs(since):
     return n, len(ids)
 
 
+def retry_yield(q, since, told=None):
+    """(retries, reached a PR, refused for the same reason again): code attempts since `since` on an item whose last attempt was
+    refused, by its own run or as a PR by the tier. A retry is only worth its run if it does something the last one did not
+    (2026-12-22: 164 of 210 retries had been told nothing; code_job.earlier now shows every one the reasons). "Same reason"
+    compares the failing test files, or else the first words: before that day a failed test was recorded as "x.py rc 1".
+    told: only the retries of items that an earlier run had judged and refused (True), or only the others (False: no model answer, a
+    run that died). Telling reasons can only help the first (GPT's review, 2026-12-23). A bare "no edits" of the time before kinds
+    were recorded is a refusal whose reason was lost: that is how a draft the script check refused was written down."""
+    import code_job as CJ
+    sig = lambda r: re.sub(r"\d+", "N", re.sub(r"(\.py rc \d+)[^;]*", r"\1", CJ.refusal(r) or ""))[:80]
+    judged = lambda r: bool(CJ.refusal(r)) or "kind" not in r and "no edits" in (r.get("why") or [])
+    n = pr = same = 0
+    for i in q["items"]:
+        prev, known = None, False
+        for r in (i.get("runs") or []) if i.get("code") else []:
+            if str(r.get("worker") or "").startswith("tier-") and r.get("outcome") == "redo" and "not merged: " in str(r.get("result")):
+                prev = r if CJ.refusal(r) else None   # approved but no longer fitting main: the next attempt is a first one again
+            if str(r.get("worker") or "").startswith("worker-") and r.get("outcome") in ("failed", "guard_blocked", "pr", "merged"):
+                if prev is not None and str(r.get("at") or "") >= since and told in (None, known):
+                    n += 1
+                    pr += r["outcome"] in ("pr", "merged")
+                    same += r["outcome"] not in ("pr", "merged") and bool(sig(r)) and sig(r) == sig(prev)
+                prev = r if r["outcome"] in ("failed", "guard_blocked") else None
+            known = known or judged(r)
+    return n, pr, same
+
+
 def loop_metrics(q, since, ledgers):
     """Throughput, who acted, outcome classes, spend and cost per landed item, idle runs with budget left. By script."""
     acts, outcomes, landed, landed_by = {}, {}, 0, []
@@ -222,13 +249,20 @@ def loop_metrics(q, since, ledgers):
         for k, v in l.items():
             calls[k] = calls.get(k, 0) + int((v or {}).get("calls", 0) or 0)
     idle = idle_runs(since)
+    fortnight = (dt.datetime.fromisoformat(since.replace("Z", "+00:00")) - dt.timedelta(days=13)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    n, pr, same = retry_yield(q, fortnight)
+    share = lambda t: f"{t[0]}" + (f", {t[1] / t[0]:.2f}, {t[2] / t[0]:.2f}" if t[0] else "")
     return [f"- items landed (merged, confirmed, solved or decided done): {landed}",
             f"- moves by actor: {', '.join(f'{k} {v}' for k, v in sorted(acts.items())) or 'none'}",
             f"- outcomes: {', '.join(f'{k} {v}' for k, v in sorted(outcomes.items())) or 'none'}",
             f"- paid spend: ${usd:.4f}" + (f" (${usd / landed:.4f} per landed item)" if landed else "")
             + f"; calls by pool: {', '.join(f'{k} {v}' for k, v in sorted(calls.items())) or 'none'}",
             f"- worker runs that found no ready item with budget left: " + (f"{idle[0]} of {idle[1]}" if idle else "not measured (no GH_TOKEN)"),
-            "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by))]
+            "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by)),
+            f"- code retries after a refused attempt, 14 days: {n}" + (f", reached a PR {pr} ({pr / n:.2f}), refused for the same reason "
+            f"again {same} ({same / n:.2f}); before retries were told the reason, 14 days to 2026-12-22: 205, 0.28, 0.19" if n else ""),
+            f"  - of these, after a refusal that judged the change: {share(retry_yield(q, fortnight, True))} (before: 196, 0.29, 0.19); "
+            f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
 def flag(summary):
