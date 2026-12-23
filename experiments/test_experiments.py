@@ -2222,6 +2222,21 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIsInstance(X.run(), dict)
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
+    def test_rule_verdicts(self):
+        import perf_xcheck as X
+        cases = [
+            ({"perf_ir": 1000000, "cachegrind_ir": 1020000}, "holds"),
+            ({"perf_ir": 1000000, "cachegrind_ir": 1200000}, "fails"),
+            ({"perf_ir": None, "cachegrind_ir": 1000000, "perf_why": "<not supported>"}, "fails"),
+            ({"perf_ir": 1000000, "cachegrind_ir": None}, "invalid"),
+        ]
+        for r, want in cases:
+            got = X.rule(r)
+            self.assertEqual(got["verdict"], want, r)
+            self.assertTrue(got["why"].strip(), r)
+        self.assertIn("<not supported>", X.rule(cases[2][0])["why"])
+        self.assertEqual(X.META["experiment"], "perf_xcheck")
+
 
 if __name__ == "__main__":
     unittest.main()
