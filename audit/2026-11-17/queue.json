@@ -69947,7 +69947,7 @@
    "id": "K412",
    "title": "Q71 experiment: pre-registered calibrated ns-per-Ir band check on recorded runner results",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -69979,7 +69979,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T04:11:53Z",
+     "worker": "generator-run51244391162",
+     "result": "decision model p=0.855; controls 0.997/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K413",
