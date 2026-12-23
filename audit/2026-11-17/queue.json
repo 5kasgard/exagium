@@ -70743,7 +70743,7 @@
    "id": "K422",
    "title": "Run experiment hol_light_arm (K127)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-23T17:42:05Z",
@@ -70765,7 +70765,17 @@
    "blocked_by": [
     "K421"
    ],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-23T17:42:18Z",
+     "worker": "generator-run51397019658",
+     "result": "decision model p=0.073; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
