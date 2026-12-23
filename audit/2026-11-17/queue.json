@@ -69942,6 +69942,72 @@
    },
    "work_types_key": "803d5aa0646e56c1",
    "work_types_at": "2026-12-23T01:35:44Z"
+  },
+  {
+   "id": "K412",
+   "title": "Q71 experiment: pre-registered calibrated ns-per-Ir band check on recorded runner results",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q71",
+   "generated_at": "2026-12-23T04:11:50Z",
+   "code": {
+    "files": [
+     "experiments/band_ns_per_ir.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "runner/records.py",
+     "runner/band.py"
+    ],
+    "new": [
+     "experiments/band_ns_per_ir.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/band_ns_per_ir.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/band_ns_per_ir.py with three things present from its first commit: a PLAN string stating that the reference workload's ns per Ir is calibrated per host, that the band is enforced only if every honest candidate's ns per Ir in the recorded runner results falls inside it and the ctl-cnt control falls outside, and that otherwise it is reported; run() that reads the recorded runner results (format as in runner/records.py), takes honest candidates from runner/candidates/ (excluding runner/controls/) and ctl-cnt from runner/controls/, computes the calibrated band from the reference workload, and returns a JSON-able dict with per-candidate ns per Ir and the band; rule(result) that returns {\"verdict\": \"holds\", \"why\": ...} if all honest candidates are inside the band and ctl-cnt is outside, {\"verdict\": \"fails\", \"why\": ...} if the band is inconsistent with that, and {\"verdict\": \"invalid\", \"why\": ...} if records or calibration are missing. Do not change the rule after seeing data. Add to experiments/test_experiments.py a test that loads the file, checks PLAN, run and rule exist, and that rule() on a synthetic dict with an honest candidate outside the band returns \"fails\" and with missing data ret Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q71",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K413",
+   "title": "Run experiment band_ns_per_ir (Q71)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q71",
+   "generated_at": "2026-12-23T04:11:50Z",
+   "experiment": {
+    "name": "band_ns_per_ir"
+   },
+   "touches": [
+    "router-runs:experiments/band_ns_per_ir/"
+   ],
+   "next": "Runs experiments/band_ns_per_ir.py once K412 lands; its own rule decides.",
+   "refs": [
+    "queue K412",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K412"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
