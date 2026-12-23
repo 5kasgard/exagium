@@ -11,7 +11,7 @@ key is: the edited code runs only in the test job, which has no secrets and a re
 directly: a passing change becomes a PR (the next tier or the owner merges), a failing one is released as failed.
 Refused paths: workflows, the ledger and queue machinery, anything with secrets in its name.
 """
-import json, os, re, subprocess, sys, time
+import hashlib, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -276,9 +276,11 @@ FACTS = """ESTABLISHED BY SCRIPT, from the repository (not claims of the author,
 
 DIFF:
 """
-# what holds for every draft that reaches the reviewer: the script checks sent the others back
-CHECKED = ("the changed Python files parse, every name they read is bound, and the imports they add resolve; the tests run after "
+# what holds for every draft without a finding that reaches the reviewer. "Found none", not "there are none": look() is silent where
+# the text does not settle it (GPT's review, 2026-12-23)
+CHECKED = ("the changed Python files parse, and a look-up of the names, imports and calls they add found no missing one; the tests run after "
            "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
+OPEN = "a look-up suggests, and the tests after this review will show whether it is so: "   # before each finding the repair left
 SHOW_FACTS = False   # whether the live reviewer reads them: on if router/review/q100-facts says adopt (its PLAN.md), not before
 
 
@@ -350,6 +352,12 @@ IT HAS THESE PROBLEMS (found by reading the code; nothing was run):
 {problems}
 
 Reply again with the complete corrected set of edit blocks, in the same form, and the NOTE line."""
+LOOKED = "Found by a look into the repository. Correct each one, unless the code means exactly that; then leave it:"
+
+
+def to_repair(problems, found):
+    """The list for REPAIR: what must go, then what look() found, which reading alone cannot settle."""
+    return "\n".join(problems[:20] + ([LOOKED] + found[:20] if found else []))
 
 
 # An experiment may do without a test of its own (the contract test loads it), but not when its item asks for one: 14 such drafts
@@ -365,11 +373,15 @@ def draft(out):
     engines.TIMEOUT = 600
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
-    looked, first = {}, []   # the diff a reviewer is shown -> what look() found on that very draft; how many problems the first had
+    looked, first, seen = {}, [], {}   # the diff a reviewer is shown -> (facts, findings) of look() on that very draft; how many findings the first had
+    # A finding goes to the coder once and refuses nothing by itself (change_facts.py says why); a script check still does.
+    key = lambda n: tuple(sorted(n.items()))   # by its text: a diff of the largest test file takes seconds
+    about = lambda n: seen.get(key(n), (None, None)) if n else (None, None)   # None: not looked up
+    said = lambda n: about(n)[1] or []
 
     def ask(pool, model, prompt):
         if SHOW_FACTS:
-            prompt = judged(prompt, next(([CHECKED] + v[0] for k, v in looked.items() if k and k in prompt), None))
+            prompt = judged(prompt, next((([OPEN + x for x in v[1]] or [CHECKED]) + v[0] for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r
@@ -393,10 +405,10 @@ def draft(out):
             found, known = look(b["files"], n, item) if n else ([], [])
             first.append(len(found))
             if known is not None and n:
-                looked[D.diff(b["files"], n)[:20000]] = known, len(found)
+                looked[D.diff(b["files"], n)[:20000]] = seen[key(n)] = known, found
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
-                f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + found + (
+                f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
                 size_problem(b["files"], n) if n else []) + (
                 [f"the edits change only the test file {b.get('test')}; the item needs the change itself in "
                  f"{', '.join(p for p in b['files'] if p != b.get('test'))}, with the test showing it"] if only_test else []) + (
@@ -404,15 +416,15 @@ def draft(out):
                 if no_test else [])
         edits, why, new, problems = checked(proposal)
         repaired = None
-        if problems and (proposal.get("edits") or proposal.get("cut")):   # one repair round with the problems written in (owner 2026-11-21: code lands least)
+        if (problems or said(new)) and (proposal.get("edits") or proposal.get("cut")):   # one repair round with the problems written in (owner 2026-11-21: code lands least)
             text = (d or {}).get("text") or ""
-            fixed, d2, t2 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=text[-12000:], problems="\n".join(problems[:20])),
+            fixed, d2, t2 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=text[-12000:], problems=to_repair(problems, said(new))),
                                       ask, parse_reply)
             tries += t2
             if fixed is not None:
                 e2, w2, n2, p2 = checked(fixed)
-                repaired = {"before": problems, "after": p2}
-                if e2 and len(p2) < len(problems):
+                repaired = {"before": problems + said(new), "after": p2 + said(n2)}
+                if e2 and (len(p2), len(said(n2))) < (len(problems), len(said(new))):   # never a refused draft in place of one that only has findings
                     proposal, edits, why, new, problems, d = fixed, e2, w2, n2, p2, d2   # d: the reply a later review repair shows
         review = None
         if edits and problems:   # still broken after the repair: not worth a review call, and not a change to land
@@ -435,20 +447,20 @@ def draft(out):
             step = {"reason": reason, "parsed": fixed is not None}
             if fixed is not None:
                 e3, w3, n3, p3 = checked(fixed)
-                step["static"] = p3
-                if p3 and (fixed.get("edits") or fixed.get("cut")):
+                step["static"], step["found"] = p3, said(n3)
+                if (p3 or said(n3)) and (fixed.get("edits") or fixed.get("cut")):
                     # PR #488 measured (audit/notes/2026-12-16/pr488-measure.md): of 20 review repairs, 9 failed the script
                     # check (3 on the line cap) and never reached a second review; 4 of the 9 that did were approved. The
                     # script's problems now go back to the coder once, before the reviewer is called again.
                     t3_text = (d3 or {}).get("text") or ""
                     fixed2, d4, t4 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=t3_text[-12000:],
-                                                                      problems="\n".join(p3[:20])), ask, parse_reply)
+                                                                      problems=to_repair(p3, said(n3))), ask, parse_reply)
                     tries += t4
                     step["script_repair"] = {"parsed": fixed2 is not None}
                     if fixed2 is not None:
                         e4, w4, n4, p4 = checked(fixed2)
-                        step["script_repair"]["static"] = p4
-                        if e4 and not p4:
+                        step["script_repair"].update(static=p4, found=said(n4))
+                        if e4 and not p4 and (p3 or len(said(n4)) < len(said(n3))):
                             fixed, d3, e3, w3, n3, p3 = fixed2, d4, e4, w4, n4, p4
                 if e3 and not p3:
                     r3, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=item["next"][:1500],
@@ -476,11 +488,12 @@ def draft(out):
                 if e2 and not s2:
                     rv2, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=item["next"][:1500],
                                                                          diff=D.diff(b["files"], n2)[:20000]), ask, obj)
-                alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2}
-        known, left = looked.get(D.diff(b["files"], new)[:20000], (None, 0)) if new else (None, 0)
+                alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2, "found": said(n2)}
+        known, left = about(new)
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
                    "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
-                   "facts": known, "looked": [first[0], left] if first[0] else None, "refused_edits": refused},
+                   "facts": known, "looked": [first[0], None if left is None else len(left)] if first[0] else None, "found": left,
+                   "refused_edits": refused},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
@@ -491,13 +504,26 @@ def draft(out):
 FAILURE = re.compile(r"^={70}\n((?:FAIL|ERROR): .+?)\n-{70}\n(.*?)(?=^={70}\n|^-{70}\nRan |\Z)", re.M | re.S)
 
 
+NOT_ALL = "(not everything that failed is listed)"
+
+
 def failures(output):
-    """What failed in a unittest output, one line a test: its name and the error it ended with, without the traceback."""
+    """What failed in a unittest output, one line a test: its name and the error it ended with, without the traceback (its line numbers
+    move with the change). A line too long to keep ends in the hash of the whole, so two errors read the same only if they are; where
+    the output does not show as many failures as it counts, or there are too many to keep, the last line says so (GPT's review of
+    2026-12-23: two errors that differed after 400 characters passed for one)."""
     out = []
     for name, body in FAILURE.findall(output):
-        said = [x for x in body.split("\n") if x.strip() and x[0] not in " \t" and not x.startswith("Traceback (")]
-        out.append(" ".join(f"{name}: {' '.join(said)}".split())[:400])
-    return sorted(out)
+        said, frame = [], False
+        for x in body.split("\n"):
+            frame = x.startswith('  File "') or frame and x.startswith("    ")   # a place, and the code there
+            if x.strip() and not frame and not x.startswith("Traceback ("):
+                said.append(x)
+        whole = " ".join(f"{name}: {' '.join(said)}".split())
+        out.append(whole if len(whole) <= 400 else f"{whole[:340]}... sha256 {hashlib.sha256(whole.encode()).hexdigest()[:32]}")
+    counted = re.findall(r"^FAILED \((.*)\)$", output, re.M)
+    n = sum(int(x) for x in re.findall(r"(?:^|, )(?:failures|errors|unexpected successes)=(\d+)", counted[-1])) if counted else None
+    return sorted(out)[:100] + ([NOT_ALL] if out and n != len(out) or len(out) > 100 else [])
 
 
 TEST_S = 900   # what test() may take in all before it leaves the main check out: the job is cut off after 20 minutes, with its record
@@ -506,9 +532,11 @@ TEST_S = 900   # what test() may take in all before it leaves the main check out
 def main_fails(repo, b, runs, left=300):
     """The failed test files, if every one of them fails without the change too, in the same tests with the same errors: a
     package the tests need was missing on 2026-12-10/11, and 21 drafts were refused one after another for it (No module named
-    'yaml'). Empty when the change may be to blame, when the output does not name what failed, or after `left` seconds."""
+    'yaml'). The same symptom, not a proof of the same cause: the draft stays refused, and the record says that it is not settled
+    whose fault it is. Empty when any error is new with the change, when the output does not show all that failed, or after
+    `left` seconds."""
     failed = {x["test"]: set(x.get("failed") or []) for x in runs if x["rc"]}
-    if not failed or not all(said and os.path.isfile(os.path.join(repo, t)) for t, said in failed.items()):
+    if not failed or not all(said and NOT_ALL not in said and os.path.isfile(os.path.join(repo, t)) for t, said in failed.items()):
         return []
     for p, s in b["files"].items():
         path = os.path.join(repo, p)
@@ -573,7 +601,7 @@ def _test_one(repo, b, proposal, model_fail):
         for t in [b["test"]] + [x for x in CI_TESTS if x != b["test"]]:
             r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
-            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:], "failed": failures(r.stdout + r.stderr)[:100]})
+            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:], "failed": failures(r.stdout + r.stderr)})
             ok = ok and r.returncode == 0
         res["passed"] = ok
     return res
@@ -585,7 +613,7 @@ def apply(repo, out):
     d = json.load(open(os.path.join(out, "draft.json")))
     t = json.load(open(os.path.join(out, "test.json"))) if os.path.exists(os.path.join(out, "test.json")) else {}
     if t.get("chosen") == "second" and d.get("alt"):   # the second draft passed where the first did not
-        d = dict(d, proposal=d["alt"]["proposal"], review=d["alt"]["review"])
+        d = dict(d, proposal=d["alt"]["proposal"], review=d["alt"]["review"], found=d["alt"].get("found"))
     # defence in depth for refused paths and the item id (audit 2026-11-21, B F2): the bundle carries its own item, so
     # this cannot catch a whole forged bundle; the land job's hash check against the draft job's outputs does that
     it = b.get("item") or {}
@@ -613,7 +641,7 @@ def apply(repo, out):
         elif verdict != "approve":   # F010: only an explicit approval goes on (a missing or odd verdict used to pass)
             res = {"result": "rejected", "why": [f"reviewer: {verdict}: {(d.get('review') or {}).get('reason', '')}"[:300]], "edits": 0}
         elif not t.get("passed") and t.get("main_fails"):   # still counted as a failed run (transitions.classify); only the recorded cause differs
-            res = {"result": "failed_call", "why": [f"tests did not run to a verdict: {', '.join(t['main_fails'])} fail without the change too"[:300]], "edits": 0}
+            res = {"result": "failed_call", "why": [f"not settled whose fault: {', '.join(t['main_fails'])} fail without the change too, in the same tests with the same errors"[:300]], "edits": 0}
         elif not t.get("passed"):
             res = {"result": "tests_failed", "why": [f"{x['test']} rc {x['rc']}" for x in t.get("runs", []) if x["rc"]] or ["tests did not run"], "edits": 0}
         else:
@@ -627,10 +655,11 @@ def apply(repo, out):
                 open(os.path.join(repo, p), "w", encoding="utf-8").write(s)
             open(os.path.join(out, "change.diff"), "w").write(D.diff(files, new))
             # code always lands as a PR: "pr" result with the reviewer's verdict and the test record for the next tier
-            res = {"result": "pr", "proposed": len(edits), "why": ["code change: tests passed; a PR for the next tier"],
+            open_ = [f"a look-up still suggests: {x}"[:300] for x in (d.get("found") or [])[:3]]   # for whoever merges, and to learn how often it is right
+            res = {"result": "pr", "proposed": len(edits), "why": ["code change: tests passed; a PR for the next tier"] + open_,
                    "edits": len(edits), "review": d.get("review"), "tests": [(x["test"], x["rc"]) for x in t["runs"]], "code": True,
                    "arm": d.get("arm"), "chosen": t.get("chosen")}
-    if d.get("looked"):   # [defects change_facts found in the first draft, those left in the last]: kept in the queue's run record
+    if d.get("looked"):   # [findings of change_facts in the first draft, those left in the last or None: not looked up]: kept in the queue's run record
         res["looked"] = d["looked"]
     json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
     print(json.dumps(res)[:600])

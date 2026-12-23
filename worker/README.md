@@ -39,10 +39,12 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   (`openrouter_paid:3:8` per research or code run).
 - **Looked up, not guessed** (`change_facts.py`, no model): before a review, a script finds names that no scope or module
   defines, calls a signature cannot take, modules nobody has, experiments and test files that cannot be loaded where they run,
-  and paths one step out of the repository; the coder gets them for its one repair. What the text does not settle is not
-  reported. Lines for the reviewer (where a used name is defined, what a named module offers) are kept in `draft.json` and
-  shown to it only if `router/review/q100-facts` says so (`code_job.SHOW_FACTS`). When the same tests fail with the same errors
-  without the change, the run is recorded as a failure of the place, not of the change (`code_job.main_fails`).
+  and paths one step out of the repository; the coder gets them for its one repair. A finding that is left refuses nothing:
+  reading cannot be certain, so the review and the tests decide, and the finding stays in the run's record. What the text does
+  not settle is not reported. Lines for the reviewer (where a used name is defined, what a named module offers) are kept in
+  `draft.json` and shown to it only if `router/review/q100-facts` says so (`code_job.SHOW_FACTS`). When the same tests fail with
+  the same errors without the change, the draft stays refused and the record says that it is not settled whose fault it was
+  (`code_job.main_fails`).
 - **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
   the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
   (write, no keys).

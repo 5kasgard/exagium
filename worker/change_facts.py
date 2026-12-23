@@ -6,11 +6,15 @@ The coder guessed names, keys and paths that a look into the repository settles,
 that ended the attempt. Counts: audit/notes/2026-12-11/failure-classes.md on the pilot branch.
 
     look(repo, files, new, item) -> (problems, facts)
-problems  certain defects: a name that only another function binds, a name its repo module does not define, a call its signature
+problems  likely defects: a name that only another function binds, a name its repo module does not define, a call its signature
           cannot take, a module nobody has, an experiment or test file that cannot be loaded, a path one step out of the
-          repository. They go into the coder's repair round like the other script checks, so a wrong one costs a good draft:
-          what the text does not settle is not reported. Replayed on the 599 recorded drafts, each on the commit it was written
-          for: 85 of the 499 refused or failed ones have one, none of the 93 merged ones; the tests had passed in 10 of the 85.
+          repository. The coder gets them for its one repair. One that is still there afterwards refuses nothing: the draft is
+          reviewed and tested, and the finding stays on record (code_job.draft). Reading cannot be certain, since a module can be
+          filled at run time and a path can be meant: GPT's review of 2026-12-23 had four examples that run and were named here.
+          And a refusal adds nothing: replayed on the 599 recorded drafts, each on the commit it was written for, 85 of the 499
+          refused or failed ones have a finding and none of the 93 merged ones; of the 85, 75 failed their tests, 3 could not be
+          loaded by run_one.py (the dry run shows it), and the other 7 were refused by the reviewer or the tier. A wrong one can
+          still turn a good draft into a worse one, so what the text does not settle is not reported.
           Checked against real imports of the same drafts: all 25 failed imports named, none of the 679 files that load called
           broken. On the 497 commits of main that change Python: 4, of which one crashed when it ran (K201), two import a new
           package and one is a test run from its own folder. Scripts and table: audit/notes/2026-12-22/change-facts-replay.md.
@@ -145,7 +149,7 @@ class Repo:
     """The repository's Python files as text, with the change laid over them."""
 
     def __init__(self, root, new=None):
-        self.root, self.new, self.by_name, self._exports, self._trees, self.about = root, new or {}, collections.defaultdict(set), {}, {}, {}
+        self.root, self.new, self.by_name, self._exports, self._trees, self.about, self._installed = root, new or {}, collections.defaultdict(set), {}, {}, {}, {}
         for d, dirs, names in os.walk(root):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
             for n in names:
@@ -173,9 +177,15 @@ class Repo:
     def has(self, name):
         return bool(self.by_name.get(name)) or any(d == name or d.endswith("/" + name) for d in self.folders)
 
+    def installed(self, name):
+        """installed(name), asked once: a test file imports the same modules hundreds of times."""
+        if name not in self._installed:
+            self._installed[name] = installed(name)
+        return self._installed[name]
+
     def foreign(self, name, known):
         """A package from outside: another file imports it and the repository has nothing of that name, or it is installed here."""
-        return installed(name) if self.has(name) else name in known or installed(name)
+        return self.installed(name) if self.has(name) else name in known or self.installed(name)
 
     def text(self, p):
         if p in self.new:
@@ -191,14 +201,17 @@ class Repo:
         return self._trees[p]
 
     def resolve(self, mod, frm):
-        """The repo file `import mod` means in file frm, or None (standard library, third party, or not clear which)."""
+        """The repo file `import mod` means in file frm, or None (standard library, third party, or not clear which: a name that the
+        standard library or an installed package has too is not settled by a file of that name in the checkout)."""
         parts, here = mod.split("."), posixpath.dirname(frm)
+        if parts[0] in STDLIB or self.installed(parts[0]):
+            return None
         rel = "/".join(parts)
         for base in ("", here + "/" if here else ""):   # from the root, or beside the file (scripts here put their folder on sys.path)
             for p in (f"{base}{rel}.py", f"{base}{rel}/__init__.py"):
                 if p in self.by_name.get(posixpath.basename(p)[:-3], ()):
                     return p
-        hits = self.by_name.get(mod, ()) if len(parts) == 1 and mod not in STDLIB and not installed(mod) else ()
+        hits = self.by_name.get(mod, ()) if len(parts) == 1 else ()
         return next(iter(hits)) if len(hits) == 1 else None   # another folder put on sys.path
 
     def exports(self, p):
@@ -269,14 +282,26 @@ def expected(tree, errors):
     return out
 
 
+def filled(tree):
+    """Names whose attributes this file changes in a way that it does not spell out: x.__dict__, vars(x), setattr(x, <computed>, ...)."""
+    out = set()
+    for n in ast.walk(tree):
+        f = getattr(n.func, "id", "") if isinstance(n, ast.Call) and n.args else ""
+        x = n.value if isinstance(n, ast.Attribute) and n.attr in ("__dict__", "__getattr__") else \
+            n.args[0] if f == "vars" or f == "setattr" and len(n.args) > 1 and not isinstance(n.args[1], ast.Constant) else None
+        out |= {x.id} if isinstance(x, ast.Name) else set()
+    return out
+
+
 def uses(tree, path, repo):
     """[(module file, name, line, call or None)] for every name of another repo module that this file certainly reads. Scope by
     scope: the test files import different modules under one alias in different tests. Where anything but one import binds the
-    alias, it is left alone, there and in the functions inside; a name declared global or nonlocal, everywhere."""
+    alias, it is left alone, there and in the functions inside; a name declared global or nonlocal, or whose module this file
+    fills at run time, everywhere."""
     if made_at_run_time(tree):
         return []
     out, soft = [], expected(tree, "AttributeError|TypeError|ImportError")
-    loose = {k for n in ast.walk(tree) if isinstance(n, (ast.Global, ast.Nonlocal)) for k in n.names}
+    loose = {k for n in ast.walk(tree) if isinstance(n, (ast.Global, ast.Nonlocal)) for k in n.names} | filled(tree)
 
     def scope(node, outer):
         nodes, here = list(in_scope(node)), collections.defaultdict(set)   # here: {alias: {module file, or (module file, name), or None}}
@@ -396,7 +421,7 @@ def outside(tree, path, repo):
                 inside = re.sub(r"^(\.\./)+", "", p)
                 folder = posixpath.dirname(inside)
                 out += [(n.lineno, p, inside)] if inside != ".." and (repo.exists(inside) or repo.isdir(inside) or folder and repo.isdir(folder)) else []
-    return out
+    return [x for x in out if not any(y[0] == x[0] and y[1].startswith(x[1] + "/") for y in out)]   # the whole path, not its beginnings too
 
 
 RUN_ONE, CONTRACT_TEST = "experiments/run_one.py", "experiments/test_experiments.py"

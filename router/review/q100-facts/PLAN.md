@@ -15,6 +15,9 @@ Frozen again on 2026-12-23, still before any call, because a review of the scrip
 (experiments that `run_one.py` cannot load, which the coder now gets back before any review) and the next five of the same draw
 took their place. Groups, sizes and rule are unchanged.
 
+The line above the facts was reworded the same day, before any call, after GPT's review: it said that the added imports resolve and
+now says that a look-up found no missing one (`code_job.CHECKED`). Every case here has no finding left, so all get that line.
+
 ## Test
 The model that wrote the refusals (groq `openai/gpt-oss-120b`), each case once with today's prompt and once with the facts:
 108 calls, about 2,000 tokens each (a hypothesis from the prompts' length). 40 calls a dispatch at most, so three dispatches;

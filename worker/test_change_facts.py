@@ -292,6 +292,46 @@ class FactLook(unittest.TestCase):
         self.assertEqual(len(self.look(new, tree=tree)[1]), F.MAX_FACTS)
 
 
+class FactsAgainstARun(unittest.TestCase):
+    """GPT's review of 2026-12-23: tests that pass when they are run, and what look() says of them."""
+    HEAD = "import os, unittest\nfrom pathlib import Path\n\n\nclass T(unittest.TestCase):\n    def test(self):\n"
+    BASE = {"worker/os.py": "def local():\n    return 1\n", "worker/x.py": "X = 1\n\n\ndef f(a):\n    return a\n", "data/record.txt": "in\n"}
+
+    def both(self, body, path="worker/test_n.py"):
+        """(the unittest's exit code, what look() found)"""
+        with tempfile.TemporaryDirectory() as top:
+            d = os.path.join(top, "checkout")
+            os.makedirs(d); os.makedirs(os.path.join(top, "data"))
+            with open(os.path.join(top, "data", "record.txt"), "w") as f:
+                f.write("external\n")
+            repo(d, self.BASE)
+            src = self.HEAD + "".join(f"        {x}\n" for x in body.split("\n"))
+            found, _ = F.look(d, {path: ""}, {path: src}, {"title": "t", "next": "n", "code": {"files": [], "test": path}})
+            with open(os.path.join(d, path), "w") as f:
+                f.write(src)
+            return subprocess.run([sys.executable, "-m", "unittest", path[:-3].replace("/", ".")], cwd=d, capture_output=True).returncode, found
+
+    def test_code_that_runs_is_not_named(self):
+        for name, body in {"the standard library's os, beside a file worker/os.py": "import os\nself.assertTrue(os.getcwd())",
+                           "filled through __dict__": "from worker import x\nx.__dict__.update(extra=lambda: 2)\nself.assertEqual(x.extra(), 2)",
+                           "filled through vars()": "from worker import x\nvars(x)['extra'] = 2\nself.assertEqual(x.extra, 2)",
+                           "filled by a loop": "from worker import x\nfor k in ('one', 'two'):\n    setattr(x, k, 2)\nself.assertEqual(x.one, x.two)"}.items():
+            self.assertEqual(self.both(body), (0, []), name)
+
+    def test_what_fails_is_still_named(self):
+        for body, word in (("from worker import x\nself.assertEqual(x.extra(), 2)", "defines no 'extra'"), ("from worker import x\nself.assertEqual(x.f(), 2)", "misses its argument 'a'"),
+                           ("from worker import x\nsetattr(x, 'one', 2)\nself.assertEqual(x.two, 2)", "defines no 'two'")):   # a name that is spelled out does not excuse another
+            rc, found = self.both(body)
+            self.assertEqual((rc, len(found)), (1, 1), body); self.assertIn(word, found[0])
+
+    def test_a_path_out_of_the_checkout_is_a_suspicion(self):
+        """Both of these mean what they say, so a path is named once, to be corrected or left (code_job.LOOKED), and refuses nothing."""
+        for body in ("p = Path(__file__).resolve().parents[2] / 'data' / 'record.txt'\nself.assertEqual(p.read_text(), 'external\\n')",
+                     "p = Path(__file__).resolve().parents[2] / 'worker' / 'x.py'\nself.assertFalse(p.exists())"):
+            rc, found = self.both(body)
+            self.assertEqual((rc, len(found)), (0, 1), found); self.assertIn("seen from the repository's root, so outside it", found[0])
+
+
 class FactsInTheCoderJob(unittest.TestCase):
     """draft() with the models stubbed: problems go to the coder once more; facts, when shown, go above the diff they belong to."""
     FILES = {"worker/x.py": "x = 1\n", "worker/test_worker.py": "# t\n"}
@@ -328,11 +368,62 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertIn("- worker/y.py:3 def z()\n", asked[2][1])
         self.assertLess(asked[2][1].index("ESTABLISHED BY SCRIPT"), asked[2][1].index("DIFF:\n---"))
         self.assertEqual((r["facts"], r["looked"]), (["worker/y.py:3 def z()"], [1, 0]))
+
+    def test_a_finding_that_stays_refuses_nothing(self):
+        """GPT's review of 2026-12-23: working code was named here, and a finding left after the repair ended the attempt. Of the 85 drafts
+        with one on record, the tests, the dry run, the reviewer or the tier had refused every one without it."""
+        import code_job as C
+        found = lambda root, files, new, item: ((["worker/x.py:1: worker/y.py defines no 'z'"], []) if "bad" in new["worker/x.py"] else ([], []))
         r, asked = self.draft([self.reply("bad"), self.reply("bad2")], found)
-        self.assertEqual(r["looked"], [1, 1])
-        self.assertEqual([p for p, _ in asked], ["coder", "coder"])   # still broken: no review, nothing proposed
-        self.assertEqual(r["proposal"]["edits"], [])
-        self.assertIn("x = 'bad'", r["refused_edits"][0]["new"])   # what was refused stays on record
+        self.assertEqual([p for p, _ in asked], ["coder", "coder", "judge"])   # told once, then judged like any other
+        self.assertIn(C.LOOKED + "\nworker/x.py:1: worker/y.py defines no 'z'", asked[1][1])
+        self.assertIn("x = 'bad'", r["proposal"]["edits"][0]["new"])        # the repair was no better: the first draft stays
+        self.assertEqual((r["looked"], r["found"], r["static"], r["refused_edits"]), ([1, 1], ["worker/x.py:1: worker/y.py defines no 'z'"], [], None))
+        self.assertIn(C.OPEN + "worker/x.py:1: worker/y.py defines no 'z'", asked[2][1]); self.assertNotIn(C.CHECKED, asked[2][1])   # with SHOW_FACTS on: as a doubt, not a fact
+        # a script check still refuses, also beside a finding, and what was refused stays on record
+        test_only = "<<<<<<< SEARCH worker/test_worker.py\n# t\n=======\n# t2\n>>>>>>> REPLACE\nNOTE: n"
+        r, asked = self.draft([test_only, test_only], lambda *a: (["f"], []))
+        self.assertEqual(([p for p, _ in asked], r["proposal"]["edits"]), (["coder", "coder"], []))
+        self.assertIn("# t2", r["refused_edits"][0]["new"])
+        self.assertLess(asked[1][1].index("change only the test file"), asked[1][1].index(C.LOOKED))
+        # a repair that a script check refuses never takes the place of a draft that only has findings
+        r, asked = self.draft([self.reply("bad"), test_only], found)
+        self.assertEqual(([p for p, _ in asked], len(r["proposal"]["edits"]), r["looked"]), (["coder", "coder", "judge"], 2, [1, 1]))
+
+    def test_a_finding_in_the_repair_after_a_review(self):
+        found = lambda root, files, new, item: ((["f1", "f2"] if "worse" in new["worker/x.py"] else ["f1"]) if "bad" in new["worker/x.py"] else [], [])
+        for last, want, coder in (("good", "good", 3), ("bad", "bad", 3), ("bad worse", "bad", 3)):   # mended; as before; worse than before
+            r, asked = self.draft([self.reply("first"), self.reply("bad"), self.reply(last)], found, verdicts=("reject", "approve"))
+            self.assertEqual([p for p, _ in asked], ["coder", "judge", "coder", "coder", "judge"], last)
+            self.assertIn(f"x = '{want}'", r["proposal"]["edits"][0]["new"], last)
+            self.assertEqual((r["review"]["verdict"], r["looked"]), ("approve", None))   # the first draft had none: not a case of the check
+        self.assertEqual((r["review_repair"][0]["found"], r["review_repair"][0]["script_repair"]["found"]), (["f1"], ["f1", "f2"]))
+
+    def test_not_looked_up_is_not_none_found(self):
+        """GPT's review of #715 (2026-12-23): a fault of the script on the last draft was recorded as "none left"."""
+        def found(root, files, new, item):
+            if "bad" not in new["worker/x.py"]:
+                raise RuntimeError("x")
+            return ["f1"], []
+        with mock.patch("sys.stderr"):
+            r, asked = self.draft([self.reply("bad"), self.reply("good")], found)
+        self.assertEqual((r["looked"], r["found"], r["facts"]), ([1, None], None, None))
+        self.assertIn("x = 'good'", r["proposal"]["edits"][0]["new"])
+
+    def test_the_record_of_a_change_keeps_what_was_left(self):
+        import code_job as C
+        tree = {"worker/x.py": "x = 1\n", "worker/test_x.py": "# t\n"}
+        item = {"id": "K1", "code": {"files": ["worker/x.py"], "test": "worker/test_x.py"}, "touches": ["worker/x.py"]}
+        edits = lambda v: [{"path": "worker/x.py", "old": "x = 1", "new": f"x = {v}"}]
+        for chosen, want in (("first", ["a look-up still suggests: one"]), ("second", ["a look-up still suggests: two"])):
+            with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out, mock.patch("builtins.print"):
+                json.dump({"item": item, "files": tree, "test": "worker/test_x.py"}, open(os.path.join(out, "bundle.json"), "w"))
+                json.dump({"proposal": {"edits": edits(2)}, "review": {"verdict": "approve"}, "found": ["one"], "looked": [2, 1],
+                           "alt": {"proposal": {"edits": edits(3)}, "review": {"verdict": "approve"}, "found": ["two"]}}, open(os.path.join(out, "draft.json"), "w"))
+                json.dump({"passed": True, "chosen": chosen, "runs": []}, open(os.path.join(out, "test.json"), "w"))
+                C.apply(repo(d, tree), out)
+                res = json.load(open(os.path.join(out, "result.json")))
+            self.assertEqual((res["result"], res["why"][1:], res["looked"]), ("pr", want, [2, 1]))
 
     def test_each_review_gets_the_facts_of_its_own_draft(self):
         """After a refusal the coder repairs the draft: the second review must not read what was found on the first."""
@@ -430,6 +521,30 @@ class MainFails(unittest.TestCase):
         self.assertEqual(self.run_job("        pass\n        pass\n", same)[0]["main_fails"], [])   # x is 2 with the change: another message
         same["worker/test_x.py"] = same["worker/test_x.py"].replace("self.assertEqual(x.x, 5)", "self.assertTrue(x.x > 5)")
         self.assertEqual(self.run_job("        pass\n        pass\n", same)[0]["main_fails"], ["worker/test_x.py"])   # False is not true, both times
+
+    def test_two_errors_read_the_same_only_if_they_are(self):
+        """GPT's review of 2026-12-23: 'x' * 600 + ' BASELINE' and 'x' * 600 + ' DRAFT REGRESSION' were cut to the same 400 characters."""
+        import code_job as C
+        head = "import unittest\n\n\nclass A(unittest.TestCase):\n"
+        tree = lambda body: {"worker/x.py": "x = 1\n", "worker/test_x.py": head + "    def test_a(self):\n" + body + "        pass\n"}
+        self.assertEqual(self.run_job("        pass\n", tree("        raise ValueError('x' * 600 + open('worker/x.py').read())\n"))[0]["main_fails"], [])   # the change makes it x = 2
+        t, res, _ = self.run_job("        pass\n", tree("        raise ValueError('x' * 600)\n"))
+        self.assertEqual(t["main_fails"], ["worker/test_x.py"]); self.assertIn("not settled whose fault: worker/test_x.py", res["why"][0])
+        self.assertEqual(self.run_job("        pass\n", tree("        raise ValueError('config:\\n    ' + open('worker/x.py').read())\n"))[0]["main_fails"], [])   # the part that differs is indented
+        block = lambda k, text="ValueError: e": f"{'=' * 70}\nERROR: test_{k} (m.A.test_{k})\n{'-' * 70}\nTraceback (most recent call last):\n  File \"/a/b.py\", line {k}, in t\n    f(\n    ^^\n{text}\n\n"
+        out = lambda n, says, text="ValueError: e": "".join(block(k, text) for k in range(n)) + f"{'-' * 70}\nRan {n} tests in 0.1s\n\n" + says
+        self.assertEqual(C.failures(out(2, "FAILED (errors=2)")), ["ERROR: test_0 (m.A.test_0): ValueError: e", "ERROR: test_1 (m.A.test_1): ValueError: e"])
+        self.assertEqual(C.failures(out(1, "FAILED (failures=1, expected failures=2)")), ["ERROR: test_0 (m.A.test_0): ValueError: e"])
+        for text, says, n in ((out(2, "FAILED (failures=1, errors=2)"), "one of three is not shown", 3), (out(2, "Killed"), "it ended before it counted", 3), (out(101, "FAILED (errors=101)"), "too many to keep", 101)):
+            got = C.failures(text)
+            self.assertEqual((got[-1], len(got)), (C.NOT_ALL, n), says)
+        self.assertEqual(C.failures("Killed"), [])
+        a, b = (C.failures(out(1, "FAILED (errors=1)", "ValueError: " + "x" * 600 + w))[0] for w in (" BASELINE", " DRAFT"))
+        self.assertNotEqual(a, b); self.assertLessEqual(len(a), 400); self.assertEqual(a[:340], b[:340])
+        with tempfile.TemporaryDirectory() as d:
+            repo(d, {"worker/test_x.py": "# t\n"})
+            with mock.patch.object(C.subprocess, "run", side_effect=AssertionError("nothing to compare")):
+                self.assertEqual(C.main_fails(d, {"files": {}}, [{"test": "worker/test_x.py", "rc": 1, "failed": ["ERROR: a", C.NOT_ALL]}]), [])
 
     def test_a_test_that_hangs_on_main_costs_nothing(self):
         import code_job as C
