@@ -72112,7 +72112,7 @@
    "id": "K431",
    "title": "P42 step 2 fix: give each aim kind a card_cost so aim_scores can score it",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72214,6 +72214,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff never shows that aim_scores.py was read, so the card_cost field name and the S.run(card_costs=...) and S.rule(...) signatures in the new test are unverified. The hour values also have no visible derivation from the existing kind data, as the item required."
+     ],
+     "at": "2026-12-23T23:24:27Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier (claude-haiku-5-5): PR #747 not merged: model verdict: reject; model: The diff never shows that aim_scores.py was read, so the card_cost field name and the `S.run(card_costs=...)` and `S.rule(...)` signatures in the new test are unverified. The hour values also have no visible derivation from the existing kind data, as the item required.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
