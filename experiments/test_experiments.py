@@ -2223,5 +2223,14 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
 
+class TestAimKindCardCost(unittest.TestCase):
+    def test_every_kind_has_positive_card_cost(self):
+        for k in aim_kinds.run():
+            c = k.get("card_cost")
+            self.assertIsInstance(c, (int, float), k["name"])
+            self.assertNotIsInstance(c, bool, k["name"])
+            self.assertGreater(c, 0, k["name"])
+
+
 if __name__ == "__main__":
     unittest.main()
