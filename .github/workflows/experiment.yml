@@ -85,9 +85,14 @@ jobs:
             [ "$(stat -c %s "$f")" -le 2000000 ] || { echo "$f exceeds 2 MB"; exit 1; }
             cp "$f" "$d/"
           done
+          # commit once, then retry only the push: retrying the commit after a lost push race found "nothing to
+          # commit" and never pushed (run 49896608522, 2026-12-16: pool_redundancy's valid verdict was dropped while
+          # aim_kinds' run pushed to router-runs at the same moment)
+          (cd "$RUNNER_TEMP/rr" && git add experiments && git commit -qm "experiment $NAME: $v (run $GITHUB_RUN_ID)")
           saved=0
-          for i in 1 2 3; do
-            if (cd "$RUNNER_TEMP/rr" && git add experiments && git commit -qm "experiment $NAME: $v (run $GITHUB_RUN_ID)" && git push -q origin HEAD:router-runs); then saved=1; break; fi
+          for i in 1 2 3 4 5; do
+            if (cd "$RUNNER_TEMP/rr" && git push -q origin HEAD:router-runs); then saved=1; break; fi
+            sleep $((i * 3))
             (cd "$RUNNER_TEMP/rr" && git fetch -q origin router-runs && git rebase -q FETCH_HEAD) || true
           done
           [ "$saved" = 1 ] || { echo "could not persist experiment evidence to router-runs; refusing queue transition"; exit 1; }
