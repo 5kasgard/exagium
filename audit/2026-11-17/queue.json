@@ -69995,7 +69995,7 @@
    "id": "K413",
    "title": "Run experiment band_ns_per_ir (Q71)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -70017,7 +70017,17 @@
    "blocked_by": [
     "K412"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T04:11:56Z",
+     "worker": "generator-run51244391162",
+     "result": "decision model p=0.855; controls 0.997/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
