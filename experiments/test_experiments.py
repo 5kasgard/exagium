@@ -1969,6 +1969,26 @@ class TestFulltextReach(unittest.TestCase):
         self.assertEqual(FR.rule(dead)["verdict"], "invalid")
 
 
+class TestTierRecheckRule(unittest.TestCase):
+    def test_contract(self):
+        import run_one as R
+        m, _ = R.load("tier_recheck_rule")
+        self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40)
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
+
+    def test_rule_invalid_lt40(self):
+        import tier_recheck_rule as T
+        self.assertEqual(T.rule({"labelled": 39, "rows": [{}]*39})["verdict"], "invalid")
+
+    def test_rule_invalid_bad_row(self):
+        import tier_recheck_rule as T
+        rows = [{"id": "1", "should_land": True, "today_once": True, "two_of_three": True, "facts_once": True}] * 40
+        rows[0]["should_land"] = "x"
+        self.assertEqual(T.rule({"labelled": 40, "rows": rows})["verdict"], "invalid")
+
+
 class TestJailAttackCalibration(unittest.TestCase):
     def test_stub_plan_run_rule(self):
         import run_one as R
