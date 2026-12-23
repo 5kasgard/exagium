@@ -71861,7 +71861,7 @@
    "id": "K433",
    "title": "Q72: perf_xcheck run() measures perf instructions:u and cachegrind Ir on one fixed command",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -71888,7 +71888,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T22:31:07Z",
+     "worker": "generator-run51453372590",
+     "result": "decision model p=0.968; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K434",
