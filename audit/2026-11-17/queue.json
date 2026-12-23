@@ -70825,6 +70825,44 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K423",
+   "title": "Decay check: pure sampler and staleness flag for past results",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P10",
+   "generated_at": "2026-12-23T17:54:21Z",
+   "code": {
+    "files": [
+     "worker/decay_sample.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/indicators.py",
+     "worker/split.py"
+    ],
+    "new": [
+     "worker/decay_sample.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/decay_sample.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Create worker/decay_sample.py (under 80 lines) with two pure functions. sample(results, k, seed) takes a list of dicts with keys 'id' and 'interval_end' (ISO date) and returns k distinct ids chosen with random.Random(seed), or all ids when there are fewer than k; the same seed must give the same list. flagged(results, today) returns the ids whose interval_end is before today (ISO strings compared as dates). In test_worker.py add class DecaySample with three tests: the same seed gives the same sample; a sample never repeats an id and never exceeds k; flagged returns exactly the ids with interval_end earlier than today, and none on the boundary day.",
+   "refs": [
+    "queue P10",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
   }
  ],
  "batches": [
