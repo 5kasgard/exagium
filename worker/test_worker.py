@@ -3900,6 +3900,7 @@ class CitationFollow(unittest.TestCase):
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
+from worker.test_change_facts import FactNames, FactCalls, FactLook, FactsAgainstARun, FactsInTheCoderJob, MainFails, ReviewerProbe  # noqa: E402, F401
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401

@@ -329,6 +329,38 @@ def static_problems(files, new):
     return out
 
 
+def look(files, new, item):
+    """(problems, facts) of a change from a look into this checkout (change_facts.py); a fault in that script costs no draft."""
+    try:
+        import change_facts
+        if any(p.endswith(".py") and s != files.get(p) and change_facts.parse(s) is None for p, s in new.items()):
+            return [], None   # it does not parse (static_problems says so): "no findings" would read as "mended"
+        return change_facts.look(os.path.dirname(HERE), files, new, item)
+    except Exception as e:
+        print(f"change_facts failed: {type(e).__name__}: {e}", file=sys.stderr)
+        return [], None   # None: nothing was looked up, so a judge is told nothing
+
+
+FACTS = """ESTABLISHED BY SCRIPT, from the repository (not claims of the author, and no sign that the change is right):
+{lines}
+
+DIFF:
+"""
+# what holds for every draft without a finding that reaches the reviewer. "Found none", not "there are none": look() is silent where
+# the text does not settle it (GPT's review, 2026-12-23)
+CHECKED = ("the changed Python files parse, and a look-up of the names, imports and calls they add found no missing one; the tests run after "
+           "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
+OPEN = "a look-up suggests, and the tests after this review will show whether it is so: "   # before each finding the repair left
+SHOW_FACTS = False   # whether the live reviewer reads them: on if router/review/q100-facts says adopt (its PLAN.md), not before
+
+
+def judged(prompt, facts):
+    """The prompt of a model that judges a diff, with looked-up facts above the diff. Q100, 2026-12-22: 27 of 166 refusals named
+    a missing name, an import that cannot work or a test that will fail, and the same run's tests passed; 20 of them are
+    answered by a line look() gives (audit/notes/2026-12-11/failure-classes.md, pilot branch)."""
+    return prompt.replace("DIFF:\n", FACTS.format(lines="\n".join(f"- {x}" for x in facts)), 1) if facts else prompt
+
+
 # The tier merges no PR over 80 changed lines (worker/tier.py MERGE_MAX_LINES, sourced there; test_worker checks the two
 # agree; tier imports this module, so the value is repeated, not imported). Measured 2026-12-11 on the 214 draft.json
 # artifacts with edits from 307 failed code runs (runs 44738246050..48638451854): 67 (31%) were over it; the reviewer
@@ -390,6 +422,20 @@ IT HAS THESE PROBLEMS (found by reading the code; nothing was run):
 {problems}
 
 Reply again with the complete corrected set of edit blocks, in the same form, and the NOTE line."""
+LOOKED = "Found by a look into the repository. Correct each one, unless the code means exactly that; then leave it:"
+
+
+def to_repair(problems, found):
+    """The list for REPAIR: what must go, then what look() found, which reading alone cannot settle."""
+    return "\n".join(problems[:20] + ([LOOKED] + found[:20] if found else []))
+
+
+# An experiment may do without a test of its own (the contract test loads it), but not when its item asks for one: 14 such drafts
+# to 2026-12-22 lacked it, none was merged, and 11 were refused by the reviewer, which ends the attempt; a script check does not.
+# Request forms only, since a wrong hit refuses a draft: 86 of the 94 such items on record have one (queue.json, pilot 2026-12-23).
+ASKS_TEST = re.compile(r"(?<!not )\badd(?:s|ing)? (?:to \S*test_\w+\.py:? )?(?:first )?(?:a|an|one|two|the|\d+)? ?(?:\w+ )?"
+                       r"tests?(?=[:.,;]| (?:that|to|in|with|which|for|on|per|showing|calling|checking)\b)"
+                       r"|\btests? in \S*test_\w+\.py|\bin \S*test_\w+\.py,? (?:first )?add\b|(?<!not )\badd to \S*test_\w+\.py|\b(?:item|change),? with a test\b", re.I)
 
 
 def draft(out):
@@ -397,8 +443,15 @@ def draft(out):
     engines.TIMEOUT = 600
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
+    looked, first, seen = {}, [], {}   # the diff a reviewer is shown -> (facts, findings) of look() on that very draft; how many findings the first had
+    # A finding goes to the coder once and refuses nothing by itself (change_facts.py says why); a script check still does.
+    key = lambda n: tuple(sorted(n.items()))   # by its text: a diff of the largest test file takes seconds
+    about = lambda n: seen.get(key(n), (None, None)) if n else (None, None)   # None: not looked up
+    said = lambda n: about(n)[1] or []
 
     def ask(pool, model, prompt):
+        if SHOW_FACTS:
+            prompt = judged(prompt, next((([OPEN + x for x in v[1]] or [CHECKED]) + v[0] for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r
@@ -417,7 +470,12 @@ def draft(out):
                 n, e, w = None, [], w + [str(x)]
             only_test = bool(e) and {x["path"] for x in e} <= {b.get("test")} and any(p != b.get("test") for p in b["files"])
             no_test = bool(e) and b.get("test") in b["files"] and b.get("test") not in {x["path"] for x in e} \
-                and not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
+                and (not b.get("test", "").startswith("experiments/")   # K28, K39: the reviewer rejects a change with no test
+                     or bool(ASKS_TEST.search(f"{item.get('title')} {item.get('next')}")))
+            found, known = look(b["files"], n, item) if n else ([], [])
+            first.append(len(found))
+            if known is not None and n:
+                looked[D.diff(b["files"], n)[:20000]] = seen[key(n)] = known, found
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
                 f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
@@ -428,15 +486,15 @@ def draft(out):
                 if no_test else [])
         edits, why, new, problems = checked(proposal)
         repaired = None
-        if problems and (proposal.get("edits") or proposal.get("cut")):   # one repair round with the problems written in (owner 2026-11-21: code lands least)
+        if (problems or said(new)) and (proposal.get("edits") or proposal.get("cut")):   # one repair round with the problems written in (owner 2026-11-21: code lands least)
             text = (d or {}).get("text") or ""
-            fixed, d2, t2 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=text[-12000:], problems="\n".join(problems[:20])),
+            fixed, d2, t2 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=text[-12000:], problems=to_repair(problems, said(new))),
                                       ask, parse_reply)
             tries += t2
             if fixed is not None:
                 e2, w2, n2, p2 = checked(fixed)
-                repaired = {"before": problems, "after": p2}
-                if e2 and len(p2) < len(problems):
+                repaired = {"before": problems + said(new), "after": p2 + said(n2)}
+                if e2 and (len(p2), len(said(n2))) < (len(problems), len(said(new))):   # never a refused draft in place of one that only has findings
                     proposal, edits, why, new, problems, d = fixed, e2, w2, n2, p2, d2   # d: the reply a later review repair shows
         review = None
         if edits and problems:   # still broken after the repair: not worth a review call, and not a change to land
@@ -459,20 +517,20 @@ def draft(out):
             step = {"reason": reason, "parsed": fixed is not None}
             if fixed is not None:
                 e3, w3, n3, p3 = checked(fixed)
-                step["static"] = p3
-                if p3 and (fixed.get("edits") or fixed.get("cut")):
+                step["static"], step["found"] = p3, said(n3)
+                if (p3 or said(n3)) and (fixed.get("edits") or fixed.get("cut")):
                     # PR #488 measured (audit/notes/2026-12-16/pr488-measure.md): of 20 review repairs, 9 failed the script
                     # check (3 on the line cap) and never reached a second review; 4 of the 9 that did were approved. The
                     # script's problems now go back to the coder once, before the reviewer is called again.
                     t3_text = (d3 or {}).get("text") or ""
                     fixed2, d4, t4 = slots.run("coder", REPAIR.format(prompt=b["prompt"], reply=t3_text[-12000:],
-                                                                      problems="\n".join(p3[:20])), ask, parse_reply)
+                                                                      problems=to_repair(p3, said(n3))), ask, parse_reply)
                     tries += t4
                     step["script_repair"] = {"parsed": fixed2 is not None}
                     if fixed2 is not None:
                         e4, w4, n4, p4 = checked(fixed2)
-                        step["script_repair"]["static"] = p4
-                        if e4 and not p4:
+                        step["script_repair"].update(static=p4, found=said(n4))
+                        if e4 and not p4 and (p3 or len(said(n4)) < len(said(n3))):
                             fixed, d3, e3, w3, n3, p3 = fixed2, d4, e4, w4, n4, p4
                 if e3 and not p3:
                     r3, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=spec(item)[:1500],
@@ -481,7 +539,9 @@ def draft(out):
                     if r3 is not None:   # the repaired draft replaces the first only when it passed the script and was reviewed
                         proposal, edits, why, new, problems, review, d = fixed, e3, w3, n3, p3, r3, d3
             review_repair.append(step)
+        refused = None
         if not edits and proposal.get("edits") and problems:
+            refused = proposal["edits"]   # kept to be read and replayed (Q100: 121 refused drafts had left no text), applied by nothing
             proposal = dict(proposal, edits=[])   # nothing that fails the static check reaches the test or land jobs
         alt = None
         if arm(item["id"]) == "two":
@@ -498,9 +558,12 @@ def draft(out):
                 if e2 and not s2:
                     rv2, _, _ = slots.run("code_reviewer", REVIEW.format(id=item["id"], title=item["title"], next=spec(item)[:1500],
                                                                          diff=D.diff(b["files"], n2)[:20000]), ask, obj)
-                alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2}
+                alt = {"filler": list(other[0]), "proposal": p2 if e2 and not s2 else {"edits": []}, "review": rv2, "static": s2, "found": said(n2)}
+        known, left = about(new)
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
-                   "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt},
+                   "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
+                   "facts": known, "looked": [first[0], None if left is None else len(left)] if first[0] else None, "found": left,
+                   "refused_edits": refused},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
@@ -508,10 +571,69 @@ def draft(out):
         D.write_calls(out, calls)
 
 
+FAILURE = re.compile(r"^={70}\n((?:FAIL|ERROR): .+?)\n-{70}\n(.*?)(?=^={70}\n|^-{70}\nRan |\Z)", re.M | re.S)
+
+
+NOT_ALL = "(not everything that failed is listed)"
+
+
+def failures(output):
+    """What failed in a unittest output, one line a test: its name, the error it ended with, and a hash of its whole report without the
+    line numbers, which move with the change. Two lines are the same only if the test, the failing code, the error and every
+    space in them are; where the output does not show as many failures as it counts, or there are too many to keep, the last line
+    says so. (GPT's review of 2026-12-23: errors that differed after 400 characters passed for one; a second review the same day:
+    so did `False is not true` from two different lines.)"""
+    import hashlib
+    out = []
+    for name, body in FAILURE.findall(output):
+        said, frame = [], False
+        for x in body.split("\n"):
+            frame = x.startswith('  File "') or frame and x.startswith("    ")   # a place, and the code there
+            if x.strip() and not frame and not x.startswith("Traceback ("):
+                said.append(x)
+        whole = re.sub(r'(?m)^(  File ".*"), line \d+', r"\1", f"{name}\n{body}")
+        out.append(f"{' '.join(f'{name}: {chr(32).join(said)}'.split())[:300]} [{hashlib.sha256(whole.encode()).hexdigest()[:32]}]")
+    counted = re.findall(r"^FAILED \((.*)\)$", output, re.M)
+    n = sum(int(x) for x in re.findall(r"(?:^|, )(?:failures|errors|unexpected successes)=(\d+)", counted[-1])) if counted else None
+    return sorted(out)[:100] + ([NOT_ALL] if out and n != len(out) or len(out) > 100 else [])
+
+
+TEST_S = 900   # what test() may take in all before it leaves the main check out: the job is cut off after 20 minutes, with its record
+
+
+def main_fails(repo, b, runs, left=300):
+    """The failed test files, if every one of them fails without the change too, in the same tests with the same errors: a
+    package the tests need was missing on 2026-12-10/11, and 21 drafts were refused one after another for it (No module named
+    'yaml'). The same symptom, not a proof of the same cause: the draft stays refused, and the record says that it is not settled
+    whose fault it is. Empty when any error is new with the change, when the output does not show all that failed, or after
+    `left` seconds."""
+    from collections import Counter   # a test with three failing cases is not the same as with one
+    failed = {x["test"]: Counter(x.get("failed") or []) for x in runs if x["rc"]}
+    if not failed or not all(said and NOT_ALL not in said and os.path.isfile(os.path.join(repo, t)) for t, said in failed.items()):
+        return []
+    for p, s in b["files"].items():
+        path = os.path.join(repo, p)
+        if s == "" and os.path.exists(path):
+            os.remove(path)
+        elif s != "":
+            open(path, "w", encoding="utf-8").write(s)
+    end = time.monotonic() + left
+    for t, said in failed.items():
+        try:
+            r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=max(1, end - time.monotonic()),
+                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        except subprocess.TimeoutExpired:
+            return []
+        if said - Counter(failures(r.stdout + r.stderr)):
+            return []
+    return list(failed)
+
+
 def test(repo, out):
     """Runs where no secret is: apply the accepted edits to the checkout and run the item's test, then the CI suite. With
     a second draft (arm "two"), an approved second draft is tested when the first did not pass and was not approved, and
     the one that passes is chosen ("chosen" in test.json; the land job applies that one)."""
+    began = time.monotonic()
     b = json.load(open(os.path.join(out, "bundle.json")))
     d = json.load(open(os.path.join(out, "draft.json")))
     res = _test_one(repo, b, d["proposal"], d.get("model_fail"))
@@ -531,6 +653,9 @@ def test(repo, out):
         else:
             res["second"] = r2
     json.dump(res, open(os.path.join(out, "test.json"), "w"), indent=1)
+    if not res["passed"] and time.monotonic() - began < TEST_S - 60:   # written first: a fault in this check does not cost the tests' record
+        res["main_fails"] = main_fails(repo, b, res["runs"], min(300, TEST_S - (time.monotonic() - began)))
+        json.dump(res, open(os.path.join(out, "test.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k not in ("runs", "first", "second")}), [(x["test"], x["rc"]) for x in res["runs"]])
     return 0
 
@@ -602,7 +727,7 @@ def _test_one(repo, b, proposal, model_fail):
         for t in [b["test"]] + [x for x in CI_TESTS if x != b["test"]]:
             r = subprocess.run([sys.executable, "-m", "unittest", t], cwd=repo, capture_output=True, text=True, timeout=600,
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
-            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
+            res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:], "failed": failures(r.stdout + r.stderr)})
             ok = ok and r.returncode == 0
         own = ((b.get("item") or {}).get("code") or {}).get("experiment")   # split.py: this item's run starts when it lands
         changed = {m.group(1) for p, m in ((p, EXPERIMENT.fullmatch(p)) for p in applied) if m and applied[p] != b["files"].get(p)}
@@ -639,7 +764,7 @@ def apply(repo, out):
     d = json.load(open(os.path.join(out, "draft.json")))
     t = json.load(open(os.path.join(out, "test.json"))) if os.path.exists(os.path.join(out, "test.json")) else {}
     if t.get("chosen") == "second" and d.get("alt"):   # the second draft passed where the first did not
-        d = dict(d, proposal=d["alt"]["proposal"], review=d["alt"]["review"])
+        d = dict(d, proposal=d["alt"]["proposal"], review=d["alt"]["review"], found=d["alt"].get("found"))
     # defence in depth for refused paths and the item id (audit 2026-11-21, B F2): the bundle carries its own item, so
     # this cannot catch a whole forged bundle; the land job's hash check against the draft job's outputs does that
     it = b.get("item") or {}
@@ -669,6 +794,8 @@ def apply(repo, out):
             res = {"result": "failed_call", "why": [f"reviewer gave no verdict: {verdict!r}"[:300]], "edits": 0}
         elif verdict != "approve":   # F010: only an explicit approval goes on (a missing or odd verdict used to pass)
             res = {"result": "rejected", "why": [f"reviewer: {verdict}: {(d.get('review') or {}).get('reason', '')}"[:300]], "edits": 0}
+        elif not t.get("passed") and t.get("main_fails"):   # still counted as a failed run (transitions.classify); only the recorded cause differs
+            res = {"result": "failed_call", "why": [f"not settled whose fault: {', '.join(t['main_fails'])} fail without the change too, in the same tests with the same errors"[:300]], "edits": 0}
         elif not t.get("passed"):
             res = {"result": "tests_failed", "why": failed_tests(t.get("runs", [])) or ["tests did not run"], "edits": 0}
         else:
@@ -682,9 +809,12 @@ def apply(repo, out):
                 open(os.path.join(repo, p), "w", encoding="utf-8").write(s)
             open(os.path.join(out, "change.diff"), "w").write(D.diff(files, new))
             # code always lands as a PR: "pr" result with the reviewer's verdict and the test record for the next tier
-            res = {"result": "pr", "proposed": len(edits), "why": ["code change: tests passed; a PR for the next tier"],
+            open_ = [f"a look-up still suggests: {x}"[:300] for x in (d.get("found") or [])[:3]]   # in the queue's record, to learn how often it is right
+            res = {"result": "pr", "proposed": len(edits), "why": ["code change: tests passed; a PR for the next tier"] + open_,
                    "edits": len(edits), "review": d.get("review"), "tests": [(x["test"], x["rc"]) for x in t["runs"]], "code": True,
                    "arm": d.get("arm"), "chosen": t.get("chosen")}
+    if d.get("looked"):   # [findings of change_facts in the first draft, those left in the last or None: not looked up]: kept in the queue's run record
+        res["looked"] = d["looked"]
     json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
     print(json.dumps(res)[:600])
     return 0
