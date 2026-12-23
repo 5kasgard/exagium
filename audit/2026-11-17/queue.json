@@ -71108,6 +71108,71 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "R187",
+   "title": "Under what conditions should experimental arms be re-run or reset in sequential online experiments?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K217",
+   "generated_at": "2026-12-23T20:56:10Z",
+   "research": {
+    "question": "Under what conditions should experimental arms be re-run or reset in sequential online experiments?",
+    "queries": [
+     "multi-armed bandit reset arms non-stationarity",
+     "when to rerun experiment arms A/B testing",
+     "re-randomization rule sequential experiment",
+     "github redo arms experiment script"
+    ]
+   },
+   "touches": [
+    "research/cards/R187.md"
+   ],
+   "refs": [
+    "queue K217",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K217. Why: The findings will give redo_arms.py evidence-based triggers for deciding whether to redo arms after K216 lands.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R188",
+   "title": "What established taxonomies classify the kinds of aims or objectives in empirical experiments?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K311",
+   "generated_at": "2026-12-23T20:56:10Z",
+   "research": {
+    "question": "What established taxonomies classify the kinds of aims or objectives in empirical experiments?",
+    "queries": [
+     "taxonomy of research aims classification",
+     "types of scientific objectives empirical study",
+     "aim kinds classification framework experiment",
+     "categorizing research goals literature review",
+     "objective types taxonomy methodology"
+    ]
+   },
+   "touches": [
+    "research/cards/R188.md"
+   ],
+   "refs": [
+    "queue K311",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K311. Why: The identified taxonomies will inform the decision rule in aim_kinds.py for selecting among aim categories once K310 lands.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
