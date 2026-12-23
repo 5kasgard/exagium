@@ -410,6 +410,11 @@ class FactsInTheCoderJob(unittest.TestCase):
             r, asked = self.draft([self.reply("bad"), self.reply("good")], found)
         self.assertEqual((r["looked"], r["found"], r["facts"]), ([1, None], None, None))
         self.assertIn("x = 'good'", r["proposal"]["edits"][0]["new"])
+        # review 2026-12-23: a repair that does not parse was "looked up", with nothing found
+        import code_job as C
+        look = lambda before, after: C.look({"worker/x.py": before}, {"worker/x.py": after}, {})
+        self.assertEqual(look("x = 1\n", "x = = 1\n"), ([], None))
+        self.assertIsNotNone(look("x = = 1\n", "x = = 1\n")[1])   # broken before and not touched: not this change's
 
     def test_the_record_of_a_change_keeps_what_was_left(self):
         import code_job as C
@@ -534,18 +539,30 @@ class MainFails(unittest.TestCase):
         self.assertEqual(self.run_job("        pass\n", tree("        raise ValueError('config:\\n    ' + open('worker/x.py').read())\n"))[0]["main_fails"], [])   # the part that differs is indented
         block = lambda k, text="ValueError: e": f"{'=' * 70}\nERROR: test_{k} (m.A.test_{k})\n{'-' * 70}\nTraceback (most recent call last):\n  File \"/a/b.py\", line {k}, in t\n    f(\n    ^^\n{text}\n\n"
         out = lambda n, says, text="ValueError: e": "".join(block(k, text) for k in range(n)) + f"{'-' * 70}\nRan {n} tests in 0.1s\n\n" + says
-        self.assertEqual(C.failures(out(2, "FAILED (errors=2)")), ["ERROR: test_0 (m.A.test_0): ValueError: e", "ERROR: test_1 (m.A.test_1): ValueError: e"])
-        self.assertEqual(C.failures(out(1, "FAILED (failures=1, expected failures=2)")), ["ERROR: test_0 (m.A.test_0): ValueError: e"])
+        text = lambda o: [x.rsplit(" [", 1)[0] for x in C.failures(o)]
+        self.assertEqual(text(out(2, "FAILED (errors=2)")), ["ERROR: test_0 (m.A.test_0): ValueError: e", "ERROR: test_1 (m.A.test_1): ValueError: e"])
+        self.assertEqual(text(out(1, "FAILED (failures=1, expected failures=2)")), ["ERROR: test_0 (m.A.test_0): ValueError: e"])
+        self.assertEqual(C.failures(out(1, "FAILED (errors=1)")), C.failures(out(1, "FAILED (errors=1)").replace("line 0,", "line 77,")))   # the change moved the line
         for text, says, n in ((out(2, "FAILED (failures=1, errors=2)"), "one of three is not shown", 3), (out(2, "Killed"), "it ended before it counted", 3), (out(101, "FAILED (errors=101)"), "too many to keep", 101)):
             got = C.failures(text)
             self.assertEqual((got[-1], len(got)), (C.NOT_ALL, n), says)
         self.assertEqual(C.failures("Killed"), [])
         a, b = (C.failures(out(1, "FAILED (errors=1)", "ValueError: " + "x" * 600 + w))[0] for w in (" BASELINE", " DRAFT"))
-        self.assertNotEqual(a, b); self.assertLessEqual(len(a), 400); self.assertEqual(a[:340], b[:340])
+        self.assertNotEqual(a, b); self.assertLessEqual(len(a), 400); self.assertEqual(a[:300], b[:300])
         with tempfile.TemporaryDirectory() as d:
             repo(d, {"worker/test_x.py": "# t\n"})
             with mock.patch.object(C.subprocess, "run", side_effect=AssertionError("nothing to compare")):
                 self.assertEqual(C.main_fails(d, {"files": {}}, [{"test": "worker/test_x.py", "rc": 1, "failed": ["ERROR: a", C.NOT_ALL]}]), [])
+
+    def test_the_same_words_from_another_place_are_another_error(self):
+        """Review of 2026-12-23: four pairs that read the same. Each line: the test on main, and with the change; both fail."""
+        head = "import os, sys, unittest\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport x\n\n\nclass A(unittest.TestCase):\n    def test_a(self):\n"
+        for name, body, same in (("the next line fails", "        self.assertTrue(x.x == 2)\n        self.assertTrue(x.x == 5)\n", False),
+                                 ("three cases instead of one", "        for k in range(3):\n            with self.subTest():\n                self.assertFalse(k < x.x + (x.x == 2))\n", False),
+                                 ("only the spaces differ", "        raise ValueError('a' + ' ' * x.x + 'b')\n", False),
+                                 ("the same line, the same words", "        self.assertTrue(x.x > 5)\n", True)):
+            tree = {"worker/x.py": "x = 1\n", "worker/test_x.py": head + body + "        pass\n"}
+            self.assertEqual(self.run_job("        pass\n        pass\n", tree)[0]["main_fails"], ["worker/test_x.py"] if same else [], name)
 
     def test_a_test_that_hangs_on_main_costs_nothing(self):
         import code_job as C

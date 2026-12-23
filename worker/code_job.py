@@ -265,6 +265,8 @@ def look(files, new, item):
     """(problems, facts) of a change from a look into this checkout (change_facts.py); a fault in that script costs no draft."""
     try:
         import change_facts
+        if any(p.endswith(".py") and s != files.get(p) and change_facts.parse(s) is None for p, s in new.items()):
+            return [], None   # it does not parse (static_problems says so): "no findings" would read as "mended"
         return change_facts.look(os.path.dirname(HERE), files, new, item)
     except Exception as e:
         print(f"change_facts failed: {type(e).__name__}: {e}", file=sys.stderr)
@@ -508,10 +510,11 @@ NOT_ALL = "(not everything that failed is listed)"
 
 
 def failures(output):
-    """What failed in a unittest output, one line a test: its name and the error it ended with, without the traceback (its line numbers
-    move with the change). A line too long to keep ends in the hash of the whole, so two errors read the same only if they are; where
-    the output does not show as many failures as it counts, or there are too many to keep, the last line says so (GPT's review of
-    2026-12-23: two errors that differed after 400 characters passed for one)."""
+    """What failed in a unittest output, one line a test: its name, the error it ended with, and a hash of its whole report without the
+    line numbers, which move with the change. Two lines are the same only if the test, the failing code, the error and every
+    space in them are; where the output does not show as many failures as it counts, or there are too many to keep, the last line
+    says so. (GPT's review of 2026-12-23: errors that differed after 400 characters passed for one; a second review the same day:
+    so did `False is not true` from two different lines.)"""
     import hashlib
     out = []
     for name, body in FAILURE.findall(output):
@@ -520,8 +523,8 @@ def failures(output):
             frame = x.startswith('  File "') or frame and x.startswith("    ")   # a place, and the code there
             if x.strip() and not frame and not x.startswith("Traceback ("):
                 said.append(x)
-        whole = " ".join(f"{name}: {' '.join(said)}".split())
-        out.append(whole if len(whole) <= 400 else f"{whole[:340]}... sha256 {hashlib.sha256(whole.encode()).hexdigest()[:32]}")
+        whole = re.sub(r'(?m)^(  File ".*"), line \d+', r"\1", f"{name}\n{body}")
+        out.append(f"{' '.join(f'{name}: {chr(32).join(said)}'.split())[:300]} [{hashlib.sha256(whole.encode()).hexdigest()[:32]}]")
     counted = re.findall(r"^FAILED \((.*)\)$", output, re.M)
     n = sum(int(x) for x in re.findall(r"(?:^|, )(?:failures|errors|unexpected successes)=(\d+)", counted[-1])) if counted else None
     return sorted(out)[:100] + ([NOT_ALL] if out and n != len(out) or len(out) > 100 else [])
@@ -536,7 +539,8 @@ def main_fails(repo, b, runs, left=300):
     'yaml'). The same symptom, not a proof of the same cause: the draft stays refused, and the record says that it is not settled
     whose fault it is. Empty when any error is new with the change, when the output does not show all that failed, or after
     `left` seconds."""
-    failed = {x["test"]: set(x.get("failed") or []) for x in runs if x["rc"]}
+    from collections import Counter   # a test with three failing cases is not the same as with one
+    failed = {x["test"]: Counter(x.get("failed") or []) for x in runs if x["rc"]}
     if not failed or not all(said and NOT_ALL not in said and os.path.isfile(os.path.join(repo, t)) for t, said in failed.items()):
         return []
     for p, s in b["files"].items():
@@ -552,7 +556,7 @@ def main_fails(repo, b, runs, left=300):
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
         except subprocess.TimeoutExpired:
             return []
-        if not said <= set(failures(r.stdout + r.stderr)):
+        if said - Counter(failures(r.stdout + r.stderr)):
             return []
     return list(failed)
 
@@ -656,7 +660,7 @@ def apply(repo, out):
                 open(os.path.join(repo, p), "w", encoding="utf-8").write(s)
             open(os.path.join(out, "change.diff"), "w").write(D.diff(files, new))
             # code always lands as a PR: "pr" result with the reviewer's verdict and the test record for the next tier
-            open_ = [f"a look-up still suggests: {x}"[:300] for x in (d.get("found") or [])[:3]]   # for whoever merges, and to learn how often it is right
+            open_ = [f"a look-up still suggests: {x}"[:300] for x in (d.get("found") or [])[:3]]   # in the queue's record, to learn how often it is right
             res = {"result": "pr", "proposed": len(edits), "why": ["code change: tests passed; a PR for the next tier"] + open_,
                    "edits": len(edits), "review": d.get("review"), "tests": [(x["test"], x["rc"]) for x in t["runs"]], "code": True,
                    "arm": d.get("arm"), "chosen": t.get("chosen")}
