@@ -67516,7 +67516,7 @@
    "id": "K387",
    "title": "Run experiment perf_xcheck (Q72)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-19T21:35:48Z",
@@ -67571,6 +67571,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T21:29:03Z",
+     "worker": "experiment-dispatch-run51438841454",
+     "result": "experiment perf_xcheck started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
