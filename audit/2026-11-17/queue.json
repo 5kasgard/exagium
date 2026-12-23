@@ -72353,7 +72353,7 @@
    "id": "R190",
    "title": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority m",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K429",
    "generated_at": "2026-12-23T22:53:30Z",
@@ -72397,16 +72397,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51459326327",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51459326327",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 9, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51459326327",
+     "at": "2026-12-23T23:08:15Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "1ce2a1ab9540223f",
-   "work_types_at": "2026-12-23T22:54:03Z",
-   "claimed_by": "worker-51459326327",
-   "claimed_at": "2026-12-23T23:03:41Z",
-   "lease_until": "2026-12-24T01:03:41Z"
+   "work_types_at": "2026-12-23T22:54:03Z"
   }
  ],
  "batches": [
