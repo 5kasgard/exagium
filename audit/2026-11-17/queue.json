@@ -70119,7 +70119,7 @@
    "id": "R186",
    "title": "What conditions do tiered recheck rules use to decide whether to re-run an experiment after an upstream dependency lands?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K411",
    "generated_at": "2026-12-23T04:33:23Z",
@@ -70146,7 +70146,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T04:33:26Z",
+     "worker": "generator-run51247729574",
+     "result": "decision model p=0.332; controls 0.987/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
