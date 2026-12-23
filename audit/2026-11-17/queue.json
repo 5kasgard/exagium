@@ -58861,7 +58861,7 @@
    "id": "K311",
    "title": "Run experiment aim_kinds (P42)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58924,6 +58924,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-23T20:57:48Z",
+     "worker": "experiment-run51436321073",
+     "result": "experiment aim_kinds: holds: all 12+ kinds valid (https://github.com/5kasgard/exagium/actions/runs/51436321073; router-runs experiments/aim_kinds/51436321073)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "work_types": {
