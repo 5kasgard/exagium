@@ -62760,7 +62760,7 @@
    "id": "K346",
    "title": "Run experiment p20e_lanes_test (P20e)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62815,6 +62815,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T21:10:01Z",
+     "worker": "experiment-dispatch-run51438227721",
+     "result": "experiment p20e_lanes_test started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
