@@ -71620,7 +71620,7 @@
    "id": "K427",
    "title": "Score the 32 prover_batch outputs (run 48284906811) through the K147 checker: pass rate on a real sample",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-23T20:56:31Z",
@@ -71750,8 +71750,19 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T23:00:52Z",
+     "worker": "worker-51458818862",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-51458818862",
+   "claimed_at": "2026-12-23T23:00:52Z",
+   "lease_until": "2026-12-24T01:00:52Z"
   },
   {
    "id": "K428",
