@@ -60,7 +60,8 @@ def _last(i):
 
 
 def _machine_parked(i):
-    return str(_last(i).get("worker") or "").split("-")[0].split(" ")[0].lower() in MACHINE
+    w = str(_last(i).get("worker") or "").lower()
+    return w.split("-")[0].split(" ")[0] in MACHINE or w.startswith("pr-sync")   # pr_sync.py sends an item to a smaller split in the tier's place
 
 
 def _owner_ruled(i):
@@ -208,7 +209,7 @@ def plan_runs(q, state, now):
     groups = []
     for i in q["items"]:
         dead, stuck = no_verdict(i), never_starts(i, by, now)
-        if not dead and not stuck:
+        if not dead and not stuck or _owner_ruled(i):   # what the owner wrote on a run stands, as on a parked item
             continue
         last, name = _events(i)[-1], i["experiment"]["name"]
         why, frm = str(last.get("result") or "").strip(), i["status"]

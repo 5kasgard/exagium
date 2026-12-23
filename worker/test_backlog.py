@@ -247,6 +247,22 @@ class Drain(unittest.TestCase):
         for kept in ("Q1", "Q2", "K4", "K5", "K6", "K7", "K8", "K9"):
             self.assertNotIn(kept, closes)
 
+    def test_what_pr_sync_sends_to_a_smaller_split_closes_too(self):
+        """A separate review (2026-12-24): drain did not know pr_sync as a machine, so an item that pr_sync parked for a smaller
+        split was never closed, and its sibling waited on it for ever. From pr_sync's own decision to the close."""
+        import drain as D
+        import pr_sync as PS
+        def after(who):
+            k = {"id": "K1", "status": "review", "title": "K1", "next": "x", "split_from": "P1", "code": {"files": ["worker/x.py"]}, "runs": [
+                {"worker": "tier-claude-haiku-5-5-run1", "outcome": "redo"}, {"worker": "worker-run2", "outcome": "pr", "where": "https://github.com/o/r/pull/9"}]}
+            out, why = PS.decide(k, {"number": 9, "state": "closed", "merged": False, "closed_by": who})
+            k["status"] = T.next_status("review", out)
+            k["runs"].append({"worker": PS._actor() + "-run7", "outcome": out, "result": why})
+            q = {"items": [item("P1", "open"), k, item("K2", "open", split_from="P1", blocked_by=["K1"])]}
+            return out, k["status"], [i for i, _ in D.plan(q)]
+        self.assertEqual(after(PS.TIER_LOGIN), ("resplit", "parked", ["K1", "K2"]))   # the parent's next split cuts a new pair
+        self.assertEqual(after("a-person"), ("park", "parked", []))                   # a person closed the PR: it stays as they left it
+
     def test_orphan_sibling_closes_with_its_failed_blocker(self):
         """2026-12-17: drain kept a failed sub-item while its unstarted sibling waited on it, so the sibling could never
         start and each re-split of the parent cut a new pair (orphans 6 -> 15 in a day). Both now close together; a
@@ -311,7 +327,8 @@ class Drain(unittest.TestCase):
         """2026-12-22: 7 such runs had waited 3 to 12 days and kept five goals from being cut again."""
         R = self.run_item
         items = [self.GOAL, R("CHG"), R("SAME"), R("GONE"), R("UNK"), R("TOP", split_from=None), R("MAN", who="claude-shift"),
-                 R("NOTED", more=()), R("HELD"), R("USER", st="in progress", blocked_by=["HELD"]), R("PAIR"), R("NEXT", st="open", blocked_by=["PAIR"])]
+                 R("NOTED", more=()), R("HELD"), R("USER", st="in progress", blocked_by=["HELD"]), R("PAIR"), R("NEXT", st="open", blocked_by=["PAIR"]),
+                 R("RULED", next="owner: leave it")]
         items[7]["runs"].append({"at": "2026-12-20T00:00:00Z", "worker": "claude-chat", "outcome": "note", "result": "see P1"})   # a note moves nothing
         moves = self.moves(items, lambda i: {"CHG": "changed", "UNK": None, "GONE": "missing"}.get(i["id"], "same"))
         self.assertEqual(set(moves), {"CHG", "SAME", "GONE", "NOTED", "PAIR", "NEXT"})
@@ -436,6 +453,7 @@ class Drain(unittest.TestCase):
                  "a person wrote to it": (lambda q: at(q, "K1")["runs"].append({"at": "2026-12-20T00:00:00Z", "worker": "owner", "outcome": "decide_open", "result": "mine"}), ["escalated", "done", "done"]),
                  "the owner keeps it": (lambda q: at(q, "K9").update(parked_reason="owner: keep"), ["done", "parked", "open"]),
                  "it got a wake date": (lambda q: at(q, "K9").update(wake=[{"after": "2027-06-01"}]), ["done", "parked", "open"]),
+                 "the owner ruled on the run": (lambda q: at(q, "K1").update(next="owner: leave it"), ["escalated", "done", "done"]),
                  "its goal was closed": (lambda q: at(q, "P1").update(status="done"), ["escalated", "parked", "done"]),   # their reasons name the goal's state; W9 can start neither way
                  "an item was filed elsewhere": (lambda q: q["items"].append(it("N1", "open")), ["done", "done", "done"])}
         for name, (change, want) in cases.items():

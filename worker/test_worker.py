@@ -1235,6 +1235,8 @@ class TierRedoCap(unittest.TestCase):
         i = {"runs": [{"worker": "tier-claude-haiku-5-5", "outcome": "redo"}, {"worker": "worker-1", "outcome": "no_claims"},
                       {"worker": "claude-shift-x", "outcome": "redo"}]}
         self.assertEqual(TI.tier_redos(i), 1)
+        i["runs"].append({"worker": "pr-sync-run7", "outcome": "redo"})   # given in this tier's place: the one retry is spent
+        self.assertEqual(TI.tier_redos(i), 2)
 
 
 class Split(unittest.TestCase):

@@ -166,7 +166,8 @@ MAX_REDOS = 1   # 2026-11-20: R4 was narrowed twice in a row; a second "no claim
 
 
 def tier_redos(i):
-    return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith("tier-") and r.get("outcome") == "redo")
+    """Retries given after a refusal: this tier's, and those pr_sync.py gave in its place (this tier closed the PR and stopped)."""
+    return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith(("tier-", "pr-sync")) and r.get("outcome") == "redo")
 
 
 def filter_refused(i):
