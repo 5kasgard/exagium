@@ -53,6 +53,16 @@ def watched(item):
     return item.get("status") in WATCH
 
 
+def redos(item):
+    """Retries given after a rejected PR: the tier's own (tier.tier_redos) and those this job gave in its place."""
+    return sum(1 for r in item.get("runs") or [] if r.get("outcome") == "redo" and str(r.get("worker", "")).startswith(("tier-", ACTOR)))
+
+
+def _max_redos():
+    import tier   # its limit, not a copy (imported late: decide() stays cheap for items that never reach here)
+    return tier.MAX_REDOS
+
+
 def decide(item, pr):
     """(outcome, reason) for one item given its PR's state {"number", "state", "merged", "sha", "base", "closed_by"}, or None. Pure."""
     if not watched(item) or not isinstance(pr, dict) or pr.get("number") != pr_number(item):
@@ -62,7 +72,12 @@ def decide(item, pr):
     if pr.get("state") == "closed" and pr.get("merged") is False:
         who = pr.get("closed_by")
         if item.get("code") and item.get("status") == "review" and who in (None, "", TIER_LOGIN):   # not known who: nothing
-            return ("redo", f"PR #{pr['number']} was closed by the tier, which stopped before it sent the item back (found by {ACTOR})") if who else None
+            if not who:
+                return None
+            # the tier's own rule (tier._close_and_retry): one retry, then a smaller split. Retries this job gave count too.
+            if redos(item) >= _max_redos():
+                return "resplit", f"PR #{pr['number']} was closed by the tier after its retry, which stopped before it parked the item for a smaller split (found by {ACTOR})"
+            return "redo", f"PR #{pr['number']} was closed by the tier, which stopped before it sent the item back (found by {ACTOR})"
         return "park", f"PR #{pr['number']} closed without merging (found by {ACTOR}); the PR holds the reason"
     return None
 

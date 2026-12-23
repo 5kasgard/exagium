@@ -1906,6 +1906,14 @@ class SplitTypes(unittest.TestCase):
             {"id": "K2", "status": "done", "split_from": "P4", "code": {"files": ["a.py"]}}]}
         self.assertEqual([i["id"] for i in SP.candidates(q)], ["P2", "P4"])   # held skipped; P3 busy; P4 next step
 
+    def test_splittable_top_type_below_half(self):
+        import split as SP
+        self.assertTrue(SP.splittable({"work_types": {"experiment": 0.41, "already_done": 0.39}}))
+        self.assertTrue(SP.splittable({"work_types": {"code_change": 0.22, "experiment": 0.2}}))
+        self.assertFalse(SP.splittable({"work_types": {"analysis": 0.4, "experiment": 0.29}}))   # top not splittable
+        self.assertFalse(SP.splittable({"work_types": {"sandbox_or_workflow": 0.89, "code_change": 0.39}}))
+        self.assertFalse(SP.splittable({"work_types": {"already_done": 0.6, "build": 0.55}}))   # not now wins
+
     def test_experiment_subitem_shape(self):
         import split as SP
         lines, tests = {"experiments/run_one.py": 40}, ["experiments/test_experiments.py"]
@@ -2288,6 +2296,13 @@ class PrSync(unittest.TestCase):
             self.assertEqual((S.decide(code, dict(closed, closed_by=who)) or (None,))[0], want, who)
             if want:
                 self.assertIn(S.T.next_status("review", want), ("open", "parked"))
+        # the tier's retry was already spent: the item goes where the tier would have sent it (a smaller split), not back to open
+        spent = dict(code, runs=[{"outcome": "pr", "where": "/pull/3"}, {"worker": "tier-run1", "outcome": "redo"}] + code["runs"])
+        self.assertEqual(S.redos(spent), 1)
+        self.assertEqual(S.decide(spent, dict(closed, closed_by="github-actions[bot]"))[0], "resplit")
+        self.assertEqual(S.T.next_status("review", "resplit"), "parked")
+        given = dict(code, runs=[{"outcome": "pr", "where": "/pull/3"}, {"worker": "pr-sync-run9", "outcome": "redo"}] + code["runs"])
+        self.assertEqual(S.decide(given, dict(closed, closed_by="github-actions[bot]"))[0], "resplit")   # a retry this job gave counts too
         self.assertEqual(S.decide(rev, dict(closed, closed_by="github-actions[bot]"))[0], "park")   # the tier never judges a card
         self.assertIsNone(S.decide(rev, {"number": 7, "state": "open", "merged": False}))
         self.assertIsNone(S.pr_number(self.item("escalated", [{"outcome": "failed", "where": "x/pull/3"}])))
