@@ -1,0 +1,9 @@
+FAILED: prop-51206278189-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 118, in <module>
+    main()
+  File "/w/train.py", line 84, in main
+    grad_conv = grad_relu * (conv_out > 0)  # (B, 64, NUM_FILTERS)
+                ~~~~~~~~~~^~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,8,1) (64,64,8) 
+
