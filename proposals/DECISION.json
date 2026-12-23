@@ -1,13 +1,13 @@
 {
  "verdict": "WAIT",
- "why": "the newest 18 proposals got no model reply (last: status 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for a): next batch in 300 min; 4 of 4 arms active (window 864)",
+ "why": "the newest 21 proposals got no model reply (last: status 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for a): next batch in 300 min; 4 of 4 arms active (window 864)",
  "tasks": [
   "anomaly",
   "anomaly",
   "anomaly"
  ],
  "window": 864,
- "seed": "propose-51453992199",
+ "seed": "propose-51465004954",
  "arms": {
   "adult": {
    "proposals": 1675,
@@ -42,7 +42,7 @@
    "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
   }
  },
- "no_reply": 2726,
+ "no_reply": 2729,
  "wait_minutes": 300,
  "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"
 }
