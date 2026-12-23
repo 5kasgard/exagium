@@ -1,6 +1,6 @@
-"""P5b/P5c decision by the plan's fixed rules.
+"""P5b/P5c/P5f decision by the plan's fixed rules.
 python3 -I decide.py CONFIRM.json LEADERBOARD.md [TASK PROP ...] > DECISION.md
-With no TASK it decides P5b (optdigits, the five in PLAN.md); P5c passes its task and candidates (PLAN-P5c.md)."""
+With no TASK it decides P5b (optdigits, the five in PLAN.md); P5c passes its task and candidates (PLAN-P5c.md), as does P5f (anomaly)."""
 import json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -8,10 +8,13 @@ from judge import paired  # noqa: E402
 
 PROPS = ["prop-44492370928-2", "prop-44587812936-1", "prop-44610648477-1", "prop-44549931886-1", "prop-44601956368-1"]
 BASE = ["label-gbdt", "label-mlp16", "label-linear"]
+MORE = {"anomaly": ["label-mlp2l"]}   # P5f: that task's most accurate family is a baseline too (PLAN-P5f.md)
 # the baselines' dev accuracy, the control for rule 3: runner/results/2026-11-19-p3-step1/DECISION.md (run 44486290814)
 DEV_BASES = {"optdigits": {"label-gbdt": 0.9791, "label-mlp16": 0.9770, "label-linear": 0.9613},
              "text": {"label-gbdt": 0.3923, "label-mlp16": 0.3260, "label-linear": 0.3375},
-             "adult": {"label-gbdt": 0.8664, "label-mlp16": 0.8591, "label-linear": 0.8524}}
+             "adult": {"label-gbdt": 0.8664, "label-mlp16": 0.8591, "label-linear": 0.8524},
+             # scored beside the task's first proposal: `refs` of prop-49895111921-1 (proposals branch)
+             "anomaly": {"label-gbdt": 0.9240, "label-mlp16": 0.9290, "label-linear": 0.9240, "label-mlp2l": 0.9405}}
 
 
 def dev_scores(board, props=None):
@@ -29,18 +32,18 @@ def dev_scores(board, props=None):
 
 
 def main(conf_path, board, task="optdigits", props=None):
-    PROPS = props or globals()["PROPS"]
+    PROPS, BASE = props or globals()["PROPS"], globals()["BASE"] + MORE.get(task, [])
     r = json.load(open(conf_path))["candidates"]
     dev = dev_scores(board, PROPS)
     DEV_BASE = DEV_BASES[task]
-    L = [f"# {'P5b' if props is None else 'P5c'} decision, {task} (rules fixed before the run)", "",
-         "| candidate | confirmation acc | SE | Ir/item | ns/item | vs gbdt | vs mlp16 | vs linear | rule 1 | rule 2 |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
-    held, front = 0, 0
+    L = [f"# {'P5b' if props is None else 'P5f' if task == 'anomaly' else 'P5c'} decision, {task} (rules fixed before the run)", "",
+         "| candidate | confirmation acc | SE | Ir/item | ns/item | " + " | ".join("vs " + b[len("label-"):] for b in BASE) + " | rule 1 | rule 2 |",
+         "|---" * (7 + len(BASE)) + "|"]
+    held, front, above = 0, 0, []
     for p in PROPS + BASE:
         c = r.get(p)
         if not c or "items" not in c:
-            L.append(f"| {p} | missing | | | | | | | | |"); continue
+            L.append(f"| {p} | missing |" + " |" * (5 + len(BASE))); continue
         diffs = {b: paired(c["items"], r[b]["items"]) for b in BASE if b != p and b in r}
         cells = [f"{m:+.4f} ± {s:.4f}" for m, s in (diffs.get(b, (0, 0)) for b in BASE)]
         r1 = r2 = ""
@@ -53,7 +56,7 @@ def main(conf_path, board, task="optdigits", props=None):
             # registered and is gone, GLM F062; on the recorded run it changed no outcome.)
             dominated = any(diffs[b][0] <= diffs[b][1] and r[b]["ir_per_item"] < c["ir_per_item"] for b in BASE)
             ok2 = not dominated
-            held += ok1; front += ok2
+            held += ok1; front += ok2; above += [(c["ir_per_item"], p)] * ok1
             r1, r2 = ("holds" if ok1 else "no"), ("advance" if ok2 else "dominated")
         L.append(f"| {p} | {c['mean']:.4f} | {c['se']:.4f} | {c.get('ir_per_item')} | {c.get('ns_per_item')} | " + " | ".join(cells) + f" | {r1} | {r2} |")
     drops_p = [dev[p] - r[p]["mean"] for p in PROPS if p in dev and p in r]
@@ -65,6 +68,10 @@ def main(conf_path, board, task="optdigits", props=None):
     L += ["", f"Rule 1 (above every family): **{held} of {len(PROPS)}** hold.",
           f"Rule 2 (accuracy-cost front, no baseline as accurate within 1 SE and cheaper): **{front} of {len(PROPS)}** advance.",
           f"Rule 3 (winner's curse): mean drop dev -> confirmation, proposals {mp:+.4f}, baselines {mb:+.4f}; excess {mp - mb:+.4f}."]
+    if task in MORE:
+        top = r.get(MORE[task][0]) or {}
+        L += ["Reported: " + (f"the cheapest proposal above every family is {min(above)[1]}, {min(above)[0]:.0f} Ir/item, {min(above)[0] / top['ir_per_item']:.3f} of {MORE[task][0]}'s."
+                              if above and top.get("ir_per_item") else "no proposal is above every family.")]
     print("\n".join(L))
 
 
