@@ -70011,7 +70011,7 @@
    "id": "K412",
    "title": "Q71 experiment: pre-registered calibrated ns-per-Ir band check on recorded runner results",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -70110,6 +70110,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T05:57:27Z",
+     "worker": "tier-claude-haiku-5-5-run51260859296",
+     "result": "tier (claude-haiku-5-5): PR #728 not merged: model verdict: reject; model: The new test omits the required checks that PLAN, run and rule exist, ctl-cnt is taken from records by name without reading runner/controls/ (ctrl_dir is unused), and the module imports runner.band, which this diff does not add or verify.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
