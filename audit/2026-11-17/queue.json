@@ -69417,7 +69417,7 @@
    "id": "R183",
    "title": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals,",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K408",
    "generated_at": "2026-12-23T00:56:27Z",
@@ -69444,7 +69444,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T00:56:30Z",
+     "worker": "generator-run51213005506",
+     "result": "decision model p=0.955; controls 0.991/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
