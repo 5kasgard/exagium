@@ -70886,7 +70886,7 @@
    "id": "K424",
    "title": "Static coverage proxy: pure indicator of code files no test imports",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P10",
    "generated_at": "2026-12-23T18:06:21Z",
@@ -70924,6 +70924,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T18:17:59Z",
+     "worker": "drain-script-run51404513911",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.413; controls 0.995/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
