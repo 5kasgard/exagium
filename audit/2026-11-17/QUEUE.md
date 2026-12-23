@@ -185,11 +185,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R183 | B3 |  | minor | high | test | Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals, | Worker job (research): literature card for K408. Why: It establishes whether repeated agreement can salvage wrongly refused PRs without wrongly accepting bad ones, which is exactly the two-of-three rule being tested. | queue K408; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -315,7 +313,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K189 | B3 |  | minor | medium | fix | experiment.yml record job: a lost push race is never retried (the retry loop re-runs git commit, which finds nothing to commit) | Found by the independent review of PR #420 (2026-12-08), reproduced there in a local bare repo: in experiment.yml's record step, `for i in 1 2 3; do (git add && git commit && git push) ...; fetch; rebase; done` fails on iterations 2-3 at `git commit` ('nothing to commit') after the first push loses a race, so evidence is not saved and the item is not moved. Fix as in kaggle.yml (PR #420): commit once before the loop, loop only on push / fetch / rebase. Test: a fixture with a bare remote that rejects the first push. Workflow file: owner-merged. | independent review of PR #420, 2026-12-08 (reproduced in a local bare repo) |
 | R150 | B3 |  | minor | medium | test | What workload characteristics and cost models determine when routing batch-parallel numeric experiments to billed-by-second GPU instances is cheaper and faster  | Worker job (research): literature card for Q101. Why: It supplies the break-even thresholds, profiling criteria, and tiered pricing evidence needed to apply the fixed time-and-cost routing rule to Q101. | queue Q101; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (11)
+## Escalated (a check failed; the next tier takes it) (12)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -326,6 +324,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K346 | B3 |  | minor | high | test | Run experiment p20e_lanes_test (P20e) | Runs experiments/p20e_lanes_test.py once K345 lands; its own rule decides. | queue K345; experiments/README.md |
 | K405 | B3 |  | minor | high | fix | Run the controls per candidate in drain_code and record the model | In worker/tier.py drain_code, before a coder call run CODE_CONTROLS on Haiku and on each CANDIDATES entry through router slots.call with the given ask; build control_results and pass it to choose_coder(item_id, control_results) from the previous step. Write the chosen 'model' into each code_prs entry. Test in worker/test_worker.py with a fake ask that fails one control for the first candidate: arm 'two' items use the second candidate, and when every candidate fails they use Haiku and code_prs records that model. | queue S1-07; worker/split.py |
 | R153 | B3 |  | minor | high | test | What are the established patterns for embedding run or correlation identifiers in queue event actors and emitting from/to state-transition events so that queue  | Worker job (research): literature card for S1-04. Why: Published patterns for actor naming with run IDs and structured state-transition events will define the module constant and Q.event call needed to fix missing from/to fields and tie redo/tier events t | queue S1-04; queue P27 (generator) |
+| R183 | B3 |  | minor | high | test | Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals, | Worker job (research): literature card for K408. Why: It establishes whether repeated agreement can salvage wrongly refused PRs without wrongly accepting bad ones, which is exactly the two-of-three rule being tested. | queue K408; queue P27 (generator) |
 | K380 | B3 |  | minor | medium | test | Run experiment jail_attack_calibration (Q69) | Runs experiments/jail_attack_calibration.py once K379 lands; its own rule decides. | queue K379; experiments/README.md |
 | K387 | B3 |  | minor | medium | test | Run experiment perf_xcheck (Q72) | Runs experiments/perf_xcheck.py once K386 lands; its own rule decides. | queue K386; experiments/README.md |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
