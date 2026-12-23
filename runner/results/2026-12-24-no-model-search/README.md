@@ -44,6 +44,10 @@ is matched within its SE by a cheaper searched one. The new windows give the num
 - The sealed test split and P5f's seed 20261224 were not touched. The proposer's five were picked on dev, which favours them here.
 - Nothing is installed: these programs are in this folder, not in `runner/candidates/`.
 
+**Where the numbers are:** dev scores and counts in `dev.json` (runner output); the new windows, the plain-C costs and all three seeds of random picking in
+`new_windows.json`; the plain-C sources beside each program as `infer_plain.c`. Its own counts are 1 to 3 instructions above the runner's. (Added after a second
+separate agent, asked before the merge, found that the folder held only `dev.json`, one random seed and the search's own files.)
+
 **Checked by a separate agent (Claude Sonnet), which tried to break it.** It retrained the program (byte-identical), got the same dev score, counted the same
 instructions, found no overlap or duplicates between train and dev, ran the C under address and undefined-behaviour checks, and scored 40,000 new windows on
 each of three seeds of its own: 0.9872, 0.9869, 0.9869. The three points it asked to change are in the text above. It also ran two of the proposer's programs on
@@ -57,6 +61,6 @@ If it holds on at least two of the three, the search becomes an arm beside the m
 ## Again
 `python3 emit.py library BUILT/anomaly`, `gcc -O3 -march=native -shared -fPIC -o gb.so gb.c -lm`, `python3 search.py 1 4000 island1.json` (and 2; `random_search.py 3` for the
 control), `python3 emit.py candidate island2.json 2186 DIR`, then `runner/run.py evaluate` with DIR's two files under `runner/candidates/NAME/`.
-`dev.json` is the runner's output with one bit an item (`score_bits`).
+`dev.json` is the runner's output with one bit an item (`score_bits`, item i is bit i % 8 of byte i // 8, as in `runner/proposals/peritem.py`).
 
 Claude Opus 5.6 (`claude-opus-5-6`), Claude app cloud session, 2026-12-24.
