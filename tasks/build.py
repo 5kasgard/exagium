@@ -29,6 +29,7 @@ ANOMALY = dict(seed=2027, n=8000, length=64, rate=0.1)   # queue P3/K192: iid wi
 DRIFT = dict(seed=2026, n=8000, dim=16, segments=4)   # queue K88: stream order kept, train blocks 0-1, dev 2, test 3
 SAT = dict(n=50, ratio=4.2, k=3, seeds={"train": 101, "dev": 102, "test": 103},
            counts={"train": 100, "dev": 200, "test": 200})
+DEFAULT_ONLY = ["optdigits", "text", "adult", "sat", "drift", "anomaly"]
 
 
 def sha(p):
@@ -167,14 +168,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--cache", default=os.path.join(REPO, "transfer", ".cache"))
-    ap.add_argument("--only", nargs="*", default=["optdigits", "text", "adult", "sat", "drift"])
+    ap.add_argument("--only", nargs="*", default=DEFAULT_ONLY)
     a = ap.parse_args()
     build_label(a.out, a.cache, set(a.only))
     if "sat" in a.only:
         build_sat(a.out)
     if "drift" in a.only:
         build_drift(a.out)
-    if "anomaly" in a.only:   # not in the default list yet: no runner job scores it until its baseline experiment holds
+    if "anomaly" in a.only:   # default since K364: anomaly_baseline held (run 50355254700)
         build_anomaly(a.out)
     if "minif2f" in a.only:   # not in the default list: it needs cargo to build the verifier
         build_minif2f(a.out, a.cache)

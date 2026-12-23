@@ -40,9 +40,15 @@ def gpu_cost_record(gpu, startup_s, run_s):
 
 def moot(q, i):
     """The parent this experiment was split from is already closed: its run has nothing left to decide. K120 ran 4 minutes
-    after its parent K101 was decided by exact computation and went invalid on a stub (run 46845766478, 2026-12-02)."""
+    after its parent K101 was decided by exact computation and went invalid on a stub (run 46845766478, 2026-12-02).
+    A parent parked for a smaller split (split.failed_leaf) is not closed: the splitter re-cuts it, and its experiment
+    is the evidence the next cut needs. Counting it closed deadlocked K260/K377 (2026-12-19..22): the dispatcher skipped
+    K377 as moot, and the splitter held K260 busy while K377 stayed open, so orphans K261/K265 never moved."""
     p = next((x for x in q["items"] if x["id"] == i.get("split_from")), None)
-    return p is not None and p.get("status") in CLOSED
+    if p is None or p.get("status") not in CLOSED:
+        return False
+    import split as SP   # lazy: split imports the model layer, which ready() needs only for a parked parent
+    return not SP.failed_leaf(p)
 
 
 def gpu_qualifies(cpu_minutes, run_cap_minutes, numeric_share):
