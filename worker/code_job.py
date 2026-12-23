@@ -11,7 +11,7 @@ key is: the edited code runs only in the test job, which has no secrets and a re
 directly: a passing change becomes a PR (the next tier or the owner merges), a failing one is released as failed.
 Refused paths: workflows, the ledger and queue machinery, anything with secrets in its name.
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -467,6 +467,59 @@ def test(repo, out):
     return 0
 
 
+EXPERIMENT = re.compile(r"experiments/(?!test_|run_one\.)([a-z0-9_]+)\.py")
+DRY_S = 240   # 46 of the 61 experiment runs to 2026-12-22 took less, checkout and record job included (experiment.yml, GitHub API)
+# a failure of the network, not of the change: the exception that ended the program, or a rule's own words for it
+NET_CRASH = re.compile(r"(?:urllib\.error\.URLError|TimeoutError|socket\.\w+|ssl\.SSL\w+|http\.client\.\w+|Connection\w*Error|"
+                       r"urllib\.error\.HTTPError: HTTP Error (?:429|5\d\d))\b")
+NET_SAID = re.compile(r"network (?:is )?unreachable|name resolution|connection (?:reset|refused|aborted)|request timed out|HTTP(?: Error)? (?:429|5\d\d)", re.I)
+
+
+def dry_run(repo, name, paired, left=None):
+    """Run a changed experiment once before it lands: {"test", "rc", "tail"} like a test. 8 of the 11 experiments the splitter
+    cut (2026-11-25..12-19) gave no verdict when their run item started: a stub, input that did not exist, a crash, or a
+    word run_one.py does not know. Refused: a crash or a malformed verdict, always; "invalid" only if the item's own run
+    starts when this lands (paired), since a rule may be fixed before its data exist. Not judged, so not refused: a run over
+    its time, one the network failed, one whose branches could not be fetched. The reason comes first in "test": that is
+    what the land job keeps, cut at 300 characters (worker/note.py). left: the seconds this draft's runs may still take together,
+    the fetch before the first of them included, so that two drafts stay inside the test job's 20 minutes however many
+    experiments a change holds."""
+    import tempfile
+    end = time.monotonic() + (DRY_S if left is None else left)   # one deadline: the run got the whole limit again after the fetch (GPT's review, 2026-12-23)
+    label = f"dry run of experiments/{name}.py"
+    said = lambda rc, what, tail="": {"test": f"{label}: {what}"[:280], "rc": rc, "tail": (tail or what)[-1500:]}
+    try:
+        if os.path.exists(os.path.join(repo, ".git", "shallow")):   # the real run has every branch (experiment.yml, fetch-depth 0)
+            subprocess.run(["git", "fetch", "-q", "--unshallow", "origin", "+refs/heads/*:refs/remotes/origin/*"], cwd=repo, check=True,
+                           capture_output=True, timeout=end - time.monotonic())
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        return said(0, f"not judged, its branches could not be fetched: {type(e).__name__}")
+    left = end - time.monotonic()
+    if left <= 0:
+        return said(0, f"not judged, not started: the {DRY_S} s for all experiments of a change were used up before it")
+    with tempfile.TemporaryDirectory() as out:
+        try:   # the system's python3, as experiment.yml runs it: the tests' own environment has other packages
+            r = subprocess.run(["python3", "-I", os.path.join("experiments", "run_one.py"), name, out, "--draft"], cwd=repo,
+                               capture_output=True, text=True, timeout=left, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        except subprocess.TimeoutExpired:
+            return said(0, f"not judged, it ran over {DRY_S} s (all experiments of a change together)")
+        try:
+            v = json.load(open(os.path.join(out, "verdict.json")))["verdict"]
+            why = str(v["why"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return said(1, "no verdict: " + " ".join((r.stderr or r.stdout).split())[-200:])
+    last = " ".join((why.strip().split("\n") or [""])[-1].split())
+    if r.returncode and why.startswith(("run() failed", "rule() failed")):
+        return said(0, f"not judged, the network failed: {last[:150]}", why) if NET_CRASH.match(last) else said(1, f"{why.split(':')[0]}: {last[:200]}", why)
+    if r.returncode:
+        return said(1, " ".join(why.split())[:200], why)
+    if v.get("verdict") == "invalid" and paired:
+        if NET_SAID.search(why):
+            return said(0, f"not judged, the network failed: {last[:150]}", why)
+        return said(1, f"gives no verdict, and its run would start as soon as this lands: {' '.join(why.split())[:180]}", why)
+    return said(0, f"{v.get('verdict')}: {' '.join(why.split())[:200]}", why)
+
+
 def _test_one(repo, b, proposal, model_fail):
     edits, why = check_edits(b["files"], proposal.get("edits"))
     res = {"passed": False, "edits": len(edits), "why": why, "runs": []}
@@ -483,6 +536,15 @@ def _test_one(repo, b, proposal, model_fail):
                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))   # no stale .pyc between two drafts of one size
             res["runs"].append({"test": t, "rc": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
             ok = ok and r.returncode == 0
+        own = ((b.get("item") or {}).get("code") or {}).get("experiment")   # split.py: this item's run starts when it lands
+        changed = {m.group(1) for p, m in ((p, EXPERIMENT.fullmatch(p)) for p in applied) if m and applied[p] != b["files"].get(p)}
+        left = DRY_S
+        for name in sorted(changed | ({own} if own else set()), key=lambda n: (n != own, n)) if ok else []:   # its own run first
+            t0 = time.monotonic()
+            x = dry_run(repo, name, name == own, left)
+            left -= time.monotonic() - t0
+            res["runs"].append(x)
+            ok = ok and x["rc"] == 0
         res["passed"] = ok
     return res
 
