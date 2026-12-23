@@ -71370,7 +71370,7 @@
    "id": "R189",
    "title": "What published thresholds or conditions determine when a lane test should execute and how its pass/fail decision rule should be defined?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K346",
    "generated_at": "2026-12-23T21:09:04Z",
@@ -71397,7 +71397,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T21:09:06Z",
+     "worker": "generator-run51438227721",
+     "result": "decision model p=0.553; controls 0.988/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
