@@ -70658,7 +70658,7 @@
    "id": "K420",
    "title": "Run experiment isabelle_arm (K127)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "K127",
    "generated_at": "2026-12-23T17:42:05Z",
@@ -70680,7 +70680,17 @@
    "blocked_by": [
     "K419"
    ],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-23T17:42:16Z",
+     "worker": "generator-run51397019658",
+     "result": "decision model p=0.107; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K421",
