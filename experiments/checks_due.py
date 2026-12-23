@@ -6,11 +6,18 @@ PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to
         "first cases recorded after the change reached main, so a later look sees the same cases. stream (#694): of the first 200 "
         "calls of the proposer that were answered or cut off, under 2% are cut off (status 0 after 335 s or more; 9% before). "
         "reasons (#695): of the first 100 code retries, at least 36% reach a PR or at most 12% fail for the same reason again "
-        "(28% and 19% before; worker/digest.py retry_yield). dry_run (#698): of the first 11 experiment runs of items the "
-        "splitter filed since, at least 8 give a verdict (3 of 11 before). repair (#700): of the first 20 proposals repaired by "
-        "rule, at least 8 are valid. lookup (#718): of the first 10 code attempts whose first draft had a defect found by look-up, "
-        "at least 5 have none left after the repair. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
-        "main, or has too few cases, is pending. Rule: fails if any check fails; invalid if all are pending; holds otherwise.")
+        "(28% and 19% before; worker/digest.py retry_yield); beside it, not deciding, the same for the retries that had a reason on record "
+        "(30% and 26% before). dry_run (#698): of the first 11 experiments the splitter filed since whose run was started, at least 8 "
+        "give a verdict the first time a run of theirs comes back (3 of 11 before). The 11 are fixed by when their first run started; one "
+        "that only ever got lost, or was closed without coming back, gave none, and one that is still to come back keeps the check waiting. "
+        "repair (#700): of the first 20 proposals repaired by "
+        "rule, at least 8 are valid. lookup (#718): of the first 10 code attempts whose first draft had a defect found by look-up "
+        "and whose last draft was looked up too, at least 5 have none left after the repair; attempts whose last draft could not be "
+        "looked up are counted beside it. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
+        "main, or has too few cases, is pending. Rule: invalid, with a reason that starts with 'pending: ' and names what is settled "
+        "so far, until all six are settled; then fails if any failed, else holds. Amended on 2026-12-23 after GPT's review, before #698 "
+        "and #718 were on main: until then a later run took the place of a lost one, a last draft that was not looked up counted as "
+        "mended, and one check that held made the whole hold.")
 # check -> (text the change added, file): the change reached main with the first commit that added it
 LANDED = {"stream": ("def no_reply", "runner/proposals/judge.py"), "reasons": ("def retry_yield", "worker/digest.py"),
           "dry_run": ("def dry_run", "worker/code_job.py"), "repair": ("def find(src, log)", "runner/proposals/known_fix.py"),
@@ -41,13 +48,25 @@ def reasons(since, q):
     ts = sorted({str(r.get("at")) for i in q["items"] for r in i.get("runs") or [] if str(r.get("at") or "") >= since}) or [since]
     k = min(bisect.bisect_left(ts, 100, key=lambda t: digest.retry_yield(until(t), since)[0]), len(ts) - 1)   # the moment of the 100th retry
     n, pr, same = digest.retry_yield(until(ts[k]), since)
-    return {"n": n, "need": 100, "pr": pr, "same": same}
+    return {"n": n, "need": 100, "pr": pr, "same": same, "told": list(digest.retry_yield(until(ts[k]), since, True))}
 
 
 def dry_run(since, q):
-    runs = sorted((r["at"], r["outcome"]) for i in q["items"] if i.get("experiment") and i.get("split_from") and i.get("origin") == "generated"
-                  and str(i.get("generated_at") or "") >= since for r in i.get("runs") or [] if r.get("outcome") in ("verdict", "invalid"))[:11]
-    return {"n": len(runs), "need": 11, "verdict": sum(o == "verdict" for _, o in runs)}
+    """Experiments, not runs: K274 was lost once and then gave its verdict, and counts as one of the 3 of 11 before."""
+    first = []
+    for i in q["items"]:
+        ev = []
+        for r in i.get("runs") or []:
+            o, late = r.get("outcome"), re.search(r"experiment [a-z0-9_]+: (holds|fails|invalid): ", str(r.get("result") or ""))
+            if o == "late_result" and late:   # it came back after the run was written off (queue_ops.move)
+                o = "invalid" if late.group(1) == "invalid" else "verdict"
+            ev += [(str(r.get("at") or ""), o)] if o in ("dispatch", "verdict", "invalid") else []
+        start = min((t for t, o in ev if o == "dispatch"), default=None)
+        if start and i.get("experiment") and i.get("split_from") and i.get("origin") == "generated" and str(i.get("generated_at") or "") >= since:
+            back = min((x for x in ev if x[1] != "dispatch"), default=(None, None))[1]
+            first.append((start, i["id"], back or ("lost" if i.get("status") in ("done", "parked") else "waiting")))
+    got = [o for *_, o in sorted(first)[:11]]
+    return {"n": sum(o != "waiting" for o in got), "need": 11, **{o: got.count(o) for o in ("verdict", "invalid", "lost", "waiting")}}
 
 
 def repair(since, results):
@@ -56,9 +75,12 @@ def repair(since, results):
 
 
 def lookup(since, q):
-    """`looked` is [defects in the first draft, defects left in the last], on the runs whose first draft had one (code_job.apply)."""
-    rows = sorted((r["at"], r["looked"]) for i in q["items"] for r in i.get("runs") or [] if r.get("looked") and str(r.get("at") or "") >= since)[:10]
-    return {"n": len(rows), "need": 10, "mended": sum(left == 0 for _, (_, left) in rows)}
+    """`looked` is [defects in the first draft, defects left in the last or None if that one could not be looked up], on the runs
+    whose first draft had one (code_job.apply)."""
+    rows = sorted(((r["at"], r["looked"][1]) for i in q["items"] for r in i.get("runs") or [] if r.get("looked") and str(r.get("at") or "") >= since), key=lambda x: x[0])
+    known = [(t, left) for t, left in rows if left is not None][:10]
+    return {"n": len(known), "need": 10, "mended": sum(left == 0 for _, left in known),
+            "unknown": sum(left is None for t, left in rows if len(known) < 10 or t <= known[-1][0])}
 
 
 def history(since, _):
@@ -96,12 +118,16 @@ def one(check, r):
         return "pending", "not on main"
     if "own" in r:
         return ("pending" if r["own"]["verdict"] == "invalid" else r["own"]["verdict"]), r["own"]["why"]
-    text = ", ".join(f"{k} {v}" for k, v in r.items() if k not in ("since", "need")) + f" of {r['need']}"
-    return ("pending" if r["n"] < r["need"] else "holds" if PASS[check](r) else "fails"), text
+    text = ", ".join(f"{k} {v}" for k, v in r.items() if k not in ("since", "need", "n"))
+    return ("pending" if r["n"] < r["need"] else "holds" if PASS[check](r) else "fails"), f"{r['n']}/{r['need']}: {text}"
 
 
 def rule(r):
+    """The settled checks come first: the queue's run log keeps 300 characters, and a check is acted on when it is settled, not
+    when all are. worker/drain.py starts a run whose reason begins with "pending: " again a week later."""
     got = {c: one(c, r[c]) for c in LANDED}
-    states = [s for s, _ in got.values()]
-    verdict = "fails" if "fails" in states else "invalid" if set(states) == {"pending"} else "holds"
-    return {"verdict": verdict, "why": "; ".join(f"{c} {s} ({t})" for c, (s, t) in got.items())}
+    said = "; ".join(f"{c} {s} ({t[:60]})" for s in ("fails", "holds", "pending") for c, (state, t) in got.items() if state == s)
+    left = sum(s == "pending" for s, _ in got.values())
+    if left:
+        return {"verdict": "invalid", "why": f"pending: {len(got) - left} of {len(got)} settled. {said}"}
+    return {"verdict": "fails" if any(s == "fails" for s, _ in got.values()) else "holds", "why": said}
