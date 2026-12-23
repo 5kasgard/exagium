@@ -47014,17 +47014,17 @@
    "id": "R151",
    "title": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences,",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K219",
    "generated_at": "2026-12-10T20:50:17Z",
    "research": {
-    "question": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, and how do projects typically scan repository text for workflow filename references while excluding the file's own path?",
+    "question": "Does Python's datetime.fromisoformat parse a trailing 'Z' UTC suffix into a timezone-aware datetime in the standard library?",
     "queries": [
-     "Python datetime fromisoformat ISO 8601 aware UTC standard library",
-     "GitHub Actions API workflow runs created_at timestamp format",
-     "Python scan text files for filename reference exclude own path example",
-     "Python unittest pure function datetime age days example"
+     "datetime.fromisoformat Z suffix Python 3.11",
+     "fromisoformat trailing Z UTC aware datetime",
+     "GitHub REST API workflow runs created_at format",
+     "Python timedelta days whole day difference aware datetimes"
     ]
    },
    "touches": [
@@ -47094,13 +47094,32 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T22:41:55Z",
+     "worker": "tier-claude-haiku-5-5-run51455516445",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job failed the relevance filter because the multi-part question had no single article answering it, so a narrower question about one parsing behavior, which published docs and examples can answer, should pass.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.99
    },
    "work_types_key": "7e37f3dd642e09f9",
-   "work_types_at": "2026-12-10T20:50:31Z"
+   "work_types_at": "2026-12-10T20:50:31Z",
+   "research_history": [
+    {
+     "question": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, and how do projects typically scan repository text for workflow filename references while excluding the file's own path?",
+     "queries": [
+      "Python datetime fromisoformat ISO 8601 aware UTC standard library",
+      "GitHub Actions API workflow runs created_at timestamp format",
+      "Python scan text files for filename reference exclude own path example",
+      "Python unittest pure function datetime age days example"
+     ]
+    }
+   ]
   },
   {
    "id": "Q102",
