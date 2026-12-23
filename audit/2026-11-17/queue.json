@@ -70830,7 +70830,7 @@
    "id": "K423",
    "title": "Decay check: pure sampler and staleness flag for past results",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P10",
    "generated_at": "2026-12-23T17:54:21Z",
@@ -70862,7 +70862,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B8"
+   "batch": "B8",
+   "runs": [
+    {
+     "at": "2026-12-23T17:54:24Z",
+     "worker": "generator-run51399566276",
+     "result": "decision model p=0.212; controls 0.995/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
