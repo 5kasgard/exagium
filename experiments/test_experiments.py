@@ -2032,7 +2032,9 @@ class TestTierRecheckRule(unittest.TestCase):
 
     def test_rule_invalid_lt40(self):
         import tier_recheck_rule as T
-        self.assertEqual(T.rule({"labelled": 39, "rows": [{}]*39})["verdict"], "invalid")
+        got = T.rule({"labelled": 39, "rows": [{}]*39})
+        self.assertEqual(got["verdict"], "invalid")
+        self.assertTrue(got["why"].startswith("pending: "))   # it waits for labels, it has not failed
 
     def test_rule_invalid_bad_row(self):
         import tier_recheck_rule as T
