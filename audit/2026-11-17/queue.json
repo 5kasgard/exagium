@@ -69470,7 +69470,7 @@
    "id": "R183",
    "title": "Does requiring an LLM judge to agree across repeated identical requests reduce false-negative refusals of valid pull requests while preserving correct refusals,",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K408",
    "generated_at": "2026-12-23T00:56:27Z",
@@ -69546,6 +69546,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51220185172",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51220185172",
+     "edits": 0,
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 12, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51220185172",
+     "at": "2026-12-23T01:43:21Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -69564,10 +69580,7 @@
       "LLM refusal reversal on repeated identical code review prompts"
      ]
     }
-   ],
-   "claimed_by": "worker-51220185172",
-   "claimed_at": "2026-12-23T01:38:18Z",
-   "lease_until": "2026-12-23T03:38:18Z"
+   ]
   },
   {
    "id": "K410",
