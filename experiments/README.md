@@ -25,7 +25,9 @@ verdict: `python3 -I experiments/run_one.py NAME OUT_DIR --draft` (its output is
 
 Every `verdict.json` of a run that returned or raised also holds `telemetry`, what `run()` cost (Q101): `wall_s` (monotonic clock),
 `self_cpu_*_s` (this process, all threads) and `waited_children_cpu_*_s` (child processes that were waited for; one never waited
-for is not in it, and one started before `run()` counts whole). `null` means not measured, with the reason in `unavailable`; it is never written as 0. `run` is `returned` or
-`raised`, not the verdict. A run killed from outside, such as by the job's 60-minute limit, leaves none. It says nothing about peak
-memory or about how much of the work a GPU could batch. The process that runs the experiment also measures it, so it is a
-self-report, not a guard against an experiment that wants to misreport.
+for is not in it, and one started before `run()` counts whole). `null` means not measured, with the reason in `unavailable`; it is
+never written as 0. A reading that fails, before `run()`, after it or while it raises, changes only `telemetry`: not the verdict, the
+exit code or `result.json`. The clocks are taken before the experiment is loaded, so one that simulates time is still timed by the
+real clock and loses no tick of its own. `run` is `returned` or `raised`, not the verdict. A run killed from outside, such as by the job's
+60-minute limit, leaves none. It says nothing about peak memory or about how much of the work a GPU could batch. The process that
+runs the experiment also measures it, so it is a self-report, not a guard against an experiment that wants to misreport.

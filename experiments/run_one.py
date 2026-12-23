@@ -5,7 +5,7 @@ rule gave no valid verdict (verdict.json then says invalid, with the reason).
 --draft runs a file that is not committed yet, only to see whether a verdict comes out (worker/code_job.py dry_run); its
 verdict.json says "draft": true and is never a result.
 verdict.json also carries "telemetry": what run() cost, measured here and never part of the verdict (Telemetry below)."""
-import hashlib, importlib.util, json, os, re, signal, subprocess, sys, time, traceback
+import functools, hashlib, importlib.util, json, os, re, signal, subprocess, sys, time, traceback
 try:
     import resource
 except ImportError:   # not a Unix: CPU is then unavailable, not zero
@@ -13,6 +13,8 @@ except ImportError:   # not a Unix: CPU is then unavailable, not zero
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERDICTS = ("holds", "fails", "invalid")
+float, round, type = float, round, type   # the builtins as they are now: an experiment that replaces one (a Decimal round) must not reach Telemetry
+_class_name = type.__dict__["__name__"].__get__   # type(e).__name__ would run a metaclass's own property
 
 
 def load(name):
@@ -40,54 +42,90 @@ class Telemetry:
     With SIGCHLD ignored the kernel leaves children out, so that is null (seen only if still ignored when run() ends).
     Left out because these readings cannot support them: peak memory of the process tree (ru_maxrss is one process's peak) and
     the share of work a GPU could batch. A run killed from outside (the job's time limit, SIGKILL, os._exit) writes no
-    telemetry: no evidence, not a measurement."""
+    telemetry: no evidence, not a measurement.
+    Nothing here may decide a verdict (reviews of PR #726), so there are two layers. The probes are bound before the experiment
+    is loaded: one that simulates time or counts calls keeps every tick, and its fake clock is not what gets measured. And
+    whatever a probe raises becomes a null with its reason; only KeyboardInterrupt passes, because it stops the process."""
     CPU = (("self", "RUSAGE_SELF"), ("waited_children", "RUSAGE_CHILDREN"))
+    FIELDS = ("wall_s",) + tuple(f"{who}_cpu_{kind}_s" for who, _ in CPU for kind in ("user", "system"))
 
     def __init__(self):
-        self.why = {}
+        """Before load()."""
+        self.why, self.cpu0, self.wall0 = {}, {}, None
+        self.lost = self._try(self._bind)[1]   # why nothing at all can be reported, or None
+
+    def start(self):
+        """Right before run()."""
+        self.lost = self.lost or self._try(self._start)[1]
+
+    @staticmethod
+    def _try(step):
+        """(what step() gave, None), or (None, the reason it gave nothing). The reason leaves out str(e), which may raise too."""
+        try:
+            return step(), None
+        except KeyboardInterrupt:
+            raise
+        except BaseException as e:   # not only Exception: a SystemExit or CancelledError here would end the run too
+            return None, f"reading failed: {_class_name(type(e))}"
+
+    def _bind(self):
+        self.clock = time.monotonic
+        self.usage = {who: self._try(lambda: functools.partial(resource.getrusage, getattr(resource, const))) if resource else (
+            None, "no resource module on this platform") for who, const in self.CPU}
+        self.sigchld = functools.partial(signal.getsignal, signal.SIGCHLD) if hasattr(signal, "SIGCHLD") else None
+        self.sig_ign = signal.SIG_IGN
+
+    def _start(self):
         self.cpu0 = self._cpu()
-        self.wall0 = self._read("wall_s", time.monotonic)   # innermost: the wall time leaves out the CPU readings
+        self.wall0 = self._read("wall_s", self.clock)   # innermost: the wall time leaves out the CPU readings
 
     def _read(self, field, clock):
-        try:
-            return clock()
-        except (Exception, SystemExit) as e:   # a clock run() has replaced must not change the verdict; its str() may raise too
-            self.why.setdefault(field, f"reading failed: {type(e).__name__}")
+        value, why = self._try(clock)
+        if why:
+            self.why.setdefault(field, why)
+        return value
 
     def _cpu(self):
         got = {}
-        for who, const in self.CPU:
-            u = self._read(who, lambda: resource.getrusage(getattr(resource, const))) if resource else None
+        for who, (probe, lost) in self.usage.items():
+            u, lost = self._try(probe) if probe else (None, lost)
             for kind in ("user", "system"):
                 field = f"{who}_cpu_{kind}_s"
-                got[field] = getattr(u, f"ru_{kind[0]}time", None)
+                got[field] = self._read(field, lambda: getattr(u, f"ru_{kind[0]}time", None))
                 if got[field] is None:
-                    self.why.setdefault(field, self.why.get(who) or (
-                        "no such field in the reading" if resource else "no resource module on this platform"))
-            self.why.pop(who, None)
-        if hasattr(signal, "SIGCHLD") and signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN:
+                    self.why.setdefault(field, lost or "no such field in the reading")
+        ignored, lost = self._try(lambda: self.sigchld is not None and self.sigchld() == self.sig_ign)
+        if ignored or lost:   # not knowing is not a measurement either: a 0 here could be a child the kernel left out
             for kind in ("user", "system"):
-                self.why.setdefault(f"waited_children_cpu_{kind}_s", "SIGCHLD is ignored: the kernel does not count children")
+                self.why.setdefault(f"waited_children_cpu_{kind}_s", f"cannot tell whether SIGCHLD is ignored: {lost}" if lost
+                                    else "SIGCHLD is ignored: the kernel does not count children")
         return got
 
-    def stop(self, outcome):
-        now = {"wall_s": self._read("wall_s", time.monotonic)}
+    def _spent(self):
+        now = {"wall_s": self._read("wall_s", self.clock)}
         now.update(self._cpu())
         spent = {}
         for field, start in {"wall_s": self.wall0, **self.cpu0}.items():
             spent[field] = None
             if field in self.why:
                 continue
-            d = self._read(field, lambda: float(now[field] - start))   # run() shares this process and may have replaced a clock
+            d = self._read(field, lambda: float(now[field] - start))
             if d is not None and 0 <= d < float("inf"):
                 spent[field] = round(d, 6)
             else:
                 self.why.setdefault(field, f"reading not usable: difference {d}")
+        return spent
+
+    def stop(self, outcome):
+        spent, lost = (None, self.lost) if self.lost else self._try(self._spent)
+        if lost:
+            spent, self.why = dict.fromkeys(self.FIELDS), dict.fromkeys(self.FIELDS, lost)
         return {"version": 1, "scope": "run() only", "run": outcome, **spent, "unavailable": self.why}
 
 
 def main(name, out, draft=False):
     os.makedirs(out, exist_ok=True)
+    clock = Telemetry()   # before the experiment's code can replace what it reads with
     m, path = load(name)
     # F017 (review 2026-11-22): "the rule was fixed before the run" was enforced by nothing - a tracked experiment
     # edited but not committed could run() and rule() from bytes that differ from its recorded commit. Refuse a
@@ -102,7 +140,7 @@ def main(name, out, draft=False):
             "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if draft:
         meta["draft"] = True
-    clock = Telemetry()
+    clock.start()
     try:
         try:
             result = m.run()
