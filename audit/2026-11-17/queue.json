@@ -70426,7 +70426,7 @@
    "id": "R185",
    "title": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
    "kind": "test",
-   "status": "in progress",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K405",
    "generated_at": "2026-12-23T01:35:26Z",
@@ -70525,6 +70525,20 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "merged",
+     "where": "https://github.com/5kasgard/exagium/pull/749",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51463161070",
+     "edits": 1,
+     "kind": "merge",
+     "why": [],
+     "worker": "worker-51463161070",
+     "at": "2026-12-23T23:36:12Z",
+     "lost_lease": false,
+     "outcome": "merged",
+     "from": "in progress",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -70542,10 +70556,7 @@
       "GitHub LLM router slots call candidate control results"
      ]
     }
-   ],
-   "claimed_by": "worker-51463161070",
-   "claimed_at": "2026-12-23T23:26:04Z",
-   "lease_until": "2026-12-24T01:26:04Z"
+   ]
   },
   {
    "id": "K412",
