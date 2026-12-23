@@ -70242,7 +70242,7 @@
    "id": "K414",
    "title": "Q71 experiment band_ns_per_ir: PLAN, run() and a stub rule() that reports invalid",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T06:03:39Z",
@@ -70291,6 +70291,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/729",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51262053792",
+     "edits": 2,
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51262053792",
+     "at": "2026-12-23T06:11:27Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -70299,10 +70316,7 @@
     "experiment": 0.469
    },
    "work_types_key": "4b8b9561ba833ffc",
-   "work_types_at": "2026-12-23T06:03:49Z",
-   "claimed_by": "worker-51262053792",
-   "claimed_at": "2026-12-23T06:04:36Z",
-   "lease_until": "2026-12-23T08:04:36Z"
+   "work_types_at": "2026-12-23T06:03:49Z"
   }
  ],
  "batches": [
