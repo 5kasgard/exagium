@@ -1,0 +1,8 @@
+FAILED: prop-51266632917-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 168, in <module>
+    main()
+  File "/w/train.py", line 126, in main
+    grad_W_conv[f] += g * window.ravel()
+ValueError: operands could not be broadcast together with shapes (4,5) (20,) (4,5) 
+
