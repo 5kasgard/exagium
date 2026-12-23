@@ -47014,7 +47014,7 @@
    "id": "R151",
    "title": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences,",
    "kind": "test",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "generated_from": "K219",
    "generated_at": "2026-12-10T20:50:17Z",
@@ -47110,6 +47110,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/745",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51455533394",
+     "edits": 1,
+     "kind": "pr",
+     "why": [
+      "claims from text anyone can write (forum): merged only by a person"
+     ],
+     "worker": "worker-51455533394",
+     "at": "2026-12-23T22:47:37Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -47127,10 +47143,7 @@
       "Python unittest pure function datetime age days example"
      ]
     }
-   ],
-   "claimed_by": "worker-51455533394",
-   "claimed_at": "2026-12-23T22:43:35Z",
-   "lease_until": "2026-12-24T00:43:35Z"
+   ]
   },
   {
    "id": "Q102",
