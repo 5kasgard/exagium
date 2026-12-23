@@ -69771,7 +69771,7 @@
    "id": "R185",
    "title": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K405",
    "generated_at": "2026-12-23T01:35:26Z",
@@ -69814,16 +69814,28 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51220188183",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51220188183",
+     "edits": 0,
+     "why": [
+      "relevance filter failed: batch 2 of 4: controls wrong (answering 0.15, unrelated 0.00)"
+     ],
+     "worker": "worker-51220188183",
+     "at": "2026-12-23T01:41:50Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.994
    },
    "work_types_key": "803d5aa0646e56c1",
-   "work_types_at": "2026-12-23T01:35:44Z",
-   "claimed_by": "worker-51220188183",
-   "claimed_at": "2026-12-23T01:38:26Z",
-   "lease_until": "2026-12-23T03:38:26Z"
+   "work_types_at": "2026-12-23T01:35:44Z"
   }
  ],
  "batches": [
