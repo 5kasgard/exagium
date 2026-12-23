@@ -62768,7 +62768,7 @@
    "id": "K346",
    "title": "Run experiment p20e_lanes_test (P20e)",
    "kind": "test",
-   "status": "scheduled",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62831,6 +62831,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-23T21:11:23Z",
+     "worker": "experiment-run51438811626",
+     "result": "experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found (https://github.com/5kasgard/exagium/actions/runs/51438811626; router-runs experiments/p20e_lanes_test/51438811626)",
+     "outcome": "invalid",
+     "from": "scheduled",
+     "to": "escalated"
     }
    ],
    "work_types": {
