@@ -1,5 +1,5 @@
 """run_one.py's telemetry against known costs (Q101). Runs in CI through the import in test_experiments.py."""
-import contextlib, hashlib, io, json, os, subprocess, sys, tempfile, types, unittest
+import contextlib, hashlib, io, json, os, signal, subprocess, sys, tempfile, types, unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -86,7 +86,7 @@ class RunTelemetry(unittest.TestCase):
         body = "def run():\n    return {}\n"
         half = types.SimpleNamespace(RUSAGE_SELF=0, getrusage=run_one.resource.getrusage)   # a platform without RUSAGE_CHILDREN
         for fake, gone, why in ((None, CPU, "no resource module"),
-                                (types.SimpleNamespace(RUSAGE_SELF=0, RUSAGE_CHILDREN=-1, getrusage=broken), CPU, "OSError: no reading"),
+                                (types.SimpleNamespace(RUSAGE_SELF=0, RUSAGE_CHILDREN=-1, getrusage=broken), CPU, "reading failed: OSError"),
                                 (half, CPU[2:], "AttributeError")):
             with mock.patch.object(run_one, "resource", fake):
                 v, _ = self.go(body)
@@ -115,6 +115,28 @@ class RunTelemetry(unittest.TestCase):
             v, _ = self.go("import sys\ndef run():\n    sys.modules['run_one'].time.monotonic = lambda: 'x'\n    return {}\n")
         self.assertEqual((v["verdict"]["verdict"], v["telemetry"]["wall_s"]), ("holds", None))
         self.assertIn("TypeError", v["telemetry"]["unavailable"]["wall_s"])
+
+    def test_a_clock_that_exits_or_cannot_be_printed_keeps_the_verdict(self):
+        for bad in ("raise SystemExit(0)", "raise type('E', (Exception,), {'__str__': lambda s: 1 / 0})()"):
+            with mock.patch.object(run_one, "time", types.SimpleNamespace(**vars(run_one.time))):
+                v, _ = self.go(f"import sys\ndef bad():\n    {bad}\ndef run():\n    sys.modules['run_one'].time.monotonic = bad\n    return {{}}\n")
+            self.assertEqual((v["verdict"]["verdict"], v["telemetry"]["wall_s"]), ("holds", None))
+            self.assertIn("reading failed", v["telemetry"]["unavailable"]["wall_s"])
+
+    def test_ignored_sigchld_is_unavailable_not_zero(self):
+        """The kernel then reaps children itself and leaves their CPU out of RUSAGE_CHILDREN."""
+        self.addCleanup(signal.signal, signal.SIGCHLD, signal.getsignal(signal.SIGCHLD))
+        t = self.go(CHILD + "import signal\ndef run():\n    signal.signal(signal.SIGCHLD, signal.SIG_IGN)\n"
+                    "    subprocess.run([sys.executable, '-I', '-c', BURN])\n    return {}\n")[0]["telemetry"]
+        self.assertEqual([t[k] for k in CPU[2:]], [None, None])
+        self.assertIn("SIGCHLD", t["unavailable"][CPU[2]])
+        self.assertIsNotNone(t["self_cpu_user_s"])
+
+    def test_a_reading_without_the_field_says_so(self):
+        fake = types.SimpleNamespace(RUSAGE_SELF=0, RUSAGE_CHILDREN=-1, getrusage=lambda who: None)
+        with mock.patch.object(run_one, "resource", fake):
+            t = self.go("def run():\n    return {}\n")[0]["telemetry"]
+        self.assertEqual({t["unavailable"][k] for k in CPU}, {"no such field in the reading"})
 
     def test_killed_run_leaves_no_telemetry(self):
         """The command as experiment.yml gives it, stopped from outside: no verdict.json, so nothing calls it measured."""

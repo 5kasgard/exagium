@@ -5,7 +5,7 @@ rule gave no valid verdict (verdict.json then says invalid, with the reason).
 --draft runs a file that is not committed yet, only to see whether a verdict comes out (worker/code_job.py dry_run); its
 verdict.json says "draft": true and is never a result.
 verdict.json also carries "telemetry": what run() cost, measured here and never part of the verdict (Telemetry below)."""
-import hashlib, importlib.util, json, os, re, subprocess, sys, time, traceback
+import hashlib, importlib.util, json, os, re, signal, subprocess, sys, time, traceback
 try:
     import resource
 except ImportError:   # not a Unix: CPU is then unavailable, not zero
@@ -35,10 +35,12 @@ def load(name):
 class Telemetry:
     """Wall time and CPU of run() alone, returned or raised (Q101: verdicts held only whole-second start and finish times).
     A reading that could not be taken is null with its reason in "unavailable"; 0.0 is only ever a measured zero.
-    Children count once they have been waited for (getrusage RUSAGE_CHILDREN), so a child still running, or never waited for,
-    is missing from waited_children_*. Left out because these readings cannot support them: peak memory of the process tree
-    (ru_maxrss is one process's peak) and the share of work a GPU could batch. A run killed from outside (the job's time limit,
-    SIGKILL, os._exit) writes no telemetry: no evidence, not a measurement."""
+    A child counts with its whole CPU at the moment it is waited for (getrusage RUSAGE_CHILDREN): one still running, or never
+    waited for, is missing from waited_children_*, and one started before run() but waited for in it brings its earlier CPU.
+    With SIGCHLD ignored the kernel leaves children out, so that is null (seen only if still ignored when run() ends).
+    Left out because these readings cannot support them: peak memory of the process tree (ru_maxrss is one process's peak) and
+    the share of work a GPU could batch. A run killed from outside (the job's time limit, SIGKILL, os._exit) writes no
+    telemetry: no evidence, not a measurement."""
     CPU = (("self", "RUSAGE_SELF"), ("waited_children", "RUSAGE_CHILDREN"))
 
     def __init__(self):
@@ -49,8 +51,8 @@ class Telemetry:
     def _read(self, field, clock):
         try:
             return clock()
-        except Exception as e:   # telemetry must never change a verdict
-            self.why.setdefault(field, f"{type(e).__name__}: {e}"[:200])
+        except (Exception, SystemExit) as e:   # a clock run() has replaced must not change the verdict; its str() may raise too
+            self.why.setdefault(field, f"reading failed: {type(e).__name__}")
 
     def _cpu(self):
         got = {}
@@ -60,8 +62,12 @@ class Telemetry:
                 field = f"{who}_cpu_{kind}_s"
                 got[field] = getattr(u, f"ru_{kind[0]}time", None)
                 if got[field] is None:
-                    self.why.setdefault(field, self.why.get(who) or "no resource module on this platform")
+                    self.why.setdefault(field, self.why.get(who) or (
+                        "no such field in the reading" if resource else "no resource module on this platform"))
             self.why.pop(who, None)
+        if hasattr(signal, "SIGCHLD") and signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN:
+            for kind in ("user", "system"):
+                self.why.setdefault(f"waited_children_cpu_{kind}_s", "SIGCHLD is ignored: the kernel does not count children")
         return got
 
     def stop(self, outcome):
