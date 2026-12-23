@@ -1,0 +1,13 @@
+{
+ "name": "p20e_lanes_test",
+ "plan": "P20e: pre-registered lanes-and-routing test rule (experiment, returns invalid until data exists).\nPLAN: over two consecutive days, count finished items and valid proposals per day for baseline days (no lanes, no routing)\nand treatment days (lanes and routing); compare worker acceptance and P5 valid rate with Wilson intervals.\nPass rule, fixed now: treatment per-day finished-plus-valid-proposals is at least 2x baseline AND worker acceptance\nand P5 valid rate are not lower (Wilson intervals overlap or better). run() reads ledger/arms.json (day -> arm) and\nthe per-day ledger/<day>.json files; it reports an error if an arm has no days or P5 has fewer than 20 valid results.",
+ "file": "experiments/p20e_lanes_test.py",
+ "file_commit": "4681d9d6ed0dc9d5fa06ab719ed33b3aea109527 2026-12-17T18:32:06Z",
+ "content_sha256": "6aeffbc48561d373db6d700407c1fb0ab850423a04a2d543fffdb3933cd868a4",
+ "started": "2026-12-23T21:10:58Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "ledger/arms.json (day -> arm) not found"
+ },
+ "finished": "2026-12-23T21:10:58Z"
+}
