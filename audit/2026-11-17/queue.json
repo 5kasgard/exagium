@@ -71419,6 +71419,71 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K429",
+   "title": "Make redo_arms run() return a verdict on the 20-item sample",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-23T21:09:35Z",
+   "code": {
+    "files": [
+     "experiments/redo_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py",
+     "experiments/tier_recheck_rule.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "redo_arms"
+   },
+   "touches": [
+    "experiments/redo_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "The K217 run failed with a traceback inside run(). Read the traceback in the run log, then fix run() so it reads the 20 rejected code/experiment items from 2026-11-26..12-10 (the sample file that K216 added) and returns a JSON-able dict with per-arm counts: final pass for arm A (1 retry) and arm B (up to 4 rounds, strategy switch after 2 failed rounds), and free calls per arm. Keep PLAN as it is and make rule(result) return holds or fails by the Q99 rule (B reaches final pass on at least 10 points more items than A at no more than 4x A's free calls), or invalid when a count is missing. Test: experiments/test_experiments.py must load redo_arms and check that run() returns a dict on the sample and that rule() returns one of the three verdicts. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K430",
+   "title": "Run experiment redo_arms (Q99)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-23T21:09:35Z",
+   "experiment": {
+    "name": "redo_arms"
+   },
+   "touches": [
+    "router-runs:experiments/redo_arms/"
+   ],
+   "next": "Runs experiments/redo_arms.py once K429 lands; its own rule decides.",
+   "refs": [
+    "queue K429",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K429"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
