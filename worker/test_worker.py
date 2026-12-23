@@ -2284,7 +2284,7 @@ class PrSync(unittest.TestCase):
         self.assertEqual(S.plan({"items": [dict(rev, id="K385")]}, lambda n: merged), [("K385", 7, "decide_done", "PR #7 merged to main as abc1234 (found by pr-sync)")])
         # GPT, 2026-12-23: the tier closes a PR and then sends its item back; if it stops between the two, parking the item would lose the retry
         code, closed = dict(rev, code={"files": ["a.py"]}), {"number": 7, "state": "closed", "merged": False}
-        for who, want in (("github-actions[bot]", "redo"), ("5kasgard", "park"), (None, None)):   # not known who: nothing, the next run asks again
+        for who, want in (("github-actions[bot]", "redo"), ("5kasgard", "park"), ("another-app[bot]", "park"), (None, None)):   # not known who: nothing, the next run asks again
             self.assertEqual((S.decide(code, dict(closed, closed_by=who)) or (None,))[0], want, who)
             if want:
                 self.assertIn(S.T.next_status("review", want), ("open", "parked"))

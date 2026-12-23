@@ -326,8 +326,11 @@ class Drain(unittest.TestCase):
         self.assertEqual(self.moves([self.GOAL, self.run_item("L", at="2026-12-22T13:00:00Z", **lost)]), {})        # an hour ago: not yet
         self.assertEqual(self.moves([self.GOAL, self.run_item("L", **lost)])["L"][:2], ("escalated", "redo"))
         self.assertEqual(self.moves([self.run_item("L", split_from=None, **lost)])["L"][:2], ("escalated", "redo"))  # also with no goal
-        again = [{"at": "2026-12-17T00:00:00Z", "worker": "drain-script-run1", "outcome": "redo", "result": "run again once"}]
-        self.assertEqual(self.moves([self.GOAL, self.run_item("L", more=again, **lost)])["L"][:2], ("escalated", "decide_done"))   # lost again
+        again = lambda why: [{"at": "2026-12-17T00:00:00Z", "worker": "drain-script-run1", "outcome": "redo", "result": why}]
+        self.assertEqual(self.moves([self.GOAL, self.run_item("L", more=again("run again once, a day later: x"), **lost)])["L"][:2], ("escalated", "decide_done"))   # lost again
+        # review 2026-12-23: any earlier redo of the drain counted as that one try, so a run it had started again for its data or its code was closed when it got lost
+        for why in ("run again, 7 days later: its data are still being collected; last: x", "run again: experiments/x1.py or run_one.py changed on main since; last: x"):
+            self.assertEqual(self.moves([self.GOAL, self.run_item("L", more=again(why), **lost)])["L"][:2], ("escalated", "redo"), why)
 
     def test_a_late_verdict_settles_its_run(self):
         import drain as D, split
@@ -453,7 +456,13 @@ class Drain(unittest.TestCase):
         self.assertEqual(self.moves([self.GOAL, wait()])["W"][:2], ("escalated", "redo"))
         self.assertEqual(self.moves([wait(split_from=None)])["W"][:2], ("escalated", "redo"))   # also with no goal to cut again
         self.assertEqual(self.moves([self.GOAL, wait(at="2026-12-16T00:00:00Z")]), {})            # six days: not yet, and not closed
-        self.assertEqual(B.lanes({"items": [self.GOAL, wait(at="2026-12-22T00:00:00Z")]}, self.NOW)["W"]["why"], "escalated: drain")   # and the report knows from the first day
+        for at in ("2026-12-22T00:00:00Z", "2026-12-16T00:00:00Z"):   # the report knows from the first day, and nothing is late on the sixth
+            L = B.lanes({"items": [self.GOAL, wait(at=at)]}, self.NOW)["W"]
+            self.assertEqual((L["lane"], L["stale"], L["why"]), ("blocked", False, "waits for data; worker/drain.py starts it again every 7 days"))
+        # review 2026-12-23: it held its goal busy, for up to 12 weeks (P38 behind K398)
+        import split as S
+        goal = dict(self.GOAL, kind="build")
+        self.assertEqual([[p["id"] for p in S.candidates({"items": [goal, k]})] for k in (wait(), wait(n=D.WAITS + 1), self.run_item("N"))], [["P1"], [], []])   # the others are the drain's to settle first
         self.assertEqual(self.moves([self.GOAL, wait(n=D.WAITS)])["W"][1], "redo")
         self.assertEqual(self.moves([self.GOAL, wait(n=D.WAITS + 1)])["W"][1], "decide_done")     # waited long enough: the reason goes to the goal's next split
         self.assertEqual(self.moves([dict(self.GOAL, status="done"), wait()])["W"][1], "decide_done")

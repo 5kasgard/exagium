@@ -153,6 +153,12 @@ def no_verdict(i):
             and str(r.get("worker") or "").startswith(("experiment", "expiry")))
 
 
+def waits(i):
+    """A run whose rule said "pending: ..." (its data are still being collected), up to WAITS times: neither a failure nor work in hand."""
+    return no_verdict(i) and bool(PENDING.match(str(_events(i)[-1].get("result") or ""))) \
+        and sum(bool(PENDING.match(str(r.get("result") or ""))) for r in _events(i)) <= WAITS
+
+
 def late_verdict(i):
     """The verdict of a result that arrived after the run was written off (queue_ops.move keeps it as late_result), or None."""
     r = _events(i)[-1]
@@ -216,11 +222,11 @@ def plan_runs(q, state, now):
         if again and st == "changed":
             groups.append([(i["id"], frm, "redo", f"run again: experiments/{name}.py or run_one.py changed on main since; last: {why}"[:NOTE_MAX])])
             continue
-        if again and st == "same" and last.get("outcome") == "lost" and not any(str(r.get("worker") or "").startswith(ACTOR) for r in _events(i)):
+        if again and st == "same" and last.get("outcome") == "lost" and not any(str(r.get("result") or "").startswith("run again once") for r in _events(i)):
             if str(last.get("at") or "9") < Q.iso(now - dt.timedelta(days=1)):
                 groups.append([(i["id"], frm, "redo", f"run again once, a day later: no result came back, which says nothing about the experiment; last: {why}"[:NOTE_MAX])])
             continue
-        if again and st == "same" and PENDING.match(why) and sum(bool(PENDING.match(str(r.get("result") or ""))) for r in _events(i)) <= WAITS:
+        if again and st == "same" and waits(i):
             if str(last.get("at") or "9") < Q.iso(now - dt.timedelta(days=WAIT_D)):
                 groups.append([(i["id"], frm, "redo", f"run again, {WAIT_D} days later: its data are still being collected; last: {why}"[:NOTE_MAX])])
             continue

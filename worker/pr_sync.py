@@ -27,6 +27,7 @@ import queue_ops as Q  # noqa: E402
 import transitions as T  # noqa: E402
 
 ACTOR = "pr-sync"
+TIER_LOGIN = "github-actions[bot]"   # tier.yml's token closes PRs under this name (#723, #727, #728, #729)
 WATCH = ("waiting on the owner", "escalated", "review")
 PR_URL = re.compile(r"/pull/(\d+)")
 
@@ -60,7 +61,7 @@ def decide(item, pr):
         return ("decide_done", f"PR #{pr['number']} merged to main as {str(pr.get('sha') or '')[:7]} (found by {ACTOR})") if pr.get("base") == "main" else None
     if pr.get("state") == "closed" and pr.get("merged") is False:
         who = pr.get("closed_by")
-        if item.get("code") and item.get("status") == "review" and (not who or str(who).endswith("[bot]")):   # not known who: nothing
+        if item.get("code") and item.get("status") == "review" and who in (None, "", TIER_LOGIN):   # not known who: nothing
             return ("redo", f"PR #{pr['number']} was closed by the tier, which stopped before it sent the item back (found by {ACTOR})") if who else None
         return "park", f"PR #{pr['number']} closed without merging (found by {ACTOR}); the PR holds the reason"
     return None

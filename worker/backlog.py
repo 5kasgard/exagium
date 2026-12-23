@@ -154,8 +154,11 @@ def lanes(q, now=None):
             cat = T.owner_only(r) or T.owner_only(nxt.lower()) or ("owner-hold" if HOLD.search(nxt) else None)
             return ("owner-only", cat) if cat else ("orphan", "waiting on the owner with no owner-only category")
         if st in ("review", "escalated"):
+            import drain as D
             by_whom = taken(i, q, now)
             r = (i.get("runs") or [{}])[-1]
+            if by_whom == "drain" and D.waits(i):   # nothing is late: it comes back by itself
+                return "blocked", f"waits for data; worker/drain.py starts it again every {D.WAIT_D} days"
             if by_whom:
                 return "review", f"{st}: {by_whom}"
             return "orphan", f"{st} after {r.get('outcome')!r}: " + (
