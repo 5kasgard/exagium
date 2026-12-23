@@ -72283,7 +72283,7 @@
    "id": "R190",
    "title": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority m",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K429",
    "generated_at": "2026-12-23T22:53:30Z",
@@ -72310,7 +72310,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T22:53:32Z",
+     "worker": "generator-run51457287199",
+     "result": "decision model p=0.525; controls 0.976/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
