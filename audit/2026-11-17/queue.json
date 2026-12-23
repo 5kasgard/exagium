@@ -70242,7 +70242,7 @@
    "id": "K414",
    "title": "Q71 experiment band_ns_per_ir: PLAN, run() and a stub rule() that reports invalid",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T06:03:39Z",
@@ -70347,6 +70347,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T12:11:45Z",
+     "worker": "drain-script-run51328852050",
+     "result": "closed by rule: failed sub-item of Q71 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
