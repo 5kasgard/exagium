@@ -70557,7 +70557,7 @@
    "value": "high",
    "origin": "follow-up",
    "filed_at": "2026-12-23T12:41:19Z",
-   "status": "in progress",
+   "status": "review",
    "blocked_by": [
     "K415"
    ],
@@ -70569,6 +70569,15 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/741",
+     "at": "2026-12-23T21:06:21Z",
+     "worker": "chat-claude-opus-5-6-2026-12-23",
+     "result": "pr: run 51434632742: rule 1 holds for 5 of 5, rule 2 advances 5 of 5, rule 3 excess 0.0040; recorded in runner/results/2026-12-24-p5f/",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "title": "P5f: do the proposer's programs for the anomaly windows hold on 8,000 new windows?",
@@ -70583,7 +70592,7 @@
     "queue P5",
     "runner/proposals/confirm/PLAN-P5f.md"
    ],
-   "next": "Not for a free worker: one dispatch by a Claude shift or the owner once PR #735 is on main (free compute, no model call, no secret): gh workflow run confirm.yml -f task=anomaly -f proposals='prop-50388001848-1 prop-51300380520-1 prop-51204074474-0 prop-51217519837-0 prop-50380682638-0' -f commit=48225e31b93df2ff8d62949796cdfffa097a026b -f seed=20261224. The plan is fixed: no other seed, candidate or second run. Then commit confirm.json and DECISION.md from the artifact to runner/results/<date>-p5f/ with a README that names the run, and act on rule 1 as the plan says. It holds for any of the five: README's Best result and Progress say 'above our trained families on a generated task', and the next plan asks whether it holds on the sealed test split (gate.yml knows the task once PR #709 is merged) and against a textbook detector written for these three anomalies. It holds for none: the dev leaderboard overstates progress here too, and arms.py's reward needs a held-out part. Forecast in the plan: at least 4 of the 5 hold (p = 0.85).",
+   "next": "Merge PR #741 (a results folder, two README passages and a log: no guarded path). Open question, to be decided before anything runs: keep the one look at the sealed split of anomaly for the best program of the task, whichever way it was found (#740's search without a model is ahead of these five), with a textbook detector beside it. The run was: Not for a free worker: one dispatch by a Claude shift or the owner once PR #735 is on main (free compute, no model call, no secret): gh workflow run confirm.yml -f task=anomaly -f proposals='prop-50388001848-1 prop-51300380520-1 prop-51204074474-0 prop-51217519837-0 prop-50380682638-0' -f commit=48225e31b93df2ff8d62949796cdfffa097a026b -f seed=20261224. The plan is fixed: no other seed, candidate or second run. Then commit confirm.json and DECISION.md from the artifact to runner/results/<date>-p5f/ with a README that names the run, and act on rule 1 as the plan says. It holds for any of the five: README's Best result and Progress say 'above our trained families on a generated task', and the next plan asks whether it holds on the sealed test split (gate.yml knows the task once PR #709 is merged) and against a textbook detector written for these three anomalies. It holds for none: the dev leaderboard overstates progress here too, and arms.py's reward needs a held-out part. Forecast in the plan: at least 4 of the 5 hold (p = 0.85).",
    "work_types": {
     "experiment": 0.884,
     "held": 0.503,
