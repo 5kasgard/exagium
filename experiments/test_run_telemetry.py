@@ -1,5 +1,5 @@
 """run_one.py's telemetry against known costs (Q101). Runs in CI through the import in test_experiments.py."""
-import asyncio, contextlib, hashlib, io, json, os, shutil, signal, subprocess, sys, tempfile, types, unittest
+import asyncio, contextlib, dis, hashlib, io, json, os, shutil, signal, subprocess, sys, tempfile, types, unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -183,7 +183,10 @@ class RunTelemetry(unittest.TestCase):
                     "builtins.round = lambda x, n=0: decimal.Decimal(1)": ("{}", {}),
                     "T = iter([0., 1.]); time.monotonic = lambda: next(T)": ("{'d': -time.monotonic() + time.monotonic()}", {"d": 1.0}),
                     "C = itertools.count(); time.monotonic = lambda: float(next(C))": ("{'t': time.monotonic()}", {"t": 0.0}),
-                    "time.monotonic = lambda: 100.0": ("{}", {})}
+                    "time.monotonic = lambda: 100.0": ("{}", {}),
+                    # GPT's second review of PR #726: a CPU clock simulated through getattr lost both its ticks, and the verdict with them
+                    "real, C = builtins.getattr, iter([1., 2.]); builtins.getattr = lambda o, n, *a: next(C) if n == 'ru_utime' else real(o, n, *a)": (
+                        "{'d': -getattr(resource.getrusage(0), 'ru_utime') + getattr(resource.getrusage(0), 'ru_utime')}", {"d": 1.0})}
         for code, (value, result) in replaced.items():
             for before in (True, False):
                 for end, rc, last in ((f"return {value}", 0, None), ("raise ValueError('original')", 1, "ValueError: original"),
@@ -201,6 +204,20 @@ class RunTelemetry(unittest.TestCase):
                         t = files["verdict.json"]["telemetry"]
                         self.assertEqual(t["unavailable"], {})
                         self.assertGreaterEqual(t["wall_s"], 0.019)   # the real clock, not the experiment's
+
+    def test_after_the_load_telemetry_names_nothing_an_experiment_can_replace(self):
+        """The same review, for every name and not only getattr: what the methods that run after the load look up must be the
+        runner's own, so neither a builtin nor a module."""
+        def names(code):
+            yield from (i.argval for i in dis.get_instructions(code) if i.opname == "LOAD_GLOBAL")
+            for c in code.co_consts:
+                if isinstance(c, types.CodeType):
+                    yield from names(c)
+        later = [getattr(f, "__func__", f).__code__ for n, f in vars(run_one.Telemetry).items()
+                 if n not in ("__init__", "_bind") and hasattr(getattr(f, "__func__", f), "__code__")]
+        used, own = {n for code in later for n in names(code)}, vars(run_one)
+        self.assertEqual({n for n in used if n not in own or isinstance(own[n], types.ModuleType)}, set())
+        self.assertLessEqual({"getattr", "round", "BaseException"}, used)   # the check sees the names it is about
 
     def process(self, body):
         with tempfile.TemporaryDirectory() as d:

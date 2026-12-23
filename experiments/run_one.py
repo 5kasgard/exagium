@@ -13,7 +13,8 @@ except ImportError:   # not a Unix: CPU is then unavailable, not zero
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERDICTS = ("holds", "fails", "invalid")
-float, round, type = float, round, type   # the builtins as they are now: an experiment that replaces one (a Decimal round) must not reach Telemetry
+# the builtins as they are now: an experiment that replaces one (a Decimal round, a getattr that simulates a clock) must not reach Telemetry, nor lose a reading to it
+BaseException, KeyboardInterrupt, float, getattr, round, type = BaseException, KeyboardInterrupt, float, getattr, round, type
 _class_name = type.__dict__["__name__"].__get__   # type(e).__name__ would run a metaclass's own property
 
 
@@ -119,7 +120,7 @@ class Telemetry:
     def stop(self, outcome):
         spent, lost = (None, self.lost) if self.lost else self._try(self._spent)
         if lost:
-            spent, self.why = dict.fromkeys(self.FIELDS), dict.fromkeys(self.FIELDS, lost)
+            spent, self.why = {f: None for f in self.FIELDS}, {f: lost for f in self.FIELDS}
         return {"version": 1, "scope": "run() only", "run": outcome, **spent, "unavailable": self.why}
 
 
