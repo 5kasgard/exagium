@@ -70242,7 +70242,7 @@
    "id": "K414",
    "title": "Q71 experiment band_ns_per_ir: PLAN, run() and a stub rule() that reports invalid",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T06:03:39Z",
@@ -70339,6 +70339,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T12:01:31Z",
+     "worker": "tier-claude-haiku-5-5-run51326943677",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
