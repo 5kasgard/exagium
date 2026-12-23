@@ -47,7 +47,9 @@ class Telemetry:
     Nothing here may decide a verdict (reviews of PR #726), so there are two layers. The probes are bound before the experiment
     is loaded: one that simulates time or counts calls keeps every tick, and its fake clock is not what gets measured. And
     whatever a probe raises becomes a null with its reason; only KeyboardInterrupt passes, because it stops the process.
-    Not avoidable by a reading taken after run(): a profiler or trace function that run() leaves switched on sees these calls."""
+    Not avoidable by a reading taken after run(): a profiler or trace function that run() leaves switched on sees these calls, and
+    a json.encoder that run() replaced and that counts its calls sees telemetry's strings in verdict.json. SIGCHLD ignored behind
+    Python's back (ctypes) reads as handled, so children then show a measured 0."""
     CPU = (("self", "RUSAGE_SELF"), ("waited_children", "RUSAGE_CHILDREN"))
     FIELDS = ("wall_s",) + tuple(f"{who}_cpu_{kind}_s" for who, _ in CPU for kind in ("user", "system"))
 
@@ -74,6 +76,11 @@ class Telemetry:
         self.clock = time.monotonic
         self.usage = {who: self._try(lambda: functools.partial(resource.getrusage, getattr(resource, const))) if resource else (
             None, "no resource module on this platform") for who, const in self.CPU}
+        # struct_rusage's own field descriptors, taken now: the type is writable, so an experiment that put a property on it (a
+        # simulated CPU clock) lost its ticks to telemetry's reads (third review of PR #726). None: read as before (no such type)
+        self.rusage_type = getattr(resource, "struct_rusage", None) if resource else None
+        self.fields = self._try(lambda: {kind: self.rusage_type.__dict__[f"ru_{kind[0]}time"].__get__ for kind in ("user", "system")}
+                                if self.rusage_type is not None else {})[0] or {}
         # _signal's own C reading, not signal.getsignal: that wrapper looks up isinstance, int and the enum machinery each time it
         # runs, so an experiment that replaced one of those lost answers to telemetry (third review of PR #726)
         self.sigchld = functools.partial(_signal.getsignal, int(signal.SIGCHLD)) if hasattr(signal, "SIGCHLD") else None
@@ -95,7 +102,8 @@ class Telemetry:
             u, lost = self._try(probe) if probe else (None, lost)
             for kind in ("user", "system"):
                 field = f"{who}_cpu_{kind}_s"
-                got[field] = self._read(field, lambda: getattr(u, f"ru_{kind[0]}time", None))
+                read = self.fields.get(kind) if type(u) is self.rusage_type else None   # the real reading through the bound descriptor
+                got[field] = self._read(field, (lambda: read(u)) if read else lambda: getattr(u, f"ru_{kind[0]}time", None))
                 if got[field] is None:
                     self.why.setdefault(field, lost or "no such field in the reading")
         ignored, lost = self._try(self._sigchld_ignored) if self.sigchld is not None else (False, None)

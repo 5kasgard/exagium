@@ -184,6 +184,9 @@ class RunTelemetry(unittest.TestCase):
                     "T = iter([0., 1.]); time.monotonic = lambda: next(T)": ("{'d': -time.monotonic() + time.monotonic()}", {"d": 1.0}),
                     "C = itertools.count(); time.monotonic = lambda: float(next(C))": ("{'t': time.monotonic()}", {"t": 0.0}),
                     "time.monotonic = lambda: 100.0": ("{}", {}),
+                    # the third review: a CPU clock simulated by a property on struct_rusage lost its ticks to telemetry
+                    "T = iter([1., 2.]); resource.struct_rusage.ru_utime = property(lambda s: next(T))": (
+                        "{'d': -resource.getrusage(0).ru_utime + resource.getrusage(0).ru_utime}", {"d": 1.0}),
                     # the third review: an experiment's own SIGCHLD handler was asked == SIG_IGN by telemetry, running its code from there
                     "C = []; signal.signal(signal.SIGCHLD, type('H', (), {'__eq__': lambda s, o: C.append(o) or False, '__hash__': object.__hash__, "
                     "'__call__': lambda s, *a: None})())": ("{'compared': len(C)}", {"compared": 0}),
