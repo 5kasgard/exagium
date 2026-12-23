@@ -1,0 +1,9 @@
+FAILED: prop-51306527408-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 110, in <module>
+    main()
+  File "/w/train.py", line 86, in main
+    grads = [dconv_w + L2 * conv_w, dconv_b, dfc_w + L2 * fc_w, dfc_b]
+             ~~~~~~~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (5,8) (8,5) 
+
