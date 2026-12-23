@@ -1567,7 +1567,7 @@
    "id": "P3",
    "title": "Mixed first suite, incl. verifier-scored tasks and PFNs",
    "kind": "build",
-   "status": "open",
+   "status": "waiting on the owner",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -1591,6 +1591,14 @@
      "worker": "chat-session_01DdaGg2fEE15KprU8RKSruw",
      "result": "chat claim older than 24 h",
      "outcome": "lease_expired"
+    },
+    {
+     "at": "2026-12-23T17:34:39Z",
+     "worker": "claude-shift-2026-12-23",
+     "result": "owner-only: guard-merge: P3's next step (a pre-registered test-split plan for anomaly, then a gate run) needs owner PR #709 (gate.yml anomaly task option) merged; no free or Claude step moves it before.",
+     "outcome": "decide_owner",
+     "from": "open",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
