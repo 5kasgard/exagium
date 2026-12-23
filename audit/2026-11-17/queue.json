@@ -67329,7 +67329,7 @@
    "id": "K382",
    "title": "Q54 step b: train_cp (greedy per-class Horn clauses over lgn_bits), after its own known-answer fixture",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67395,6 +67395,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item is blocked until K381 lands and an independently written known-answer fixture for train_cp is merged first, but the diff only adds a coder-written smoke test in test_fetch.py and gives no evidence that those prerequisites are merged."
+     ],
+     "at": "2026-12-23T23:24:20Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #746 not merged: files a person merges, or not the item's own: transfer/families.py, transfer/test_fetch.py; model verdict: reject; model: The item is blocked until K381 lands and an independently written known-answer fixture for train_cp is merged first, but the diff only adds a coder-written smoke test in test_fetch.py and gives no evidence ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
