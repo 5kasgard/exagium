@@ -51,8 +51,13 @@ Over the first 20 proposals:
 **Amendment 2026-12-22 to step 3: a crash with exactly one right fix is repaired by rule.** 444 of the 5,655 answered proposals
 stopped on one numpy slip, `W[np.arange(d), X.T]`, before anything about the idea could be measured. The error names the two
 shapes, so there is one way to read the line, and `known_fix.py` makes that edit and runs the program again (at most 8 edits,
-no model call); it fits 409 of the 444. The model's reply is kept as it was; the edits lie beside it in `fixes.json`,
-`extract.py` applies them for every reader, and the result and the leaderboard say that a proposal was repaired. Validity,
+no model call); it fits 409 of the 444. It edits only when that error is the one that ended the run, only the indexing
+`W[np.arange(..), Y]` itself on the line of its own traceback, and nothing if anything else on that line may index with
+arrays (2026-12-23: of the 419 saved replies the first rule fitted, this one makes the same edit on 414 and none
+elsewhere). The model's reply is kept as it was; the edits lie beside it in `fixes.json`, each pinned to the sha256 of the text
+before and after it, and `extract.py` applies them for every reader and fails if one does not replay exactly. The result
+says that a proposal was repaired (`fixes`, `after_repair`), so repaired and unrepaired outcomes are counted apart, and so
+does the leaderboard. Validity,
 the front and every comparison are judged on the program that ran. Both arms of the comparison under "How" get it alike, so the
 hint about this slip in the history text can only show in the programs the rule does not fit. Tried on 48 drawn at random,
 with made-up data and outside the jail: 35 then trained. Whether they are valid is not measured; of the proposals that ran
