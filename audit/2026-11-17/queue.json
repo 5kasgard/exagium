@@ -71580,7 +71580,7 @@
    "id": "K429",
    "title": "Make redo_arms run() return a verdict on the 20-item sample",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T21:09:35Z",
@@ -71652,16 +71652,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51452250306",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51452250306",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51452250306",
+     "at": "2026-12-23T22:28:09Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.977
    },
    "work_types_key": "f71fe61ae906fbd2",
-   "work_types_at": "2026-12-23T21:09:52Z",
-   "claimed_by": "worker-51452250306",
-   "claimed_at": "2026-12-23T22:22:58Z",
-   "lease_until": "2026-12-24T00:22:58Z"
+   "work_types_at": "2026-12-23T21:09:52Z"
   },
   {
    "id": "K430",
