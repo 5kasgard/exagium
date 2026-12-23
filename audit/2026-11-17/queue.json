@@ -70364,6 +70364,77 @@
    },
    "work_types_key": "80ba3fa9fedd25ed",
    "work_types_at": "2026-12-23T09:16:39Z"
+  },
+  {
+   "id": "K415",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "origin": "follow-up",
+   "filed_at": "2026-12-23T12:41:19Z",
+   "status": "review",
+   "blocked_by": [],
+   "runs": [
+    {
+     "at": "2026-12-23T12:41:19Z",
+     "worker": "chat-claude-opus-5-6-2026-12-23",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/735",
+     "at": "2026-12-23T12:41:19Z",
+     "worker": "chat-claude-opus-5-6-2026-12-23",
+     "result": "pr: plan, workflow input, new items and a fourth family to beat",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
+    }
+   ],
+   "title": "confirm.yml takes the anomaly task on new data; plan P5f fixed before any run",
+   "kind": "build",
+   "parent": "P5f",
+   "touches": [
+    ".github/workflows/confirm.yml",
+    "runner/proposals/confirm/",
+    "README.md"
+   ],
+   "refs": [
+    "PR #735",
+    "queue P3",
+    "queue P5"
+   ],
+   "next": "PR #735 (guard path: confirm.yml scores results, so the owner merges). Then P5f starts the one run."
+  },
+  {
+   "id": "P5f",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "origin": "follow-up",
+   "filed_at": "2026-12-23T12:41:19Z",
+   "status": "open",
+   "blocked_by": [
+    "K415"
+   ],
+   "runs": [],
+   "title": "P5f: do the proposer's programs for the anomaly windows hold on 8,000 new windows?",
+   "kind": "test",
+   "touches": [
+    "runner/results/",
+    "README.md"
+   ],
+   "refs": [
+    "PR #735",
+    "queue P3",
+    "queue P5",
+    "runner/proposals/confirm/PLAN-P5f.md"
+   ],
+   "next": "Not for a free worker: one dispatch by a Claude shift or the owner once PR #735 is on main (free compute, no model call, no secret): gh workflow run confirm.yml -f task=anomaly -f proposals='prop-50388001848-1 prop-51300380520-1 prop-51204074474-0 prop-51217519837-0 prop-50380682638-0' -f commit=48225e31b93df2ff8d62949796cdfffa097a026b -f seed=20261224. The plan is fixed: no other seed, candidate or second run. Then commit confirm.json and DECISION.md from the artifact to runner/results/<date>-p5f/ with a README that names the run, and act on rule 1 as the plan says. It holds for any of the five: README's Best result and Progress say 'above our trained families on a generated task', and the next plan asks whether it holds on the sealed test split (gate.yml knows the task once PR #709 is merged) and against a textbook detector written for these three anomalies. It holds for none: the dev leaderboard overstates progress here too, and arms.py's reward needs a held-out part. Forecast in the plan: at least 4 of the 5 hold (p = 0.85)."
   }
  ],
  "batches": [
