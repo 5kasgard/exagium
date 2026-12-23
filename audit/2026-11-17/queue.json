@@ -72784,6 +72784,77 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K436",
+   "title": "redo_arms.run() reads the fixed 20-item sample instead of selecting items dynamically",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-23T23:47:49Z",
+   "code": {
+    "files": [
+     "experiments/redo_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/tier.py",
+     "router/slots.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/redo_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/redo_arms.py, delete the dynamic item selection in run(). Load the 20 item ids from the sample file that K216's measurement script wrote (use the path constant already in redo_arms.py; if none exists, add one that names that file). run() returns a JSON-able dict with the sample ids, and for each id its first verdict, redo count and final state taken from queue.json as recorded (no model call). rule(result) returns 'invalid' with a 'why' when the ids in the result differ from the sample file or the count is not 20. Add a test in experiments/test_experiments.py asserting run()'s ids equal the sample file's ids, in order, and that rule() returns 'invalid' for a 19-id result. Do not set 'experiment' on this sub-item; the arm outcomes are not yet decided by rule().",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K437",
+   "title": "redo_arms.rule() decides the Q99 arm comparison from recorded outcomes",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-23T23:47:49Z",
+   "code": {
+    "files": [
+     "experiments/redo_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/redo_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/redo_arms.py, make rule(result) apply the fixed Q99 rule: arm B (up to 4 rounds, strategy switch after 2 failed rounds) is adopted only if its final-pass rate exceeds arm A's (today's one retry) by at least 10 percentage points over the 20 sample items, at no more than 4 times arm A's free calls. Each item's final pass is taken from the item's tests plus the jail run of its experiment plus a third-family reviewer, as recorded in the result; the loop's own reviewer does not count. Return 'holds' when B is adopted, 'fails' when the rule is not met, and 'invalid' when any item lacks a recorded arm-B outcome. Set \"experiment\": \"redo_arms\" on this sub-item. Add tests in experiments/test_experiments.py for a case that holds (B +10pp, 3x calls), one that fails (B +9pp), and one that is invalid (missing B outcome).",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
