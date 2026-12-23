@@ -1,0 +1,8 @@
+FAILED: prop-51212993685-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 127, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    dconv1_relu[:, i:i+KERNEL, :] += np.einsum('kio,bo->bki', conv2_w, dconv2_out[:, i, :])
+ValueError: operands could not be broadcast together with shapes (64,2,8) (64,3,8) (64,2,8) 
+

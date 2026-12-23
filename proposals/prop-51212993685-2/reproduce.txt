@@ -1,0 +1,15 @@
+FAILED: prop-51212993685-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 179, in <module>
+    main()
+  File "/w/train.py", line 150, in main
+    params, opt_state = train_epoch(X_train, y_train, params, opt_state, rng)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 102, in train_epoch
+    dW_conv, db_conv, dW_dense, db_dense = loss_and_grad(logits, yb, pooled, relu_out, conv_out, xb, W_conv, W_dense)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 82, in loss_and_grad
+    db_conv = np.zeros_like(b_conv)
+                            ^^^^^^
+NameError: name 'b_conv' is not defined. Did you mean: 'W_conv'?
+
