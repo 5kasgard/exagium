@@ -17,7 +17,7 @@ def rule(result):
     rows = result.get("rows", [])
     labelled = result.get("labelled", 0)
     if labelled < 40 or len(rows) != labelled:
-        return {"verdict": "invalid", "why": f"need 40 labelled rows, have {labelled}"}
+        return {"verdict": "invalid", "why": f"pending: need 40 labelled rows, have {labelled}"}   # worker/drain.py starts it again weekly
     required = {"id", "should_land", "today_once", "two_of_three", "facts_once"}
     for i, row in enumerate(rows):
         if not isinstance(row, dict) or set(row.keys()) != required:

@@ -88,8 +88,10 @@ class TrainCP(unittest.TestCase):
     Contract:
     - train_cp(card, X, y, seed) returns a model for cp_predict: bits = lgn_bits(card, X), C = card["n_classes"], default = the
       most frequent class of y. It sees X and y only (training data) and gives the same model for the same arguments.
-    - A rule is added only if it raises the accuracy of cp_predict on (X, y); when none does, training ends. So a table whose
-      bits say nothing about the class gives no rule, and the last rule for a class is never idle.
+    - Each step adds the rule that raises the accuracy of cp_predict on (X, y) the most (ties broken the same way for the
+      same seed); when none raises it, training ends. So a table whose bits say nothing about the class gives no rule, the
+      last rule for a class is never idle, and training does not stop while a rule under the cap would still raise accuracy.
+      A rule whose head is a derived atom never raises accuracy on its own, so one rule at a time only adds class rules.
     - CP_H, a constant of the module read when train_cp runs, is the most rules a model may have.
     """
     BIN = ["ordinal"] * 3   # 0/1 columns: lgn_bits makes one bit x >= 1 for each that is 1 in at least a fifth of the rows
@@ -127,8 +129,8 @@ class TrainCP(unittest.TestCase):
     def test_the_cap_holds(self):
         with mock.patch.object(F, "CP_H", 5):
             m, acc = self.fit(*self.many())
-            self.assertGreater(acc, 0.6)
-            self.assertLessEqual(len(m["rules"]), 5)
+            # every class-1 category's rule adds exactly 0.02 (2 of 100 rows), so the cap is reached, not undershot
+            self.assertEqual((len(m["rules"]), round(acc, 9)), (5, 0.7))
         with mock.patch.object(F, "CP_H", 0):
             self.assertEqual(list(self.fit(*self.many())[0]["rules"]), [])
 
@@ -148,10 +150,20 @@ class TrainCP(unittest.TestCase):
         self.assertEqual(plain(a), plain(b))
         self.assertTrue((X == X0).all() and (y == y0).all())        # the caller's data stay as they were
 
+    def test_ties_follow_the_seed(self):
+        """Four identical columns: every useful rule ties with three others. An unseeded tie-break gives different rules
+        on repeated calls (all 5 alike by chance about 1 time in 250); a seeded one never does."""
+        card, X, y = table([((a, a, a, a), a, 5 if a == 0 else 4) for a in (0, 1)], ["ordinal"] * 4)
+        plain = lambda m: [[[int(v) for v in b], int(h)] for b, h in m["rules"]]
+        first = plain(self.fit(card, X, y, seed=1)[0])
+        for _ in range(4):
+            self.assertEqual(plain(self.fit(card, X, y, seed=1)[0]), first)
+
     def test_it_learns_and_its_last_rule_is_not_idle(self):
         card, X, y = self.noisy()
         m, acc = self.fit(card, X, y)
         self.assertGreater(acc, float(np.bincount(y).max() / len(y)) + 0.2)   # two rules without noise: x0 >= 6 and x3 == 2
+        self.assertGreater(acc, 0.79)   # x0 >= 6 alone gives 0.783 here: a learner that stops after its first rule fails
         nb = len(m["bits"])
         last = max(i for i, (_, h) in enumerate(m["rules"]) if nb <= h < nb + m["C"])
         less = dict(m, rules=[r for i, r in enumerate(m["rules"]) if i != last])

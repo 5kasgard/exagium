@@ -6,7 +6,7 @@ on:
     inputs:   # defaults rerun P5b exactly; P5c passes its task and candidates (runner/proposals/confirm/PLAN-P5c.md)
       task:
         type: choice
-        options: [optdigits, text, adult]
+        options: [optdigits, text, adult, anomaly]
         default: optdigits
       proposals:
         description: up to 5 proposal names, space-separated, fixed in the plan before the run
@@ -45,7 +45,7 @@ jobs:
           COMMIT: ${{ inputs.commit }}
           SEED: ${{ inputs.seed }}
         run: |
-          [[ "$TASK" =~ ^(optdigits|text|adult)$ ]] || { echo "::error::bad task"; exit 1; }
+          [[ "$TASK" =~ ^(optdigits|text|adult|anomaly)$ ]] || { echo "::error::bad task"; exit 1; }
           [[ "$PROPS" =~ ^prop-[0-9]+-[0-9]+( prop-[0-9]+-[0-9]+){0,4}$ ]] || { echo "::error::bad proposals list"; exit 1; }
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad commit"; exit 1; }
           [[ "$SEED" =~ ^[0-9]{1,12}$ ]] || { echo "::error::bad seed"; exit 1; }
@@ -70,11 +70,13 @@ jobs:
           set -o pipefail   # a failed evaluate must fail the job (first run hid it behind tail)
           PY="$RUNNER_TEMP/venv/bin/python"
           "$PY" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$TASK"
-          python3 -I runner/proposals/confirm/split.py "$RUNNER_TEMP/built" "$TASK" "$RUNNER_TEMP/conf" "$SEED" tasks
+          fresh=0; more=""   # P5f: the anomaly windows have a generator, so the held-out set is new data; and that task's most accurate family is a baseline too
+          if [ "$TASK" = anomaly ]; then fresh=8000; more=label-mlp2l; fi
+          "$PY" -I runner/proposals/confirm/split.py "$RUNNER_TEMP/built" "$TASK" "$RUNNER_TEMP/conf" "$SEED" tasks "$fresh"
           mkdir -p out
-          # shellcheck disable=SC2086   # PROPS is a checked, space-separated list
+          # shellcheck disable=SC2086   # PROPS is a checked, space-separated list, and more is set above
           "$PY" runner/run.py evaluate --data "$RUNNER_TEMP/conf" --task "$TASK-confirm" --split dev --rounds 3 \
-            --cand majority label-linear label-mlp16 label-gbdt $PROPS \
+            --cand majority label-linear label-mlp16 label-gbdt $more $PROPS \
             --out out/confirm.json 2>&1 | tail -n 20
           if [ "$TASK" = optdigits ] && [ "$PROPS" = "prop-44492370928-2 prop-44587812936-1 prop-44610648477-1 prop-44549931886-1 prop-44601956368-1" ]; then
             python3 -I runner/proposals/confirm/decide.py out/confirm.json "$RUNNER_TEMP/LEADERBOARD.md" | tee out/DECISION.md
