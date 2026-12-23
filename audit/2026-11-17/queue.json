@@ -70011,7 +70011,7 @@
    "id": "K412",
    "title": "Q71 experiment: pre-registered calibrated ns-per-Ir band check on recorded runner results",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -70118,6 +70118,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T06:03:19Z",
+     "worker": "drain-script-run51261679017",
+     "result": "closed by rule: failed sub-item of Q71 (parent live); last: tier (claude-haiku-5-5): PR #728 not merged: model verdict: reject; model: The new test omits the required checks that PLAN, run and rule exist, ctl-cnt is taken from records by name without reading runner/controls/ (ctrl_dir is unused), and the module imports runner.band, which this diff does not add or verify.; parked for a smaller spli",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -70131,7 +70139,7 @@
    "id": "K413",
    "title": "Run experiment band_ns_per_ir (Q71)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -70162,6 +70170,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T06:03:19Z",
+     "worker": "drain-script-run51261679017",
+     "result": "closed by rule: waited on K412 (directly or through a sibling), a failed sub-item of Q71 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
