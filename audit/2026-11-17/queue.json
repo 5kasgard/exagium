@@ -69749,7 +69749,7 @@
    "id": "R185",
    "title": "What published patterns exist for executing pre-call controls on each candidate model in a router and falling back to a default model when all candidates fail?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K405",
    "generated_at": "2026-12-23T01:35:26Z",
@@ -69775,7 +69775,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T01:35:31Z",
+     "worker": "generator-run51219482149",
+     "result": "decision model p=0.706; controls 0.984/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
