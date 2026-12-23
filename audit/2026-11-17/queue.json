@@ -69663,7 +69663,7 @@
    "id": "K410",
    "title": "Fixed adoption rule for the tier re-ask test (K408), as an experiment that reports invalid until 40 labelled decisions exist",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -69759,6 +69759,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T04:32:58Z",
+     "worker": "tier-claude-haiku-5-5-run51247720740",
+     "result": "tier (claude-haiku-5-5): PR #722 merged; model: The change adds only the requested PLAN, run() and rule() in the new experiment file plus the three contract tests, with the adoption thresholds (at least 4 more agreements, at most 1 more false approval) and the invalid conditions (under 40 rows or malformed rows) matching the item, and it uses no network, subprocess, eval, secrets or deletion.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
