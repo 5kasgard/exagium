@@ -5,7 +5,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(__file__))
 import tasks  # noqa: E402
 import meter  # noqa: E402
-from test_cp_fixture import CPPredict, CPBytes  # noqa: E402,F401  Q54 step a: run with this file in CI
+from test_cp_fixture import CPPredict, CPBytes, TrainCP  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
 
 GOOD = b"pinned bytes\n"
 

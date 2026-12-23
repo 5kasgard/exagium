@@ -1,5 +1,5 @@
 """Offline tests for the P5 proposer's extractor and judge. Run: python3 -m unittest runner/proposals/test_proposals.py"""
-import json, os, sys, tempfile, unittest
+import glob, json, os, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
@@ -334,7 +334,8 @@ class TestProposeArm(unittest.TestCase):
         import propose
         sent = []
 
-        def fake(engine, model, text, max_tokens=0):
+        def fake(engine, model, text, max_tokens=0, stream=False):
+            self.assertTrue(stream)   # a request silent for 340 s is cut (engines._stream_h)
             sent.append(text)
             return {"ok": True, "status": 200, "text": replies[min(len(sent) - 1, len(replies) - 1)], "finish": "stop"}
         old = propose.engines.compat_call
@@ -630,6 +631,116 @@ class Arms(unittest.TestCase):
         self.assertNotIn("label-kn", cands)    # reads class_chars, which only text has (KeyError on anomaly)
         self.assertEqual(self.arms.refs_cands("optdigits"), [])     # committed table: nothing extra to score
         self.assertEqual(self.arms.refs_cands("text"), ["label-kn"])   # the bar only
+
+
+DEGRADED = ("(no reply: status 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id 'x': "
+            "DEGRADED function cannot be invoked\"})")
+NO_BLOCKS = "not extracted: missing block(s): hypothesis, python, c"
+
+
+class NoReply(unittest.TestCase):
+    """2026-12-22: 2,029 provider errors in a row were scored as failed ideas; arms.py retired every task on them and
+    stopped the proposer. A call the provider did not answer proposes nothing, so nothing was tested."""
+
+    def one(self, reply, status=NO_BLOCKS):
+        with tempfile.TemporaryDirectory() as d:
+            if reply is not None:
+                open(os.path.join(d, "reply.md"), "w").write(reply)
+            return judge.one("prop-1-0", status, os.path.join(d, "reproduce.json"), os.path.join(d, "dev.json"), "text")
+
+    def test_only_a_missing_answer_is_not_scored(self):
+        v = self.one(DEGRADED)
+        self.assertEqual(v["extract"], "not scored")
+        self.assertIn("status 400", v["not_scored_why"])
+        self.assertIn("DEGRADED", v["not_scored_why"])
+        for reply in ("(no reply: status 0: RemoteDisconnected: Remote end closed connection without response)",
+                      "(no reply: status None: KeyError: 'NVIDIA_API_KEY')"):
+            self.assertEqual(self.one(reply)["extract"], "not scored", reply)
+        # an answer without a program stays the proposal's own failure, and so does a status 200 with no text (the model
+        # spent its output limit); so does a reply that only quotes the line further down
+        for reply in ("I would rather not.", "(no reply: status 200: {\"choices\": []})", "Sure.\n" + DEGRADED, "", None):
+            self.assertEqual(self.one(reply)["extract"], NO_BLOCKS, reply)
+
+    def write(self, d, name, r, reply):
+        os.makedirs(os.path.join(d, name))
+        json.dump(dict(r, name=name), open(os.path.join(d, name, "result.json"), "w"))
+        open(os.path.join(d, name, "reply.md"), "w").write(reply)
+
+    def test_old_records_are_read_as_not_scored_and_never_rewritten(self):
+        import arms
+        old = {"task": "text", "extracted": False, "extract": NO_BLOCKS, "reproduced": False, "valid": False, "beats_linear": False}
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, "prop-1-0", old, "no program here")
+            for k in range(3):
+                self.write(d, f"prop-2-{k}", old, DEGRADED)
+            before = {p: open(p, "rb").read() for p in glob.glob(os.path.join(d, "*", "*"))}
+            self.assertEqual(judge.board(d), (1, 0))   # one real proposal, not four
+            board = open(os.path.join(d, "LEADERBOARD.md")).read()
+            self.assertIn("No model reply (provider error, nothing was proposed; not counted): 3, the latest prop-2-2.", board)
+            self.assertNotIn("prop-2-0", board)
+            self.assertEqual([r["extract"] for r in arms.load(d)], [NO_BLOCKS] + ["not scored"] * 3)
+            self.assertEqual({p: open(p, "rb").read() for p in before}, before)
+
+    def test_a_dead_call_whose_score_job_failed_is_still_a_dead_call(self):
+        # propose.yml then records "not scored" with no reason; read as a scored gap it ended the streak, and the chain with it
+        import arms
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(3):
+                r = judge.one(f"prop-1-{k}", NO_BLOCKS if k < 2 else "not scored", "x", "x")
+                self.write(d, f"prop-1-{k}", r, DEGRADED)
+            self.assertEqual(arms.dead_streak(arms.load(d)), 3)
+            self.write(d, "prop-2-0", judge.one("prop-2-0", "not scored", "x", "x"), "```python\ndef main(): pass\n```")
+            self.assertEqual([r["extract"] for r in arms.load(d)], ["not scored"] * 4)   # answered, its scoring failed: pending
+            self.assertEqual(arms.dead_streak(arms.load(d)), 0)
+            judge.board(d)
+            self.assertIn("pending a rescore, not counted): prop-2-0.", open(os.path.join(d, "LEADERBOARD.md")).read())
+
+    def test_a_model_cannot_call_its_own_answer_an_outage(self):
+        import propose
+        old = propose.engines.compat_call
+        propose.engines.compat_call = lambda *a, **k: {"ok": True, "status": 200, "text": DEGRADED, "finish": "stop"}
+        try:
+            with tempfile.TemporaryDirectory() as out:
+                propose.main([out, "1", "0"])
+                v = judge.one("prop-1-0", NO_BLOCKS, os.path.join(out, "0", "reproduce.json"), "x", "text")
+        finally:
+            propose.engines.compat_call = old
+        self.assertEqual(v["extract"], NO_BLOCKS)
+
+    def outage_record(self, run, k=0, task="a"):
+        return {"name": f"prop-{run}-{k}", "task": task, "extracted": False, "valid": False, "extract": "not scored",
+                "not_scored_why": "no model reply: status 400: x"}
+
+    def test_an_outage_retires_no_arm_and_does_not_chain_at_once(self):
+        import arms
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "tasks", "a"))
+            json.dump(dict(Arms.LABEL, task="a"), open(os.path.join(d, "tasks", "a", "card.json"), "w"))
+            refs = {"fam": {"mean": 0.90, "se": 0.005, "ir_per_item": 1000}}
+            hit = {"name": "prop-1-0", "task": "a", "valid": True, "mean": 0.95, "se": 0.005, "ir_per_item": 900,
+                   "extract": "extracted", "refs": refs}
+            dead = [self.outage_record(run, k) for run in range(2, 102) for k in range(3)]   # 300: over the window of 200
+            as_counted = [dict(r, extract=NO_BLOCKS, not_scored_why=None) for r in dead]
+            self.assertEqual(arms.decide([hit] + as_counted, 3, "s", d)["verdict"], "STOP")   # what 12-21 did
+            dec = arms.decide([hit] + dead, 3, "s", d)
+            self.assertEqual((dec["verdict"], dec["wait_minutes"], dec["no_reply"]), ("WAIT", arms.WAIT_MAX, 300))
+            self.assertEqual((dec["arms"]["a"]["proposals"], dec["arms"]["a"]["active"]), (1, True))
+            self.assertIn("300 proposals got no model reply (last: status 400: x): next batch in 300 min", dec["why"])
+            back = {"name": "prop-200-0", "task": "a", "valid": False, "extract": NO_BLOCKS}   # an answer, if a poor one
+            dec = arms.decide([hit] + dead + [back], 3, "s", d)
+            self.assertEqual((dec["verdict"], dec["wait_minutes"], dec["tasks"]), ("CONTINUE", 0, ["a"] * 3))
+            # a retired arm is still retired by real answers, whatever the provider does afterwards
+            misses = [dict(back, name=f"prop-{300 + i}-0") for i in range(200)]
+            self.assertEqual(arms.decide([hit] + misses + [self.outage_record(900, k) for k in range(3)], 3, "s", d)["verdict"], "STOP")
+
+    def test_the_wait_doubles_per_dead_batch_up_to_the_cap(self):
+        import arms
+        got = []
+        for batches in range(1, 8):
+            rs = [self.outage_record(run, k, "text") for run in range(1, batches + 1) for k in range(3)]
+            got.append(arms.decide(rs, 3, "s")["wait_minutes"])
+        self.assertEqual(got, [0, 30, 60, 120, 240, 300, 300])   # one dead batch goes on at once: 3.5% of batches are, without an outage
+        self.assertLess(arms.WAIT_MAX * 60, 20400)   # keeper.yml sleeps this long in one job
 
 
 if __name__ == "__main__":
