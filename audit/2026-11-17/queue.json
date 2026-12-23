@@ -72073,7 +72073,7 @@
    "id": "K431",
    "title": "P42 step 2 fix: give each aim kind a card_cost so aim_scores can score it",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72157,16 +72157,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/747",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51461175249",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51461175249",
+     "at": "2026-12-23T23:22:46Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "93c3d1e1e27095fe",
-   "work_types_at": "2026-12-23T22:31:22Z",
-   "claimed_by": "worker-51461175249",
-   "claimed_at": "2026-12-23T23:14:28Z",
-   "lease_until": "2026-12-24T01:14:28Z"
+   "work_types_at": "2026-12-23T22:31:22Z"
   },
   {
    "id": "K432",
