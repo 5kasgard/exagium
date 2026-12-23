@@ -69502,6 +69502,71 @@
    },
    "work_types_key": "d431fed597143efa",
    "work_types_at": "2026-12-23T00:56:49Z"
+  },
+  {
+   "id": "K410",
+   "title": "Fixed adoption rule for the tier re-ask test (K408), as an experiment that reports invalid until 40 labelled decisions exist",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K408",
+   "generated_at": "2026-12-23T01:04:03Z",
+   "code": {
+    "files": [
+     "experiments/tier_recheck_rule.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/tier_recheck_rule.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/tier_recheck_rule.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/tier_recheck_rule.py with a module-level PLAN string stating the K408 test in words: 40 tier decisions made after 2026-12-23, each labelled as should land or should not by a reader other than the item's author; compare today's text asked once against today's text asked two of three times, and the facts text asked once; adopt a variant only if it agrees with the reading in at least 4 more of the 40 than today's text once, and approves at most 1 more decision that should not land. run() reads experiments/tier_recheck_labels.json if it exists (a list of objects with keys id, should_land (bool), today_once, two_of_three, facts_once (each bool: the arm approved the PR)) and returns {\"labelled\": n, \"rows\": [...]}; it makes no network or model calls and returns labelled 0 when the file is absent. rule(result) returns {\"verdict\": \"invalid\", \"why\": ...} when fewer than 40 rows are labelled or any row is malformed; otherwise it computes each arm's agreement with should_land and its count of approvals that should not land, and returns \"holds\" if a variant meets the adoption rule (naming which, with the counts), else \"fails\" with the counts. In experiments/test_experiments.py add tests: with no f Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue K408",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K411",
+   "title": "Run experiment tier_recheck_rule (K408)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K408",
+   "generated_at": "2026-12-23T01:04:03Z",
+   "experiment": {
+    "name": "tier_recheck_rule"
+   },
+   "touches": [
+    "router-runs:experiments/tier_recheck_rule/"
+   ],
+   "next": "Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides.",
+   "refs": [
+    "queue K410",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K410"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
