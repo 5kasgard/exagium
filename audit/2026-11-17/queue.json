@@ -69507,7 +69507,7 @@
    "id": "K410",
    "title": "Fixed adoption rule for the tier re-ask test (K408), as an experiment that reports invalid until 40 labelled decisions exist",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -69538,7 +69538,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T01:04:06Z",
+     "worker": "generator-run51214299575",
+     "result": "decision model p=0.891; controls 0.994/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K411",
