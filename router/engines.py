@@ -229,7 +229,8 @@ def _stream_h(req):
                 for c in j.get("choices") or []:
                     d = c.get("delta") or {}
                     text.append(d.get("content") or "")
-                    think += len(d.get("reasoning_content") or d.get("reasoning") or "")   # NIM uses either name, by model
+                    r1 = d.get("reasoning_content") or d.get("reasoning")   # NIM uses either name, by model
+                    think += len(r1) if isinstance(r1, str) else 0   # a count for the record must never fail a good answer
                     if first is None and (text[-1] or think):
                         first = time.time() - t0
                     finish = c.get("finish_reason") or finish

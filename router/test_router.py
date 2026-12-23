@@ -495,6 +495,8 @@ class CompatCallStream(unittest.TestCase):
                     self.send_response(200); self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+                if kind == "odd reasoning":   # not text: only the count may ignore it, the answer still stands
+                    self.wfile.write(b'data: {"choices": [{"delta": {"reasoning": 5, "content": "ok"}, "finish_reason": "stop"}]}\n\ndata: [DONE]\n\n'); return
                 if kind == "queued":   # accepted, never started: keep-alive comments only
                     for _ in range(6):
                         time.sleep(cut / 4); self.wfile.write(b": keep-alive\n\n"); self.wfile.flush()
@@ -564,6 +566,7 @@ class CompatCallStream(unittest.TestCase):
         r = self.ask("queued", timeout=self.CUT)
         self.assertEqual((r["ok"], r["status"]), (False, 0))
         self.assertRegex(r["error"], r"still open after 0\.6 s: no text came in [1-5] lines$")
+        self.assertEqual([self.ask("odd reasoning")[k] for k in ("ok", "text", "error")], [True, "ok", None])
 
 
 class ClaimControlProbe(unittest.TestCase):
