@@ -39,7 +39,11 @@ arm, so a longer prompt that times out more often pays for it. The record job ke
 back. Invalid, never a verdict: under 600 scored in either arm, or when the tasks with 30 or more proposals in each arm hold
 under 90% of the cohort. Variance is computed in two passes. Reported beside the verdict and never deciding it: the gain among
 scored proposals only, scored and repaired (`known_fix.py`) counts per arm. The repair rule lands with the history coin in one
-merge, so the whole cohort is scored under one policy; no bulk rescore counts. The threshold, the 800 and BEST are unchanged.
+merge, so the whole cohort is scored under one policy; no bulk rescore counts. The threshold, the 800 and BEST are unchanged. The
+count fails closed (invalid) where the first version of a result cannot be known: a shallow clone, a result whose adding
+commit the log does not show, a missing object. Known gap: a batch whose propose job dies before its replies are uploaded
+leaves no record, so its proposals are not in the cohort; both arms are assigned within a batch, so such a loss is not
+expected to favour either.
 
 ## Measures, fixed now
 Over the first 20 proposals:
