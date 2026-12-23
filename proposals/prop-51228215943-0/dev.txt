@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51228215943-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:52:46: error: 'M_PI' undeclared (first use in this function)
+   52 |             basis[k * 64 + n] = scale * cosf(M_PI * k * (n + 0.5f) / 64.0f);
+      |                                              ^~~~
+/w/infer.c:52:46: note: each undeclared identifier is reported only once for each function it appears in
+
