@@ -71424,7 +71424,7 @@
    "id": "K429",
    "title": "Make redo_arms run() return a verdict on the 20-item sample",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T21:09:35Z",
@@ -71455,7 +71455,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T21:09:37Z",
+     "worker": "generator-run51438227721",
+     "result": "decision model p=0.647; controls 0.996/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K430",
