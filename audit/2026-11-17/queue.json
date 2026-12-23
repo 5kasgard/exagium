@@ -72290,7 +72290,7 @@
    "id": "K432",
    "title": "P42 step 3a: experiment skeleton for the fixed grow/prune rule (no verdict yet)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72339,6 +72339,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/750",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51463038916",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51463038916",
+     "at": "2026-12-23T23:34:07Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -72346,10 +72364,7 @@
     "analysis": 0.277
    },
    "work_types_key": "286ae04d9e11d9b3",
-   "work_types_at": "2026-12-23T22:31:22Z",
-   "claimed_by": "worker-51463038916",
-   "claimed_at": "2026-12-23T23:28:06Z",
-   "lease_until": "2026-12-24T01:28:06Z"
+   "work_types_at": "2026-12-23T22:31:22Z"
   },
   {
    "id": "K433",
