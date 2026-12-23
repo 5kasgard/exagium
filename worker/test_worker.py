@@ -3897,6 +3897,25 @@ class CitationFollow(unittest.TestCase):
             self.assertEqual(C.follow_ids(w, 5), [])
 
 
+class ChooseCoder(unittest.TestCase):
+    """K404: pure choice of the coder model for arm two (worker/tier.py choose_coder)."""
+
+    CANDS = [("p1", "m1", False), ("p2", "m2", True), ("p3", "m3", True)]
+
+    def test_arm_two_first_failing_one_control_picks_second(self):
+        with unittest.mock.patch.object(TierModule.CJ, "arm", return_value="two"):
+            self.assertEqual(TierModule.choose_coder("K1", self.CANDS), ("p2", "m2"))
+
+    def test_arm_two_all_failing_returns_haiku(self):
+        bad = [("p1", "m1", False), ("p2", "m2", False)]
+        with unittest.mock.patch.object(TierModule.CJ, "arm", return_value="two"):
+            self.assertEqual(TierModule.choose_coder("K1", bad), ("anthropic", TierModule.MODEL))
+
+    def test_arm_one_always_haiku(self):
+        with unittest.mock.patch.object(TierModule.CJ, "arm", return_value="one"):
+            self.assertEqual(TierModule.choose_coder("K1", self.CANDS), ("anthropic", TierModule.MODEL))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

@@ -57,6 +57,18 @@ def choose(records):
     return best[1] if best else None
 
 
+def choose_coder(item_id, control_results):
+    """K404: the coder for arm two: the first candidate (in the given order) that passed every control, else Haiku.
+    Arm one is always Haiku. control_results: [(pool, model, all_controls_passed)]."""
+    haiku = ("anthropic", MODEL)
+    if CJ.arm(item_id) != "two":
+        return haiku
+    for pool, model, passed in control_results:
+        if passed:
+            return (pool, model)
+    return haiku
+
+
 MAX_ITEMS = 3
 MAX_PRS = 12   # 2026-11-21: 15 PRs arrived in 18 minutes and the tier took 3 per run (its controls run once per run)
 REPO = os.environ.get("GITHUB_REPOSITORY", "5kasgard/exagium")
