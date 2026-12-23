@@ -69179,7 +69179,7 @@
     "worker/tier.py",
     "worker/test_worker.py"
    ],
-   "next": "In worker/tier.py add choose_coder(item_id, control_results), where control_results is an ordered list of (pool, model, all_controls_passed) for the candidates in CANDIDATES order. It returns the first candidate that passed every control when arm(item_id) is 'two', otherwise the Haiku entry (use the existing Haiku coder id from tier.py). Test in worker/test_worker.py: first candidate failing one control makes arm two pick the second; all candidates failing returns Haiku; arm one always returns Haiku.",
+   "next": "In worker/tier.py add choose_coder(item_id, control_results), where control_results is an ordered list of (pool, model, all_controls_passed) for the candidates in CANDIDATES order. It returns the first candidate that passed every control when arm(item_id) is 'two', otherwise the Haiku entry (use the existing Haiku coder id from tier.py). Test in worker/test_worker.py: first candidate failing one control makes arm two pick the second; all candidates failing returns Haiku; arm one always returns Haiku. Claude shift 2026-12-23: PR #721 read against the spec (choose_coder: arm one -> Haiku; arm two -> first candidate with all controls passed, else Haiku; 3 tests); tests pass on the PR head, unit green on da969dcd0. Correct; left for the owner only because worker/tier.py is a guard path.",
    "refs": [
     "queue S1-07",
     "worker/split.py"
