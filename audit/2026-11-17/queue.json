@@ -69706,7 +69706,7 @@
    "id": "R184",
    "title": "How do production LLM serving and experimentation systems use SHA-256 hash parity to deterministically assign requests to arms while maintaining stable candidat",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K403",
    "generated_at": "2026-12-23T01:35:26Z",
@@ -69733,7 +69733,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-23T01:35:28Z",
+     "worker": "generator-run51219482149",
+     "result": "decision model p=0.453; controls 0.984/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R185",
