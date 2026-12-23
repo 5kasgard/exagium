@@ -69234,7 +69234,7 @@
    "id": "K405",
    "title": "Run the controls per candidate in drain_code and record the model",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69375,6 +69375,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T04:33:13Z",
+     "worker": "tier-claude-haiku-5-5-run51247720740",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
