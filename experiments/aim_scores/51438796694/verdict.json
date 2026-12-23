@@ -1,0 +1,13 @@
+{
+ "name": "aim_scores",
+ "plan": "For every seeded store kind plus the named kinds in experiments/aim_kinds.py, compute the script parts of the aim score: evaluability, count of measured results beating the best-known bar, and cost to add a task card. Headroom and contamination stay null for research cards. rule() holds when every kind has those three as numbers or booleans, invalid when any is missing, and fails otherwise.",
+ "file": "experiments/aim_scores.py",
+ "file_commit": "85192327406b4e1adf5016ad049fd8622626f5a9 2026-12-24T06:39:21+10:00",
+ "content_sha256": "b29815d63f96ddc7bbe19e1ae5b816d4d8a40634aaa35fd00a11791391cf454c",
+ "started": "2026-12-23T21:10:49Z",
+ "verdict": {
+  "verdict": "invalid",
+  "why": "12 of 12 kinds have no card_cost (first: Agda formalization)"
+ },
+ "finished": "2026-12-23T21:10:49Z"
+}
