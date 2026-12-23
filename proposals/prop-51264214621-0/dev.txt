@@ -1,0 +1,15 @@
+FAILED: prop-51264214621-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 232, in <module>
+    main()
+  File "/w/train.py", line 201, in main
+    model, val_acc = train_model(X_train_norm, y_train_all, X_val_norm, y_val,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 163, in train_model
+    loss, grads = model.forward_backward(Xb, yb)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 102, in forward_backward
+    m = np.take_along_axis(h, max_idx[:, :, None], axis=1).squeeze(1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot select an axis to squeeze out which has size not equal to one
+

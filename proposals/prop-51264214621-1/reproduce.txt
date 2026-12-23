@@ -1,0 +1,9 @@
+FAILED: prop-51264214621-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 130, in <module>
+    main()
+  File "/w/train.py", line 107, in main
+    g_W_conv[f, i] = np.sum(xb[:, i:i+out_len] * g_conv_out[:, :, f]) + L2 * W_conv[f, i]
+                                      ^^^^^^^
+NameError: name 'out_len' is not defined
+
