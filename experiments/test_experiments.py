@@ -2100,6 +2100,29 @@ class ProposerHistory(unittest.TestCase):
             with unittest.mock.patch.object(P, "ROOT", d):
                 self.assertEqual([r["extract"] for r in P.records("proposals")], ["not scored"])
 
+    def test_a_result_recorded_late_joins_at_the_end(self):
+        """Separate agent's check of b2cd35205: an earlier run's results committed after later runs' moved them into the cohort."""
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            def write(run, arm, valid):
+                path = os.path.join(d, "proposals", f"prop-{run}-0")
+                os.makedirs(path)
+                with open(os.path.join(path, "result.json"), "w") as f:
+                    json.dump({"name": f"prop-{run}-0", "task": "adult", "arm": arm, "extract": "extracted", "valid": valid, **({"mean": 0.85, "over_floor": 0.05} if valid else {})}, f)
+            for run in range(2, 4):
+                write(run, "history", True)
+            git("add", "-A"); git("commit", "-qm", "runs 2 and 3")
+            write(1, "history", False)
+            git("add", "-A"); git("commit", "-qm", "run 1, its record push redone later")
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "NEED", 2):
+                self.assertEqual([r["name"] for r in P.records("proposals") if r["_recorded"] == 0], ["prop-2-0", "prop-3-0"])
+                t = P.run(P.records("proposals"))["tasks"]["adult"]["history"]
+                self.assertEqual((len(t["gains"]), t["valid"]), (2, 2))   # runs 2 and 3; run 1 came too late to count
+
     def test_a_rescore_does_not_change_the_cohort(self):
         import subprocess
         import unittest.mock

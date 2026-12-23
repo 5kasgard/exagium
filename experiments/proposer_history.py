@@ -4,7 +4,7 @@ import json, math, os, re, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN = ("A coin per proposal (runner/proposals/propose.py --history) shows the task's record to half of the proposals (arm "
         "history) and withholds it from the other half (arm control). Cohort: the first 800 proposals assigned to each arm, in "
-        "the order of their runs, each with its result as first recorded on the proposals branch (a later rescore never "
+        "the order their results reached the proposals branch (then by run), each with its result as first recorded on the proposals branch (a later rescore never "
         "changes it). Measure: the normalised gain per assigned proposal, 0 if the program did not run, did not beat the "
         "floor or was not scored (no reply, an outage, a lost score), else its accuracy above the floor over BEST above the "
         "floor (BEST: each task's best accuracy on 2026-12-21, before the first toss). The difference history - control is "
@@ -32,17 +32,18 @@ def records(ref="origin/proposals"):
     every file, or a result.json whose adding commit the log does not show (a merge) or whose content is missing."""
     if git("rev-parse", "--is-shallow-repository").decode().strip() == "true":
         raise RuntimeError("shallow clone: the first version of each result is not known (fetch the full proposals history)")
-    log, first, commit = git("log", "--reverse", "--no-renames", "--diff-filter=A", "--format=@%H", "--name-only", ref, "--", "proposals/").decode(), {}, None
+    log, first, commit, order, seq = git("log", "--reverse", "--no-renames", "--diff-filter=A", "--format=@%H", "--name-only", ref, "--", "proposals/").decode(), {}, None, {}, -1
     for line in log.splitlines():
         if line.startswith("@"):
-            commit = line[1:]
+            commit, seq = line[1:], seq + 1
         elif line.endswith("/result.json") and line not in first:
-            first[line] = commit
+            first[line], order[line] = commit, seq
     now = [n for n in git("ls-tree", "-r", "--name-only", ref, "proposals/").decode().split() if n.endswith("/result.json")]
     lost = [n for n in now if n not in first]
     if lost:
         raise RuntimeError(f"{len(lost)} results with no commit that adds them, e.g. {lost[0]}")
     names = sorted(first)
+    at = iter(order[n] for n in names)
     raw, out, i = git("cat-file", "--batch", data="".join(f"{first[n]}:{n}\n" for n in names).encode()), [], 0
     while i < len(raw):
         nl = raw.index(b"\n", i)
@@ -50,9 +51,9 @@ def records(ref="origin/proposals"):
         if head[-1] == b"missing":
             raise RuntimeError(f"missing object: {head[0].decode(errors='replace')}")
         size = int(head[2])
-        body, i = raw[nl + 1:nl + 1 + size], nl + 2 + size
+        body, i, k = raw[nl + 1:nl + 1 + size], nl + 2 + size, next(at)
         if re.search(rb'"arm":\s*"(history|control)"', body):
-            out.append(json.loads(body))
+            out.append(dict(json.loads(body), _recorded=k))   # the order it reached the branch: a late result joins at the end
     return out
 
 
@@ -70,7 +71,9 @@ def run(rs=None):
     except RuntimeError as e:
         return {"error": f"proposals branch not usable for a fixed cohort: {e}"}
     out, taken = {}, {"history": 0, "control": 0}
-    for r in sorted(rs, key=lambda r: [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):   # prop-<run>-<k>
+    # in the order the results reached the branch, then by run and proposal number (prop-<run>-<k>): a result recorded late
+    # (a record push redone later) joins the cohort at the end and cannot displace one already counted
+    for r in sorted(rs, key=lambda r: [r.get("_recorded", 0)] + [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):
         if r.get("arm") not in taken or taken[r["arm"]] >= NEED:
             continue
         taken[r["arm"]] += 1   # assigned: counted whether or not it was answered or scored
