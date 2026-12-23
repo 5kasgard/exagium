@@ -453,7 +453,7 @@ class Drain(unittest.TestCase):
         self.assertEqual(self.moves([self.GOAL, wait()])["W"][:2], ("escalated", "redo"))
         self.assertEqual(self.moves([wait(split_from=None)])["W"][:2], ("escalated", "redo"))   # also with no goal to cut again
         self.assertEqual(self.moves([self.GOAL, wait(at="2026-12-16T00:00:00Z")]), {})            # six days: not yet, and not closed
-        self.assertEqual(B.lanes({"items": [self.GOAL, wait(at="2026-12-16T00:00:00Z")]}, self.NOW)["W"]["why"], "escalated: drain")
+        self.assertEqual(B.lanes({"items": [self.GOAL, wait(at="2026-12-22T00:00:00Z")]}, self.NOW)["W"]["why"], "escalated: drain")   # and the report knows from the first day
         self.assertEqual(self.moves([self.GOAL, wait(n=D.WAITS)])["W"][1], "redo")
         self.assertEqual(self.moves([self.GOAL, wait(n=D.WAITS + 1)])["W"][1], "decide_done")     # waited long enough: the reason goes to the goal's next split
         self.assertEqual(self.moves([dict(self.GOAL, status="done"), wait()])["W"][1], "decide_done")
