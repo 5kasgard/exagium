@@ -71193,6 +71193,73 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K427",
+   "title": "Score the 32 prover_batch outputs (run 48284906811) through the K147 checker: pass rate on a real sample",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P34",
+   "generated_at": "2026-12-23T20:56:31Z",
+   "code": {
+    "files": [
+     "experiments/minif2f_lean_batch_score.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/minif2f_lean_goedel1.py",
+     "tasks/minif2f_lean/check.py"
+    ],
+    "new": [
+     "experiments/minif2f_lean_batch_score.py"
+    ],
+    "lane": "auto",
+    "experiment": "minif2f_lean_batch_score"
+   },
+   "touches": [
+    "experiments/minif2f_lean_batch_score.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/minif2f_lean_batch_score.py under 80 lines. PLAN: score each of the 32 dev statements in Kaggle prover_batch run 48284906811 by extracting the proof body with body() imported from experiments/minif2f_lean_goedel1.py (do not copy it) and checking it with check.py's score(). Report the number of outputs that score 1 and the number that score 0, and list any output with no extractable body separately. Rule: holds if the count of score-1 outputs is at least 1 of 32 (the item needs a measured pass rate, and the 26 proof-like outputs must be checked, not assumed); fails if none of the 32 verifies. Use invalid if the outputs cannot be read. run() returns a JSON-able dict with the counts, and rule(result) returns {\"verdict\", \"why\"}. In experiments/test_experiments.py, add a test that rule() returns 'invalid' for an empty result and 'holds' for one score-1 output, and that PLAN, run and rule all exist in the module. Do not change the Kaggle kernel: the CUDA-graph batch is a separate, later sub-item. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P34",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K428",
+   "title": "Run experiment minif2f_lean_batch_score (P34)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P34",
+   "generated_at": "2026-12-23T20:56:31Z",
+   "experiment": {
+    "name": "minif2f_lean_batch_score"
+   },
+   "touches": [
+    "router-runs:experiments/minif2f_lean_batch_score/"
+   ],
+   "next": "Runs experiments/minif2f_lean_batch_score.py once K427 lands; its own rule decides.",
+   "refs": [
+    "queue K427",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K427"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
