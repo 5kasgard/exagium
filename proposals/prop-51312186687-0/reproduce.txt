@@ -1,0 +1,12 @@
+FAILED: prop-51312186687-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 204, in <module>
+    main()
+  File "/w/train.py", line 135, in main
+    grads = backward(grad_logits, pool_out, relu_out, col, Xb)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 119, in backward
+    grad_conv_w[:, i] = (col[:, :, i].T @ grad_conv).sum(axis=0)  # (FILTERS,)
+    ~~~~~~~~~~~^^^^^^
+ValueError: could not broadcast input array from shape (64,16) into shape (16,)
+

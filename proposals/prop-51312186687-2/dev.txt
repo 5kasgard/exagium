@@ -1,0 +1,10 @@
+FAILED: prop-51312186687-2 on anomaly: train.py exited 1:
+Best config: H=16, K=5, lr=0.003, l2=0.0001, val_acc=0.9738
+Traceback (most recent call last):
+  File "/w/train.py", line 191, in <module>
+    main()
+  File "/w/train.py", line 186, in main
+    assert len(header) + len(body) == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
