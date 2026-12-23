@@ -72420,18 +72420,18 @@
    "id": "R190",
    "title": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority m",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K429",
    "generated_at": "2026-12-23T22:53:30Z",
    "research": {
-    "question": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority margins and cost ratios specified?",
+    "question": "Which published tests compare two binary pass/fail arms with a fixed per-attempt cost ratio, and how do they set the superiority margin?",
     "queries": [
-     "A/B testing decision rule pass fail outcome cost constraint superiority margin",
-     "two arm experiment retry budget pass rate cost ratio decision rule",
-     "non-inferiority margin binary outcome unequal costs experimental arms",
-     "sequential testing switch strategy after failures two treatments pass count",
-     "GitHub open source experiment framework per arm pass count free calls verdict"
+     "cost-aware A/B test binary outcome",
+     "superiority margin pass rate two arms",
+     "cost ratio sequential test Bernoulli arms",
+     "budgeted bandit pass fail two treatments",
+     "retry budget pass probability comparison"
     ]
    },
    "touches": [
@@ -72481,13 +72481,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T23:24:09Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The original question bundles several requirements (unequal retry budgets, cost constraints, superiority margins, and cost ratios), and the nine sources only partly address them, so a narrower question about cost-aware binary-outcome comparisons is more answerable from published work.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "1ce2a1ab9540223f",
-   "work_types_at": "2026-12-23T22:54:03Z"
+   "work_types_at": "2026-12-23T22:54:03Z",
+   "research_history": [
+    {
+     "question": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority margins and cost ratios specified?",
+     "queries": [
+      "A/B testing decision rule pass fail outcome cost constraint superiority margin",
+      "two arm experiment retry budget pass rate cost ratio decision rule",
+      "non-inferiority margin binary outcome unequal costs experimental arms",
+      "sequential testing switch strategy after failures two treatments pass count",
+      "GitHub open source experiment framework per arm pass count free calls verdict"
+     ]
+    }
+   ]
   },
   {
    "id": "R191",
