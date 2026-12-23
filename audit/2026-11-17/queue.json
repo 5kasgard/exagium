@@ -71659,7 +71659,7 @@
    "id": "K427",
    "title": "Score the 32 prover_batch outputs (run 48284906811) through the K147 checker: pass rate on a real sample",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-23T20:56:31Z",
@@ -71814,6 +71814,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T23:24:30Z",
+     "worker": "tier-claude-haiku-5-5-run51462768566",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
