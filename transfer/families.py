@@ -322,6 +322,34 @@ def cp_bytes(m, d):
     return out
 
 
+CP_H = 32          # most rules a CP model may have (read when train_cp runs)
+CP_MAX_BODY = 2    # rule bodies over at most this many input bits
+
+
+def train_cp(card, X, y, seed):
+    """Greedy per-class Horn clauses over lgn_bits; a rule is added only while it raises training accuracy."""
+    rng = np.random.default_rng(seed)
+    bits = lgn_bits(card, X)
+    C, nb = card["n_classes"], len(bits)
+    m = dict(bits=bits, rules=[], C=C, default=int(np.bincount(y).argmax()))
+    cands = [([a], nb + c) for a in range(nb) for c in range(C)]
+    if CP_MAX_BODY >= 2:
+        cands += [([a, b], nb + c) for a in range(nb) for b in range(a + 1, nb) for c in range(C)]
+    cands = [cands[i] for i in rng.permutation(len(cands))]
+    best = float((cp_predict(m, X) == y).mean())
+    while len(m["rules"]) < CP_H:
+        top, pick = best, None
+        for body, head in cands:
+            acc = float((cp_predict(dict(m, rules=m["rules"] + [[body, head]]), X) == y).mean())
+            if acc > top:
+                top, pick = acc, [body, head]
+        if pick is None:
+            break
+        m["rules"].append(pick)
+        best = top
+    return m
+
+
 def main():
     task, fam, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     card, X, y, EX = load(task)

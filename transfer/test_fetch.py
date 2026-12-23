@@ -87,5 +87,24 @@ class CPExports(unittest.TestCase):
         self.assertEqual([int(v) for v in families.cp_predict(m, X)], [0, 0, 0, 0])
 
 
+class TrainCPExport(unittest.TestCase):
+    """families exports train_cp and a rule cap; with no signal in the bits, train_cp gives the default and no rules."""
+
+    def test_train_cp_exported_with_cap(self):
+        import families
+        self.assertTrue(callable(getattr(families, "train_cp", None)))
+        self.assertIsInstance(families.CP_H, int)
+        self.assertGreater(families.CP_H, 0)
+
+    def test_no_signal_gives_default_and_no_rules(self):
+        import families
+        import numpy as np
+        card = {"types": ["ordinal"], "d": 1, "n_classes": 2}
+        X = np.array([[0], [1], [0], [1], [0]])
+        y = np.array([0, 0, 0, 1, 0])
+        m = families.train_cp(card, X, y, 0)
+        self.assertEqual((m["default"], list(m["rules"])), (0, []))
+
+
 if __name__ == "__main__":
     unittest.main()
