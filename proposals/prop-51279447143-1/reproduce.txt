@@ -1,0 +1,8 @@
+FAILED: prop-51279447143-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 126, in <module>
+    main()
+  File "/w/train.py", line 98, in main
+    grad_x_emb[:, pad:pad+d, i*E:(i+1)*E] += grad_x_col[:, :, i*E:(i+1)*E]
+ValueError: operands could not be broadcast together with shapes (64,63,4) (64,64,4) (64,63,4) 
+

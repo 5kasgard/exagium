@@ -1,0 +1,9 @@
+FAILED: prop-51279447143-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 218, in <module>
+    main()
+  File "/w/train.py", line 102, in main
+    emb_pad = np.pad(emb_seq, ((0,0),(pad,pad),(0,0)), mode='constant')
+                                      ^^^
+NameError: name 'pad' is not defined
+
