@@ -11,7 +11,7 @@ key is: the edited code runs only in the test job, which has no secrets and a re
 directly: a passing change becomes a PR (the next tier or the owner merges), a failing one is released as failed.
 Refused paths: workflows, the ledger and queue machinery, anything with secrets in its name.
 """
-import hashlib, json, os, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -512,6 +512,7 @@ def failures(output):
     move with the change). A line too long to keep ends in the hash of the whole, so two errors read the same only if they are; where
     the output does not show as many failures as it counts, or there are too many to keep, the last line says so (GPT's review of
     2026-12-23: two errors that differed after 400 characters passed for one)."""
+    import hashlib
     out = []
     for name, body in FAILURE.findall(output):
         said, frame = [], False
