@@ -71370,7 +71370,7 @@
    "id": "K427",
    "title": "Score the 32 prover_batch outputs (run 48284906811) through the K147 checker: pass rate on a real sample",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-23T20:56:31Z",
@@ -71452,11 +71452,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51442503472",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51442503472",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The added code performs network installs, sudo sysctl, apt-get, and file deletions not requested, violating the constraints"
+     ],
+     "worker": "worker-51442503472",
+     "at": "2026-12-23T22:04:02Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-51442503472",
-   "claimed_at": "2026-12-23T21:31:56Z",
-   "lease_until": "2026-12-23T23:31:56Z"
+   ]
   },
   {
    "id": "K428",
