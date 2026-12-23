@@ -69274,7 +69274,7 @@
   {
    "id": "K406",
    "severity": "minor",
-   "status": "in progress",
+   "status": "review",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -69289,6 +69289,15 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/718",
+     "at": "2026-12-23T00:48:11Z",
+     "worker": "chat-claude-opus-5-6-2026-12-22",
+     "result": "pr: written by the Claude tier for Q100",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "title": "Names, imports, calls and paths of a draft are looked up before its review (worker/change_facts.py)",
@@ -69306,9 +69315,7 @@
     "queue Q100",
     "audit/notes/2026-12-11/failure-classes.md"
    ],
-   "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked).",
-   "claimed_by": "chat-claude-opus-5-6-2026-12-22",
-   "claimed_at": "2026-12-23T00:48:07Z"
+   "next": "PR #718 (guard path: the owner merges). Replay on 599 recorded drafts: a certain defect in 85 of 499 refused or failed ones, none in 93 merged ones; checked against real imports of the same drafts (audit/notes/2026-12-22/change-facts-replay.md). Judged by checks_due (K398): of the first 10 attempts whose first draft had such a defect, at least 5 have none left after the repair (queue field looked)."
   },
   {
    "id": "K407",
