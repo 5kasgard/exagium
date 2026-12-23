@@ -2015,14 +2015,70 @@ class ProposerHistory(unittest.TestCase):
         def flat(extra):
             return [dict(one(a, k < 400 + (extra if a == "history" else 0), "adult", k), over_floor=0.1, mean=P.BEST["adult"]) for a in ("history", "control") for k in range(800)]
         self.assertEqual([P.rule(P.run(flat(x)))["verdict"] for x in (26, 38, 42)], ["fails", "fails", "holds"])
-        self.assertIn("gain +0.075 (SE 0.025)", P.rule(P.run(flat(60)))["why"])
+        self.assertIn("gain per assigned proposal +0.075 (SE 0.025)", P.rule(P.run(flat(60)))["why"])
         # tasks count by their share: a gain on 40 proposals of one task does not outweigh a loss on 760 of the other
         def two(small, big):
             return [one(a, k % 10 < (5 if a == "control" else small if k < 40 else big), "text" if k < 40 else "adult", k) for a in ("history", "control") for k in range(800)]
         self.assertEqual(P.rule(P.run(two(10, 4)))["verdict"], "fails")
-        self.assertIn("gain -0.0", P.rule(P.run(two(10, 4)))["why"])
-        self.assertEqual(P.rule(P.run([dict(r, extract="not scored") for r in rs(9)]))["verdict"], "invalid")   # no reply: not answered
+        self.assertIn("gain per assigned proposal -0.0", P.rule(P.run(two(10, 4)))["why"])
+        self.assertEqual(P.rule(P.run([dict(r, extract="not scored") for r in rs(9)]))["verdict"], "invalid")   # no reply: assigned, not scored
         self.assertIn("valid 0.70 against 0.50", P.rule(P.run(rs(7)))["why"])
+
+    def test_the_amendments_of_2026_12_23(self):
+        """GPT's review of #699 (PR comment 02:03Z and Forge Mail 215), each fixture as GPT gave it, before the first toss."""
+        import proposer_history as P
+        self.assertEqual((P.SCORED, P.PER_TASK, P.SUPPORT), (600, 30, 0.9))
+        def one(arm, ok, t, k, **kw):
+            return dict({"name": f"prop-{k}-0", "arm": arm, "task": t, "extracted": True, "extract": "extracted", "valid": ok,
+                         **({"mean": P.BEST[t] - 0.05, "over_floor": 0.05} if ok else {})}, **kw)
+        # no task in both arms: said, not a ZeroDivisionError
+        disjoint = [one("history", False, "adult", k) for k in range(800)] + [one("control", False, "text", k) for k in range(800)]
+        v = P.rule(P.run(disjoint))
+        self.assertEqual(v["verdict"], "invalid")
+        self.assertIn("too little common support", v["why"])
+        # one overlapping task with 2 per arm is not a comparison of 1,600 (it said holds +1.000, SE 0.000)
+        thin = ([one("history", False, "adult", k) for k in range(798)] + [one("history", True, "text", 900 + k) for k in range(2)]
+                + [one("control", False, "optdigits", k) for k in range(798)] + [one("control", False, "text", 900 + k) for k in range(2)])
+        self.assertEqual(P.rule(P.run(thin))["verdict"], "invalid")
+        # the same gain in every record: no math domain error from rounding
+        const = [dict(one(a, True, "adult", k), over_floor=0.123, mean=P.BEST["adult"] - 0.2) for a in ("history", "control") for k in range(800)]
+        v = P.rule(P.run(const))
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("+0.000 (SE 0.000)", v["why"])
+        # unanswered proposals count against their arm: history gains 0.5 on the 650 it scored, control the same 0.5 on all
+        # 800 when half of them gain. Among scored ones history looks better; per assigned proposal it is not
+        miss = ([one("history", k < 650, "adult", k, **({} if k < 650 else {"extract": "not scored", "extracted": False})) for k in range(800)]
+                + [one("control", k % 10 < 5, "adult", k) for k in range(800)])
+        v = P.rule(P.run(miss))
+        self.assertEqual(v["verdict"], "holds")   # 650 of 800 against 400 of 800: a real gain per call
+        miss = ([one("history", k < 400, "adult", k, **({} if k < 650 else {"extract": "not scored", "extracted": False})) for k in range(800)]
+                + [one("control", k % 10 < 5, "adult", k) for k in range(800)])
+        v = P.rule(P.run(miss))
+        self.assertEqual(v["verdict"], "fails")   # equal per call, though 400 of 650 scored looks better than 400 of 800
+        self.assertIn("scored 650 and 800", v["why"])
+        self.assertIn("gain among scored only +0.", v["why"])
+        # a cohort mostly lost to an outage decides nothing
+        lost = [one(a, True, "adult", k, **({} if k < 599 else {"extract": "not scored", "extracted": False})) for a in ("history", "control") for k in range(800)]
+        self.assertIn("needs 600", P.rule(P.run(lost))["why"])
+        # repaired outcomes (known_fix.py, #700) are counted per arm, beside the verdict
+        rep = [one(a, True, "adult", k, **({"fixes": 1, "after_repair": True} if a == "history" and k < 7 else {})) for a in ("history", "control") for k in range(800)]
+        self.assertIn("repaired by rule 7 against 0", P.rule(P.run(rep))["why"])
+
+    def test_a_rescore_does_not_change_the_cohort(self):
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            def write(k, valid):
+                os.makedirs(os.path.join(d, "proposals", f"prop-1-{k}"), exist_ok=True)
+                with open(os.path.join(d, "proposals", f"prop-1-{k}", "result.json"), "w") as f:
+                    json.dump({"name": f"prop-1-{k}", "task": "adult", "arm": "history", "valid": valid}, f)
+            write(0, False); git("add", "-A"); git("commit", "-qm", "first")
+            write(0, True); write(1, True); git("add", "-A"); git("commit", "-qm", "rescore, and a new one")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual(sorted((r["name"], r["valid"]) for r in P.records("proposals")), [("prop-1-0", False), ("prop-1-1", True)])
 
     def test_it_reads_both_arms_from_the_branch(self):
         import subprocess

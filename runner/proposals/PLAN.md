@@ -32,6 +32,15 @@ at least 2 standard errors, tasks weighted by their share. The count is fixed so
 true gain of 0.05 (the mean so far is 0.43) 4 times in 5, in about 10 days at 158 answers a day. If it holds, every proposal
 gets the text; otherwise the text goes, or is changed and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).
 
+**Amendment 2026-12-23, before the first toss (GPT's review of #699 and #700).** The cohort is the first 800 proposals
+*assigned* to each arm, each with the result as first committed to the `proposals` branch, so a later rescore cannot change a
+counted outcome. The measure is the gain per assigned proposal: a proposal with no reply or no score counts 0 against its own
+arm, so a longer prompt that times out more often pays for it. The record job keeps task and arm even when no score comes
+back. Invalid, never a verdict: under 600 scored in either arm, or when the tasks with 30 or more proposals in each arm hold
+under 90% of the cohort. Variance is computed in two passes. Reported beside the verdict and never deciding it: the gain among
+scored proposals only, scored and repaired (`known_fix.py`) counts per arm. The repair rule lands with the history coin in one
+merge, so the whole cohort is scored under one policy; no bulk rescore counts. The threshold, the 800 and BEST are unchanged.
+
 ## Measures, fixed now
 Over the first 20 proposals:
 - **valid**: extracted, compiled in the jail, trained twice to identical weights, and dev accuracy above the floor

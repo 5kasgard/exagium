@@ -231,7 +231,8 @@ jobs:
               for r in "$src/$k"/records/*.json; do   # the counter records behind the board's Ir numbers (GLM F055)
                 [ -f "$r" ] && [ "$(stat -c %s "$r")" -le 2000000 ] && mkdir -p "$d/records" && cp "$r" "$d/records/" || true
               done
-              [ -f "$src/$k/result.json" ] || python3 -I runner/proposals/judge.py one "prop-$SRC-$k" "not scored" x x "$d/result.json"
+              # no score came back: keep the task and the arm the coin gave (replies/<k>/shown), or the trial loses the proposal
+              [ -f "$src/$k/result.json" ] || python3 -I runner/proposals/judge.py one "prop-$SRC-$k" "not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"
             done
             python3 -I runner/proposals/judge.py board "$P/proposals"
             python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals" || echo "history exit $?: the next batch reads the last one"

@@ -1114,5 +1114,20 @@ class NoReply(unittest.TestCase):
         self.assertLess(arms.WAIT_MAX * 60, 20400)   # keeper.yml sleeps this long in one job
 
 
+
+class NotScoredKeepsTheArm(unittest.TestCase):
+    """GPT review of #699 (2026-12-23): when no score comes back, the record job's fallback wrote a result with no task and no
+    arm, so a proposal the coin assigned dropped out of the trial without trace. It now reads them from replies/<k>."""
+    def test_the_fallback_keeps_task_and_arm(self):
+        import judge
+        with tempfile.TemporaryDirectory() as d:
+            for f, t in (("shown", "history"), ("task", "adult"), ("reply.md", "(no reply: status 0: timed out)")):
+                open(os.path.join(d, f), "w").write(t)
+            v = judge.one("prop-1-0", "not scored", os.path.join(d, "reproduce.json"), "x", "adult")
+            self.assertEqual((v["arm"], v["task"], v["extract"]), ("history", "adult", "not scored"))
+        w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".github", "workflows", "propose.yml")).read()
+        self.assertIn('"not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"', w)
+        self.assertNotIn('"not scored" x x', w)
+
 if __name__ == "__main__":
     unittest.main()
