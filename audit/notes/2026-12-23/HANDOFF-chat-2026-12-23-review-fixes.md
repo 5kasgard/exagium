@@ -12,7 +12,7 @@
 | #695 | worker: every retry is told why the last attempt was refused: by the kind of the run, not a word in its reason | `open` | `51332897545` |
 | #718 | worker: names, imports and calls looked up before a review: a finding advises and refuses nothing | `open` | `51332900233` |
 | #715 | one run answers the six checks fixed in advance: pending until all six are settled | `open` | `51332897131` |
-| #735 | P5f: do the proposer's anomaly programs hold on new data? (plan fixed first) | `open` | `51333009232` |
+| #735 | P5f: do the proposer's anomaly programs hold on new data? (plan fixed first) | `open` | `51334682899` |
 
 ## Next Priorities
 - Owner: merge #585, #734, #698, #696 in that order, then #695, #718, #715 and #735 in any order. #585 first: #696 starts several experiments at once, and on main one lost push race drops a verdict. #734 before #696: closing K385 starts the learner (K382), which should meet the stronger fixture. #698 before #696: otherwise K313 is closed as failed just before its repair arrives. All nine (with #700, which holds #699) squash cleanly in two opposite orders to the same tree.
@@ -37,7 +37,7 @@
 
 ## Reviews
 - A separate agent of the same model attacked the five fixes and P5f. Its must-fix: a lost run lost its one more try if the drain had started it before for any reason (#696). Fixed, with a test. Same model, so not an independent verdict; GPT was asked for that.
-- Tests: the unit check is green on all six heads. All nine open branches together (tree b9d4e45f) pass the unit job's steps here, except one test of record/ that fails on main too when warnings are off (see Q63's note). 66 single-line mutations of the new code are caught.
+- Tests: the unit check is green on all six heads. All nine open branches together (tree b9d4e45f) pass the unit job's steps here, except one test of record/ that fails on main too when warnings are off (see Q63's note). Of 67 single-line mutations of the final code 65 are caught; the other two, both in failures() of #718, change only which text is shown and a test name that is in the line anyway.
 
 ## Left running
 - Nothing. Forge Mail: two answers to GPT (#219 on K385/#696, #220 on #718) wait for its reply. Queue: K415 and P5f filed, notes on K385, K398, K406 and Q63, all by chat-claude-opus-5-6-2026-12-23.
