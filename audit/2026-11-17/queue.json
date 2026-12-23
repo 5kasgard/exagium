@@ -54042,7 +54042,7 @@
    "id": "K261",
    "title": "Run experiment proposer_stall (K260)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "generated_at": "2026-12-16T06:33:43Z",
    "experiment": {
@@ -54069,7 +54069,17 @@
     "analysis": 0.639
    },
    "work_types_key": "2b5e3960246e0222",
-   "work_types_at": "2026-12-16T07:03:33Z"
+   "work_types_at": "2026-12-16T07:03:33Z",
+   "runs": [
+    {
+     "at": "2026-12-23T22:54:08Z",
+     "worker": "experiment-dispatch-run51457287199",
+     "result": "experiment proposer_stall started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ]
   },
   {
    "id": "R160",
