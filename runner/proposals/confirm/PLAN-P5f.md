@@ -18,8 +18,9 @@ gains least over the next cheaper (prop-50475900070-0, +0.0005 at 1.7 times the 
 | prop-50380682638-0 | 0.9770 ± 0.0034 | 11,079 |
 
 Baselines: label-gbdt (dev 0.9240, 3,044 Ir/item), label-mlp16 (0.9290, 7,725), label-linear (0.9240, 1,920), and also
-label-mlp2l (0.9405, 33,831), the most accurate family on this task. The majority class is run beside them as the floor; no rule uses it. label-knn (0.9215) and label-wisard (0.9030) are left out: on
-dev both are less accurate than label-gbdt, and label-knn costs 3.1 million Ir/item.
+label-mlp2l (0.9405, 33,831), the most accurate family on this task. The majority class is run beside them as the floor; no rule
+uses it. label-knn (0.9215) and label-wisard (0.9030) are left out: on dev both are less accurate than label-gbdt, and label-knn
+costs 3.1 million Ir/item.
 
 **Data.** The windows come from a generator, so the held-out set is new: 8,000 windows from `tasks/anomaly.py` with seed 20261224 (the
 task itself uses 2027), same length, rate and scale. Every candidate and baseline trains on the task's own 4,000 training items, as it
