@@ -1,0 +1,9 @@
+FAILED: prop-51271632629-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 138, in <module>
+    main()
+  File "/w/train.py", line 110, in main
+    for i in range(out_len):
+                   ^^^^^^^
+NameError: name 'out_len' is not defined
+
