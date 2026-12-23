@@ -1910,6 +1910,58 @@ class TestPoolRedundancy(unittest.TestCase):
         self.assertEqual(P.rule({"pools": {}, "clean_stop": {}})["verdict"], "invalid")
 
 
+class ProposerStall(unittest.TestCase):
+    """K260, K265: the four explanations, each alone, together and absent; and what counts as a proposal at all."""
+    @staticmethod
+    def rows(n, valid, hit, repeat, bar):   # counts per 1,000, spread evenly
+        return [{k: (i * c) % 1000 < c for k, c in (("valid", valid), ("hit", hit), ("repeat", repeat), ("bar", bar))} for i in range(n)]
+
+    def test_each_explanation_alone(self):
+        import proposer_stall as P
+        base = (600, 20, 40, 200)
+        def verdict(*last, n=4000):
+            r = P.rule(P.run(self.rows(n, *base) + self.rows(1000, *last)))
+            return r["verdict"], r["why"].split(":")[0]
+        self.assertEqual(verdict(600, 18, 40, 200), ("holds", "chance"))
+        self.assertEqual([verdict(600, h, 40, 200)[1] for h in (13, 12)], ["chance", "harder_front"])   # 20 expected: p 0.065 and 0.037
+        self.assertEqual(verdict(450, 5, 40, 150), ("holds", "validity"))          # 0.75 x 600; the bar share fell too
+        self.assertEqual(verdict(451, 5, 40, 150), ("fails", "none of the four"))
+        self.assertEqual(verdict(600, 5, 60, 150), ("holds", "exhaustion"))        # 1.5 x 40
+        self.assertEqual(verdict(600, 5, 59, 150), ("fails", "none of the four"))
+        self.assertEqual(verdict(600, 5, 40, 200), ("holds", "harder_front"))
+        self.assertEqual(verdict(450, 18, 90, 150), ("fails", "chance and validity"))   # fewer valid programs: repeats explain nothing more
+        self.assertEqual(verdict(600, 18, 40, 200, n=1999)[0], "invalid")
+        self.assertEqual(verdict(600, 18, 40, 200, n=2000)[0], "holds")
+        self.assertAlmostEqual(P.at_most(0, 1000, 13 / 4694), (1 - 13 / 4694) ** 1000)   # 0.062: "about 0.06" in K260
+        self.assertAlmostEqual(P.at_most(3, 10, 0.5), 176 / 1024)
+        self.assertEqual(P.blocks(self.rows(1200, *base))[2], {"n": 200, "valid": 120, "hits": 4})
+
+    def test_an_unanswered_call_is_no_proposal(self):
+        import subprocess, unittest.mock
+        import proposer_stall as P
+        reply = lambda x: f"```hypothesis\nx\n```\n```python\n{x}\n```\n```c\nint main(void){{return 0;}}\n```\n"
+        ok = dict(task="adult", extract="extracted", valid=True, mean=0.86, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=400.0, beats_linear=True)
+        bad = {"task": "adult", "extract": "not extracted: no ```hypothesis", "valid": False}
+        props = {"prop-9-0": (dict(ok), reply("a = 1")), "prop-10-0": (dict(ok, mean=0.87, ir_per_item=90.0, ir_per_item_with_startup=390.0), reply("b = 1")),
+                 "prop-10-1": (dict(ok, mean=0.80, ir_per_item=500.0, beats_linear=False), reply("a = 1  ")), "prop-11-0": (bad, "(no reply: status 400: DEGRADED)"),
+                 "prop-11-1": (bad, "(no reply: status 200: )"), "prop-12-0": (dict(bad, extract="not scored"), reply("c = 1")), "prop-12-1": (dict(bad, extract="not scored"), "(no reply: status 0: cut)")}
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            for n, (r, text) in props.items():
+                os.makedirs(os.path.join(d, "proposals", n))
+                json.dump(dict(r, name=n), open(os.path.join(d, "proposals", n, "result.json"), "w"))
+                open(os.path.join(d, "proposals", n, "reply.md"), "w").write(text)
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(P, "PER", 1), unittest.mock.patch.object(P, "git", lambda *a, data=None: subprocess.run(["git", "-C", d, *a], input=data, capture_output=True, check=True).stdout):
+                answered, everything, by_task = P.records("proposals")
+        self.assertEqual((len(answered), len(everything)), (4, 6))       # unanswered: 11-0, 12-1; a failed scoring job (12-0) is in neither
+        self.assertEqual([r["hit"] for r in answered], [False, True, False, False])   # 9-0 was the front until 10-0 beat it
+        self.assertEqual([r["repeat"] for r in answered], [False, False, True, False])
+        self.assertEqual([r["bar"] for r in answered], [True, True, False, False])
+        self.assertEqual({t: len(x) for t, x in by_task.items()}, {"adult": 4})   # the answered ones
+
+
 class TestAimScores(unittest.TestCase):
     def test_rule_verdicts(self):
         import aim_scores as S
