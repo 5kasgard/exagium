@@ -482,17 +482,21 @@ def dry_run(repo, name, paired, left=None):
     starts when this lands (paired), since a rule may be fixed before its data exist. Not judged, so not refused: a run over
     its time, one the network failed, one whose branches could not be fetched. The reason comes first in "test": that is
     what the land job keeps, cut at 300 characters (worker/note.py). left: the seconds this draft's runs may still take together,
-    so that two drafts and the fetch stay inside the test job's 20 minutes however many experiments a change holds."""
+    the fetch before the first of them included, so that two drafts stay inside the test job's 20 minutes however many
+    experiments a change holds."""
     import tempfile
-    left = DRY_S if left is None else left
+    end = time.monotonic() + (DRY_S if left is None else left)   # one deadline: the run got the whole limit again after the fetch (GPT's review, 2026-12-23)
     label = f"dry run of experiments/{name}.py"
     said = lambda rc, what, tail="": {"test": f"{label}: {what}"[:280], "rc": rc, "tail": (tail or what)[-1500:]}
     try:
         if os.path.exists(os.path.join(repo, ".git", "shallow")):   # the real run has every branch (experiment.yml, fetch-depth 0)
             subprocess.run(["git", "fetch", "-q", "--unshallow", "origin", "+refs/heads/*:refs/remotes/origin/*"], cwd=repo, check=True,
-                           capture_output=True, timeout=left)
+                           capture_output=True, timeout=end - time.monotonic())
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
         return said(0, f"not judged, its branches could not be fetched: {type(e).__name__}")
+    left = end - time.monotonic()
+    if left <= 0:
+        return said(0, f"not judged, not started: the {DRY_S} s for all experiments of a change were used up before it")
     with tempfile.TemporaryDirectory() as out:
         try:   # the system's python3, as experiment.yml runs it: the tests' own environment has other packages
             r = subprocess.run(["python3", "-I", os.path.join("experiments", "run_one.py"), name, out, "--draft"], cwd=repo,

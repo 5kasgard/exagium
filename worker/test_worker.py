@@ -3052,7 +3052,8 @@ class ExperimentDryRun(unittest.TestCase):
                 open(os.path.join(d, "experiments", "slow.py"), "w").write("import time\n" + self.HEAD + "time.sleep(30)\n" + "def rule(r):\n    return 0\n")
                 self.assertEqual(C.dry_run(d, "slow", True), {"test": "dry run of experiments/slow.py: not judged, it ran over 1 s (all experiments of a change together)", "rc": 0,
                                                                 "tail": "not judged, it ran over 1 s (all experiments of a change together)"})
-            self.assertIn("it ran over", C.dry_run(d, "slow", True, left=-60)["test"])   # the time was used up before it
+            with unittest.mock.patch.object(C.subprocess, "run", side_effect=AssertionError("nothing may start")):
+                self.assertIn("not judged, not started", C.dry_run(d, "slow", True, left=0)["test"])   # the time was used up before it
             # a shallow checkout gets the branches the real run has; if that fails, nothing is held against the change
             os.makedirs(os.path.join(d, ".git")); open(os.path.join(d, ".git", "shallow"), "w").write("x")
             real, cmds, waits = C.subprocess.run, [], []
@@ -3067,7 +3068,27 @@ class ExperimentDryRun(unittest.TestCase):
                 with unittest.mock.patch.object(C.subprocess, "run", run):
                     self.assertIn(want, C.dry_run(d, "holds", True, *([7] if err else []))["test"])
             self.assertIn("--unshallow", cmds[0]); self.assertEqual(cmds[1][0], "python3")   # as experiment.yml runs it
-            self.assertEqual(waits, [C.DRY_S, 7, 7])
+            self.assertEqual([round(w) for w in waits], [C.DRY_S, 7, 7])
+
+    def test_the_fetch_and_the_run_share_one_limit(self):
+        """GPT's review of 2026-12-23: with 0.5 s left, a fetch of 0.35 s was followed by a run that got 0.5 s again."""
+        import code_job as C, subprocess
+        mock = unittest.mock
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, ".git")); open(os.path.join(d, ".git", "shallow"), "w").write("x")
+            for took, limits, text in ((30, [100, 70], "holds: one"), (100, [100], "not judged, not started"), (130, [100], "not judged, not started")):
+                clock, waits = [5.0], []
+                def run(cmd, **k):
+                    waits.append(k["timeout"])
+                    if cmd[0] == "git":
+                        clock[0] += took
+                    else:
+                        json.dump({"verdict": {"verdict": "holds", "why": "one"}}, open(os.path.join(cmd[4], "verdict.json"), "w"))
+                    return subprocess.CompletedProcess(cmd, 0, "", "")
+                with mock.patch.object(C.subprocess, "run", run), mock.patch.object(C.time, "monotonic", lambda: clock[0]):
+                    x = C.dry_run(d, "x", True, left=100)
+                self.assertEqual((waits, x["rc"]), (limits, 0), took)
+                self.assertIn(text, x["test"])
 
     def test_only_what_changed_is_run_and_only_after_the_tests_pass(self):
         import code_job as C
