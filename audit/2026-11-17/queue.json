@@ -71886,7 +71886,7 @@
    "id": "K431",
    "title": "P42 step 2 fix: give each aim kind a card_cost so aim_scores can score it",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -71951,6 +71951,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test omits the required assertion that aim_scores.run() no longer reports a missing card_cost, the diff shows no evidence that the field name was checked against aim_scores.py, and the card_cost values are not traceable to existing kind data in the diff."
+     ],
+     "at": "2026-12-23T22:42:12Z",
+     "worker": "tier-claude-haiku-5-5-run51455516445",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #744 not merged: model verdict: reject; model: The test omits the required assertion that aim_scores.run() no longer reports a missing card_cost, the diff shows no evidence that the field name was checked against aim_scores.py, and the card_cost values are not traceable to existing kind data in the diff.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
