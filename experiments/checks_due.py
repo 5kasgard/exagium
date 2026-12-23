@@ -8,8 +8,8 @@ PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to
         "not deciding, the worker's calls to the same model in the same time, which are not streamed (11% cut off from 12-08 to 12-19): if "
         "those are not cut off either, the provider recovered, and holds says nothing about streaming. "
         "reasons (#695): of the first 100 code retries, at least 36% reach a PR or at most 12% fail for the same reason again "
-        "(28% and 19% before; worker/digest.py retry_yield); beside it, not deciding, the same for the retries that had a reason on record "
-        "(30% and 26% before). dry_run (#698): of the first 11 experiments the splitter filed since whose run was started, at least 8 "
+        "(28% and 19% before; worker/digest.py retry_yield); beside it, not deciding, the same for the retries that followed a refusal of the "
+        "change and not only unanswered calls (29% and 19% before). dry_run (#698): of the first 11 experiments the splitter filed since whose run was started, at least 8 "
         "give a verdict the first time a run of theirs comes back (3 of 11 before). The 11 are fixed by when their first run started; one "
         "that only ever got lost, or was closed without coming back, gave none, and one that is still to come back keeps the check waiting. "
         "repair (#700): of the first 20 proposals repaired by "
@@ -17,7 +17,8 @@ PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to
         "and whose last draft was looked up too, at least 5 have none left after the repair; attempts whose last draft could not be "
         "looked up are counted beside it. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
         "main, or has too few cases, is pending. Rule: invalid, with a reason that starts with 'pending: ' and names what is settled "
-        "so far, until all six are settled; then fails if any failed, else holds. Amended on 2026-12-23 after GPT's review, before #698 "
+        "so far, until all six are settled; then fails if any failed, invalid if one can no longer be decided (history: its 800 an arm are "
+        "assigned and its own rule still says invalid), else holds. Amended on 2026-12-23 after GPT's review, before #698 "
         "and #718 were on main: until then a later run took the place of a lost one, a last draft that was not looked up counted as "
         "mended, and one check that held made the whole hold.")
 # check -> (text the change added, file): the change reached main with the first commit that added it
@@ -91,9 +92,12 @@ def lookup(since, q):
 
 
 def history(since, _):
+    """Its cohort is the first NEED proposals assigned to each arm: once those are there, "invalid" is final, not a wait."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import proposer_history as P
-    return {"own": P.rule(P.run())}
+    r = P.run()
+    arms = [sum(len((x.get(a) or {}).get("gains") or []) for x in (r.get("tasks") or {}).values()) for a in ("history", "control")]
+    return {"own": P.rule(r), "n": min(arms), "need": P.NEED}
 
 
 def proposals():
@@ -120,11 +124,11 @@ PASS = {"stream": lambda r: r["cut"] < 0.02 * r["n"], "reasons": lambda r: r["pr
 
 
 def one(check, r):
-    """(holds | fails | pending, what was counted)"""
+    """(holds | fails | undecidable | pending, what was counted)"""
     if not r.get("since"):
         return "pending", "not on main"
     if "own" in r:
-        return ("pending" if r["own"]["verdict"] == "invalid" else r["own"]["verdict"]), r["own"]["why"]
+        return ("pending" if r["n"] < r["need"] else "undecidable" if r["own"]["verdict"] == "invalid" else r["own"]["verdict"]), r["own"]["why"]
     text = ", ".join(f"{k} {v}" for k, v in r.items() if k not in ("since", "need", "n"))
     return ("pending" if r["n"] < r["need"] else "holds" if PASS[check](r) else "fails"), f"{r['n']}/{r['need']}: {text}"
 
@@ -133,8 +137,9 @@ def rule(r):
     """The settled checks come first: the queue's run log keeps 300 characters, and a check is acted on when it is settled, not
     when all are. worker/drain.py starts a run whose reason begins with "pending: " again a week later."""
     got = {c: one(c, r[c]) for c in LANDED}
-    said = "; ".join(f"{c} {s} ({t[:60]})" for s in ("fails", "holds", "pending") for c, (state, t) in got.items() if state == s)
-    left = sum(s == "pending" for s, _ in got.values())
+    states = [s for s, _ in got.values()]
+    said = "; ".join(f"{c} {s} ({t[:60]})" for s in ("fails", "undecidable", "holds", "pending") for c, (state, t) in got.items() if state == s)
+    left = states.count("pending")
     if left:
         return {"verdict": "invalid", "why": f"pending: {len(got) - left} of {len(got)} settled. {said}"}
-    return {"verdict": "fails" if any(s == "fails" for s, _ in got.values()) else "holds", "why": said}
+    return {"verdict": "fails" if "fails" in states else "invalid" if "undecidable" in states else "holds", "why": said}

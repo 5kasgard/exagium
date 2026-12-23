@@ -2005,7 +2005,7 @@ class ChecksDue(unittest.TestCase):
         self.assertEqual((got["verdict"], got["why"][:26]), ("invalid", "pending: 0 of 6 settled. s"))
         # GPT's review of 2026-12-23: one check that held closed the item, and the other five were never looked at again
         ok = {"stream": {"n": 200, "need": 200, "cut": 1}, "reasons": {"n": 100, "need": 100, "pr": 40, "same": 5, "told": [60, 30, 4]}, "dry_run": {"n": 11, "need": 11, "verdict": 9},
-              "repair": {"n": 20, "need": 20, "valid": 9}, "lookup": {"n": 10, "need": 10, "mended": 6, "unknown": 0}, "history": {"own": {"verdict": "holds", "why": "gain"}}}
+              "repair": {"n": 20, "need": 20, "valid": 9}, "lookup": {"n": 10, "need": 10, "mended": 6, "unknown": 0}, "history": {"own": {"verdict": "holds", "why": "gain"}, "n": 800, "need": 800}}
         ok = {c: dict(v, since="x") for c, v in ok.items()}
         self.assertEqual(C.rule(ok)["verdict"], "holds")
         for c in C.LANDED:   # each of them alone keeps the item open, whatever the others say
@@ -2014,11 +2014,26 @@ class ChecksDue(unittest.TestCase):
         bad = dict(ok, repair=dict(ok["repair"], valid=7))
         self.assertEqual(C.rule(bad)["verdict"], "fails")
         self.assertTrue(C.rule(bad)["why"].startswith("repair fails (20/20: valid 7); stream holds (200/200: cut 1)"), C.rule(bad)["why"])
-        got = C.rule(dict(bad, history={"since": "x", "own": {"verdict": "invalid", "why": "12 of 800 " + "x" * 900}}))
+        # review 2026-12-23: with its whole cohort assigned and too few of it scored, the comparison stays invalid for ever; read as a wait it kept five settled checks open
+        void = dict(ok, history={"since": "x", "own": {"verdict": "invalid", "why": "only 500 scored"}, "n": 800, "need": 800})
+        got = C.rule(void)
+        self.assertEqual((got["verdict"], got["why"][:43]), ("invalid", "history undecidable (only 500 scored); stre"))   # no "pending: ": the drain closes it, with the reason
+        self.assertEqual(C.rule(dict(void, repair=bad["repair"]))["verdict"], "fails")
+        got = C.rule(dict(bad, history={"since": "x", "own": {"verdict": "invalid", "why": "12 of 800 " + "x" * 900}, "n": 12, "need": 800}))
         self.assertTrue(got["why"].startswith("pending: 5 of 6 settled. repair fails (20/20: valid 7)"), got["why"])   # what is settled is named at once, first what failed
         self.assertLess(len(got["why"]), 420); self.assertIn("history pending (12 of 800", got["why"])
         import run_one
         self.assertIn(got["verdict"], run_one.VERDICTS)
+
+    def test_the_history_check_counts_who_was_assigned(self):
+        import types, unittest.mock
+        import checks_due as C
+        run = lambda h, c: {"tasks": {"a": {"history": {"gains": [0] * h}, "control": {"gains": [0] * c}}, "b": {"history": {"gains": [0] * 5}}}}
+        for r, n in ((run(795, 800), 800), (run(795, 799), 799), ({"error": "not readable"}, 0)):   # a run that failed is tried again
+            with unittest.mock.patch.dict(sys.modules, {"proposer_history": types.SimpleNamespace(run=lambda: r, rule=lambda x: {"verdict": "invalid", "why": "w"}, NEED=800)}):
+                got = C.history(self.T0, None)
+            self.assertEqual(got, {"own": {"verdict": "invalid", "why": "w"}, "n": n, "need": 800})
+            self.assertEqual(C.one("history", dict(got, since="x"))[0], "undecidable" if n == 800 else "pending")
 
     def test_it_finds_when_a_change_landed_and_what_was_repaired(self):
         import subprocess, unittest.mock
