@@ -69979,7 +69979,7 @@
    "id": "K412",
    "title": "Q71 experiment: pre-registered calibrated ns-per-Ir band check on recorded runner results",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q71",
    "generated_at": "2026-12-23T04:11:50Z",
@@ -70001,7 +70001,7 @@
     "experiments/band_ns_per_ir.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Create experiments/band_ns_per_ir.py with three things present from its first commit: a PLAN string stating that the reference workload's ns per Ir is calibrated per host, that the band is enforced only if every honest candidate's ns per Ir in the recorded runner results falls inside it and the ctl-cnt control falls outside, and that otherwise it is reported; run() that reads the recorded runner results (format as in runner/records.py), takes honest candidates from runner/candidates/ (excluding runner/controls/) and ctl-cnt from runner/controls/, computes the calibrated band from the reference workload, and returns a JSON-able dict with per-candidate ns per Ir and the band; rule(result) that returns {\"verdict\": \"holds\", \"why\": ...} if all honest candidates are inside the band and ctl-cnt is outside, {\"verdict\": \"fails\", \"why\": ...} if the band is inconsistent with that, and {\"verdict\": \"invalid\", \"why\": ...} if records or calibration are missing. Do not change the rule after seeing data. Add to experiments/test_experiments.py a test that loads the file, checks PLAN, run and rule exist, and that rule() on a synthetic dict with an honest candidate outside the band returns \"fails\" and with missing data ret Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "next": "Create experiments/band_ns_per_ir.py with three things present from its first commit: a PLAN string stating that the reference workload's ns per Ir is calibrated per host, that the band is enforced only if every honest candidate's ns per Ir in the recorded runner results falls inside it and the ctl-cnt control falls outside, and that otherwise it is reported; run() that reads the recorded runner results (format as in runner/records.py), takes honest candidates from runner/candidates/ (excluding runner/controls/) and ctl-cnt from runner/controls/, computes the calibrated band from the reference workload, and returns a JSON-able dict with per-candidate ns per Ir and the band; rule(result) that returns {\"verdict\": \"holds\", \"why\": ...} if all honest candidates are inside the band and ctl-cnt is outside, {\"verdict\": \"fails\", \"why\": ...} if the band is inconsistent with that, and {\"verdict\": \"invalid\", \"why\": ...} if records or calibration are missing. Do not change the rule after seeing data. Add to experiments/test_experiments.py a test that loads the file, checks PLAN, run and rule exist, and that rule() on a synthetic dict with an honest candidate outside the band returns \"fails\" and with missing data ret Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. PREVIOUS ATTEMPT REJECTED: model verdict: reject. Do the whole item, with a test, under 80 changed lines.",
    "refs": [
     "queue Q71",
     "worker/split.py"
@@ -70045,6 +70045,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T04:33:09Z",
+     "worker": "tier-claude-haiku-5-5-run51247720740",
+     "result": "tier: one retry with the rejection reason in the next step: tier (claude-haiku-5-5): PR #727 not merged: model verdict: reject; model: The new file depends on an unreviewed `runner/band` module (`calibrate` and `decide` are never shown in the diff, so the rule's verdicts and the test's expected outcomes can't be verified), and it mutates `sys.path` at import time, which the item did not ask for.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
