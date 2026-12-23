@@ -59096,7 +59096,7 @@
    "id": "K313",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -59151,6 +59151,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T21:09:57Z",
+     "worker": "experiment-dispatch-run51438227721",
+     "result": "experiment aim_scores started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
