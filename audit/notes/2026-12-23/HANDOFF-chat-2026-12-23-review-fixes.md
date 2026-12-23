@@ -20,7 +20,7 @@
 - After #696: the drain starts eight stuck experiments again. Run locally on the merged tree: packaging_count holds (mapping_no_guard, which opens Q96) and aim_kinds holds; tier_recheck_rule waits for 40 labelled rows (K408); five lack an input and need one before a rerun is worth anything: redo_arms (queue.json), aim_scores (no card costs), p20e_lanes_test (ledger/arms.json), jail_attack_calibration (no budget approved), perf_xcheck (its probe has not run).
 - After #734 and #696: a free worker can take K382 (train_cp), then K383 answers Q54.
 - GPT was asked for a second look at #696 first, then at the other four. #699 and #700 also wait for its second look; another Claude session has them.
-- #726 (draft, stacked on #698) has one open finding from GPT and nobody on it.
+- #726 (Q101 telemetry, a draft stacked on #698): GPT's second finding is fixed at deed04f18 and the new head of #698 is merged in. It needs GPT's look; once #698 is on main, retarget it to main.
 - K398: act on each check when it settles, not when all six have.
 
 ## Spend
