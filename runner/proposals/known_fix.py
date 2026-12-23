@@ -36,9 +36,10 @@ def sha(text):
 
 
 def terminal(log):
-    """(line, shape groups) when the LAST exception in log is the broadcast error and its own traceback's innermost frame is
-    a line of train.py itself; else None. A chained traceback is read from its last header: the error that ended the run."""
+    """(line, shape groups) when the LAST exception in log is the broadcast error, its line is the log's last line, and its
+    own traceback's innermost frame is a line of train.py itself; else None. A chained traceback is read from its last header: the error that ended the run."""
     block = log[log.rindex(HEADER) + len(HEADER):] if HEADER in log else log
+    last = next((ln.strip() for ln in reversed(log.split("\n")) if ln.strip()), "")
     if any(c in block for c in CHAINED):   # a chain whose last header was cut off: which error ended it is not known
         return None
     frames = []
@@ -49,6 +50,8 @@ def terminal(log):
         elif frames and ln[:1].strip():   # the first unindented line after the frames is the exception
             m = SHAPES.match(ln)
             if not m or os.path.basename(frames[-1].group(1)) != "train.py":
+                return None
+            if ln.strip() != last:   # printed and caught (traceback.print_exc()), then the run ended some other way
                 return None
             return int(frames[-1].group(2)), m.groups()
     return None

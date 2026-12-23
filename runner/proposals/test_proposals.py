@@ -348,6 +348,10 @@ class KnownFix(unittest.TestCase):
         self.assertEqual(K.find(swapped, log)["after"], "return W[np.arange(d)[:, None], X.T]")
         self.assertIsNone(K.find(self.SRC, self.LOG.replace("\nIndexError", '\nFile "/usr/lib/numpy/x.py", line 3, in f\nIndexError')))   # raised elsewhere
         self.assertIsNone(K.find(self.SRC, self.LOG.replace("(3,5) ", "(3,5) (3,)")))   # three index arrays
+        # caught and printed (traceback.print_exc()), then the run ended another way: not the error that stopped it
+        self.assertIsNotNone(K.find(self.SRC, self.LOG))
+        for tail in ("\nKilled", "\ngiving up: out of time\n", "\nexit -9\n"):
+            self.assertIsNone(K.find(self.SRC, self.LOG.rstrip("\n") + tail), tail)
 
     def test_only_the_indexing_itself_is_edited(self):
         import known_fix as K
