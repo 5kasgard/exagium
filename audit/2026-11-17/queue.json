@@ -70881,6 +70881,41 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K424",
+   "title": "Static coverage proxy: pure indicator of code files no test imports",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P10",
+   "generated_at": "2026-12-23T18:06:21Z",
+   "code": {
+    "files": [
+     "worker/indicators.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/repo_index.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/indicators.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/indicators.py add a pure function untested_files(code_paths, test_texts) that returns the sorted code paths (worker/, runner/, router/, store/, record/, facts/, tasks/, transfer/, experiments/) whose module name (file basename without .py) does not appear as a word in any test file's text. Keep it free of I/O: the caller passes the file lists and file contents. Add a class UntestedFiles to worker/test_worker.py with three cases: a module imported by a test is not returned; a module no test mentions is returned; test files themselves are excluded from code_paths by the caller, so the function treats an empty test_texts as returning every path. Run python3 -m unittest worker/test_worker.py and check the new class passes.",
+   "refs": [
+    "queue P10",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B8"
   }
  ],
  "batches": [
