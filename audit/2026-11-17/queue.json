@@ -43110,7 +43110,7 @@
    "id": "K196",
    "title": "Run experiment minif2f_lean_version1 (P34)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P34",
    "generated_at": "2026-12-09T06:58:27Z",
@@ -43139,6 +43139,14 @@
      "worker": "generator-gate",
      "outcome": "accept",
      "result": "decision model p=0.935; controls 0.996/0.003"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "closed by rule: failed sub-item of P34 (parent live); last: experiments/minif2f_lean_version1.py never reached main, so this run cannot start; its code item K195 closed: Superseded by PR #438 (merged 2026-12-09 08:42Z): experiments/minif2f_lean_goedel1_diag.py compiles the same frozen amc12a_2019_p21 Goedel proof with phase 1's command and records Lean's errors, rule fixed before the run (version-",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -44023,7 +44031,7 @@
   {
    "id": "Q97",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "follow-up",
    "needs": "free",
    "cost": 0,
@@ -44068,6 +44076,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/packaging_count.py or run_one.py changed on main since; last: experiment packaging_count: invalid: rule gave no valid verdict: {'verdict': 'mapping_no_guard', 'why': 'probe works and no guard file needs an edit'} (https://github.com/5kasgard/exagium/actions/runs/48876314628; router-runs experiments/packaging_count/48876314628)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
@@ -46366,7 +46382,7 @@
    "id": "K217",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -46411,6 +46427,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/redo_arms.py or run_one.py changed on main since; last: experiment redo_arms: invalid: run() failed: Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/experiments/run_one.py\", line 39, in main\n    result = m.run()\n             ^^^^^^^\n  File \"/home/runner/work/exagium/exagium/experiments/redo_arms.py\", line 16, in run\n    recs = _records()\n        ",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -58821,7 +58845,7 @@
    "id": "K311",
    "title": "Run experiment aim_kinds (P42)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -58868,6 +58892,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/aim_kinds.py or run_one.py changed on main since; last: experiment aim_kinds: invalid: rule gave no valid verdict: holds (https://github.com/5kasgard/exagium/actions/runs/49896624391; router-runs experiments/aim_kinds/49896624391)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -59007,7 +59039,7 @@
    "id": "K313",
    "title": "Run experiment aim_scores (P42)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-16T17:36:47Z",
@@ -59054,6 +59086,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/aim_scores.py or run_one.py changed on main since; last: experiment aim_scores: invalid: rule gave no valid verdict: invalid (https://github.com/5kasgard/exagium/actions/runs/49987520183; router-runs experiments/aim_scores/49987520183)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -62655,7 +62695,7 @@
    "id": "K346",
    "title": "Run experiment p20e_lanes_test (P20e)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20e",
    "generated_at": "2026-12-17T17:40:36Z",
@@ -62702,6 +62742,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/p20e_lanes_test.py or run_one.py changed on main since; last: experiment p20e_lanes_test: invalid: ledger/arms.json (day -> arm) not found (https://github.com/5kasgard/exagium/actions/runs/50129937612; router-runs experiments/p20e_lanes_test/50129937612)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -66730,7 +66778,7 @@
    "id": "K380",
    "title": "Run experiment jail_attack_calibration (Q69)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-19T05:43:47Z",
@@ -66777,6 +66825,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/jail_attack_calibration.py or run_one.py changed on main since; last: experiment jail_attack_calibration: invalid: calibration not run: no budget approved (https://github.com/5kasgard/exagium/actions/runs/50467918235; router-runs experiments/jail_attack_calibration/50467918235)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -67355,7 +67411,7 @@
    "id": "K387",
    "title": "Run experiment perf_xcheck (Q72)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-19T21:35:48Z",
@@ -67402,6 +67458,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/perf_xcheck.py or run_one.py changed on main since; last: experiment perf_xcheck: invalid: probe not yet run (https://github.com/5kasgard/exagium/actions/runs/50556443463; router-runs experiments/perf_xcheck/50556443463)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -69818,7 +69882,7 @@
    "id": "K411",
    "title": "Run experiment tier_recheck_rule (K408)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -69865,6 +69929,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T20:55:17Z",
+     "worker": "drain-script-run51435780657",
+     "result": "run again: experiments/tier_recheck_rule.py or run_one.py changed on main since; last: experiment tier_recheck_rule: invalid: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/51250970371; router-runs experiments/tier_recheck_rule/51250970371)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
