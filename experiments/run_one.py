@@ -3,8 +3,13 @@
 Exit 0 with OUT_DIR/result.json and verdict.json whatever the verdict; exit 1 if the experiment could not run or its
 rule gave no valid verdict (verdict.json then says invalid, with the reason).
 --draft runs a file that is not committed yet, only to see whether a verdict comes out (worker/code_job.py dry_run); its
-verdict.json says "draft": true and is never a result."""
+verdict.json says "draft": true and is never a result.
+verdict.json also carries "telemetry": what run() cost, measured here and never part of the verdict (Telemetry below)."""
 import hashlib, importlib.util, json, os, re, subprocess, sys, time, traceback
+try:
+    import resource
+except ImportError:   # not a Unix: CPU is then unavailable, not zero
+    resource = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERDICTS = ("holds", "fails", "invalid")
@@ -27,6 +32,54 @@ def load(name):
     return m, path
 
 
+class Telemetry:
+    """Wall time and CPU of run() alone, returned or raised (Q101: verdicts held only whole-second start and finish times).
+    A reading that could not be taken is null with its reason in "unavailable"; 0.0 is only ever a measured zero.
+    Children count once they have been waited for (getrusage RUSAGE_CHILDREN), so a child still running, or never waited for,
+    is missing from waited_children_*. Left out because these readings cannot support them: peak memory of the process tree
+    (ru_maxrss is one process's peak) and the share of work a GPU could batch. A run killed from outside (the job's time limit,
+    SIGKILL, os._exit) writes no telemetry: no evidence, not a measurement."""
+    CPU = (("self", "RUSAGE_SELF"), ("waited_children", "RUSAGE_CHILDREN"))
+
+    def __init__(self):
+        self.why = {}
+        self.cpu0 = self._cpu()
+        self.wall0 = self._read("wall_s", time.monotonic)   # innermost: the wall time leaves out the CPU readings
+
+    def _read(self, field, clock):
+        try:
+            return clock()
+        except Exception as e:   # telemetry must never change a verdict
+            self.why.setdefault(field, f"{type(e).__name__}: {e}"[:200])
+
+    def _cpu(self):
+        got = {}
+        for who, const in self.CPU:
+            u = self._read(who, lambda: resource.getrusage(getattr(resource, const))) if resource else None
+            for kind in ("user", "system"):
+                field = f"{who}_cpu_{kind}_s"
+                got[field] = getattr(u, f"ru_{kind[0]}time", None)
+                if got[field] is None:
+                    self.why.setdefault(field, self.why.get(who) or "no resource module on this platform")
+            self.why.pop(who, None)
+        return got
+
+    def stop(self, outcome):
+        now = {"wall_s": self._read("wall_s", time.monotonic)}
+        now.update(self._cpu())
+        spent = {}
+        for field, start in {"wall_s": self.wall0, **self.cpu0}.items():
+            spent[field] = None
+            if field in self.why:
+                continue
+            d = self._read(field, lambda: float(now[field] - start))   # run() shares this process and may have replaced a clock
+            if d is not None and 0 <= d < float("inf"):
+                spent[field] = round(d, 6)
+            else:
+                self.why.setdefault(field, f"reading not usable: difference {d}")
+        return {"version": 1, "scope": "run() only", "run": outcome, **spent, "unavailable": self.why}
+
+
 def main(name, out, draft=False):
     os.makedirs(out, exist_ok=True)
     m, path = load(name)
@@ -43,8 +96,14 @@ def main(name, out, draft=False):
             "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if draft:
         meta["draft"] = True
+    clock = Telemetry()
     try:
-        result = m.run()
+        try:
+            result = m.run()
+        except BaseException:
+            meta["telemetry"] = clock.stop("raised")
+            raise
+        meta["telemetry"] = clock.stop("returned")
         json.dumps(result)
     except (Exception, SystemExit):   # sys.exit() in run() left no verdict at all
         v = {"verdict": "invalid", "why": "run() failed: " + traceback.format_exc()[-1500:]}

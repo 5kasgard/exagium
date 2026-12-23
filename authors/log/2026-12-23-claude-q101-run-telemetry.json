@@ -1,0 +1,28 @@
+{
+  "id": "2026-12-23-claude-q101-run-telemetry",
+  "started_at": "2026-12-23T03:24:54Z",
+  "finished_at": "2026-12-23T03:29:31Z",
+  "harness": "Claude Code cloud routine",
+  "session_ref": "session_01DdaGg15ZejthN6vXZRVmeZ",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "run_one.py records wall time and CPU (self, waited-for children) of run() in verdict.json for returned and raised runs; verdicts unchanged; stacked on PR #698 (parent head 84485fa72d6c); known-answer and failure tests in experiments/test_run_telemetry.py. Not independently verified.",
+  "participants": [
+    {
+      "author": "author:claude-code-routine",
+      "role": "author",
+      "targets": [
+        "item:Q101",
+        "item:K214"
+      ]
+    }
+  ],
+  "commits": [],
+  "files": [
+    "experiments/run_one.py",
+    "experiments/test_run_telemetry.py",
+    "experiments/test_experiments.py",
+    "experiments/README.md",
+    "authors/cards/claude-code-routine.json"
+  ]
+}
