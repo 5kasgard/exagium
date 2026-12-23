@@ -46398,7 +46398,7 @@
    "id": "K217",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -46467,6 +46467,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-23T21:08:34Z",
+     "worker": "drain-script-run51438227721",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: experiment redo_arms: invalid: run() failed: Traceback (most recent call last):\n  File \"/home/runner/work/exagium/exagium/experiments/run_one.py\", line 47, in main\n    result = m.run()\n             ^^^^^^^\n  File \"/home/runner/work/exagium/exagium/experiments/redo_arms.py\", line 16, in run\n    recs = _records()\n           ^^^^^^^ (https:/",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -71179,7 +71187,7 @@
    "id": "R187",
    "title": "Under what conditions should experimental arms be re-run or reset in sequential online experiments?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K217",
    "generated_at": "2026-12-23T20:56:10Z",
@@ -71214,6 +71222,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T21:08:34Z",
+     "worker": "drain-script-run51438227721",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.472; controls 0.991/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -71221,7 +71237,7 @@
    "id": "R188",
    "title": "What established taxonomies classify the kinds of aims or objectives in empirical experiments?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K311",
    "generated_at": "2026-12-23T20:56:10Z",
@@ -71257,6 +71273,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-23T21:08:34Z",
+     "worker": "drain-script-run51438227721",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.288; controls 0.991/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
