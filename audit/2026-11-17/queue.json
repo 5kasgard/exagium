@@ -69110,7 +69110,7 @@
    "id": "K404",
    "title": "Pure choice of the coder model for arm two",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "S1-07",
    "generated_at": "2026-12-22T23:09:49Z",
@@ -69173,6 +69173,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-23T01:34:20Z",
+     "worker": "tier-claude-haiku-5-5-run51219472998",
+     "result": "owner-only: guard-merge: tier (claude-haiku-5-5): PR #721 not merged: files a person merges, or not the item's own: worker/test_worker.py, worker/tier.py; model: The diff adds only choose_coder and its three requested tests, matching the item's arm-two and arm-one behavior, with no network, secrets, deletion, subprocess, or eval; the only unverified assumption is that \"anthropic\"/MODEL is the existing Haiku entry, which the diff does not show.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
