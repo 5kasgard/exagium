@@ -46390,7 +46390,7 @@
    "id": "K217",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-10T20:16:37Z",
@@ -46443,6 +46443,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-23T20:56:48Z",
+     "worker": "experiment-dispatch-run51435780657",
+     "result": "experiment redo_arms started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
