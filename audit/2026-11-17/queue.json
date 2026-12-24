@@ -76104,7 +76104,7 @@
    "id": "K461",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -76209,16 +76209,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51594255422",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51594255422",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "router/test_router.py rc 1: test_zero_calls_is_kept_and_missing_calls_is_none: AttributeError: 'int' object has no attribute 'get'"
+     ],
+     "worker": "worker-51594255422",
+     "at": "2026-12-24T13:32:03Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "0e4861ac9d28e332",
-   "work_types_at": "2026-12-24T07:14:32Z",
-   "claimed_by": "worker-51594255422",
-   "claimed_at": "2026-12-24T13:25:40Z",
-   "lease_until": "2026-12-24T15:25:40Z"
+   "work_types_at": "2026-12-24T07:14:32Z"
   },
   {
    "id": "R198",
