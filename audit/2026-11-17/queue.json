@@ -75484,7 +75484,7 @@
    "id": "K456",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T06:36:10Z",
@@ -75586,6 +75586,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The helper keys on r.get(\"engine\") == \"anthropic\", but the existing code in digest.py groups Claude spend by PAID_POOLS, which suggests the ClaudeCost records may use a pool key, and the diff shows no evidence that engines.py or source_ledger.py was read to confirm the key and token field names, so the test fixture may just mirror the author's assumption."
+     ],
+     "at": "2026-12-24T07:58:14Z",
+     "worker": "tier-claude-haiku-5-5-run51540606387",
+     "result": "tier (claude-haiku-5-5): PR #777 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper keys on r.get(\"engine\") == \"anthropic\", but the existing code in digest.py groups Claude spend by PAID_POOLS, which suggests the ClaudeCost records may use a pool key, and the diff shows no evidence that engines.py or source_ledger.py was read to confirm the key and token field names, so the test fixture may just mirror the author's assumption.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
