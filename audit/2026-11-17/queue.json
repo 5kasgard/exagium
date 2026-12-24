@@ -78314,6 +78314,77 @@
    "claimed_by": "worker-51678360362",
    "claimed_at": "2026-12-24T22:29:07Z",
    "lease_until": "2026-12-25T00:29:07Z"
+  },
+  {
+   "id": "K473",
+   "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-24T22:32:19Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/source_ledger.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Before writing any code, read worker/source_ledger.py to find the exact keys it writes for each run record: the pool name, the cost field, and the accepted or landed flag. Use those names only, with no fallbacks. Add a pure function to worker/digest.py that takes the ledger records and returns {pool: cost per accepted item} (None where a pool has no accepted item), and make loop_metrics unchanged in its return type. Add a test in the existing Digest class in worker/test_worker.py with a fixture built from those same keys: two pools, one with two accepted records costing 1.0 and 3.0 (expect 2.0), one with no accepted record (expect None). Run python3 -m unittest worker/test_worker.py and report its result in the PR.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K474",
+   "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the Claude records are written",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-24T22:32:19Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/engines.py",
+     "worker/source_ledger.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Before writing any code, read the dict that anthropic_call in router/engines.py returns, and the way source_ledger.py writes a Claude record. Copy the pool or engine value and the token field names from those two places, and do not guess them. Add a pure function to worker/digest.py that sums input and output tokens over the Claude records and divides by the number of landed findings, returning None when there are none. Add a test to the Digest class in worker/test_worker.py with one Claude record of known token counts plus one free-pool record that must be ignored, using the exact key names from the two source files, and expect the exact quotient. Run python3 -m unittest worker/test_worker.py and quote its result in the PR.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
