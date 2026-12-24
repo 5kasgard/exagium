@@ -73336,7 +73336,7 @@
    "origin": "follow-up",
    "filed_at": "2026-12-24T00:37:01Z",
    "split_from": "Q96",
-   "status": "scheduled",
+   "status": "done",
    "blocked_by": [
     "K438"
    ],
@@ -73348,6 +73348,14 @@
      "outcome": "dispatch",
      "from": "open",
      "to": "scheduled"
+    },
+    {
+     "at": "2026-12-24T01:35:42Z",
+     "worker": "experiment-run51483600713",
+     "result": "experiment packaging_count: holds: mapping_guard: probe works and guard files need path edits (https://github.com/5kasgard/exagium/actions/runs/51483600713; router-runs experiments/packaging_count/51483600713)",
+     "outcome": "verdict",
+     "from": "scheduled",
+     "to": "done"
     }
    ],
    "title": "Run experiment packaging_count again: Q97's label came from a check that read nothing",
