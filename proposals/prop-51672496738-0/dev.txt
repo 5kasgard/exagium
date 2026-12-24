@@ -1,0 +1,12 @@
+FAILED: prop-51672496738-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 79, in <module>
+    main()
+  File "/w/train.py", line 59, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 42, in features
+    - (np.cumsum(Y, axis=1)[:, -1, None] - np.cumsum(Y, axis=1)[:, 8:57])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: operands could not be broadcast together with shapes (4000,49) (1,48) 
+
