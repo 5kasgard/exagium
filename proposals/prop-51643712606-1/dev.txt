@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51643712606-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'init_cos':
+/w/infer.c:45:31: error: 'M_PI' undeclared (first use in this function)
+   45 |             g_cos[k][n] = cos(M_PI / (double)D * ((double)n + 0.5) * (double)k) * sqrt(2.0 / (double)D);
+      |                               ^~~~
+/w/infer.c:45:31: note: each undeclared identifier is reported only once for each function it appears in
+
