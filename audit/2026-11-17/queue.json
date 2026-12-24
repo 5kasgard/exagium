@@ -73922,7 +73922,7 @@
    "id": "K444",
    "title": "P42 step 2: append the three fusion-class kinds to the aim kind list with evaluability flags",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -74035,6 +74035,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T05:07:25Z",
+     "worker": "drain-script-run51513766067",
+     "result": "closed by rule: failed sub-item of P42 (parent live); last: tier (claude-haiku-5-5): PR #769 not merged: model verdict: reject; model: The item requires each new entry to include the card_cost field added in the previous sub-item, but none of the three new entries has it, and the existing entries the test checks also lack it, so the fields are inconsistent with the spec.; parked for a smaller spli",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -74694,7 +74702,7 @@
    "id": "K452",
    "title": "Make design_variance.py importable: guard the script body and move row building into a function",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -74730,6 +74738,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T05:07:25Z",
+     "worker": "drain-script-run51513766067",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.163; controls 0.995/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
