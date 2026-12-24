@@ -74797,7 +74797,7 @@
    "id": "K451",
    "title": "K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-24T04:38:56Z",
@@ -74864,6 +74864,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T07:11:49Z",
+     "worker": "tier-claude-haiku-5-5-run51533299885",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #773 not merged: files a person merges, or not the item's own: worker/reader_bake.py, worker/test_worker.py; model: The one-line change adds a strict positive-score requirement to the qualification check, so a zero baseline no longer lets every reader qualify, and the added test drives the real baseline path without touching anything else. The diff does not show the fail-before-edit run, so that ordering is unverified.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
