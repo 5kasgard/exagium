@@ -930,5 +930,17 @@ class CodeReviewerChain(unittest.TestCase):
             self.assertIn(f, c[2:])
 
 
+class DesignVariance(unittest.TestCase):
+    """K460: design_variance.py imports without running its script body; row() builds one result's dict."""
+    def test_import_and_row(self):
+        import importlib
+        with mock.patch.object(sys, "argv", ["design_variance.py", "/nonexistent/runs"]):
+            dv = importlib.import_module("router.analysis.design_variance")
+        # tokens as a dict: the code reads tokens.get(...), so a bare int would fail in the existing token expression
+        r = dv.row({"task": "t", "arm": "a", "passed": True, "calls": 3, "tokens": {"total": 100}}, "b")
+        self.assertIsInstance(r, dict)
+        self.assertEqual(r["calls"], 3.0)
+
+
 if __name__ == "__main__":
     unittest.main()
