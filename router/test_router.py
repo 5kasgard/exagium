@@ -930,5 +930,26 @@ class CodeReviewerChain(unittest.TestCase):
             self.assertIn(f, c[2:])
 
 
+class DesignVarianceRow(unittest.TestCase):
+    def load(self):
+        import contextlib, io
+        analysis = os.path.join(os.path.dirname(os.path.abspath(__file__)), "analysis")
+        sys.path.insert(0, analysis)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sys, "argv", ["design_variance.py", tmp]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            import design_variance
+        return design_variance
+
+    def test_zero_calls_is_kept_as_zero(self):
+        dv = self.load()
+        r = dv.row({"task": "t", "arm": "a", "passed": True, "calls": 0, "tokens": 100}, "bench")
+        self.assertEqual(r["calls"], 0.0)
+
+    def test_no_calls_keys_gives_none(self):
+        dv = self.load()
+        r = dv.row({"task": "t", "arm": "a", "passed": True}, "bench")
+        self.assertIsNone(r["calls"])
+
+
 if __name__ == "__main__":
     unittest.main()

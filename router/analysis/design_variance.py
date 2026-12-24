@@ -10,6 +10,14 @@ not results). For each bench and measure it prints:
 import glob, json, math, os, sys, itertools, collections, statistics as st
 
 R = sys.argv[1]
+def row(d, bench):
+    t = d.get("tokens")
+    t = t if isinstance(t, dict) else {}
+    tok = t.get("total") or ((t.get("prompt_tokens") or 0) + (t.get("completion_tokens") or 0)) or None
+    found = next((d[k] for k in ("calls", "llm_calls", "actions") if d.get(k) is not None), None)
+    return {"bench": bench, "task": d["task"], "arm": d["arm"], "passed": float(bool(d.get("passed"))),
+            "log_tokens": math.log10(tok) if tok else None, "calls": None if found is None else float(found)}
+
 rows = []
 for p in glob.glob(os.path.join(R, "bench/bench[234]*/**/result.json"), recursive=True):
     d = json.load(open(p))
@@ -19,11 +27,7 @@ for p in glob.glob(os.path.join(R, "bench/bench[234]*/**/result.json"), recursiv
     if end in ("provider_error", "seal_failed", "skipped_budget", "control"):
         continue
     bench = p.split("/bench/")[1].split("/")[0].split("-")[0]
-    t = d.get("tokens") or {}
-    tok = t.get("total") or ((t.get("prompt_tokens") or 0) + (t.get("completion_tokens") or 0)) or None
-    calls = d.get("calls") or d.get("llm_calls") or d.get("actions")
-    rows.append({"bench": bench, "task": d["task"], "arm": d["arm"], "passed": float(bool(d.get("passed"))),
-                 "log_tokens": math.log10(tok) if tok else None, "calls": float(calls) if calls else None})
+    rows.append(row(d, bench))
 
 def shares(rs, m):
     rs = [r for r in rs if r[m] is not None]
