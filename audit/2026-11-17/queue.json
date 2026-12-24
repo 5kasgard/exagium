@@ -75461,6 +75461,72 @@
    },
    "work_types_key": "2dcfc9830eee9074",
    "work_types_at": "2026-12-24T06:36:22Z"
+  },
+  {
+   "id": "R196",
+   "title": "What field names and types do open-source Python ledgers use for per-item cost, accepted/landed status, and pool or stream keys in record dictionaries?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K455",
+   "generated_at": "2026-12-24T07:13:22Z",
+   "research": {
+    "question": "What field names and types do open-source Python ledgers use for per-item cost, accepted/landed status, and pool or stream keys in record dictionaries?",
+    "queries": [
+     "python ledger record cost field accepted flag pool key",
+     "github source_ledger.py cost accepted pool record",
+     "open source metrics digest cost per accepted item pool helper",
+     "Stack Exchange ledger record schema cost USD accepted pool",
+     "Hacker News Reddit ledger record field names cost accepted pool"
+    ]
+   },
+   "touches": [
+    "research/cards/R196.md"
+   ],
+   "refs": [
+    "queue K455",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K455. Why: This identifies the real ledger field names so digest.py can read them directly instead of guessing.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R197",
+   "title": "How do published LLM router ledgers store Claude input and output token fields and aggregate them into per-landed-finding token metrics?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K456",
+   "generated_at": "2026-12-24T07:13:22Z",
+   "research": {
+    "question": "How do published LLM router ledgers store Claude input and output token fields and aggregate them into per-landed-finding token metrics?",
+    "queries": [
+     "LLM router ledger Claude input output token fields per finding",
+     "github claude_cost ledger input output tokens router",
+     "site:news.ycombinator.com LLM token tracking per completed task ledger",
+     "site:stackoverflow.com aggregate LLM input output tokens per result",
+     "site:reddit.com Claude API token counting ledger pattern"
+    ]
+   },
+   "touches": [
+    "research/cards/R197.md"
+   ],
+   "refs": [
+    "queue K456",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K456. Why: It identifies the canonical pool/model key and input/output token fields used by engines.py and source_ledger.py so the new helper can key on exactly that shape.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [

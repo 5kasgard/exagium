@@ -312,6 +312,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K454 | None |  | minor | medium | fix | K110 step 2: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, find the existing exception handling in main() and the existing exit-code path for the other failure cases. Add an except subprocess.TimeoutExpired branch that reuses that existing message path (do not invent a new print format) and exits with the same code 3 that the existing timeout case uses. Import subprocess only if it is not already imported, and import sys only if it is not already imported and the existing code needs it. Change nothing else. Run python3 -m unittest transfer/test_fetch.py and the full worker suite python3 -m unittest worker/test_worker.py. The test added in step 1 must now pass, every other test must still pass, and the note must list the outputs of both runs. | queue K110; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R196 | B3 |  | minor | high | test | What field names and types do open-source Python ledgers use for per-item cost, accepted/landed status, and pool or stream keys in record dictionaries? | Worker job (research): literature card for K455. Why: This identifies the real ledger field names so digest.py can read them directly instead of guessing. | queue K455; queue P27 (generator) |
+| R197 | B3 |  | minor | high | test | How do published LLM router ledgers store Claude input and output token fields and aggregate them into per-landed-finding token metrics? | Worker job (research): literature card for K456. Why: It identifies the canonical pool/model key and input/output token fields used by engines.py and source_ledger.py so the new helper can key on exactly that shape. | queue K456; queue P27 (generator) |
+
 ## Parked (75)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
