@@ -39,6 +39,26 @@ class Contract(unittest.TestCase):
                         if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
                             self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
 
+    def test_aim_kinds_fifteen_and_first_twelve_unchanged(self):
+        kinds = aim_kinds.run()
+        self.assertEqual(len(kinds), 15)
+        self.assertEqual(kinds[:12], [
+            {"name": "Agda formalization", "source": "Agda stdlib / mathlib porting", "evaluable_by_verifier": True},
+            {"name": "Coq formalization", "source": "Coq mathcomp / MathComp-Analysis", "evaluable_by_verifier": True},
+            {"name": "Isabelle/HOL formalization", "source": "Isabelle AFP", "evaluable_by_verifier": True},
+            {"name": "HOL Light formalization", "source": "HOL Light library / Flyspeck", "evaluable_by_verifier": True},
+            {"name": "Mizar formalization", "source": "Mizar Mathematical Library", "evaluable_by_verifier": True},
+            {"name": "Rust verification (Prusti/Creusot)", "source": "Prusti/Creusot benchmarks", "evaluable_by_verifier": True},
+            {"name": "Dafny verification", "source": "Dafny benchmarks / IronFleet", "evaluable_by_verifier": True},
+            {"name": "F* verification", "source": "F* / KreMLin verified libs", "evaluable_by_verifier": True},
+            {"name": "TLA+ specification checking", "source": "TLA+ examples / Apalache", "evaluable_by_verifier": True},
+            {"name": "SMT-LIB benchmark solving", "source": "SMT-LIB repository (QF_*, BV)", "evaluable_by_verifier": True},
+            {"name": "CHC solving", "source": "CHC-COMP benchmarks", "evaluable_by_verifier": True},
+            {"name": "Termination proving (TermComp)", "source": "Termination Competition DB", "evaluable_by_verifier": True},
+        ])
+        self.assertEqual([k["name"] for k in kinds[12:]], [
+            "Closed-loop control", "Reduced-order PDE/ODE surrogates", "Noisy streaming prediction"])
+
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
         records = []
