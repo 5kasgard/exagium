@@ -74613,6 +74613,39 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K451",
+   "title": "K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K116",
+   "generated_at": "2026-12-24T04:38:56Z",
+   "code": {
+    "files": [
+     "worker/reader_bake.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/reader_bake.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Step 1: read worker/reader_bake.py around line 45 and find how the baseline is computed from the bundles inside main(out, bundles, readers). Step 2: in worker/test_worker.py, add a test that builds bundles the way main() reads them and drives the real baseline path so that the baseline comes out 0 for one reader. Do not patch or inject the baseline value directly. Use the bundle layout of the existing reader_bake test in worker/test_worker.py. Assert that a reader whose score does not exceed that zero baseline is absent from the qualified output. Step 3: run python3 -m unittest worker/test_worker.py before any edit and confirm the new test FAILS on the current code for this reason. If it passes already, stop and say in the note that the finding no longer holds, with no code change. Step 4: make the smallest change in worker/reader_bake.py at the qualification check (line 45) so that a zero baseline does not let every reader qualify, for example by requiring a positive baseline or a strict beat over it. Step 5: confirm the new test passes and every existing test in worker/test_worker.py still passes.",
+   "refs": [
+    "queue K116",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
