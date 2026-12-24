@@ -2261,11 +2261,12 @@ class TestPerfXcheck(unittest.TestCase):
     def test_rule_verdicts(self):
         import perf_xcheck as X
         self.assertEqual(X.META["experiment"], "perf_xcheck")
-        base = {"perf_ir": 1000, "perf_why": "", "cachegrind_ir": 1030, "cachegrind_why": None}
+        base = {"perf_ir": 1000, "perf_why": "", "qemu_ir": 1000, "qemu_why": "", "cachegrind_ir": 1030, "cachegrind_why": None}
         cases = [
             (base, "holds"),
             (dict(base, cachegrind_ir=1100), "fails"),
-            (dict(base, perf_ir=None, perf_why="not supported"), "fails"),
+            (dict(base, cachegrind_ir=1200), "fails"),
+            (dict(base, qemu_ir=None, qemu_why="no plugin"), "invalid"),
             (dict(base, cachegrind_ir=None, cachegrind_why="no count"), "invalid"),
         ]
         for res, verdict in cases:
