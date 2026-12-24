@@ -77915,7 +77915,7 @@
    "id": "R201",
    "title": "In published broker-based job queue designs, what is the worst-case number of extra hops per run introduced for keyed jobs, and is it bounded by three or fewer?",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K469",
    "generated_at": "2026-12-24T18:17:31Z",
@@ -77941,7 +77941,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T18:17:33Z",
+     "worker": "generator-run51641137458",
+     "result": "decision model p=0.645; controls 0.985/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
