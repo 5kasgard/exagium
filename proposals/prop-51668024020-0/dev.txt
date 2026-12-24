@@ -1,0 +1,14 @@
+FAILED: prop-51668024020-0 on anomaly: train.py exited 1:
+/w/train.py:46: SyntaxWarning: 'int' object is not subscriptable; perhaps you missed a comma?
+  S = np.abs(np.fft.rfft(vz, axis=1)) ** 2[:, :32]
+Traceback (most recent call last):
+  File "/w/train.py", line 88, in <module>
+    main()
+  File "/w/train.py", line 66, in main
+    Fm = feats(X)
+         ^^^^^^^^
+  File "/w/train.py", line 46, in feats
+    S = np.abs(np.fft.rfft(vz, axis=1)) ** 2[:, :32]
+                                           ~^^^^^^^^
+TypeError: 'int' object is not subscriptable
+
