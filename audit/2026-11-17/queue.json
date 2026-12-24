@@ -76356,7 +76356,7 @@
    "id": "K462",
    "title": "redo_arms.rule() returns holds, fails or invalid from recorded arm outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76395,13 +76395,24 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T08:41:51Z",
+     "worker": "worker-51547564385",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "6306733c2a39297c",
-   "work_types_at": "2026-12-24T08:02:26Z"
+   "work_types_at": "2026-12-24T08:02:26Z",
+   "claimed_by": "worker-51547564385",
+   "claimed_at": "2026-12-24T08:41:51Z",
+   "lease_until": "2026-12-24T10:41:51Z"
   },
   {
    "id": "K463",
