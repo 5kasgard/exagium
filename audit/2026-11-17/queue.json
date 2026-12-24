@@ -73293,18 +73293,18 @@
    "id": "R192",
    "title": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K407",
    "generated_at": "2026-12-24T01:11:03Z",
    "research": {
-    "question": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the same code without those facts?",
+    "question": "In controlled experiments, do code reviewers who see Stack Overflow or documentation excerpts alongside a diff detect more defects than reviewers who see the diff alone?",
     "queries": [
-     "code reviewer provided facts improves review quality",
-     "evidence augmented code review study",
-     "automated lookup context pull request reviewer",
-     "reviewer accuracy external information code review",
-     "show retrieved facts before code review approval"
+     "Stack Overflow links code review defect detection experiment",
+     "controlled experiment reviewers external documentation defects found",
+     "code review checklist support defect detection randomized trial",
+     "contextual information code review reviewer performance study",
+     "reviewer access to documentation code inspection effectiveness"
     ]
    },
    "touches": [
@@ -73354,13 +73354,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T01:23:51Z",
+     "worker": "tier-claude-haiku-5-5-run51481822166",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The four sources were related background on LLM-assisted and cognitive-support code review but none reported a controlled comparison of reviewers with versus without retrieved facts, so a narrower experimental question with targeted queries may find direct evidence.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.992
    },
    "work_types_key": "7568d01ba53107b4",
-   "work_types_at": "2026-12-24T01:12:11Z"
+   "work_types_at": "2026-12-24T01:12:11Z",
+   "research_history": [
+    {
+     "question": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the same code without those facts?",
+     "queries": [
+      "code reviewer provided facts improves review quality",
+      "evidence augmented code review study",
+      "automated lookup context pull request reviewer",
+      "reviewer accuracy external information code review",
+      "show retrieved facts before code review approval"
+     ]
+    }
+   ]
   },
   {
    "id": "K440",
