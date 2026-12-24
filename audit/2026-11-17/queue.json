@@ -77622,7 +77622,7 @@
    "id": "K470",
    "title": "Run experiment keyed_hops (P33)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77644,7 +77644,17 @@
    "blocked_by": [
     "K469"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T17:59:02Z",
+     "worker": "generator-run51638926743",
+     "result": "decision model p=0.647; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K471",
