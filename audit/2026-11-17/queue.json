@@ -73336,11 +73336,20 @@
    "origin": "follow-up",
    "filed_at": "2026-12-24T00:37:01Z",
    "split_from": "Q96",
-   "status": "open",
+   "status": "scheduled",
    "blocked_by": [
     "K438"
    ],
-   "runs": [],
+   "runs": [
+    {
+     "at": "2026-12-24T01:34:24Z",
+     "worker": "experiment-dispatch-run51482091534",
+     "result": "experiment packaging_count started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
+    }
+   ],
    "title": "Run experiment packaging_count again: Q97's label came from a check that read nothing",
    "kind": "test",
    "experiment": {
