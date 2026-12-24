@@ -73780,7 +73780,7 @@
    "id": "K443",
    "title": "P42 step 2 fix: give each aim kind the card_cost field that aim_scores.py reads",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73865,16 +73865,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/765",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51490193297",
+     "edits": 4,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51490193297",
+     "at": "2026-12-24T02:27:45Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "57803764fd825126",
-   "work_types_at": "2026-12-24T01:12:11Z",
-   "claimed_by": "worker-51490193297",
-   "claimed_at": "2026-12-24T02:22:39Z",
-   "lease_until": "2026-12-24T04:22:39Z"
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K444",
