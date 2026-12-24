@@ -156,7 +156,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K191 | B3 | K407 | - | worker/code_job.py |
 | Q99 | - | K407 | - | worker/code_job.py |
 | Q101 | - | K451 | None | worker/test_worker.py |
+| Q101 | - | K455 | B3 | worker/test_worker.py |
 | K382 | B3 | K454 | None | transfer/test_fetch.py |
+| K451 | None | K455 | B3 | worker/test_worker.py |
 
 ## Batches (related items done together)
 
@@ -173,9 +175,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K455 | B3 |  | minor | high | fix | Add a pure cost-per-accepted-item helper per pool to digest.py, with field names checked against the ledger | Read the record fields that source_ledger.py actually writes (cost field name, accepted/landed flag, pool key) and use only those names; do not guess them. Add a function in digest.py, e.g. cost_per_accepted(records, since) -> {pool: (accepted_count, total_usd, usd_per_accepted or None)}, that sums cost per pool and divides by accepted items, returning None when accepted is 0. Add a DigestCostPerAccepted test class in worker/test_worker.py using a fixture record written in exactly the shape source_ledger.py writes, asserting a pool with 2 accepted and $1.00 total gives 0.50, and a pool with 0 accepted gives None. Do not change loop_metrics output in this step. | queue P9; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -309,11 +313,10 @@ No open item has a job a worker can claim.
 | K454 | None |  | minor | medium | fix | K110 step 2: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, find the existing exception handling in main() and the existing exit-code path for the other failure cases. Add an except subprocess.TimeoutExpired branch that reuses that existing message path (do not invent a new print format) and exits with the same code 3 that the existing timeout case uses. Import subprocess only if it is not already imported, and import sys only if it is not already imported and the existing code needs it. Change nothing else. Run python3 -m unittest transfer/test_fetch.py and the full worker suite python3 -m unittest worker/test_worker.py. The test added in step 1 must now pass, every other test must still pass, and the note must list the outputs of both runs. | queue K110; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K455 | B3 |  | minor | high | fix | Add a pure cost-per-accepted-item helper per pool to digest.py, with field names checked against the ledger | Read the record fields that source_ledger.py actually writes (cost field name, accepted/landed flag, pool key) and use only those names; do not guess them. Add a function in digest.py, e.g. cost_per_accepted(records, since) -> {pool: (accepted_count, total_usd, usd_per_accepted or None)}, that sums cost per pool and divides by accepted items, returning None when accepted is 0. Add a DigestCostPerAccepted test class in worker/test_worker.py using a fixture record written in exactly the shape source_ledger.py writes, asserting a pool with 2 accepted and $1.00 total gives 0.50, and a pool with 0 accepted gives None. Do not change loop_metrics output in this step. | queue P9; worker/split.py |
 | K456 | B3 |  | minor | high | fix | Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are | Read how claude_cost and the ledger store Claude calls (the pool or model key and the input/output token fields) in router/engines.py and worker/source_ledger.py, and key on exactly that. Add a function in digest.py, e.g. claude_tokens_per_landed(records, landed_ids) -> (total_tokens, landed_count, tokens_per_landed or None), that sums input plus output tokens of Claude records and divides by landed findings, returning None when there are none. Add a DigestClaudeTokens test class in worker/test_worker.py with a fixture record in the shape engines.py writes, asserting 1000 tokens over 2 landed gives 500 and 0 landed gives None. Do not change loop_metrics output in this step. | queue P9; worker/split.py |
 
 ## Parked (73)
