@@ -77080,7 +77080,7 @@
    "id": "K465",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -77230,6 +77230,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The helper filters on engine == \"anthropic\" and reads usage.prompt_tokens/completion_tokens without evidence that router/engines.py or worker/source_ledger.py were read to confirm that key and record shape, as the NEXT STEP required, and no unittest run result is reported."
+     ],
+     "at": "2026-12-24T15:31:54Z",
+     "worker": "tier-claude-haiku-5-5-run51615307905",
+     "result": "tier (claude-haiku-5-5): PR #781 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper filters on engine == \"anthropic\" and reads usage.prompt_tokens/completion_tokens without evidence that router/engines.py or worker/source_ledger.py were read to confirm that key and record shape, as the NEXT STEP required, and no unittest run result is reported.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
