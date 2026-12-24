@@ -2274,5 +2274,18 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class TestAimScoresCardCost(unittest.TestCase):
+    def test_every_kind_has_card_cost_field_and_rule_speaks(self):
+        import aim_scores as A
+        self.assertIsInstance(A.PLAN, str)
+        got = A.run()
+        self.assertEqual(set(got), {k["name"] for k in aim_kinds.run()})
+        for name, v in got.items():
+            self.assertIn("card_cost", v, name)
+        fixture = A.run(card_costs={k["name"]: 10 for k in aim_kinds.run()})
+        self.assertEqual(len(fixture), 12)
+        self.assertNotEqual(A.rule(fixture)["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
