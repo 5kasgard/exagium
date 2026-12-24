@@ -73906,7 +73906,7 @@
    "id": "K444",
    "title": "P42 step 2: append the three fusion-class kinds to the aim kind list with evaluability flags",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73971,6 +73971,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test only checks that the first 12 names match, but the item requires asserting that those 12 entries match their previous values in full, so the test is weaker than specified."
+     ],
+     "at": "2026-12-24T02:57:25Z",
+     "worker": "tier-claude-haiku-5-5-run51495830170",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #766 not merged: model verdict: reject; model: The test only checks that the first 12 names match, but the item requires asserting that those 12 entries match their previous values in full, so the test is weaker than specified.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
