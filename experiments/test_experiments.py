@@ -2232,6 +2232,21 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertTrue(r["perf_why"].strip())
         self.assertEqual(set(r), {"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"})
 
+    def test_rule_verdicts(self):
+        import perf_xcheck as X
+        self.assertEqual(X.META["experiment"], "perf_xcheck")
+        base = {"perf_ir": 1000, "perf_why": "", "cachegrind_ir": 1030, "cachegrind_why": None}
+        cases = [
+            (base, "holds"),
+            (dict(base, cachegrind_ir=1100), "fails"),
+            (dict(base, perf_ir=None, perf_why="not supported"), "fails"),
+            (dict(base, cachegrind_ir=None, cachegrind_why="no count"), "invalid"),
+        ]
+        for res, verdict in cases:
+            got = X.rule(res)
+            self.assertEqual(got["verdict"], verdict, res)
+            self.assertTrue(got["why"].strip(), res)
+
 
 if __name__ == "__main__":
     unittest.main()
