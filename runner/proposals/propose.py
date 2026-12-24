@@ -4,11 +4,11 @@ python3 -I runner/proposals/propose.py OUT_DIR N START [--dry] [--arm baseline|p
 call through repair.run_arm when extract refuses the reply; baseline (default) is one call, as before. Both write <k>/calls, <k>/arm.
 Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
 runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
-per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md), unless MODEL gives no
-answer: then SECOND is asked. <k>/model names the one that wrote the reply.
+per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md), unless a model gives no
+answer: then the other of MODEL and SECOND is asked. <k>/model names the one asked last, so the one that wrote the reply.
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
-import glob, json, os, sys, tempfile
+import glob, json, os, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -264,7 +264,7 @@ def main(argv=None):
         bad = [t for t in chosen if t not in arms.tasks()]
         if bad or len(chosen) != n:
             sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
-    model = MODEL
+    began, order = time.monotonic(), [MODEL, SECOND]   # the model that answered last is asked first
     for k in range(n):
         task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
         d = os.path.join(out, str(k))
@@ -277,20 +277,21 @@ def main(argv=None):
         last = {}
 
         def call(text):
-            nonlocal model
             if dry:
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
-            while True:
+            for model in list(order):
                 r = engines.compat_call(ENGINE, model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
                                         **(SECOND_ARGS if model == SECOND else {}))
                 with open(os.path.join(out, "calls.jsonl"), "a") as f:
                     f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
-                if r.get("status") == 200 or model == SECOND:   # a 200 without text is the model's own failure (judge.no_reply)
+                if r.get("status") == 200:   # a 200 without text is the model's own failure (judge.no_reply)
+                    order.sort(key=lambda m: m != model)
                     break
-                # for the rest of the batch: a second wait of TIMEOUT for each proposal would outlast the job (45 min)
-                print(f"{model}: no answer (status {r.get('status')}); asking {SECOND} for the rest of this batch")
-                model = SECOND
+                print(f"proposal {k}: no answer from {model} (status {r.get('status')})")
+                # one TIMEOUT for each proposal and one to spare: with two for each, the batch could outlast its job (45 min)
+                if time.monotonic() - began + engines.TIMEOUT * (n - k) > engines.TIMEOUT * (n + 1):
+                    break
             last.clear(); last.update(r)
             return r.get("text") or ""
 

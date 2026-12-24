@@ -329,48 +329,55 @@ class TestRepair(unittest.TestCase):
 
 class SecondModel(unittest.TestCase):
     """2026-12-24: the proposer's one model was gone from its one host, and every batch ended without an answer."""
-    GONE = {"ok": False, "status": 404, "text": None, "error": "Function not found", "finish": None}
-    YES = {"ok": True, "status": 200, "text": "an answer", "finish": "stop"}
 
-    def batch(self, first, second, n=3):
-        """(models asked in order, their extra arguments, the model file and the reply of each proposal, the call log)."""
-        import propose
-        asked = []
+    def batch(self, script, seconds=1, n=3):
+        """One batch in which each call gets the next status of its model's script (the last one repeats) after that many seconds.
+        Returns the calls as (model's initial, extra arguments), and what each proposal kept: (model's initial, reply)."""
+        from unittest import mock
+        import propose as P
+        name, asked, clock = {P.MODEL: "N", P.SECOND: "G"}, [], [0]
 
         def fake(engine, model, text, max_tokens=0, stream=False, **more):
-            asked.append((model, more))
-            r = first if model == propose.MODEL else second
-            return dict(r, engine=engine, model=model)
-        old = propose.engines.compat_call
-        propose.engines.compat_call = fake
-        try:
-            with tempfile.TemporaryDirectory() as out:
-                propose.main([out, str(n), "0"])
-                read = lambda k, f: open(os.path.join(out, str(k), f)).read()
-                log = [json.loads(l)["model"] for l in open(os.path.join(out, "calls.jsonl"))]
-                return [m for m, _ in asked], [a for _, a in asked], [read(k, "model") for k in range(n)], [read(k, "reply.md") for k in range(n)], log
-        finally:
-            propose.engines.compat_call = old
+            left = script[name[model]]
+            status = left.pop(0) if len(left) > 1 else left[0]
+            asked.append((name[model], more)); clock[0] += seconds
+            text = {200: "by " + name[model]}.get(status)
+            return {"engine": engine, "model": model, "status": abs(status), "ok": text is not None, "text": text, "error": "x", "finish": "stop"}
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), mock.patch.object(P.time, "monotonic", lambda: clock[0]):
+            P.main([out, str(n), "0"])
+            read = lambda k, f: open(os.path.join(out, str(k), f)).read()
+            self.assertEqual([name[json.loads(l)["model"]] for l in open(os.path.join(out, "calls.jsonl"))], [m for m, _ in asked])   # each call is in the ledger's log
+            self.asked = asked
+            return "".join(m for m, _ in asked), [(name[read(k, "model")], read(k, "reply.md")) for k in range(n)]
 
-    def test_no_answer_sends_the_rest_of_the_batch_to_the_second_model(self):
-        import propose as P
+    def test_when_the_first_model_is_gone_the_second_writes_the_batch(self):
         for status in (404, 400, 0, 503):
-            asked, args, wrote, replies, log = self.batch(dict(self.GONE, status=status), self.YES)
-            self.assertEqual(asked, [P.MODEL] + [P.SECOND] * 3)   # the first model is waited for once, not once for each proposal
-            self.assertEqual(args, [{}] + [{"effort": "low"}] * 3)
-            self.assertEqual((wrote, replies, log), ([P.SECOND] * 3, ["an answer"] * 3, asked))   # every call is in the ledger's log
+            calls, kept = self.batch({"N": [status], "G": [200]})
+            self.assertEqual((calls, kept), ("NGGG", [("G", "by G")] * 3))   # the first is not asked again once the second has answered
+        self.assertEqual([more for _, more in self.asked], [{}] + [{"effort": "low"}] * 3)
 
     def test_an_answer_keeps_the_first_model(self):
-        import propose as P
-        for r in (self.YES, dict(self.YES, ok=False, text=None, finish="length")):   # a 200 without text is the model's own failure
-            asked, _, wrote, _, _ = self.batch(r, self.YES)
-            self.assertEqual((asked, wrote), ([P.MODEL] * 3, [P.MODEL] * 3))
+        self.assertEqual(self.batch({"N": [200], "G": [200]}), ("NNN", [("N", "by N")] * 3))
+        calls, kept = self.batch({"N": [-200], "G": [200]})   # a 200 without text is the model's own failure, not an outage
+        self.assertEqual((calls, [m for m, _ in kept]), ("NNN", ["N"] * 3))
+
+    def test_one_bad_moment_of_the_first_does_not_tie_the_batch_to_a_dead_second(self):
+        calls, kept = self.batch({"N": [502, 200], "G": [400]})   # separate review of 7b8a3c059: all three were lost
+        self.assertEqual((calls, [m for m, _ in kept]), ("NGNN", ["G", "N", "N"]))
+        self.assertTrue(judge.no_reply(kept[0][1]).startswith("no model reply: status 400"))
 
     def test_when_neither_answers_it_is_still_an_outage(self):
+        calls, kept = self.batch({"N": [404], "G": [503]})
+        self.assertEqual(calls, "NGNGNG")
+        self.assertTrue(all((judge.no_reply(r) or "").startswith("no model reply: status 503") for _, r in kept), kept)
+
+    def test_a_batch_waits_for_one_time_limit_more_than_it_has_proposals(self):
         import propose as P
-        asked, _, _, replies, _ = self.batch(self.GONE, dict(self.GONE, status=503))
-        self.assertEqual(asked, [P.MODEL] + [P.SECOND] * 3)
-        self.assertTrue(all((judge.no_reply(r) or "").startswith("no model reply: status 503") for r in replies), replies)
+        for script, calls in (({"N": [0], "G": [0]}, "NGNN"), ({"N": [0], "G": [200]}, "NGGG"), ({"N": [200, 0], "G": [200]}, "NNGG"), ({"N": [200, 200, 0], "G": [0]}, "NNNG")):
+            got, _ = self.batch(script, seconds=600)   # main sets engines.TIMEOUT to 600; propose.yml gives the job 45 minutes
+            self.assertEqual(got, calls)
+            self.assertLessEqual(len(got) * 600, 40 * 60)
+        self.assertEqual(P.engines.TIMEOUT, 600)
 
     def test_the_result_names_the_model(self):
         with tempfile.TemporaryDirectory() as d:
