@@ -75941,7 +75941,7 @@
    "id": "K460",
    "title": "Make design_variance.py importable: guard the script body and move row building into a function",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -76084,6 +76084,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T08:39:15Z",
+     "worker": "tier-claude-haiku-5-5-run51547351825",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #778 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model: The diff moves the row construction into row(d, bench) with identical expressions, wraps the sys.argv read and bench loop in main() under a __name__ guard, and adds a test for the import and row() as specified, with no new network, secrets, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
