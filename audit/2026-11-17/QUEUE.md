@@ -162,6 +162,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K191 | B3 | K407 | - | worker/code_job.py |
 | Q99 | - | K407 | - | worker/code_job.py |
 | Q101 | - | K468 | B3 | worker/test_worker.py |
+| Q101 | - | K473 | B3 | worker/test_worker.py |
 | P45 | B3 | K471 | None | experiments/test_experiments.py |
 | P45 | B3 | K472 | None | experiments/test_experiments.py |
 | K383 | B3 | K471 | None | experiments/test_experiments.py |
@@ -185,10 +186,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K473 | B3 |  | minor | high | fix | Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records | Before writing any code, read worker/source_ledger.py to find the exact keys it writes for each run record: the pool name, the cost field, and the accepted or landed flag. Use those names only, with no fallbacks. Add a pure function to worker/digest.py that takes the ledger records and returns {pool: cost per accepted item} (None where a pool has no accepted item), and make loop_metrics unchanged in its return type. Add a test in the existing Digest class in worker/test_worker.py with a fixture built from those same keys: two pools, one with two accepted records costing 1.0 and 3.0 (expect 2.0), one with no accepted record (expect None). Run python3 -m unittest worker/test_worker.py and report its result in the PR. | queue P9; worker/split.py |
 | R201 | B3 |  | minor | high | test | In published broker-based job queue designs, what is the worst-case number of extra hops per run introduced for keyed jobs, and is it bounded by three or fewer? | Worker job (research): literature card for K469. Why: It establishes whether published broker designs support the at-most-three extra hops per run threshold used in the K469 rule verdict. | queue K469; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
@@ -322,11 +324,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K473 | B3 |  | minor | high | fix | Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records | Before writing any code, read worker/source_ledger.py to find the exact keys it writes for each run record: the pool name, the cost field, and the accepted or landed flag. Use those names only, with no fallbacks. Add a pure function to worker/digest.py that takes the ledger records and returns {pool: cost per accepted item} (None where a pool has no accepted item), and make loop_metrics unchanged in its return type. Add a test in the existing Digest class in worker/test_worker.py with a fixture built from those same keys: two pools, one with two accepted records costing 1.0 and 3.0 (expect 2.0), one with no accepted record (expect None). Run python3 -m unittest worker/test_worker.py and report its result in the PR. | queue P9; worker/split.py |
 | K474 | B3 |  | minor | high | fix | Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the Claude records are written | Before writing any code, read the dict that anthropic_call in router/engines.py returns, and the way source_ledger.py writes a Claude record. Copy the pool or engine value and the token field names from those two places, and do not guess them. Add a pure function to worker/digest.py that sums input and output tokens over the Claude records and divides by the number of landed findings, returning None when there are none. Add a test to the Digest class in worker/test_worker.py with one Claude record of known token counts plus one free-pool record that must be ignored, using the exact key names from the two source files, and expect the exact quotient. Run python3 -m unittest worker/test_worker.py and quote its result in the PR. | queue P9; worker/split.py |
 
 ## Parked (74)
