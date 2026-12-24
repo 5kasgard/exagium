@@ -76282,7 +76282,7 @@
    "id": "K464",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger records are",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76312,7 +76312,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T08:02:12Z",
+     "worker": "generator-run51539724198",
+     "result": "decision model p=0.993; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K465",
