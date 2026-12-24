@@ -78333,7 +78333,7 @@
    "id": "K473",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T22:32:19Z",
@@ -78371,6 +78371,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T22:34:30Z",
+     "worker": "worker-51679123623",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -78378,7 +78386,10 @@
     "analysis": 0.286
    },
    "work_types_key": "1b27bea8695af17d",
-   "work_types_at": "2026-12-24T22:32:34Z"
+   "work_types_at": "2026-12-24T22:32:34Z",
+   "claimed_by": "worker-51679123623",
+   "claimed_at": "2026-12-24T22:34:30Z",
+   "lease_until": "2026-12-25T00:34:30Z"
   },
   {
    "id": "K474",
