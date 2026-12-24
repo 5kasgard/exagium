@@ -73380,7 +73380,7 @@
    "id": "K442",
    "title": "Run experiment q54_cp (Q54)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73402,7 +73402,17 @@
    "blocked_by": [
     "K441"
    ],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-24T01:12:00Z",
+     "worker": "generator-run51479556030",
+     "result": "decision model p=0.548; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K443",
