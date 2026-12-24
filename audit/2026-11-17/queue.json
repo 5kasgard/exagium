@@ -77157,6 +77157,38 @@
    },
    "work_types_key": "f2b94a0f77f3c94f",
    "work_types_at": "2026-12-24T08:02:26Z"
+  },
+  {
+   "id": "R200",
+   "title": "How do published open-source implementations structure and key Anthropic Claude cost records so that input and output token counts can be aggregated per provide",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K465",
+   "generated_at": "2026-12-24T14:38:30Z",
+   "research": {
+    "question": "How do published open-source implementations structure and key Anthropic Claude cost records so that input and output token counts can be aggregated per provider?",
+    "queries": [
+     "open source LLM cost tracking Claude input output tokens record schema",
+     "Anthropic Claude cost record key structure GitHub Python",
+     "LLM cost aggregation provider token usage pattern Stack Exchange",
+     "tokens per finding cost attribution LLM digest helper"
+    ]
+   },
+   "touches": [
+    "research/cards/R200.md"
+   ],
+   "refs": [
+    "queue K465",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K465. Why: Published schema conventions for Claude cost records will determine the correct key and token fields to use in the new pure helper before any code is written.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [

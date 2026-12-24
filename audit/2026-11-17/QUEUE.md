@@ -316,6 +316,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K460 | B3 |  | minor | medium | fix | Make design_variance.py importable: guard the script body and move row building into a function | In router/analysis/design_variance.py, move the per-result row construction (the lines that read d['task'], d['arm'], tok, calls and append to rows) into a module-level function row(d, bench) that returns the same dict, unchanged in behaviour. Wrap the existing module-level script code (the sys.argv[1] read and the bench-file glob) in def main() called under if __name__ == '__main__':. Add a test class in router/test_router.py that sets sys.argv to a nonexistent path, imports router.analysis.design_variance, and asserts the import succeeds and row({'task': 't', 'arm': 'a', 'passed': True, 'calls': 3, 'tokens': 100}, 'b') returns a dict with calls == 3.0. Only the structure changes; the calls expression is not touched in this step. | queue G9; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R200 | B3 |  | minor | high | test | How do published open-source implementations structure and key Anthropic Claude cost records so that input and output token counts can be aggregated per provide | Worker job (research): literature card for K465. Why: Published schema conventions for Claude cost records will determine the correct key and token fields to use in the new pure helper before any code is written. | queue K465; queue P27 (generator) |
+
 ## Parked (73)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
