@@ -72553,7 +72553,7 @@
    "id": "K434",
    "title": "Q72: perf_xcheck rule() gives a verdict on the cross-check, with the band stated in PLAN",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72633,16 +72633,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/754",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51471535078",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51471535078",
+     "at": "2026-12-24T00:25:19Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.98
    },
    "work_types_key": "3b305b5fb5fbf300",
-   "work_types_at": "2026-12-23T22:31:22Z",
-   "claimed_by": "worker-51471535078",
-   "claimed_at": "2026-12-24T00:18:13Z",
-   "lease_until": "2026-12-24T02:18:13Z"
+   "work_types_at": "2026-12-23T22:31:22Z"
   },
   {
    "id": "K435",
