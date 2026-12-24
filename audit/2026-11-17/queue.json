@@ -76435,7 +76435,7 @@
    "id": "R199",
    "title": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K461",
    "generated_at": "2026-12-24T08:01:17Z",
@@ -76577,6 +76577,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T15:31:45Z",
+     "worker": "tier-claude-haiku-5-5-run51615307905",
+     "result": "tier: not answered, and not a null result: no source was read, also after a narrower question; last: relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests",
+     "outcome": "park",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
