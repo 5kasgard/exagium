@@ -74320,7 +74320,7 @@
    "id": "K447",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes, with no dynamic selection and no model calls",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74356,7 +74356,17 @@
     "analysis": 0.255
    },
    "work_types_key": "09c2138ec4a57c24",
-   "work_types_at": "2026-12-24T02:58:39Z"
+   "work_types_at": "2026-12-24T02:58:39Z",
+   "runs": [
+    {
+     "at": "2026-12-24T03:19:28Z",
+     "worker": "generator-run51498412865",
+     "result": "decision model p=0.876; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K448",
