@@ -67330,7 +67330,7 @@
    "id": "K382",
    "title": "Q54 step b: train_cp (greedy per-class Horn clauses over lgn_bits), after its own known-answer fixture",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67433,6 +67433,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item is blocked until K381 lands and an independently written known-answer fixture for train_cp is merged first, and the diff adds no such fixture, only a self-written test. The implementation also departs from the stated contract: it adds single-bit rules without per-class greedy Horn clauses or derived atoms."
+     ],
+     "at": "2026-12-24T00:01:39Z",
+     "worker": "tier-claude-haiku-5-5-run51468783446",
+     "result": "tier (claude-haiku-5-5): PR #748 not merged: files a person merges, or not the item's own: transfer/families.py, transfer/test_fetch.py; model verdict: reject; model: The item is blocked until K381 lands and an independently written known-answer fixture for train_cp is merged first, and the diff adds no such fixture, only a self-written test. The implementation also departs from the stated contract: it adds single-bit rules without per-class greedy Horn clauses or derived atoms.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
