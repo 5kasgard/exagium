@@ -5,8 +5,9 @@ Written 2026-12-24 by Claude Opus 5.6. The commit time is the registration time.
 ## Why
 `runner/proposals/propose.py` has one model, Nemotron 3 Ultra on NVIDIA NIM. It has answered HTTP 404 since 2026-12-23
 22:09:48Z. OpenRouter's own account gets the same 404 for the same function (router run 51475813495), so the key is not the
-cause. An earlier outage (400 "DEGRADED") ran from 12-19 15:55Z to 12-22 22:35Z. From 12-16 00Z to 12-24 01Z the proposer had
-an answer in 82 of 193 hours (worker-runs `ledger/calls.jsonl`).
+cause. An earlier outage (400 "DEGRADED") ran from 12-19 16:09Z to 12-21 08:08Z at least, 2,037 calls; the loop then stood still
+until 12-22 22:35Z. From 12-16 00Z to 12-24 01Z the proposer had an answer in 82 of 193 hours; 19 of the others were its own
+`SWITCH` stop of 12-16 (worker-runs `ledger/calls.jsonl`).
 
 ## Question
 Which free model writes valid programs from the proposer's own prompts often enough to stand in?
