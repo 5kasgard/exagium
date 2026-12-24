@@ -7,7 +7,7 @@
   "anomaly"
  ],
  "window": 864,
- "seed": "propose-51633637147",
+ "seed": "propose-51637253322",
  "arms": {
   "adult": {
    "proposals": 1675,
@@ -18,7 +18,7 @@
    "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard"
   },
   "anomaly": {
-   "proposals": 787,
+   "proposals": 788,
    "hits": 15,
    "hits_last_window": 15,
    "last_hit": 766,
@@ -42,7 +42,7 @@
    "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
   }
  },
- "no_reply": 2785,
+ "no_reply": 2786,
  "wait_minutes": 0,
  "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"
 }
