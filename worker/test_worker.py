@@ -3985,6 +3985,22 @@ class ChooseCoder(unittest.TestCase):
             self.assertEqual(TierModule.choose_coder("K1", self.CANDS), ("anthropic", TierModule.MODEL))
 
 
+class ClaudeTokensPerLanded(unittest.TestCase):
+    """ITEM K465: pure Claude-tokens-per-landed-finding helper in digest.py."""
+
+    def test_sums_two_claude_records_and_ignores_non_claude(self):
+        recs = [
+            {"engine": "anthropic", "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}},
+            {"engine": "anthropic", "usage": {"prompt_tokens": 50, "completion_tokens": 30, "total_tokens": 80}},
+            {"engine": "nvidia", "usage": {"prompt_tokens": 999, "completion_tokens": 999, "total_tokens": 1998}},
+        ]
+        self.assertEqual(digest.claude_tokens_per_landed(recs, 2), (200, 100.0))
+
+    def test_zero_landed_returns_none(self):
+        recs = [{"engine": "anthropic", "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}]
+        self.assertEqual(digest.claude_tokens_per_landed(recs, 0), (15, None))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

@@ -265,6 +265,19 @@ def loop_metrics(q, since, ledgers):
             f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
+def claude_tokens_per_landed(records, landed_count):
+    """Claude API tokens (input plus output) over the records of engine "anthropic", the pool key anthropic_call writes
+    (router/engines.py), and that total per landed item. Returns (total, per_landed), with per_landed None when nothing
+    landed. Pure: loop_metrics is not changed."""
+    total = 0
+    for r in records:
+        if r.get("engine") != "anthropic":
+            continue
+        u = r.get("usage") or {}
+        total += int(u.get("prompt_tokens") or 0) + int(u.get("completion_tokens") or 0)
+    return total, (total / landed_count if landed_count else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
