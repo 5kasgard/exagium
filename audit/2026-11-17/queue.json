@@ -73385,7 +73385,7 @@
    "id": "K441",
    "title": "Q54 step c retry: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73426,6 +73426,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T01:18:33Z",
+     "worker": "worker-51480591095",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -73433,7 +73441,10 @@
     "experiment": 0.699
    },
    "work_types_key": "5c484cb48db8ac87",
-   "work_types_at": "2026-12-24T01:12:11Z"
+   "work_types_at": "2026-12-24T01:12:11Z",
+   "claimed_by": "worker-51480591095",
+   "claimed_at": "2026-12-24T01:18:33Z",
+   "lease_until": "2026-12-24T03:18:33Z"
   },
   {
    "id": "K442",
