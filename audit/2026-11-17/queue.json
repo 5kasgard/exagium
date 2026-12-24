@@ -74377,7 +74377,7 @@
    "id": "K447",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes, with no dynamic selection and no model calls",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74487,11 +74487,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51516234496",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51516234496",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "dry run of experiments/redo_arms.py: gives no verdict, and its run would start as soon as this lands: only 0 items selected (need 20) rc 1"
+     ],
+     "worker": "worker-51516234496",
+     "at": "2026-12-24T05:31:53Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-51516234496",
-   "claimed_at": "2026-12-24T05:20:37Z",
-   "lease_until": "2026-12-24T07:20:37Z"
+   ]
   },
   {
    "id": "K448",
