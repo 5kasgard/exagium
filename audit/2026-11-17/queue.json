@@ -73501,7 +73501,7 @@
    "id": "K445",
    "title": "Q72: perf_xcheck run() adds a QEMU TCG instruction count as a second independent count",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73528,7 +73528,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T01:11:55Z",
+     "worker": "generator-run51479556030",
+     "result": "decision model p=0.965; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K446",
