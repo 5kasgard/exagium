@@ -73602,7 +73602,7 @@
    "id": "K441",
    "title": "Q54 step c retry: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73691,6 +73691,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T02:07:20Z",
+     "worker": "chat-claude-opus-5-6-2026-12-24",
+     "result": "duplicate of K383: the splitter cut it at 01:11Z, before K382 and K383 were reopened at 01:15Z. It asked for a learner that is not on main. The test is PR #762 and one run of transfer.yml; its verdict closes K383",
+     "outcome": "decide_done",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
