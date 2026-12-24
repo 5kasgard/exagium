@@ -76224,7 +76224,7 @@
    "id": "R198",
    "title": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '_",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K460",
    "generated_at": "2026-12-24T08:01:17Z",
@@ -76316,6 +76316,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T13:28:02Z",
+     "worker": "worker-51594647575",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -76334,7 +76342,10 @@
       "Python script side effects on import testing best practices"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51594647575",
+   "claimed_at": "2026-12-24T13:28:02Z",
+   "lease_until": "2026-12-24T15:28:02Z"
   },
   {
    "id": "R199",
