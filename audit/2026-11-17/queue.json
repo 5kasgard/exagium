@@ -72625,7 +72625,7 @@
    "id": "R190",
    "title": "What published decision rules compare two experimental arms using pass/fail outcomes under unequal retry budgets and cost constraints, and how are superiority m",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K429",
    "generated_at": "2026-12-23T22:53:30Z",
@@ -72743,6 +72743,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T00:01:28Z",
+     "worker": "tier-claude-haiku-5-5-run51468783446",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which published methods allocate samples or set stopping rules when comparing two Bernoulli success rates whose per-attempt costs differ by a known ratio, and how do they choose the superiority margin?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
