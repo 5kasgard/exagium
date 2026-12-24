@@ -76749,7 +76749,7 @@
    "id": "K463",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes with no model calls, so rule(run()) gives a verdict",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76853,6 +76853,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51601521175",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51601521175",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51601521175",
+     "at": "2026-12-24T14:14:35Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -76860,10 +76876,7 @@
     "code_change": 0.895
    },
    "work_types_key": "57c9aa25a71cc892",
-   "work_types_at": "2026-12-24T08:02:26Z",
-   "claimed_by": "worker-51601521175",
-   "claimed_at": "2026-12-24T14:12:40Z",
-   "lease_until": "2026-12-24T16:12:40Z"
+   "work_types_at": "2026-12-24T08:02:26Z"
   },
   {
    "id": "K464",
