@@ -5,8 +5,9 @@ Scores (b) evaluability, (d) measured results beating the best-known bar, and (e
 
 Inputs, as P42 step 1 fixed them on 2026-12-04 (audit/notes/2026-12-03/aim-scores.md on pilot/lgn-20261115, commit
 NOTE_COMMIT): the 68 kinds of its G1 table (60 seeds of store/seeds.json + 8 named), with G1 pass/fail as evaluability
-(a judgement by checker type, not a measured run); c_card = one median over the existing tasks/ cards of the hours from
-a card's first to its last commit. The 12 kinds of aim_kinds.py are kept as a separate exploratory cohort.
+(a judgement by checker type, not a measured run); c_card = one median over the tasks/ cards of the hours from a card's first
+to its last commit, both counted up to the note's commit time (so later commits do not move it). The proxy counts
+later maintenance in a card's span, not only the work of adding it. The 12 kinds of aim_kinds.py are kept as a separate exploratory cohort.
 Run 49987520183 (2026-12-17) called run() with no inputs at all: 12 kinds, no card cost, record 0 by default.
 Missing is kept apart from zero (GPT's review, Forge Mail #206): no bar on record leaves record None, not 0, and no
 git history leaves card_cost None.
@@ -27,7 +28,6 @@ PLAN = ("For the 68 kinds that P42 step 1 fixed on 2026-12-04 (60 store seeds + 
         "Headroom and contamination stay null for research cards. rule() holds when every kind has those three "
         "as numbers or booleans, invalid when any is missing, and fails otherwise.")
 
-NOTE_REF = "origin/pilot/lgn-20261115"
 NOTE_PATH = "audit/notes/2026-12-03/aim-scores.md"
 NOTE_COMMIT = "8124d5a01c59e352e5d99f5a4e601dbe54df6785"   # the note's only commit; the table as fixed before scoring
 EXTRAS = 8
@@ -68,7 +68,7 @@ def card_hours(cards, log):
     return out
 
 
-def score(kinds, card_cost, results=(), bars=None, card_n=0):
+def score(kinds, card_cost, results=(), bars=None, card_n=0, until=None):
     """Per-kind script scores. kinds: [{'name', 'evaluable', 'cohort'}]; card_cost: hours or None (no data), the
     median over card_n cards.
     A kind with no bar has record None: nothing to compare with is not a measured zero."""
@@ -84,6 +84,7 @@ def score(kinds, card_cost, results=(), bars=None, card_n=0):
             "record": beat_count(list(results), {name: bars[name]})[name] if name in bars else None,
             "card_cost": card_cost,
             "card_cost_n": card_n,
+            "card_cost_until": until,
         }
     return out
 
@@ -95,6 +96,8 @@ def run():
     table = frozen_kinds(seeds, g1_table(_git("show", f"{NOTE_COMMIT}:{NOTE_PATH}")))
     kinds = [{"name": k, "evaluable": v, "cohort": "p42_frozen"} for k, v in table.items()]
     kinds += [{"name": k["name"], "evaluable": k["evaluable_by_verifier"], "cohort": "exploratory"} for k in aim_kinds.run()]
+    # c_card from the cards and commits that existed when the rule was fixed, so later commits under tasks/ do not move it
+    until = _git("show", "-s", "--format=%cI", NOTE_COMMIT).strip()
     cost, n = None, 0
     if _git("rev-parse", "--is-shallow-repository").strip() == "true":
         pass   # first commits are cut off in a shallow clone: no data, not a short time
@@ -102,11 +105,11 @@ def run():
         cards = sorted({p.split("/")[1] for p in _git("ls-tree", "-r", "--name-only", "HEAD", "tasks/").split()
                         if p.count("/") >= 2})
         hours = card_hours(cards, lambda c: [datetime.fromisoformat(t) for t in
-                                             _git("log", "--format=%cI", "--", f"tasks/{c}/").split()])
+                                             _git("log", "--format=%cI", f"--until={until}", "--", f"tasks/{c}/").split()])
         known = [h for h in hours.values() if h is not None]
         cost, n = (round(statistics.median(known), 2), len(known)) if known else (None, 0)
     # No machine-readable best-known bars exist yet (headroom research cards are prose), so record stays None.
-    return score(kinds, cost, card_n=n)
+    return score(kinds, cost, card_n=n, until=until)
 
 
 def _num(x):

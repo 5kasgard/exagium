@@ -2056,6 +2056,8 @@ class TestAimScores(unittest.TestCase):
         def fake(*a):
             if a[0] == "rev-parse":
                 return "true\n"
+            if a[:2] == ("show", "-s"):
+                return "2026-12-04T18:47:41+10:00\n"
             if a[0] == "show":
                 return "\n".join(f"| {k} | pass | x |" for k in self.seeds() + [f"extra:e{i}" for i in range(8)])
             raise AssertionError(a)
