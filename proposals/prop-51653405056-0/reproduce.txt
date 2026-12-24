@@ -1,0 +1,12 @@
+FAILED: prop-51653405056-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 97, in <module>
+    main()
+  File "/w/train.py", line 61, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 33, in features
+    s2 = (d1[:, 32:] > 0).astype(np.float64) - (d1[:, 33:] > 0).astype(np.float64)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,31) (4000,30) 
+

@@ -1,0 +1,9 @@
+FAILED: prop-51653405056-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 103, in <module>
+    main()
+  File "/w/train.py", line 96, in main
+    out = struct.pack("<4si", 0x31464E41, NF)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: argument for 's' must be a bytes object
+
