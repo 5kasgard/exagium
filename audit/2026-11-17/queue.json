@@ -74130,7 +74130,7 @@
    "id": "K446",
    "title": "Q72: perf_xcheck rule() compares QEMU and cachegrind counts within the stated band",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -74200,6 +74200,17 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The qemu_ir logic, invalid verdicts, and band check match the item, but the cachegrind branch's why-text also gains an unrequested or 'not given' fallback, which changes behavior the item did not ask for."
+     ],
+     "at": "2026-12-24T05:06:36Z",
+     "worker": "tier-claude-haiku-5-5-run51514532844",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #768 not merged: model verdict: reject; model: The qemu_ir logic, invalid verdicts, and band check match the item, but the cachegrind branch's why-text also gains an unrequested `or 'not given'` fallback, which changes behavior the item did not ask for.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
