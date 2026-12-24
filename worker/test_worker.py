@@ -1340,21 +1340,31 @@ class TierBlockers(unittest.TestCase):
         self.assertEqual(len(sent), 1)
         return sent[0]
 
+    OUT_OF_DATE = " Where the step says it is blocked by one of these or waits for it, that is out of date and no reason to reject. Any other condition in the step still stands."
+
     def test_the_reviewer_is_told_that_the_blockers_are_done(self):
         p = self._prompt({"blocked_by": ["K381", "K385"]}, [{"id": "K381", "title": "add\ncp_predict", "status": "done"},
-                                                            {"id": "K385", "title": "f" * 300, "status": "done"}])
-        line = next(x for x in p.splitlines() if x.startswith("BLOCKERS"))
-        self.assertIn("K381 (add cp_predict) is done; K385 (" + "f" * 120 + ") is done. All of them are done", line)   # one line, titles cut
-        self.assertIn("no reason to reject", line)
+                                                            {"id": "K385", "title": "f" * 300, "status": "done", "runs": [{"worker": "pr-sync-run1"}]}])
+        line = next(x for x in p.splitlines() if x.startswith("BLOCKERS"))   # one line, titles cut
+        self.assertTrue(line.endswith("K381 (add cp_predict) is done; K385 (" + "f" * 120 + ") is done." + self.OUT_OF_DATE), line)
         self.assertLess(p.index("NEXT STEP:"), p.index("BLOCKERS"))
         self.assertLess(p.index("BLOCKERS"), p.index("DIFF:"))
 
-    def test_a_blocker_that_is_not_done_is_not_waved_through(self):
-        for others, want in (([{"id": "K381", "title": "a", "status": "open"}, {"id": "K385", "title": "b", "status": "done"}], "K381 (a) is open; K385 (b) is done."),
-                             ([{"id": "K385", "title": "b", "status": "done"}], "K381 () is not in the queue; K385 (b) is done.")):
-            p = self._prompt({"blocked_by": ["K381", "K385"]}, others)
-            self.assertIn(want, p)
+    def test_a_blocker_whose_work_did_not_land_is_not_waved_through(self):
+        done = {"id": "K385", "title": "b", "status": "done"}
+        for first, want in (({"id": "K381", "title": "a", "status": "open"}, "K381 (a) is open; K385 (b) is done."),
+                            ({"id": "K9"}, "K381 () is not in the queue; K385 (b) is done."),
+                            # worker/drain.py closes a failed sub-item as done
+                            ({"id": "K381", "title": "a", "status": "done", "runs": [{"worker": "worker-1"}, {"worker": "drain-script-run7"}]},
+                             "K381 (a) failed and was closed, so its work is not on main; K385 (b) is done.")):
+            p = self._prompt({"blocked_by": ["K381", "K385"]}, [first, done])
+            self.assertIn(want + "\n\nDIFF:", p)
             self.assertNotIn("no reason to reject", p)
+
+    def test_an_odd_blocker_does_not_stop_the_tier(self):
+        p = self._prompt({"blocked_by": [{"id": "K381"}, 7, None]}, [{"id": "K381", "title": "a", "status": "done"}])
+        self.assertEqual(p.count("is not in the queue"), 3)
+        self.assertNotIn("no reason to reject", p)
 
     def test_the_prompt_of_an_item_without_blockers_is_as_it_was(self):
         for item in ({}, {"blocked_by": []}):

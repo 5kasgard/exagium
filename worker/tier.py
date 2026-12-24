@@ -312,13 +312,19 @@ def blockers(item, q):
     sentence as a rule and refused K149 twice (2026-12-03) and K382 twice (2026-12-23), each time with every blocker done, as
     queue_ops.ready requires before it hands an item out."""
     by = {i.get("id"): i for i in q["items"]}
-    got = [(b, by.get(b) or {}) for b in item.get("blocked_by") or []]
-    if not got:
+    said, landed = [], True
+    for b in map(str, item.get("blocked_by") or []):
+        i = by.get(b) or {}
+        state = f"is {i.get('status') or 'not in the queue'}"
+        if state == "is done" and str((i.get("runs") or [{}])[-1].get("worker") or "").startswith("drain-script"):
+            state = "failed and was closed, so its work is not on main"   # as split.outcome_line reads a closing by rule
+        landed = landed and state == "is done"
+        said.append(f"{b} ({' '.join(str(i.get('title') or '').split())[:120]}) {state}")
+    if not said:
         return ""
-    said = "; ".join(f"{b} ({' '.join(str(i.get('title') or '').split())[:120]}) is {i.get('status') or 'not in the queue'}" for b, i in got)
-    if all(i.get("status") == "done" for _, i in got):
-        said += ". All of them are done, so a sentence in the step that says it is blocked or waits is out of date: no reason to reject"
-    return f"\nBLOCKERS, looked up in the queue by a script: {said}."
+    return "\nBLOCKERS, looked up in the queue by a script: " + "; ".join(said) + "." + (
+        " Where the step says it is blocked by one of these or waits for it, that is out of date and no reason to reject."
+        " Any other condition in the step still stands." if landed else "")
 
 
 def code_verdict(ctx, ask):
