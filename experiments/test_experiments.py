@@ -1492,12 +1492,26 @@ class RedoArmsRule(unittest.TestCase):
 class PackagingCountRule(unittest.TestCase):
     def test_verdicts(self):
         import packaging_count as P
-        base = {"folders": {"runner": {"files": 1, "path_inserts": 1}}}
+        base = {"folders": {"runner": {"files": 1, "path_inserts": 1}}, "guard_known": True}
         self.assertEqual(P.rule({"folders": {}})["verdict"], "invalid")
+        self.assertEqual(P.rule({"folders": base["folders"], "probe_ok": True, "guard_edits": []})["verdict"], "invalid")   # both runs before 2026-12-24
         for r, verdict, path in (({"probe_ok": False, "guard_edits": []}, "fails", "no_install_path"), ({"probe_ok": True, "guard_edits": []}, "holds", "mapping_no_guard"),
                                  ({"probe_ok": True, "guard_edits": ["worker/tier.py"]}, "holds", "mapping_guard")):
             v = P.rule(dict(base, **r))
             self.assertEqual((v["verdict"], v["why"].split(":")[0]), (verdict, path))   # why starts with the path Q96 takes
+
+    def test_a_guard_file_with_a_path_insert_is_found(self):
+        """The rule had moved out of tier.py, so none was ever found, and "no guard file needs an edit" was true of any code."""
+        from unittest import mock
+        import packaging_count as P
+        G = P.guard()
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(P, "ROOT", d):
+            os.mkdir(os.path.join(d, "runner"))
+            for name, text in (("jail.py", "sys.path.insert(0, x)\n"), ("run.py", "sys.path.insert(0, x)\n"), ("score.py", "pass\n")):
+                with open(os.path.join(d, "runner", name), "w") as f:
+                    f.write(text)
+            folders, edits = P.count(G)
+        self.assertEqual((folders["runner"], edits), ({"files": 3, "path_inserts": 2}, ["runner/jail.py"]))
 
 
 class TestS110SelectorReplayRule(unittest.TestCase):
