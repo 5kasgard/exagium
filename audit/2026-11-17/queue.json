@@ -72527,7 +72527,7 @@
    "id": "K434",
    "title": "Q72: perf_xcheck rule() gives a verdict on the cross-check, with the band stated in PLAN",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72591,6 +72591,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T00:02:09Z",
+     "worker": "tier-claude-haiku-5-5-run51468783446",
+     "result": "tier (claude-haiku-5-5): PR #752 not merged: merge conflicts with today's main: gh: Pull Request has merge conflicts (HTTP 405)\n; model: The diff states the 5 percent band in PLAN, implements the four rule() branches as specified (perf_ir null gives fails with perf_why, cachegrind_ir null gives invalid, in-band gives holds, otherwise fails with both numbers), adds the experiment metadata, and adds tests for each verdict with non-empty why, with no network, secrets, deletion, subprocess, or eval added.; closed for a redo on today's main",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
