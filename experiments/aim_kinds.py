@@ -9,7 +9,8 @@ PLAN = (
     "List non-seeded problem kinds (not Metamath, Lean, SAT, C kernels, SWE-rebench, "
     "closed-loop control, reduced-order PDE/ODE surrogates, noisy streaming prediction, "
     "distillation to code, uncontaminated agent evals, hardware-cost frontiers, hybrids) "
-    "with name, source, evaluable_by_verifier. Return >=12 kinds."
+    "with name, source, evaluable_by_verifier. Return >=12 kinds. Closed-loop control is evaluable false: "
+    "a deterministic C simulator in the harness is not yet in runner/CONTRACT.md."
 )
 
 SEED_KINDS = {
@@ -33,6 +34,9 @@ def run():
         {"name": "SMT-LIB benchmark solving", "source": "SMT-LIB repository (QF_*, BV)", "evaluable_by_verifier": True},
         {"name": "CHC solving", "source": "CHC-COMP benchmarks", "evaluable_by_verifier": True},
         {"name": "Termination proving (TermComp)", "source": "Termination Competition DB", "evaluable_by_verifier": True},
+        {"name": "Closed-loop control", "source": "Stepwise control loops scored on stability, error and tail latency under a per-step ceiling", "evaluable_by_verifier": False, "card_cost": None},
+        {"name": "Reduced-order PDE/ODE surrogates", "source": "Surrogates checked against full-order solver runs", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Noisy streaming prediction", "source": "Disruption-prediction-like streams scored on held-out future events", "evaluable_by_verifier": True, "card_cost": None},
     ]
 
 

@@ -2274,5 +2274,22 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class TestAimKindsFusion(unittest.TestCase):
+    def test_fifteen_kinds_and_new_names(self):
+        kinds = aim_kinds.run()
+        self.assertEqual(len(kinds), 15)
+        names = [k["name"] for k in kinds]
+        self.assertEqual(names[:12], [
+            "Agda formalization", "Coq formalization", "Isabelle/HOL formalization", "HOL Light formalization",
+            "Mizar formalization", "Rust verification (Prusti/Creusot)", "Dafny verification", "F* verification",
+            "TLA+ specification checking", "SMT-LIB benchmark solving", "CHC solving", "Termination proving (TermComp)",
+        ])
+        for n in ("Closed-loop control", "Reduced-order PDE/ODE surrogates", "Noisy streaming prediction"):
+            self.assertIn(n, names)
+        self.assertIs(kinds[12]["evaluable_by_verifier"], False)
+        for k in kinds[12:]:
+            self.assertIn("card_cost", k)
+
+
 if __name__ == "__main__":
     unittest.main()
