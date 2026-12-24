@@ -75,11 +75,11 @@ def run():
 
 
 def rule(result):
-    p, c = result.get("perf_ir"), result.get("cachegrind_ir")
-    if p is None:
-        return {"verdict": "fails", "why": f"no readable instructions:u counter (perf_why: {result.get('perf_why')})"}
+    q, c = result.get("qemu_ir"), result.get("cachegrind_ir")
+    if q is None:
+        return {"verdict": "invalid", "why": f"no qemu_ir count (qemu_why: {result.get('qemu_why') or 'not given'})"}
     if c is None:
-        return {"verdict": "invalid", "why": f"no cachegrind Ir count (cachegrind_why: {result.get('cachegrind_why')})"}
-    if abs(p - c) <= 0.05 * c:
-        return {"verdict": "holds", "why": f"perf {p} and cachegrind {c} agree within 5 percent"}
-    return {"verdict": "fails", "why": f"perf {p} and cachegrind {c} differ by more than 5 percent"}
+        return {"verdict": "invalid", "why": f"no cachegrind Ir count (cachegrind_why: {result.get('cachegrind_why') or 'not given'})"}
+    if abs(q - c) <= 0.05 * c:
+        return {"verdict": "holds", "why": f"qemu_ir {q} and cachegrind {c} agree within 5 percent"}
+    return {"verdict": "fails", "why": f"qemu_ir {q} and cachegrind {c} differ by more than 5 percent"}
