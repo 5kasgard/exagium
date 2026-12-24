@@ -73249,7 +73249,7 @@
    "origin": "follow-up",
    "filed_at": "2026-12-24T00:37:01Z",
    "split_from": "Q96",
-   "status": "review",
+   "status": "done",
    "blocked_by": [],
    "runs": [
     {
@@ -73279,6 +73279,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T01:27:37Z",
+     "worker": "tier-claude-haiku-5-5-run51482376131",
+     "result": "tier (claude-haiku-5-5): PR #756 merged; model: The diff does what the item asks: guard() imports needs_owner from ROOT/worker, count(G) is split out, guard_known is returned and enforced in rule(), ast and re are dropped, and the tests cover the missing-flag case and a small tree with runner/jail.py. The only addition beyond the item is the sys.path.insert needed for that import, with no new network, secrets, deletion, subprocess or e",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "title": "packaging_count finds the guard files by the repository's own rule",
