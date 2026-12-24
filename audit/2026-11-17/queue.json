@@ -73282,6 +73282,246 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K440",
+   "title": "Q54 step b retry: train_cp (greedy Horn clauses over lgn_bits), against the merged known-answer fixture",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q54",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "code": {
+    "files": [
+     "transfer/families.py"
+    ],
+    "test": "transfer/test_cp_fixture.py",
+    "context": [
+     "transfer/tasks.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/families.py",
+    "transfer/test_cp_fixture.py"
+   ],
+   "next": "Add train_cp(card, X, y, seed) to transfer/families.py. It learns, per class, a greedy set of Horn clauses whose body atoms are only the (j, kind, value) bits from lgn_bits(card, X), and returns a model that cp_predict and cp_bytes accept unchanged. Do not add any single-bit rule or any atom outside lgn_bits; the earlier refusal was for exactly that departure. Do not edit the fixture expectations. Test: the existing known-answer cases in transfer/test_cp_fixture.py for train_cp pass unchanged, and running train_cp twice with the same seed gives identical rules.",
+   "refs": [
+    "queue Q54",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K441",
+   "title": "Q54 step c retry: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q54",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "code": {
+    "files": [
+     "experiments/q54_cp.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "transfer/families.py"
+    ],
+    "new": [
+     "experiments/q54_cp.py"
+    ],
+    "lane": "auto",
+    "experiment": "q54_cp"
+   },
+   "touches": [
+    "experiments/q54_cp.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/q54_cp.py, under 80 lines, with PLAN, run() and rule(result), all present from the first commit. PLAN: train train_cp, cp_predict and cp_bytes on optdigits, text and adult with the same seeds and budgets as the transfer runs, and measure dev accuracy and instructions per item (as transfer/meter.py reports them) against the linear and mlp16 baselines from transfer/results. Pass rule, in words: the family is supported if its instruction cost is lower than mlp16's at matched accuracy (within paired SE) on at least 2 non-digit tasks; it is weakened if the lead holds only on optdigits or vanishes once accuracy is matched, and invalid if any task's data are missing. rule(result) returns {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": \"...\"} by that rule. Add a test in experiments/test_experiments.py that loads the file and checks rule() returns one of the three verdicts on a fixed dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q54",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K442",
+   "title": "Run experiment q54_cp (Q54)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q54",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "experiment": {
+    "name": "q54_cp"
+   },
+   "touches": [
+    "router-runs:experiments/q54_cp/"
+   ],
+   "next": "Runs experiments/q54_cp.py once K441 lands; its own rule decides.",
+   "refs": [
+    "queue K441",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K441"
+   ],
+   "batch": "B1"
+  },
+  {
+   "id": "K443",
+   "title": "P42 step 2 fix: give each aim kind the card_cost field that aim_scores.py reads",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py",
+     "experiments/aim_scores.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/aim.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/aim_scores.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Read experiments/aim_scores.py first and copy the exact field name and value type it reads for card cost (K313 said it found no card_cost on any of the 12 kinds). Add that field to every existing entry in experiments/aim_kinds.py, and change no name, source or evaluability flag. Any value must have its basis written in the PLAN string (for example, which existing task card or tasks/ folder it was sized from). Do not invent hour values without that basis. Then run() in aim_scores.py must return a scored dict for all 12 kinds, so rule() can return holds or fails rather than invalid. Test: in experiments/test_experiments.py, load aim_scores and assert that run() yields one entry per kind in aim_kinds, each with a card cost, and that rule() does not return invalid for a fixture where every kind has a card cost.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K444",
+   "title": "P42 step 2: append the three fusion-class kinds to the aim kind list with evaluability flags",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P42",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "code": {
+    "files": [
+     "experiments/aim_kinds.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/aim_scores.py",
+     "worker/aim.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/aim_kinds.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Append three entries to the existing KINDS list in experiments/aim_kinds.py, after the current 12, and leave every existing entry unchanged: closed-loop control (stepwise, scored on stability, error and tail latency under a per-step ceiling), reduced-order PDE/ODE surrogates, and noisy streaming prediction (disruption-prediction-like). Each new entry gets the same fields as the existing ones, including the card_cost field added in the previous sub-item, with evaluability set honestly: a deterministic C simulator in the harness is not yet in runner/CONTRACT.md, so closed-loop control gets evaluability false with that reason in its PLAN text. Test: in experiments/test_experiments.py, assert that the list has 15 entries, that the first 12 match their previous values, and that the three new names are present.",
+   "refs": [
+    "queue P42",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K445",
+   "title": "Q72: perf_xcheck run() adds a QEMU TCG instruction count as a second independent count",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/perf_xcheck.py add a function qemu_count(cmd) that runs the same fixed command under a user-mode qemu (qemu-x86_64 or qemu-aarch64 by host arch) with the bundled instruction-count plugin (libinsn.so, passed with -plugin), and parses the plugin's total instruction count from its output with a pure parse_qemu_output(text) helper. If qemu or the plugin is absent, or the output does not parse, return None with a reason string instead of raising. run() adds the keys 'qemu_ir' (int or None) and 'qemu_why' (string). Test: parse_qemu_output on a sample plugin line returns the integer; a missing qemu binary returns None with a non-empty reason; run() still returns the existing keys.",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K446",
+   "title": "Q72: perf_xcheck rule() compares QEMU and cachegrind counts within the stated band",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-24T01:11:42Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In rule(result) use qemu_ir as the second independent count: when both qemu_ir and cachegrind Ir are present and differ by at most the 5 percent band already stated in PLAN, return holds with the two values in why; when both are present and outside the band, return fails; when qemu_ir is None, return invalid with its qemu_why as the reason (never holds on cachegrind alone). Test: fake results with agreeing counts give holds, counts 20 percent apart give fails, qemu_ir None gives invalid with a non-empty why.",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
