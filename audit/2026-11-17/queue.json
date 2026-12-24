@@ -72361,7 +72361,7 @@
    "id": "K432",
    "title": "P42 step 3a: experiment skeleton for the fixed grow/prune rule (no verdict yet)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72465,6 +72465,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff meets the item's shape, but the prior rc 1 refusal is not shown to be fixed: nothing confirms that test_experiments.py loads every experiments/*.py or that the test passes, and run() depends on aim_kinds and aim_rule.grow_order, whose existence is unverified. The sys.path edits and the aim_kinds import also go beyond what the item asked for."
+     ],
+     "at": "2026-12-24T00:35:24Z",
+     "worker": "tier-claude-haiku-5-5-run51474250154",
+     "result": "tier (claude-haiku-5-5): PR #753 not merged: model verdict: reject; model: The diff meets the item's shape, but the prior rc 1 refusal is not shown to be fixed: nothing confirms that test_experiments.py loads every experiments/*.py or that the test passes, and run() depends on aim_kinds and aim_rule.grow_order, whose existence is unverified. The sys.path edits and the aim_kinds import also go beyond what the item asked for.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
