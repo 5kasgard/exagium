@@ -77310,7 +77310,7 @@
    "id": "R200",
    "title": "How do published open-source implementations structure and key Anthropic Claude cost records so that input and output token counts can be aggregated per provide",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K465",
    "generated_at": "2026-12-24T14:38:30Z",
@@ -77350,6 +77350,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T15:44:32Z",
+     "worker": "drain-script-run51617355909",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.411; controls 0.978/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
