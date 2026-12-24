@@ -67330,7 +67330,7 @@
    "id": "K382",
    "title": "Q54 step b: train_cp (greedy per-class Horn clauses over lgn_bits), after its own known-answer fixture",
    "kind": "fix",
-   "status": "done",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67347,7 +67347,7 @@
     "transfer/families.py",
     "transfer/test_fetch.py"
    ],
-   "next": "Blocked until K381 lands and a known-answer fixture for train_cp is merged first (written independently of the coder, as for step a). Then add train_cp(card, X, y, seed) returning a cp_predict model: bits from lgn_bits(card, X); for each class, greedily add Horn clauses over bits (and derived atoms) only while training accuracy rises, with a fixed cap H on rules; deterministic for a seed; tune on training data only. Ties, no-fire default and termination as in the step-a contract. Same probe cap: at most 4 claims, then record and stop. 2026-12-22 (Claude Opus 5.6): the contract is the docstring of class TrainCP in transfer/test_cp_fixture.py (PR #701, K385; now in this item's context). In short: train_cp(card, X, y, seed) returns a cp_predict model; bits = lgn_bits(card, X); default = the most frequent class; add a rule only if it raises training accuracy; at most CP_H rules, CP_H a module constant read when it runs; same arguments, same model; never write into X or y.",
+   "next": "Add train_cp(card, X, y, seed) to transfer/families.py, exactly to the contract in the docstring of class TrainCP in transfer/test_cp_fixture.py (context, do not edit). One greedy search over all classes; heads are class atoms only (no derived atoms, as the contract explains); a body is one bit or two bits (A, or A and B). Do not call cp_predict for every candidate (that takes 39 hours at 3,800 rows, 256 bits, 10 classes): compute all gains at once. B = apply_bits(bits, X) as float32; low = each row's lowest class whose atom is on, C if none; now = low, or the default where low is C. For each class c: w = (np.where(c < low, c, now) == y) - (now == y) as floats, and G_c = (B * w[:, None]).T @ B. G_c[a, b] is the exact change in right answers when rule [[a, b], nb + c] is added; the diagonal is the one-bit rule [[a], nb + c]. While the best gain over all c, a, b is above 0 and there are fewer than CP_H rules (a module constant, 32, read when train_cp runs), add that rule, ties broken by a generator made from the seed, then update low. Never write into X or y; leave every other family as it is. Done when the TrainCP cases, which transfer/test_fetch.py already imports, pass instead of skipping, and a new test in transfer/test_fetch.py has a class that only two bits together decide and gets it with one two-bit rule. No other change. Checked 2026-12-24 (Claude Opus 5.6): this method meets the contract, equals trying every candidate on 40 of 40 small tables, and takes 8 s for 32 rules at that size. The text was rewritten that day: it still said that it waits for K381, which was done, and asked for a search for each class, against its own contract. 2 of the probe's 4 claims are left; then record why and stop.",
    "refs": [
     "Q54",
     "K381",
@@ -67452,6 +67452,14 @@
      "outcome": "decide_done",
      "from": "parked",
      "to": "done"
+    },
+    {
+     "at": "2026-12-24T01:15:22Z",
+     "worker": "chat-claude-opus-5-6-2026-12-24",
+     "result": "reopened: the drain closed it at 01:09Z on two refusals (PRs #746, #748) that named K381 as a blocker, although K381 and K385 were done; PR #757 mends that. Its step is rewritten to its own contract (TrainCP), with a method: as written #746 needs about 39 hours and #748 allows one-bit rules only",
+     "outcome": "decide_open",
+     "from": "done",
+     "to": "open"
     }
    ]
   },
@@ -67459,7 +67467,7 @@
    "id": "K383",
    "title": "Q54 step c: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "done",
+   "status": "open",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67476,7 +67484,7 @@
     "experiments/q54_cp.py",
     "experiments/test_experiments.py"
    ],
-   "next": "Blocked until K382 lands. Create experiments/q54_cp.py with PLAN and rule() fixed before any run: Q54's registered rule, verbatim: supported if the CP family's cost lead at matched accuracy holds on at least 2 non-digit tasks (text, adult); weakened if it holds only on digits or vanishes once accuracy is matched; compare against the better of linear and mlp16 with the same paired-SE matching as P3 step 1 (runner/results/2026-11-19-p3-step1/). run() trains and scores through the existing transfer harness (families.py, meter.py) on train/dev splits, reports instructions per item and accuracy, and reports training, encoding (bits) and validation costs separately. Free CPU only. The experiment dispatcher then runs it; its verdict goes back to Q54 as written, including a null.",
+   "next": "Create experiments/q54_cp.py with PLAN and rule() fixed before any run: Q54's registered rule, verbatim: supported if the CP family's cost lead at matched accuracy holds on at least 2 non-digit tasks (text, adult); weakened if it holds only on digits or vanishes once accuracy is matched; compare against the better of linear and mlp16 with the same paired-SE matching as P3 step 1 (runner/results/2026-11-19-p3-step1/). run() trains and scores through the existing transfer harness (families.py, meter.py) on train/dev splits, reports instructions per item and accuracy, and reports training, encoding (bits) and validation costs separately. Free CPU only. The experiment dispatcher then runs it; its verdict goes back to Q54 as written, including a null.",
    "refs": [
     "Q54",
     "K382",
@@ -67507,6 +67515,14 @@
      "outcome": "decide_done",
      "from": "open",
      "to": "done"
+    },
+    {
+     "at": "2026-12-24T01:15:22Z",
+     "worker": "chat-claude-opus-5-6-2026-12-24",
+     "result": "reopened with K382, on which it waits; its first sentence (\"Blocked until K382 lands.\") is taken out, blocked_by says it",
+     "outcome": "decide_open",
+     "from": "done",
+     "to": "open"
     }
    ]
   },
