@@ -74385,7 +74385,7 @@
    "id": "K447",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes, with no dynamic selection and no model calls",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74544,6 +74544,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_reads_the_fixed_sample, test_rule: AssertionError: 'holds' != 'fails'",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -74551,7 +74559,7 @@
    "id": "K448",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74590,6 +74598,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: waited on K447 (directly or through a sibling), a failed sub-item of Q99 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
@@ -74597,7 +74613,7 @@
    "id": "K449",
    "title": "redo_arms.rule() returns holds, fails or invalid from the recorded arms, per the fixed rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74753,6 +74769,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_rule: AssertionError: 'invalid' != 'holds'",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -75327,7 +75351,7 @@
    "id": "K455",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, with field names checked against the ledger",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T06:36:10Z",
@@ -75480,6 +75504,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -75492,7 +75524,7 @@
    "id": "K456",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T06:36:10Z",
@@ -75605,6 +75637,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #777 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper keys on r.get(\"engine\") == \"anthropic\", but the existing code in digest.py groups Claude spend by PAID_POOLS, which suggests the ClaudeCost records may use a pool key, ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -75617,7 +75657,7 @@
    "id": "R196",
    "title": "What field names and types do open-source Python ledgers use for per-item cost, accepted/landed status, and pool or stream keys in record dictionaries?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K455",
    "generated_at": "2026-12-24T07:13:22Z",
@@ -75653,6 +75693,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.397; controls 0.989/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -75660,7 +75708,7 @@
    "id": "R197",
    "title": "How do published LLM router ledgers store Claude input and output token fields and aggregate them into per-landed-finding token metrics?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K456",
    "generated_at": "2026-12-24T07:13:22Z",
@@ -75696,6 +75744,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.328; controls 0.989/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -75703,7 +75759,7 @@
    "id": "K457",
    "title": "Make redo_arms.rule() return holds, fails or invalid from the recorded arms, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -75742,6 +75798,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.260; controls 0.996/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -75749,7 +75813,7 @@
    "id": "K458",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -75780,6 +75844,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T08:00:06Z",
+     "worker": "drain-script-run51539724198",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.260; controls 0.996/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
