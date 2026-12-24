@@ -73431,7 +73431,7 @@
    "id": "R192",
    "title": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K407",
    "generated_at": "2026-12-24T01:11:03Z",
@@ -73525,6 +73525,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T02:19:22Z",
+     "worker": "tier-claude-haiku-5-5-run51490185360",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: In controlled experiments, does showing reviewers Stack Overflow answer excerpts alongside a code diff increase the number of seeded defects they find compared with diff-only review?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
