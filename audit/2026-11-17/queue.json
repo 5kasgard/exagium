@@ -76089,6 +76089,71 @@
    },
    "work_types_key": "0e4861ac9d28e332",
    "work_types_at": "2026-12-24T07:14:32Z"
+  },
+  {
+   "id": "R198",
+   "title": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '_",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K460",
+   "generated_at": "2026-12-24T08:01:17Z",
+   "research": {
+    "question": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '__main__'`, and how are the extracted functions typically unit tested?",
+    "queries": [
+     "Python if __name__ == '__main__' importable script best practice",
+     "refactor Python script into module-level function main guard",
+     "unit test Python function extracted from script without side effects on import",
+     "converting standalone Python script to importable module Stack Overflow",
+     "Python script side effects on import testing best practices"
+    ]
+   },
+   "touches": [
+    "research/cards/R198.md"
+   ],
+   "refs": [
+    "queue K460",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K460. Why: It confirms the module-guard and function-extraction structure needed to safely import design_variance.py and test its row() function without executing the original script body.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R199",
+   "title": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K461",
+   "generated_at": "2026-12-24T08:01:17Z",
+   "research": {
+    "question": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0, and for converting that value to float without breaking on None?",
+    "queries": [
+     "Python first non-None value multiple dict keys preserve zero",
+     "Python or chain falsy zero None coalescing pitfall",
+     "Python float optional value None guard idiom",
+     "Stack Overflow Python dictionary get first key where value is not None"
+    ]
+   },
+   "touches": [
+    "research/cards/R199.md"
+   ],
+   "refs": [
+    "queue K461",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K461. Why: It validates that replacing the truthy or-chain with an explicit not-None lookup and conditional float() is the accepted way to keep calls == 0 as 0.0 while still returning None when absent.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
