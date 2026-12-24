@@ -75299,7 +75299,7 @@
    "id": "K456",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T06:36:10Z",
@@ -75346,16 +75346,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/775",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51531745957",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51531745957",
+     "at": "2026-12-24T07:10:12Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "2dcfc9830eee9074",
-   "work_types_at": "2026-12-24T06:36:22Z",
-   "claimed_by": "worker-51531745957",
-   "claimed_at": "2026-12-24T07:01:37Z",
-   "lease_until": "2026-12-24T09:01:37Z"
+   "work_types_at": "2026-12-24T06:36:22Z"
   }
  ],
  "batches": [
