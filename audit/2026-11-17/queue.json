@@ -77568,7 +77568,7 @@
    "id": "K468",
    "title": "Group model call sites by keyed job and count hops per job",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77607,13 +77607,24 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T18:07:06Z",
+     "worker": "worker-51640042486",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "bed688223a2cf03e",
-   "work_types_at": "2026-12-24T17:59:11Z"
+   "work_types_at": "2026-12-24T17:59:11Z",
+   "claimed_by": "worker-51640042486",
+   "claimed_at": "2026-12-24T18:07:06Z",
+   "lease_until": "2026-12-24T20:07:06Z"
   },
   {
    "id": "K469",
