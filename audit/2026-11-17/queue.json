@@ -75808,7 +75808,7 @@
    "id": "K460",
    "title": "Make design_variance.py importable: guard the script body and move row building into a function",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -75852,16 +75852,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51538592291",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51538592291",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51538592291",
+     "at": "2026-12-24T07:48:40Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "f913e9e13f04594e",
-   "work_types_at": "2026-12-24T07:14:32Z",
-   "claimed_by": "worker-51538592291",
-   "claimed_at": "2026-12-24T07:46:15Z",
-   "lease_until": "2026-12-24T09:46:15Z"
+   "work_types_at": "2026-12-24T07:14:32Z"
   },
   {
    "id": "K461",
