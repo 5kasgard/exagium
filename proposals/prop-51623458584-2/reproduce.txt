@@ -1,0 +1,9 @@
+FAILED: prop-51623458584-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 106, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    card = json.load(open(sys.argv[1]))
+           ^^^^
+NameError: name 'json' is not defined. Did you forget to import 'json'?
+
