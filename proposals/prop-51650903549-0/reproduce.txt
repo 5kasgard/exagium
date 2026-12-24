@@ -1,0 +1,12 @@
+FAILED: prop-51650903549-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 105, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    best_f, thr = pick(ft0, y[:n80], n80)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 66, in pick
+    cands[1:] = (v[:-1] + v[1:]) / 2.0
+    ~~~~~^^^^
+ValueError: could not broadcast input array from shape (3199,) into shape (3200,)
+
