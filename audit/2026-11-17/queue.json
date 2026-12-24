@@ -74737,7 +74737,7 @@
    "id": "K453",
    "title": "Keep calls == 0 as 0.0 in design_variance row()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -74822,6 +74822,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T05:06:54Z",
+     "worker": "tier-claude-haiku-5-5-run51514532844",
+     "result": "tier: one retry, told why: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
