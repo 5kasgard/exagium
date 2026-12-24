@@ -18,6 +18,23 @@ ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "li
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
+class DigestClaudeTokens(unittest.TestCase):
+    """K456: pure Claude tokens per landed finding, keyed as engines.anthropic_call writes its records."""
+
+    REC = {"t": "2026-12-24T00:00:00Z", "engine": "anthropic", "model": "claude-haiku-5-5", "ok": True, "status": 200,
+           "latency_s": 1.2, "usage": {"prompt_tokens": 600, "completion_tokens": 400, "total_tokens": 1000, "cost": 0.0013},
+           "text": "x", "error": None}
+
+    def test_tokens_over_two_landed_is_500_each(self):
+        total, landed, per = digest.claude_tokens_per_landed([self.REC, dict(self.REC, engine="nvidia", usage={})], ["K1", "K2"])
+        self.assertEqual((total, landed, per), (1000, 2, 500))
+
+    def test_zero_landed_is_none(self):
+        total, landed, per = digest.claude_tokens_per_landed([self.REC], [])
+        self.assertEqual((total, landed), (1000, 0))
+        self.assertIsNone(per)
+
+
 class DigestOwnerShare(unittest.TestCase):
     """S1-03: the share of new code items that land on the owner's merge list."""
 

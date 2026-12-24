@@ -163,6 +163,20 @@ def metrics(queue_wt, since, q):
             "- spot-check acceptance (Claude or the owner): recorded per item when checked; not measured by script"]
 
 
+def claude_tokens_per_landed(records, landed_ids):
+    """(total tokens, landed findings, tokens per landed finding or None). Claude calls are the records with engine
+    "anthropic", as router/engines.py anthropic_call writes them: usage.prompt_tokens and usage.completion_tokens
+    (input plus output). Other engines are not counted. None when nothing landed."""
+    total = 0
+    for r in records:
+        if r.get("engine") != "anthropic":
+            continue
+        u = r.get("usage") or {}
+        total += int(u.get("prompt_tokens") or 0) + int(u.get("completion_tokens") or 0)
+    landed = len(set(landed_ids))
+    return total, landed, (total / landed if landed else None)
+
+
 LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 
