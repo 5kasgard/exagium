@@ -2015,6 +2015,63 @@ class TestAimScores(unittest.TestCase):
         full["k1"]["headroom"] = 2
         self.assertEqual(S.rule(full)["verdict"], "fails")
 
+    NOTE = "\n".join(["| kind | G1 | checker type |", "|---|---|---|", "| hf:a | pass | label |", "| hf:b | fail | BLEU |",
+                      "| extra:x | pass | verifier |", "not a row | pass |"])
+
+    def test_g1_table_and_seed_check(self):
+        import aim_scores as S
+        t = S.g1_table(self.NOTE)
+        self.assertEqual(t, {"hf:a": True, "hf:b": False, "extra:x": True})
+        with self.assertRaises(ValueError):
+            S.g1_table(self.NOTE + "\n| hf:c | maybe | x |")
+        old = S.EXTRAS
+        try:
+            S.EXTRAS = 1
+            self.assertEqual(S.frozen_kinds(["hf:a", "hf:b"], t), t)
+            with self.assertRaises(ValueError):          # a seed the table lacks
+                S.frozen_kinds(["hf:a", "hf:b", "hf:z"], t)
+            with self.assertRaises(ValueError):          # a non-seed that is not an extra: kind
+                S.frozen_kinds(["hf:a"], t)
+        finally:
+            S.EXTRAS = old
+        self.assertRegex(S.NOTE_COMMIT, r"^[0-9a-f]{40}$")
+
+    def test_card_hours_and_missing_is_not_zero(self):
+        import aim_scores as S
+        from datetime import datetime, timedelta
+        t0 = datetime(2026, 12, 1)
+        log = {"a": [t0, t0 + timedelta(hours=3)], "b": [t0], "c": []}
+        self.assertEqual(S.card_hours(["a", "b", "c"], log.get), {"a": 3.0, "b": 0.0, "c": None})
+        kinds = [{"name": "k", "evaluable": True, "cohort": "p42_frozen"}]
+        no_bar = S.score(kinds, 25.0, card_n=8)["k"]
+        self.assertIsNone(no_bar["record"])                       # no bar: missing, not a measured 0
+        self.assertEqual((no_bar["card_cost"], no_bar["card_cost_n"]), (25.0, 8))
+        res = [{"kind": "k", "score": 0.9}, {"kind": "k", "score": 0.4}]
+        self.assertEqual(S.score(kinds, 25.0, res, {"k": 0.5})["k"]["record"], 1)
+        self.assertEqual(S.rule(S.score(kinds, 25.0))["why"], "1 of 1 kinds have no record (first: k)")
+
+    def test_shallow_clone_gives_no_card_cost(self):
+        import aim_scores as S
+        real = S._git
+        def fake(*a):
+            if a[0] == "rev-parse":
+                return "true\n"
+            if a[0] == "show":
+                return "\n".join(f"| {k} | pass | x |" for k in self.seeds() + [f"extra:e{i}" for i in range(8)])
+            raise AssertionError(a)
+        S._git = fake
+        try:
+            out = S.run()
+        finally:
+            S._git = real
+        self.assertTrue(all(v["card_cost"] is None and v["card_cost_n"] == 0 for v in out.values()))
+        self.assertEqual(sum(v["cohort"] == "p42_frozen" for v in out.values()), len(self.seeds()) + 8)
+
+    @staticmethod
+    def seeds():
+        import json
+        return [p["id"] for p in json.load(open(os.path.join(os.path.dirname(HERE), "store", "seeds.json")))["problems"]]
+
 
 class ChecksDue(unittest.TestCase):
     """2026-12-22: six changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
