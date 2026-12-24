@@ -78433,7 +78433,7 @@
    "id": "K474",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the Claude records are written",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T22:32:19Z",
@@ -78472,6 +78472,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T22:56:53Z",
+     "worker": "drain-script-run51681988565",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.382; controls 0.997/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
