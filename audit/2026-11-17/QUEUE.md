@@ -169,11 +169,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R194 | B3 |  | minor | high | test | What published evaluation criteria and benchmarks determine whether fusion closed-loop control, reduced-order PDE/ODE surrogates, and noisy streaming disruption | Worker job (research): literature card for K444. Why: To set honest evaluability flags based on whether published work supports deterministic simulation-based assessment for each fusion kind. | queue K444; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -397,7 +395,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q53 |  |  | minor | low | decision | Small seams: counter has 5 of 13 flags for loop's jail; name collisions (two probe.py, review.py vs review/) | Revisit when the per-image meter work touches counter/loop | C F9, F13 |
 | Q91 | None |  | minor | low | fix | Bench harness findings (bench3-6), files unchanged since review: fix before the next bench run | Parked under the owner's 2026-11-18 ruling for Q01-Q05 (no bench is planned; fix before any new bench run). Before the next bench: one code item per file, known answer first. Z1-F026 (router/bench3/decide.py:[105]): one truncated result.json kills leaderboard generation | Z1-F027 (router/bench3/measure.py:[43]): no guard for missing record/ directory | Z1-F028 (router/bench3/measure.py:[56]): 'changed since base' keyed to snapshot index 0 | Z1-F029 (router/bench4/meter.py:[90]): meter counts failed forwards against the call cap | Z1-F037 (router/bench5/decide.py:[100]): capacity rule counts 0-call faults as served | Z1-F054 (router/bench4/Dockerfile:[4]): 'pinned' image uses moving tags and curl|sh | Z1-F055 (router/bench5/decide.py:[15]): bench5 crashes opaquely when bench3 decide.py is absent | Z1-F056 (router/bench6/illusion/illusion.py:[98]): path scrubber misses extension families | audit/findings/register.jsonl Z1-F026, Z1-F027, Z1-F028, Z1-F029, Z1-F037, Z1-F054, Z1-F055, Z1-F056; Q01 (owner ruling 2026-11-18) |
 
-## Done (707)
+## Done (708)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -754,6 +752,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R191 | B3 |  | minor | high | test | What published approaches exist for estimating per-item effort in hours for discrete task or card categories in human-computation and crowdsourcing systems? | Worker job (research): literature card for K431. Why: The answer will give defensible, literature-backed ways to choose positive numeric hour values for each aim kind before adding the test. | queue K431; queue P27 (generator) |
 | R192 | B3 |  | minor | high | test | Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s | Worker job (research): literature card for K407. Why: Published evidence on whether supplemental facts change reviewer accuracy determines whether PLAN.md adopts SHOW_FACTS, leaves it as draft, or retries after a refusal. | queue K407; queue P27 (generator) |
 | R193 | B3 |  | minor | high | test | How do task-scoring systems define per-item cost fields and derive their values from existing task artifacts without inventing estimates? | Worker job (research): literature card for K443. Why: Published conventions for cost fields and their evidentiary sources will determine the exact name and type to add and the defensible basis to record in each PLAN string. | queue K443; queue P27 (generator) |
+| R194 | B3 |  | minor | high | test | What published evaluation criteria and benchmarks determine whether fusion closed-loop control, reduced-order PDE/ODE surrogates, and noisy streaming disruption | Worker job (research): literature card for K444. Why: To set honest evaluability flags based on whether published work supports deterministic simulation-based assessment for each fusion kind. | queue K444; queue P27 (generator) |
 | R20 | B10 |  | minor | high | test | How accurately can simulated instruction and cache-access counts be calibrated to measured wall-clock time and energy across cache and memory levels on real x86 | Worker job (research): literature card for P15. Why: It directly informs P15's requirement to map simulated instruction/cache counts to real time and energy before ranking hardware settings at scale. | queue P15; queue P27 (generator) |
 | R21 | B3 |  | minor | high | test | What scheduling and routing policies maximize throughput across multiple rate-limited, equivalent LLM API pools while preserving output validity and acceptance  | Worker job (research): literature card for P20e. Why: It informs whether lanes plus capacity-aware routing can double completed work without lowering valid proposal or worker acceptance rates. | queue P20e; queue P27 (generator) |
 | R22 | B9 |  | minor | high | test | How do dependency-graph and provenance systems model heterogeneous prerequisite links such as hard gates, soft ordering, and parallel constraints, resolve depen | Worker job (research): literature card for P21. Why: It directly informs the next step's need for typed link semantics, cycle resolution, and downstream recheck behavior in a manipulable dependency web. | queue P21; queue P27 (generator) |
