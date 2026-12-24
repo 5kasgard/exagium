@@ -75178,7 +75178,7 @@
    "id": "R195",
    "title": "What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome exp",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K449",
    "generated_at": "2026-12-24T05:22:58Z",
@@ -75255,6 +75255,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51533590543",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51533590543",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 2 of 5: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51533590543",
+     "at": "2026-12-24T07:20:35Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -75272,10 +75288,7 @@
       "10 percentage point threshold binary pass rate A/B testing"
      ]
     }
-   ],
-   "claimed_by": "worker-51533590543",
-   "claimed_at": "2026-12-24T07:16:26Z",
-   "lease_until": "2026-12-24T09:16:26Z"
+   ]
   },
   {
    "id": "K455",
