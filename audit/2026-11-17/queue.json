@@ -74818,7 +74818,7 @@
    "id": "K454",
    "title": "K110 step 2: make meter.py catch TimeoutExpired and exit 3",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -74880,6 +74880,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T05:06:46Z",
+     "worker": "tier-claude-haiku-5-5-run51514532844",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #771 not merged: files a person merges, or not the item's own: transfer/meter.py, transfer/test_fetch.py; model: The diff adds only an except subprocess.TimeoutExpired branch that reuses the existing print format and exits 3, with no new imports, network access, file deletion, subprocess, or eval beyond what the item asks; the test run outputs are not included in the diff, so they remain unverified.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
