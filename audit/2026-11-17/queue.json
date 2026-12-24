@@ -74217,7 +74217,7 @@
    "id": "R194",
    "title": "What published evaluation criteria and benchmarks determine whether fusion closed-loop control, reduced-order PDE/ODE surrogates, and noisy streaming disruption",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K444",
    "generated_at": "2026-12-24T02:57:52Z",
@@ -74243,7 +74243,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T02:57:55Z",
+     "worker": "generator-run51495836989",
+     "result": "decision model p=0.874; controls 0.990/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
