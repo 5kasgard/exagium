@@ -74408,7 +74408,7 @@
    "id": "K449",
    "title": "redo_arms.rule() returns holds, fails or invalid from the recorded arms, per the fixed rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74441,7 +74441,17 @@
     "analysis": 0.624
    },
    "work_types_key": "2854b54330d26e85",
-   "work_types_at": "2026-12-24T02:58:39Z"
+   "work_types_at": "2026-12-24T02:58:39Z",
+   "runs": [
+    {
+     "at": "2026-12-24T03:19:30Z",
+     "worker": "generator-run51498412865",
+     "result": "decision model p=0.887; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
