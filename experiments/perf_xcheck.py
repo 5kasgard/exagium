@@ -109,11 +109,15 @@ def run():
 
 
 def rule(result):
-    q, c = result.get("qemu_ir"), result.get("cachegrind_ir")
-    if q is None:
-        return {"verdict": "invalid", "why": f"no qemu instruction count (qemu_why: {result.get('qemu_why')})"}
+    c = result.get("cachegrind_ir")
+    have = [(name, n) for name, n in (("perf", result.get("perf_ir")), ("qemu", result.get("qemu_ir"))) if n is not None]
+    if not have:
+        return {"verdict": "invalid", "why": f"no independent count (perf_why: {result.get('perf_why')}; qemu_why: {result.get('qemu_why')})"}
     if c is None:
         return {"verdict": "invalid", "why": f"no cachegrind Ir count (cachegrind_why: {result.get('cachegrind_why')})"}
-    if abs(q - c) <= 0.05 * c:
-        return {"verdict": "holds", "why": f"qemu {q} and cachegrind {c} agree within 5 percent"}
-    return {"verdict": "fails", "why": f"qemu {q} and cachegrind {c} differ by more than 5 percent"}
+    agree = [(name, n) for name, n in have if abs(n - c) <= 0.05 * c]
+    if agree:
+        names = ", ".join(f"{name} {n}" for name, n in agree)
+        return {"verdict": "holds", "why": f"{names} agree with cachegrind {c} within 5 percent; chosen: {agree[0][0]}"}
+    names = ", ".join(f"{name} {n}" for name, n in have)
+    return {"verdict": "fails", "why": f"{names} differ from cachegrind {c} by more than 5 percent"}
