@@ -74930,7 +74930,7 @@
    "id": "K453",
    "title": "Keep calls == 0 as 0.0 in design_variance row()",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -75049,6 +75049,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does more than the item asks: it adds an isinstance guard on the tokens field that changes token handling, and it refactors the module-level loop to call the new row() helper, while the item asked only for the calls expression to change."
+     ],
+     "at": "2026-12-24T07:11:57Z",
+     "worker": "tier-claude-haiku-5-5-run51533299885",
+     "result": "tier (claude-haiku-5-5): PR #774 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: The diff does more than the item asks: it adds an isinstance guard on the tokens field that changes token handling, and it refactors the module-level loop to call the new row() helper, while the item asked only for the calls expression to change.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
