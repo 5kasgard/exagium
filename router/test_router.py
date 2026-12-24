@@ -930,5 +930,21 @@ class CodeReviewerChain(unittest.TestCase):
             self.assertIn(f, c[2:])
 
 
+class DesignVarianceCalls(unittest.TestCase):
+    """K461: a calls count of 0 stays 0.0 in design_variance.row(); a missing count stays None."""
+    def test_zero_calls_is_kept_and_missing_is_none(self):
+        import contextlib, io
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "analysis")
+        sys.path.insert(0, here)
+        # the module reads its runs directory at import time; an empty one makes that a no-op
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sys, "argv", ["design_variance.py", tmp]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            import design_variance
+        r = design_variance.row({"task": "t", "arm": "a", "passed": True, "calls": 0, "tokens": {"total": 100}}, "b")
+        self.assertEqual(r["calls"], 0.0)
+        r = design_variance.row({"task": "t", "arm": "a", "passed": True, "tokens": {"total": 100}}, "b")
+        self.assertIsNone(r["calls"])
+
+
 if __name__ == "__main__":
     unittest.main()
