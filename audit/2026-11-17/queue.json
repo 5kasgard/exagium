@@ -75127,17 +75127,18 @@
    "id": "R195",
    "title": "What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome exp",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K449",
    "generated_at": "2026-12-24T05:22:58Z",
    "research": {
-    "question": "What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome experiments, and how do they treat missing arm outcomes?",
+    "question": "Do published evaluation protocols for binary pass/fail agent or code benchmarks declare one arm superior only when it exceeds a fixed percentage-point pass-rate margin under a stated tool- or call-budget ratio?",
     "queries": [
-     "binary outcome A/B test superiority margin pass rate decision rule",
-     "missing arm outcome handling in experimental analysis",
-     "relative call count efficiency constraint variant comparison",
-     "10 percentage point threshold binary pass rate A/B testing"
+     "pass rate superiority margin percentage points benchmark",
+     "equal call budget agent evaluation pass rate",
+     "binary outcome comparison minimum margin cost ratio",
+     "missing trial outcomes handling pass rate comparison",
+     "pass@k evaluation tool call budget comparison"
     ]
    },
    "touches": [
@@ -75187,13 +75188,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T07:11:27Z",
+     "worker": "tier-claude-haiku-5-5-run51533299885",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The retrieved sources were off-topic (quantum kernel calibration and clinical meta-analysis imputation), and the original multi-part question bundles several specific rule parameters that a narrower, benchmark-focused search could test.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "ff0d47c7204ea770",
-   "work_types_at": "2026-12-24T05:23:12Z"
+   "work_types_at": "2026-12-24T05:23:12Z",
+   "research_history": [
+    {
+     "question": "What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome experiments, and how do they treat missing arm outcomes?",
+     "queries": [
+      "binary outcome A/B test superiority margin pass rate decision rule",
+      "missing arm outcome handling in experimental analysis",
+      "relative call count efficiency constraint variant comparison",
+      "10 percentage point threshold binary pass rate A/B testing"
+     ]
+    }
+   ]
   },
   {
    "id": "K455",

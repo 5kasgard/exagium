@@ -177,9 +177,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R195 | B3 |  | minor | high | test | What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome exp | Worker job (research): literature card for K449. Why: Published criteria for superiority margins, efficiency ratios, and missing-data handling will guide the rule() thresholds and invalid conditions. | queue K449; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -296,7 +298,7 @@ No open item has a job a worker can claim.
 | K451 | None |  | minor | medium | fix | K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation) | Step 1: read worker/reader_bake.py around line 45 and find how the baseline is computed from the bundles inside main(out, bundles, readers). Step 2: in worker/test_worker.py, add a test that builds bundles the way main() reads them and drives the real baseline path so that the baseline comes out 0 for one reader. Do not patch or inject the baseline value directly. Use the bundle layout of the existing reader_bake test in worker/test_worker.py. Assert that a reader whose score does not exceed that zero baseline is absent from the qualified output. Step 3: run python3 -m unittest worker/test_worker.py before any edit and confirm the new test FAILS on the current code for this reason. If it passes already, stop and say in the note that the finding no longer holds, with no code change. Step 4: make the smallest change in worker/reader_bake.py at the qualification check (line 45) so that a zero baseline does not let every reader qualify, for example by requiring a positive baseline or a strict beat over it. Step 5: confirm the new test passes and every existing test in worker/test_worker.py still passes. | queue K116; worker/split.py |
 | K453 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in design_variance row() | In row(d, bench) in router/analysis/design_variance.py, replace the calls expression so that only a missing value (None) excludes a row. Take the first key among calls, llm_calls, actions whose value is not None, instead of using `or`, because `or` skips a 0 and falls through to a later key. Then set calls to float(value) when a value was found, else None. Add a test in the class from the previous step in router/test_router.py that calls row({'task': 't', 'arm': 'a', 'passed': True, 'calls': 0, 'tokens': 100}, 'bench') and asserts row['calls'] == 0.0. This test fails on the current code (it returns None) and passes after the fix. Also add an assertion that a dict with no calls keys gives calls None. Change nothing else. | queue G9; worker/split.py |
 
-## Escalated (a check failed; the next tier takes it) (5)
+## Escalated (a check failed; the next tier takes it) (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -304,7 +306,6 @@ No open item has a job a worker can claim.
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
 | K449 | B3 |  | minor | high | fix | redo_arms.rule() returns holds, fails or invalid from the recorded arms, per the fixed rule | In experiments/redo_arms.py, make rule(result) return "invalid" with a why when any sample item has a null arm B outcome or the sample is missing. Otherwise compute final-pass rates for A and B over the 20 items, and calls per item for each arm. Return "holds" only if B's pass rate is at least 10 percentage points above A's and B's calls are at most 4x A's; else "fails" with the numbers in why. In experiments/test_experiments.py, add test_rule cases with synthetic rows: a missing B outcome gives "invalid"; a B gain of 10 points at 4x calls gives "holds"; a 9-point gain gives "fails". Do not change the threshold. | queue Q99; worker/split.py |
 | K455 | B3 |  | minor | high | fix | Add a pure cost-per-accepted-item helper per pool to digest.py, with field names checked against the ledger | Read the record fields that source_ledger.py actually writes (cost field name, accepted/landed flag, pool key) and use only those names; do not guess them. Add a function in digest.py, e.g. cost_per_accepted(records, since) -> {pool: (accepted_count, total_usd, usd_per_accepted or None)}, that sums cost per pool and divides by accepted items, returning None when accepted is 0. Add a DigestCostPerAccepted test class in worker/test_worker.py using a fixture record written in exactly the shape source_ledger.py writes, asserting a pool with 2 accepted and $1.00 total gives 0.50, and a pool with 0 accepted gives None. Do not change loop_metrics output in this step. | queue P9; worker/split.py |
-| R195 | B3 |  | minor | high | test | What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome exp | Worker job (research): literature card for K449. Why: Published criteria for superiority margins, efficiency ratios, and missing-data handling will guide the rule() thresholds and invalid conditions. | queue K449; queue P27 (generator) |
 
 ## Needs the owner (4)
 
