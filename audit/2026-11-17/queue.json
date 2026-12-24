@@ -73117,7 +73117,7 @@
    "id": "K437",
    "title": "redo_arms.rule() decides the Q99 arm comparison from recorded outcomes",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T23:47:49Z",
@@ -73204,6 +73204,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T01:24:25Z",
+     "worker": "tier-claude-haiku-5-5-run51481822166",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_rule: AssertionError: 'invalid' != 'holds'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
