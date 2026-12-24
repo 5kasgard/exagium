@@ -309,6 +309,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K454 | None |  | minor | medium | fix | K110 step 2: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, find the existing exception handling in main() and the existing exit-code path for the other failure cases. Add an except subprocess.TimeoutExpired branch that reuses that existing message path (do not invent a new print format) and exits with the same code 3 that the existing timeout case uses. Import subprocess only if it is not already imported, and import sys only if it is not already imported and the existing code needs it. Change nothing else. Run python3 -m unittest transfer/test_fetch.py and the full worker suite python3 -m unittest worker/test_worker.py. The test added in step 1 must now pass, every other test must still pass, and the note must list the outputs of both runs. | queue K110; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R195 | B3 |  | minor | high | test | What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome exp | Worker job (research): literature card for K449. Why: Published criteria for superiority margins, efficiency ratios, and missing-data handling will guide the rule() thresholds and invalid conditions. | queue K449; queue P27 (generator) |
+
 ## Parked (73)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
