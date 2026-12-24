@@ -76104,7 +76104,7 @@
    "id": "K461",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a failing-then-passing test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -76258,6 +76258,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T15:32:26Z",
+     "worker": "drain-script-run51615321526",
+     "result": "closed by rule: failed sub-item of G9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -76616,7 +76624,7 @@
    "id": "K462",
    "title": "redo_arms.rule() returns holds, fails or invalid from recorded arm outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76769,6 +76777,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T15:32:26Z",
+     "worker": "drain-script-run51615321526",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -76781,7 +76797,7 @@
    "id": "K463",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes with no model calls, so rule(run()) gives a verdict",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76934,6 +76950,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T15:32:26Z",
+     "worker": "drain-script-run51615321526",
+     "result": "closed by rule: failed sub-item of Q99 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -77104,7 +77128,7 @@
    "id": "K465",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -77265,6 +77289,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T15:32:26Z",
+     "worker": "drain-script-run51615321526",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #781 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper filters on engine == \"anthropic\" and reads usage.prompt_tokens/completion_tokens without evidence that router/engines.py or worker/source_ledger.py were read to confirm",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
