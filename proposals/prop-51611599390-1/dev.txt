@@ -1,0 +1,24 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51611599390-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'tables':
+/w/infer.c:41:30: error: 'M_PI' undeclared (first use in this function)
+   41 |             double a = 2.0 * M_PI * k * i / 64.0;
+      |                              ^~~~
+/w/infer.c:41:30: note: each undeclared identifier is reported only once for each function it appears in
+/w/infer.c: In function 'compute':
+/w/infer.c:95:17: warning: passing argument 3 of 'spec' from incompatible pointer type [-Wincompatible-pointer-types]
+   95 |     spec(x, 64, ctab, stab, 31, mag);
+      |                 ^~~~
+      |                 |
+      |                 double (*)[64]
+/w/infer.c:52:57: note: expected 'const double (*)[32]' but argument is of type 'double (*)[64]'
+   52 | static void spec(const double *x, int n, const double (*ct)[32], const double (*st)[32], int nb, double *out) {
+      |                                          ~~~~~~~~~~~~~~~^~~~~~~
+/w/infer.c:95:23: warning: passing argument 4 of 'spec' from incompatible pointer type [-Wincompatible-pointer-types]
+   95 |     spec(x, 64, ctab, stab, 31, mag);
+      |                       ^~~~
+      |                       |
+      |                       double (*)[64]
+/w/infer.c:52:81: note: expected 'const double (*)[32]' but argument is of type 'double (*)[64]'
+   52 | static void spec(const double *x, int n, const double (*ct)[32], const double (*st)[32], int nb, double *out) {
+      |                                                                  ~~~~~~~~~~~~~~~^~~~~~~
+
