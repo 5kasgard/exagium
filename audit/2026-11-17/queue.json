@@ -74421,7 +74421,7 @@
    "id": "K448",
    "title": "Run experiment redo_arms (Q99)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74451,7 +74451,17 @@
     "analysis": 0.246
    },
    "work_types_key": "95c4d549f6d3737e",
-   "work_types_at": "2026-12-24T02:58:39Z"
+   "work_types_at": "2026-12-24T02:58:39Z",
+   "runs": [
+    {
+     "at": "2026-12-24T04:12:47Z",
+     "worker": "generator-run51506787847",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K449",
