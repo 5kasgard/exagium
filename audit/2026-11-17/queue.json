@@ -73712,7 +73712,7 @@
    "id": "K442",
    "title": "Run experiment q54_cp (Q54)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73743,6 +73743,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T02:07:23Z",
+     "worker": "chat-claude-opus-5-6-2026-12-24",
+     "result": "waited on K441, a duplicate of K383, closed with it: there is no experiments/q54_cp.py to run; transfer.yml runs the test (PR #762)",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
