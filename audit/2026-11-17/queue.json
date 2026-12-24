@@ -75466,7 +75466,7 @@
    "id": "R196",
    "title": "What field names and types do open-source Python ledgers use for per-item cost, accepted/landed status, and pool or stream keys in record dictionaries?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K455",
    "generated_at": "2026-12-24T07:13:22Z",
@@ -75493,7 +75493,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T07:13:24Z",
+     "worker": "generator-run51533309626",
+     "result": "decision model p=0.397; controls 0.989/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R197",
