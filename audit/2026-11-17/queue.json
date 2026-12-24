@@ -77389,7 +77389,7 @@
    "id": "K466",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a failing-then-passing test",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T17:33:37Z",
@@ -77416,7 +77416,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T17:33:39Z",
+     "worker": "generator-run51635044842",
+     "result": "decision model p=0.994; controls 0.997/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
