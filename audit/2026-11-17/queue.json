@@ -76377,7 +76377,7 @@
    "id": "R199",
    "title": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K461",
    "generated_at": "2026-12-24T08:01:17Z",
@@ -76478,6 +76478,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51594651080",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51594651080",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 4: controls wrong (answering 0.08, unrelated 0.00)"
+     ],
+     "worker": "worker-51594651080",
+     "at": "2026-12-24T13:36:04Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -76495,10 +76511,7 @@
       "Stack Overflow Python dictionary get first key where value is not None"
      ]
     }
-   ],
-   "claimed_by": "worker-51594651080",
-   "claimed_at": "2026-12-24T13:31:33Z",
-   "lease_until": "2026-12-24T15:31:33Z"
+   ]
   },
   {
    "id": "K462",
