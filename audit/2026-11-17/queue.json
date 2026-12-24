@@ -77910,6 +77910,38 @@
    },
    "work_types_key": "31149442ef49429d",
    "work_types_at": "2026-12-24T17:59:11Z"
+  },
+  {
+   "id": "R201",
+   "title": "In published broker-based job queue designs, what is the worst-case number of extra hops per run introduced for keyed jobs, and is it bounded by three or fewer?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K469",
+   "generated_at": "2026-12-24T18:17:31Z",
+   "research": {
+    "question": "In published broker-based job queue designs, what is the worst-case number of extra hops per run introduced for keyed jobs, and is it bounded by three or fewer?",
+    "queries": [
+     "broker job queue extra hops per run keyed jobs",
+     "worst case hops broker architecture distributed task queue",
+     "keyed job workflow broker hop count bound literature",
+     "message broker extra hops per run keyed jobs runs"
+    ]
+   },
+   "touches": [
+    "research/cards/R201.md"
+   ],
+   "refs": [
+    "queue K469",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K469. Why: It establishes whether published broker designs support the at-most-three extra hops per run threshold used in the K469 rule verdict.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
