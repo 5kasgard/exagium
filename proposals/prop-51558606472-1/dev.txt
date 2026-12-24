@@ -1,0 +1,29 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51558606472-1/infer.c does not compile in the jail:
+ i / 64.0;
+      |                              ^~~~
+/w/infer.c: In function 'main':
+/w/infer.c:159:31: warning: passing argument 2 of 'features' from incompatible pointer type [-Wincompatible-pointer-types]
+  159 |         features(x + pos + 4, mu, sd, W, b, &lab);
+      |                               ^~
+      |                               |
+      |                               const float *
+/w/infer.c:56:62: note: expected 'const double *' but argument is of type 'const float *'
+   56 | static void features(const unsigned char *buf, const double *mu, const double *sd, const double *W, double b, int *label) {
+      |                                                ~~~~~~~~~~~~~~^~
+/w/infer.c:159:35: warning: passing argument 3 of 'features' from incompatible pointer type [-Wincompatible-pointer-types]
+  159 |         features(x + pos + 4, mu, sd, W, b, &lab);
+      |                                   ^~
+      |                                   |
+      |                                   const float *
+/w/infer.c:56:80: note: expected 'const double *' but argument is of type 'const float *'
+   56 | static void features(const unsigned char *buf, const double *mu, const double *sd, const double *W, double b, int *label) {
+      |                                                                  ~~~~~~~~~~~~~~^~
+/w/infer.c:159:39: warning: passing argument 4 of 'features' from incompatible pointer type [-Wincompatible-pointer-types]
+  159 |         features(x + pos + 4, mu, sd, W, b, &lab);
+      |                                       ^
+      |                                       |
+      |                                       const float *
+/w/infer.c:56:98: note: expected 'const double *' but argument is of type 'const float *'
+   56 | static void features(const unsigned char *buf, const double *mu, const double *sd, const double *W, double b, int *label) {
+      |                                                                                    ~~~~~~~~~~~~~~^
+
