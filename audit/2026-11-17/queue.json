@@ -72444,7 +72444,7 @@
    "id": "K433",
    "title": "Q72: perf_xcheck run() measures perf instructions:u and cachegrind Ir on one fixed command",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72506,6 +72506,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T00:02:00Z",
+     "worker": "tier-claude-haiku-5-5-run51468783446",
+     "result": "tier (claude-haiku-5-5): PR #751 merged; model: The diff implements the run() contract as specified (perf stat via parse_perf_stderr, cachegrind via count(reps=1), the four required keys), leaves PLAN and rule() untouched, adds only the imports it needs, and the test patches PATH so perf is absent and checks the required outcome.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
