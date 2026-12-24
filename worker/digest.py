@@ -126,6 +126,19 @@ def owner_share(q, since):
     return owner, total
 
 
+def claude_tokens_per_landed(records, landed_ids):
+    """K456: (total tokens, landed findings, tokens per landed finding or None). Counts the Claude calls in `records`
+    (engine "anthropic", as engines.anthropic_call writes them) as input (prompt_tokens) plus output (completion_tokens).
+    None when nothing landed."""
+    total = 0
+    for r in records:
+        if r.get("engine") == "anthropic":
+            u = r.get("usage") or {}
+            total += int(u.get("prompt_tokens") or 0) + int(u.get("completion_tokens") or 0)
+    n = len(list(landed_ids))
+    return total, n, (total / n if n else None)
+
+
 def metrics(queue_wt, since, q):
     """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
     releases, expired leases; and from the items' run notes: results by kind and job type."""

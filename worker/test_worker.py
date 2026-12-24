@@ -38,6 +38,20 @@ class DigestOwnerShare(unittest.TestCase):
         self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
 
 
+class DigestClaudeTokens(unittest.TestCase):
+    """K456: pure Claude tokens per landed finding, keyed as engines.anthropic_call writes its records."""
+
+    REC = {"t": "2026-12-24T10:00:00Z", "engine": "anthropic", "model": "claude-haiku-5-5", "ok": True,
+           "status": 200, "latency_s": 1.2, "usage": {"prompt_tokens": 600, "completion_tokens": 400,
+           "total_tokens": 1000, "cost": 0.00086}, "text": None, "error": None}
+
+    def test_tokens_over_two_landed_is_500(self):
+        self.assertEqual(digest.claude_tokens_per_landed([self.REC], ["K1", "K2"]), (1000, 2, 500))
+
+    def test_zero_landed_is_none(self):
+        self.assertEqual(digest.claude_tokens_per_landed([self.REC], []), (1000, 0, None))
+
+
 class ShadowLateness(unittest.TestCase):
     """K226: pure lateness of a started run against its due time."""
 
