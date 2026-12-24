@@ -75040,7 +75040,7 @@
    "id": "R195",
    "title": "What published decision rules specify a minimum pass-rate advantage and a maximum relative call-count ratio for declaring one arm superior in binary-outcome exp",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K449",
    "generated_at": "2026-12-24T05:22:58Z",
@@ -75066,7 +75066,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T05:23:00Z",
+     "worker": "generator-run51516609452",
+     "result": "decision model p=0.563; controls 0.980/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
