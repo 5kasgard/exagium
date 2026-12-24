@@ -74497,7 +74497,7 @@
    "id": "K449",
    "title": "redo_arms.rule() returns holds, fails or invalid from the recorded arms, per the fixed rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74588,6 +74588,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T05:06:52Z",
+     "worker": "tier-claude-haiku-5-5-run51514532844",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_rule: AssertionError: 'invalid' != 'holds'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
