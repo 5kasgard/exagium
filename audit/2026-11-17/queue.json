@@ -77528,7 +77528,7 @@
    "id": "K468",
    "title": "Group model call sites by keyed job and count hops per job",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77558,7 +77558,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T17:58:53Z",
+     "worker": "generator-run51638926743",
+     "result": "decision model p=0.955; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K469",
