@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51633637147-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'init_grid':
+/w/infer.c:36:27: error: 'M_PI' undeclared (first use in this function)
+   36 |         omegas[k] = 2.0 * M_PI / p;
+      |                           ^~~~
+/w/infer.c:36:27: note: each undeclared identifier is reported only once for each function it appears in
+
