@@ -74664,7 +74664,7 @@
    "id": "K451",
    "title": "K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-24T04:38:56Z",
@@ -74696,7 +74696,17 @@
     "code_change": 0.991
    },
    "work_types_key": "e8fe8b6f2003f425",
-   "work_types_at": "2026-12-24T04:51:21Z"
+   "work_types_at": "2026-12-24T04:51:21Z",
+   "runs": [
+    {
+     "at": "2026-12-24T05:07:59Z",
+     "worker": "generator-run51513766067",
+     "result": "decision model p=0.581; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K452",
