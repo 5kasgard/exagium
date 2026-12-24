@@ -73066,6 +73066,88 @@
    },
    "work_types_key": "a54921f05dbb3cbc",
    "work_types_at": "2026-12-23T23:48:00Z"
+  },
+  {
+   "id": "K438",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "origin": "follow-up",
+   "filed_at": "2026-12-24T00:37:01Z",
+   "split_from": "Q96",
+   "status": "review",
+   "blocked_by": [],
+   "runs": [
+    {
+     "at": "2026-12-24T00:37:01Z",
+     "worker": "chat-claude-opus-5-6-2026-12-23",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
+    },
+    {
+     "where": "https://github.com/5kasgard/exagium/pull/756",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "at": "2026-12-24T00:37:01Z",
+     "worker": "chat-claude-opus-5-6-2026-12-23",
+     "result": "pr",
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
+    }
+   ],
+   "title": "packaging_count finds the guard files by the repository's own rule",
+   "kind": "fix",
+   "code": {
+    "files": [
+     "experiments/packaging_count.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/packaging_count.py",
+    "experiments/test_experiments.py"
+   ],
+   "refs": [
+    "PR #756",
+    "queue Q97",
+    "queue Q96"
+   ],
+   "next": "In experiments/packaging_count.py: guard() returns needs_owner from worker/workflow_guard.py (imported from ROOT/worker) in place of the search for GUARD in tier.py, a line that is gone since #466; the counting of files moves into count(G), which returns folders and guard_edits; run() also returns guard_known, true when the rule names runner/jail.py and not runner/run.py; rule() is invalid when guard_known is missing or false; the imports this leaves unused (ast, re) go. In experiments/test_experiments.py, class PackagingCountRule covers a result without guard_known, and count() on a small tree that holds runner/jail.py. The rule's other conditions and its words stay as they are."
+  },
+  {
+   "id": "K439",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "origin": "follow-up",
+   "filed_at": "2026-12-24T00:37:01Z",
+   "split_from": "Q96",
+   "status": "open",
+   "blocked_by": [
+    "K438"
+   ],
+   "runs": [],
+   "title": "Run experiment packaging_count again: Q97's label came from a check that read nothing",
+   "kind": "test",
+   "experiment": {
+    "name": "packaging_count"
+   },
+   "touches": [
+    "router-runs:experiments/packaging_count/"
+   ],
+   "refs": [
+    "PR #756",
+    "queue Q97",
+    "experiments/README.md"
+   ],
+   "next": "Runs experiments/packaging_count.py once K438 lands; its own rule decides. Run by hand on PR #756's commit it gives mapping_guard, with runner/jail.py as the one guard file."
   }
  ],
  "batches": [

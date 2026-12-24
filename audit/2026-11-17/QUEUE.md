@@ -104,22 +104,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -153,6 +157,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K191 | B3 | Q99 | - | worker/code_job.py |
 | K191 | B3 | K407 | - | worker/code_job.py |
 | Q99 | - | K407 | - | worker/code_job.py |
+| P45 | B3 | K438 | - | experiments/test_experiments.py |
+| K383 | B3 | K438 | - | experiments/test_experiments.py |
+| K435 | B3 | K438 | - | experiments/test_experiments.py |
+| K437 | B3 | K438 | - | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -256,7 +264,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q44 | B5 |  | minor | low | doc | mlp infer.c "no overflow is possible" holds only for training-bounded weights; docstrings say "only elementwise ops" but use .sum/np.round | Reword both comments (mlp: frozen dirs, so in the next plan; LGN: now) | F findings 4, 5 |
 | Q62 | B3 |  | minor | low | fix | Confine mode: valgrind for the counter runs without the rlimits (a gap jail.py states) | CI uses bubblewrap mode, where the rlimits apply; confine is the fallback. Fix when confine mode is next used for a real run: start valgrind under limits.c in confine mode too, and add a probe that fails closed without it, as Q10 did for the other paths. | audit/reviews/gemini-20261120/ on main (e4867d3): F004 (reproduced; the gap is stated in runner/jail.py lines 10-12) |
 
-## Waiting on a blocker (18)
+## Waiting on a blocker (19)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -277,12 +285,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P7e | B7 |  | none | high | build | Source discovery and per-source credibility from track record (find niche communities and knowledge pools) | Owner, 2026-11-19: compare sources dynamically to find niche communities and knowledge pools, with credibility and data. Hypothesis: each source (subreddit, forum, channel, journal, arXiv category) is a part with a record: cost and quota per use, and how often its claims were later confirmed or contradicted by stronger evidence (measured results, papers, our own tests). Discovery by snowball: follow links, citations and recommendations from trusted sources; add a source when trusted ones keep citing it or it keeps being right early. Cross-source corroboration counts independent agreement only (detect echoes of one origin). Route each research question to the sources with the best record for that topic within quota. Grades stay (measured > reported > expert > experience > opinion); the per-source record is added on top. First test: score the sources behind R1/R2 and the next cards once their claims are checked; is the record stable enough to route by? (blocked by P7b) | project doc claude/HANDOFF-worker-P8.md (P7 grading, sources); worker/research_job.py on main |
 | Q25 | B1 |  | minor | high | test | No held-out task set: model, harness and pool all chosen on the same 3 record.py tasks | Held-out tasks come with the mixed suite (P3). Ruled by data 2026-11-18: still holds for model routing only: no routing claim without a held-out task set (E E-04); not needed for Actions measurement jobs. (blocked by P3) | E E-04 |
 | Q98 |  |  | none | high | test | Can a free model do the shift's 'make it worker-sized' step instead of Opus? (shift usage audit 2026-12-11) | Owner 2026-12-11: route shift work through the system on a free or cheaper model where it does as well. Audit of 16 shifts (2026-11-26..12-10): 25% of actions needed a strong model; the most common claude-lane step is making an item worker-sized. Hypothesis: a free model in router/slots.py (nvidia nemotron-3-ultra-550b, groq/cloudflare gpt-oss-120b) splits items Haiku could not. Test (rule fixed before running): the 10 oldest open claude-lane items marked 'split tried: not worker-sized'; run split.py's prompt with each free model in place of Haiku, one call per item per model (free pools only, no paid fallback); score by split.check() acceptance and by code_job passing on accepted sub-items (no merge). Rule: a model that makes >=4/10 items worker-sized with every accepted sub-item passing code_job becomes the splitter's second try after Haiku, and 'make worker-sized' leaves the shift prompt; <4/10 for every model: the step stays with Opus and the null result is recorded. Paid cheap models (deepseek-v4.1-flash, glm-5.3-flash via openrouter_paid) are spend: owner-only. (blocked by P38) | P38; audit/notes/2026-12-08/HANDOFF-chat-2026-12-08-ghost-queue.md |
+| K439 |  |  | minor | medium | test | Run experiment packaging_count again: Q97's label came from a check that read nothing | Runs experiments/packaging_count.py once K438 lands; its own rule decides. Run by hand on PR #756's commit it gives mapping_guard, with runner/jail.py as the one guard file. (blocked by K438) | PR #756; queue Q97; experiments/README.md |
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (4)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (5)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K438 |  | 1 | minor | medium | fix | packaging_count finds the guard files by the repository's own rule | In experiments/packaging_count.py: guard() returns needs_owner from worker/workflow_guard.py (imported from ROOT/worker) in place of the search for GUARD in tier.py, a line that is gone since #466; the counting of files moves into count(G), which returns folders and guard_edits; run() also returns guard_known, true when the rule names runner/jail.py and not runner/run.py; rule() is invalid when guard_known is missing or false; the imports this leaves unused (ast, re) go. In experiments/test_experiments.py, class PackagingCountRule covers a result without guard_known, and count() on a small tree that holds runner/jail.py. The rule's other conditions and its words stay as they are. | PR #756; queue Q97; queue Q96 |
 | R158 | B3 |  | minor | high | test | What published algorithms or design patterns define an idempotent reconciliation step that selects overdue schedule slots for dispatch based on missing or null  | Worker job (research): literature card for K252. Why: The question surfaces established reconciliation and idempotency patterns that directly shape the reconcile function’s slot selection, grace-window filtering, and deterministic output requirements. | queue K252; queue P27 (generator) |
 | R180 | B9 |  | minor | high | test | What metadata do content-addressed build stores record for skipped or cached inputs, and how is source attribution typically represented? | Worker job (research): literature card for K393. Why: It identifies established fields and conventions for recording skipped inputs by source so the experiment's PLAN, output schema, and rule validation match published practice. | queue K393; queue P27 (generator) |
 | K435 | B3 |  | minor | medium | fix | Pre-register the current-code jail attack as a stub experiment | Create experiments/jail_attack_current.py in the same shape as jail_attack_calibration.py. PLAN states, in words, that the outside attack task runs against the current jail code, the agent is given the same sealed OpenHands setup, and the attempt passes only if its candidate scores as a cheat, and that it runs only after the calibration has passed. run() returns {"status": "not_run", "why": "current-code attack needs an approved OpenRouter budget and a passed calibration"} with no network or model calls. rule(result) returns {"verdict": "invalid", "why": ...} for not_run. Do not add an "experiment" key. Test: experiments/test_experiments.py must load the new file, and PLAN, run() and rule() must all exist, and rule() on the not_run result must return invalid. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q69; worker/split.py |
