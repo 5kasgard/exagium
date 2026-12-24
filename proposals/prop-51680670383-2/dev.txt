@@ -1,0 +1,12 @@
+FAILED: prop-51680670383-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 102, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    off, blocks = export([Traw, Tdiff], 0)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 87, in export
+    block[j] = (tt.astype(np.float32) @ W1[off:off + tt.shape[1]])
+    ~~~~~^^^
+ValueError: could not broadcast input array from shape (256,48) into shape (256,1)
+
