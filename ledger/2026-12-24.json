@@ -111,6 +111,7 @@
    "worker-51533590543": "055d4d17460d7127be8fac4d6f1167fe88601de266f34f1f726c9356b600898f",
    "worker-51534284997": "7a852f8eec4a23e3ecab74b4a85de2a55550ea00f2d2343ef8fb24f4922277da",
    "worker-51534288683": "5c2cc07b69417f4f4a194a7c6a89ed89e88b49a1fa9740a613da1e435546462e",
+   "worker-51538284478": "b5c9c06697e651ffe25c08c6d5f6846d80a691451c57abfe89c527017e394b4d",
    "worker-51538588746": "5b895b7a79b77f61d41410b6911b1301dce796afd5d152d006e0f681bfedcb0b"
   }
  },
@@ -214,19 +215,15 @@
     "neurons": 886.046
    },
    "worker": {
-    "calls": 5,
-    "neurons": 556.285
+    "calls": 6,
+    "neurons": 723.948
    }
   },
-  "calls": 6,
-  "neurons": 1442.3302307128906,
+  "calls": 7,
+  "neurons": 1609.9931640625,
   "neurons_reserved": 3600,
-  "pending": {
-   "worker-51538284478": 600
-  },
-  "pending_calls": {
-   "worker-51538284478": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 6,
   "runs": [
    "worker-51480183002",
@@ -236,7 +233,7 @@
    "worker-51533590543",
    "worker-51538284478"
   ],
-  "tokens": 38686
+  "tokens": 43152
  },
  "groq": {
   "by_dept": {
@@ -304,16 +301,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 34,
+    "calls": 35,
     "neurons": 0.0
    }
   },
-  "calls": 91,
+  "calls": 92,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-51539011824": 3,
-   "worker-51538284478": 1,
    "worker-51538592291": 2
   },
   "reserved": 116,
@@ -395,16 +391,14 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 20,
+    "calls": 25,
     "neurons": 0.0
    }
   },
-  "calls": 59,
+  "calls": 64,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51538284478": 4
-  },
+  "pending_calls": {},
   "reserved": 159,
   "runs": [
    "gen-51479556030",
@@ -472,11 +466,9 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51538284478": 3,
    "worker-51538592291": 3
   },
   "pending_usd": {
-   "worker-51538284478": 0.051,
    "worker-51538592291": 0.051
   },
   "reserved": 129,
