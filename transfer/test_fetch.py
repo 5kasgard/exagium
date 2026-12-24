@@ -68,6 +68,30 @@ class MeterTimeout(unittest.TestCase):
         self.assertIn("timeout", calls[0])
         self.assertEqual(calls[0]["timeout"], meter.TIMEOUT_S)
 
+    def test_main_timeout_exits_3(self):
+        import json, runpy, subprocess
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as t:
+            task = os.path.join(t, "task")
+            wdir = os.path.join(t, "w")
+            os.mkdir(task)
+            os.mkdir(wdir)
+            Path(task, "card.json").write_text(json.dumps({"task": "t", "d": 1, "n_eval": 1}))
+            Path(task, "eval.x").write_bytes(b"\x00")
+            Path(task, "eval.y").write_bytes(b"\x00")
+            Path(task, "train.y").write_bytes(b"\x00")
+            Path(wdir, "fam-s1.bin").write_bytes(b"\x00")
+            Path(wdir, "fam-s1.json").write_text("{}")
+            out = os.path.join(t, "out.json")
+
+            def boom(*a, **k):
+                raise subprocess.TimeoutExpired("prog", 1)
+            with mock.patch.object(subprocess, "run", boom), \
+                    mock.patch.object(sys, "argv", ["meter.py", task, wdir, out]):
+                with self.assertRaises(SystemExit) as cm:
+                    runpy.run_path(meter.__file__, run_name="__main__")
+            self.assertEqual(cm.exception.code, 3)
+
 
 class CPExports(unittest.TestCase):
     """families exports the CP predictor and serializer; the predictor's lowest-class rule holds with a default."""
