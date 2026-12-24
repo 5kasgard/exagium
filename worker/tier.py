@@ -176,7 +176,7 @@ def artifact(run_url, dest):
 MAX_DEFERS = 6      # tier runs every 3 h: about 18 h of no verdict or refused merges, then the owner
 DIFF_SEEN = 20000   # characters of the diff the reviewing model is shown; a longer change goes to a person
 # The model reasons before it answers, and both count. At 1,200 it had not finished in 61 of 1,961 calls, 60 of them among the 275 with
-# a prompt over 1,500 tokens (ledger, 2026-11-20 to 12-24): no verdict, the change left for a later run, 28 items hit. Answer
+# a prompt over 1,500 tokens (ledger, 2026-11-20 to 12-24): no verdict, the change left for a later run, 30 items hit. Answer
 # lengths fall by a third or more for every further 200 tokens, so at 4,000 less than one call in 1,961 should be cut, for $0.002 at most.
 REPLY_TOKENS = 4000
 MAX_REDOS = 1   # 2026-11-20: R4 was narrowed twice in a row; a second "no claims" after this tier's redo goes to the owner
