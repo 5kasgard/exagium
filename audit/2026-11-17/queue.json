@@ -76236,7 +76236,7 @@
    "id": "K463",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes with no model calls, so rule(run()) gives a verdict",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76266,7 +76266,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T08:02:10Z",
+     "worker": "generator-run51539724198",
+     "result": "decision model p=0.852; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K464",
