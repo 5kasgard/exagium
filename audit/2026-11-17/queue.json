@@ -76318,17 +76318,18 @@
    "id": "R199",
    "title": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K461",
    "generated_at": "2026-12-24T08:01:17Z",
    "research": {
-    "question": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0, and for converting that value to float without breaking on None?",
+    "question": "Which Python Stack Overflow answers or official docs show a short idiom for returning the first non-None value among several dict keys, keeping 0 and other falsy values, and what do they say about the pitfalls of using `or`?",
     "queries": [
-     "Python first non-None value multiple dict keys preserve zero",
-     "Python or chain falsy zero None coalescing pitfall",
-     "Python float optional value None guard idiom",
-     "Stack Overflow Python dictionary get first key where value is not None"
+     "python dict first non-None value keys",
+     "python dict get fallback keys is not None",
+     "python or operator falsy zero bug",
+     "stackoverflow python keep zero with or fallback",
+     "python float convert optional None guard"
     ]
    },
    "touches": [
@@ -76402,13 +76403,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T13:24:24Z",
+     "worker": "tier-claude-haiku-5-5-run51593958251",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The one source read was a general dict.get explainer that did not address the first-non-None-with-falsy-values pattern, and the question bundles several parts, so a narrower question aimed at Stack Overflow and Python documentation is more likely to yield usable claims.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "ddfc16dbd2baa917",
-   "work_types_at": "2026-12-24T08:02:26Z"
+   "work_types_at": "2026-12-24T08:02:26Z",
+   "research_history": [
+    {
+     "question": "What are the published Python idioms and known pitfalls for choosing the first non-None value among several dictionary keys while keeping falsy values such as 0, and for converting that value to float without breaking on None?",
+     "queries": [
+      "Python first non-None value multiple dict keys preserve zero",
+      "Python or chain falsy zero None coalescing pitfall",
+      "Python float optional value None guard idiom",
+      "Stack Overflow Python dictionary get first key where value is not None"
+     ]
+    }
+   ]
   },
   {
    "id": "K462",
