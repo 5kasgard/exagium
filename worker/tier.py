@@ -1,5 +1,6 @@
 """The tier above the free workers, on the owner's Claude API credit (queue P31; owner 2026-11-20: judgement off the
-subscription the owner also uses). v1 drains escalated research items whose last run found no claims.
+subscription the owner also uses). v1 drains escalated research items whose last run found no claims, or never got to
+read a source (2026-12-22).
 
 python3 -I worker/tier.py QUEUE_WT OUT_DIR   (needs CLAUDE_API_KEY and GH_TOKEN; writes OUT_DIR/calls.jsonl for the ledger)
 
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import queue_ops as Q
 import generate as G
 import code_job as CJ
+import note as N
 
 MODEL = "claude-haiku-5-5"   # $0.10/$0.50 per M tokens up to 100k-token prompts (Anthropic pricing, 2026-11-20)
 
@@ -53,6 +55,18 @@ def choose(records):
         if best is None or key < best[0]:
             best = (key, model)
     return best[1] if best else None
+
+
+def choose_coder(item_id, control_results):
+    """K404: the coder for arm two: the first candidate (in the given order) that passed every control, else Haiku.
+    Arm one is always Haiku. control_results: [(pool, model, all_controls_passed)]."""
+    haiku = ("anthropic", MODEL)
+    if CJ.arm(item_id) != "two":
+        return haiku
+    for pool, model, passed in control_results:
+        if passed:
+            return (pool, model)
+    return haiku
 
 
 MAX_ITEMS = 3
@@ -109,6 +123,15 @@ def summarise(item, art):
             "n": len(s.get("sources") or []), "titles": titles, "claims": "\n".join(lines) or "(none)", "log": log or "(none)"}
 
 
+def summarise_unread(item):
+    """The same summary for a question the relevance filter refused (filter_refused): the reason, and what a new wording can change."""
+    why = "; ".join(str(w) for w in item["runs"][-1].get("why") or [])[:300]
+    return {"question": item["research"]["question"], "queries": item["research"]["queries"], "n": 0, "titles": "(none: no source was read)",
+            "claims": f"(none: the job stopped before reading. {why}. That check asks a model whether an article answering exactly this "
+                      "QUESTION would be on topic. It fails for a question with several parts, or one that no single article answers; a "
+                      "narrower question with one part passes it.)", "log": "(not judged)"}
+
+
 def decide(ctx, ask):
     reply = ask(PROMPT.format(question=ctx["question"], queries="; ".join(ctx["queries"]), n=ctx["n"], titles=ctx["titles"],
                               claims=ctx["claims"], log=ctx["log"]))
@@ -152,18 +175,40 @@ def artifact(run_url, dest):
 
 MAX_DEFERS = 6      # tier runs every 3 h: about 18 h of no verdict or refused merges, then the owner
 DIFF_SEEN = 20000   # characters of the diff the reviewing model is shown; a longer change goes to a person
+# The model reasons before it answers, and both count. At 1,200 it had not finished in 61 of 1,961 calls, 60 of them among the 275 with
+# a prompt over 1,500 tokens (ledger, 2026-11-20 to 12-24): no verdict, the change left for a later run, 30 items hit. Answer
+# lengths fall by a third or more for every further 200 tokens, so at 4,000 less than one call in 1,961 should be cut, for $0.002 at most.
+REPLY_TOKENS = 4000
 MAX_REDOS = 1   # 2026-11-20: R4 was narrowed twice in a row; a second "no claims" after this tier's redo goes to the owner
 
 
 def tier_redos(i):
-    return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith("tier-") and r.get("outcome") == "redo")
+    """Retries given after a refusal: this tier's, and those pr_sync.py gave in its place (this tier closed the PR and stopped)."""
+    return sum(1 for r in i.get("runs") or [] if str(r.get("worker", "")).startswith(("tier-", "pr-sync")) and r.get("outcome") == "redo")
+
+
+def filter_refused(i):
+    """Escalated research that never read a source because the relevance filter's known-answer control failed. The control is
+    built from the question's own words, so the same question tends to fail again (8 of 14 second tries did, to
+    2026-12-22); the one that got a new wording (R93) passed and its card was merged. So: a new wording, once."""
+    r = (i.get("runs") or [{}])[-1]
+    return (i.get("status") == "escalated" and bool(i.get("research")) and r.get("outcome") == "failed"
+            and "relevance filter failed" in " ".join(str(w) for w in r.get("why") or []))
+
+
+def job_failed(i):
+    """Escalated research whose job failed twice for another reason (a model call, a crash, a lease): nothing is wrong with
+    the question, so the same question goes again, once."""
+    r = (i.get("runs") or [{}])[-1]
+    return (i.get("status") == "escalated" and bool(i.get("research")) and r.get("outcome") in ("failed", "lease_expired")
+            and not filter_refused(i))
 
 
 def candidates(q):
     out = []
     for i in q["items"]:
         runs = i.get("runs") or []
-        if i.get("status") == "escalated" and i.get("research") and runs and runs[-1].get("outcome") == "no_claims":
+        if i.get("status") == "escalated" and i.get("research") and runs and runs[-1].get("outcome") == "no_claims" or filter_refused(i) or job_failed(i):
             out.append(i)
     return out[:MAX_ITEMS]
 
@@ -232,7 +277,7 @@ the item asks, changes nothing else, and adds no network access, secrets, file d
 item did not ask for. When in doubt, reject.
 
 ITEM: {title}
-NEXT STEP: {next}
+NEXT STEP: {next}{blockers}
 
 DIFF:
 {diff}
@@ -265,8 +310,29 @@ def _verdict_obj(reply):
         i += 1
 
 
+def blockers(item, q):
+    """What the queue says now about the item's blockers, for the reviewing model; "" when it has none (that prompt is unchanged).
+    A step can still say "Blocked until K381 lands" when K381 is done, because nothing edits the text. The model took such a
+    sentence as a rule and refused K149 twice (2026-12-03) and K382 twice (2026-12-23), each time with every blocker done, as
+    queue_ops.ready requires before it hands an item out."""
+    by = {i.get("id"): i for i in q["items"]}
+    said, landed = [], True
+    for b in map(str, item.get("blocked_by") or []):
+        i = by.get(b) or {}
+        state = f"is {i.get('status') or 'not in the queue'}"
+        if state == "is done" and str((i.get("runs") or [{}])[-1].get("worker") or "").startswith("drain-script"):
+            state = "was closed as a failed sub-item"   # its status is done all the same (worker/drain.py; split.outcome_line)
+        landed = landed and state == "is done"
+        said.append(f"{b} ({' '.join(str(i.get('title') or '').split())[:120]}) {state}")
+    if not said:
+        return ""
+    return "\nBLOCKERS, looked up in the queue by a script: " + "; ".join(said) + "." + (
+        " Where the step says it is blocked by one of these or waits for it, that is out of date and no reason to reject."
+        " Any other condition in the step still stands." if landed else "")
+
+
 def code_verdict(ctx, ask):
-    reply = ask(CODE_PROMPT.format(**ctx))
+    reply = ask(CODE_PROMPT.format(**{"blockers": "", **ctx}))
     d = _verdict_obj(reply)
     if d is None:   # say what came back, so the next 'no verdict' has a cause in the log (no secrets: model text only)
         print(f"tier: no verdict parsed from reply ({len(reply or '')} chars): {(reply or '')[:300]!r}", file=sys.stderr)
@@ -364,7 +430,8 @@ def drain_code(wt, ask, record):
     if any(c["got"] != c["want"] for c in record["code_controls"]):
         return
     Q.sync(wt)
-    for item, n in code_prs(Q.load(wt)):
+    q = Q.load(wt)
+    for item, n in code_prs(q):
         before = pr_snapshot(n)
         if not before or before["state"] != "open" or before["draft"]:
             record["code_prs"].append({"id": item["id"], "pr": n, "merged": False,
@@ -382,16 +449,22 @@ def drain_code(wt, ask, record):
             continue
         reviewed_head = after_files["head_sha"]
         full = "\n".join(f"--- {f['filename']}\n{f.get('patch', '')}" for f in files)
-        verdict, reason = code_verdict({"title": item["title"], "next": item.get("next", "")[:1500], "diff": full[:DIFF_SEEN]}, ask)
+        verdict, reason = code_verdict({"title": item["title"], "next": CJ.spec(item)[:1500], "blockers": blockers(item, q),
+                                        "diff": full[:DIFF_SEEN]}, ask)
         if verdict is None:   # no answer (outage, empty or unparsable reply) is not a judgement: leave it for the next run
             # audit 2026-11-21 (A F3, GLM F115): this closed good PRs and spent the redo
             record["code_prs"].append(_defer(wt, item, n, "no verdict from the reviewing model"))
             continue
         ok, why = merge_decision(item, files, verdict)
+        # what goes back to the coder: `why` says "model verdict: reject"; the reason was only in the event note, cut short (73 of
+        # 210 retries carried those three words and nothing else, 2026-12-22)
+        told = [w + (f": {N.clean(reason, 400)}" if w == "model verdict: reject" and reason else "") for w in why
+                if not (verdict == "reject" and w.startswith("files a person merges"))]   # who may merge is not a reason to redo
         unseen = len(full) > DIFF_SEEN or any(not f.get("patch") for f in files)
         if unseen and verdict == "approve":   # the reviewer could not see it whole (audit R2 F3: a payload after 20,000 characters)
             ok = False   # (a rejection stands as it is: what was seen was enough to reject, and its reason goes to the coder)
             why.append("the change is too long, or has a file with no diff, for the reviewer to see whole: make it smaller, text only")
+            told.append(why[-1])
         conflict = False
         if ok:
             latest = pr_snapshot(n)
@@ -419,13 +492,13 @@ def drain_code(wt, ask, record):
             subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
         person = not ok and verdict == "approve" and (unseen or any("files a person merges" in w for w in why))
         if not ok and not conflict and not person:   # rejected on its merits: close the PR; one retry with the reason, then a smaller split
-            rc = _close_and_retry(wt, item, n, why, note)
+            rc = _close_and_retry(wt, item, n, told, note)
         elif ok or conflict:
             rc = Q.move(wt, _actor(), item["id"], "confirm" if ok else "redo", note + ("; closed for a redo on today's main" if conflict else ""))
         elif any(WG.needs_owner(f["filename"], _wf_head_text(f, reviewed_head)) for f in files):   # guards + secret-bearing workflows: owner only
             rc = Q.move(wt, _actor(), item["id"], "escalate", "owner-only: guard-merge: " + note)   # seen whole or not: the owner reads it on GitHub
         elif unseen:   # an approval of a diff the reviewer saw only in part is not an approval: redone smaller (S1-F017 review)
-            rc = _close_and_retry(wt, item, n, why, note)
+            rc = _close_and_retry(wt, item, n, told, note)
         else:   # approved, on a path the free tier may not merge: the owner merges it from the daily digest list (owner
             # 2026-12-12, S1-F017). It was held for the Claude tier (owner 2026-11-25): 23 holds in 1-11 Dec, 15 merged by
             # Claude shifts, which were cut to nightly on 2026-12-11; the PR stays open with its evidence.
@@ -434,11 +507,13 @@ def drain_code(wt, ask, record):
 
 
 def _close_and_retry(wt, item, n, why, note):
-    """Close the PR; one retry with the reason in the next step, then a smaller split."""
+    """Close the PR; one retry, then a smaller split. The reasons go into the run log whole (`why`), where the next attempt's
+    prompt (code_job.earlier) and the next split (split.outcome_line) read them."""
     subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
+    why = [str(w)[:500] for w in why]
     if tier_redos(item) < MAX_REDOS:
-        return _redo_with_reason(wt, item["id"], "; ".join(str(w) for w in why)[:500], note)
-    return Q.move(wt, _actor(), item["id"], "resplit", note + "; parked for a smaller split")
+        return _redo_with_reason(wt, item["id"], why, note)
+    return Q.move(wt, _actor(), item["id"], "resplit", note + "; parked for a smaller split", why=why)
 
 
 def defers(item):
@@ -463,16 +538,16 @@ def _defer(wt, item, n, why):
 
 
 def _redo_with_reason(wt, item_id, why, note):
-    """review -> open with the rejection written into the item's next step (the coder never saw reasons before)."""
+    """review -> open, the reasons in the event (they were appended to the item's next step until 2026-12-22, which the
+    merging reviewer reads too: code_job.spec)."""
     for _ in range(Q.TRIES):
         Q.sync(wt)
         q = Q.load(wt)
         it = next(x for x in q["items"] if x["id"] == item_id)
         if it["status"] != "review":
             return 1
-        it["next"] = (it.get("next", "") + f" PREVIOUS ATTEMPT REJECTED: {why}. Do the whole item, with a test, under 80 changed lines.")[:3000]
         to = Q.T.next_status("review", "redo")
-        Q.event(it, _actor(), "redo", "review", to, f"tier: one retry with the rejection reason in the next step: {note}"[:400])
+        Q.event(it, _actor(), "redo", "review", to, f"tier: one retry, told why: {note}"[:400], why=why)
         it["status"] = to
         Q.save(wt, q)
         if Q.commit_push(wt, f"tier: {item_id} redo with the rejection reason"):
@@ -481,13 +556,15 @@ def _redo_with_reason(wt, item_id, why, note):
 
 
 def retry_code(wt, record):
-    """Escalated code items get one more attempt with the last rejection written into their next step (script, no model):
-    K7 was refused for doing only part of the item; the coder never saw that reason. A second escalation goes to the owner."""
+    """Escalated code items get one more attempt (script, no model); code_job.earlier shows it why the last ones failed. A second
+    escalation is parked for a smaller split."""
     Q.sync(wt)
     q = Q.load(wt)
     for i in [x for x in q["items"] if x.get("status") == "escalated" and x.get("code")][:MAX_ITEMS]:
         last = (i.get("runs") or [{}])[-1]
-        why = str(last.get("result") or "")[:500]   # F019 (review 2026-11-22): run records carry 'result', never 'why' - the reason was always empty
+        # F019 (review 2026-11-22) said run records never carry 'why' and read 'result' here instead; worker/note.py has kept
+        # 'why' since 2026-11-18, so from 11-23 such a retry was told "no accepted edit" and not the reason (91 times)
+        why = (CJ.refusal(last) or str(last.get("result") or ""))[:500]
         if tier_redos(i) >= MAX_REDOS:   # parked with the reason; the splitter cuts its parent again, smaller
             rc = Q.move(wt, _actor(), i["id"], "resplit", f"tier: failed after its retry, parked for a smaller split; last: {why}")
             record.setdefault("code_retries", []).append({"id": i["id"], "escalated": True, "rc": rc}); continue
@@ -497,9 +574,8 @@ def retry_code(wt, record):
             it = next(x for x in q2["items"] if x["id"] == i["id"])
             if it["status"] != "escalated":
                 break
-            it["next"] = (it.get("next", "") + f" PREVIOUS ATTEMPT REJECTED: {why}. Do the whole item, with a test.")[:3000]
             to = Q.T.next_status("escalated", "redo")
-            Q.event(it, _actor(), "redo", "escalated", to, f"tier: one retry with the rejection reason in the next step: {why}"[:400])
+            Q.event(it, _actor(), "redo", "escalated", to, f"tier: one retry, told why: {why}"[:400])
             it["status"] = to
             Q.save(wt, q2)
             if Q.commit_push(wt, f"tier: {i['id']} retry with the rejection reason -> open"):
@@ -514,7 +590,7 @@ def run(wt, out, ask=None):
         import engines
 
         def ask(prompt):
-            r = engines.anthropic_call(MODEL, prompt, max_tokens=1200)
+            r = engines.anthropic_call(MODEL, prompt, max_tokens=REPLY_TOKENS)
             calls.append({k: r.get(k) for k in ("t", "engine", "model", "ok", "status", "latency_s", "usage", "error")})
             return r.get("text")
     record = {"controls": [], "items": [], "code_controls": [], "code_prs": []}
@@ -527,10 +603,22 @@ def run(wt, out, ask=None):
             return 0
         Q.sync(wt)
         for item in candidates(Q.load(wt)):
-            art = os.path.join(out, item["id"])
-            if not artifact(item["runs"][-1].get("run"), art):
+            art, unread, last = os.path.join(out, item["id"]), filter_refused(item), item["runs"][-1]
+            def park(text):   # never "null result": that says the literature has no answer, and here it was not asked
+                rc = Q.move(wt, _actor(), item["id"], "park", f"tier: not answered, and not a null result: {text}; last: "
+                                                              f"{'; '.join(map(str, last.get('why') or [last.get('result')]))}"[:400])
+                record["items"].append({"id": item["id"], "decision": {"decision": "park"}, "rc": rc})
+            if (unread or job_failed(item)) and tier_redos(item) >= MAX_REDOS:
+                park("no source was read, also after a narrower question" if unread else "its job kept failing"); continue
+            if job_failed(item):
+                rc = Q.move(wt, _actor(), item["id"], "redo", f"tier: the job failed, not the question: the same question once more; last: "
+                                                              f"{'; '.join(map(str, last.get('why') or [last.get('result')]))}"[:400])
+                record["items"].append({"id": item["id"], "decision": {"decision": "redo"}, "rc": rc}); continue
+            if not unread and not artifact(last.get("run"), art):
                 record["items"].append({"id": item["id"], "skipped": "no artifact"}); continue
-            d, why = decide(summarise(item, art), ask)
+            d, why = decide(summarise_unread(item) if unread else summarise(item, art), ask)
+            if unread and d and d["decision"] != "redo":
+                park(f"no source was read, and the model sees no better question: {str(d.get('reason'))[:150]}"); continue
             if not d:
                 record["items"].append({"id": item["id"], "skipped": why}); continue
             if d["decision"] == "redo" and tier_redos(item) >= MAX_REDOS:

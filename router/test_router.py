@@ -447,6 +447,9 @@ class CompatCallSchema(unittest.TestCase):
         # The body has the same keys it had before K102.
         self.assertEqual(sorted(sent[0]), ["max_tokens", "messages", "model"])
 
+    def test_effort_is_sent_only_when_given(self):
+        self.assertEqual(self._run(effort="low")[0]["reasoning_effort"], "low")
+
     def test_schema_adds_response_format_and_invalid_schema_raises_before_sending(self):
         schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
         sent = self._run(schema=("answer_schema", schema))
@@ -495,13 +498,19 @@ class CompatCallStream(unittest.TestCase):
                     self.send_response(200); self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+                if kind == "odd reasoning":   # not text: only the count may ignore it, the answer still stands
+                    self.wfile.write(b'data: {"choices": [{"delta": {"reasoning": 5, "content": "ok"}, "finish_reason": "stop"}]}\n\ndata: [DONE]\n\n'); return
+                if kind == "queued":   # accepted, never started: keep-alive comments only
+                    for _ in range(6):
+                        time.sleep(cut / 4); self.wfile.write(b": keep-alive\n\n"); self.wfile.flush()
+                    return
 
                 def ev(**c):
                     self.wfile.write(b"data: " + json.dumps({"id": "x", "choices": [dict({"index": 0}, **c)]}).encode() + b"\n\n"); self.wfile.flush()
                 ev(delta={"role": "assistant"})
                 for _ in range(6):   # 1.5 x CUT in all, never silent for CUT
                     time.sleep(cut / 4)
-                    ev(delta={"reasoning_content": "hm"})
+                    ev(delta={"reasoning" if kind == "slow, other name" else "reasoning_content": "hm"})
                 self.wfile.write(b": keep-alive\n\n")
                 if kind == "stream error":
                     self.wfile.write(b'data: {"error": {"message": "worker lost"}}\n\n'); return
@@ -551,6 +560,16 @@ class CompatCallStream(unittest.TestCase):
         r = self.ask("slow", timeout=self.CUT / 2)   # each silence is shorter than this; the answer is not
         self.assertEqual((r["ok"], r["status"]), (False, 0))
         self.assertIn("TimeoutError", r["error"])
+
+    def test_a_cut_stream_says_whether_text_was_coming(self):
+        for kind in ("slow", "slow, other name"):
+            r = self.ask(kind, timeout=self.CUT)
+            self.assertEqual((r["ok"], r["status"], r["text"]), (False, 0, None))   # still a failed call
+            self.assertRegex(r["error"], r"still open after 0\.6 s: 0 characters of answer and [2468] of reasoning came, the first after 0 s$")
+        r = self.ask("queued", timeout=self.CUT)
+        self.assertEqual((r["ok"], r["status"]), (False, 0))
+        self.assertRegex(r["error"], r"still open after 0\.6 s: no text came in [1-5] lines$")
+        self.assertEqual([self.ask("odd reasoning")[k] for k in ("ok", "text", "error")], [True, "ok", None])
 
 
 class ClaimControlProbe(unittest.TestCase):

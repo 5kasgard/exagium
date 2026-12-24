@@ -302,8 +302,9 @@ TIER_OUTCOMES = {"achieved", "confirm", "redo", "escalate", "defer", "hold", "so
 EXPERIMENT_FAILED = "lost"   # only the experiment record job moves scheduled -> open with it (move(..., allow_failed=True))
 
 
-def move(wt, actor, item_id, outcome, reason, allow_failed=False):
+def move(wt, actor, item_id, outcome, reason, allow_failed=False, **extra):
     """The tier above the workers (the Claude session, the owner's chat) moves an item: the same table, the same record.
+    extra: more fields of the event (why=[...], the reasons for a refusal, uncut).
     Chat edits used to set status by hand, past transitions.py (Q60 open point)."""
     if outcome not in TIER_OUTCOMES and not (allow_failed and outcome == EXPERIMENT_FAILED):
         raise SystemExit(f"not a tier or owner outcome: {outcome!r} (worker outcomes go through release)")
@@ -325,7 +326,7 @@ def move(wt, actor, item_id, outcome, reason, allow_failed=False):
                 return 0
             continue
         to = T.next_status(i["status"], outcome, failures(i) + 1 if outcome == EXPERIMENT_FAILED else 0)   # raises NotAllowed for a move the table does not have
-        event(i, actor, outcome, i["status"], to, reason)
+        event(i, actor, outcome, i["status"], to, reason, **extra)
         i["status"] = to
         save(wt, q)
         if commit_push(wt, f"{actor}: {item_id} {outcome} -> {to}"):

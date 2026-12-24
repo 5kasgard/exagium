@@ -1,5 +1,5 @@
 """Offline tests for the P5 proposer's extractor and judge. Run: python3 -m unittest runner/proposals/test_proposals.py"""
-import glob, json, os, sys, tempfile, unittest
+import contextlib, glob, io, json, os, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
@@ -325,6 +325,89 @@ class TestRepair(unittest.TestCase):
         import repair
         with self.assertRaises(ValueError):
             repair.run_arm("x", lambda prompt: "reply", "P", lambda reply: None)
+
+
+class SecondModel(unittest.TestCase):
+    """2026-12-24: the proposer's one model was gone from its one host, and every batch ended without an answer."""
+
+    def batch(self, script, n=3):
+        """One batch in which each call gets the next status of its model's script (the last one repeats), after a second or, for
+        (status, seconds), after that many. Returns the models' initials in the order asked, and what each proposal kept: (initial, reply)."""
+        from unittest import mock
+        import propose as P
+        name, asked, clock = {P.MODEL: "N", P.SECOND: "G"}, [], [0]
+
+        def fake(engine, model, text, max_tokens=0, stream=False, **more):
+            left = script[name[model]]
+            status = left.pop(0) if len(left) > 1 else left[0]
+            status, seconds = status if isinstance(status, tuple) else (status, 1)
+            asked.append((name[model], more)); clock[0] += seconds
+            text = {200: "by " + name[model]}.get(status)
+            return {"engine": engine, "model": model, "status": abs(status), "ok": text is not None, "text": text, "error": "x", "finish": "stop"}
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), mock.patch.object(P.time, "monotonic", lambda: clock[0]), \
+                mock.patch.object(P, "prompt", lambda task: task), contextlib.redirect_stdout(io.StringIO()):
+            P.main([out, str(n), "0"])
+            read = lambda k, f: open(os.path.join(out, str(k), f)).read()
+            self.assertEqual([name[json.loads(l)["model"]] for l in open(os.path.join(out, "calls.jsonl"))], [m for m, _ in asked])   # each call is in the ledger's log
+            self.asked, self.took = asked, clock[0]
+            return "".join(m for m, _ in asked), [(name[read(k, "model")], read(k, "reply.md")) for k in range(n)]
+
+    def test_when_the_first_model_is_gone_the_second_writes_the_batch(self):
+        for status in (404, 400, 0, 503):
+            calls, kept = self.batch({"N": [status], "G": [200]})
+            self.assertEqual((calls, kept), ("NGGG", [("G", "by G")] * 3))   # the first is not asked again once the second has answered
+        self.assertEqual([more for _, more in self.asked], [{}] + [{"effort": "low"}] * 3)
+
+    def test_an_answer_keeps_the_first_model(self):
+        self.assertEqual(self.batch({"N": [200], "G": [200]}), ("NNN", [("N", "by N")] * 3))
+        calls, kept = self.batch({"N": [-200], "G": [200]})   # a 200 without text is the model's own failure, not an outage
+        self.assertEqual((calls, [m for m, _ in kept]), ("NNN", ["N"] * 3))
+
+    def test_one_bad_moment_of_the_first_does_not_tie_the_batch_to_a_dead_second(self):
+        calls, kept = self.batch({"N": [502, 200], "G": [400]})   # separate review of 7b8a3c059: all three were lost
+        self.assertEqual((calls, [m for m, _ in kept]), ("NGNN", ["G", "N", "N"]))
+        self.assertTrue(judge.no_reply(kept[0][1]).startswith("no model reply: status 400"))
+
+    def test_when_neither_answers_it_is_still_an_outage(self):
+        calls, kept = self.batch({"N": [404], "G": [503]})
+        self.assertEqual(calls, "NGNGNG")
+        self.assertTrue(all((judge.no_reply(r) or "").startswith("no model reply: status 503") for _, r in kept), kept)
+
+    def test_a_slow_outage_fits_the_job(self):
+        cut, slow = (0, 601.3), (200, 600.3)   # a call cut at the time limit, and an answer just before it
+        for script, calls, kept in (({"N": [cut], "G": [200]}, "NGGG", "GGG"),   # the outage of 2026-12-23, 12:11Z to 22:09Z
+                                    ({"N": [cut], "G": [slow]}, "NGGG", "GGG"),
+                                    ({"N": [cut], "G": [cut]}, "NGNG", "..."),
+                                    ({"N": [404, 200], "G": [slow, cut]}, "NGGNN", "GNN"),   # review of 885107510: two were lost with the first model well again
+                                    ({"N": [slow, slow, cut], "G": [slow]}, "NNNG", "NNG")):
+            asked, got = self.batch(script)
+            self.assertEqual((asked, "".join("." if judge.no_reply(r) else m for m, r in got)), (calls, kept))
+            self.assertLessEqual(self.took, 41.5 * 60)   # propose.yml gives the job 45 minutes
+
+    def test_every_order_of_answers_and_outages_fits_the_job(self):
+        import itertools
+        answer, refused, cut = (200, 5), (404, 1), (0, 601.3)
+        for n in (1, 2, 3):
+            for seq in itertools.product((answer, refused, cut), repeat=min(2 * n, 4)):
+                calls = list(seq) + [refused] * 6   # both models draw from one list: what matters is which call comes when
+                asked, got = self.batch({"N": calls, "G": calls}, n)
+                used = (list(seq) + [refused] * 6)[:len(asked)]
+                lost = sum(judge.no_reply(r) is not None for _, r in got)
+                self.assertLessEqual(self.took, 600 * (n + 1) + 90, seq)
+                self.assertEqual(used.count(answer), n - lost, seq)   # no answer is thrown away
+                if used.count(cut) < 2:   # up to one long wait, a proposal is lost only if both models left it, never for want of time
+                    self.assertGreaterEqual(len(used) - used.count(answer), 2 * lost, seq)
+
+    def test_the_result_names_the_model(self):
+        with tempfile.TemporaryDirectory() as d:
+            for model in ("z-ai/glm-5.3-flash", None):
+                if model:
+                    open(os.path.join(d, "model"), "w").write(model + "\n")
+                else:
+                    os.unlink(os.path.join(d, "model"))   # a proposal from before this change
+                subprocess.run([sys.executable, "-I", judge.__file__, "one", "prop-1-0", "extracted", os.path.join(d, "reproduce.json"), "x",
+                                os.path.join(d, "result.json"), "text"], check=True, capture_output=True)
+                self.assertEqual(json.load(open(os.path.join(d, "result.json"))).get("model"), model)
 
 
 class TestProposeArm(unittest.TestCase):

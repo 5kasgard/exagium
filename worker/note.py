@@ -30,9 +30,9 @@ if __name__ == "__main__":
     else:
         r = load(a[4]) if len(a) > 4 else {}
         note = {"result": a[1], "where": " ".join(str(a[2]).split())[:300], "run": a[3],   # where: our own value (a URL, a sha), not model text
-                "edits": int(r.get("edits") or 0) if str(r.get("edits", "0")).isdigit() else 0,
+                "edits": int(r.get("edits") or 0) if str(r.get("edits", "0")).isdigit() else 0, "kind": clean(r.get("result"), 40),   # kind: what the run ended on, in the job's own word
                 "why": [clean(x, 300) for x in (r.get("why") or []) if isinstance(x, str)][:6]}
-        for k in ("arm", "chosen"):
+        for k in ("arm", "chosen", "looked"):
             if r.get(k) is not None:
                 note[k] = clean(r[k], 120) if isinstance(r[k], str) else r[k]
         json.dump(note, open(a[0], "w"), indent=1)
