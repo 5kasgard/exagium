@@ -249,19 +249,18 @@ class Drain(unittest.TestCase):
 
     def test_what_pr_sync_sends_to_a_smaller_split_closes_too(self):
         """A separate review (2026-12-24): drain did not know pr_sync as a machine, so an item that pr_sync parked for a smaller
-        split was never closed, and its sibling waited on it for ever. From pr_sync's own decision to the close."""
+        split was never closed, and its sibling waited on it for ever. Since GPT's review of #739 pr_sync no longer moves a closed
+        PR in review at all; a resplit it wrote while it did (main, 12-23 20:44Z on) still closes with its sibling."""
         import drain as D
         import pr_sync as PS
-        def after(who):
-            k = {"id": "K1", "status": "review", "title": "K1", "next": "x", "split_from": "P1", "code": {"files": ["worker/x.py"]}, "runs": [
-                {"worker": "tier-claude-haiku-5-5-run1", "outcome": "redo"}, {"worker": "worker-run2", "outcome": "pr", "where": "https://github.com/o/r/pull/9"}]}
-            out, why = PS.decide(k, {"number": 9, "state": "closed", "merged": False, "closed_by": who})
-            k["status"] = T.next_status("review", out)
-            k["runs"].append({"worker": PS._actor() + "-run7", "outcome": out, "result": why})
-            q = {"items": [item("P1", "open"), k, item("K2", "open", split_from="P1", blocked_by=["K1"])]}
-            return out, k["status"], [i for i, _ in D.plan(q)]
-        self.assertEqual(after(PS.TIER_LOGIN), ("resplit", "parked", ["K1", "K2"]))   # the parent's next split cuts a new pair
-        self.assertEqual(after("a-person"), ("park", "parked", []))                   # a person closed the PR: it stays as they left it
+        k = {"id": "K1", "status": "review", "title": "K1", "next": "x", "split_from": "P1", "code": {"files": ["worker/x.py"]}, "runs": [
+            {"worker": "tier-claude-haiku-5-5-run1", "outcome": "redo"}, {"worker": "worker-run2", "outcome": "pr", "where": "https://github.com/o/r/pull/9"}]}
+        for who in ("github-actions[bot]", "a-person", None):
+            self.assertIsNone(PS.decide(k, {"number": 9, "state": "closed", "merged": False, "closed_by": who}), who)
+        k["status"] = T.next_status("review", "resplit")
+        k["runs"].append({"worker": "pr-sync-run7", "outcome": "resplit", "result": "PR #9 was closed by the tier after its retry"})
+        q = {"items": [item("P1", "open"), k, item("K2", "open", split_from="P1", blocked_by=["K1"])]}
+        self.assertEqual([i for i, _ in D.plan(q)], ["K1", "K2"])   # the parent's next split cuts a new pair
 
     def test_orphan_sibling_closes_with_its_failed_blocker(self):
         """2026-12-17: drain kept a failed sub-item while its unstarted sibling waited on it, so the sibling could never
