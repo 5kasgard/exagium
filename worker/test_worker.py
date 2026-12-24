@@ -1321,6 +1321,18 @@ class TierMerge(unittest.TestCase):
         self.assertEqual([(i["id"], n) for i, n in TI.code_prs(q)], [("K1", 9)])
 
 
+class TierReplyRoom(unittest.TestCase):
+    def test_the_model_has_room_to_reason_and_answer(self):
+        """K382's third attempt (PR #760, 2026-12-24) got no verdict: the answer was cut at 1,200 tokens, as 60 of 275 longer ones were."""
+        import engines, tier as TI
+        from unittest import mock
+        seen = []
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(engines, "anthropic_call", side_effect=lambda m, p, **k: seen.append((m, k)) or {"text": ""}):
+            TI.run("wt", out)   # the controls get no answer, so nothing else is asked
+        self.assertEqual(seen, [(TI.MODEL, {"max_tokens": TI.REPLY_TOKENS})] * len(TI.CONTROLS))
+        self.assertGreaterEqual(TI.REPLY_TOKENS, 4000)
+
+
 class TierBlockers(unittest.TestCase):
     """K149 (2026-12-03) and K382 (2026-12-23) were each refused twice because the step said "blocked" when every blocker was done."""
 
