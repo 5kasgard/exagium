@@ -2233,5 +2233,16 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertEqual(set(r), {"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"})
 
 
+class AimGrowSkeleton(unittest.TestCase):
+    def test_plan_run_rule_exist(self):
+        import aim_grow as G
+        self.assertTrue(isinstance(G.PLAN, str) and len(G.PLAN) > 40)
+        r = G.run()
+        self.assertIsInstance(r, dict)
+        got = G.rule(r)
+        self.assertIsInstance(got, dict)
+        self.assertIn(got["verdict"], ("holds", "fails", "invalid"))
+
+
 if __name__ == "__main__":
     unittest.main()
