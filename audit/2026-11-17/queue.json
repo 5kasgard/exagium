@@ -73281,7 +73281,7 @@
    "id": "R192",
    "title": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K407",
    "generated_at": "2026-12-24T01:11:03Z",
@@ -73325,16 +73325,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51480183002",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51480183002",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 4, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51480183002",
+     "at": "2026-12-24T01:19:18Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.992
    },
    "work_types_key": "7568d01ba53107b4",
-   "work_types_at": "2026-12-24T01:12:11Z",
-   "claimed_by": "worker-51480183002",
-   "claimed_at": "2026-12-24T01:13:20Z",
-   "lease_until": "2026-12-24T03:13:20Z"
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K440",
