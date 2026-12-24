@@ -47015,7 +47015,7 @@
    "id": "R151",
    "title": "Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences,",
    "kind": "test",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K219",
    "generated_at": "2026-12-10T20:50:17Z",
@@ -47127,6 +47127,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T01:48:48Z",
+     "worker": "chat-claude-opus-5-6-2026-12-24",
+     "result": "PR #745 closed: its one claim is out of date. datetime.fromisoformat takes a trailing Z and gives an aware UTC time (run on Python 3.13.18); the source is a 2021 forum comment. K219, the item it was for, is closed",
+     "outcome": "park",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
