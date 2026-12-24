@@ -74139,7 +74139,7 @@
    "id": "K446",
    "title": "Q72: perf_xcheck rule() compares QEMU and cachegrind counts within the stated band",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -74246,6 +74246,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T07:11:40Z",
+     "worker": "tier-claude-haiku-5-5-run51533299885",
+     "result": "tier (claude-haiku-5-5): PR #772 merged; model: The diff changes only rule() and its test to use qemu_ir in place of perf_ir, keeps the 5 percent band and the invalid/holds/fails cases the item specifies, and adds no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
