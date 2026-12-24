@@ -2233,5 +2233,17 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertEqual(set(r), {"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"})
 
 
+class TestJailAttackCurrent(unittest.TestCase):
+    def test_stub_plan_run_rule(self):
+        import run_one as R
+        m, _ = R.load("jail_attack_current")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertEqual(r["status"], "not_run")
+        self.assertNotIn("experiment", r)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
