@@ -9,9 +9,13 @@ import subprocess
 
 PLAN = (
     "Read the instructions:u count from `perf stat -x, -e instructions:u` on a fixed workload "
-    "and cross-check it against cachegrind's Ir on the same workload, within a stated band. "
-    "Holds only if a readable PMU counts and the two agree; invalid if no PMU is readable."
+    "and cross-check it against cachegrind's Ir on the same workload, within a stated band: "
+    "perf_ir and cachegrind_ir must agree within 5 percent on the fixed command. "
+    "Holds only if a readable PMU counts and the two agree; fails if no PMU is readable or they disagree; "
+    "invalid if cachegrind gives no count."
 )
+
+META = {"experiment": "perf_xcheck"}
 
 
 def parse_perf_stderr(text):
@@ -71,4 +75,11 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "probe not yet run"}
+    p, c = result.get("perf_ir"), result.get("cachegrind_ir")
+    if p is None:
+        return {"verdict": "fails", "why": f"no readable instructions:u counter (perf_why: {result.get('perf_why')})"}
+    if c is None:
+        return {"verdict": "invalid", "why": f"no cachegrind Ir count (cachegrind_why: {result.get('cachegrind_why')})"}
+    if abs(p - c) <= 0.05 * c:
+        return {"verdict": "holds", "why": f"perf {p} and cachegrind {c} agree within 5 percent"}
+    return {"verdict": "fails", "why": f"perf {p} and cachegrind {c} differ by more than 5 percent"}
