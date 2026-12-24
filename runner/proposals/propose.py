@@ -8,7 +8,7 @@ per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per prop
 answer: then the other of MODEL and SECOND is asked. <k>/model names the one asked last, so the one that wrote the reply.
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
-import glob, json, os, sys, tempfile, time
+import glob, json, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)   # extract, repair (python3 -I leaves the script folde
 import engines  # noqa: E402
 import extract  # noqa: E402
 import repair  # noqa: E402
+import time  # noqa: E402
 
 ENGINE, MODEL, MAX_TOKENS = "nvidia", "nvidia/nemotron-3-ultra-550b-a55b", 16000
 # Asked when MODEL gives no answer, on the same free host and key (PLAN.md, amendment 2026-12-24). It always reasons, and at full

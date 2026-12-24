@@ -1,0 +1,157 @@
+{
+ "windows": "generate(777101, 40000)",
+ "runs": {
+  "written1": {
+   "accuracy": 0.98718,
+   "se": 0.00056,
+   "anomalies_found": 0.8815,
+   "false_alarms": 0.00108,
+   "instructions": 2134.9,
+   "cv": 0.988
+  },
+  "written2": {
+   "accuracy": 0.98528,
+   "se": 0.0006,
+   "anomalies_found": 0.8698,
+   "false_alarms": 0.00189,
+   "instructions": 1700.9,
+   "cv": 0.9885
+  },
+  "written3": {
+   "accuracy": 0.9843,
+   "se": 0.00062,
+   "anomalies_found": 0.8595,
+   "false_alarms": 0.00183,
+   "instructions": 1681.9,
+   "cv": 0.98725
+  },
+  "card1": {
+   "accuracy": 0.98362,
+   "se": 0.00063,
+   "anomalies_found": 0.8515,
+   "false_alarms": 0.00169,
+   "instructions": 1509.9,
+   "cv": 0.9865
+  },
+  "card2": {
+   "accuracy": 0.98475,
+   "se": 0.00061,
+   "anomalies_found": 0.8682,
+   "false_alarms": 0.00231,
+   "instructions": 2120.9,
+   "cv": 0.98775
+  },
+  "card3": {
+   "accuracy": 0.98145,
+   "se": 0.00067,
+   "anomalies_found": 0.8283,
+   "false_alarms": 0.00153,
+   "instructions": 2054.9,
+   "cv": 0.9855
+  },
+  "picked1": {
+   "accuracy": 0.97623,
+   "se": 0.00076,
+   "anomalies_found": 0.7877,
+   "false_alarms": 0.00283,
+   "instructions": 2061.9,
+   "cv": 0.98375
+  },
+  "picked2": {
+   "accuracy": 0.9784,
+   "se": 0.00073,
+   "anomalies_found": 0.8203,
+   "false_alarms": 0.00403,
+   "instructions": 2099.9,
+   "cv": 0.98275
+  },
+  "picked3": {
+   "accuracy": 0.97213,
+   "se": 0.00082,
+   "anomalies_found": 0.771,
+   "false_alarms": 0.00553,
+   "instructions": 1762.9,
+   "cv": 0.98
+  },
+  "random1": {
+   "accuracy": 0.9582,
+   "se": 0.001,
+   "anomalies_found": 0.6208,
+   "false_alarms": 0.00431,
+   "instructions": 2083.9,
+   "cv": 0.96375
+  },
+  "random2": {
+   "accuracy": 0.96732,
+   "se": 0.00089,
+   "anomalies_found": 0.7093,
+   "false_alarms": 0.004,
+   "instructions": 1648.8,
+   "cv": 0.9745
+  },
+  "random3": {
+   "accuracy": 0.96273,
+   "se": 0.00095,
+   "anomalies_found": 0.6577,
+   "false_alarms": 0.00339,
+   "instructions": 1477.9,
+   "cv": 0.96675
+  },
+  "minirocket": {
+   "accuracy": 0.96732,
+   "se": 0.00089,
+   "anomalies_found": 0.6803,
+   "false_alarms": 0.00078
+  }
+ },
+ "arms": {
+  "written": {
+   "mean": 0.98558,
+   "minus_written": 0.0,
+   "paired_se": 0,
+   "runs_minus_written": [
+    0.00159,
+    -0.00031,
+    -0.00128
+   ],
+   "rule": "-",
+   "mean_instructions": 1839.0
+  },
+  "card": {
+   "mean": 0.98328,
+   "minus_written": -0.00231,
+   "paired_se": 0.00032,
+   "runs_minus_written": [
+    -0.00196,
+    -0.00083,
+    -0.00413
+   ],
+   "rule": "not settled",
+   "mean_instructions": 1895.0
+  },
+  "picked": {
+   "mean": 0.97558,
+   "minus_written": -0.01,
+   "paired_se": 0.00048,
+   "runs_minus_written": [
+    -0.00936,
+    -0.00718,
+    -0.01346
+   ],
+   "rule": "lower by more than 0.003",
+   "mean_instructions": 1975.0
+  },
+  "random": {
+   "mean": 0.96275,
+   "minus_written": -0.02283,
+   "paired_se": 0.00066,
+   "runs_minus_written": [
+    -0.02738,
+    -0.01826,
+    -0.02286
+   ],
+   "rule": "lower by more than 0.003",
+   "mean_instructions": 1737.0
+  }
+ }
+}
