@@ -1,0 +1,74 @@
+{
+ "windows": "tasks/anomaly.py generate(777001, 20000)",
+ "programs": {
+  "search-2300": {
+   "correct": 19738,
+   "accuracy": 0.9869,
+   "se": 0.0008,
+   "anomalies_found": 0.886,
+   "false_alarms": 0.00189,
+   "instructions": 2302.8
+  },
+  "search-981": {
+   "correct": 19642,
+   "accuracy": 0.9821,
+   "se": 0.00094,
+   "anomalies_found": 0.8555,
+   "false_alarms": 0.00383,
+   "instructions": 983.8
+  },
+  "search-512": {
+   "correct": 19520,
+   "accuracy": 0.976,
+   "se": 0.00108,
+   "anomalies_found": 0.787,
+   "false_alarms": 0.003,
+   "instructions": 514.8
+  },
+  "search-308": {
+   "correct": 19413,
+   "accuracy": 0.97065,
+   "se": 0.00119,
+   "anomalies_found": 0.7325,
+   "false_alarms": 0.00289,
+   "instructions": 311.2
+  }
+ },
+ "plain_c": {
+  "search-2300": {
+   "runner_flags": 4615.8,
+   "vectorising_off": 11152.4,
+   "answers": "the same on all 20,000 windows"
+  },
+  "search-981": {
+   "runner_flags": 2567.8,
+   "vectorising_off": 7585.5,
+   "answers": "the same on all 20,000 windows"
+  },
+  "search-512": {
+   "runner_flags": 1214.8,
+   "vectorising_off": 3483.4,
+   "answers": "the same on all 20,000 windows"
+  },
+  "search-308": {
+   "runner_flags": 779.1,
+   "vectorising_off": 2193.3,
+   "answers": "the same on all 20,000 windows"
+  }
+ },
+ "random_picking": {
+  "seed 3 (random_search.py, random.json)": {
+   "best_cv": 0.9785,
+   "new_windows_777001": 0.9765,
+   "instructions": 2703
+  },
+  "seeds 1 and 2 (the separate agent's own runs of the same picking; new windows: generate(111, 40000))": [
+   "1 random best est<=1000 cv 0.97575 fresh111 0.97555 nfeat 24",
+   "1 random best est<=2100 cv 0.9785 fresh111 0.9777 nfeat 24",
+   "1 random best est<=3000 cv 0.9785 fresh111 0.9777 nfeat 24",
+   "2 random best est<=1000 cv 0.97525 fresh111 0.97265 nfeat 16",
+   "2 random best est<=2100 cv 0.9775 fresh111 0.9744 nfeat 16",
+   "2 random best est<=3000 cv 0.97775 fresh111 0.980525 nfeat 24"
+  ]
+ }
+}
