@@ -2222,6 +2222,16 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIsInstance(X.run(), dict)
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
 
+    def test_run_without_perf(self):
+        import unittest.mock
+        import perf_xcheck as X
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"PATH": d}):
+            r = X.run()
+        self.assertIsNone(r["perf_ir"])
+        self.assertIsInstance(r["perf_why"], str)
+        self.assertTrue(r["perf_why"].strip())
+        self.assertEqual(set(r), {"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"})
+
 
 if __name__ == "__main__":
     unittest.main()
