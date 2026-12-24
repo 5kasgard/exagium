@@ -76104,7 +76104,7 @@
    "id": "K461",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a failing-then-passing test",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -76190,6 +76190,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The core fix matches the item, but the diff adds a new row() function that the item assumed already existed, so the test would fail on the current code with AttributeError rather than the stated None assertion. The test also depends on tempfile and mock being imported in test_router.py, which the diff does not show, and on import-time side effects of design_variance.py that were not reviewed."
+     ],
+     "at": "2026-12-24T13:24:38Z",
+     "worker": "tier-claude-haiku-5-5-run51593958251",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #779 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: The core fix matches the item, but the diff adds a new row() function that the item assumed already existed, so the test would fail on the current code with AttributeError rather than the state",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
