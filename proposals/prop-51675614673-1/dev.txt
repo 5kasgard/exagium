@@ -1,0 +1,8 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51675614673-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:67:33: error: 'd2v' undeclared (first use in this function); did you mean 'dv'?
+   67 |             prev1 = dv; prev2 = d2v; (void)prev1; (void)prev2;
+      |                                 ^~~
+      |                                 dv
+/w/infer.c:67:33: note: each undeclared identifier is reported only once for each function it appears in
+
