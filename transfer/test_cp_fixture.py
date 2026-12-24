@@ -91,6 +91,8 @@ class TrainCP(unittest.TestCase):
     - Each step adds the rule that raises the accuracy of cp_predict on (X, y) the most (ties broken the same way for the
       same seed); when none raises it, training ends. So a table whose bits say nothing about the class gives no rule, the
       last rule for a class is never idle, and training does not stop while a rule under the cap would still raise accuracy.
+      Rules are listed in the order they were added. A body has one or two bits: three were tried on 2026-12-24, on training rows only,
+      and brought no task within reach of linear or mlp16 that two do not reach (PLAN.md, step 2).
       A rule whose head is a derived atom never raises accuracy on its own, so one rule at a time only adds class rules.
     - CP_H, a constant of the module read when train_cp runs, is the most rules a model may have.
     """
@@ -158,6 +160,34 @@ class TrainCP(unittest.TestCase):
         first = plain(self.fit(card, X, y, seed=1)[0])
         for _ in range(4):
             self.assertEqual(plain(self.fit(card, X, y, seed=1)[0]), first)
+
+    def test_no_bits_no_rule(self):
+        """A constant column, and a 0/1 column that is 1 in a tenth of the rows: lgn_bits makes no bit of either."""
+        card, X, y = table([((5, 0), 0, 9), ((5, 1), 1, 1)], ["ordinal"] * 2)
+        self.assertEqual(list(F.lgn_bits(card, X)), [])
+        m, acc = self.fit(card, X, y)
+        self.assertEqual((list(m["rules"]), acc), ([], 0.9))
+
+    def test_every_step_adds_the_best_rule(self):
+        """The contract itself: every rule with one or two bits is tried through cp_predict, at every step and at the end.
+        The second table needs two bits together; a learner with one-bit rules only (PR #748) passes every other case."""
+        card, X, y = self.noisy()
+        pairs = np.where((X[:, 0] >= 6) & (X[:, 3] == 2), 1, np.where((X[:, 0] < 6) & (X[:, 3] == 1), 2, 0))
+        for y, two in ((y, False), (np.where(np.arange(300) % 10 == 3, y, pairs), True)):   # a tenth of the pairs table is noise
+            m, _ = self.fit(card, X, y)
+            nb = len(m["bits"])
+            right = lambda rules: int((np.asarray(F.cp_predict(dict(m, rules=rules), X)) == y).sum())
+            every = [[[a] if a == b else [a, b], nb + c] for c in range(m["C"]) for a in range(nb) for b in range(a, nb)]
+            for k in range(len(m["rules"]) + 1):
+                now, best = right(m["rules"][:k]), max(right(m["rules"][:k] + [rule]) for rule in every)
+                if k < len(m["rules"]):
+                    self.assertEqual(right(m["rules"][:k + 1]), best)
+                    self.assertGreater(best, now)
+                else:
+                    self.assertLessEqual(best, now)                 # under the cap it ends only when no rule helps
+            self.assertTrue(0 < len(m["rules"]) < F.CP_H)
+            if two:
+                self.assertEqual(max(len(b) for b, _ in m["rules"]), 2)
 
     def test_it_learns_and_its_last_rule_is_not_idle(self):
         card, X, y = self.noisy()
