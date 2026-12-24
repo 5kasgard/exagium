@@ -76237,7 +76237,7 @@
    "id": "R198",
    "title": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '_",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K460",
    "generated_at": "2026-12-24T08:01:17Z",
@@ -76337,6 +76337,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51594647575",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51594647575",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51594647575",
+     "at": "2026-12-24T13:34:20Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -76355,10 +76371,7 @@
       "Python script side effects on import testing best practices"
      ]
     }
-   ],
-   "claimed_by": "worker-51594647575",
-   "claimed_at": "2026-12-24T13:28:02Z",
-   "lease_until": "2026-12-24T15:28:02Z"
+   ]
   },
   {
    "id": "R199",
