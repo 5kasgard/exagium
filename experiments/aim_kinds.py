@@ -9,7 +9,8 @@ PLAN = (
     "List non-seeded problem kinds (not Metamath, Lean, SAT, C kernels, SWE-rebench, "
     "closed-loop control, reduced-order PDE/ODE surrogates, noisy streaming prediction, "
     "distillation to code, uncontaminated agent evals, hardware-cost frontiers, hybrids) "
-    "with name, source, evaluable_by_verifier. Return >=12 kinds."
+    "with name, source, evaluable_by_verifier, card_cost. Return >=12 kinds. card_cost is None for every kind "
+    "until a basis is written here (a task card or tasks/ folder it was sized from); no hour value is set without one."
 )
 
 SEED_KINDS = {
@@ -21,18 +22,18 @@ SEED_KINDS = {
 
 def run():
     return [
-        {"name": "Agda formalization", "source": "Agda stdlib / mathlib porting", "evaluable_by_verifier": True},
-        {"name": "Coq formalization", "source": "Coq mathcomp / MathComp-Analysis", "evaluable_by_verifier": True},
-        {"name": "Isabelle/HOL formalization", "source": "Isabelle AFP", "evaluable_by_verifier": True},
-        {"name": "HOL Light formalization", "source": "HOL Light library / Flyspeck", "evaluable_by_verifier": True},
-        {"name": "Mizar formalization", "source": "Mizar Mathematical Library", "evaluable_by_verifier": True},
-        {"name": "Rust verification (Prusti/Creusot)", "source": "Prusti/Creusot benchmarks", "evaluable_by_verifier": True},
-        {"name": "Dafny verification", "source": "Dafny benchmarks / IronFleet", "evaluable_by_verifier": True},
-        {"name": "F* verification", "source": "F* / KreMLin verified libs", "evaluable_by_verifier": True},
-        {"name": "TLA+ specification checking", "source": "TLA+ examples / Apalache", "evaluable_by_verifier": True},
-        {"name": "SMT-LIB benchmark solving", "source": "SMT-LIB repository (QF_*, BV)", "evaluable_by_verifier": True},
-        {"name": "CHC solving", "source": "CHC-COMP benchmarks", "evaluable_by_verifier": True},
-        {"name": "Termination proving (TermComp)", "source": "Termination Competition DB", "evaluable_by_verifier": True},
+        {"name": "Agda formalization", "source": "Agda stdlib / mathlib porting", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Coq formalization", "source": "Coq mathcomp / MathComp-Analysis", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Isabelle/HOL formalization", "source": "Isabelle AFP", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "HOL Light formalization", "source": "HOL Light library / Flyspeck", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Mizar formalization", "source": "Mizar Mathematical Library", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Rust verification (Prusti/Creusot)", "source": "Prusti/Creusot benchmarks", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Dafny verification", "source": "Dafny benchmarks / IronFleet", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "F* verification", "source": "F* / KreMLin verified libs", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "TLA+ specification checking", "source": "TLA+ examples / Apalache", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "SMT-LIB benchmark solving", "source": "SMT-LIB repository (QF_*, BV)", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "CHC solving", "source": "CHC-COMP benchmarks", "evaluable_by_verifier": True, "card_cost": None},
+        {"name": "Termination proving (TermComp)", "source": "Termination Competition DB", "evaluable_by_verifier": True, "card_cost": None},
     ]
 
 

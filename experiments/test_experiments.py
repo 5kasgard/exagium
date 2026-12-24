@@ -2274,5 +2274,24 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class AimCardCost(unittest.TestCase):
+    def test_run_has_one_entry_per_kind_with_card_cost_key(self):
+        import aim_scores as S
+        out = S.run()
+        self.assertEqual(set(out), {k["name"] for k in aim_kinds.run()})
+        for name, v in out.items():
+            self.assertIn("card_cost", v, name)
+
+    def test_rule_holds_when_every_kind_has_a_card_cost(self):
+        import aim_scores as S
+        names = [k["name"] for k in aim_kinds.run()]
+        got = S.rule(S.run(card_costs={n: 1.0 for n in names}))
+        self.assertEqual(got["verdict"], "holds", got["why"])
+
+    def test_rule_invalid_without_card_costs(self):
+        import aim_scores as S
+        self.assertEqual(S.rule(S.run())["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()

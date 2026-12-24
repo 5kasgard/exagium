@@ -36,7 +36,7 @@ def run(seeded=None, results=None, bars=None, card_costs=None):
             "evaluable": k.get("evaluable_by_verifier", k.get("evaluable")),
             "clean": None,
             "record": beat_count(results, bar)[name] if bar else 0,
-            "card_cost": card_costs.get(name),
+            "card_cost": card_costs.get(name, k.get("card_cost")),
         }
     return out
 
