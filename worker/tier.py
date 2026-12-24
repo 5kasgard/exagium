@@ -273,7 +273,7 @@ the item asks, changes nothing else, and adds no network access, secrets, file d
 item did not ask for. When in doubt, reject.
 
 ITEM: {title}
-NEXT STEP: {next}
+NEXT STEP: {next}{blockers}
 
 DIFF:
 {diff}
@@ -306,8 +306,23 @@ def _verdict_obj(reply):
         i += 1
 
 
+def blockers(item, q):
+    """What the queue says now about the item's blockers, for the reviewing model; "" when it has none (that prompt is unchanged).
+    A step can still say "Blocked until K381 lands" when K381 is done, because nothing edits the text. The model took such a
+    sentence as a rule and refused K149 twice (2026-12-03) and K382 twice (2026-12-23), each time with every blocker done, as
+    queue_ops.ready requires before it hands an item out."""
+    by = {i.get("id"): i for i in q["items"]}
+    got = [(b, by.get(b) or {}) for b in item.get("blocked_by") or []]
+    if not got:
+        return ""
+    said = "; ".join(f"{b} ({' '.join(str(i.get('title') or '').split())[:120]}) is {i.get('status') or 'not in the queue'}" for b, i in got)
+    if all(i.get("status") == "done" for _, i in got):
+        said += ". All of them are done, so a sentence in the step that says it is blocked or waits is out of date: no reason to reject"
+    return f"\nBLOCKERS, looked up in the queue by a script: {said}."
+
+
 def code_verdict(ctx, ask):
-    reply = ask(CODE_PROMPT.format(**ctx))
+    reply = ask(CODE_PROMPT.format(**{"blockers": "", **ctx}))
     d = _verdict_obj(reply)
     if d is None:   # say what came back, so the next 'no verdict' has a cause in the log (no secrets: model text only)
         print(f"tier: no verdict parsed from reply ({len(reply or '')} chars): {(reply or '')[:300]!r}", file=sys.stderr)
@@ -405,7 +420,8 @@ def drain_code(wt, ask, record):
     if any(c["got"] != c["want"] for c in record["code_controls"]):
         return
     Q.sync(wt)
-    for item, n in code_prs(Q.load(wt)):
+    q = Q.load(wt)
+    for item, n in code_prs(q):
         before = pr_snapshot(n)
         if not before or before["state"] != "open" or before["draft"]:
             record["code_prs"].append({"id": item["id"], "pr": n, "merged": False,
@@ -423,7 +439,8 @@ def drain_code(wt, ask, record):
             continue
         reviewed_head = after_files["head_sha"]
         full = "\n".join(f"--- {f['filename']}\n{f.get('patch', '')}" for f in files)
-        verdict, reason = code_verdict({"title": item["title"], "next": CJ.spec(item)[:1500], "diff": full[:DIFF_SEEN]}, ask)
+        verdict, reason = code_verdict({"title": item["title"], "next": CJ.spec(item)[:1500], "blockers": blockers(item, q),
+                                        "diff": full[:DIFF_SEEN]}, ask)
         if verdict is None:   # no answer (outage, empty or unparsable reply) is not a judgement: leave it for the next run
             # audit 2026-11-21 (A F3, GLM F115): this closed good PRs and spent the redo
             record["code_prs"].append(_defer(wt, item, n, "no verdict from the reviewing model"))

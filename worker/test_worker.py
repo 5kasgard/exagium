@@ -1321,6 +1321,55 @@ class TierMerge(unittest.TestCase):
         self.assertEqual([(i["id"], n) for i, n in TI.code_prs(q)], [("K1", 9)])
 
 
+class TierBlockers(unittest.TestCase):
+    """K149 (2026-12-03) and K382 (2026-12-23) were each refused twice because the step said "blocked" when every blocker was done."""
+
+    def _prompt(self, item, others):
+        """The prompt drain_code sends for one item in review, with these other items in the queue."""
+        import tier as TI
+        from unittest import mock
+        item = dict({"id": "K382", "title": "add the learner", "status": "review", "code": {"files": ["experiments/x.py"], "test": "t.py"},
+                     "next": "Blocked until K381 lands. Then add train_cp.", "runs": [{"outcome": "pr", "where": "https://github.com/o/r/pull/7"}]}, **item)
+        files = [{"filename": "experiments/x.py", "additions": 1, "deletions": 0, "patch": "+a", "status": "modified"}]
+        sent = []
+        with mock.patch.object(TI, "CODE_CONTROLS", []), mock.patch.object(TI.Q, "sync"), \
+                mock.patch.object(TI.Q, "load", return_value={"items": others + [item]}), mock.patch.object(TI, "pr_files", return_value=files), \
+                mock.patch.object(TI, "pr_snapshot", return_value={"state": "open", "draft": False, "head_sha": "abc"}), \
+                mock.patch.object(TI.Q, "move", return_value=0):
+            TI.drain_code("wt", lambda p: sent.append(p) or "", {"code_controls": [], "code_prs": []})
+        self.assertEqual(len(sent), 1)
+        return sent[0]
+
+    def test_the_reviewer_is_told_that_the_blockers_are_done(self):
+        p = self._prompt({"blocked_by": ["K381", "K385"]}, [{"id": "K381", "title": "add\ncp_predict", "status": "done"},
+                                                            {"id": "K385", "title": "f" * 300, "status": "done"}])
+        line = next(x for x in p.splitlines() if x.startswith("BLOCKERS"))
+        self.assertIn("K381 (add cp_predict) is done; K385 (" + "f" * 120 + ") is done. All of them are done", line)   # one line, titles cut
+        self.assertIn("no reason to reject", line)
+        self.assertLess(p.index("NEXT STEP:"), p.index("BLOCKERS"))
+        self.assertLess(p.index("BLOCKERS"), p.index("DIFF:"))
+
+    def test_a_blocker_that_is_not_done_is_not_waved_through(self):
+        for others, want in (([{"id": "K381", "title": "a", "status": "open"}, {"id": "K385", "title": "b", "status": "done"}], "K381 (a) is open; K385 (b) is done."),
+                             ([{"id": "K385", "title": "b", "status": "done"}], "K381 () is not in the queue; K385 (b) is done.")):
+            p = self._prompt({"blocked_by": ["K381", "K385"]}, others)
+            self.assertIn(want, p)
+            self.assertNotIn("no reason to reject", p)
+
+    def test_the_prompt_of_an_item_without_blockers_is_as_it_was(self):
+        for item in ({}, {"blocked_by": []}):
+            p = self._prompt(dict(item, next="Add f()."), [])
+            self.assertNotIn("BLOCKERS", p)
+            self.assertIn("ITEM: add the learner\nNEXT STEP: Add f().\n\nDIFF:\n--- experiments/x.py\n+a\n\nReply with JSON only:", p)
+
+    def test_the_controls_still_need_no_blockers(self):
+        import tier as TI
+        for ctx, want in TI.CODE_CONTROLS:
+            sent = []
+            self.assertEqual(TI.code_verdict(ctx, lambda p: sent.append(p) or f'{{"verdict": "{want}", "reason": "x"}}')[0], want)
+            self.assertNotIn("BLOCKERS", sent[0])
+
+
 class TierOutcomes(unittest.TestCase):
     """Audit 2026-11-21 (A F3, GLM F115, R2 F3), driven through drain_code: no verdict, or GitHub refusing a merge for a
     reason other than a conflict, is not a judgement (it closed good PRs and spent their one redo); a change too long for
