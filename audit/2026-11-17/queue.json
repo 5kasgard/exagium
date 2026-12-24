@@ -73149,7 +73149,7 @@
    "id": "K437",
    "title": "redo_arms.rule() decides the Q99 arm comparison from recorded outcomes",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-23T23:47:49Z",
@@ -73276,6 +73276,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51485126414",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51485126414",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_rule: AssertionError: 'invalid' != 'holds'"
+     ],
+     "worker": "worker-51485126414",
+     "at": "2026-12-24T01:55:19Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -73283,10 +73300,7 @@
     "analysis": 0.733
    },
    "work_types_key": "a54921f05dbb3cbc",
-   "work_types_at": "2026-12-23T23:48:00Z",
-   "claimed_by": "worker-51485126414",
-   "claimed_at": "2026-12-24T01:49:24Z",
-   "lease_until": "2026-12-24T03:49:24Z"
+   "work_types_at": "2026-12-23T23:48:00Z"
   },
   {
    "id": "K438",
