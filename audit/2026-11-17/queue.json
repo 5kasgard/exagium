@@ -76992,7 +76992,7 @@
    "id": "K464",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger records are",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -77145,6 +77145,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T22:31:57Z",
+     "worker": "drain-script-run51678634713",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
