@@ -73788,7 +73788,7 @@
    "id": "K443",
    "title": "P42 step 2 fix: give each aim kind the card_cost field that aim_scores.py reads",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73902,6 +73902,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T03:08:13Z",
+     "worker": "drain-script-run51497358221",
+     "result": "closed by rule: failed sub-item of P42 (parent live); last: tier (claude-haiku-5-5): PR #765 not merged: model verdict: reject; model: The diff never shows the field and value type that aim_scores.py reads, as the NEXT STEP required. The test calls S.run() with card_costs defaulting to None, but the visible code calls card_costs.get(name) with no shown None guard, so the new tests may crash. The a",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
