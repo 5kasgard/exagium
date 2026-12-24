@@ -76746,7 +76746,7 @@
    "id": "K465",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76835,6 +76835,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The helper filters on engine == \"anthropic\" and the docstring asserts that is the pool key, but nothing in the diff shows router/engines.py or worker/source_ledger.py was read to confirm the key that ClaudeCost records actually carry, as the next step required, and the requested unittest run result is not reported."
+     ],
+     "at": "2026-12-24T13:24:45Z",
+     "worker": "tier-claude-haiku-5-5-run51593958251",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #780 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The helper filters on engine == \"anthropic\" and the docstring asserts that is the pool key, but nothing in the diff shows router/engines.py or worker/source_ledger.py was read to confirm the key that ClaudeCost ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
