@@ -76328,7 +76328,7 @@
    "id": "K465",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76358,7 +76358,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T08:02:15Z",
+     "worker": "generator-run51539724198",
+     "result": "decision model p=0.664; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
