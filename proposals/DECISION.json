@@ -1,13 +1,13 @@
 {
- "verdict": "WAIT",
- "why": "the newest 33 proposals got no model reply (last: status 504: {\"_error\": \"\"})): next batch in 300 min; 4 of 4 arms active (window 864)",
+ "verdict": "CONTINUE",
+ "why": "4 of 4 arms active (window 864)",
  "tasks": [
   "anomaly",
   "anomaly",
   "anomaly"
  ],
  "window": 864,
- "seed": "propose-51484650511",
+ "seed": "propose-51496212325",
  "arms": {
   "adult": {
    "proposals": 1675,
@@ -42,7 +42,7 @@
    "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard"
   }
  },
- "no_reply": 2741,
- "wait_minutes": 300,
+ "no_reply": 2743,
+ "wait_minutes": 0,
  "rule": "runner/proposals/arms.py (reward: extends the task's known accuracy-cost frontier when scored)"
 }
