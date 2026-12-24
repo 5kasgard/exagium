@@ -74646,6 +74646,105 @@
    "value": "medium",
    "blocked_by": [],
    "batch": null
+  },
+  {
+   "id": "K452",
+   "title": "Make design_variance.py importable: guard the script body and move row building into a function",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G9",
+   "generated_at": "2026-12-24T04:51:06Z",
+   "code": {
+    "files": [
+     "router/analysis/design_variance.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/analysis/design_variance.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/analysis/design_variance.py, move the row-building code (the loop that reads each result dict d and appends to rows) into a function row(d, bench) that returns the row dict. Keep its logic exactly as it is today, including the calls expression, so this step changes no behaviour. Move the module-level script body (sys.argv[1], the bench file glob, printing) into a main() function, called only under `if __name__ == \"__main__\":`. Add a test class in router/test_router.py that imports router.analysis.design_variance (import must read no argv and glob no files) and checks that row() returns the expected passed, log_tokens and task/arm/bench values for a normal result with calls=3. Do not assert the calls value for calls=0 here, since that is the bug being fixed in the next step.",
+   "refs": [
+    "queue G9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K453",
+   "title": "Keep calls == 0 as 0.0 in design_variance row()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G9",
+   "generated_at": "2026-12-24T04:51:06Z",
+   "code": {
+    "files": [
+     "router/analysis/design_variance.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/analysis/design_variance.py",
+    "router/test_router.py"
+   ],
+   "next": "In row(d, bench) in router/analysis/design_variance.py, replace the calls expression so that only a missing value (None) excludes a row. Take the first key among calls, llm_calls, actions whose value is not None, instead of using `or`, because `or` skips a 0 and falls through to a later key. Then set calls to float(value) when a value was found, else None. Add a test in the class from the previous step in router/test_router.py that calls row({'task': 't', 'arm': 'a', 'passed': True, 'calls': 0, 'tokens': 100}, 'bench') and asserts row['calls'] == 0.0. This test fails on the current code (it returns None) and passes after the fix. Also add an assertion that a dict with no calls keys gives calls None. Change nothing else.",
+   "refs": [
+    "queue G9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K454",
+   "title": "K110 step 2: make meter.py catch TimeoutExpired and exit 3",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "K110",
+   "generated_at": "2026-12-24T04:51:06Z",
+   "code": {
+    "files": [
+     "transfer/meter.py"
+    ],
+    "test": "transfer/test_fetch.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/meter.py",
+    "transfer/test_fetch.py"
+   ],
+   "next": "In transfer/meter.py, find the existing exception handling in main() and the existing exit-code path for the other failure cases. Add an except subprocess.TimeoutExpired branch that reuses that existing message path (do not invent a new print format) and exits with the same code 3 that the existing timeout case uses. Import subprocess only if it is not already imported, and import sys only if it is not already imported and the existing code needs it. Change nothing else. Run python3 -m unittest transfer/test_fetch.py and the full worker suite python3 -m unittest worker/test_worker.py. The test added in step 1 must now pass, every other test must still pass, and the note must list the outputs of both runs.",
+   "refs": [
+    "queue K110",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
