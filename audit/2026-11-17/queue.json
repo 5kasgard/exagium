@@ -76749,7 +76749,7 @@
    "id": "K463",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes with no model calls, so rule(run()) gives a verdict",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76869,6 +76869,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T14:30:25Z",
+     "worker": "worker-51604941775",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -76876,7 +76884,10 @@
     "code_change": 0.895
    },
    "work_types_key": "57c9aa25a71cc892",
-   "work_types_at": "2026-12-24T08:02:26Z"
+   "work_types_at": "2026-12-24T08:02:26Z",
+   "claimed_by": "worker-51604941775",
+   "claimed_at": "2026-12-24T14:30:25Z",
+   "lease_until": "2026-12-24T16:30:25Z"
   },
   {
    "id": "K464",
