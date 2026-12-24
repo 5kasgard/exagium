@@ -72763,7 +72763,7 @@
    "id": "K435",
    "title": "Pre-register the current-code jail attack as a stub experiment",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72837,6 +72837,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T01:24:13Z",
+     "worker": "tier-claude-haiku-5-5-run51481822166",
+     "result": "tier (claude-haiku-5-5): PR #755 merged; model: The new stub defines PLAN as a string, run() returns the specified not_run dict with no network, model, subprocess, eval, or secret use, rule() returns invalid for not_run with no extra keys, and the test addition only checks those behaviours.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
