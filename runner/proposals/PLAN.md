@@ -62,9 +62,9 @@ the model's own output limit, still counts against the proposer. Nothing else ch
 are as before.
 
 **Amendment 2026-12-24: a second model for when the first gives no answer.** The proposer had one model on one free host. From
-2026-12-19 15:55Z to 12-24 00:45Z it had answers for 13.6 of 105 hours: "DEGRADED function" for 78.7 hours, then from 12-23
-12:11Z cut streams and one 503, then from 22:09Z 404 "Function not found", on NVIDIA and through OpenRouter alike (probe run
-51475813495). From now on a proposal that one model leaves without an answer goes to the other, as long as the batch keeps one full
+2026-12-19 15:55Z to 12-24 00:45Z it had answers for 13.6 of 105 hours: 40 hours of "DEGRADED function"; 38 hours in which nobody
+asked, because the arms had stopped on those errors (amendment 2026-12-22); then from 12-23 12:11Z cut streams and one 503, and from
+22:09Z 404 "Function not found", on NVIDIA and through OpenRouter alike (probe run 51475813495). From now on a proposal that one model leaves without an answer goes to the other, as long as the batch keeps one full
 wait for each proposal after it (about 41 minutes at most, 30 before). The second is GLM-5.3 Flash (same host and key, low reasoning
 effort). A model that gave no answer goes to the back for the next proposal; each batch starts with Nemotron 3 Ultra. Every result
 names the model that wrote it.
