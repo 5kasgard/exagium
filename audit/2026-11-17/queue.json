@@ -75346,7 +75346,7 @@
    "id": "K456",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the ClaudeCost records are",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T06:36:10Z",
@@ -75411,6 +75411,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff keys on engine == \"anthropic\" and usage.prompt_tokens/completion_tokens without showing that these match how ClaudeCost and the ledger key Claude calls, which the item required checking in router/engines.py and worker/source_ledger.py; the docstring and test claim they match engines.anthropic_call, but that cannot be verified from the change, so the doubt rule applies."
+     ],
+     "at": "2026-12-24T07:12:05Z",
+     "worker": "tier-claude-haiku-5-5-run51533299885",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #775 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff keys on engine == \"anthropic\" and usage.prompt_tokens/completion_tokens without showing that these match how ClaudeCost and the ledger key Claude calls, which the item required checking in router/engine",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
