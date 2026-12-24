@@ -153,6 +153,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K191 | B3 | Q99 | - | worker/code_job.py |
 | K191 | B3 | K407 | - | worker/code_job.py |
 | Q99 | - | K407 | - | worker/code_job.py |
+| K382 | B3 | K454 | None | transfer/test_fetch.py |
 
 ## Batches (related items done together)
 
@@ -169,11 +170,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K453 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in design_variance row() | In row(d, bench) in router/analysis/design_variance.py, replace the calls expression so that only a missing value (None) excludes a row. Take the first key among calls, llm_calls, actions whose value is not None, instead of using `or`, because `or` skips a 0 and falls through to a later key. Then set calls to float(value) when a value was found, else None. Add a test in the class from the previous step in router/test_router.py that calls row({'task': 't', 'arm': 'a', 'passed': True, 'calls': 0, 'tokens': 100}, 'bench') and asserts row['calls'] == 0.0. This test fails on the current code (it returns None) and passes after the fix. Also add an assertion that a dict with no calls keys gives calls None. Change nothing else. | queue G9; worker/split.py |
+| K454 | None |  | minor | medium | fix | K110 step 2: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, find the existing exception handling in main() and the existing exit-code path for the other failure cases. Add an except subprocess.TimeoutExpired branch that reuses that existing message path (do not invent a new print format) and exits with the same code 3 that the existing timeout case uses. Import subprocess only if it is not already imported, and import sys only if it is not already imported and the existing code needs it. Change nothing else. Run python3 -m unittest transfer/test_fetch.py and the full worker suite python3 -m unittest worker/test_worker.py. The test added in step 1 must now pass, every other test must still pass, and the note must list the outputs of both runs. | queue K110; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -304,12 +306,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K451 | None |  | minor | medium | fix | K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation) | Step 1: read worker/reader_bake.py around line 45 and find how the baseline is computed from the bundles inside main(out, bundles, readers). Step 2: in worker/test_worker.py, add a test that builds bundles the way main() reads them and drives the real baseline path so that the baseline comes out 0 for one reader. Do not patch or inject the baseline value directly. Use the bundle layout of the existing reader_bake test in worker/test_worker.py. Assert that a reader whose score does not exceed that zero baseline is absent from the qualified output. Step 3: run python3 -m unittest worker/test_worker.py before any edit and confirm the new test FAILS on the current code for this reason. If it passes already, stop and say in the note that the finding no longer holds, with no code change. Step 4: make the smallest change in worker/reader_bake.py at the qualification check (line 45) so that a zero baseline does not let every reader qualify, for example by requiring a positive baseline or a strict beat over it. Step 5: confirm the new test passes and every existing test in worker/test_worker.py still passes. | queue K116; worker/split.py |
-| K454 | None |  | minor | medium | fix | K110 step 2: make meter.py catch TimeoutExpired and exit 3 | In transfer/meter.py, find the existing exception handling in main() and the existing exit-code path for the other failure cases. Add an except subprocess.TimeoutExpired branch that reuses that existing message path (do not invent a new print format) and exits with the same code 3 that the existing timeout case uses. Import subprocess only if it is not already imported, and import sys only if it is not already imported and the existing code needs it. Change nothing else. Run python3 -m unittest transfer/test_fetch.py and the full worker suite python3 -m unittest worker/test_worker.py. The test added in step 1 must now pass, every other test must still pass, and the note must list the outputs of both runs. | queue K110; worker/split.py |
 
 ## Parked (74)
 

@@ -74737,7 +74737,7 @@
    "id": "K454",
    "title": "K110 step 2: make meter.py catch TimeoutExpired and exit 3",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "K110",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -74764,7 +74764,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-24T04:51:13Z",
+     "worker": "generator-run51512274128",
+     "result": "decision model p=0.618; controls 0.995/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
