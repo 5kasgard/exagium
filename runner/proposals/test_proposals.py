@@ -345,7 +345,7 @@ class SecondModel(unittest.TestCase):
             text = {200: "by " + name[model]}.get(status)
             return {"engine": engine, "model": model, "status": abs(status), "ok": text is not None, "text": text, "error": "x", "finish": "stop"}
         with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), mock.patch.object(P.time, "monotonic", lambda: clock[0]), \
-                mock.patch.object(P, "prompt", lambda task: task), contextlib.redirect_stdout(io.StringIO()):
+                mock.patch.object(P, "prompt", lambda task, past="": task), contextlib.redirect_stdout(io.StringIO()):
             P.main([out, str(n), "0"])
             read = lambda k, f: open(os.path.join(out, str(k), f)).read()
             self.assertEqual([name[json.loads(l)["model"]] for l in open(os.path.join(out, "calls.jsonl"))], [m for m, _ in asked])   # each call is in the ledger's log
