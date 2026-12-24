@@ -74946,7 +74946,7 @@
    "id": "K453",
    "title": "Keep calls == 0 as 0.0 in design_variance row()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -75076,6 +75076,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-24T07:12:20Z",
+     "worker": "drain-script-run51533309626",
+     "result": "closed by rule: failed sub-item of G9 (parent live); last: tier (claude-haiku-5-5): PR #774 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model verdict: reject; model: The diff does more than the item asks: it adds an isinstance guard on the tokens field that changes token handling, and it refactors the module-level loop to cal",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
