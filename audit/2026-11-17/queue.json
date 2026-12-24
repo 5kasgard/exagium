@@ -36562,13 +36562,13 @@
     }
    ],
    "work_types": {
-    "code_change": 0.882,
-    "experiment": 0.86,
-    "build": 0.762,
-    "sandbox_or_workflow": 0.719
+    "experiment": 0.958,
+    "code_change": 0.824,
+    "build": 0.809,
+    "sandbox_or_workflow": 0.505
    },
-   "work_types_key": "fb5ee6fb6a418c7a",
-   "work_types_at": "2026-12-03T11:46:53Z",
+   "work_types_key": "7e289ad1556cd0e7",
+   "work_types_at": "2026-12-24T01:12:11Z",
    "split_tried": "2026-12-23T21:09:32Z"
   },
   {
@@ -73209,7 +73209,12 @@
     "queue Q97",
     "queue Q96"
    ],
-   "next": "In experiments/packaging_count.py: guard() returns needs_owner from worker/workflow_guard.py (imported from ROOT/worker) in place of the search for GUARD in tier.py, a line that is gone since #466; the counting of files moves into count(G), which returns folders and guard_edits; run() also returns guard_known, true when the rule names runner/jail.py and not runner/run.py; rule() is invalid when guard_known is missing or false; the imports this leaves unused (ast, re) go. In experiments/test_experiments.py, class PackagingCountRule covers a result without guard_known, and count() on a small tree that holds runner/jail.py. The rule's other conditions and its words stay as they are."
+   "next": "In experiments/packaging_count.py: guard() returns needs_owner from worker/workflow_guard.py (imported from ROOT/worker) in place of the search for GUARD in tier.py, a line that is gone since #466; the counting of files moves into count(G), which returns folders and guard_edits; run() also returns guard_known, true when the rule names runner/jail.py and not runner/run.py; rule() is invalid when guard_known is missing or false; the imports this leaves unused (ast, re) go. In experiments/test_experiments.py, class PackagingCountRule covers a result without guard_known, and count() on a small tree that holds runner/jail.py. The rule's other conditions and its words stay as they are.",
+   "work_types": {
+    "code_change": 0.988
+   },
+   "work_types_key": "a3d95801769d1b96",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K439",
@@ -73238,7 +73243,12 @@
     "queue Q97",
     "experiments/README.md"
    ],
-   "next": "Runs experiments/packaging_count.py once K438 lands; its own rule decides. Run by hand on PR #756's commit it gives mapping_guard, with runner/jail.py as the one guard file."
+   "next": "Runs experiments/packaging_count.py once K438 lands; its own rule decides. Run by hand on PR #756's commit it gives mapping_guard, with runner/jail.py as the one guard file.",
+   "work_types": {
+    "experiment": 0.861
+   },
+   "work_types_key": "15b0d92d050bccf3",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "R192",
@@ -73281,7 +73291,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.992
+   },
+   "work_types_key": "7568d01ba53107b4",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K440",
@@ -73374,7 +73389,13 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.903,
+    "experiment": 0.699
+   },
+   "work_types_key": "5c484cb48db8ac87",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K442",
@@ -73412,7 +73433,13 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "experiment": 0.716,
+    "held": 0.283
+   },
+   "work_types_key": "28233763a0c6e37d",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K443",
@@ -73459,7 +73486,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.993
+   },
+   "work_types_key": "57803764fd825126",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K444",
@@ -73505,7 +73537,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.991
+   },
+   "work_types_key": "ef7e0803a1a2234d",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K445",
@@ -73548,7 +73585,13 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.991,
+    "experiment": 0.27
+   },
+   "work_types_key": "a1b0459b8d3c87dd",
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K446",
@@ -73591,7 +73634,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.99
+   },
+   "work_types_key": "d521fb1d894b1e3c",
+   "work_types_at": "2026-12-24T01:12:11Z"
   }
  ],
  "batches": [
