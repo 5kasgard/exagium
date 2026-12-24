@@ -76369,7 +76369,7 @@
    "id": "K462",
    "title": "redo_arms.rule() returns holds, fails or invalid from recorded arm outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76416,16 +76416,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51547564385",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51547564385",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51547564385",
+     "at": "2026-12-24T08:43:59Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "6306733c2a39297c",
-   "work_types_at": "2026-12-24T08:02:26Z",
-   "claimed_by": "worker-51547564385",
-   "claimed_at": "2026-12-24T08:41:51Z",
-   "lease_until": "2026-12-24T10:41:51Z"
+   "work_types_at": "2026-12-24T08:02:26Z"
   },
   {
    "id": "K463",
