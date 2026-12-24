@@ -23,6 +23,7 @@ PR and not in its result.
 - Asked again with today's text, Haiku approved 7 of the 15 it had refused. Single verdicts of this judge are noisy.
 
 ## The reviewer
-Not run. The plan's 108 free calls go through `decisions-probe.yml` (`checker=review:q100-facts`), three dispatches on main once
-this is merged; each dispatch's `rows.jsonl` is committed here before the next. Until `probe.decide` says adopt,
+40 of the plan's 108 free calls are in (`rows.jsonl`; run 51475484810 on main, 2026-12-24 00:42Z, 89,024 tokens, every call answered).
+`probe.decide` gives no verdict before all are, and nothing is read from the part. The other two dispatches of `decisions-probe.yml`
+(`checker=review:q100-facts`) follow, one a day beside the worker; each dispatch's `rows.jsonl` is committed here before the next. Until `probe.decide` says adopt,
 `code_job.SHOW_FACTS` is off and the live prompt is unchanged. The tier gets no facts whatever this test says.
