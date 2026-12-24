@@ -77682,7 +77682,7 @@
    "id": "K469",
    "title": "Experiment: extra hops per run for the broker design",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77747,6 +77747,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T18:30:01Z",
+     "worker": "worker-51644000157",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -77755,7 +77763,10 @@
     "code_change": 0.465
    },
    "work_types_key": "64106e77c42f7be8",
-   "work_types_at": "2026-12-24T17:59:11Z"
+   "work_types_at": "2026-12-24T17:59:11Z",
+   "claimed_by": "worker-51644000157",
+   "claimed_at": "2026-12-24T18:30:01Z",
+   "lease_until": "2026-12-24T20:30:01Z"
   },
   {
    "id": "K470",
