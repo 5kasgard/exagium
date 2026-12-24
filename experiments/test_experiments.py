@@ -2244,7 +2244,19 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIsNone(r["perf_ir"])
         self.assertIsInstance(r["perf_why"], str)
         self.assertTrue(r["perf_why"].strip())
-        self.assertEqual(set(r), {"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"})
+        self.assertLessEqual({"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"}, set(r))
+        self.assertIn("qemu_ir", r)
+        self.assertIsInstance(r["qemu_why"], str)
+
+    def test_qemu_parse_and_missing(self):
+        import unittest.mock
+        import perf_xcheck as X
+        self.assertEqual(X.parse_qemu_output("total insns: 4242\n"), 4242)
+        self.assertIsNone(X.parse_qemu_output("no count here\n"))
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"PATH": d}):
+            n, why = X.qemu_count(X.FIXED)
+        self.assertIsNone(n)
+        self.assertTrue(why.strip())
 
     def test_rule_verdicts(self):
         import perf_xcheck as X
