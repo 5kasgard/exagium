@@ -65,10 +65,11 @@ are as before.
 2026-12-19 15:55Z to 12-24 00:45Z it had answers for 13.6 of 105 hours: "DEGRADED function" for 78.7 hours, then from 12-23
 12:11Z cut streams and one 503, then from 22:09Z 404 "Function not found", on NVIDIA and through OpenRouter alike (probe run
 51475813495). From now on a proposal that one model leaves without an answer goes to the other, as long as the batch keeps one full
-wait for each proposal after it. The second is GLM-5.3 Flash (same host and key, low reasoning effort). Whoever answered last is asked
-first; each batch starts with Nemotron 3 Ultra. Every result names the model that wrote it.
+wait for each proposal after it (about 41 minutes at most, 30 before). The second is GLM-5.3 Flash (same host and key, low reasoning
+effort). A model that gave no answer goes to the back for the next proposal; each batch starts with Nemotron 3 Ultra. Every result
+names the model that wrote it.
 GLM-5.3 Flash is a first guess. It answered three short probes on this host, but only 1 of 12 worker calls on 12-10 (not streamed, at
-full effort). Another chat is testing which free model should stand in, on the proposer's own prompts; its result decides. Until then,
-or if that test does not come, the switch rule above holds for it, fixed before its first answer: with fewer than 2 valid of its first
-20 answers it goes. Nemotron's valid rate for comparison: 0.58 of 5,824 scored answers (optdigits 0.80, anomaly 0.57, text 0.50, adult
+full effort). Another chat is testing which free model should stand in, on the proposer's own prompts; its result decides. If
+that test does not come, the switch rule above holds for it, fixed before its first answer: with fewer than 2 valid of its first 20
+answers it goes. No script applies that rule yet; the model's name in each result lets anyone count. Nemotron's valid rate for comparison: 0.58 of 5,824 scored answers (optdigits 0.80, anomaly 0.57, text 0.50, adult
 0.43). Twenty answers cannot show which model finds more that is new; the front shows that, as for every proposal.

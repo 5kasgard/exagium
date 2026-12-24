@@ -265,7 +265,7 @@ def main(argv=None):
         bad = [t for t in chosen if t not in arms.tasks()]
         if bad or len(chosen) != n:
             sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
-    began, order = time.monotonic(), [MODEL, SECOND]   # the model that answered last is asked first
+    began, order = time.monotonic(), [MODEL, SECOND]   # a model that gave no answer goes to the back
     for k in range(n):
         task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
         d = os.path.join(out, str(k))
@@ -287,11 +287,12 @@ def main(argv=None):
                 with open(os.path.join(out, "calls.jsonl"), "a") as f:
                     f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
                 if r.get("status") == 200:   # a 200 without text is the model's own failure (judge.no_reply)
-                    order.sort(key=lambda m: m != model)
                     break
                 print(f"proposal {k}: no answer from {model} (status {r.get('status')})")
-                # one TIMEOUT for each proposal and one to spare: with two for each, the batch could outlast its job (45 min)
-                if time.monotonic() - began + engines.TIMEOUT * (n - k) > engines.TIMEOUT * (n + 1):
+                order.remove(model); order.append(model)
+                # one TIMEOUT for each proposal and one to spare: with two for each, the batch could outlast its job (45 min). A cut call
+                # takes a second or so longer than TIMEOUT (600.0 to 601.2 s in the ledger), hence the minute
+                if time.monotonic() - began + engines.TIMEOUT * (n - k) > engines.TIMEOUT * (n + 1) + 60:
                     break
             last.clear(); last.update(r)
             return r.get("text") or ""
