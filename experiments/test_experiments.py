@@ -2266,13 +2266,34 @@ class TestPerfXcheck(unittest.TestCase):
             (base, "holds"),
             (dict(base, cachegrind_ir=1100), "fails"),
             (dict(base, cachegrind_ir=1200), "fails"),
-            (dict(base, qemu_ir=None, qemu_why="no plugin"), "invalid"),
+            (dict(base, perf_ir=None, perf_why="no PMU", qemu_ir=None, qemu_why="no plugin"), "invalid"),
             (dict(base, cachegrind_ir=None, cachegrind_why="no count"), "invalid"),
         ]
         for res, verdict in cases:
             got = X.rule(res)
             self.assertEqual(got["verdict"], verdict, res)
             self.assertTrue(got["why"].strip(), res)
+
+
+class TestPerfXcheckChoice(unittest.TestCase):
+    def test_rule_chooses_among_independent_counts(self):
+        import perf_xcheck as X
+        base = {"perf_ir": 1000, "perf_why": "", "qemu_ir": 1000, "qemu_why": "", "cachegrind_ir": 1030, "cachegrind_why": None}
+        only_perf = X.rule(dict(base, qemu_ir=1500))
+        self.assertEqual(only_perf["verdict"], "holds")
+        self.assertIn("chosen: perf", only_perf["why"])
+        only_qemu = X.rule(dict(base, perf_ir=1500))
+        self.assertEqual(only_qemu["verdict"], "holds")
+        self.assertIn("chosen: qemu", only_qemu["why"])
+        both = X.rule(base)
+        self.assertEqual(both["verdict"], "holds")
+        self.assertIn("chosen: perf", both["why"])
+        neither = X.rule(dict(base, perf_ir=1500, qemu_ir=2000))
+        self.assertEqual(neither["verdict"], "fails")
+        self.assertIn("perf 1500", neither["why"])
+        self.assertIn("qemu 2000", neither["why"])
+        none = X.rule(dict(base, perf_ir=None, qemu_ir=None))
+        self.assertEqual(none["verdict"], "invalid")
 
 
 class TestJailAttackCurrent(unittest.TestCase):
