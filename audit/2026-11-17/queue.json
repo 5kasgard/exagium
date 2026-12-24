@@ -75669,7 +75669,7 @@
    "id": "K460",
    "title": "Make design_variance.py importable: guard the script body and move row building into a function",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -75696,7 +75696,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T07:14:18Z",
+     "worker": "generator-run51533309626",
+     "result": "decision model p=0.698; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K461",
