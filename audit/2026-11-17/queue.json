@@ -74139,7 +74139,7 @@
    "id": "K446",
    "title": "Q72: perf_xcheck rule() compares QEMU and cachegrind counts within the stated band",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -74228,16 +74228,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/772",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51514801571",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51514801571",
+     "at": "2026-12-24T05:16:19Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.99
    },
    "work_types_key": "d521fb1d894b1e3c",
-   "work_types_at": "2026-12-24T01:12:11Z",
-   "claimed_by": "worker-51514801571",
-   "claimed_at": "2026-12-24T05:10:41Z",
-   "lease_until": "2026-12-24T07:10:41Z"
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "R193",
