@@ -73239,6 +73239,39 @@
     "experiments/README.md"
    ],
    "next": "Runs experiments/packaging_count.py once K438 lands; its own rule decides. Run by hand on PR #756's commit it gives mapping_guard, with runner/jail.py as the one guard file."
+  },
+  {
+   "id": "R192",
+   "title": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K407",
+   "generated_at": "2026-12-24T01:11:03Z",
+   "research": {
+    "question": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the same code without those facts?",
+    "queries": [
+     "code reviewer provided facts improves review quality",
+     "evidence augmented code review study",
+     "automated lookup context pull request reviewer",
+     "reviewer accuracy external information code review",
+     "show retrieved facts before code review approval"
+    ]
+   },
+   "touches": [
+    "research/cards/R192.md"
+   ],
+   "refs": [
+    "queue K407",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K407. Why: Published evidence on whether supplemental facts change reviewer accuracy determines whether PLAN.md adopts SHOW_FACTS, leaves it as draft, or retries after a refusal.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
