@@ -76202,18 +76202,17 @@
    "id": "R198",
    "title": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '_",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K460",
    "generated_at": "2026-12-24T08:01:17Z",
    "research": {
-    "question": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '__main__'`, and how are the extracted functions typically unit tested?",
+    "question": "What do published studies of Python research software report about refactoring scripts so that their functions can be unit tested without running side effects on import?",
     "queries": [
-     "Python if __name__ == '__main__' importable script best practice",
-     "refactor Python script into module-level function main guard",
-     "unit test Python function extracted from script without side effects on import",
-     "converting standalone Python script to importable module Stack Overflow",
-     "Python script side effects on import testing best practices"
+     "research software testing Python scripts refactoring",
+     "Python scientific code unit testing empirical study",
+     "testability of research code main guard",
+     "Python notebooks scripts modularization testing study"
     ]
    },
    "touches": [
@@ -76287,13 +76286,33 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T13:24:16Z",
+     "worker": "tier-claude-haiku-5-5-run51593958251",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources read (an LLM test-generation paper and a TDD overview) did not address Python module patterns, and the original question is broad, so a narrower question about published empirical work on testing refactored research scripts is more likely to be answerable from the literature.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.996
    },
    "work_types_key": "906fc90a21ee45a2",
-   "work_types_at": "2026-12-24T08:02:26Z"
+   "work_types_at": "2026-12-24T08:02:26Z",
+   "research_history": [
+    {
+     "question": "What are the established Python patterns for converting a standalone script into an importable module that only runs its top-level code under `if __name__ == '__main__'`, and how are the extracted functions typically unit tested?",
+     "queries": [
+      "Python if __name__ == '__main__' importable script best practice",
+      "refactor Python script into module-level function main guard",
+      "unit test Python function extracted from script without side effects on import",
+      "converting standalone Python script to importable module Stack Overflow",
+      "Python script side effects on import testing best practices"
+     ]
+    }
+   ]
   },
   {
    "id": "R199",
