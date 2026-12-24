@@ -73895,7 +73895,7 @@
    "id": "K444",
    "title": "P42 step 2: append the three fusion-class kinds to the aim kind list with evaluability flags",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P42",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73942,16 +73942,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/766",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51491656289",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51491656289",
+     "at": "2026-12-24T02:36:51Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "ef7e0803a1a2234d",
-   "work_types_at": "2026-12-24T01:12:11Z",
-   "claimed_by": "worker-51491656289",
-   "claimed_at": "2026-12-24T02:28:45Z",
-   "lease_until": "2026-12-24T04:28:45Z"
+   "work_types_at": "2026-12-24T01:12:11Z"
   },
   {
    "id": "K445",
