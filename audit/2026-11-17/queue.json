@@ -73287,7 +73287,7 @@
    "id": "K440",
    "title": "Q54 step b retry: train_cp (greedy Horn clauses over lgn_bits), against the merged known-answer fixture",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73316,7 +73316,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-24T01:11:45Z",
+     "worker": "generator-run51479556030",
+     "result": "decision model p=0.416; controls 0.998/0.001",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K441",
