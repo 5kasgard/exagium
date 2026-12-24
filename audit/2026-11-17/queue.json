@@ -77830,7 +77830,7 @@
    "id": "K471",
    "title": "Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77895,6 +77895,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T18:48:04Z",
+     "worker": "worker-51646798746",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -77903,7 +77911,10 @@
     "code_change": 0.219
    },
    "work_types_key": "18b33f1560da4b4d",
-   "work_types_at": "2026-12-24T17:59:11Z"
+   "work_types_at": "2026-12-24T17:59:11Z",
+   "claimed_by": "worker-51646798746",
+   "claimed_at": "2026-12-24T18:48:04Z",
+   "lease_until": "2026-12-24T20:48:04Z"
   },
   {
    "id": "K472",
