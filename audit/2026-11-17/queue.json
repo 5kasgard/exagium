@@ -36545,7 +36545,7 @@
     "pyproject.toml",
     "README.md"
    ],
-   "next": "After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge.",
+   "next": "After Q94 picks the layout: a zero-dependency pyproject for runner, tasks, counter, probe, record, store; CI installs it into the venv and runs one task with python3 -I -m. Test, rule fixed before: a fresh container with only the README steps runs optdigits end to end in 10 minutes or less (time measured on a CI runner). Guard files in the diff make it owner-merge. 2026-12-24 (Claude Opus 5.6): nothing blocks this item now; the layout is picked. Q97's recorded label (mapping_no_guard) is wrong, because its guard check had read nothing since 12-10 (PR #756). By the same rule it is mapping_guard: a package reached through a .pth file in the venv imports under python3 -I, and runner/jail.py is the one guard file with a sys.path.insert. A change to that file, or to a workflow, is owner-merge.",
    "refs": [
     "outside review: Gemini chat relayed by the owner 2026-12-03, checked against main 87b4660/a62303d by Claude chat (see audit/notes/2026-12-03/HANDOFF-chat-wake.md)",
     "queue Q94"
