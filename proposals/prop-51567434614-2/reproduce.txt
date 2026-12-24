@@ -1,0 +1,15 @@
+FAILED: prop-51567434614-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 51, in main
+    V = feats(X)
+        ^^^^^^^^
+  File "/w/train.py", line 30, in feats
+    d2 = np.diff(x, axis=2)
+         ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py", line 1507, in diff
+    axis = normalize_axis_index(axis, nd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 2 is out of bounds for array of dimension 2
+
