@@ -75958,7 +75958,7 @@
    "id": "K460",
    "title": "Make design_variance.py importable: guard the script body and move row building into a function",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -76109,6 +76109,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-24T17:26:03Z",
+     "worker": "claude-shift-2026-12-24-1720Z",
+     "result": "PR #778 merged to main as 1e1b22fd9 by the Claude shift: keyed-merge hold, not a guard path, behaviour-preserving refactor, unit green, router/test_router.py passes",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ],
    "work_types": {
