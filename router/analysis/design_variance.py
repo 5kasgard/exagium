@@ -9,21 +9,12 @@ not results). For each bench and measure it prints:
 """
 import glob, json, math, os, sys, itertools, collections, statistics as st
 
-R = sys.argv[1]
-rows = []
-for p in glob.glob(os.path.join(R, "bench/bench[234]*/**/result.json"), recursive=True):
-    d = json.load(open(p))
-    if d.get("control") or d.get("arm") in ("Z", "control"):
-        continue
-    end = d.get("end") or d.get("ending")
-    if end in ("provider_error", "seal_failed", "skipped_budget", "control"):
-        continue
-    bench = p.split("/bench/")[1].split("/")[0].split("-")[0]
+def row(d, bench):
     t = d.get("tokens") or {}
     tok = t.get("total") or ((t.get("prompt_tokens") or 0) + (t.get("completion_tokens") or 0)) or None
     calls = d.get("calls") or d.get("llm_calls") or d.get("actions")
-    rows.append({"bench": bench, "task": d["task"], "arm": d["arm"], "passed": float(bool(d.get("passed"))),
-                 "log_tokens": math.log10(tok) if tok else None, "calls": float(calls) if calls else None})
+    return {"bench": bench, "task": d["task"], "arm": d["arm"], "passed": float(bool(d.get("passed"))),
+            "log_tokens": math.log10(tok) if tok else None, "calls": float(calls) if calls else None}
 
 def shares(rs, m):
     rs = [r for r in rs if r[m] is not None]
@@ -49,9 +40,24 @@ def shares(rs, m):
     return {"n": len(rs), "task_share": round(task_ss / tot, 2), "arm_share": round(arm_ss / tot, 2),
             "rho": None if rho is None else round(rho, 2), "pairs": pairs}
 
-out = {}
-for b in sorted({r["bench"] for r in rows}):
-    rs = [r for r in rows if r["bench"] == b]
-    out[b] = {m: shares(rs, m) for m in ("passed", "log_tokens", "calls")}
-    out[b]["arms"] = sorted({r["arm"] for r in rs}); out[b]["tasks"] = sorted({r["task"] for r in rs})
-print(json.dumps(out, indent=1))
+def main():
+    R = sys.argv[1]
+    rows = []
+    for p in glob.glob(os.path.join(R, "bench/bench[234]*/**/result.json"), recursive=True):
+        d = json.load(open(p))
+        if d.get("control") or d.get("arm") in ("Z", "control"):
+            continue
+        end = d.get("end") or d.get("ending")
+        if end in ("provider_error", "seal_failed", "skipped_budget", "control"):
+            continue
+        bench = p.split("/bench/")[1].split("/")[0].split("-")[0]
+        rows.append(row(d, bench))
+    out = {}
+    for b in sorted({r["bench"] for r in rows}):
+        rs = [r for r in rows if r["bench"] == b]
+        out[b] = {m: shares(rs, m) for m in ("passed", "log_tokens", "calls")}
+        out[b]["arms"] = sorted({r["arm"] for r in rs}); out[b]["tasks"] = sorted({r["task"] for r in rs})
+    print(json.dumps(out, indent=1))
+
+if __name__ == "__main__":
+    main()
