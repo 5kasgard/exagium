@@ -74691,7 +74691,7 @@
    "id": "K451",
    "title": "K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-24T04:38:56Z",
@@ -74740,11 +74740,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/773",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51515381295",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51515381295",
+     "at": "2026-12-24T05:18:57Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51515381295",
-   "claimed_at": "2026-12-24T05:11:43Z",
-   "lease_until": "2026-12-24T07:11:43Z"
+   ]
   },
   {
    "id": "K452",
