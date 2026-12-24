@@ -73352,7 +73352,7 @@
    "id": "R192",
    "title": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K407",
    "generated_at": "2026-12-24T01:11:03Z",
@@ -73421,6 +73421,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-24T01:27:43Z",
+     "worker": "worker-51482478046",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -73439,7 +73447,10 @@
       "show retrieved facts before code review approval"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51482478046",
+   "claimed_at": "2026-12-24T01:27:43Z",
+   "lease_until": "2026-12-24T03:27:43Z"
   },
   {
    "id": "K440",
