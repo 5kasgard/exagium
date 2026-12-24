@@ -1,0 +1,33 @@
+{
+ "t": "2026-12-24T01:18:52Z",
+ "engine": "openrouter",
+ "model": "recursive/flint-v1.1:free",
+ "ok": false,
+ "status": 200,
+ "latency_s": 832.73,
+ "usage": {
+  "prompt_tokens": 4063,
+  "completion_tokens": 16000,
+  "total_tokens": 20063,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 14856,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "text": null,
+ "error": "{\"id\": \"gen-1798075132-1UqT7KqHyXaMW9dpsHXj\", \"object\": \"chat.completion\", \"created\": 1798075132, \"model\": \"recursive/flint-v1.1:free\", \"provider\": \"Recursive\", \"system_fingerprint\": null, \"service_tier\": null, \"choices\": [{\"index\": 0, \"logprobs\": null, \"finish_reason\": \"length\", \"native_finish_reason\": \"length\", \"message\": {\"role\": \"assistant\", \"content\": null, \"refusal\": null, \"reasoning\": \"Let me analyze the task. We have an anomaly detection task on 64-sample windows of bytes. The data: 64 samples in time order, (x+4)/8*255 rounded and clipped to 0..255. There are anomalies: 10% carry one "
+}
