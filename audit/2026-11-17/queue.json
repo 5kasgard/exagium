@@ -73244,7 +73244,7 @@
    "id": "R192",
    "title": "Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K407",
    "generated_at": "2026-12-24T01:11:03Z",
@@ -73271,7 +73271,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T01:11:06Z",
+     "worker": "generator-run51479556030",
+     "result": "decision model p=0.706; controls 0.983/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
