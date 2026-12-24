@@ -78168,7 +78168,7 @@
    "id": "R201",
    "title": "In published broker-based job queue designs, what is the worst-case number of extra hops per run introduced for keyed jobs, and is it bounded by three or fewer?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K469",
    "generated_at": "2026-12-24T18:17:31Z",
@@ -78293,6 +78293,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51678360362",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51678360362",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51678360362",
+     "at": "2026-12-24T22:33:22Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -78310,10 +78327,7 @@
       "message broker extra hops per run keyed jobs runs"
      ]
     }
-   ],
-   "claimed_by": "worker-51678360362",
-   "claimed_at": "2026-12-24T22:29:07Z",
-   "lease_until": "2026-12-25T00:29:07Z"
+   ]
   },
   {
    "id": "K473",
