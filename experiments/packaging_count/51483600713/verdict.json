@@ -1,0 +1,13 @@
+{
+ "name": "packaging_count",
+ "plan": "Count python files and sys.path.insert lines in runner, tasks, counter, probe, record, store; find guard files that would need edits; probe a venv .pth install of a package. Rule, fixed before the run: invalid if no folders; no_install_path if the probe fails; mapping_no_guard if it works and no guard file has a path insert; mapping_guard otherwise. The verdict (since 2026-12-22): holds for both mappings, fails for no_install_path; why starts with the path's name.",
+ "file": "experiments/packaging_count.py",
+ "file_commit": "d64ad121772b7d39daa98384ad7ae0740a7941d4 2026-12-24T01:27:35Z",
+ "content_sha256": "9ac6e43a7be0fb0b32aa62a05891a3c256a0797f047eea8d7af072fe9927f826",
+ "started": "2026-12-24T01:35:12Z",
+ "verdict": {
+  "verdict": "holds",
+  "why": "mapping_guard: probe works and guard files need path edits"
+ },
+ "finished": "2026-12-24T01:35:14Z"
+}
