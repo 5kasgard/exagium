@@ -73,3 +73,10 @@ full effort). Another chat is testing which free model should stand in, on the p
 that test does not come, the switch rule above holds for it, fixed before its first answer: with fewer than 2 valid of its first 20
 answers it goes. No script applies that rule yet; the model's name in each result lets anyone count. Nemotron's valid rate for comparison: 0.58 of 5,824 scored answers (optdigits 0.80, anomaly 0.57, text 0.50, adult
 0.43). Twenty answers cannot show which model finds more that is new; the front shows that, as for every proposal.
+
+**Amendment 2026-12-24, later: the second model moves to another host.** GLM-5.3 Flash left its first batch without an answer: status 504
+after 302 s, three times (run 51484650511, 01:42Z to 01:57Z). The other chat's test could name no winner; it found that at full effort
+16,000 tokens are not enough for this prompt. The second is now Nemotron 3.5 Super VL, free on OpenRouter, at low effort. It answered all
+91 calls that the ledger has since 12-10, 82 of them with a text (short jobs; the longest prompt, 4,533 tokens at full effort, was one of
+the nine without). Being on another host, it does not go down with NVIDIA. It has never written a proposal. Fixed before its first
+answer: fewer than 2 valid of its first 20 answers, or 10 calls in a row without an answer, and it goes; Qwen4 35B is next.

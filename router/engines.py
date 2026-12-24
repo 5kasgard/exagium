@@ -75,6 +75,9 @@ OPENAI_COMPAT = {
     "xai": ("https://api.x.ai/v1", "XAI_API_KEY"),   # added 2026-11-18: owner's xAI key, paid credit
     "crowllm": ("env:CROWLLM_BASE_URL", "CROWLLM_API_KEY"),
 }
+# OpenRouter takes the same requests. It is kept out of the list, because the probe asks any model of every pool in the list, and this
+# account holds credit: compat_call sends only its free models (":free"); call() has the paid path, which the ledger caps.
+OPENROUTER = ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY")
 # Also scrubbed: values that are not keys but are secrets in Actions and could appear in error text that is
 # committed to the public router-runs branch (account ID in Cloudflare URLs, private base URLs; audit Q52).
 SECRET_ENVS = ("CLAUDE_API_KEY", "OPENROUTER_API_KEY", "CLOUDFLARE_API_TOKEN", "GEMINI_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "NARA_BASE_URL",
@@ -255,6 +258,8 @@ def compat_models(name):
 def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False, effort=None):
     """stream=True asks for the reply as it is written (see _stream_h); the record returned is the same. effort: the
     reasoning_effort of a model that takes one."""
+    if name == "openrouter" and not model.endswith(":free"):
+        raise Refused(f"openrouter:{model} is not a free model; paid calls go through call(), which the ledger caps")
     paid_guard(name, len(prompt), max_tokens)
     worker_guard(name, model, len(prompt), max_tokens)
     t0 = time.time()
@@ -264,9 +269,9 @@ def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False, e
         body["response_format"] = schema_response_format(*schema)
     if stream:
         body["stream"] = True
-    if effort is not None:
-        body["reasoning_effort"] = effort
-    base, key = compat_base(name), os.environ[OPENAI_COMPAT[name][1]]
+    if effort is not None:   # OpenRouter's own field (openrouter.ai/docs, reasoning tokens); the others take OpenAI's
+        body.update({"reasoning": {"effort": effort}} if name == "openrouter" else {"reasoning_effort": effort})
+    base, key = (OPENROUTER[0], os.environ[OPENROUTER[1]]) if name == "openrouter" else (compat_base(name), os.environ[OPENAI_COMPAT[name][1]])
     req = urllib.request.Request(base + "/chat/completions", method="POST",
                                  data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})

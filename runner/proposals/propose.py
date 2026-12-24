@@ -20,9 +20,9 @@ import repair  # noqa: E402
 import time  # noqa: E402
 
 ENGINE, MODEL, MAX_TOKENS = "nvidia", "nvidia/nemotron-3-ultra-550b-a55b", 16000
-# Asked when MODEL gives no answer, on the same free host and key (PLAN.md, amendment 2026-12-24). It always reasons, and at full
-# effort unless told otherwise (docs.nvidia.com, GLM-5.3-Flash); at that it used up its tokens before answering code jobs (slots.call)
-SECOND, SECOND_ARGS = "z-ai/glm-5.3-flash", {"effort": "low"}
+# Asked when MODEL gives no answer (PLAN.md, amendments 2026-12-24), on another free host: GLM-5.3 Flash on MODEL's own host left its
+# first batch without one answer. At full effort this one spent all 16,000 tokens on reasoning (run 51481131551), hence "low"
+SECOND_ENGINE, SECOND, SECOND_ARGS = "openrouter", "nvidia/nemotron-3.5-super-vl:free", {"effort": "low"}
 TASKS = ("optdigits", "text", "adult")
 EXAMPLE = "label-linear"
 
@@ -282,7 +282,7 @@ def main(argv=None):
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
             for model in list(order):
-                r = engines.compat_call(ENGINE, model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
+                r = engines.compat_call(SECOND_ENGINE if model == SECOND else ENGINE, model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
                                         **(SECOND_ARGS if model == SECOND else {}))
                 with open(os.path.join(out, "calls.jsonl"), "a") as f:
                     f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")

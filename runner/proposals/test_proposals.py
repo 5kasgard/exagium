@@ -342,6 +342,7 @@ class SecondModel(unittest.TestCase):
             status = left.pop(0) if len(left) > 1 else left[0]
             status, seconds = status if isinstance(status, tuple) else (status, 1)
             asked.append((name[model], more)); clock[0] += seconds
+            self.assertEqual(engine, {"N": "nvidia", "G": "openrouter"}[name[model]])   # each on its own host
             text = {200: "by " + name[model]}.get(status)
             return {"engine": engine, "model": model, "status": abs(status), "ok": text is not None, "text": text, "error": "x", "finish": "stop"}
         with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), mock.patch.object(P.time, "monotonic", lambda: clock[0]), \
@@ -400,7 +401,7 @@ class SecondModel(unittest.TestCase):
 
     def test_the_result_names_the_model(self):
         with tempfile.TemporaryDirectory() as d:
-            for model in ("z-ai/glm-5.3-flash", None):
+            for model in ("nvidia/nemotron-3.5-super-vl:free", None):
                 if model:
                     open(os.path.join(d, "model"), "w").write(model + "\n")
                 else:
