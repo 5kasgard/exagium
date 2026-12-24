@@ -77682,7 +77682,7 @@
    "id": "K469",
    "title": "Experiment: extra hops per run for the broker design",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77755,6 +77755,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51644000157",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51644000157",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51644000157",
+     "at": "2026-12-24T18:34:37Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -77763,10 +77780,7 @@
     "code_change": 0.465
    },
    "work_types_key": "64106e77c42f7be8",
-   "work_types_at": "2026-12-24T17:59:11Z",
-   "claimed_by": "worker-51644000157",
-   "claimed_at": "2026-12-24T18:30:01Z",
-   "lease_until": "2026-12-24T20:30:01Z"
+   "work_types_at": "2026-12-24T17:59:11Z"
   },
   {
    "id": "K470",
