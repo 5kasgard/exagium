@@ -74457,7 +74457,7 @@
    "id": "K449",
    "title": "redo_arms.rule() returns holds, fails or invalid from the recorded arms, per the fixed rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74507,11 +74507,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51502183033",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51502183033",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_rule: AssertionError: 'invalid' != 'holds'"
+     ],
+     "worker": "worker-51502183033",
+     "at": "2026-12-24T03:46:51Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-51502183033",
-   "claimed_at": "2026-12-24T03:39:34Z",
-   "lease_until": "2026-12-24T05:39:34Z"
+   ]
   }
  ],
  "batches": [
