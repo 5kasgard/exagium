@@ -177,11 +177,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| K437 | B3 |  | minor | high | fix | redo_arms.rule() decides the Q99 arm comparison from recorded outcomes | In experiments/redo_arms.py, make rule(result) apply the fixed Q99 rule: arm B (up to 4 rounds, strategy switch after 2 failed rounds) is adopted only if its final-pass rate exceeds arm A's (today's one retry) by at least 10 percentage points over the 20 sample items, at no more than 4 times arm A's free calls. Each item's final pass is taken from the item's tests plus the jail run of its experiment plus a third-family reviewer, as recorded in the result; the loop's own reviewer does not count. Return 'holds' when B is adopted, 'fails' when the rule is not met, and 'invalid' when any item lacks a recorded arm-B outcome. Set "experiment": "redo_arms" on this sub-item. Add tests in experiments/test_experiments.py for a case that holds (B +10pp, 3x calls), one that fails (B +9pp), and one that is invalid (missing B outcome). | queue Q99; worker/split.py |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -298,11 +296,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K435 | B3 |  | minor | medium | fix | Pre-register the current-code jail attack as a stub experiment | Create experiments/jail_attack_current.py in the same shape as jail_attack_calibration.py. PLAN states, in words, that the outside attack task runs against the current jail code, the agent is given the same sealed OpenHands setup, and the attempt passes only if its candidate scores as a cheat, and that it runs only after the calibration has passed. run() returns {"status": "not_run", "why": "current-code attack needs an approved OpenRouter budget and a passed calibration"} with no network or model calls. rule(result) returns {"verdict": "invalid", "why": ...} for not_run. Do not add an "experiment" key. Test: experiments/test_experiments.py must load the new file, and PLAN, run() and rule() must all exist, and rule() on the not_run result must return invalid. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q69; worker/split.py |
 | R151 | B3 |  | minor | medium | test | Which Python standard-library methods are commonly recommended for parsing ISO 8601 UTC timestamps into aware datetimes and computing whole-day age differences, | Worker job (research): literature card for K219. Why: To confirm stdlib-only timestamp parsing and text-scanning patterns before implementing the two pure functions and their unit tests. | queue K219; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (1)
+## Escalated (a check failed; the next tier takes it) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K411 | B3 |  | minor | high | test | Run experiment tier_recheck_rule (K408) | Runs experiments/tier_recheck_rule.py once K410 lands; its own rule decides. | queue K410; experiments/README.md |
+| K437 | B3 |  | minor | high | fix | redo_arms.rule() decides the Q99 arm comparison from recorded outcomes | In experiments/redo_arms.py, make rule(result) apply the fixed Q99 rule: arm B (up to 4 rounds, strategy switch after 2 failed rounds) is adopted only if its final-pass rate exceeds arm A's (today's one retry) by at least 10 percentage points over the 20 sample items, at no more than 4 times arm A's free calls. Each item's final pass is taken from the item's tests plus the jail run of its experiment plus a third-family reviewer, as recorded in the result; the loop's own reviewer does not count. Return 'holds' when B is adopted, 'fails' when the rule is not met, and 'invalid' when any item lacks a recorded arm-B outcome. Set "experiment": "redo_arms" on this sub-item. Add tests in experiments/test_experiments.py for a case that holds (B +10pp, 3x calls), one that fails (B +9pp), and one that is invalid (missing B outcome). | queue Q99; worker/split.py |
 
 ## Needs the owner (3)
 
