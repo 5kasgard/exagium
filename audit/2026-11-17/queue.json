@@ -74385,7 +74385,7 @@
    "id": "K447",
    "title": "redo_arms.run() reads the fixed 20-item sample and reports recorded outcomes, with no dynamic selection and no model calls",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T02:58:31Z",
@@ -74536,6 +74536,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T07:12:07Z",
+     "worker": "tier-claude-haiku-5-5-run51533299885",
+     "result": "tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_reads_the_fixed_sample, test_rule: AssertionError: 'holds' != 'fails'",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
