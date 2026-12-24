@@ -1356,7 +1356,7 @@ class TierBlockers(unittest.TestCase):
                             ({"id": "K9"}, "K381 () is not in the queue; K385 (b) is done."),
                             # worker/drain.py closes a failed sub-item as done
                             ({"id": "K381", "title": "a", "status": "done", "runs": [{"worker": "worker-1"}, {"worker": "drain-script-run7"}]},
-                             "K381 (a) failed and was closed, so its work is not on main; K385 (b) is done.")):
+                             "K381 (a) was closed as a failed sub-item; K385 (b) is done.")):
             p = self._prompt({"blocked_by": ["K381", "K385"]}, [first, done])
             self.assertIn(want + "\n\nDIFF:", p)
             self.assertNotIn("no reason to reject", p)

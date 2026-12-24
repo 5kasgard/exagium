@@ -317,7 +317,7 @@ def blockers(item, q):
         i = by.get(b) or {}
         state = f"is {i.get('status') or 'not in the queue'}"
         if state == "is done" and str((i.get("runs") or [{}])[-1].get("worker") or "").startswith("drain-script"):
-            state = "failed and was closed, so its work is not on main"   # as split.outcome_line reads a closing by rule
+            state = "was closed as a failed sub-item"   # its status is done all the same (worker/drain.py; split.outcome_line)
         landed = landed and state == "is done"
         said.append(f"{b} ({' '.join(str(i.get('title') or '').split())[:120]}) {state}")
     if not said:
