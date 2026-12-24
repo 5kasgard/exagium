@@ -74838,7 +74838,7 @@
    "id": "K451",
    "title": "K116e: zero-baseline readers must not qualify in reader_bake.py (failing test first, using the code's own baseline computation)",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "K116",
    "generated_at": "2026-12-24T04:38:56Z",
@@ -74913,6 +74913,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-24T17:25:56Z",
+     "worker": "claude-shift-2026-12-24-1720Z",
+     "result": "PR #773 merged to main as e2fac3f24 by the Claude shift: keyed-merge hold, not a guard path (workflow_guard.needs_owner False), diff matches the item, unit green, worker/test_worker.py 373 passed with #771 and #778",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ]
   },
