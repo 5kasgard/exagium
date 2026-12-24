@@ -74694,7 +74694,7 @@
    "id": "K453",
    "title": "Keep calls == 0 as 0.0 in design_variance row()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -74721,7 +74721,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T04:51:10Z",
+     "worker": "generator-run51512274128",
+     "result": "decision model p=0.955; controls 0.995/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K454",
