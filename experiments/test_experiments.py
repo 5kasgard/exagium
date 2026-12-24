@@ -2079,15 +2079,16 @@ class ChecksDue(unittest.TestCase):
         import checks_due as C
         pend = {c: {"since": None} for c in C.LANDED}
         got = C.rule(pend)
-        self.assertEqual((got["verdict"], got["why"][:26]), ("invalid", "pending: 0 of 6 settled. s"))
+        self.assertEqual((got["verdict"], got["why"][:26]), ("invalid", "pending: 0 of 7 settled. s"))
         # GPT's review of 2026-12-23: one check that held closed the item, and the other five were never looked at again
         ok = {"stream": {"n": 200, "need": 200, "cut": 1}, "reasons": {"n": 100, "need": 100, "pr": 40, "same": 5, "told": [60, 30, 4]}, "dry_run": {"n": 11, "need": 11, "verdict": 9},
-              "repair": {"n": 20, "need": 20, "valid": 9}, "lookup": {"n": 10, "need": 10, "mended": 6, "unknown": 0}, "history": {"own": {"verdict": "holds", "why": "gain"}, "n": 800, "need": 800}}
+              "repair": {"n": 20, "need": 20, "valid": 9}, "lookup": {"n": 10, "need": 10, "mended": 6, "unknown": 0}, "history": {"own": {"verdict": "holds", "why": "gain"}, "n": 800, "need": 800},
+              "second": {"n": 20, "need": 20, "valid": 5}}
         ok = {c: dict(v, since="x") for c, v in ok.items()}
         self.assertEqual(C.rule(ok)["verdict"], "holds")
         for c in C.LANDED:   # each of them alone keeps the item open, whatever the others say
             got = C.rule(dict(ok, **{c: {"since": None}}))
-            self.assertEqual((got["verdict"], got["why"].startswith("pending: 5 of 6 settled. ")), ("invalid", True), c)
+            self.assertEqual((got["verdict"], got["why"].startswith("pending: 6 of 7 settled. ")), ("invalid", True), c)
         bad = dict(ok, repair=dict(ok["repair"], valid=7))
         self.assertEqual(C.rule(bad)["verdict"], "fails")
         self.assertTrue(C.rule(bad)["why"].startswith("repair fails (20/20: valid 7); stream holds (200/200: cut 1)"), C.rule(bad)["why"])
@@ -2097,10 +2098,19 @@ class ChecksDue(unittest.TestCase):
         self.assertEqual((got["verdict"], got["why"][:43]), ("invalid", "history undecidable (only 500 scored); stre"))   # no "pending: ": the drain closes it, with the reason
         self.assertEqual(C.rule(dict(void, repair=bad["repair"]))["verdict"], "fails")
         got = C.rule(dict(bad, history={"since": "x", "own": {"verdict": "invalid", "why": "12 of 800 " + "x" * 900}, "n": 12, "need": 800}))
-        self.assertTrue(got["why"].startswith("pending: 5 of 6 settled. repair fails (20/20: valid 7)"), got["why"])   # what is settled is named at once, first what failed
+        self.assertTrue(got["why"].startswith("pending: 6 of 7 settled. repair fails (20/20: valid 7)"), got["why"])   # what is settled is named at once, first what failed
         self.assertLess(len(got["why"]), 420); self.assertIn("history pending (12 of 800", got["why"])
         import run_one
         self.assertIn(got["verdict"], run_one.VERDICTS)
+
+    def test_the_second_model_is_judged_on_its_own_answers(self):
+        import checks_due as C
+        rec = lambda k, valid=False, model=C.SECOND, extract="extracted": {"name": f"prop-{k}-0", "model": model, "valid": valid, "extract": extract}
+        res = [rec(k, valid=k in (99, 118, 119)) for k in range(99, 121)] + [rec(1, True, model="another"), {"name": "prop-2-0", "valid": True}, rec(3, True, extract="not scored")]
+        r = C.second(self.T0, res[::-1])
+        self.assertEqual(r, {"n": 20, "need": 20, "valid": 2})   # 99 to 118 by number; not the other model's, not an unanswered call
+        self.assertEqual([C.one("second", dict(r, since="x", **o))[0] for o in ({}, {"valid": 1}, {"n": 19})], ["holds", "fails", "pending"])
+        self.assertIn(f'SECOND, SECOND_ARGS = "{C.SECOND}"', open(os.path.join(C.ROOT, "runner", "proposals", "propose.py")).read())   # another model needs a check of its own
 
     def test_the_history_check_counts_who_was_assigned(self):
         import types, unittest.mock
@@ -2120,7 +2130,7 @@ class ChecksDue(unittest.TestCase):
             git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, env=env)
             git("init", "-q")
             for f, text in (("worker/digest.py", "x = 1\n"), ("worker/digest.py", "def retry_yield(q, since):\n    pass\n"), ("proposals/prop-1-0/result.json", '{"name": "prop-1-0", "fixes": 2}'),
-                            ("proposals/prop-1-0/fixes.json", "[]"), ("proposals/prop-1-1/result.json", '{"name": "prop-1-1"}')):
+                            ("proposals/prop-1-0/fixes.json", "[]"), ("proposals/prop-1-1/result.json", '{"name": "prop-1-1", "model": "%s"}' % C.SECOND)):
                 os.makedirs(os.path.join(d, os.path.dirname(f)), exist_ok=True)
                 with open(os.path.join(d, f), "w") as fh:
                     fh.write(text)
@@ -2133,6 +2143,7 @@ class ChecksDue(unittest.TestCase):
             with unittest.mock.patch.object(C, "ROOT", d), unittest.mock.patch.dict(os.environ, {"TZ": "Australia/Brisbane"}):
                 self.assertEqual((C.landed("reasons"), C.landed("stream")), ("2026-12-23T22:00:00Z", None))   # the commit's own time, in UTC
                 self.assertEqual(C.proposals(), [{"name": "prop-1-0", "fixes": 2}])
+                self.assertEqual((C.written_by(C.SECOND), C.written_by("nobody")), ([{"name": "prop-1-1", "model": C.SECOND}], []))
 
 
 class TestWorkflowCodeRefs(unittest.TestCase):

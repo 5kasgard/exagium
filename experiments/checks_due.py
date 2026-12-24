@@ -1,8 +1,8 @@
-"""One run that answers the six checks PRs #694 to #700 and #718 fixed before they were merged (2026-12-22 and 23)."""
+"""One run that answers the checks that seven changes to the Forge fixed before they were merged (2026-12-22 to 24)."""
 import bisect, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to be judged. This run applies those rules to the "
+PLAN = ("Each of these changes says in its pull request how its effect is to be judged. This run applies those rules to the "
         "first cases recorded after the change reached main, so a later look sees the same cases. stream (#694): of the first 200 "
         "calls of the proposer that were answered or cut off, under 2% are cut off (status 0 after 335 s or more; 9% before); beside it, "
         "not deciding, the worker's calls to the same model in the same time, which are not streamed (11% cut off from 12-08 to 12-19): if "
@@ -15,16 +15,20 @@ PLAN = ("Each change of 2026-12-22 says in its pull request how its effect is to
         "repair (#700): of the first 20 proposals repaired by "
         "rule, at least 8 are valid. lookup (#718): of the first 10 code attempts whose first draft had a defect found by look-up "
         "and whose last draft was looked up too, at least 5 have none left after the repair; attempts whose last draft could not be "
-        "looked up are counted beside it. history (#699): experiments/proposer_history.py by its own rule. A change that is not on "
+        "looked up are counted beside it. history (#699): experiments/proposer_history.py by its own rule. second (2026-12-24): of the first "
+        "20 answers of GLM-5.3 Flash, the proposer's second model, at least 2 are valid programs (runner/proposals/PLAN.md, its switch rule); if not, another "
+        "model takes its place, Gemini 3.8 Flash first. A change that is not on "
         "main, or has too few cases, is pending. Rule: invalid, with a reason that starts with 'pending: ' and names what is settled "
-        "so far, until all six are settled; then fails if any failed, invalid if one can no longer be decided (history: its 800 an arm are "
+        "so far, until all are settled; then fails if any failed, invalid if one can no longer be decided (history: its 800 an arm are "
         "assigned and its own rule still says invalid), else holds. Amended on 2026-12-23 after GPT's review, before #698 "
         "and #718 were on main: until then a later run took the place of a lost one, a last draft that was not looked up counted as "
         "mended, and one check that held made the whole hold.")
 # check -> (text the change added, file): the change reached main with the first commit that added it
 LANDED = {"stream": ("def no_reply", "runner/proposals/judge.py"), "reasons": ("def retry_yield", "worker/digest.py"),
           "dry_run": ("def dry_run", "worker/code_job.py"), "repair": ("def find(src, log)", "runner/proposals/known_fix.py"),
-          "lookup": ("def look(files, new, item)", "worker/code_job.py"), "history": ("def rule(r)", "experiments/proposer_history.py")}
+          "lookup": ("def look(files, new, item)", "worker/code_job.py"), "history": ("def rule(r)", "experiments/proposer_history.py"),
+          "second": ("SECOND, SECOND_ARGS", "runner/proposals/propose.py")}
+SECOND = "z-ai/glm-5.3-flash"   # fixed here: a later second model is not judged on this one's answers
 QUEUE = "origin/pilot/lgn-20261115:audit/2026-11-17/queue.json"
 
 
@@ -100,6 +104,23 @@ def history(since, _):
     return {"own": P.rule(r), "n": min(arms), "need": P.NEED}
 
 
+def second(since, results):
+    """Answers only: a call that got none, or a score that never ran, says nothing about the model (runner/proposals/judge.py)."""
+    rows = sorted((r for r in results if r.get("model") == SECOND and r.get("extract") != "not scored"), key=lambda r: [int(x) for x in re.findall(r"\d+", r["name"])])[:20]
+    return {"n": len(rows), "need": 20, "valid": sum(bool(r.get("valid")) for r in rows)}
+
+
+def written_by(model):
+    """The records on the proposals branch that name this model."""
+    try:
+        names = git("grep", "-l", "-F", f'"model": "{model}"', "origin/proposals", "--", "proposals/*/result.json").decode().split()
+    except subprocess.CalledProcessError as e:
+        if e.returncode != 1:   # 1: no such record yet
+            raise
+        names = []
+    return [json.loads(git("show", n)) for n in names]
+
+
 def proposals():
     """The records on the proposals branch that a rule repaired."""
     names = [n for n in git("ls-tree", "-r", "--name-only", "origin/proposals", "proposals/").decode().split() if n.endswith("/fixes.json")]
@@ -108,7 +129,7 @@ def proposals():
 
 SOURCES = {"stream": lambda: [json.loads(x) for x in git("show", "origin/worker-runs:ledger/calls.jsonl").decode().splitlines() if x.strip()],
            "reasons": lambda: json.loads(git("show", QUEUE)), "dry_run": lambda: json.loads(git("show", QUEUE)),
-           "lookup": lambda: json.loads(git("show", QUEUE)), "repair": proposals, "history": lambda: None}
+           "lookup": lambda: json.loads(git("show", QUEUE)), "repair": proposals, "history": lambda: None, "second": lambda: written_by(SECOND)}
 
 
 def run():
@@ -120,7 +141,7 @@ def run():
 
 
 PASS = {"stream": lambda r: r["cut"] < 0.02 * r["n"], "reasons": lambda r: r["pr"] >= 36 or r["same"] <= 12, "dry_run": lambda r: r["verdict"] >= 8,
-        "repair": lambda r: r["valid"] >= 8, "lookup": lambda r: r["mended"] >= 5}
+        "repair": lambda r: r["valid"] >= 8, "lookup": lambda r: r["mended"] >= 5, "second": lambda r: r["valid"] >= 2}
 
 
 def one(check, r):

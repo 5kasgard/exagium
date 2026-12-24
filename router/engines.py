@@ -252,8 +252,9 @@ def compat_models(name):
     return st, sorted(m.get("id", "") for m in j.get("data", []) if isinstance(m, dict)), h
 
 
-def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False):
-    """stream=True asks for the reply as it is written (see _stream_h); the record returned is the same."""
+def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False, effort=None):
+    """stream=True asks for the reply as it is written (see _stream_h); the record returned is the same. effort: the
+    reasoning_effort of a model that takes one."""
     paid_guard(name, len(prompt), max_tokens)
     worker_guard(name, model, len(prompt), max_tokens)
     t0 = time.time()
@@ -263,6 +264,8 @@ def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False):
         body["response_format"] = schema_response_format(*schema)
     if stream:
         body["stream"] = True
+    if effort is not None:
+        body["reasoning_effort"] = effort
     base, key = compat_base(name), os.environ[OPENAI_COMPAT[name][1]]
     req = urllib.request.Request(base + "/chat/completions", method="POST",
                                  data=json.dumps(body).encode(),

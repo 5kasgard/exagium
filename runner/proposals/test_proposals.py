@@ -1,5 +1,5 @@
 """Offline tests for the P5 proposer's extractor and judge. Run: python3 -m unittest runner/proposals/test_proposals.py"""
-import glob, json, os, sys, tempfile, unittest
+import glob, json, os, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
@@ -325,6 +325,63 @@ class TestRepair(unittest.TestCase):
         import repair
         with self.assertRaises(ValueError):
             repair.run_arm("x", lambda prompt: "reply", "P", lambda reply: None)
+
+
+class SecondModel(unittest.TestCase):
+    """2026-12-24: the proposer's one model was gone from its one host, and every batch ended without an answer."""
+    GONE = {"ok": False, "status": 404, "text": None, "error": "Function not found", "finish": None}
+    YES = {"ok": True, "status": 200, "text": "an answer", "finish": "stop"}
+
+    def batch(self, first, second, n=3):
+        """(models asked in order, their extra arguments, the model file and the reply of each proposal, the call log)."""
+        import propose
+        asked = []
+
+        def fake(engine, model, text, max_tokens=0, stream=False, **more):
+            asked.append((model, more))
+            r = first if model == propose.MODEL else second
+            return dict(r, engine=engine, model=model)
+        old = propose.engines.compat_call
+        propose.engines.compat_call = fake
+        try:
+            with tempfile.TemporaryDirectory() as out:
+                propose.main([out, str(n), "0"])
+                read = lambda k, f: open(os.path.join(out, str(k), f)).read()
+                log = [json.loads(l)["model"] for l in open(os.path.join(out, "calls.jsonl"))]
+                return [m for m, _ in asked], [a for _, a in asked], [read(k, "model") for k in range(n)], [read(k, "reply.md") for k in range(n)], log
+        finally:
+            propose.engines.compat_call = old
+
+    def test_no_answer_sends_the_rest_of_the_batch_to_the_second_model(self):
+        import propose as P
+        for status in (404, 400, 0, 503):
+            asked, args, wrote, replies, log = self.batch(dict(self.GONE, status=status), self.YES)
+            self.assertEqual(asked, [P.MODEL] + [P.SECOND] * 3)   # the first model is waited for once, not once for each proposal
+            self.assertEqual(args, [{}] + [{"effort": "low"}] * 3)
+            self.assertEqual((wrote, replies, log), ([P.SECOND] * 3, ["an answer"] * 3, asked))   # every call is in the ledger's log
+
+    def test_an_answer_keeps_the_first_model(self):
+        import propose as P
+        for r in (self.YES, dict(self.YES, ok=False, text=None, finish="length")):   # a 200 without text is the model's own failure
+            asked, _, wrote, _, _ = self.batch(r, self.YES)
+            self.assertEqual((asked, wrote), ([P.MODEL] * 3, [P.MODEL] * 3))
+
+    def test_when_neither_answers_it_is_still_an_outage(self):
+        import propose as P
+        asked, _, _, replies, _ = self.batch(self.GONE, dict(self.GONE, status=503))
+        self.assertEqual(asked, [P.MODEL] + [P.SECOND] * 3)
+        self.assertTrue(all((judge.no_reply(r) or "").startswith("no model reply: status 503") for r in replies), replies)
+
+    def test_the_result_names_the_model(self):
+        with tempfile.TemporaryDirectory() as d:
+            for model in ("z-ai/glm-5.3-flash", None):
+                if model:
+                    open(os.path.join(d, "model"), "w").write(model + "\n")
+                else:
+                    os.unlink(os.path.join(d, "model"))   # a proposal from before this change
+                subprocess.run([sys.executable, "-I", judge.__file__, "one", "prop-1-0", "extracted", os.path.join(d, "reproduce.json"), "x",
+                                os.path.join(d, "result.json"), "text"], check=True, capture_output=True)
+                self.assertEqual(json.load(open(os.path.join(d, "result.json"))).get("model"), model)
 
 
 class TestProposeArm(unittest.TestCase):

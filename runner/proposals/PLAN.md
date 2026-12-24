@@ -60,3 +60,13 @@ this plan already keeps for failures of the scoring job; old records are read th
 with no reply at all the next one waits (30 minutes, doubling, at most 5 hours). An answer without a usable program, or cut off by
 the model's own output limit, still counts against the proposer. Nothing else changes: validity, the front and the window rule
 are as before.
+
+**Amendment 2026-12-24: a second model for when the first gives no answer.** The proposer had one model on one free host. From
+2026-12-19 15:55Z to 12-24 00:45Z it had answers for 13.6 of 105 hours: "DEGRADED function" for 78.7 hours, then from 12-23
+12:11Z only streams cut at 600 s, then from 21:56Z 404 "Function not found", on NVIDIA and through OpenRouter alike (probe run
+51475813495). From now on, when Nemotron 3 Ultra gives no answer, GLM-5.3 Flash is asked (same host and key, low reasoning effort),
+and then for the rest of that batch; the next batch asks Nemotron first again. Every result names the model that wrote it.
+Fixed before its first answer: the switch rule above holds for it too. With fewer than 2 valid of its first 20 answers it goes, and
+the next candidate is Gemini 3.8 Flash (it answered the same probe, but needs its own key in the workflow). Otherwise it stays
+second. For comparison, Nemotron's valid rate is 0.56 of 6,027 answers (optdigits 0.78, anomaly 0.54, text 0.49, adult 0.42).
+Twenty answers cannot show which model finds more that is new; the front shows that, as for every proposal.

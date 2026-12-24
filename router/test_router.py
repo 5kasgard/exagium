@@ -447,6 +447,9 @@ class CompatCallSchema(unittest.TestCase):
         # The body has the same keys it had before K102.
         self.assertEqual(sorted(sent[0]), ["max_tokens", "messages", "model"])
 
+    def test_effort_is_sent_only_when_given(self):
+        self.assertEqual(self._run(effort="low")[0]["reasoning_effort"], "low")
+
     def test_schema_adds_response_format_and_invalid_schema_raises_before_sending(self):
         schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
         sent = self._run(schema=("answer_schema", schema))

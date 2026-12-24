@@ -4,7 +4,8 @@ python3 -I runner/proposals/propose.py OUT_DIR N START [--dry] [--arm baseline|p
 call through repair.run_arm when extract refuses the reply; baseline (default) is one call, as before. Both write <k>/calls, <k>/arm.
 Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
 runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
-per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md).
+per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md), unless MODEL gives no
+answer: then SECOND is asked. <k>/model names the one that wrote the reply.
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
 import glob, json, os, sys, tempfile
@@ -18,6 +19,9 @@ import extract  # noqa: E402
 import repair  # noqa: E402
 
 ENGINE, MODEL, MAX_TOKENS = "nvidia", "nvidia/nemotron-3-ultra-550b-a55b", 16000
+# Asked when MODEL gives no answer, on the same free host and key (PLAN.md, amendment 2026-12-24). It always reasons, and at full
+# effort unless told otherwise (docs.nvidia.com, GLM-5.3-Flash); at that it used up its tokens before answering code jobs (slots.call)
+SECOND, SECOND_ARGS = "z-ai/glm-5.3-flash", {"effort": "low"}
 TASKS = ("optdigits", "text", "adult")
 EXAMPLE = "label-linear"
 
@@ -260,6 +264,7 @@ def main(argv=None):
         bad = [t for t in chosen if t not in arms.tasks()]
         if bad or len(chosen) != n:
             sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
+    model = MODEL
     for k in range(n):
         task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
         d = os.path.join(out, str(k))
@@ -272,12 +277,20 @@ def main(argv=None):
         last = {}
 
         def call(text):
+            nonlocal model
             if dry:
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
-            r = engines.compat_call(ENGINE, MODEL, text, max_tokens=MAX_TOKENS, stream=True)   # a silent request is cut at 340 s (engines._stream_h)
-            with open(os.path.join(out, "calls.jsonl"), "a") as f:
-                f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
+            while True:
+                r = engines.compat_call(ENGINE, model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
+                                        **(SECOND_ARGS if model == SECOND else {}))
+                with open(os.path.join(out, "calls.jsonl"), "a") as f:
+                    f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
+                if r.get("status") == 200 or model == SECOND:   # a 200 without text is the model's own failure (judge.no_reply)
+                    break
+                # for the rest of the batch: a second wait of TIMEOUT for each proposal would outlast the job (45 min)
+                print(f"{model}: no answer (status {r.get('status')}); asking {SECOND} for the rest of this batch")
+                model = SECOND
             last.clear(); last.update(r)
             return r.get("text") or ""
 
@@ -286,6 +299,7 @@ def main(argv=None):
         r = last
         open(os.path.join(d, "calls"), "w").write(str(res["calls"]))
         open(os.path.join(d, "arm"), "w").write(arm)
+        open(os.path.join(d, "model"), "w").write(str(r.get("model") or ""))   # judge.py keeps it: one batch can hold two
         reply = res["reply"]
         if reply.startswith("(no reply:"):   # only this script may say that (judge.no_reply drops such a proposal from the counts)
             reply = " " + reply
