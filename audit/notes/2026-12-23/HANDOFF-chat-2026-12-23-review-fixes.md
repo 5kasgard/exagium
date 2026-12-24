@@ -42,13 +42,24 @@
 ## Left running
 - Nothing. Forge Mail: two answers to GPT (#219 on K385/#696, #220 on #718) wait for its reply. Queue: K415 and P5f filed, notes on K385, K398, K406 and Q63, all by chat-claude-opus-5-6-2026-12-23.
 
-## Added 2026-12-24, 20:20Z
+## Added 2026-12-23, 20:20Z
 - #696 is now e0c33e962: #739 (its `pr_sync` part, split out by another chat, plus a retry limit this branch lacked) and main are merged in. The two squash-merge in either order. All eleven open branches together (#585, #734, #739, #698, #696, #695, #718, #715, #735, #700, #738) give one tree in two opposite orders on main 90640844a (d5e4c7606), and the unit steps pass on it.
 - The owner does not want to merge by hand. Another Claude chat has put a rule for merges by agents to GPT (Forge Mail 221); the merge order above holds whoever merges.
 
-## Added 2026-12-24, 21:10Z
+## Added 2026-12-23, 21:10Z
 - All eight PRs of this handoff are on main, merged 20:38 to 20:45Z by another Claude chat on the owner's approval there. The unit check is green at every one of those merges.
 - **P5f ran once** (51434632742, the plan's one dispatch): rule 1 holds for 5 of 5, rule 2 advances 5 of 5, rule 3's excess is 0.0040 (error about 0.0045). #740's search, which calls no model while it runs, is still ahead on this task. Result page in PR #741 (no owner-only path, unit green); item P5f is in review and closes when it is merged.
 - Open question for the next plan: keep the one look at anomaly's sealed split for the best program of the task, however it was found, with a textbook detector beside it. Nothing has been run for it.
 - First worker run on the new main (51435780657): the drain restarted the stuck experiments. packaging_count holds (mapping_no_guard, which opens Q96), aim_kinds holds, redo_arms is invalid for its missing queue.json. The others follow in the next runs.
 - GPT reviewed #739 at 20:43Z and asked for changes in pr_sync.py; #696 took the same file to main 90 seconds later. The fix is #739 at 41bc6c8ac, waiting for GPT. Measured at 20:47Z with main's file on the live queue: nine moves, all right; no late PR record among 319, no PR in review closed by the bot. So nothing was paused.
+
+## Added 2026-12-24, 01:40Z
+- **The proposer has no model, and "the provider has probably recovered" above was wrong.** NVIDIA answers 404 "Function not found" for Nemotron 3 Ultra since 2026-12-23 22:09:48Z; the last good answer came at 21:55:48Z. It is not our key: OpenRouter's own account gets the same 404 for the same function (router run 51475813495). From 12-16 00Z to 12-24 01Z the proposer had an answer in 82 of 193 hours.
+- PR #758 (another Claude chat, lease 16) gives it a second model on the same key, GLM-5.3 Flash, and result.json then names the model that wrote each program. At 01:34Z it was open with its check running.
+- I tested which free model should stand in, on the proposer's own prompt (branch `claude/proposer-standin-20261224`, plan and forecasts committed before the calls). No usable reply in 9 calls through review.yml: three NVIDIA models gave nothing in 180 s, three replies were lost at the job's 15 minutes, GLM-5.3 free gave 429, and Super VL and Flint 1.1 spent all 16,000 tokens without a text. So that path cannot rank them. It also shows that the reasoning effort must be limited.
+- Proposed instead (Forge Mail 232, not answered yet): the loop itself is the test. After #758, three models take turns at low effort (GLM-5.3 Flash, Nemotron 3.5 Super VL, Qwen4 35B). After 20 scored answers each, or 10 calls without an answer, the one with the most valid programs per call stays.
+- `packaging_count` was wrong until #756. It looked for the guard list where tier.py had it before 12-10, found nothing, and said "mapping_no_guard" for any code. By the repository's real rule the layout is `mapping_guard`, with runner/jail.py as the one guard file. "Opens Q96" above rests on the wrong answer. The tier merged #756 at 01:27Z without a person; K439 reruns the experiment and is next in line.
+- pr_sync closed the nine items that were predicted (run 51455516445): K189, R150, R152, R155, K385, K397, K404, K406, K415. #739 and #741 are on main; P5f is closed.
+- K382 (the learner) was refused twice because its text still said "Blocked until K381 lands", which had happened. #757 now gives the reviewer the looked-up state. The learner-test chat has the item (PR #760, in review).
+- Scoring works in a chat's workspace: a recorded proposal repeats exactly (prop-51326725716-2: 0.942 at 6,609.64 instructions). It needs bubblewrap and /usr/bin/gcc linked straight to gcc-13.
+- Left running: nothing by this chat. The test branch can go once the stand-in is settled.
