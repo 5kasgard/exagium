@@ -105,6 +105,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
+| P26a | B3 | K441 | B1 | experiments/q54_cp.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -112,18 +113,21 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
+| P26c | B3 | K441 | B1 | experiments/q54_cp.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
+| P26e | B3 | K441 | B1 | experiments/q54_cp.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | K438 | - | experiments/packaging_count.py, experiments/test_experiments.py |
+| P26g | B3 | K441 | B1 | experiments/q54_cp.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -158,8 +162,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K191 | B3 | K407 | - | worker/code_job.py |
 | Q99 | - | K407 | - | worker/code_job.py |
 | P45 | B3 | K438 | - | experiments/test_experiments.py |
+| P45 | B3 | K441 | B1 | experiments/test_experiments.py |
 | K435 | B3 | K438 | - | experiments/test_experiments.py |
+| K435 | B3 | K441 | B1 | experiments/test_experiments.py |
 | K437 | B3 | K438 | - | experiments/test_experiments.py |
+| K437 | B3 | K441 | B1 | experiments/test_experiments.py |
+| K438 | - | K441 | B1 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -176,10 +184,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K441 | B1 | 1 | minor | high | fix | Q54 step c retry: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult | Create experiments/q54_cp.py, under 80 lines, with PLAN, run() and rule(result), all present from the first commit. PLAN: train train_cp, cp_predict and cp_bytes on optdigits, text and adult with the same seeds and budgets as the transfer runs, and measure dev accuracy and instructions per item (as transfer/meter.py reports them) against the linear and mlp16 baselines from transfer/results. Pass rule, in words: the family is supported if its instruction cost is lower than mlp16's at matched accuracy (within paired SE) on at least 2 non-digit tasks; it is weakened if the lead holds only on optdigits or vanishes once accuracy is matched, and invalid if any task's data are missing. rule(result) returns {"verdict": "holds"|"fails"|"invalid", "why": "..."} by that rule. Add a test in experiments/test_experiments.py that loads the file and checks rule() returns one of the three verdicts on a fixed dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q54; worker/split.py |
 | R192 | B3 |  | minor | high | test | Does displaying automatically retrieved lookup facts to a code reviewer improve the correctness or quality of their review judgments compared to reviewing the s | Worker job (research): literature card for K407. Why: Published evidence on whether supplemental facts change reviewer accuracy determines whether PLAN.md adopts SHOW_FACTS, leaves it as draft, or retries after a refusal. | queue K407; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
@@ -311,11 +320,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (6)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (5)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K441 | B1 | 1 | minor | high | fix | Q54 step c retry: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult | Create experiments/q54_cp.py, under 80 lines, with PLAN, run() and rule(result), all present from the first commit. PLAN: train train_cp, cp_predict and cp_bytes on optdigits, text and adult with the same seeds and budgets as the transfer runs, and measure dev accuracy and instructions per item (as transfer/meter.py reports them) against the linear and mlp16 baselines from transfer/results. Pass rule, in words: the family is supported if its instruction cost is lower than mlp16's at matched accuracy (within paired SE) on at least 2 non-digit tasks; it is weakened if the lead holds only on optdigits or vanishes once accuracy is matched, and invalid if any task's data are missing. rule(result) returns {"verdict": "holds"|"fails"|"invalid", "why": "..."} by that rule. Add a test in experiments/test_experiments.py that loads the file and checks rule() returns one of the three verdicts on a fixed dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q54; worker/split.py |
 | K442 | B1 |  | minor | high | test | Run experiment q54_cp (Q54) | Runs experiments/q54_cp.py once K441 lands; its own rule decides. (blocked by K441) | queue K441; experiments/README.md |
 | K443 | B3 |  | minor | high | fix | P42 step 2 fix: give each aim kind the card_cost field that aim_scores.py reads | Read experiments/aim_scores.py first and copy the exact field name and value type it reads for card cost (K313 said it found no card_cost on any of the 12 kinds). Add that field to every existing entry in experiments/aim_kinds.py, and change no name, source or evaluability flag. Any value must have its basis written in the PLAN string (for example, which existing task card or tasks/ folder it was sized from). Do not invent hour values without that basis. Then run() in aim_scores.py must return a scored dict for all 12 kinds, so rule() can return holds or fails rather than invalid. Test: in experiments/test_experiments.py, load aim_scores and assert that run() yields one entry per kind in aim_kinds, each with a card cost, and that rule() does not return invalid for a fixture where every kind has a card cost. | queue P42; worker/split.py |
 | K444 | B3 |  | minor | high | fix | P42 step 2: append the three fusion-class kinds to the aim kind list with evaluability flags | Append three entries to the existing KINDS list in experiments/aim_kinds.py, after the current 12, and leave every existing entry unchanged: closed-loop control (stepwise, scored on stability, error and tail latency under a per-step ceiling), reduced-order PDE/ODE surrogates, and noisy streaming prediction (disruption-prediction-like). Each new entry gets the same fields as the existing ones, including the card_cost field added in the previous sub-item, with evaluability set honestly: a deterministic C simulator in the harness is not yet in runner/CONTRACT.md, so closed-loop control gets evaluability false with that reason in its PLAN text. Test: in experiments/test_experiments.py, assert that the list has 15 entries, that the first 12 match their previous values, and that the three new names are present. | queue P42; worker/split.py |

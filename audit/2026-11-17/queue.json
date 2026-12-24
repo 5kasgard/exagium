@@ -73332,7 +73332,7 @@
    "id": "K441",
    "title": "Q54 step c retry: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-24T01:11:42Z",
@@ -73364,7 +73364,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-24T01:11:47Z",
+     "worker": "generator-run51479556030",
+     "result": "decision model p=0.548; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K442",
