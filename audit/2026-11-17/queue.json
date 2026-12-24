@@ -72572,7 +72572,7 @@
    "id": "K434",
    "title": "Q72: perf_xcheck rule() gives a verdict on the cross-check, with the band stated in PLAN",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72670,6 +72670,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T00:35:34Z",
+     "worker": "tier-claude-haiku-5-5-run51474250154",
+     "result": "tier (claude-haiku-5-5): PR #754 merged; model: The diff states the 5 percent band in PLAN, implements the four rule branches exactly as the item specifies with non-empty why strings, adds the experiment metadata key, and adds tests for each verdict, with no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
