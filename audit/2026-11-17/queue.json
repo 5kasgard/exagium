@@ -77482,7 +77482,7 @@
    "id": "K467",
    "title": "P20a-1f: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77512,7 +77512,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-24T17:58:50Z",
+     "worker": "generator-run51638926743",
+     "result": "decision model p=0.699; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K468",
