@@ -77650,7 +77650,7 @@
    "id": "K471",
    "title": "Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77682,7 +77682,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-24T17:58:57Z",
+     "worker": "generator-run51638926743",
+     "result": "decision model p=0.968; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K472",

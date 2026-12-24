@@ -104,22 +104,26 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | K135 | B1 | experiments/proof_search.py |
 | P26a | B3 | Q98 | - | experiments/shift_route.py |
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26a | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26c | B3 | K135 | B1 | experiments/proof_search.py |
 | P26c | B3 | Q98 | - | experiments/shift_route.py |
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26c | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
 | P26e | B3 | Q98 | - | experiments/shift_route.py |
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26e | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
 | P26g | B3 | Q98 | - | experiments/shift_route.py |
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
+| P26g | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -155,6 +159,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q99 | - | K407 | - | worker/code_job.py |
 | Q101 | - | K464 | B3 | worker/test_worker.py |
 | Q101 | - | K468 | B3 | worker/test_worker.py |
+| P45 | B3 | K471 | None | experiments/test_experiments.py |
+| K383 | B3 | K471 | None | experiments/test_experiments.py |
+| K469 | B3 | K471 | None | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -171,13 +178,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K469 | B3 | 1 | minor | high | fix | Experiment: extra hops per run for the broker design | Create experiments/keyed_hops.py with PLAN (measure, from the current repo's workflow jobs and worker/callsites.py output, how many extra job hops per run a broker design needs: the sum over keyed jobs of the hops counted by callsites, using the calls-per-run median of 2 for worker, 3 for propose and 6 for tier from the 2026-11-24 ledger), run() returning {"hops_per_run": {...}, "keyed_jobs": n} and rule(result) returning {"verdict": "holds" if the worst-case extra hops per run is at most 3 and every keyed job is listed, "fails" if it is above 3, "invalid" if any keyed job has no call site listed, "why": ...}. Add to experiments/test_experiments.py a test that rule() returns a verdict for a fixture result and that PLAN, run and rule exist. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue P33; worker/split.py |
 | K467 | B3 |  | minor | high | fix | P20a-1f: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes | In router/workers/cards.py add join_attempt_costs(graded, call_records). graded is a list of attempt dicts; read the attempt id key name and the accepted/graded field names from router/bench4/attempt.py, not from memory. call_records is a list of parsed call-log objects as log_usage in router/engines.py writes them. For each graded attempt return one dict with its id, its accepted flag, and the summed cost of its calls, or cost None when no call carries one (never drop an attempt). Skip non-dict call records and records whose usage is null or not an object, without raising. Test in router/workers/test_workers.py with hand-made inputs: one accepted attempt with two calls, one rejected attempt with no cost, a list line and a null usage that must be ignored, and an assertion that every graded attempt appears exactly once in the output with the expected cost or None. | queue P20; worker/split.py |
 | K468 | B3 |  | minor | high | fix | Group model call sites by keyed job and count hops per job | Extend worker/callsites.py (K62's per-file listing of engines.call, slots.call and anthropic_call) with a function that groups each call site by the keyed job that reaches it (the workflow job that holds the API key), and for each job counts the hops a keyed call needs: one hop per job boundary crossed between a keyless step (prompt building, parsing) and the keyed call. Return a JSON-able dict {job: {"sites": [...], "hops": n}}. Add a test to worker/test_worker.py with a small fixture of two jobs, one keyed call site in each and one keyless helper, asserting the grouping and that a keyless-only job reports 0 hops. | queue P33; worker/split.py |
+| K471 | None |  | minor | high | fix | Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment) | Create experiments/parked_no_runs.py with PLAN (in words: list every item in the queue whose state is parked and that has no run record; for each, decide its reason from fields its own record holds, such as filed-by, a wake condition, or an owner note, using exact field checks and no keyword matching on text; any item the record cannot settle is 'unknown' and listed by id). run() returns a JSON-able dict {decided: {id: reason}, unknown: [ids], total: n}. rule(result) returns 'holds' when decided plus unknown equals total and every unknown id is listed, else 'fails', and 'invalid' when no queue file is readable. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result and checks the verdict. Do not edit backlog.py; read it only to see how parked state is stored. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q86; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (76)
 
@@ -305,12 +313,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (3)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K470 | B3 |  | minor | high | test | Run experiment keyed_hops (P33) | Runs experiments/keyed_hops.py once K469 lands; its own rule decides. (blocked by K469) | queue K469; experiments/README.md |
-| K471 | None |  | minor | high | fix | Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment) | Create experiments/parked_no_runs.py with PLAN (in words: list every item in the queue whose state is parked and that has no run record; for each, decide its reason from fields its own record holds, such as filed-by, a wake condition, or an owner note, using exact field checks and no keyword matching on text; any item the record cannot settle is 'unknown' and listed by id). run() returns a JSON-able dict {decided: {id: reason}, unknown: [ids], total: n}. rule(result) returns 'holds' when decided plus unknown equals total and every unknown id is listed, else 'fails', and 'invalid' when no queue file is readable. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result and checks the verdict. Do not edit backlog.py; read it only to see how parked state is stored. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q86; worker/split.py |
 | K472 | None |  | minor | high | fix | Q86 step 3: measure whether the splitter produced the pieces of the 54 resplit items (experiment) | Create experiments/resplit_pieces.py with PLAN (in words: for each item whose last parking run was a resplit, check the field that split.py's mark_tried writes on it, and whether any sub-item exists that names it as its parent; count the items with pieces, without pieces, and with the mark but no pieces). run() returns a JSON-able dict with those three counts and the ids in each group. rule(result) returns 'holds' when every resplit item falls in exactly one group, 'fails' when a group is missing or the counts do not sum to 54, and 'invalid' when the queue cannot be read. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result. Do not reopen or close any item in this step; the result alone decides the next split. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q86; worker/split.py |
 
 ## Parked (74)
