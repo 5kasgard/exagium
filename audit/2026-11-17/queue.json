@@ -72663,7 +72663,7 @@
    "id": "K435",
    "title": "Pre-register the current-code jail attack as a stub experiment",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q69",
    "generated_at": "2026-12-23T22:30:59Z",
@@ -72711,16 +72711,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/755",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51472827203",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51472827203",
+     "at": "2026-12-24T00:34:19Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.985
    },
    "work_types_key": "fba11c4aec2d2266",
-   "work_types_at": "2026-12-23T22:31:22Z",
-   "claimed_by": "worker-51472827203",
-   "claimed_at": "2026-12-24T00:26:18Z",
-   "lease_until": "2026-12-24T02:26:18Z"
+   "work_types_at": "2026-12-23T22:31:22Z"
   },
   {
    "id": "R190",
