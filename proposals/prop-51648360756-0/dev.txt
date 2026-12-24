@@ -1,0 +1,15 @@
+FAILED: prop-51648360756-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 95, in <module>
+    main()
+  File "/w/train.py", line 68, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 48, in features
+    kf, af, rf = fit(xc, Cf, Sf, 31)
+                 ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 41, in fit
+    rec = a[ar, k][:, None] * Cm[:, k] + b[ar, k][:, None] * Sm[:, k]
+          ~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,1) (64,4000) 
+
