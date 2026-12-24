@@ -77830,7 +77830,7 @@
    "id": "K471",
    "title": "Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77879,6 +77879,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51644911960",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51644911960",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51644911960",
+     "at": "2026-12-24T18:40:12Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -77887,10 +77903,7 @@
     "code_change": 0.219
    },
    "work_types_key": "18b33f1560da4b4d",
-   "work_types_at": "2026-12-24T17:59:11Z",
-   "claimed_by": "worker-51644911960",
-   "claimed_at": "2026-12-24T18:38:11Z",
-   "lease_until": "2026-12-24T20:38:11Z"
+   "work_types_at": "2026-12-24T17:59:11Z"
   },
   {
    "id": "K472",
