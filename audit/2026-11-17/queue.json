@@ -77477,6 +77477,220 @@
    },
    "work_types_key": "d178fe38b696bc63",
    "work_types_at": "2026-12-24T17:33:47Z"
+  },
+  {
+   "id": "K467",
+   "title": "P20a-1f: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P20",
+   "generated_at": "2026-12-24T17:58:47Z",
+   "code": {
+    "files": [
+     "router/workers/cards.py"
+    ],
+    "test": "router/workers/test_workers.py",
+    "context": [
+     "router/bench4/attempt.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/workers/cards.py",
+    "router/workers/test_workers.py"
+   ],
+   "next": "In router/workers/cards.py add join_attempt_costs(graded, call_records). graded is a list of attempt dicts; read the attempt id key name and the accepted/graded field names from router/bench4/attempt.py, not from memory. call_records is a list of parsed call-log objects as log_usage in router/engines.py writes them. For each graded attempt return one dict with its id, its accepted flag, and the summed cost of its calls, or cost None when no call carries one (never drop an attempt). Skip non-dict call records and records whose usage is null or not an object, without raising. Test in router/workers/test_workers.py with hand-made inputs: one accepted attempt with two calls, one rejected attempt with no cost, a list line and a null usage that must be ignored, and an assertion that every graded attempt appears exactly once in the output with the expected cost or None.",
+   "refs": [
+    "queue P20",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K468",
+   "title": "Group model call sites by keyed job and count hops per job",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-24T17:58:47Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/tier.py",
+     "worker/repo_index.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Extend worker/callsites.py (K62's per-file listing of engines.call, slots.call and anthropic_call) with a function that groups each call site by the keyed job that reaches it (the workflow job that holds the API key), and for each job counts the hops a keyed call needs: one hop per job boundary crossed between a keyless step (prompt building, parsing) and the keyed call. Return a JSON-able dict {job: {\"sites\": [...], \"hops\": n}}. Add a test to worker/test_worker.py with a small fixture of two jobs, one keyed call site in each and one keyless helper, asserting the grouping and that a keyless-only job reports 0 hops.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K469",
+   "title": "Experiment: extra hops per run for the broker design",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-24T17:58:47Z",
+   "code": {
+    "files": [
+     "experiments/keyed_hops.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/callsites.py"
+    ],
+    "new": [
+     "experiments/keyed_hops.py"
+    ],
+    "lane": "auto",
+    "experiment": "keyed_hops"
+   },
+   "touches": [
+    "experiments/keyed_hops.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/keyed_hops.py with PLAN (measure, from the current repo's workflow jobs and worker/callsites.py output, how many extra job hops per run a broker design needs: the sum over keyed jobs of the hops counted by callsites, using the calls-per-run median of 2 for worker, 3 for propose and 6 for tier from the 2026-11-24 ledger), run() returning {\"hops_per_run\": {...}, \"keyed_jobs\": n} and rule(result) returning {\"verdict\": \"holds\" if the worst-case extra hops per run is at most 3 and every keyed job is listed, \"fails\" if it is above 3, \"invalid\" if any keyed job has no call site listed, \"why\": ...}. Add to experiments/test_experiments.py a test that rule() returns a verdict for a fixture result and that PLAN, run and rule exist. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K470",
+   "title": "Run experiment keyed_hops (P33)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-24T17:58:47Z",
+   "experiment": {
+    "name": "keyed_hops"
+   },
+   "touches": [
+    "router-runs:experiments/keyed_hops/"
+   ],
+   "next": "Runs experiments/keyed_hops.py once K469 lands; its own rule decides.",
+   "refs": [
+    "queue K469",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K469"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K471",
+   "title": "Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-24T17:58:47Z",
+   "code": {
+    "files": [
+     "experiments/parked_no_runs.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/backlog.py",
+     "experiments/queue_drift.py"
+    ],
+    "new": [
+     "experiments/parked_no_runs.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/parked_no_runs.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/parked_no_runs.py with PLAN (in words: list every item in the queue whose state is parked and that has no run record; for each, decide its reason from fields its own record holds, such as filed-by, a wake condition, or an owner note, using exact field checks and no keyword matching on text; any item the record cannot settle is 'unknown' and listed by id). run() returns a JSON-able dict {decided: {id: reason}, unknown: [ids], total: n}. rule(result) returns 'holds' when decided plus unknown equals total and every unknown id is listed, else 'fails', and 'invalid' when no queue file is readable. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result and checks the verdict. Do not edit backlog.py; read it only to see how parked state is stored. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K472",
+   "title": "Q86 step 3: measure whether the splitter produced the pieces of the 54 resplit items (experiment)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-24T17:58:47Z",
+   "code": {
+    "files": [
+     "experiments/resplit_pieces.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/split.py",
+     "worker/backlog.py"
+    ],
+    "new": [
+     "experiments/resplit_pieces.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/resplit_pieces.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/resplit_pieces.py with PLAN (in words: for each item whose last parking run was a resplit, check the field that split.py's mark_tried writes on it, and whether any sub-item exists that names it as its parent; count the items with pieces, without pieces, and with the mark but no pieces). run() returns a JSON-able dict with those three counts and the ids in each group. rule(result) returns 'holds' when every resplit item falls in exactly one group, 'fails' when a group is missing or the counts do not sum to 54, and 'invalid' when the queue cannot be read. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result. Do not reopen or close any item in this step; the result alone decides the next split. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
