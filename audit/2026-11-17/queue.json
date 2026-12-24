@@ -74816,7 +74816,7 @@
    "id": "K453",
    "title": "Keep calls == 0 as 0.0 in design_variance row()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T04:51:06Z",
@@ -74917,16 +74917,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/774",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51515384552",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51515384552",
+     "at": "2026-12-24T05:19:31Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "5b9290a8d80befed",
-   "work_types_at": "2026-12-24T04:51:21Z",
-   "claimed_by": "worker-51515384552",
-   "claimed_at": "2026-12-24T05:14:41Z",
-   "lease_until": "2026-12-24T07:14:41Z"
+   "work_types_at": "2026-12-24T04:51:21Z"
   },
   {
    "id": "K454",
