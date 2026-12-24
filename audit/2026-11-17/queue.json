@@ -76616,7 +76616,7 @@
    "id": "K462",
    "title": "redo_arms.rule() returns holds, fails or invalid from recorded arm outcomes, per the fixed Q99 rule",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q99",
    "generated_at": "2026-12-24T08:02:04Z",
@@ -76761,6 +76761,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-24T15:32:00Z",
+     "worker": "tier-claude-haiku-5-5-run51615307905",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
