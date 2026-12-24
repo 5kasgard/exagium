@@ -75547,6 +75547,169 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K457",
+   "title": "Make redo_arms.rule() return holds, fails or invalid from the recorded arms, per the fixed Q99 rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-24T07:14:11Z",
+   "code": {
+    "files": [
+     "experiments/redo_arms.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "redo_arms"
+   },
+   "touches": [
+    "experiments/redo_arms.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/redo_arms.py, rule(result) returns {\"verdict\": ..., \"why\": ...} from the recorded outcomes of arm A (today, 1 retry) and arm B (up to 4 rounds, strategy switch after 2 failed rounds). Final pass is the item's tests plus a jail run of experiments/<name>.py plus a third-family reviewer; the loop's own reviewer does not count. Rule: 'holds' if B reaches final pass on at least 10 percentage points more of the 20 items than A and B uses at most 4x A's free calls; 'fails' if the arms have 20 items each and B does not meet that; 'invalid' if either arm has fewer than 20 recorded items or a recorded outcome is missing. Keep run() reading the fixed 20-item sample file and reporting recorded outcomes, with no model calls. In experiments/test_experiments.py, update test_rule so its fixtures give 20 items per arm: one case that holds (B 10+ points ahead, calls within 4x), one that fails (B 9 points ahead, or calls over 4x), and one short arm that gives invalid. The earlier failure 'invalid' != 'holds' means the holds fixture was missing items, so fix the fixture, not the rule. The test that shows it is right: python3 -m unittest experiments/test_experiments.py passes and eve Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q99",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K458",
+   "title": "Run experiment redo_arms (Q99)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q99",
+   "generated_at": "2026-12-24T07:14:11Z",
+   "experiment": {
+    "name": "redo_arms"
+   },
+   "touches": [
+    "router-runs:experiments/redo_arms/"
+   ],
+   "next": "Runs experiments/redo_arms.py once K457 lands; its own rule decides.",
+   "refs": [
+    "queue K457",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K457"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K459",
+   "title": "Q72: perf_xcheck rule() reports which independent count (perf instructions:u or QEMU TCG) agrees with cachegrind within the 5 percent band",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q72",
+   "generated_at": "2026-12-24T07:14:11Z",
+   "code": {
+    "files": [
+     "experiments/perf_xcheck.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/perf_xcheck.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In rule(result), compare cachegrind Ir with each available independent count: perf_ir (perf stat instructions:u) and qemu_ir (QEMU TCG plugin). Keep the 5 percent band already stated in PLAN. Return 'holds' with a why naming every count that agrees and the one chosen (perf first if both agree), 'fails' with a why naming the counts that disagree when none agrees, and 'invalid' with a why when neither count exists. Add test cases in experiments/test_experiments.py for: perf only agrees, QEMU only agrees, both agree (perf chosen), neither agrees (fails), neither present (invalid). Keep PLAN, run() and rule() as they are apart from this change.",
+   "refs": [
+    "queue Q72",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K460",
+   "title": "Make design_variance.py importable: guard the script body and move row building into a function",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G9",
+   "generated_at": "2026-12-24T07:14:11Z",
+   "code": {
+    "files": [
+     "router/analysis/design_variance.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/analysis/design_variance.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/analysis/design_variance.py, move the per-result row construction (the lines that read d['task'], d['arm'], tok, calls and append to rows) into a module-level function row(d, bench) that returns the same dict, unchanged in behaviour. Wrap the existing module-level script code (the sys.argv[1] read and the bench-file glob) in def main() called under if __name__ == '__main__':. Add a test class in router/test_router.py that sets sys.argv to a nonexistent path, imports router.analysis.design_variance, and asserts the import succeeds and row({'task': 't', 'arm': 'a', 'passed': True, 'calls': 3, 'tokens': 100}, 'b') returns a dict with calls == 3.0. Only the structure changes; the calls expression is not touched in this step.",
+   "refs": [
+    "queue G9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K461",
+   "title": "Keep calls == 0 as 0.0 in design_variance row(), with a failing-then-passing test",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G9",
+   "generated_at": "2026-12-24T07:14:11Z",
+   "code": {
+    "files": [
+     "router/analysis/design_variance.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/analysis/design_variance.py",
+    "router/test_router.py"
+   ],
+   "next": "In row(d, bench) in router/analysis/design_variance.py, replace the or-chain 'calls = d.get(\"calls\") or d.get(\"llm_calls\") or d.get(\"actions\")' with a lookup that returns the first key whose value is not None (so a 0 is kept), and change the 'calls' field to 'float(calls) if calls is not None else None'. Both changes are needed: the or-chain already turns 0 into None before the float line. In router/test_router.py add a test that calls row({'task': 't', 'arm': 'a', 'passed': True, 'calls': 0, 'tokens': 100}, 'b') and asserts row['calls'] == 0.0, and a second assertion that a row with no calls key at all still gives calls None. The 0 assertion fails on the current code (it gives None) and passes after the fix.",
+   "refs": [
+    "queue G9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
