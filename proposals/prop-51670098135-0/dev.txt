@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51670098135-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'half_resid':
+/w/infer.c:48:28: error: 'M_PI' undeclared (first use in this function)
+   48 |         double th0 = 2.0 * M_PI * f * off / D, dlt = 2.0 * M_PI * f / D;
+      |                            ^~~~
+/w/infer.c:48:28: note: each undeclared identifier is reported only once for each function it appears in
+

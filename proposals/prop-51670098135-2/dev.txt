@@ -1,0 +1,12 @@
+FAILED: prop-51670098135-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 110, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    F = np.stack([features(r[:d]) for r in recs])
+                  ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in features
+    v = x.astype(np.float64) * 8.0 / 255.0 - 4.0
+        ^^^^^^^^
+AttributeError: 'bytes' object has no attribute 'astype'
+

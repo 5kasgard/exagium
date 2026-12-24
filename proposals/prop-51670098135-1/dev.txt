@@ -1,0 +1,15 @@
+FAILED: prop-51670098135-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 69, in <module>
+    main()
+  File "/w/train.py", line 39, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 28, in features
+    coef = np.linalg.solve(G, v @ A)                              # (n,3)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 463, in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: solve: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (m,m),(m,n)->(m,n) (size 4000 is different from 3)
+
