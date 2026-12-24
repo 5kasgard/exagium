@@ -75779,7 +75779,7 @@
    "id": "K459",
    "title": "Q72: perf_xcheck rule() reports which independent count (perf instructions:u or QEMU TCG) agrees with cachegrind within the 5 percent band",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q72",
    "generated_at": "2026-12-24T07:14:11Z",
@@ -75841,6 +75841,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-24T07:58:26Z",
+     "worker": "tier-claude-haiku-5-5-run51540606387",
+     "result": "tier (claude-haiku-5-5): PR #776 merged; model: The rule now compares cachegrind with both perf_ir and qemu_ir inside the existing 5 percent band, returns holds/fails/invalid as the item specifies with perf chosen first, adds the five requested test cases, and leaves PLAN and run() untouched with no network, secret, deletion, subprocess or eval added.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
