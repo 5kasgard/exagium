@@ -1,0 +1,9 @@
+FAILED: prop-51534965750-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    acc = (neg_below[i] + pos_above_c[i]) / tot
+           ~~~~~~~~~^^^
+IndexError: index 800 is out of bounds for axis 0 with size 800
+

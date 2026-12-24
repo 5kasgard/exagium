@@ -1,0 +1,12 @@
+FAILED: prop-51534965750-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 89, in <module>
+    main()
+  File "/w/train.py", line 57, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 44, in features
+    yhat1 = y.mean(axis=1, keepdims=True) + (a[:, :, None] * COS[None] + b[:, :, None] * SIN[None])
+                                             ~~~~~~~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,8,1) (1,64,8) 
+
