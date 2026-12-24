@@ -322,6 +322,39 @@ def cp_bytes(m, d):
     return out
 
 
+CP_H = 32   # most rules a train_cp model may have
+
+
+def train_cp(card, X, y, seed):
+    """Greedy Horn rules over lgn_bits: each step adds the rule [body] -> class atom that raises cp_predict's accuracy most."""
+    rng = np.random.default_rng(seed)
+    bits = lgn_bits(card, X)
+    C = card["n_classes"]
+    B = apply_bits(bits, X).astype(np.float32)
+    nb = B.shape[1]
+    default = int(np.bincount(y).argmax())
+    rules = []
+    low = np.full(len(y), C)                     # lowest class atom on per row, C if none
+    upper = np.triu(np.ones((nb, nb), dtype=bool))
+    while len(rules) < CP_H:
+        now = np.where(low == C, default, low)   # prediction now
+        cur = (now == y).astype(np.float32)
+        G = np.empty((C, nb, nb), np.float32)
+        for c in range(C):
+            w = (np.where(c < low, c, now) == y).astype(np.float32) - cur
+            G[c] = (B * w[:, None]).T @ B        # exact change in right answers for every body [a, b]
+        G = np.where(upper, G, -np.inf)
+        best = G.max()
+        if not best > 0:
+            break
+        cands = np.argwhere(G == best)
+        c, a, b = (int(v) for v in cands[rng.integers(len(cands))])
+        rules.append([[a] if a == b else [a, b], nb + c])
+        fire = B[:, a] * B[:, b] > 0             # rows where the new rule's body holds
+        low = np.where(fire, np.minimum(low, c), low)
+    return dict(bits=bits, rules=rules, C=C, default=default)
+
+
 def main():
     task, fam, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     card, X, y, EX = load(task)

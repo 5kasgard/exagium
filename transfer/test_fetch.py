@@ -5,7 +5,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(__file__))
 import tasks  # noqa: E402
 import meter  # noqa: E402
-from test_cp_fixture import CPPredict, CPBytes, TrainCP  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
+from test_cp_fixture import CPPredict, CPBytes, TrainCP, table  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
 
 GOOD = b"pinned bytes\n"
 
@@ -85,6 +85,18 @@ class CPExports(unittest.TestCase):
         m = {"bits": [(0, 0, 1)], "rules": [[[0], 1], [[0], 2]], "C": 2, "default": 0}
         X = np.array([[0], [1], [0], [1]])
         self.assertEqual([int(v) for v in families.cp_predict(m, X)], [0, 0, 0, 0])
+
+
+class TrainCPPair(unittest.TestCase):
+    def test_only_two_bits_together_decide(self):
+        import families
+        import numpy as np
+        rows = [((1, 1), 1, 5), ((0, 0), 0, 5), ((0, 1), 0, 5), ((1, 0), 0, 5)]   # class 1 only when both bits are on
+        card, X, y = table(rows, ["ordinal"] * 2)
+        m = families.train_cp(card, X, y, 0)
+        self.assertEqual(len(m["rules"]), 1)
+        self.assertEqual(len(m["rules"][0][0]), 2)
+        self.assertEqual(float((np.asarray(families.cp_predict(m, X)) == y).mean()), 1.0)
 
 
 if __name__ == "__main__":
