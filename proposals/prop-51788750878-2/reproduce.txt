@@ -1,0 +1,9 @@
+FAILED: prop-51788750878-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 98, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    own = np.concatenate([np.full((y == c).sum(), i) for c in range(C) for i in [0]][:0]) # placeholder
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+
