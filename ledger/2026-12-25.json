@@ -20,6 +20,7 @@
    "split-51692749998": "b5617ab76daf36e32ab215064faf2956cf61ad503c96261efcd86fe99d992ba0",
    "split-51694230249": "b47010fe3039a5451ba261f3c463ab960e8f6b32824354e2f9a172b8d186f76b",
    "split-51698381746": "9d472b3be783e25bfc3b151b29deb4c85e8838c3584edc2b20c1d62666a0d892",
+   "split-51703519431": "023ddd2e3314cc9b04ed74bc04e5e12965fbdd7216cd63da787a8f86d56994c6",
    "tier-51694224269": "e7ba00ad13b7f62c5fd508566f262487a31a6798bf301d8a2ea71b4302689c91",
    "tier-51700539675": "77862540d0a1e97d4da0ddf61820e9757618898320b9d150aec8139c5ef52099",
    "tier-51704425596": "ed4c7f77b253ebe827784777210a9fc8494f58337a0a10c25a1e4d768c4a8c1a",
@@ -46,9 +47,9 @@
  "anthropic": {
   "by_dept": {
    "split": {
-    "calls": 6,
+    "calls": 9,
     "neurons": 0.0,
-    "usd": 0.013094
+    "usd": 0.020025
    },
    "tier": {
     "calls": 23,
@@ -61,15 +62,11 @@
     "usd": 0.045811
    }
   },
-  "calls": 43,
+  "calls": 46,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "split-51703519431": 6
-  },
-  "pending_usd": {
-   "split-51703519431": 0.018
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 114,
   "runs": [
    "split-51691121037",
@@ -90,8 +87,8 @@
    "tier-51704425596",
    "split-51703519431"
   ],
-  "tokens": 305740,
-  "usd": 0.066764
+  "tokens": 346522,
+  "usd": 0.073695
  },
  "cloudflare": {
   "by_dept": {
@@ -204,7 +201,7 @@
     "neurons": 0.0
    },
    "split": {
-    "calls": 6,
+    "calls": 8,
     "neurons": 0.0
    },
    "worker": {
@@ -212,12 +209,10 @@
     "neurons": 0.0
    }
   },
-  "calls": 51,
+  "calls": 53,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "split-51703519431": 1
-  },
+  "pending_calls": {},
   "reserved": 77,
   "runs": [
    "gen-51691121037",
