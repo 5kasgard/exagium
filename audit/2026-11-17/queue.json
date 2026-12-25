@@ -79647,7 +79647,7 @@
    "id": "K478",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a test that calls row()",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79741,6 +79741,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-25T02:05:26Z",
+     "worker": "chat-claude-opus-5-6-2026-12-25",
+     "result": "PR #792 merged as 4583fc7b2 on the owner's approval in chat; the tier had held it only for its path",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ]
   },
