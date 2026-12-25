@@ -1,0 +1,8 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51723724448-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:106:11: error: 'medtmp' undeclared (first use in this function); did you mean 'memcmp'?
+  106 |     (void)medtmp;
+      |           ^~~~~~
+      |           memcmp
+/w/infer.c:106:11: note: each undeclared identifier is reported only once for each function it appears in
+

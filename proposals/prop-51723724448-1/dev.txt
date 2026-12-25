@@ -1,0 +1,9 @@
+FAILED: prop-51723724448-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 95, in main
+    g = (P / w.sum())[:, None, :] * np.eye(C)[yy][:, :, :]  # unused; simple path below
+                                    ~~~~~~~~~~~~~^^^^^^^^^
+IndexError: too many indices for array: array is 2-dimensional, but 3 were indexed
+
