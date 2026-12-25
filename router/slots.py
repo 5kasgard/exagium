@@ -23,6 +23,12 @@ except ImportError:
     import selector as _selector
 
 SLOTS = {
+    # 2026-12-26 shift: NIM answers 404 "Function ... Not found for account" for nemotron-3-ultra-550b-a55b since 2026-12-23
+    # (worker-runs ledger/calls.jsonl: 26 of 245 NIM Nemotron calls 404 on 12-23, 181/181 on 12-24, 136/136 on 12-25), and
+    # every code run without reserved paid or Anthropic calls ended "coder gave no usable reply" (worker no-edit runs 75 on
+    # 12-24, 71 on 12-25, against 22 and 17 PRs). GLM-5.3 Flash on the same NIM key answered 253 of 324 calls 12-24..25
+    # (the rest 504 or no status), so it goes just before Nemotron in the coder chain, the only chain with no other free filler (drafter and
+    # reader have gpt-oss first, the doc reviewer a free OpenRouter Nemotron next); Nemotron stays in case NIM restores it.
     # doc job: drafter on gpt-oss-120b (Groq, then Cloudflare), then NIM Nemotron, then paid GLM-5.3 Flash
     "drafter": [("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
                 ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"), ("openrouter_paid", "z-ai/glm-5.3-flash")],
@@ -42,7 +48,8 @@ SLOTS = {
     # vals.ai comparison, Dec 2026) at about the same cost per coder call (~$0.004 at the median 10.4k in / 6.3k out). The
     # selector (ROUTER_OUTCOMES_JSON) reorders by measured verified passes per cost once it has outcomes.
     "coder": [("anthropic", "claude-haiku-5-5"), ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"),
-              ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"), ("openrouter_paid", "z-ai/glm-5.3-flash")],
+              ("nvidia", "z-ai/glm-5.3-flash"), ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
+              ("openrouter_paid", "z-ai/glm-5.3-flash")],
     # code reviewer of another family than the first coder: gpt-oss-120b (Groq, Cloudflare), then paid GLM-5.3 Flash
     "code_reviewer": [("nvidia", "stepfun-ai/step-5-preview"), ("nvidia", "moonshotai/kimi-k3.1-pro"),
                       ("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
@@ -158,6 +165,9 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
             outcomes = loaded
     if isinstance(outcomes, dict):
         rng = rng or random.Random()
+        mine = outcomes.get(slot, {})
+        if not isinstance(mine, dict) or any(not isinstance(v, dict) for v in mine.values()):
+            return fillers   # {"coder": null} or a null entry: the selector ordered on nothing; static order, as promised below
         try:   # a well-formed JSON file of the wrong shape must not crash a draft: fall back to the static order
             ranked = _selector.order(slot, fillers, outcomes, rng, weights=weights, decay=decay)
             dead = [f for f in ranked if _tripped(slot, f, outcomes, rng)]
