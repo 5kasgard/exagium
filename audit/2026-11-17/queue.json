@@ -79611,7 +79611,7 @@
    "id": "K477",
    "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79712,6 +79712,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T03:03:17Z",
+     "worker": "tier-claude-haiku-5-5-run51713711716",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: PLAN string omits the required Scope A/B measures, holds counts, and pass rule wording required by the item",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
