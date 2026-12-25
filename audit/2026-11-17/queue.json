@@ -81965,7 +81965,7 @@
    "id": "K498",
    "title": "Q93: verdict rule over the table rows (holds/fails on the rows already written)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -82030,6 +82030,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T07:55:03Z",
+     "worker": "tier-claude-haiku-5-5-run51750750709",
+     "result": "tier (claude-haiku-5-5): PR #809 not merged: merge conflicts with today's main: gh: Pull Request has merge conflicts (HTTP 405)\n; model: The diff replaces only the stub rule() with the specified holds/fails/invalid logic, adds the requested 'experiment' field and the three named tests, and introduces no network, secrets, deletion, subprocess or eval; the one ambiguity (any listed item blocks archiving, not only open ones) fails in the safe direction.; closed for a redo on today's main",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
