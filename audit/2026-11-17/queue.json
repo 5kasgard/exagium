@@ -1477,7 +1477,7 @@
    "title": "Hypothesis (owner, 2026-11-18): the cheapest artifact is the one whose structure is the process the hardware already runs (fewer translation layers between model and native primitives = lower cost at equal accuracy)",
    "kind": "test",
    "severity": "none",
-   "status": "open",
+   "status": "done",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -1511,6 +1511,14 @@
      "outcome": "decide_open",
      "from": "open",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T02:00:02Z",
+     "worker": "chat-claude-opus-5-6-2026-12-25",
+     "result": "verdict SUPPORTED by the rule registered at 6e8ca62ee (transfer.yml run 51702417603, transfer/results/2026-12-25/tree/, PR #791): one decision tree leads on text (0.4035 against linear 0.3335; 179 against 6,975 instructions an item, 41 against 391 with a program made for each model) and on adult (0.8625 against mlp16 0.8577, matched; 85 against 1,975, 21 against 131). Supported for compare-and-branch programs on these two tasks and no wider: gates and lookup tables had no lead off digits, rules led on text only (K383). The rule counts instructions: in native time the tree is 3 to 5 times faster than linear on text, but on adult, like for like, only level with mlp16 and slower than linear (a point less accurate), so by time it would read mixed. Follow-up: Q104",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ]
   },
