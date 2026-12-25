@@ -79141,7 +79141,7 @@
    "id": "K478",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a test that calls row()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79168,7 +79168,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T01:03:19Z",
+     "worker": "generator-run51698381746",
+     "result": "decision model p=0.977; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
