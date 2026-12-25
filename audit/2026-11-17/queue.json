@@ -79944,7 +79944,7 @@
    "id": "R206",
    "title": "What published approaches verify that a splitter/resplit operation generated every expected child piece linked to its parent, and how do they detect missing or ",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K472",
    "generated_at": "2026-12-25T01:52:18Z",
@@ -79970,7 +79970,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-25T02:10:17Z",
+     "worker": "generator-run51706135259",
+     "result": "decision model p=0.848; controls 0.990/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K482",
