@@ -1,0 +1,9 @@
+FAILED: prop-51842415440-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 88, in <module>
+    main()
+  File "/w/train.py", line 60, in main
+    sc = lin + 0.5 * ((S * S).sum(0) - Qs.sum(0))
+         ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2,256) (256,8) 
+
