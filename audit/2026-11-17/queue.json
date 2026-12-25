@@ -82124,7 +82124,7 @@
    "id": "K499",
    "title": "Count keyed-job hops per distinct job boundary, not per file",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82151,7 +82151,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T05:20:12Z",
+     "worker": "generator-run51730621957",
+     "result": "decision model p=0.361; controls 0.998/0.001",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K500",
