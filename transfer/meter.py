@@ -112,3 +112,5 @@ if __name__ == "__main__":
         main()
     except RuntimeError as e:
         print("FAILURE", e); sys.exit(3)
+    except subprocess.TimeoutExpired as e:
+        print("FAILURE", e); sys.exit(3)
