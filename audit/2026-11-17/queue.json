@@ -77830,7 +77830,7 @@
    "id": "K468",
    "title": "Group model call sites by keyed job and count hops per job",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77963,6 +77963,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T01:51:29Z",
+     "worker": "drain-script-run51703519431",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier (claude-haiku-5-5): PR #785 not merged: files a person merges, or not the item's own: worker/callsites.py, worker/test_worker.py; model verdict: reject; model: `by_job` computes hops by summing caller-supplied per-file boundary values over every call site, so a job with several sites in one file overcounts, and the hops are never der",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -77975,7 +77983,7 @@
    "id": "K469",
    "title": "Experiment: extra hops per run for the broker design",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78130,6 +78138,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T01:51:29Z",
+     "worker": "drain-script-run51703519431",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: dry run of experiments/keyed_hops.py: gives no verdict, and its run would start as soon as this lands: keyed jobs without a call site listed: ['propose', 'worker'] rc 1",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -78144,7 +78160,7 @@
    "id": "K470",
    "title": "Run experiment keyed_hops (P33)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78175,6 +78191,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T01:51:29Z",
+     "worker": "drain-script-run51703519431",
+     "result": "closed by rule: waited on K469 (directly or through a sibling), a failed sub-item of P33 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -78747,7 +78771,7 @@
    "id": "K475",
    "title": "Pure README proposer-row renderer from the deduped board, with a test that uses duplicate designs",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78862,6 +78886,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T01:51:29Z",
+     "worker": "drain-script-run51703519431",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier (claude-haiku-5-5): PR #787 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The renderer reads board_out[\"unique\"] and board_out[\"beat_label_linear\"], but the diff never shows board()'s return keys, and the NEXT STEP specifically warned that the ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
