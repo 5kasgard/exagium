@@ -1439,6 +1439,8 @@ class NotScoredKeepsTheArm(unittest.TestCase):
         self.assertIn('"not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"', w)
         self.assertIn('cp assignment/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
         self.assertIn('>> "$P/proposals/lost.jsonl"', w)
+        self.assertIn('[ ! -f replies/manifest.jsonl ]', w)   # a batch whose replies came back is not lost
+        self.assertIn('"policy":"%s"', w)
         self.assertNotIn('"not scored" x x', w)
 
 if __name__ == "__main__":
