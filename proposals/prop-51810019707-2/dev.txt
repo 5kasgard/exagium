@@ -1,0 +1,9 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51810019707-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:90:21: warning: implicit declaration of function 'fmean_sq2' [-Wimplicit-function-declaration]
+   90 |         double e1 = fmean_sq2(d, 0), e2;
+      |                     ^~~~~~~~~
+/usr/bin/ld: /tmp/cctLcd8t.o: in function `main':
+infer.c:(.text.startup+0x4d8): undefined reference to `fmean_sq2'
+collect2: error: ld returned 1 exit status
+
