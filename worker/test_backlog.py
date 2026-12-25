@@ -233,18 +233,23 @@ class Drain(unittest.TestCase):
             it("K7", "open", [tier("resplit", "x")], split_from="P1"),
             it("K8", "parked", [{"worker": "claude-shift", "outcome": "resplit", "result": "Re-cut under Q75 if an arm64 runner exists"}], split_from="P1"),
             it("K9", "parked", [tier("resplit", "parked for a smaller split")], split_from="P1"),
-            it("K10", "open", blocked_by=["K9"])]}
+            it("K10", "open", blocked_by=["K9"]),
+            # 2026-12-26: a spec that names owner rulings as its subject is no ruling (K492); a ruling's head still is
+            it("K11", "parked", [tier("resplit", "parked for a smaller split")], split_from="P1",
+               next="decide from the record: a wake condition or owner ruling gives 'deferred'"),
+            it("K12", "parked", [tier("resplit", "parked for a smaller split")], split_from="P1",
+               next="Owner ruling (2026-12-20): keep until the arm64 runner exists")]}
 
     def test_rules(self):
         import drain as D
         closes = dict(D.plan(self.q(), wake=lambda i: i["id"] == "K4"))
-        self.assertEqual(set(closes), {"K1", "K2", "K3"})       # failed children (live and done parent), a gate reject
+        self.assertEqual(set(closes), {"K1", "K2", "K3", "K11"})   # failed children (live and done parent), a gate reject
         self.assertIn("parent live", closes["K1"])
         self.assertIn("too big", closes["K1"])                   # the failure stays on the closed item's own record
         self.assertIn("parent done", closes["K2"])
         # owner wording, owner parked_reason, a wake condition, no rule, no parent, not parked, a Claude-shift ruling,
         # and K9, which the live K10 is blocked by
-        for kept in ("Q1", "Q2", "K4", "K5", "K6", "K7", "K8", "K9"):
+        for kept in ("Q1", "Q2", "K4", "K5", "K6", "K7", "K8", "K9", "K12"):
             self.assertNotIn(kept, closes)
 
     def test_what_pr_sync_sends_to_a_smaller_split_closes_too(self):

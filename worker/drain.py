@@ -64,11 +64,17 @@ def _machine_parked(i):
     return w.split("-")[0].split(" ")[0] in MACHINE or w.startswith("pr-sync")   # pr_sync.py sends an item to a smaller split in the tier's place
 
 
+# "owner ruling" counts only as a ruling's head ("owner ruling: ...", "owner ruling (2026-..)", "owner ruling 2026-..."), not
+# as words of a spec: K492's next ("... a wake condition or owner ruling gives 'deferred' ...") kept a failed sub-item
+# parked and its sibling K493 an orphan (2026-12-26 shift; the only item in the queue with the phrase).
+OWNER_RULING = re.compile(r"owner ruling\s*[:(\d]")
+
+
 def _owner_ruled(i):
     r = _last(i)
     text = f"{r.get('result', '')} {i.get('next', '')}".lower()
     return (str(i.get("parked_reason") or "").lower().startswith("owner") or bool(T.owner_only(r.get("result")))
-            or "owner:" in text or "owner ruling" in text or "(owner" in text)
+            or "owner:" in text or bool(OWNER_RULING.search(text)) or "(owner" in text)
 
 
 def _waiters(q):
