@@ -83,3 +83,14 @@ In all 24 of the 104 were valid. Its best on anomaly's dev split has 0.9815 (33,
 constant, which `-std=c11` hides, and were recorded as "dev.json missing". 26 older ones had died of it too: of 8,919 replies 61 use
 M_PI without defining it, and none of them ever got a valid score. `runner/jail.py` now compiles such a program once more with the
 constant given and says so in the log. A program that compiles without it is compiled exactly as before.
+
+**Amendment 2026-12-25, later: a third model, on another host (owner: "good to have both").** GLM-5.3 Flash stays second by its
+verdict above. Both it and the first model are on NVIDIA's host, and from 12-24 01:42Z to 23:33Z 52 of GLM's 156 calls ended with
+status 504 after 300 s. When neither answers, Nemotron 3.5 Super VL, free on OpenRouter, is asked, at low effort (at full effort it
+spent all 16,000 tokens on reasoning, run 51481131551). It answered all 91 calls that the ledger had for it from 12-10 to 12-24, 82 of
+them with a text; it has never written a proposal. Only `:free` models are sent to OpenRouter (`engines.compat_call` refuses the
+rest before any request, since that account holds credit), and its key is given to the call step alone. Each batch reserves one
+OpenRouter call per proposal beside the NVIDIA ones; the record job releases what was not used (the pool's cap is 500 a day, about
+100 used a day on 12-22..25). The batch still keeps one call time limit for each proposal still to come and one to spare, so the
+job fits its 45 minutes. Fixed before its first answer: fewer than 2 valid of its first 20 answers, or 10 calls in a row without
+an answer, and it goes; Qwen4 35B is next. The model that wrote each reply is in its result.
