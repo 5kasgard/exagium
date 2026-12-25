@@ -17,16 +17,30 @@ traceback; only the indexing W[np.arange(..), Y] itself is a candidate, and none
 with arrays (W[idx], V[c][..], ufunc.at); each edit is pinned to the sha256 of the text before and after it, so a replay on
 any other text fails closed, and an edit without them is refused. On the proposals branch of 2026-12-23 version 1 fits
 419 saved replies and version 2 the same edit on 414 of them (none other); the 5 left are an ufunc.at line and four with
-a third index or an indexed array that might be the one that stopped."""
-import ast, hashlib, json, os, re, sys
+a third index or an indexed array that might be the one that stopped.
+
+Version 3 (2026-12-25, after GPT's review #237): the line is not enough, the failing expression has to be shown. GPT ran
+print(operator.getitem(V, (np.arange(d), X.T)), W[np.arange(d), Y.T]): the call stopped, version 2 edited the valid W[...]
+and the edit crashed the same way. Python 3.11 to 3.13 print under the innermost frame's source line the span of the
+instruction that raised, and for a subscript always as ~ over the indexed value and ^ from its "[" (checked on 3.11, 3.12
+and 3.13; the jail's logs are 3.12). So an edit is made only if the frame's printed line is the line of this train.py,
+the next line is that underline, the exception comes right after it, and the underline is exactly W[np.arange(..), Y]:
+from its first character to its "]", with ^ starting at its "[". No underline (Python before 3.11, -X no_debug_ranges),
+another span (a call, a whole chain), an index over two lines, a wide character on the line: no edit. Every guard of
+version 2 stays. On the proposals branch of 2026-12-25 (457 saved replies stopped on the shape error) version 2 and
+version 3 fit the same 415 and make the same edit on each: every one of their logs shows the underline, on the subscript."""
+import ast, hashlib, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RULE, VERSION = "arange-row-index", 2   # version 2 (2026-12-23): terminal exception only, subscripts only, hash-pinned edits
+RULE, VERSION = "arange-row-index", 3   # 2 (2026-12-23): terminal exception only, subscripts only, hash-pinned edits;
+                                        # 3 (2026-12-25): only the subscript the traceback underlines
 SHAPES = re.compile(r"^IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes "
                     r"\((\d+),\) \((\d+),(\d+)\)[ \t]*$", re.M)   # exactly two index arrays, (d,) and (d, n)
 HEADER = "Traceback (most recent call last):"
 CHAINED = ("During handling of the above exception", "The above exception was the direct cause")
 FRAME = re.compile(r'^\s*File "([^"]*)", line (\d+), in ')
+UNDERLINE = re.compile(r"^    ( *)(~+)(\^+)(~*)[ \t]*$")   # a subscript's: ~ over the value, ^ from "[" (a slice's odd spacing: ~ after)
+INDENT = "    "   # the printed source line: 4 spaces, then the line without its leading spaces, tabs and form feeds
 INSERT = "[:, None]"
 MAX_FIXES = 8   # the same slip is made again in the backward pass: up to 4 lines in the 24 tried
 
@@ -35,26 +49,63 @@ def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def terminal(log):
-    """(line, shape groups) when the LAST exception in log is the broadcast error, its line is the log's last line, and its
-    own traceback's innermost frame is a line of train.py itself; else None. A chained traceback is read from its last header: the error that ended the run."""
+def _innermost(log):
+    """(frame match, shape groups, the lines printed under the frame) of the exception that ended the run, or None: the LAST
+    exception in log is the broadcast error, its line is the log's last line, and its own traceback's innermost frame is a
+    line of train.py itself. A chained traceback is read from its last header: the error that ended the run."""
     block = log[log.rindex(HEADER) + len(HEADER):] if HEADER in log else log
     last = next((ln.strip() for ln in reversed(log.split("\n")) if ln.strip()), "")
     if any(c in block for c in CHAINED):   # a chain whose last header was cut off: which error ended it is not known
         return None
-    frames = []
+    frames, shown = [], []
     for ln in block.split("\n"):
         f = FRAME.match(ln)
         if f:
             frames.append(f)
+            shown = []
         elif frames and ln[:1].strip():   # the first unindented line after the frames is the exception
             m = SHAPES.match(ln)
             if not m or os.path.basename(frames[-1].group(1)) != "train.py":
                 return None
             if ln.strip() != last:   # printed and caught (traceback.print_exc()), then the run ended some other way
                 return None
-            return int(frames[-1].group(2)), m.groups()
+            return frames[-1], m.groups(), shown
+        elif frames:
+            shown.append(ln)
     return None
+
+
+def terminal(log):
+    """(line, shape groups) of the exception that ended the run (see _innermost), else None."""
+    t = _innermost(log)
+    return t and (int(t[0].group(2)), t[1])
+
+
+def _chars(line, col):   # ast counts bytes
+    return len(line.encode()[:col].decode(errors="replace"))
+
+
+def underlined(src, log, s):
+    """True if the traceback in log shows the subscript s of src as what raised: its frame's printed line is s's line of src,
+    followed only by the underline, and the underline is s exactly. Python 3.11 to 3.13 underline a failing subscript
+    always (its [ ] make anchors) and count columns in characters; no underline, no proof."""
+    t = _innermost(log)
+    if not t or len(t[2]) != 2 or s.lineno != s.end_lineno or s.lineno != int(t[0].group(2)):
+        return False
+    lines = src.split("\n")
+    if not 1 <= s.lineno <= len(lines):
+        return False
+    line = lines[s.lineno - 1]
+    cut = len(line) - len(line.lstrip(" \t\f"))
+    if t[2][0].rstrip() != INDENT + line[cut:].rstrip() or any(unicodedata.east_asian_width(c) in "WF" for c in line):
+        return False   # not this text, or a character a terminal may print two columns wide
+    u = UNDERLINE.match(t[2][1])
+    if not u:
+        return False
+    start, value_end, end = (_chars(line, c) for c in (s.col_offset, s.value.end_col_offset, s.end_col_offset))
+    bracket = cut + len(u.group(1)) + len(u.group(2))   # where the ^ begin, in line
+    return (cut + len(u.group(1)) == start and cut + len(u.group(1)) + len("".join(u.groups()[1:])) == end
+            and line[bracket:bracket + 1] == "[" and value_end <= bracket and not line[value_end:bracket].strip(" \t)"))
 
 
 def _trivial(e):   # an index element that cannot take part in a broadcast of index arrays
@@ -68,8 +119,8 @@ def _arange(e):
 
 def find(src, log):
     """The edit for the crash in log, {"rule", "version", "line", "col", "insert", "sha256_before", "sha256_after", "before",
-    "after"}, or None. Pure. Only W[np.arange(...), Y] itself (slices and constants may follow), and only if it is the one
-    indexing on the failing line that could have raised the error."""
+    "after"}, or None. Pure. Only W[np.arange(...), Y] itself (slices and constants may follow), only if it is the one
+    indexing on the failing line that could have raised the error, and only if the traceback underlines it (underlined)."""
     t = terminal(log)
     if not t or t[1][0] != t[1][1] or t[1][0] == t[1][2]:
         return None
@@ -85,7 +136,7 @@ def find(src, log):
         isinstance(s, ast.Call) and isinstance(s.func, ast.Attribute) and s.func.attr == "at"   # ufunc.at indexes the same way
         or isinstance(s, ast.Subscript) and (sum(not _trivial(e) for e in s.slice.elts) > 1 if isinstance(s.slice, ast.Tuple)
                                              else not _trivial(s.slice)))]   # W[idx]: what idx holds is not known on this line
-    if len(hits) != 1 or other:   # which indexing stopped is not known
+    if len(hits) != 1 or other or not underlined(src, log, hits[0]):   # which indexing stopped is not known
         return None
     a = hits[0].slice.elts[0]
     fix = {"rule": RULE, "version": VERSION, "line": a.end_lineno, "col": a.end_col_offset, "insert": INSERT}   # col counts bytes, as ast does

@@ -1,5 +1,5 @@
 """Offline tests for the P5 proposer's extractor and judge. Run: python3 -m unittest runner/proposals/test_proposals.py"""
-import contextlib, glob, io, json, os, subprocess, sys, tempfile, unittest
+import contextlib, glob, io, json, os, re, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
@@ -259,12 +259,25 @@ class TestOwnFault(unittest.TestCase):
             self.assertEqual(v["extract"], "not scored", log)
 
 
+def tb312(src, n=6, expr=None, shapes="(3,) (3,5)"):
+    """The log of a run that stopped on line n of src at expr (default: the first V[...] on it), with the traceback as Python
+    3.12 prints it and run.py keeps it. Written out by hand: CPython 3.11 to 3.13 underline a failing subscript with ~ under
+    the indexed value and ^ from its "[" to its "]" (KnownFix.test_the_recorded_logs_are_what_numpy_reports runs it for real)."""
+    line = src.split("\n")[n - 1].lstrip(" \t")
+    m = expr or re.search(r"[A-Za-z_][\w.]*\[[^\[\]]*\]", line)
+    expr = m if isinstance(m, str) else m and m.group(0)
+    k, v = (line.index(expr), expr.index("[")) if expr else (0, 0)
+    under = f'    {" " * k}{"~" * v}{"^" * (len(expr) - v)}\n' if expr else ""   # no subscript on the line: nothing to underline here
+    return ('FAILED: p-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File "/w/train.py", line 9, in <module>\n'
+            f'    main()\n  File "/w/train.py", line {n}, in main\n    {line}\n{under}'
+            f"IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes {shapes} \n")
+
+
 class KnownFix(unittest.TestCase):
     """2026-12-22: 444 of 5,655 answered proposals stopped on W[np.arange(d), X.T]; the error names both shapes, so there is one fix."""
     SRC = ("import numpy as np\ndef main():\n    d, n = 3, 5\n    X = np.arange(n * d).reshape(n, d) % 4\n    W = np.arange(d * 4.0).reshape(d, 4)\n"
            "    lin = 'né' and W[np.arange(d), X.T].sum(axis=0)\n    return lin\n")
-    LOG = "File \"/w/train.py\", line 9, in <module>\n    main()\nFile \"/w/train.py\", line 6, in main\n    lin = ...\n" \
-          "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \n"
+    LOG = tb312(SRC)
 
     def test_the_repaired_line_means_what_was_meant(self):
         import known_fix as K
@@ -283,24 +296,31 @@ class KnownFix(unittest.TestCase):
 
     def test_no_edit_where_another_reading_is_possible(self):
         import known_fix as K
-        ok = lambda src=self.SRC, log=self.LOG: K.find(src, log) is not None
+        ok = lambda src=self.SRC, log=None, expr=None: K.find(src, log or tb312(src, expr=expr)) is not None   # the log of that program
         self.assertTrue(ok())
         self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(5,) (3,5)")))      # arange counts the other axis: would have run, or is another slip
         self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(3,) (3,3)")))
         self.assertFalse(ok(log=self.LOG.replace("(3,) (3,5)", "(3,) (4,5)")))
         self.assertFalse(ok(log=self.LOG.replace("line 6", "line 5")))              # nothing of the kind on the line that stopped
         self.assertFalse(ok(log=self.LOG.replace("line 6", "line 7")))
-        self.assertFalse(ok(log="killed")); self.assertFalse(ok(src="def (:\n")); self.assertFalse(ok(log=self.LOG.split("IndexError")[0]))
+        self.assertFalse(ok(log="killed")); self.assertFalse(ok(src="def (:\n", log=self.LOG)); self.assertFalse(ok(log=self.LOG.split("IndexError")[0]))
         self.assertFalse(ok(self.SRC.replace("X.T]", "X.T] + W[np.arange(d), X.T]")))   # two on the line: which one stopped?
         self.assertFalse(ok(self.SRC.replace("np.arange(d), X.T", "np.arange(0, d), X.T")))
         self.assertFalse(ok(self.SRC.replace("np.arange(d), X.T", "idx, X.T")))
         self.assertFalse(ok(self.SRC.replace("W[np.arange(d), X.T]", "W[(np.arange(d),)]")))
         self.assertFalse(ok(self.SRC.replace("np.arange(d)", "np.arange(d, dtype=int)")))   # not among the forms seen: left alone
         self.assertFalse(ok(self.SRC.replace("X.T].sum(axis=0)", "X.T].sum(axis=0) + P[idx, X.T]").replace("W[np.arange(d), X.T]", "W[idx, X.T] + P[np.arange(n), y]")))   # the other index stopped it
+        self.assertFalse(ok(self.SRC.replace("X.T].sum(axis=0)", "X.T].sum(axis=0) + P[idx, X.T]").replace("W[np.arange(d), X.T]", "W[idx, X.T] + P[np.arange(n), y]"),
+                            expr="P[np.arange(n), y]"))   # even where the traceback shows it, if another index on the line may raise it
         self.assertTrue(ok(self.SRC.replace("sum(axis=0)", "sum(axis=0) + W[0, 1] + W[:, k]")))   # these cannot raise a broadcast error
         self.assertTrue(ok(self.SRC.replace("    return lin\n", "    g = W[np.arange(d), X.T]\n    return lin\n")))   # the same slip on another line
-        two = self.SRC.replace("W[np.arange(d), X.T]", "W[np.arange(\n        d), X.T]")   # the index spans two lines
-        self.assertIn("        d)[:, None], X.T]", K.apply(two, [K.find(two, self.LOG)]))
+        # the index spans two lines: Python 3.12 underlines the first line to its end (all ^), 3.13 both lines; where it ends is
+        # not shown in 3.12, and 3.13's second line is not an underline of the first: no edit (version 2 made one)
+        two = self.SRC.replace("W[np.arange(d), X.T]", "W[np.arange(\n        d), X.T]")
+        head = "    lin = 'né' and W[np.arange(\n"
+        for marks in (" " * 15 + "^" * 12, " " * 15 + "~^^^^^^^^^^^\n            d), X.T]\n    ^^^^^^^^^^^^^^^^"):
+            self.assertIsNone(K.find(two, tb312(self.SRC).replace("    lin = 'né' and W[np.arange(d), X.T].sum(axis=0)\n", head).replace(
+                " " * 15 + "~" + "^" * 19, marks)), marks)
 
     # GPT's review of #700 (2026-12-23), each reproduced with numpy 2.5.3; the logs are as run.py records them
     CHAINED = ("import numpy as np\ndef main():\n    d = 3\n    X = np.zeros((7, d), dtype=int)\n    W = np.zeros((d, 8))\n"
@@ -342,8 +362,11 @@ class KnownFix(unittest.TestCase):
         self.assertIsNone(K.find(self.CHAINED, cut))                 # the last header cut off: not known which error ended it
         a, b = "return W[np.arange(d), X.T]", "return W[np.arange(d), np.array([0, 1, 999])]"
         swapped = self.CHAINED.replace(a, "@").replace(b, a).replace("@", b)   # the shape error now comes last, on line 9
-        log = self.CHAINED_LOG.replace("index 999 is out of bounds for axis 1 with size 8",
-                                       "shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,7) ")
+        ua, ub = "~" + "^" * 19 + "\n", "~" + "^" * 37 + "\n"   # their underlines as printed
+        log = self.CHAINED_LOG.replace(a + "\n           " + ua, "@").replace(b + "\n           " + ub, a + "\n           " + ua).replace(
+            "@", b + "\n           " + ub).replace("index 999 is out of bounds for axis 1 with size 8",
+                                                     "shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,7) ")
+        self.assertEqual(log.count(ua) + log.count(ub), 2)
         self.assertEqual(K.terminal(log), (9, ("3", "3", "7")))      # bound to the frame of its own traceback
         self.assertEqual(K.find(swapped, log)["after"], "return W[np.arange(d)[:, None], X.T]")
         self.assertIsNone(K.find(self.SRC, self.LOG.replace("\nIndexError", '\nFile "/usr/lib/numpy/x.py", line 3, in f\nIndexError')))   # raised elsewhere
@@ -357,9 +380,10 @@ class KnownFix(unittest.TestCase):
         import known_fix as K
         self.assertIsNone(K.find(self.TUPLE, self.TUPLE_LOG))   # the tuple literal on the line is not what stopped it, W[idx] is
         line = "    lin = 'né' and W[np.arange(d), X.T].sum(axis=0)\n"
-        ok = lambda new: K.find(self.SRC.replace(line, new), self.LOG) is not None
+        ok = lambda new, expr=None: K.find(self.SRC.replace(line, new), tb312(self.SRC.replace(line, new), expr=expr)) is not None
         self.assertTrue(ok("    lin = 'né' and W[np.arange(d), X.T, :].sum(axis=0)\n"))   # slices and constants may follow
-        self.assertTrue(ok("    lin = W[()] + W[np.arange(d), X.T] + W[-1, :]\n"))   # these cannot raise it
+        self.assertTrue(ok("    lin = W[()] + W[np.arange(d), X.T] + W[-1, :]\n", "W[np.arange(d), X.T]"))   # these cannot raise it
+        self.assertFalse(ok("    lin = W[()] + W[np.arange(d), X.T] + W[-1, :]\n", "W[()]"))   # but the traceback says that one did
         for new in ("    lin = W[np.arange(d), X.T, c].sum(axis=0)\n",          # c may be an array
                     "    lin = V[c][np.arange(d), X.T].sum(axis=0)\n",          # V[c]: c may hold index arrays
                     "    lin = W[np.arange(d), X.T].sum(axis=0) + W[idx]\n",
@@ -374,6 +398,59 @@ class KnownFix(unittest.TestCase):
             live = self.crash(src)
             self.assertEqual([l for l in live.split("\n") if l.strip().strip("~^")], [l for l in log.split("\n") if l.strip().strip("~^")])
             self.assertIsNone(K.find(src, live))
+
+    # GPT's review #237 of #700 (2026-12-25), reproduced on Python 3.12.16 / NumPy 2.3.5: the call stopped, not the W[...] beside it
+    GETITEM = ("import numpy as np\nimport operator\nd,n=3,5\nX=np.zeros((n,d),dtype=int); Y=np.zeros((d,d),dtype=int)\n"
+               "W=np.zeros((d,d)); V=W.copy()\nprint(operator.getitem(V, (np.arange(d), X.T)), W[np.arange(d), Y.T])\n")
+    GETITEM_LOG = ('FAILED: p-1-0 on adult: train.py exited 1:\nTraceback (most recent call last):\n  File "/w/train.py", line 6, in <module>\n'
+                   "    print(operator.getitem(V, (np.arange(d), X.T)), W[np.arange(d), Y.T])\n"
+                   "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"   # 3.11 and 3.12; 3.13 prints ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+                   "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \n")
+    CHAIN = ("import numpy as np\nd, n = 3, 5\nX = np.arange(n * d).reshape(n, d) % 4\nW = np.arange(d * 4.0).reshape(d, 4)\n"
+             "Z = W[np.arange(d), X.T].T.astype(np.float32)\nprint(Z.sum())\n")
+
+    def test_only_the_subscript_the_traceback_underlines_is_edited(self):
+        import known_fix as K
+        self.assertIsNone(K.find(self.GETITEM, self.GETITEM_LOG))   # version 2 edited W[np.arange(d), Y.T], which ran
+        self.assertIsNone(K.find(self.GETITEM, self.GETITEM_LOG.replace(" " * 10 + "^" * 40, " " * 10 + "~" * 16 + "^" * 24)))   # as 3.13 prints it
+        self.assertIsNone(K.find(self.GETITEM, self.GETITEM_LOG.replace(" " * 10 + "^" * 40 + "\n", "")))   # no underline: not shown which
+        # had the traceback underlined W[...] itself, that would have been what stopped, and the edit right
+        self.assertEqual(K.find(self.GETITEM, self.GETITEM_LOG.replace(" " * 10 + "^" * 40, " " * 52 + "~" + "^" * 19))["col"], 62)
+        alone = self.GETITEM.replace("operator.getitem(V, (np.arange(d), X.T))", "V[np.arange(d), X.T]")
+        self.assertIsNone(K.find(alone, tb312(alone, 6, "V[np.arange(d), X.T]").replace("line 6, in main", "line 6, in <module>")))   # two of the
+        # kind on the line: version 2 made no edit, and its guards stay though the underline now says which
+        # the canonical line: as numpy's own log shows it, also with the chain after the subscript (underlined: the subscript only)
+        self.assertEqual(K.find(self.CHAIN, tb312(self.CHAIN, 5))["after"], "Z = W[np.arange(d)[:, None], X.T].T.astype(np.float32)")
+        for wrong in ("~" * 20, "~^" + "^" * 19, "^" * 20, " ~" + "^" * 19, "~" + "^" * 18, "~" + "^" * 19 + "~~"):   # any other span: no edit
+            self.assertIsNone(K.find(self.CHAIN, tb312(self.CHAIN, 5).replace("~" + "^" * 19 + "\n", wrong + "\n")), wrong)
+        # the printed line has to be the line of this train.py: a log of another text is not evidence about this one
+        self.assertIsNone(K.find(self.CHAIN.replace("Z = W", "Z  = W"), tb312(self.CHAIN, 5)))
+        self.assertIsNone(K.find(self.CHAIN.replace("Z = W", "Z = 1 and W"), tb312(self.CHAIN, 5)))
+        tab = self.CHAIN.replace("reshape(d, 4)\n", "reshape(d, 4)\nif 1:\n").replace("Z = W", "  \tZ = W")
+        self.assertEqual(K.find(tab, tb312(self.CHAIN, 5).replace("line 5,", "line 6,"))["col"], 3 + len("Z = W[np.arange(d)"))   # its indent is not printed
+        wide = self.CHAIN.replace("Z = W", "Z = '日' and W")   # a terminal may print it two columns wide: not counted on
+        self.assertIsNone(K.find(wide, tb312(wide, 5)))
+        self.assertIsNotNone(K.find(wide.replace("日", "é"), tb312(wide.replace("日", "é"), 5)))
+        cut = tb312(self.CHAIN, 5).replace("    ~" + "^" * 19 + "\n", "    ~" + "^" * 19 + "\n    x = 1\n")   # more under the frame
+        self.assertIsNone(K.find(self.CHAIN, cut))
+
+    def test_numpy_underlines_what_it_stopped_on(self):
+        """The fixtures run for real with this Python and numpy: the same lines, the same underline where 3.11 to 3.13 agree."""
+        import known_fix as K
+        live = self.crash(self.GETITEM)
+        self.assertEqual([l for l in live.split("\n") if l.strip().strip("~^")], [l for l in self.GETITEM_LOG.split("\n") if l.strip().strip("~^")])
+        self.assertIsNone(K.find(self.GETITEM, live))
+        for src, n in ((self.CHAIN, 5), (self.SRC + "main()\n", 6)):
+            live, mine = self.crash(src), tb312(src, n)
+            under = lambda log: [l for l in log.split("\n") if l.strip() and not l.strip().strip("~^")][-1]   # the innermost frame's underline
+            self.assertEqual(under(live), under(mine))
+            self.assertIn(mine[mine.index("\n", mine.index("line %d," % n)):], live)   # the frame's line, underline and error
+            fix = K.find(src, live)
+            self.assertEqual(fix, K.find(src, mine))
+            fixed = K.apply(src, [fix])
+            with tempfile.TemporaryDirectory() as d:
+                open(os.path.join(d, "train.py"), "w").write(fixed)
+                self.assertEqual(subprocess.run([sys.executable, "-I", "train.py"], cwd=d, capture_output=True).returncode, 0)
 
     def test_edits_are_data_and_are_checked(self):
         import subprocess
@@ -431,9 +508,10 @@ class KnownFix(unittest.TestCase):
         src = self.SRC.replace("    return lin\n", "    grad = W[np.arange(d), X.T]\n    return lin\n")
         stub = ("#!/bin/bash\nif [ \"$2\" = tasks/build.py ]; then exit 0; fi\nc=runner/candidates/prop-77-0/train.py; echo \"$2\" >> \"$RUNNER_TEMP/calls\"\n"
                 "[ \"$2\" = reproduce ] || exit 1\nout=; while [ $# -gt 0 ]; do [ \"$1\" = --out ] && out=$2; shift; done\n"
-                "n=$(grep -n 'arange(d), X.T' $c | head -1 | cut -d: -f1)\n"
-                "if [ -n \"$n\" ]; then printf 'FAILED: prop-77-0 on adult: train.py exited 1:\\nTraceback (most recent call last):\\n  File \"/w/train.py\", line %s, in main\\n    x\\n"
-                "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \\n' $n; exit 1; fi\n"
+                "n=$(grep -n 'arange(d), X.T' $c | head -1 | cut -d: -f1)\nexport LC_ALL=C.UTF-8\n"   # ${#p} counts the characters of 'né'
+                "if [ -n \"$n\" ]; then l=$(sed -n \"${n}p\" $c | sed 's/^ *//'); p=${l%%W\\[np.arange*}\n"   # the line and its underline as Python prints them
+                "printf 'FAILED: prop-77-0 on adult: train.py exited 1:\\nTraceback (most recent call last):\\n  File \"/w/train.py\", line %s, in main\\n    %s\\n    %*s~^^^^^^^^^^^^^^^^^^^\\n"
+                "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (3,5) \\n' $n \"$l\" ${#p} ''; exit 1; fi\n"
                 "[ -n \"$STILL\" ] && { echo 'FAILED: prop-77-0 on adult: train.py exited 1:'; echo 'ValueError: x'; exit 1; }\necho '[{\"candidate\": \"prop-77-0\", \"identical\": true}]' > \"$out\"\n")
         for still, runs, late in (("", 3, 0), ("1", 3, 0), ("", 1, 900)):
             with tempfile.TemporaryDirectory() as d:
