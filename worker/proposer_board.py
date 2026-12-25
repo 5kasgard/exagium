@@ -34,3 +34,32 @@ def board(designs: list[dict]) -> dict:
         "valid": len(valid_unique),
         "beat_label_linear": len(beat_linear),
     }
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval (z=1.96 gives 95%) for k successes in n trials."""
+    if n == 0:
+        return 0.0, 0.0
+    p = k / n
+    z2 = z * z
+    denom = 1 + z2 / n
+    centre = (p + z2 / (2 * n)) / denom
+    half = z * (p * (1 - p) / n + z2 / (4 * n * n)) ** 0.5 / denom
+    return centre - half, centre + half
+
+
+def proposer_row(board_out: dict) -> str:
+    """Render the proposer row of the README table from board()'s return dict.
+
+    The denominator is the unique-design count, because the leaderboard counts
+    duplicates: the share and Wilson interval are over `unique`, not `proposals`.
+    Columns: proposals, valid (share of unique), Wilson 95% interval, beat label-linear.
+    Not yet included: calls per valid and first-20 KEEP count (board() does not return them).
+    """
+    proposals = board_out["proposals"]
+    unique = board_out["unique"]
+    valid = board_out["valid"]
+    beat = board_out["beat_label_linear"]
+    share = valid / unique if unique else 0.0
+    lo, hi = wilson(valid, unique)
+    return f"| proposer | {proposals} | {valid} ({share:.0%}) | {lo:.0%}–{hi:.0%} | {beat} |"

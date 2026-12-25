@@ -3863,6 +3863,32 @@ class ProposerBoard(unittest.TestCase):
         self.assertEqual(result["beat_label_linear"], 2)
 
 
+class ProposerRow(unittest.TestCase):
+    """K485: proposer_row renders the proposer cells from board()'s counts, over the unique-design denominator."""
+
+    DESIGNS = [
+        {"train": b"t1", "infer": b"i1", "valid": True, "beat_label_linear": True},
+        {"train": b"t1", "infer": b"i1", "valid": True, "beat_label_linear": True},  # duplicate
+        {"train": b"t2", "infer": b"i2", "valid": True, "beat_label_linear": False},
+        {"train": b"t3", "infer": b"i3", "valid": False, "beat_label_linear": False},
+        {"train": b"t3", "infer": b"i3", "valid": False, "beat_label_linear": False},  # duplicate
+    ]
+
+    def test_counts_are_deduped(self):
+        out = PB.board(self.DESIGNS)
+        self.assertEqual((out["proposals"], out["unique"], out["valid"], out["beat_label_linear"]), (5, 3, 2, 1))
+
+    def test_rate_uses_unique_denominator(self):
+        row = PB.proposer_row(PB.board(self.DESIGNS))
+        self.assertIn("| 2 (67%) |", row)
+        self.assertNotIn("(40%)", row)
+
+    def test_line_format(self):
+        row = PB.proposer_row(PB.board(self.DESIGNS))
+        self.assertEqual(row, "| proposer | 5 | 2 (67%) | 21%–94% | 1 |")
+        self.assertRegex(row, r"^\| proposer \| \d+ \| \d+ \(\d+%\) \| \d+%–\d+% \| \d+ \|$")
+
+
 class ShadowMetShare(unittest.TestCase):
     """K316: pure share of slots started within tolerance."""
 
