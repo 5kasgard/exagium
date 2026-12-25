@@ -82163,7 +82163,7 @@
    "id": "R209",
    "title": "What are the established techniques and accuracy limits for measuring a child process's wall time, CPU time, and peak RSS from a parent process without instrume",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q105",
    "generated_at": "2026-12-25T05:19:28Z",
@@ -82255,6 +82255,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T08:00:11Z",
+     "worker": "worker-51751477579",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -82273,7 +82281,10 @@
       "process tree resource accounting parent child monitoring"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51751477579",
+   "claimed_at": "2026-12-25T08:00:11Z",
+   "lease_until": "2026-12-25T10:00:11Z"
   },
   {
    "id": "K499",
