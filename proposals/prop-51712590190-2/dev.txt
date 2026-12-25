@@ -1,0 +1,19 @@
+/home/runner/work/exagium/exagium/runner/candidates/prop-51712590190-2/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51712590190-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:53:40: error: subscripted value is neither array nor pointer nor vector
+   53 |     for (int j = 0; j < D; j++) cosb[0][j] = cos(2.0 * M_PI * (j + 1) / D);
+      |                                        ^
+/w/infer.c:57:20: error: subscripted value is neither array nor pointer nor vector
+   57 |             cosb[q][j] = cos(2.0 * M_PI * (q + 1) * (j + 1) / D);
+      |                    ^
+/w/infer.c:71:62: error: subscripted value is neither array nor pointer nor vector
+   71 |             for (int j = 0; j < D; j++) { c += y[j] * cosb[q][j]; s += y[j] * sinb[q][j]; }
+      |                                                              ^
+/w/infer.c:77:66: error: subscripted value is neither array nor pointer nor vector
+   77 |             for (int q = 0; q < NFR; q++) R[j] -= ac[q] * cosb[q][j] + as_[q] * sinb[q][j];
+      |                                                                  ^
+/w/infer.c:108:56: error: subscripted value is neither array nor pointer nor vector
+  108 |                 double rj = y[j] - a0 - ac[q] * cosb[q][j] - as_[q] * sinb[q][j];
+      |                                                        ^
+
