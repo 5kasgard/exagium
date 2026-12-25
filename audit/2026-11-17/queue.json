@@ -81116,7 +81116,7 @@
    "id": "K492",
    "title": "Q86 step 1 (experiment): decide the 18 no-run parked items from their record, unknown stays parked and listed",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81157,6 +81157,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T03:41:27Z",
+     "worker": "worker-51718298539",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -81165,7 +81173,10 @@
     "code_change": 0.764
    },
    "work_types_key": "0baf90441de00740",
-   "work_types_at": "2026-12-25T03:27:35Z"
+   "work_types_at": "2026-12-25T03:27:35Z",
+   "claimed_by": "worker-51718298539",
+   "claimed_at": "2026-12-25T03:41:27Z",
+   "lease_until": "2026-12-25T05:41:27Z"
   },
   {
    "id": "K493",
