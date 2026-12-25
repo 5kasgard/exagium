@@ -81808,7 +81808,7 @@
    "id": "K497",
    "title": "Q93: pure last-run age parser in the verdict experiment (gh api runs JSON, no network)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81855,16 +81855,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/808",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51727466012",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51727466012",
+     "at": "2026-12-25T05:06:10Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "71613241c0255b0a",
-   "work_types_at": "2026-12-25T04:08:01Z",
-   "claimed_by": "worker-51727466012",
-   "claimed_at": "2026-12-25T04:55:24Z",
-   "lease_until": "2026-12-25T06:55:24Z"
+   "work_types_at": "2026-12-25T04:08:01Z"
   },
   {
    "id": "K498",
