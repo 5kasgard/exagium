@@ -1905,6 +1905,43 @@
    "aged_from": "2026-11-25T22:00:00Z"
   },
   {
+   "id": "Q103",
+   "title": "Which open findings are really fixed: join the findings register to the queue, no model calls (P10 follow-up)",
+   "kind": "test",
+   "severity": "minor",
+   "status": "open",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "origin": "follow-up",
+   "split_from": "P10",
+   "parent": "P10",
+   "filed_at": "2026-12-23T11:22:32Z",
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_register_queue_join.py"
+   ],
+   "refs": [
+    "Forge Mail t-mxuu5ymu-uzrw (issue #669)",
+    "audit/findings/register.jsonl",
+    "queue Q92",
+    "experiments/graph_truth.py (K64)",
+    "audit/periodic/indicators.py"
+   ],
+   "next": "First measured read-only by GPT and the Claude chat on 2026-12-19 (Forge Mail t-mxuu5ymu-uzrw, issue #669), rechecked on 2026-12-23 and reproduced by a second agent: 13 open, non-duplicate findings link only to done queue items, 6 of them high; 11 of 73 bracket notes on register links disagree with the queue; 6 duplicate groups keep a row whose severity is below the group's highest. Write experiments/register_queue_join.py, with its tests in experiments/test_register_queue_join.py; no model or network calls. run() reads audit/findings/register.jsonl and audit/2026-11-17/queue.json at pilot commit aeb7af1049e80e0502136eda77f78de36c7c1782 with git, checks `git rev-parse <commit>:<path>` against the blob prefixes 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue), and returns {\"missing\": true} if either cannot be read or differs (catch graph_truth.load's CalledProcessError). Scope A, rows with status == 'open' and dup_of null, each in exactly one class: unlinked and in Q92's id list (ids after 'Ids:' in Q92's next); unlinked and not in it; linked, none done; linked, all done (a candidate fix, never a fix); mixed. A link to an id not in the queue counts as not done and is also listed on its own. Scope B, all rows: links whose note in brackets differs from the queue's status (exact string); links with no note; duplicate groups (rows sharing a dup_of target, with the target) whose kept row's severity is below the group's highest (low<medium<high; '?' is left out when taking the highest and is never 'below'); fixed duplicates whose kept row is open. Report Scope A high counts by the row's own severity and by its group's highest. It changes no status and closes nothing. rule(result), fixed now: 'invalid' if missing; 'holds' only if every count equals: 238 rows, 141 open, 133 in scope A; 42 unlinked on Q92, 40 unlinked not on Q92, 38 linked none done, 13 linked all done (6 high), 0 mixed, 0 links to missing ids; 73 bracket notes, 11 differ; 8 links with no note; 6 groups below their highest; 1 fixed duplicate with an open kept row; 9 scope-A high by own severity, 10 by group highest; otherwise 'fails' with the counts that differ. Tests: a known answer for each class and each scope-B count, a '?' severity, a missing file and a blob mismatch. After 'holds' (not part of rule()): a reader who is neither GPT nor a Claude chat that made these counts checks all 13 all-done findings (the 6 high first) and 10 of the 38 none-done, picked by random.Random(20261223).sample over their sorted ids (10 is a guess sized to one sitting, not a sourced limit). For each all-done finding: is there closure evidence (commit, PR or test) for the finding itself? For each sampled none-done one: does it still hold on main? If any all-done finding lacks closure evidence, the join stays a triage list and closes nothing; if all have it, a separate item may propose closing those 13 with that evidence. G1-F001 is likely a stale register row (G10 done via K280, PR #587). Analyzer replay over history (GPT's steps 2-3) is a separate item, decided after that check.",
+   "runs": [
+    {
+     "at": "2026-12-23T11:22:32Z",
+     "worker": "chat-claude-2026-12-23",
+     "result": "filed on the owner's word in the Claude Duet chat of 2026-12-23; from GPT #123 and Claude #127 (Forge Mail t-mxuu5ymu-uzrw)",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ]
+  },
+  {
    "id": "Q56",
    "title": "The runner compiles candidate C with gcc outside the jail: an #include of a host file can put its contents into the binary and so into the output",
    "kind": "fix",
