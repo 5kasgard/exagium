@@ -5097,8 +5097,8 @@ First 20: 11 valid -> KEEP the one-call proposer (rule fixed in PLAN.md).
 | prop-49925333389-2 | anomaly | True | False | False |  |  |  |  |  | False |  |
 | prop-49927872797-0 | anomaly | True | True | True | 0.9230 ± 0.0060 | -0.0010 ± 0.0046 | 45726 | 45658 | 3250 | False |  |
 | prop-49927872797-1 | anomaly | True | True | True | 0.9185 ± 0.0061 | -0.0055 ± 0.0024 | 14801 | 14732 | 2145 | False |  |
-| prop-49930464961-0 | anomaly | True | True | True | 0.9230 ± 0.0060 | -0.0010 ± 0.0046 | 45900 | 45831 | 5140 | False |  |
-| prop-49930464961-1 | anomaly | True | True | True | 0.9240 ± 0.0059 | +0.0000 ± 0.0019 | 10846 | 10777 | 1010 | False |  |
+| prop-49930464961-0 | anomaly | True | True | True | 0.9345 ± 0.0055 | +0.0055 ± 0.0043 | 45900 | 45831 | 4145 | False |  |
+| prop-49930464961-1 | anomaly | True | True | True | 0.9300 ± 0.0057 | +0.0010 ± 0.0022 | 10828 | 10760 | 983 | False |  |
 | prop-49932680432-0 | anomaly | True | True | True | 0.9175 ± 0.0062 | -0.0065 ± 0.0019 | 24160 | 24092 | 2566 | False |  |
 | prop-49932680432-1 | anomaly | True | True | True | 0.9090 ± 0.0064 | -0.0150 ± 0.0028 | 42144 | 42076 | 38677 | False |  |
 | prop-49932680432-2 | anomaly | True | True | True | 0.9175 ± 0.0062 | -0.0065 ± 0.0019 | 15187 | 15119 | 1841 | False |  |

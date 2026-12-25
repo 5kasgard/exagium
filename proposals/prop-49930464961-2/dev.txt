@@ -1,11 +1,8 @@
+/home/runner/work/exagium/exagium/runner/candidates/prop-49930464961-2/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
 FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-49930464961-2/infer.c does not compile in the jail:
-/w/infer.c: In function 'fft64':
-/w/infer.c:51:29: error: 'M_PI' undeclared (first use in this function)
-   51 |         float ang = -2.0f * M_PI / len;
-      |                             ^~~~
-/w/infer.c:51:29: note: each undeclared identifier is reported only once for each function it appears in
 /w/infer.c: In function 'main':
 /w/infer.c:76:18: error: 'MAGIC' undeclared (first use in this function)
    76 |     if (hd[0] != MAGIC) { fprintf(stderr, "bad magic\n"); return 3; }
       |                  ^~~~~
+/w/infer.c:76:18: note: each undeclared identifier is reported only once for each function it appears in
 
