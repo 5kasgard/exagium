@@ -1,0 +1,11 @@
+FAILED: prop-51833747976-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 101, in <module>
+    main()
+  File "/w/train.py", line 63, in main
+    W1 = np.zeros((F, H), np.float32) if H == 0 else (rng.uniform(-1, 1, (F, H)) * math.sqrt(6.0 / F)).astype(np.float32)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "numpy/random/_generator.pyx", line 1102, in numpy.random._generator.Generator.uniform
+  File "numpy/random/_common.pyx", line 654, in numpy.random._common.cont
+TypeError: only integer scalar arrays can be converted to a scalar index
+
