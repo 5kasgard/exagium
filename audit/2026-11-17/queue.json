@@ -82319,7 +82319,7 @@
    "id": "K500",
    "title": "Outside-measurement wrapper: measure one child run from the parent",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82408,6 +82408,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T07:55:11Z",
+     "worker": "tier-claude-haiku-5-5-run51750750709",
+     "result": "tier: one retry, told why: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
