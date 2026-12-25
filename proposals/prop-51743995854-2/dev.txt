@@ -1,0 +1,15 @@
+FAILED: prop-51743995854-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    W = fit(Xt, yt, g, g, Cn)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 60, in fit
+    A = feats(Xf, C, gamma)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 54, in feats
+    D = (X ** 2).sum(1)[:, None] - 2.0 * (X @ C.T) + (C ** 2).sum(1)[None, :]
+                                              ^^^
+AttributeError: 'float' object has no attribute 'T'
+
