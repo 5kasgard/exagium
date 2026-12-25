@@ -1,0 +1,12 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51786361282-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:76:15: error: 'lm' undeclared (first use in this function); did you mean 'm'?
+   76 |         (void)lm;
+      |               ^~
+      |               m
+/w/infer.c:76:15: note: each undeclared identifier is reported only once for each function it appears in
+/w/infer.c:100:71: error: 'f7x' undeclared (first use in this function); did you mean 'fx'?
+  100 |             double lr = fabs(log(rv + EPS) - log(lv + EPS)); if (lr > f7x) f7x = lr;
+      |                                                                       ^~~
+      |                                                                       fx
+
