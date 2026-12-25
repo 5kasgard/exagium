@@ -80765,6 +80765,38 @@
      "to": "review"
     }
    ]
+  },
+  {
+   "id": "R207",
+   "title": "What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K487",
+   "generated_at": "2026-12-25T03:26:12Z",
+   "research": {
+    "question": "What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated rows into documentation text in an idempotent, side-effect-free way?",
+    "queries": [
+     "parse leaderboard text build board deduplicate designs",
+     "synchronize documentation rows from structured data README",
+     "idempotent text regeneration duplicate entries test fixture",
+     "failing then passing test documentation generator no existing regeneration"
+    ]
+   },
+   "touches": [
+    "research/cards/R207.md"
+   ],
+   "refs": [
+    "queue K487",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K487. Why: Published guidance on parsing, deduplication, and idempotent documentation sync will inform the implementation and red-green test for the leaderboard-to-README function.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
