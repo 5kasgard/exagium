@@ -1,0 +1,9 @@
+FAILED: prop-51852639364-1 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 120, in <module>
+    main()
+  File "/w/train.py", line 98, in main
+    inter = mi(Xtu[:, i] * 256 + Xtu[:, j], ytu, 65536) - col_mi[i] - col_mi[j]
+               ~~~~~~~~~~^~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
