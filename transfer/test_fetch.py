@@ -133,13 +133,25 @@ class CPInC(unittest.TestCase):
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.exe = os.path.join(cls.tmp.name, "infer_cp")
         src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "infer_cp.c")
-        subprocess.run(["gcc", "-O2", "-std=c11", "-ffp-contract=off", "-Wall", "-Wextra", "-Werror", "-o", cls.exe, src], check=True)
+        gcc = ["gcc", "-O2", "-std=c11", "-ffp-contract=off", "-Wall", "-Wextra", "-Werror"]
+        subprocess.run(gcc + ["-o", cls.exe, src], check=True)
+        cls.checked, san = cls.exe + "-checked", ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
+        hello = os.path.join(cls.tmp.name, "hello.c")
+        with open(hello, "w") as f:
+            f.write("int main(void) { return 0; }\n")
+        try:                                                        # a compiler without the sanitizers still runs the plain checks
+            subprocess.run(["gcc", *san, "-o", hello + ".out", hello], check=True, capture_output=True)
+            subprocess.run([hello + ".out"], check=True, capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            san = []
+        subprocess.run(gcc + san + ["-o", cls.checked, src], check=True)
 
-    def run_c(self, blob, X):
+    def run_c(self, blob, X, exe=None):
         w, x = os.path.join(self.tmp.name, "w.bin"), os.path.join(self.tmp.name, "x.bin")
         with open(w, "wb") as f, open(x, "wb") as g:
             f.write(blob); g.write(X.tobytes())
-        r = subprocess.run([self.exe, w, x, str(len(X))], capture_output=True, timeout=60)
+        r = subprocess.run([exe or self.exe, w, x, str(len(X))], capture_output=True, timeout=60,
+                           env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))   # the program ends without freeing
         return r.returncode, list(r.stdout)
 
     def test_same_answers_as_numpy(self):
@@ -165,12 +177,18 @@ class CPInC(unittest.TestCase):
         import numpy as np
         X = np.zeros((2, 3), dtype=np.uint8)
         bits = [(0, 0, 1), (1, 1, 2)]                               # atoms 0 and 1; classes are atoms 2 and 3
-        ok = families.cp_bytes(dict(bits=bits, rules=[[[0, 1], 3]], C=2, default=0), 3)
-        self.assertEqual(self.run_c(ok, X), (0, [0, 0]))
+        run = lambda blob: self.run_c(blob, X, self.checked)       # a read outside the file ends with another code than 3
+        model = lambda rules, bits=bits: families.cp_bytes(dict(bits=bits, rules=rules, C=2, default=0), 3)
+        ok = model([[[0, 1], 3]])
+        self.assertEqual(run(ok), (0, [0, 0]))
         for body, head in ([], 2), ([0, 1, 1], 2), ([0], 4), ([2], 3):   # empty, three atoms, a derived head, a class atom in the body
-            self.assertEqual(self.run_c(families.cp_bytes(dict(bits=bits, rules=[[body, head]], C=2, default=0), 3), X), (3, []))
-        self.assertEqual(self.run_c(ok[:-4], X), (3, []))
-        self.assertEqual(self.run_c(ok + struct.pack("<i", 0), X), (3, []))
+            self.assertEqual(run(model([[body, head]])), (3, []))
+        self.assertEqual(run(model([[[1], 1]], bits[:1])), (3, []))   # a class atom whose words would read as a valid bit
+        self.assertEqual(run(ok[:-4]), (3, []))
+        self.assertEqual(run(model([[[0, 1], 2]])[:-4]), (3, []))     # a rule for class 0 is read at once, its last atom is missing
+        self.assertEqual(run(ok + struct.pack("<i", 0)), (3, []))
+        self.assertEqual(run(ok[:16] + struct.pack("<i", 2) + ok[20:]), (3, []))   # says two rules and holds one
+        self.assertEqual(self.run_c(ok, X)[0], 0)
 
     def test_the_harness_trains_each_size(self):
         """families.py TASK cp32|cp512 SEED OUT: the size is the cap, and the C program gives the predictions it saved."""
@@ -210,7 +228,7 @@ class DecideCP(unittest.TestCase):
 
     def verdict(self, text, adult, problems=()):
         import decide_cp
-        ir = dict(linear=1000, mlp16=5000, cp512=900)
+        ir = dict(linear=1000, mlp16=5000)
         rows = [self.result(t, dict(linear=600, mlp16=500, cp512=n), dict(ir, cp512=i))
                 for t, (n, i) in (("optdigits", (300, 100)), ("text", text), ("adult", adult))]
         return decide_cp.verdict({r["task"]: decide_cp.compare(r) for r in rows}, list(problems))
@@ -231,10 +249,23 @@ class DecideCP(unittest.TestCase):
         self.assertFalse(got(590)["matched"])                       # 10 items: SE 0.0031
         self.assertEqual((got(597)["against"], got(597, 601)["against"]), ("linear", "mlp16"))
 
-    def test_a_missing_task_is_no_verdict(self):
+    def test_beating_a_dear_baseline_is_no_lead_where_a_cheap_one_is_as_accurate(self):
         import decide_cp
-        r = self.result("text", dict(linear=600, mlp16=500, cp512=600), dict(linear=1000, mlp16=5000, cp512=100))
-        self.assertEqual(decide_cp.verdict({"text": decide_cp.compare(r)}, []), "invalid")
+        ir = dict(linear=100, mlp16=600, cp512=300)
+        got = lambda linear: decide_cp.compare(self.result("text", dict(linear=linear, mlp16=600, cp512=599), ir))["cp512"]
+        self.assertEqual((got(599)["against"], got(599)["cost_against"], got(599)["leads"]), ("mlp16", "linear", False))   # separate review
+        self.assertEqual((got(500)["cost_against"], got(500)["leads"]), ("mlp16", True))   # linear is far behind: its cost does not count
+
+    def test_a_missing_task_or_family_is_no_verdict(self):
+        import decide_cp
+        ir = dict(linear=1000, mlp16=5000, cp512=100)
+        full = {t: decide_cp.compare(self.result(t, dict(linear=600, mlp16=500, cp512=600), ir)) for t in ("optdigits", "text", "adult")}
+        self.assertEqual(decide_cp.verdict(full, []), "supported")
+        for t in full:
+            self.assertEqual(decide_cp.verdict({k: v for k, v in full.items() if k != t}, []), "invalid", t)
+        for f in ("linear", "mlp16", "cp512"):
+            part = decide_cp.compare(self.result("text", {k: 600 for k in ("linear", "mlp16", "cp512") if k != f}, ir))
+            self.assertEqual(decide_cp.verdict(dict(full, text=part), []), "invalid", f)
 
 
 if __name__ == "__main__":

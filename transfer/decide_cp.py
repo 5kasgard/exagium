@@ -2,9 +2,10 @@
 
 python3 transfer/decide_cp.py RESULT_JSON... [--out DECISION_JSON]      the meter outputs of optdigits, text and adult
 
-On a task a size of the family leads when its accuracy is not below that baseline's by more than 2 SE (decide.py's SE) and its
-instructions per item x 1.10 are below that baseline's (decide.py's tolerance). cp512 decides, the other sizes are reported:
-  supported on text and on adult; weakened on neither; mixed on one of them. A listed problem or a missing task: invalid.
+On a task a size of the family leads when its accuracy is not below the better baseline's by more than 2 SE (decide.py's SE) and its
+instructions per item x 1.10 (decide.py's tolerance) are below those of every baseline that is itself within 2 SE of the better one.
+cp512 decides, the other sizes are reported: supported if it leads on text and on adult, weakened if on neither, mixed if on one.
+A problem listed by the meter, a missing task or a missing family: invalid.
 Exit codes: 0 done, 1 invalid.
 """
 import argparse, json, os, sys
@@ -15,20 +16,28 @@ import decide  # noqa: E402
 BASE, SIZES, DECIDES, NON_DIGIT = ("linear", "mlp16"), ("cp512", "cp128", "cp32"), "cp512", ("text", "adult")
 
 
+def gap(s, f, g):
+    """(accuracy of f minus that of g, its standard error)"""
+    (a, _), v = next(iter(decide.orders({f: s[f], g: s[g]}).items()))
+    return (v["acc_diff"] if a == f else -v["acc_diff"]), v["acc_se"]
+
+
 def compare(res):
-    """per size: accuracy and instructions against the better baseline of this task"""
+    """per size: accuracy against the better baseline of this task, instructions against the cheapest baseline that matches it"""
     s = decide.task_summary(res)
-    base = max(BASE, key=lambda f: s[f]["acc"])
+    if any(f not in s for f in BASE):
+        return {}
+    best = max(BASE, key=lambda f: s[f]["acc"])
+    level = [f for f in BASE if f == best or gap(s, f, best)[0] >= -2 * gap(s, f, best)[1]]
+    cheap = min(level, key=lambda f: s[f]["ir"])
     out = {}
     for f in SIZES:
         if f not in s:
             continue
-        o = decide.orders({base: s[base], f: s[f]})
-        (a, _), v = next(iter(o.items()))
-        diff = v["acc_diff"] if a == f else -v["acc_diff"]
-        matched, cheaper = diff >= -2 * v["acc_se"], s[f]["ir"] * 1.10 < s[base]["ir"]
-        out[f] = dict(against=base, accuracy=s[f]["acc"], baseline=s[base]["acc"], diff=diff, se=v["acc_se"], matched=bool(matched),
-                      ir=s[f]["ir"], baseline_ir=s[base]["ir"], leads=bool(matched and cheaper))
+        diff, se = gap(s, f, best)
+        matched, cheaper = diff >= -2 * se, s[f]["ir"] * 1.10 < s[cheap]["ir"]
+        out[f] = dict(against=best, accuracy=s[f]["acc"], baseline=s[best]["acc"], diff=diff, se=se, matched=bool(matched),
+                      ir=s[f]["ir"], cost_against=cheap, baseline_ir=s[cheap]["ir"], leads=bool(matched and cheaper))
     return out
 
 
@@ -53,7 +62,7 @@ def main():
     for t in sorted(tables):
         for f, x in tables[t].items():
             print(f"{t:9s} {f:5s} acc {x['accuracy']:.4f} against {x['against']} {x['baseline']:.4f}: {100 * x['diff']:+.2f} points (SE {100 * x['se']:.2f}), "
-                  f"{'matched' if x['matched'] else 'not matched'}; Ir/item {x['ir']:.0f} against {x['baseline_ir']:.0f}: {'LEADS' if x['leads'] else 'no lead'}")
+                  f"{'matched' if x['matched'] else 'not matched'}; Ir/item {x['ir']:.0f} against {x['cost_against']} {x['baseline_ir']:.0f}: {'LEADS' if x['leads'] else 'no lead'}")
     print(f"VERDICT for Q54, rule family ({DECIDES}): {v}" + "".join(f"\n  problem: {p}" for p in problems))
     sys.exit(1 if v == "invalid" else 0)
 

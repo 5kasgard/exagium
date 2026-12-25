@@ -91,8 +91,8 @@ class TrainCP(unittest.TestCase):
     - Each step adds the rule that raises the accuracy of cp_predict on (X, y) the most (ties broken the same way for the
       same seed); when none raises it, training ends. So a table whose bits say nothing about the class gives no rule, the
       last rule for a class is never idle, and training does not stop while a rule under the cap would still raise accuracy.
-      Rules are listed in the order they were added. A body has one or two bits: three were tried on 2026-12-24, on training rows only,
-      and brought no task within reach of linear or mlp16 that two do not reach (PLAN.md, step 2).
+      Rules are listed in the order they were added. A body has one or two bits. Three were tried on 2026-12-24 on training rows of
+      optdigits and adult and brought neither within 2 points of linear or mlp16; on text two already pass both (PLAN.md, step 2).
       A rule whose head is a derived atom never raises accuracy on its own, so one rule at a time only adds class rules.
     - CP_H, a constant of the module read when train_cp runs, is the most rules a model may have.
     """
@@ -170,11 +170,14 @@ class TrainCP(unittest.TestCase):
 
     def test_every_step_adds_the_best_rule(self):
         """The contract itself: every rule with one or two bits is tried through cp_predict, at every step and at the end.
-        The second table needs two bits together; a learner with one-bit rules only (PR #748) passes every other case."""
+        The second table needs two bits together; a learner with one-bit rules only (PR #748) passes every other case. The third
+        needs a rule for the default class, over rows of two other rules and rows that the default already has right."""
         card, X, y = self.noisy()
         pairs = np.where((X[:, 0] >= 6) & (X[:, 3] == 2), 1, np.where((X[:, 0] < 6) & (X[:, 3] == 1), 2, 0))
-        for y, two in ((y, False), (np.where(np.arange(300) % 10 == 3, y, pairs), True)):   # a tenth of the pairs table is noise
-            m, _ = self.fit(card, X, y)
+        back = table([((0, 0), 0, 60), ((0, 1), 0, 40), ((1, 0), 1, 50), ((1, 1), 0, 20), ((2, 0), 1, 50), ((2, 1), 0, 20)],
+                     ["categorical", "ordinal"])
+        for card, X, y, two in ((card, X, y, False), (card, X, np.where(np.arange(300) % 10 == 3, y, pairs), True), (*back, False)):
+            m, _ = self.fit(card, X, y)                             # a tenth of the pairs table is noise
             nb = len(m["bits"])
             right = lambda rules: int((np.asarray(F.cp_predict(dict(m, rules=rules), X)) == y).sum())
             every = [[[a] if a == b else [a, b], nb + c] for c in range(m["C"]) for a in range(nb) for b in range(a, nb)]

@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
         if (p != end) bad("bytes left over");
     }
     const uint8_t *x = N ? slurp(argv[2], &nx) : NULL;
-    if (N < 0 || (N && nx < N * d)) { fprintf(stderr, "bad N\n"); return 2; }
+    if (N < 0 || (N && N > nx / d)) { fprintf(stderr, "bad N\n"); return 2; }
     uint8_t *out = malloc(N ? N : 1);
     const rule *stop = R + m;
     for (long i = 0; i < N; i++) {

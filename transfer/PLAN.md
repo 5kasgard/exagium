@@ -107,8 +107,9 @@ only on digits or vanishes once accuracy is matched. Logic gates (step 1) and lo
 
 ## The rule (`decide_cp.py`), fixed now
 On a task the family leads if its accuracy is not below the better of linear and mlp16 by more than 2 SE (step 1's SE), and its
-instructions per item x 1.10 are below that baseline's. **cp512 decides**; the other two sizes are reported. Supported: it leads on text
-and on adult. Weakened: on neither. Mixed: on one. Any problem in the meter, or a task that is missing: invalid.
+instructions per item x 1.10 are below those of every baseline that is itself within 2 SE of the better one: beating a dear baseline
+is no lead where a cheap one is as accurate. **cp512 decides**; the other two sizes are reported. Supported: it leads on text and on
+adult. Weakened: on neither. Mixed: on one. Any problem in the meter, or a missing task or family: invalid.
 
 ## Why 512 rules, and one or two bits
 Measured on the training rows only: 80% to learn from, 20% held out, the eval splits not opened. The question and what would follow from
@@ -120,7 +121,8 @@ each answer were written down first (01:52Z). Accuracy on the held-out rows:
 | text | 0.354 | 0.350 | 0.309 | 0.356 | 0.369 | not run |
 | adult | 0.855 | 0.863 | 0.834 | 0.833 | 0.832 (stops at 155) | 0.836 |
 
-With 32 rules, as first planned, text would have read "not matched". Three bits bring no task within 2 points that two bits do not.
+With 32 rules, as first planned, text would have read "not matched". Three bits were tried on optdigits and adult and bring neither
+within 2 points; on text two bits already pass both baselines, so the question was settled there and three bits were not run.
 
 ## Forecast
 Leads on text 0.90, on adult 0.03. Supported 0.03, mixed 0.87, weakened 0.10.
@@ -128,5 +130,5 @@ Leads on text 0.90, on adult 0.03. Supported 0.03, mixed 0.87, weakened 0.10.
 ## Limits, stated in advance
 - 512 was chosen after 32 fell short on text's training rows. The eval split is the test, and it is used once for this family.
 - Digits cannot support Q54, and here they will not: a list of rules with a fixed order of classes cannot add up weak evidence.
-- Instructions count the answer only. Training time is in the logs (text, 512 rules: about 5 minutes on 2 cores); reading bits is included.
+- Instructions count the answer only. Training time is in the logs (text, 512 rules: about 12 minutes a seed on one core); reading bits is included.
 - One encoding, one learner. A weaker result on adult is a result about this learner as well as about the family.
