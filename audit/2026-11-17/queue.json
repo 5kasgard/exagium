@@ -78884,6 +78884,76 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K477",
+   "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2026-12-25T00:32:24Z",
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": [
+     "experiments/register_queue_join.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/register_queue_join.py with a module-level PLAN string (the Q103 Scope A and Scope B measures, the 'holds' counts exactly as in the item's NEXT STEP, and the pass rule in words), a run() and a rule(result). run() takes the pilot commit aeb7af1049e80e0502136eda77f78de36c7c1782 and reads audit/findings/register.jsonl and audit/2026-11-17/queue.json with git (via graph_truth.load, catching CalledProcessError). It checks `git rev-parse <commit>:<path>` against the blob prefixes 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue); if either file cannot be read or differs, run() returns {\"missing\": true}. Otherwise it returns {\"missing\": false, \"register\": rows, \"queue\": items} as JSON-able data. The Scope A/B counting is not written yet. rule(result) returns {\"verdict\": \"invalid\", \"why\": \"counts not yet computed\"} for now, and no 'experiment' key is set. Test in experiments/test_experiments.py: the file loads, PLAN, run and rule exist, and run() returns missing true when the blob prefix is faked to a wrong value. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K478",
+   "title": "Keep calls == 0 as 0.0 in design_variance row(), with a test that calls row()",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G9",
+   "generated_at": "2026-12-25T00:32:24Z",
+   "code": {
+    "files": [
+     "router/analysis/design_variance.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/analysis/design_variance.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/analysis/design_variance.py row(d, bench), change the calls lookup so a 0 is not skipped by `or`: read d.get('calls'), then d.get('llm_calls'), then d.get('actions'), taking the first one that is not None (not the first truthy one). Then set \"calls\" to float(calls) if calls is not None else None. Do not change the tokens handling or the module-level loop. In the DesignVariance class of router/test_router.py, add test_zero_calls_is_kept: build the input dict with the same keys and value shapes that the existing DesignVariance tests in that class already use (copy their fixture; the earlier failure came from passing a wrong shape, an int where a dict was expected), with calls set to 0 and llm_calls absent or None, and assert row(d, 'b')['calls'] == 0.0. Also assert that a dict with no calls key at all still gives None. The zero-calls assertion must fail on the current code and pass after the change.",
+   "refs": [
+    "queue G9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
