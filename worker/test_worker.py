@@ -4015,6 +4015,21 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
 
 
+class CostPerAccepted(unittest.TestCase):
+    """K490: pure cost per accepted item per pool (digest.cost_per_accepted)."""
+
+    def test_two_pools_one_with_no_accepted(self):
+        rows = [
+            {"pool": "a", "usd": 1.0, "accepted": True},
+            {"pool": "a", "usd": 0.5, "accepted": False},
+            {"pool": "b", "usd": 2.0, "accepted": False},
+        ]
+        self.assertEqual(digest.cost_per_accepted(rows), {
+            "a": {"usd": 1.5, "accepted": 1, "per_accepted": 1.5},
+            "b": {"usd": 2.0, "accepted": 0, "per_accepted": None},
+        })
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

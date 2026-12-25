@@ -265,6 +265,22 @@ def loop_metrics(q, since, ledgers):
             f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
+def cost_per_accepted(rows):
+    """K490: per pool, the total usd, the count of accepted rows, and usd per accepted item (None when none was accepted).
+    Takes plain rows {'pool', 'usd', 'accepted'}; reads no file and makes no call. Sorted by pool name."""
+    acc = {}
+    for r in rows:
+        p = acc.setdefault(r["pool"], {"usd": 0.0, "accepted": 0})
+        p["usd"] += float(r["usd"])
+        p["accepted"] += 1 if r["accepted"] else 0
+    out = {}
+    for pool in sorted(acc):
+        a = acc[pool]
+        a["per_accepted"] = a["usd"] / a["accepted"] if a["accepted"] else None
+        out[pool] = a
+    return out
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
