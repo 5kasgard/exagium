@@ -776,6 +776,37 @@ class SlotsPaidReservation(unittest.TestCase):
         eng.anthropic_call.assert_called_once_with("claude-haiku-5-5", "p", max_tokens=12000)
 
 
+class SlotsNimArgs(unittest.TestCase):
+    """2026-12-26: the coder asked NIM GLM-5.3 Flash plainly at full effort and got a usable reply on 2 of 18 calls (504 at
+    302 s, or all 16,000 tokens spent reasoning); the proposer asks it streamed at low effort and got 219 of 232."""
+
+    def test_glm_on_nim_is_streamed_at_low_effort(self):
+        import slots
+        eng = mock.Mock()
+        slots.call(eng, "nvidia", "z-ai/glm-5.3-flash", "p")
+        eng.compat_call.assert_called_once_with("nvidia", "z-ai/glm-5.3-flash", "p", max_tokens=16000, stream=True, effort="low")
+
+    def test_other_nim_models_keep_the_plain_call(self):
+        import slots
+        eng = mock.Mock()
+        slots.call(eng, "nvidia", "nvidia/nemotron-3-ultra-550b-a55b", "p")
+        eng.compat_call.assert_called_once_with("nvidia", "nvidia/nemotron-3-ultra-550b-a55b", "p", max_tokens=16000)
+
+    def test_the_settings_reach_the_request(self):
+        """Through the real compat_call: the body asks for a stream and NIM's reasoning_effort field."""
+        import slots
+        sent = {}
+
+        def fake(req):
+            sent["body"] = json.loads(req.data)
+            return 200, {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}, {}
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k"}), mock.patch.object(engines, "_stream_h", fake):
+            r = slots.call(engines, "nvidia", "z-ai/glm-5.3-flash", "p")
+        self.assertTrue(r["ok"])
+        self.assertTrue(sent["body"]["stream"])
+        self.assertEqual(sent["body"]["reasoning_effort"], "low")
+
+
 class SlotsCircuitBreaker(unittest.TestCase):
     """Outcomes copied from worker run 49759999124's router_outcomes.json (2026-12-16): both paid OpenRouter fillers
     had only API failures (403, credit spent) yet were tried before Haiku."""

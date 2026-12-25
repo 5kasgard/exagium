@@ -61,9 +61,19 @@ SLOTS = {
 # per-slot estimate here (Gemini review F012: a reader-only table here looked like coverage it was not)
 
 
+# Settings per free NIM model, as the proposer already asks GLM-5.3 Flash (runner/proposals/propose.py SECOND_ARGS):
+# streamed, so NVIDIA's endpoint does not cut a silent request (engines._stream_h), and at low reasoning effort, since at full
+# effort it uses up its tokens before answering code jobs. Measured 2026-12-25 on worker-runs ledger/calls.jsonl: as coder,
+# asked plainly at full effort, GLM gave a usable reply on 2 of 18 calls after #813 (17:40Z to 21:30Z): 10 ended 504 at
+# 302 s, 5 of the 8 answered used all 16,000 tokens; asked by the proposer streamed at low effort it answered 219 of 232
+# calls that day, up to 334 s long. Nemotron 3 Ultra keeps the plain call (404 since 12-23).
+NIM_ARGS = {"z-ai/glm-5.3-flash": {"stream": True, "effort": "low"}}
+
+
 def call(engines, pool, model, prompt):
     """One call to a filler, whatever its pool; paid OpenRouter calls are allowed for this call only and recorded as
-    their own pool. Reasoning models on NIM get 16,000 tokens (4,000 left Nemotron no answer, release test R1)."""
+    their own pool. Reasoning models on NIM get 16,000 tokens (4,000 left Nemotron no answer, release test R1), and the
+    settings in NIM_ARGS."""
     if pool == "openrouter_paid":   # permission passed per call, not through os.environ (Gemini review F011)
         # low reasoning effort and room to answer: on code jobs both paid models spent all 8,000 tokens reasoning (2026-11-20)
         return dict(engines.call("openrouter", model, prompt, max_tokens=12000, allow_paid=True, reasoning={"effort": "low"}),
@@ -72,7 +82,7 @@ def call(engines, pool, model, prompt):
         return engines.anthropic_call(model, prompt, max_tokens=12000)
     if pool in ("cloudflare", "openrouter"):
         return engines.call(pool, model, prompt, max_tokens=8000 if pool == "openrouter" else 6000)
-    return engines.compat_call(pool, model, prompt, max_tokens=16000)
+    return engines.compat_call(pool, model, prompt, max_tokens=16000, **(NIM_ARGS.get(model, {}) if pool == "nvidia" else {}))
 
 
 def _json_safe_outcomes(outcomes):
