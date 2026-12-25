@@ -80197,7 +80197,7 @@
    "id": "K482",
    "title": "Add the propose and worker keyed jobs to the call-site list",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80232,7 +80232,17 @@
     "code_change": 0.992
    },
    "work_types_key": "df861d184ba4333d",
-   "work_types_at": "2026-12-25T02:11:13Z"
+   "work_types_at": "2026-12-25T02:11:13Z",
+   "runs": [
+    {
+     "at": "2026-12-25T02:49:39Z",
+     "worker": "generator-run51711949701",
+     "result": "decision model p=0.950; controls 0.995/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K483",
