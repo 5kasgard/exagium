@@ -78228,7 +78228,7 @@
    "id": "R201",
    "title": "In published broker-based job queue designs, what is the worst-case number of extra hops per run introduced for keyed jobs, and is it bounded by three or fewer?",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K469",
    "generated_at": "2026-12-24T18:17:31Z",
@@ -78370,6 +78370,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T00:30:34Z",
+     "worker": "tier-claude-haiku-5-5-run51694224269",
+     "result": "tier: not answered, and not a null result: no source was read, also after a narrower question; last: relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests",
+     "outcome": "park",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
