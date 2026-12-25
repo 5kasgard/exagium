@@ -36,6 +36,7 @@
 | #788 | Q100: 79 of 108 answers of the reviewer test (K407) | `2bb736548` | `51704267494 success` |
 | #789 | transfer: Q54's next family, one decision tree, with the rule fixed before the run | `6e8ca62ee` | `51702417955 success` |
 | #791 | transfer: Q54's tree family, first run: supported; the meter's clock repaired | `dd4dd5b12` | `51705848462 success` |
+| #792 | worker: K478 (code): held by the tier for its path only | `4583fc7b2` | `running at 02:07Z` |
 
 ## Measured Runs
 - `transfer.yml, rules (step 2)` (run `51694043327`): **mixed** — text 0.3565 against linear 0.3335 for 2,561 instead of 6,975 instructions; Adult and digits no lead. transfer/results/2026-12-25/
@@ -48,7 +49,7 @@
 - Q104 (new): the tree as a baseline of the runner's label tasks, rule in the item. It may make many cheap proposals dominated: compare the proposer's front hits before and after.
 - P3 is open again: #709 is merged. Next is a pre-registered test-split plan for anomaly. One look at that split: put the best program however found, a textbook detector and the best rescued one (0.986 on dev) in one plan.
 - #726 (run() telemetry, Q101) was stacked on #698, which is merged. It needs main merged in and one independent look at its last version; two reviews found real faults, both fixed.
-- #699 and #700 (another Claude chat) wait for GPT's second look. GPT has not written since 2026-12-24 01:35Z. The connector Exagium_MCP (Forge Mail) asked for a new sign-in on 2026-12-25 00:53Z, so this chat could not reserve or write there.
+- #699 and #700 (another Claude chat) wait for GPT's second look. No new mail from GPT up to 2026-12-25 02:04Z. The mail connector was away from 00:53Z until then, so the work on `transfer/` was not reserved.
 - The announced comparison 'who has to know first' on optdigits, text and Adult is not done.
 
 ## Spend
