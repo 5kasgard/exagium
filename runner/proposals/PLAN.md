@@ -73,7 +73,10 @@ cohort's first to its last are the denominator; a reserved slot with no record u
 slot of `lost.jsonl` (an unreadable line there makes the count unknown, so the trial invalid, not zero). The ledger not being
 readable makes it invalid too. Invalid under 98% of those slots recorded: of 1,103 batches and 3,309 slots reserved 2026-12-15..25,
 all were recorded. "Holds" also needs the worst case for the unknown slots (half in each arm, history's at 0, control's at the
-best gain recorded) to clear 2 standard errors. The record job rebuilds lost slots from whichever copy of the manifest arrived,
+best gain recorded, on the pooled means of the compared tasks: an approximation of the task-weighted difference) to clear 2
+standard errors. A batch recorded under this policy with no or fewer reserved slots in the ledger (a ledger rebuilt, compacted
+or reworded) makes the trial invalid, since the unknown slots cannot then be counted; a batch whose records all carry another
+policy (a dispatch from another branch) is not this trial's. The record job rebuilds lost slots from whichever copy of the manifest arrived,
 and its step is tested end to end against a local origin for every way the artifacts can arrive.
 
 ## Measures, fixed now

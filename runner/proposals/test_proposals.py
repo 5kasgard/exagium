@@ -1090,10 +1090,10 @@ class RecordJob(unittest.TestCase):
             env = dict(os.environ, HOME=tmp, GIT_CONFIG_GLOBAL=os.path.join(tmp, "gitconfig"), PATH=bin_ + os.pathsep + os.environ["PATH"],
                        RUNNER_TEMP=os.path.join(tmp, "rt"), RUN="propose-77", SRC="77", RESCORE="", DRY="", N="3", START="0",
                        PROPOSE_RESULT="success" if "partial" not in have and len(have) == 2 else "failure", GITHUB_STEP_SUMMARY=os.path.join(tmp, "summary"))
-            r = subprocess.run(["bash", "-e", "-c", self.step()], cwd=work, env=env, capture_output=True, text=True, timeout=300)
-            ok = 0 if env["PROPOSE_RESULT"] == "success" else 1   # a failed propose job ends the step red after recording, without chaining
-            self.assertEqual(r.returncode, ok, r.stdout[-1500:] + r.stderr[-1500:])
-            if ok:
+            r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", self.step()], cwd=work, env=env, capture_output=True, text=True, timeout=300)
+            rc = 0 if env["PROPOSE_RESULT"] == "success" else 1   # a failed propose job ends the step red after recording, without chaining
+            self.assertEqual(r.returncode, rc, r.stdout[-1500:] + r.stderr[-1500:])
+            if rc:
                 self.assertIn("propose step failed: not chaining", r.stdout)
             show = lambda path: subprocess.run(["git", "--git-dir", origin, "show", f"proposals:proposals/{path}"], capture_output=True, text=True)
             got = {}

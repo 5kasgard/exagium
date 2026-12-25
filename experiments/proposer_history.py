@@ -81,12 +81,13 @@ def gain(r):
     return r["over_floor"] / (BEST[r["task"]] - (r["mean"] - r["over_floor"]))
 
 
-def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None):
+def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None, other_in=()):
     read = rs is None   # from the branch: its lost.jsonl and the ledger's reservations too
     try:
         rs = records(ref) if read else rs
         res = reservations(ledger) if read else reserved_in
         lb = lost(ref) if read else list(lost_in)
+        other = recorded_runs(ref) if read else set(other_in)   # every batch on the branch; those with a slot of POLICY are removed below
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch or ledger not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
@@ -119,13 +120,22 @@ def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-r
         a["crashed"] += bool(r.get("extracted")) and not r.get("valid") and r.get("mean") is None
         a["new_best"] += bool(r.get("valid")) and r.get("task") in BEST and r["mean"] > BEST[r["task"]]
         a["repaired"] += bool(r.get("fixes"))
-    return {"tasks": out, "cost": cost, "lost_batches": lb, "coverage": coverage(rs, out, res, lb)}
+    return {"tasks": out, "cost": cost, "lost_batches": lb, "coverage": coverage(rs, out, res, lb, other)}
 
 
-def coverage(rs, out, res, lb):
-    """{recorded, unknown, reserved} slots over the batches from the cohort's first to its last. With the ledger (res: run ->
-    slots reserved), a reserved slot with no record of this policy is unknown, whatever the proposals branch says about it;
-    without it (a synthetic test), the slots of lost.jsonl are the unknown ones."""
+def recorded_runs(ref="origin/proposals"):
+    """Run ids of every batch with a folder on the branch (prop-<run>-<k>)."""
+    names = git("ls-tree", "--name-only", ref, "proposals/").decode().split()
+    return {m.group(1) for m in (re.match(r"proposals/prop-(\d+)-\d+$", n) for n in names) if m}
+
+
+def coverage(rs, out, res, lb, other=()):
+    """{recorded, unknown, reserved, disagree} slots over the batches from the cohort's first to its last. With the ledger
+    (res: run -> slots reserved), a reserved slot with no record of this policy is unknown, whatever the proposals branch says
+    about it; a batch recorded under another policy (other: run ids, a dispatch from another branch) is not this trial's. A
+    batch of this policy the ledger has no reservation for, or more recorded slots than reserved, is a disagreement: the
+    denominator is then not known (a ledger rebuilt, compacted or reworded). Without the ledger (a synthetic test), the slots
+    of lost.jsonl are the unknown ones."""
     runs = [int(b) for x in out.values() for a in x.values() for b in a["runs"] if str(b).isdigit()]
     if res is None or not runs:
         n = sum(len(a["gains"]) for x in out.values() for a in x.values())
@@ -136,9 +146,11 @@ def coverage(rs, out, res, lb):
         b = batch(r)
         if (r.get("assignment") or {}).get("policy") == POLICY and str(b).isdigit() and lo <= int(b) <= hi:
             got[int(b)] = got.get(int(b), 0) + 1
-    want = {int(k): v for k, v in res.items() if lo <= int(k) <= hi}
+    skip = {int(x) for x in other if str(x).isdigit()} - set(got)
+    want = {int(k): v for k, v in res.items() if lo <= int(k) <= hi and int(k) not in skip}
     unknown = sum(max(0, v - got.get(k, 0)) for k, v in want.items())
-    return {"recorded": sum(got.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values())}
+    disagree = sorted(k for k, v in got.items() if v > want.get(k, 0))
+    return {"recorded": sum(got.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values()), "disagree": disagree}
 
 
 def reservations(ref="origin/worker-runs"):
@@ -201,6 +213,9 @@ def rule(r):
     known = cv["recorded"] / max(cv["recorded"] + cv["unknown"], 1)
     slots = (f"{cv['recorded']} slots recorded, {cv['unknown']} unknown"
              + (f" of {cv['reserved']} reserved" if cv.get("reserved") is not None else ""))
+    if cv.get("disagree"):
+        return {"verdict": "invalid", "why": f"the ledger and the proposals branch disagree: {len(cv['disagree'])} batches recorded under "
+                f"this policy have no or fewer reserved slots (e.g. {cv['disagree'][0]}), so the unknown slots cannot be counted"}
     if known < COMPLETE:
         return {"verdict": "invalid", "why": f"too many slots without a record: {slots} ({known:.1%}; needs {COMPLETE:.0%})"}
     d, var, dc, psi = 0.0, 0.0, 0.0, {}
