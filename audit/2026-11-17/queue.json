@@ -79094,7 +79094,7 @@
    "id": "K477",
    "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79142,11 +79142,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/790",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51698668819",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51698668819",
+     "at": "2026-12-25T01:18:12Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51698668819",
-   "claimed_at": "2026-12-25T01:04:38Z",
-   "lease_until": "2026-12-25T03:04:38Z"
+   ]
   },
   {
    "id": "K478",
