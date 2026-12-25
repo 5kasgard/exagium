@@ -1,0 +1,9 @@
+FAILED: prop-51783886423-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 84, in <module>
+    main()
+  File "/w/train.py", line 58, in main
+    sc = Z[split:] @ A
+         ~~~~~~~~~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 129 is different from 128)
+
