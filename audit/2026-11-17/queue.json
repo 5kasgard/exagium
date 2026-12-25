@@ -82062,7 +82062,7 @@
    "id": "R208",
    "title": "How does capping a single decision tree at 2,048 leaves affect its accuracy–inference-cost Pareto position relative to majority and other model families across ",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "Q104",
    "generated_at": "2026-12-25T05:19:28Z",
@@ -82097,6 +82097,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T05:30:16Z",
+     "worker": "drain-script-run51731668192",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.485; controls 0.982/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -82163,7 +82171,7 @@
    "id": "K499",
    "title": "Count keyed-job hops per distinct job boundary, not per file",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82199,6 +82207,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T05:30:16Z",
+     "worker": "drain-script-run51731668192",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.361; controls 0.998/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
