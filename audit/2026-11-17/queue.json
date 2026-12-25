@@ -81680,7 +81680,7 @@
    "id": "K498",
    "title": "Q93: verdict rule over the table rows (holds/fails on the rows already written)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81710,7 +81710,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T04:07:52Z",
+     "worker": "generator-run51721278341",
+     "result": "decision model p=0.961; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
