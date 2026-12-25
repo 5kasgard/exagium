@@ -83992,7 +83992,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84095,6 +84095,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/814",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51828756321",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51828756321",
+     "at": "2026-12-25T18:36:26Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -84102,10 +84120,7 @@
     "analysis": 0.425
    },
    "work_types_key": "aef79cfb81b71dd2",
-   "work_types_at": "2026-12-25T15:41:25Z",
-   "claimed_by": "worker-51828756321",
-   "claimed_at": "2026-12-25T18:25:01Z",
-   "lease_until": "2026-12-25T20:25:01Z"
+   "work_types_at": "2026-12-25T15:41:25Z"
   }
  ],
  "batches": [
