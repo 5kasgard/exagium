@@ -70,7 +70,7 @@ jobs:
           if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE"; exit 1; fi
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
           git fetch -q origin worker-runs && git worktree add -q --detach "$RUNNER_TEMP/r" FETCH_HEAD
-          rc=0; python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$RUN" "nvidia:$N_IN,openrouter:$N_IN" || rc=$?   # the second model's calls too; record releases what was not used
+          rc=0; python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$RUN" "nvidia:$N_IN,openrouter:$N_IN" || rc=$?   # the third model's calls too; record releases what was not used
           if [ "$rc" != 0 ]; then
             echo "no budget for $N_IN calls today (ledger exit $rc): handing over to keeper.yml for 00:05 UTC"
             GH_TOKEN="${{ github.token }}" gh workflow run keeper.yml -R "${{ github.repository }}" --ref main \
