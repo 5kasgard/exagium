@@ -81020,7 +81020,7 @@
    "id": "K493",
    "title": "Run experiment parked_no_run (Q86)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81042,7 +81042,17 @@
    "blocked_by": [
     "K492"
    ],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-25T03:27:23Z",
+     "worker": "generator-run51715955224",
+     "result": "decision model p=0.966; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K494",
