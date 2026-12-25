@@ -70535,7 +70535,7 @@
    "id": "K411",
    "title": "Run experiment tier_recheck_rule (K408)",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -70606,6 +70606,14 @@
      "outcome": "invalid",
      "from": "scheduled",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T05:18:45Z",
+     "worker": "drain-script-run51730621957",
+     "result": "run again: experiments/tier_recheck_rule.py or run_one.py changed on main since; last: experiment tier_recheck_rule: invalid: pending: need 40 labelled rows, have 0 (https://github.com/5kasgard/exagium/actions/runs/51442412298; router-runs experiments/tier_recheck_rule/51442412298)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -79960,7 +79968,7 @@
    "id": "K480",
    "title": "Q54 Tsetlin c: experiments/q54_tm.py, the Tsetlin family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -80091,6 +80099,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T05:18:45Z",
+     "worker": "drain-script-run51730621957",
+     "result": "closed by rule: failed sub-item of Q54 (parent done); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() is a stub returning an error and no per-task metrics, violating the required contract to provide actual accuracy, SEs, and instruction counts",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -80104,7 +80120,7 @@
    "id": "K481",
    "title": "Run experiment q54_tm (Q54)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -80135,6 +80151,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T05:18:45Z",
+     "worker": "drain-script-run51730621957",
+     "result": "closed by rule: waited on K480 (directly or through a sibling), a failed sub-item of Q54 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -80376,7 +80400,7 @@
    "id": "K482",
    "title": "Add the propose and worker keyed jobs to the call-site list",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80484,6 +80508,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T05:18:45Z",
+     "worker": "drain-script-run51730621957",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The test imports the module incorrectly and the propose entry uses a non‑matching call name, so it won’t satisfy the required behavior.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -80605,7 +80637,7 @@
    "id": "K485",
    "title": "Pure proposer README row renderer from the deduped board, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80744,6 +80776,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T05:18:45Z",
+     "worker": "drain-script-run51730621957",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier (claude-haiku-5-5): PR #805 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The item requires proposer_row to render all six README line 111 cells, including calls per valid and the first-20 KEEP count, but the diff omits both and its test assert",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -80833,7 +80873,7 @@
    "id": "K487",
    "title": "Regenerate README proposer numbers from the leaderboard in the doc job, with a failing-then-passing test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80985,6 +81025,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T05:18:45Z",
+     "worker": "drain-script-run51730621957",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
