@@ -45,5 +45,26 @@ def run():
             "triggers": {r["name"]: triggers(r.get("text", "")) for r in ROWS}}
 
 
+META = {"experiment": "workflow_verdict"}
+OK_VERDICTS = ("keep", "merge", "archive")
+
+
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    rows = result.get("rows") if isinstance(result, dict) else None
+    if not isinstance(rows, list) or not rows:
+        return {"verdict": "invalid", "why": "no rows in result"}
+    for r in rows:
+        if not isinstance(r, dict):
+            return {"verdict": "fails", "why": f"row is not a dict: {r!r}"}
+        name = r.get("name")
+        if r.get("verdict") not in OK_VERDICTS:
+            return {"verdict": "fails", "why": f"{name}: verdict {r.get('verdict')!r} is not keep, merge or archive"}
+        if r["verdict"] == "archive":
+            days = r.get("last_run_days")
+            if not isinstance(days, (int, float)) or days < 14:
+                return {"verdict": "fails", "why": f"{name}: archived but last_run_days is {days!r}, not >= 14"}
+            if r.get("refs"):
+                return {"verdict": "fails", "why": f"{name}: archived but has references {r['refs']}"}
+            if r.get("items"):
+                return {"verdict": "fails", "why": f"{name}: archived but named by open items {r['items']}"}
+    return {"verdict": "holds", "why": f"{len(rows)} rows, each keep, merge or a valid archive"}

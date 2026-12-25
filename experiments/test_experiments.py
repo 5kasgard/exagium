@@ -2325,6 +2325,15 @@ class TestWorkflowVerdict(unittest.TestCase):
         self.assertEqual(W.triggers(sample), ["push", "schedule", "workflow_dispatch"])
         self.assertEqual(W.triggers("name: y\non: [push]\njobs: {}\n"), ["push"])
 
+    def test_rule_verdicts(self):
+        import workflow_verdict as W
+        ok = {"name": "w.yml", "verdict": "archive", "last_run_days": 14, "refs": [], "items": []}
+        self.assertEqual(W.rule({"rows": [ok]})["verdict"], "holds")
+        got = W.rule({"rows": [ok, dict(ok, refs=["x.py"])]})
+        self.assertEqual(got["verdict"], "fails")
+        self.assertIn("w.yml", got["why"])
+        self.assertEqual(W.rule({"rows": []})["verdict"], "invalid")
+
 
 if __name__ == "__main__":
     unittest.main()
