@@ -79179,6 +79179,108 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K479",
+   "title": "Q54 Tsetlin a: tm_predict and tm_bytes in transfer/families.py, to a known-answer fixture (no learner)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q54",
+   "generated_at": "2026-12-25T01:03:35Z",
+   "code": {
+    "files": [
+     "transfer/families.py"
+    ],
+    "test": "transfer/test_tm_fixture.py",
+    "context": [],
+    "new": [
+     "transfer/test_tm_fixture.py"
+    ],
+    "lane": "owner"
+   },
+   "touches": [
+    "transfer/families.py",
+    "transfer/test_tm_fixture.py"
+   ],
+   "next": "Add tm_predict(m, X) and tm_bytes(m, d) for a Tsetlin model over lgn_bits: each class has clauses, each clause a set of include/exclude literals on the input bits, a row's class score is its count of clauses that fire (with the usual positive/negative polarity split), and the predicted class is the argmax with lowest-index tie-break. Serialize the header, input bits, then each clause's literal list, in the same style as cp_bytes. Write transfer/test_tm_fixture.py with hand-computed cases (a single clause, a polarity pair, a tie, an empty clause that must not fire) checked against tm_predict, and a byte-length check on tm_bytes. No learner in this step.",
+   "refs": [
+    "queue Q54",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K480",
+   "title": "Q54 Tsetlin c: experiments/q54_tm.py, the Tsetlin family under Q54's registered rule on optdigits, text and adult",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q54",
+   "generated_at": "2026-12-25T01:03:35Z",
+   "code": {
+    "files": [
+     "experiments/q54_tm.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "transfer/decide_cp.py",
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/q54_tm.py"
+    ],
+    "lane": "auto",
+    "experiment": "q54_tm"
+   },
+   "touches": [
+    "experiments/q54_tm.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Write experiments/q54_tm.py with PLAN (train_tm against linear and mlp16 on optdigits, text and adult at matched accuracy; pass rule as Q54 registers it: the Tsetlin family's instruction cost lead holds on at least 2 non-digit tasks at matched accuracy, weakened if it holds only on digits or vanishes at matched accuracy), run() returning per-task accuracy, standard errors and instruction counts as a JSON-able dict, and rule(result) returning holds, fails or invalid with a why. Reuse the gap logic of transfer/decide_cp.py rather than rewriting it. Add to experiments/test_experiments.py a check that rule() returns one of the three verdicts on a synthetic result dict. PLAN, run() and rule() all exist in the first commit. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q54",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B1"
+  },
+  {
+   "id": "K481",
+   "title": "Run experiment q54_tm (Q54)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q54",
+   "generated_at": "2026-12-25T01:03:35Z",
+   "experiment": {
+    "name": "q54_tm"
+   },
+   "touches": [
+    "router-runs:experiments/q54_tm/"
+   ],
+   "next": "Runs experiments/q54_tm.py once K480 lands; its own rule decides.",
+   "refs": [
+    "queue K480",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K480"
+   ],
+   "batch": "B1"
   }
  ],
  "batches": [
