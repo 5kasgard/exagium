@@ -1,0 +1,7 @@
+/home/runner/work/exagium/exagium/runner/candidates/prop-51760620696-2/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51760620696-2/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:148:31: error: lvalue required as unary '&' operand
+  148 |     if (nw < 20 || memcmp(wb, &MAGIC, 4) != 0) { fprintf(stderr, "bad weights\n"); return 3; }
+      |                               ^
+
