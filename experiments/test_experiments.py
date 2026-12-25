@@ -2056,11 +2056,12 @@ class TestAimScores(unittest.TestCase):
         def fake(*a):
             if a[0] == "rev-parse":
                 return "true\n"
-            if a[:2] == ("show", "-s"):
-                return "2026-12-04T18:47:41+10:00\n"
+            if a[0] == "show" and a[1].endswith(":store/seeds.json"):
+                return json.dumps({"problems": [{"id": k} for k in self.seeds()]})
             if a[0] == "show":
                 return "\n".join(f"| {k} | pass | x |" for k in self.seeds() + [f"extra:e{i}" for i in range(8)])
             raise AssertionError(a)
+        import json
         S._git = fake
         try:
             out = S.run()
@@ -2068,6 +2069,38 @@ class TestAimScores(unittest.TestCase):
             S._git = real
         self.assertTrue(all(v["card_cost"] is None and v["card_cost_n"] == 0 for v in out.values()))
         self.assertEqual(sum(v["cohort"] == "p42_frozen" for v in out.values()), len(self.seeds()) + 8)
+
+    def test_card_snapshot_ignores_later_commits(self):
+        # GPT's counterexample on #797 at a75158e: a card deleted after the rule was fixed moved c_card (48 -> 36 h,
+        # n 3 -> 2) with the same recorded window. A pinned commit's tree and ancestry cannot move.
+        import aim_scores as S, subprocess, tempfile
+        d = tempfile.mkdtemp()
+        def g(*a, env=None):
+            return subprocess.run(["git", *a], cwd=d, capture_output=True, text=True, check=True,
+                                  env=dict(os.environ, **(env or {}))).stdout
+        g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
+        def commit(path, when, text="x", rm=False):
+            full = os.path.join(d, path)
+            if rm:
+                g("rm", "-rq", path)
+            else:
+                os.makedirs(os.path.dirname(full), exist_ok=True); open(full, "a").write(text)
+                g("add", path)
+            g("commit", "-qm", path, env={"GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when})
+            return g("rev-parse", "HEAD").strip()
+        for card, hours in (("a", 24), ("b", 48), ("c", 192)):
+            commit(f"tasks/{card}/f", "2026-12-01T00:00:00+00:00", card)
+            commit(f"tasks/{card}/f", f"2026-12-0{1 + hours // 24}T00:00:00+00:00" if hours < 192 else "2026-12-09T00:00:00+00:00", "2")
+        snap = g("rev-parse", "HEAD").strip()
+        git = lambda *a: g(*a)
+        before = S.card_snapshot(snap, git)
+        self.assertEqual(before, ({"a": 24.0, "b": 48.0, "c": 192.0}, 48.0, 3))
+        commit("tasks/c", "2026-12-11T00:00:00+00:00", rm=True)                     # later delete
+        commit("tasks/d/f", "2026-11-01T00:00:00+00:00")                             # later add, backdated
+        commit("tasks/a/f", "2026-12-20T00:00:00+00:00", "more")                    # later edit
+        self.assertEqual(S.card_snapshot(snap, git), before)
+        self.assertNotEqual(S.card_snapshot(g("rev-parse", "HEAD").strip(), git), before)   # HEAD would have moved it
+        self.assertRegex(S.SNAPSHOT, r"^[0-9a-f]{40}$")
 
     @staticmethod
     def seeds():

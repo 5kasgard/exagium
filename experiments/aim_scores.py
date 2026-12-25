@@ -6,8 +6,11 @@ Scores (b) evaluability, (d) measured results beating the best-known bar, and (e
 Inputs, as P42 step 1 fixed them on 2026-12-04 (audit/notes/2026-12-03/aim-scores.md on pilot/lgn-20261115, commit
 NOTE_COMMIT): the 68 kinds of its G1 table (60 seeds of store/seeds.json + 8 named), with G1 pass/fail as evaluability
 (a judgement by checker type, not a measured run); c_card = one median over the tasks/ cards of the hours from a card's first
-to its last commit, both counted up to the note's commit time (so later commits do not move it). The proxy counts
-later maintenance in a card's span, not only the work of adding it. The 12 kinds of aim_kinds.py are kept as a separate exploratory cohort.
+to its last commit, read from SNAPSHOT: main's last first-parent commit before the note's commit. The card list, every
+card's history (that commit's ancestry) and store/seeds.json all come from that one commit, so nothing committed later,
+deleted, moved or backdated can change them (GPT's review of #797, Forge Mail #236). It has exactly the 7 cards the note
+names as its G1 controls. The proxy measures elapsed commit span, not effort: later maintenance and a shared bulk import
+(adult, optdigits, text) are in it, so no ranking rests on it alone. The 12 kinds of aim_kinds.py are kept as a separate exploratory cohort.
 Run 49987520183 (2026-12-17) called run() with no inputs at all: 12 kinds, no card cost, record 0 by default.
 Missing is kept apart from zero (GPT's review, Forge Mail #206): no bar on record leaves record None, not 0, and no
 git history leaves card_cost None.
@@ -24,17 +27,19 @@ from aim import beat_count  # noqa: E402
 PLAN = ("For the 68 kinds that P42 step 1 fixed on 2026-12-04 (60 store seeds + 8 named; its G1 table, read at a pinned "
         "commit) plus aim_kinds.py's 12 as a separate exploratory cohort, compute the script parts of the aim score: "
         "evaluability (the G1 judgement), count of measured results beating the best-known bar (None while no bar is "
-        "on record), and cost to add a task card (median first-to-last-commit hours of the existing tasks/ cards). "
+        "on record), and cost to add a task card (median first-to-last-commit hours of the tasks/ cards at a pinned main "
+        "commit from just before the rule was fixed). "
         "Headroom and contamination stay null for research cards. rule() holds when every kind has those three "
         "as numbers or booleans, invalid when any is missing, and fails otherwise.")
 
 NOTE_PATH = "audit/notes/2026-12-03/aim-scores.md"
 NOTE_COMMIT = "8124d5a01c59e352e5d99f5a4e601dbe54df6785"   # the note's only commit; the table as fixed before scoring
 EXTRAS = 8
+SNAPSHOT = "3b3d1fa83297f0605b7ddac5d5520586e0a80ebf"   # main at 2026-12-04T08:42:33Z, before the note (08:47:41Z)
 
 
-def _git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=ROOT, check=True).stdout
+def _git(*args, cwd=ROOT):
+    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=cwd, check=True).stdout
 
 
 def g1_table(text):
@@ -68,7 +73,18 @@ def card_hours(cards, log):
     return out
 
 
-def score(kinds, card_cost, results=(), bars=None, card_n=0, until=None):
+def card_snapshot(ref, git=_git):
+    """c_card at a fixed commit: ({card: hours}, median or None, n). Cards are the folders under tasks/ in ref's tree,
+    each card's times come from ref's own ancestry, so commits after ref cannot change the answer."""
+    from datetime import datetime
+    cards = [p.split("/")[1] for p in git("ls-tree", "-d", "--name-only", ref, "tasks/").split()]
+    spans = card_hours(sorted(c for c in cards if not c.startswith("__")),
+                       lambda c: [datetime.fromisoformat(t) for t in git("log", "--format=%cI", ref, "--", f"tasks/{c}/").split()])
+    known = [h for h in spans.values() if h is not None]
+    return spans, (round(statistics.median(known), 2) if known else None), len(known)
+
+
+def score(kinds, card_cost, results=(), bars=None, card_n=0, ref=None, spans=None):
     """Per-kind script scores. kinds: [{'name', 'evaluable', 'cohort'}]; card_cost: hours or None (no data), the
     median over card_n cards.
     A kind with no bar has record None: nothing to compare with is not a measured zero."""
@@ -84,32 +100,23 @@ def score(kinds, card_cost, results=(), bars=None, card_n=0, until=None):
             "record": beat_count(list(results), {name: bars[name]})[name] if name in bars else None,
             "card_cost": card_cost,
             "card_cost_n": card_n,
-            "card_cost_until": until,
+            "card_cost_ref": ref,
+            "card_spans_h": spans,
         }
     return out
 
 
 def run():
-    from datetime import datetime
     import json
-    seeds = [p["id"] for p in json.load(open(os.path.join(ROOT, "store", "seeds.json")))["problems"]]
+    seeds = [p["id"] for p in json.loads(_git("show", f"{SNAPSHOT}:store/seeds.json"))["problems"]]
     table = frozen_kinds(seeds, g1_table(_git("show", f"{NOTE_COMMIT}:{NOTE_PATH}")))
     kinds = [{"name": k, "evaluable": v, "cohort": "p42_frozen"} for k, v in table.items()]
     kinds += [{"name": k["name"], "evaluable": k["evaluable_by_verifier"], "cohort": "exploratory"} for k in aim_kinds.run()]
-    # c_card from the cards and commits that existed when the rule was fixed, so later commits under tasks/ do not move it
-    until = _git("show", "-s", "--format=%cI", NOTE_COMMIT).strip()
-    cost, n = None, 0
-    if _git("rev-parse", "--is-shallow-repository").strip() == "true":
-        pass   # first commits are cut off in a shallow clone: no data, not a short time
-    else:
-        cards = sorted({p.split("/")[1] for p in _git("ls-tree", "-r", "--name-only", "HEAD", "tasks/").split()
-                        if p.count("/") >= 2})
-        hours = card_hours(cards, lambda c: [datetime.fromisoformat(t) for t in
-                                             _git("log", "--format=%cI", f"--until={until}", "--", f"tasks/{c}/").split()])
-        known = [h for h in hours.values() if h is not None]
-        cost, n = (round(statistics.median(known), 2), len(known)) if known else (None, 0)
+    spans, cost, n = None, None, 0
+    if _git("rev-parse", "--is-shallow-repository").strip() != "true":   # a shallow clone cuts first commits: no data
+        spans, cost, n = card_snapshot(SNAPSHOT)
     # No machine-readable best-known bars exist yet (headroom research cards are prose), so record stays None.
-    return score(kinds, cost, card_n=n, until=until)
+    return score(kinds, cost, card_n=n, ref=SNAPSHOT, spans=spans)
 
 
 def _num(x):
