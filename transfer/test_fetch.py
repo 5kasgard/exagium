@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import tasks  # noqa: E402
 import meter  # noqa: E402
 from test_cp_fixture import CPPredict, CPBytes, TrainCP, table  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
+from test_tree import OwnPrograms, Tree, TreeInC  # noqa: E402,F401  PLAN.md, step 3
 
 GOOD = b"pinned bytes\n"
 
@@ -271,6 +272,29 @@ class DecideCP(unittest.TestCase):
             self.assertAlmostEqual(got["accuracy"], n / 1000)
             self.assertTrue(got["matched"])
             self.assertEqual((got["cost_against"], got["leads"]), ("mlp16", True) if leads else ("linear", False), n)
+
+    def test_each_family_runs_in_its_own_program(self):
+        for prog, fams in dict(table="linear mlp16 mlp32 mlp64", lgn="lgn", cp="cp32 cp128 cp512", tree="tree tree128").items():
+            self.assertEqual({meter.program(f) for f in fams.split()}, {"infer_" + prog})
+
+    def test_the_tree_is_judged_by_its_own_size(self):
+        import decide_cp
+        right = {"linear": 600, "mlp16": 500, "cp512": 300, "tree": 600, "tree128": 600}
+        ir = {"linear": 1000, "mlp16": 5000, "cp512": 100, "tree": 100, "tree128": 2000}
+        own = {"linear.own": 35, "mlp16.own": 130, "tree.own": 25, "tree128.own": 25}
+        def tables(family, **changed):
+            cost = dict(ir, **dict(own, **{k + ".own": v for k, v in changed.items()}))
+            return {t: decide_cp.judge(self.result(t, dict(right, **{f: right[f[:-4]] for f in own}), cost), family) for t in ("optdigits", "text", "adult")}
+        for family, decides, want in ("cp", "cp512", "weakened"), ("tree", "tree", "supported"):
+            self.assertEqual(decide_cp.SIZES[family][0], decides)
+            self.assertEqual(decide_cp.verdict(tables(family), [], decides), want)
+        got = tables("tree")["text"]
+        self.assertEqual((got["tree128"]["generic"], got["tree128"]["own"]["leads"], got["tree128"]["leads"]), (False, True, False))   # too dear once
+        got = tables("tree", tree=33)["text"]["tree"]               # 33 x 1.10 is above linear's 35: no lead like for like
+        self.assertEqual((got["generic"], got["own"]["leads"], got["leads"]), (True, False, False))
+        self.assertEqual(decide_cp.verdict(tables("tree", tree=33), [], "tree"), "weakened")
+        alone = {t: decide_cp.judge(self.result(t, right, ir), "tree") for t in ("optdigits", "text", "adult")}
+        self.assertEqual(decide_cp.verdict(alone, [], "tree"), "invalid")                                    # no programs of their own
 
     def test_a_missing_task_or_family_is_no_verdict(self):
         import decide_cp
