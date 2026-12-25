@@ -82862,6 +82862,39 @@
      "to": "escalated"
     }
    ]
+  },
+  {
+   "id": "R211",
+   "title": "What established rule-based criteria do workflow management systems use to classify table rows as keep, merge, or archive based on last-run age, references, and",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K498",
+   "generated_at": "2026-12-25T08:37:46Z",
+   "research": {
+    "question": "What established rule-based criteria do workflow management systems use to classify table rows as keep, merge, or archive based on last-run age, references, and open item dependencies?",
+    "queries": [
+     "workflow verdict rule keep merge archive table rows",
+     "archive workflow criteria last run days no references open items",
+     "rule based triage workflow records keep merge archive",
+     "conditional row validation age references dependencies workflow",
+     "workflow triage holds fails invalid empty result"
+    ]
+   },
+   "touches": [
+    "research/cards/R211.md"
+   ],
+   "refs": [
+    "queue K498",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K498. Why: This identifies published patterns for multi-condition row verdicts so the stub can be replaced with criteria consistent with established workflow triage practice.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
