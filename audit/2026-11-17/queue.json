@@ -79960,7 +79960,7 @@
    "id": "K480",
    "title": "Q54 Tsetlin c: experiments/q54_tm.py, the Tsetlin family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -80083,6 +80083,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T04:52:54Z",
+     "worker": "tier-claude-haiku-5-5-run51727459365",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() is a stub returning an error and no per-task metrics, violating the required contract to provide actual accuracy, SEs, and instruction counts",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
