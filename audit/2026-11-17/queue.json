@@ -79092,7 +79092,7 @@
    "id": "R203",
    "title": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow sys",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K468",
    "generated_at": "2026-12-25T00:31:47Z",
@@ -79210,6 +79210,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:49:18Z",
+     "worker": "tier-claude-haiku-5-5-run51704425596",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which static taint-analysis tools for serverless or microservice applications report the number of function or service hops between a source and a sink?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "research_history": [
