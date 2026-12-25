@@ -1,0 +1,12 @@
+FAILED: prop-51828287953-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 82, in <module>
+    main()
+  File "/w/train.py", line 56, in main
+    F = feats(X)
+        ^^^^^^^^
+  File "/w/train.py", line 44, in feats
+    zl = zc[:, :d // 2].sum(axis=1).astype(np.float64)
+         ~~^^^^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+
