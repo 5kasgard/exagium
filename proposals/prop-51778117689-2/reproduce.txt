@@ -1,0 +1,12 @@
+FAILED: prop-51778117689-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 96, in <module>
+    main()
+  File "/w/train.py", line 66, in main
+    Zs, _ = scale(X[:split])
+            ^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 37, in scale
+    Zs = ((X.astype(np.float64) - mu) / sd)  # (n, d)
+           ~~~~~~~~~~~~~~~~~~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (2294,64) (64,1) 
+
