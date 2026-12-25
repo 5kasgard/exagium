@@ -82087,7 +82087,7 @@
    "id": "K498",
    "title": "Q93: verdict rule over the table rows (holds/fails on the rows already written)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -82168,6 +82168,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51757493920",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51757493920",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51757493920",
+     "at": "2026-12-25T08:50:13Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -82176,10 +82192,7 @@
     "experiment": 0.215
    },
    "work_types_key": "eaa34a0c5901aaa9",
-   "work_types_at": "2026-12-25T04:08:01Z",
-   "claimed_by": "worker-51757493920",
-   "claimed_at": "2026-12-25T08:48:14Z",
-   "lease_until": "2026-12-25T10:48:14Z"
+   "work_types_at": "2026-12-25T04:08:01Z"
   },
   {
    "id": "Q105",
