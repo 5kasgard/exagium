@@ -81880,7 +81880,7 @@
    "id": "K497",
    "title": "Q93: pure last-run age parser in the verdict experiment (gh api runs JSON, no network)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81945,6 +81945,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T07:54:53Z",
+     "worker": "tier-claude-haiku-5-5-run51750750709",
+     "result": "tier (claude-haiku-5-5): PR #808 merged; model: The diff adds only the requested pure last_run_days function, its datetime import, and a test covering the empty, single-run (3 days) and newest-of-several (1 day) cases, with no network, secrets, deletion, subprocess or eval and no visible changes to PLAN, run() or rule().",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
