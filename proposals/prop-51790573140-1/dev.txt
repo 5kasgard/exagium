@@ -1,0 +1,21 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51790573140-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:65:58: warning: implicit declaration of function 'sqrt' [-Wimplicit-function-declaration]
+   65 |         double sdv = m2 / d; if (sdv < 0) sdv = 0; sdv = sqrt(sdv);
+      |                                                          ^~~~
+/w/infer.c:9:1: note: include '<math.h>' or provide a declaration of 'sqrt'
+    8 | #include <string.h>
+  +++ |+#include <math.h>
+    9 | 
+/w/infer.c:65:58: warning: incompatible implicit declaration of built-in function 'sqrt' [-Wbuiltin-declaration-mismatch]
+   65 |         double sdv = m2 / d; if (sdv < 0) sdv = 0; sdv = sqrt(sdv);
+      |                                                          ^~~~
+/w/infer.c:65:58: note: include '<math.h>' or provide a declaration of 'sqrt'
+/w/infer.c:72:34: error: 'd1m2sum_dummy_unused' undeclared (first use in this function)
+   72 |             double delta = dd1 - d1m2sum_dummy_unused; (void)delta; (void)prev2;
+      |                                  ^~~~~~~~~~~~~~~~~~~~
+/w/infer.c:72:34: note: each undeclared identifier is reported only once for each function it appears in
+/w/infer.c:109:27: error: 'd1m2sum_dummy_unused_unused' undeclared (first use in this function)
+  109 |         (void)m2d1; (void)d1m2sum_dummy_unused_unused;
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
