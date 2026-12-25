@@ -79769,7 +79769,7 @@
    "id": "K479",
    "title": "Q54 Tsetlin a: tm_predict and tm_bytes in transfer/families.py, to a known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -79815,11 +79815,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/794",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51705899437",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51705899437",
+     "at": "2026-12-25T02:10:39Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51705899437",
-   "claimed_at": "2026-12-25T02:04:16Z",
-   "lease_until": "2026-12-25T04:04:16Z"
+   ]
   },
   {
    "id": "K480",
