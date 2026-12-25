@@ -2546,5 +2546,15 @@ class ProposerHistory(unittest.TestCase):
                 self.assertIn("not readable", P.rule(P.run())["why"])   # no such ref: said, not a crash
 
 
+class TestWorkflowVerdict(unittest.TestCase):
+    def test_file_has_plan_run_rule(self):
+        import run_one as R
+        m, _ = R.load("workflow_verdict")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        self.assertIsInstance(m.run(), dict)
+        self.assertTrue(callable(m.rule))
+        self.assertEqual(m.verdict({"idle_days": 20, "refs": [], "named_by_open_item": False, "shape_twin": False}), "archive")
+
+
 if __name__ == "__main__":
     unittest.main()

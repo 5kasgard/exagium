@@ -819,6 +819,51 @@ class SecondModel(unittest.TestCase):
                 self.assertEqual(json.load(open(os.path.join(d, "result.json"))).get("model"), model)
 
 
+class CompileWithPi(unittest.TestCase):
+    """2026-12-25: every program that used M_PI without defining it died in the compiler (-std=c11 hides it)."""
+
+    def compile(self, source):
+        """The program's output, or None if it does not compile, and the flags of each gcc call. The jail is replaced by the
+        host's gcc: only the sources below are compiled here."""
+        from unittest import mock
+        sys.path.insert(0, os.path.join(os.path.dirname(judge.__file__), ".."))
+        import jail
+        calls = []
+
+        def host(cmd, binds, timeout, seccomp=True):
+            w = binds[0][0]
+            calls.append([a for a in cmd if a.startswith("-D")])
+            return subprocess.run([a.replace("/w/", w + "/") for a in cmd], capture_output=True, env=jail.L.ENV)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(jail, "jail", host), mock.patch.object(jail, "build"), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            with open(os.path.join(d, "infer.c"), "w") as f:
+                f.write(source)
+            try:
+                jail.compile_candidate(os.path.join(d, "infer.c"), os.path.join(d, "infer"))
+            except jail.L.Failed as e:
+                return None, calls, str(e)
+            out = subprocess.run([os.path.join(d, "infer")], capture_output=True, text=True, check=True).stdout
+        return out, calls, said.getvalue()
+
+    MAIN = '#include <math.h>\n#include <stdio.h>\n%s\nint main(void) { printf("%%.15g", (double)(%s)); return 0; }\n'
+
+    def test_a_program_that_only_lacks_the_constant_gets_it(self):
+        out, calls, said = self.compile(self.MAIN % ("", "2 * M_PI"))
+        self.assertEqual((out, calls), ("6.28318530717959", [[], ["-DM_PI=3.14159265358979323846"]]))
+        self.assertIn("uses M_PI", said)                            # the record says so
+
+    def test_a_program_that_has_its_own_is_compiled_as_before(self):
+        for own in ("#define M_PI 3.0", "#ifndef M_PI\n#define M_PI 3.0\n#endif", "static const double M_PI = 3.0;"):
+            self.assertEqual(self.compile(self.MAIN % (own, "M_PI"))[:2], ("3", [[]]), own)
+
+    def test_another_fault_still_fails(self):
+        out, calls, why = self.compile(self.MAIN % ("", "M_PI * nothing"))
+        self.assertEqual((out, len(calls)), (None, 2))
+        self.assertIn("'nothing' undeclared", why)
+        out, calls, why = self.compile(self.MAIN % ("", "M_E"))     # no other name is given
+        self.assertEqual((out, len(calls)), (None, 1))
+
+
 class TestProposeArm(unittest.TestCase):
     """K85: propose.py --arm baseline|packet, engines.compat_call patched (no network)."""
 

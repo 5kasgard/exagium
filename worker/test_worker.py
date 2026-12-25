@@ -3985,6 +3985,36 @@ class ChooseCoder(unittest.TestCase):
             self.assertEqual(TierModule.choose_coder("K1", self.CANDS), ("anthropic", TierModule.MODEL))
 
 
+class ReaderBakeZeroBaseline(unittest.TestCase):
+    """K116e: with a zero baseline (decider_kept 0), a reader that does not exceed it must not qualify."""
+
+    def test_reader_not_beating_zero_baseline_is_absent(self):
+        import reader_bake as RB
+        keep = {"base,m0": [], "alt,m1": []}
+
+        def fake_read(d):
+            name = ",".join(RB.rj.READER)
+            with open(os.path.join(d, "read.json"), "w") as f:
+                json.dump({"check": {"keep": keep[name]}, "model_fail": [],
+                           "reading": {"claims": []}, "script_kept": []}, f)
+            open(os.path.join(d, "calls.jsonl"), "w").close()
+
+        with tempfile.TemporaryDirectory() as t, \
+                unittest.mock.patch.dict(os.environ, {}), \
+                unittest.mock.patch.object(RB.rj, "CHECK_CALLS", RB.rj.CHECK_CALLS), \
+                unittest.mock.patch.object(RB.rj, "READER", RB.rj.READER), \
+                unittest.mock.patch.object(RB.rj, "read", side_effect=fake_read):
+            b = os.path.join(t, "bundles", "B1")
+            os.makedirs(b)
+            with open(os.path.join(b, "search.json"), "w") as f:
+                f.write("{}")
+            out = os.path.join(t, "out")
+            RB.main(out, [b], ["base,m0", "alt,m1"])
+            summary = json.load(open(os.path.join(out, "summary.json")))
+        self.assertEqual(summary["readers"]["base,m0"]["decider_kept"], 0)
+        self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
