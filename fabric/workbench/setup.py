@@ -26,6 +26,7 @@ VERCEL = "https://api.vercel.com"
 NEON = "https://console.neon.tech/api/v2"
 
 
+CALL_TIMEOUT = 60   # seconds per socket operation; logs mode lowers it to fit its 5-minute job
 TEAM = None   # Vercel Hobby accounts live in a personal team; API calls must name it (first run: 403 on create)
 
 
@@ -35,7 +36,7 @@ def call(base, path, token, method="GET", body=None):
     req = urllib.request.Request(base + path, method=method, data=None if body is None else json.dumps(body).encode(),
                                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=CALL_TIMEOUT) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         try:
@@ -96,158 +97,263 @@ def redact(text):
 
 
 def log_row(r):
-    """One line for a log record worth seeing (warning or worse, or an HTTP error), else None."""
-    st = r.get("responseStatusCode") or 0
+    """One line for a log record worth seeing (warning or worse, or an HTTP error), else None. Fixed fields only:
+    time, level, method, route class, status. Never the message or the raw path: this repo's logs are public and
+    regex redaction of free text is incomplete (GPT review of #807, 2026-12-25)."""
+    if not isinstance(r, dict):
+        return None
+    st = r.get("responseStatusCode") if isinstance(r.get("responseStatusCode"), int) else 0
     if r.get("level") not in ("warning", "error", "fatal") and st < 400:
         return None
-    path = (r.get("requestPath") or "").split("?")[0]
     when = time.strftime("%H:%M:%S", time.gmtime((r.get("timestampInMs") or 0) / 1000))
-    return redact(f"{when} {r.get('level')} {r.get('requestMethod', '')} {path} {st} {(r.get('message') or '')[:400]}")
+    level = r.get("level") if r.get("level") in LEVELS else "?"
+    return f"{when} {level} {method(r.get('requestMethod'))} {route(r.get('requestPath'))} {st}"
+
+
+LEVELS = ("debug", "trace", "info", "warning", "error", "fatal")
+METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
+
+
+def method(m):
+    return m if m in METHODS else "?"
+
+
+# Route classes: a fixed list, so nothing from a request path reaches the public log except which class it fell in.
+ROUTES = [("/_next/", "next assets (/_next)"), ("/_spa/", "spa assets (/_spa)"), ("/trpc/", "api (/trpc)"),
+          ("/webapi/", "api (/webapi)"), ("/api/auth/", "auth api (/api/auth)"), ("/api/", "api (/api)"),
+          ("/signin", "sign-in page"), ("/signup", "sign-up page"), ("/oidc", "oidc"), ("/oauth", "oauth"),
+          ("/favicon", "icons"), ("/icons/", "icons"), ("/manifest", "manifest"), ("/robots.txt", "robots.txt"),
+          ("/sitemap", "sitemap"), ("/.well-known/", "well-known"), ("/share", "share pages")]
+APP = ("/agent", "/group", "/settings", "/me", "/chat", "/discover", "/marketplace", "/community", "/image", "/page",
+       "/task", "/goal", "/project", "/resource", "/profile", "/onboarding", "/changelog", "/labs", "/apps",
+       "/channels", "/dashboard", "/eval", "/a/", "/invite/", "/music", "/video", "/acceptance", "/verify")
+SCAN = re.compile(r"\.(php|asp|aspx|jsp|cgi|env|git|bak|sql|ini|ya?ml|xml|zip|tar|gz)\b|wp-|admin|phpmyadmin|"
+                  r"cgi-bin|\.aws|\.ssh|config", re.I)
+
+
+def route(path):
+    path = (path if isinstance(path, str) else "").split("?")[0]
+    if path in ("", "/"):
+        return "root (/)"
+    for prefix, name in ROUTES:
+        if path.startswith(prefix):
+            return name
+    if path.startswith(APP):
+        return "app pages"
+    if SCAN.search(path):
+        return "scanner-style path (not a LobeHub route)"
+    return "other path"
 
 
 FUNCTIONS = "Vercel Functions"
+TO_HOURS = {"hours": 1.0, "hour": 1.0, "hrs": 1.0, "seconds": 1 / 3600, "second": 1 / 3600, "s": 1 / 3600,
+            "milliseconds": 1 / 3.6e6, "ms": 1 / 3.6e6, "minutes": 1 / 60, "minute": 1 / 60}
+ALLOWANCE_H = 4.0   # Hobby Active CPU included per 30 days (vercel.com/docs/pricing, Vercel Functions table, 2026-12-25)
 
 
-def charges(token, days=35):
-    """Vercel's FOCUS billing rows (JSONL, one per day, product and project) for the last DAYS days, or (status, [])."""
-    now = time.time()
-    frm = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now - days * 86400))
-    to = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now + 86400))
-    path = f"/v1/billing/charges?from={frm}&to={to}" + (f"&teamId={TEAM}" if TEAM else "")
+class Deadline:
+    """One wall-clock budget for the whole run, so the job ends inside workbench-logs' 5-minute timeout."""
+    def __init__(self, seconds):
+        self.end = time.monotonic() + seconds
+
+    def left(self, reserve=0.0):
+        return max(0.0, self.end - time.monotonic() - reserve)
+
+
+def get_raw(path, token, dl, limit=8 << 20):
+    """GET a Vercel path with the team, read at most LIMIT bytes. Returns (status, text, truncated). Never raises."""
+    if TEAM:
+        path += ("&" if "?" in path else "?") + "teamId=" + TEAM
+    t = min(20.0, dl.left(reserve=10))
+    if t < 1:
+        return 0, "", False
     req = urllib.request.Request(VERCEL + path, headers={"Authorization": f"Bearer {token}"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
-            body = r.read().decode("utf-8", "replace")
+        with urllib.request.urlopen(req, timeout=t) as r:
+            buf, size, chunk = [], 0, b""
+            while size <= limit and dl.left(reserve=5) > 0:   # chunked, so a slow body cannot outlast the deadline
+                chunk = r.read(1 << 16)
+                if not chunk:
+                    break
+                buf.append(chunk); size += len(chunk)
+            body = b"".join(buf)
+            cut = size > limit or (bool(chunk) and dl.left(reserve=5) <= 0)
+            return r.status, body[:limit].decode("utf-8", "replace"), cut
     except urllib.error.HTTPError as e:
-        return e.code, []
-    except (urllib.error.URLError, OSError, http.client.HTTPException):
-        return 0, []
-    rows = []
-    for line in body.splitlines():
+        return e.code, "", False
+    except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError):
+        return 0, "", False
+
+
+def jsonl(text, cap=50000):
+    out = []
+    for line in text.splitlines():
+        if len(out) >= cap:
+            break
         try:
-            rows.append(json.loads(line))
+            v = json.loads(line)
         except ValueError:
-            pass
-    return 200, rows
-
-
-def usage_report(rows):
-    """Lines: Functions usage per product and project over the window, then this project's Active CPU per day.
-    Other projects are numbered, not named (public logs)."""
-    names, out, per_day, totals = {}, [], {}, {}
-    for r in rows:
-        if not isinstance(r, dict):
             continue
-        if r.get("x_ServiceCategory") != FUNCTIONS and "CPU" not in (r.get("ServiceName") or ""):
-            continue
-        tags = r.get("Tags") if isinstance(r.get("Tags"), dict) else {}
-        pname = tags.get("ProjectName") or "?"
-        label = PROJECT if pname == PROJECT else names.setdefault(pname, f"other project {len(names) + 1}")
-        svc, unit = r.get("ServiceName") or "?", r.get("ConsumedUnit") or ""
-        try:
-            q = float(r.get("ConsumedQuantity") or 0)
-        except (TypeError, ValueError):
-            continue
-        totals[(svc, unit, label)] = totals.get((svc, unit, label), 0) + q
-        if label == PROJECT and "CPU" in svc:
-            day = (r.get("ChargePeriodStart") or "")[:10]
-            per_day[day] = per_day.get(day, 0) + q
-    if not totals:
-        return ["no Vercel Functions rows in the billing data"]
-    out.append("Vercel Functions usage by product and project (whole window):")
-    for (svc, unit, label), q in sorted(totals.items(), key=lambda kv: (kv[0][0], -kv[1])):
-        out.append(f"  {svc:32s} {label:20s} {q:14.3f} {unit}")
-    if per_day:
-        out.append(f"{PROJECT} Active CPU per day (days start 00:00 America/Los_Angeles):")
-        for day in sorted(per_day):
-            out.append(f"  {day} {per_day[day]:12.3f}")
+        if isinstance(v, dict):
+            out.append(v)
     return out
 
 
-BOT = re.compile(r"bot|crawl|spider|scan|curl|wget|go-http|python-requests|zgrab|masscan|censys|expanse|nuclei|"
-                 r"httpx|okhttp|headless|scrapy|axios|libwww|java/|petalbot|semrush|ahrefs|bytespider|gptbot|claude",
-                 re.I)
+def charges(token, dl, days=35):
+    """Vercel's FOCUS billing rows (JSONL) for the last DAYS days: (status, rows, truncated)."""
+    now = time.time()
+    frm = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now - days * 86400))
+    to = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now + 86400))
+    st, text, cut = get_raw(f"/v1/billing/charges?from={frm}&to={to}", token, dl)
+    return st, (jsonl(text) if st == 200 else []), cut
+
+
+def usage_report(rows, today=None):
+    """Lines: Active CPU in hours per day and project (units normalised; unknown units listed, never summed), the
+    30-day total against the allowance, and other Functions products as counts. Other projects are numbered, not
+    named. A day with no row is shown as 'no row', not as zero: the billing data omits days without usage, and a
+    missing day can also be missing data."""
+    names, cpu, other, unknown, days = {}, {}, {}, {}, set()
+    for r in rows:
+        if not isinstance(r, dict) or r.get("ChargeCategory") not in (None, "Usage"):
+            continue
+        svc = r.get("ServiceName") if isinstance(r.get("ServiceName"), str) else ""
+        if r.get("x_ServiceCategory") != FUNCTIONS and "active cpu" not in svc.lower():
+            continue
+        tags = r.get("Tags") if isinstance(r.get("Tags"), dict) else {}
+        pname = tags.get("ProjectName") if isinstance(tags.get("ProjectName"), str) else ""
+        label = PROJECT if pname == PROJECT else names.setdefault(pname, f"other project {len(names) + 1}")
+        day = r.get("ChargePeriodStart")[:10] if isinstance(r.get("ChargePeriodStart"), str) else "?"
+        try:
+            q = float(r.get("ConsumedQuantity"))
+        except (TypeError, ValueError):
+            unknown[(svc[:40], "no quantity")] = unknown.get((svc[:40], "no quantity"), 0) + 1
+            continue
+        unit = r.get("ConsumedUnit") if isinstance(r.get("ConsumedUnit"), str) else ""
+        if "active cpu" in svc.lower():
+            f = TO_HOURS.get(unit.strip().lower())
+            if f is None:
+                unknown[(svc[:40], unit[:20])] = unknown.get((svc[:40], unit[:20]), 0) + 1
+                continue
+            days.add(day)
+            cpu.setdefault(label, {})
+            cpu[label][day] = cpu[label].get(day, 0) + q * f
+        else:
+            k = (svc[:40], unit[:20], label)
+            other[k] = other.get(k, 0) + q
+    out = []
+    if not cpu and not other:
+        out.append("no Vercel Functions rows in the billing data (no usage, or the data is not available to this plan)")
+    if cpu:
+        today = today or time.strftime("%Y-%m-%d", time.gmtime())
+        span = sorted(d for d in days if d != "?")
+        out.append(f"Fluid Active CPU, hours per day (days start 00:00 America/Los_Angeles), {span[0]} to {span[-1]}:")
+        labels = [PROJECT] + sorted(l for l in cpu if l != PROJECT)
+        out.append("  day         " + "  ".join(f"{l[:20]:>20s}" for l in labels))
+        d0 = time.strptime(span[0], "%Y-%m-%d")
+        n = int((time.mktime(time.strptime(today, "%Y-%m-%d")) - time.mktime(d0)) // 86400) + 1
+        for i in range(max(n, 1)):
+            day = time.strftime("%Y-%m-%d", time.localtime(time.mktime(d0) + i * 86400 + 43200))
+            cells = [(f"{cpu[l][day]:20.3f}" if day in cpu.get(l, {}) else f"{'no row':>20s}") for l in labels]
+            out.append(f"  {day}  " + "  ".join(cells))
+        last30 = time.strftime("%Y-%m-%d", time.gmtime(time.mktime(time.strptime(today, "%Y-%m-%d")) - 29 * 86400))
+        tot = {l: sum(v for d, v in cpu[l].items() if d >= last30) for l in labels if l in cpu}
+        out.append(f"  last 30 days (from {last30}): " + ", ".join(f"{l} {h:.3f} h" for l, h in tot.items())
+                   + f"; all projects {sum(tot.values()):.3f} h of {ALLOWANCE_H:g} h")
+    for (svc, unit, label), q in sorted(other.items()):
+        out.append(f"  {svc:32s} {label:20s} {q:14.3f} {unit}")
+    for (svc, unit), c in sorted(unknown.items()):
+        out.append(f"  not counted: {c} rows of {svc!r} in unit {unit!r}")
+    return out
+
+
+BROWSER = re.compile(r"^Mozilla/5\.0 \((Windows|Macintosh|X11|Linux|iPhone|iPad|Android)")
+CRAWLER = re.compile(r"googlebot|bingbot|applebot|duckduckbot|yandex|baiduspider|gptbot|claudebot|ccbot|"
+                     r"perplexitybot|bytespider|ahrefs|semrush|petalbot|facebookexternalhit|twitterbot", re.I)
+TOOL = re.compile(r"curl|wget|go-http|python-requests|aiohttp|httpx|okhttp|zgrab|masscan|censys|expanse|nuclei|"
+                  r"scan|headless|scrapy|axios|libwww|java/|bot|crawl|spider", re.I)
 
 
 def caller(ua):
-    """A kind of caller from a user agent; never the user agent itself (it can identify the owner's devices)."""
-    ua = ua or ""
-    if not ua:
+    """A fixed kind of caller; nothing from the user agent itself is printed (public logs)."""
+    if isinstance(ua, list):
+        ua = " ".join(x for x in ua if isinstance(x, str))
+    if not isinstance(ua, str) or not ua.strip():
         return "no user agent"
-    if "python-urllib" in ua.lower():
-        return "python urllib (Forge jobs)"
-    if re.search(r"\bnode\b|undici|lobehub|\blh\b", ua, re.I):
-        return "node or lh CLI (Forge jobs)"
-    if BOT.search(ua):
-        hit = next((t for t in re.split(r"[ ;()+,]", ua) if BOT.search(t)), "?")
-        return "bot or scanner: " + safe_name(hit.split("/")[0] or hit)
-    if ua.startswith("Mozilla/"):
+    if ua.lower().startswith("python-urllib"):
+        return "python urllib (dash-snapshot probe and other Forge scripts)"
+    if re.match(r"node|undici", ua, re.I):
+        return "node (lh CLI or other node script)"
+    if CRAWLER.search(ua):
+        return "search or AI crawler"
+    if TOOL.search(ua):
+        return "scanner or script tool"
+    if BROWSER.match(ua):
         return "browser"
-    return "other: " + safe_name(re.split(r"[/ ;(]", ua)[0])
+    return "other"
 
 
-def safe_name(token):
-    """A product name from a user agent, or '?' when it could carry anything personal (an @, a long digit run)."""
-    token = re.sub(r"[^A-Za-z0-9._-]", "", token)[:30]
-    return "?" if not token or "@" in token or re.search(r"\d{5,}", token) else token
-
-
-def path_class(path):
-    path = (path or "").split("?")[0]
-    parts = [p for p in path.split("/") if p][:2]
-    return redact("/" + "/".join(parts))[:60]
-
-
-def request_report(events):
-    """Lines: requests found in the deployment's events, by hour, path, status and kind of caller."""
-    reqs = [(e.get("payload") or {}).get("proxy") for e in events if isinstance(e, dict)]
-    reqs = [p for p in reqs if isinstance(p, dict) and isinstance(p.get("timestamp"), (int, float))]
+def request_report(st, events, cut):
+    """Lines: request records found in the deployment's events. Vercel documents this endpoint as build logs, so
+    the records may be partial or absent; this counts what is there and says so, and is not a CPU attribution."""
+    if st != 200:
+        return [f"request records: unavailable (HTTP {st})"]
+    reqs = []
+    for e in events:
+        pl = e.get("payload") if isinstance(e, dict) else None
+        px = pl.get("proxy") if isinstance(pl, dict) else None
+        if isinstance(px, dict) and isinstance(px.get("timestamp"), (int, float)):
+            reqs.append(px)
+    note = " (response cut at the size limit: partial)" if cut else ""
     if not reqs:
-        kinds = {}
-        for e in events:
-            e = e if isinstance(e, dict) else {}
-            kinds[e.get("type")] = kinds.get(e.get("type"), 0) + 1
-        return [f"no request records in the deployment's events ({len(events)} events: {kinds})"]
+        return [f"request records: none among {len(events)} deployment events{note} (an empty sample, not zero traffic)"]
     t0, t1 = min(p["timestamp"] for p in reqs), max(p["timestamp"] for p in reqs)
-    out = [f"{len(reqs)} requests from {time.strftime('%m-%d %H:%M', time.gmtime(t0 / 1000))} to "
+    out = [f"request records in deployment events (a sample, maybe partial; counts are not CPU){note}: {len(reqs)} "
+           f"from {time.strftime('%m-%d %H:%M', time.gmtime(t0 / 1000))} to "
            f"{time.strftime('%m-%d %H:%M', time.gmtime(t1 / 1000))} UTC"]
-    ua = lambda p: p.get("userAgent") if isinstance(p.get("userAgent"), str) else " ".join(p.get("userAgent") or [])
-    for title, key in (("by kind of caller", lambda p: caller(ua(p))),
-                       ("by path", lambda p: f"{p.get('method', '')} {path_class(p.get('path'))}"),
-                       ("by status", lambda p: str(p.get("statusCode") or "?")),
-                       ("by cache", lambda p: p.get("vercelCache") or "?"),
+    for title, key in (("by kind of caller", lambda p: caller(p.get("userAgent"))),
+                       ("by route", lambda p: f"{method(p.get('method'))} {route(p.get('path'))}"),
+                       ("by status", lambda p: str(p["statusCode"]) if isinstance(p.get("statusCode"), int) else "?"),
+                       ("by cache", lambda p: p["vercelCache"] if p.get("vercelCache") in
+                        ("BYPASS", "HIT", "MISS", "PRERENDER", "REVALIDATED", "STALE") else "?"),
                        ("by hour (UTC)", lambda p: time.strftime("%m-%d %H", time.gmtime(p["timestamp"] / 1000)))):
         n = {}
         for p in reqs:
             k = key(p)
             n[k] = n.get(k, 0) + 1
         out.append(title + ":")
-        items = sorted(n.items()) if title.startswith("by hour") else sorted(n.items(), key=lambda kv: -kv[1])[:25]
+        items = sorted(n.items())[-48:] if title.startswith("by hour") else sorted(n.items(), key=lambda kv: -kv[1])
         out += [f"  {c:5d}  {k}" for k, c in items]
     return out
 
 
-def deployment_events(token, uid, hours=24):
-    """The deployment's events since HOURS ago, or (status, []): never raises (the live stream still runs)."""
+def deployment_events(token, uid, dl, hours=24):
     since = int((time.time() - hours * 3600) * 1000)
+    st, text, cut = get_raw(f"/v3/deployments/{uid}/events?direction=backward&limit=5000&since={since}", token, dl)
+    if st != 200:
+        return st, [], cut
     try:
-        st, j = call(VERCEL, f"/v3/deployments/{uid}/events?direction=backward&limit=-1&since={since}", token)
-    except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError):
-        return 0, []
-    return st, (j if isinstance(j, list) else [])
+        v = json.loads(text)
+        events = [e for e in v if isinstance(e, dict)] if isinstance(v, list) else []
+    except ValueError:
+        events = jsonl(text)   # the stream variant: one event per line
+    return st, events, cut
 
 
-def stream_logs(token, path, seconds):
-    """Read the live runtime-log stream for SECONDS. A quiet stream times out a read and leaves the connection
-    unusable (2026-12-25: OSError "cannot read from timed out object" after 11 s, nothing printed), so reopen it."""
-    rows, seen, paths, ids, end, err, opens = [], 0, {}, set(), time.time() + seconds, None, 0
-    while time.time() < end and opens < 40:   # 40 opens: a 10 s quiet read each covers a 300 s window (job limit 5 min)
+def stream_logs(token, path, seconds, dl):
+    """Read the live runtime-log stream for SECONDS within the deadline. A quiet stream times out a read and leaves
+    the connection unusable (run 51727970385: OSError "cannot read from timed out object" after 11 s, nothing
+    printed), so reopen it, backing off 1, 2, 4 s when it fails at once."""
+    counts, rows, seen, ids, err, opens, back = {}, [], 0, set(), None, 0, 1.0
+    end = time.monotonic() + min(seconds, dl.left(reserve=10))
+    while time.monotonic() < end and opens < 40:
         opens += 1
+        t_open = time.monotonic()
         req = urllib.request.Request(VERCEL + path, headers={"Authorization": f"Bearer {token}"})
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
-                while time.time() < end:
-                    line = r.readline()
+                while time.monotonic() < end and seen < 20000:
+                    line = r.readline(1 << 16)
                     if not line:
                         break
                     try:
@@ -262,8 +368,9 @@ def stream_logs(token, path, seconds):
                             continue
                         ids.add(rid)
                     seen += 1
-                    k = f"{(rec.get('requestPath') or '').split('?')[0][:60]} {rec.get('responseStatusCode') or ''}"
-                    paths[k] = paths.get(k, 0) + 1
+                    st = rec.get("responseStatusCode") if isinstance(rec.get("responseStatusCode"), int) else ""
+                    k = f"{method(rec.get('requestMethod'))} {route(rec.get('requestPath'))} {st}"
+                    counts[k] = counts.get(k, 0) + 1
                     row = log_row(rec)
                     if row:
                         rows.append(row)
@@ -272,9 +379,12 @@ def stream_logs(token, path, seconds):
             break
         except (socket.timeout, TimeoutError, OSError, urllib.error.URLError, http.client.HTTPException) as e:
             err = type(e).__name__
-            time.sleep(1)   # a connection that fails at once must not hammer the API for the whole window
-            continue   # quiet for 10 s (or cut): open the stream again until the window ends
-    return seen, paths, rows, err
+        if time.monotonic() - t_open < 2:   # failed or ended at once: back off within the window
+            time.sleep(min(back, max(0.0, end - time.monotonic())))
+            back = min(back * 2, 4.0)
+        else:
+            back = 1.0
+    return seen, counts, rows, err
 
 
 SEARCH_ORDER = ["tavily", "exa", "brave", "jina", "firecrawl"]   # first listed is tried first
@@ -343,32 +453,47 @@ def resolve_team(token):
 
 
 def logs(token, pid, a):
-    """Usage first (what counts against the Hobby allowance), then requests, then the live stream. GET only."""
-    st, rows = charges(token)
-    print("\n".join(usage_report(rows)) if st == 200 else f"billing usage: unavailable (HTTP {st})")
-    st, j = call(VERCEL, f"/v6/deployments?projectId={pid}&target=production&limit=1", token)
-    deps = j.get("deployments") or []
-    if not deps:
-        sys.exit(f"no production deployment (HTTP {st})")
-    st, events = deployment_events(token, deps[0]["uid"])
-    print("\n".join(request_report(events)) if st == 200 else f"request history: unavailable (HTTP {st})", flush=True)
+    """Usage first (what counts against the Hobby allowance), then request records, then the live stream. GET only,
+    one deadline for all of it (workbench-logs: timeout-minutes 5)."""
+    dl = Deadline(220)
+    st, rows, cut = charges(token, dl)
+    print("\n".join(usage_report(rows)) if st == 200 else f"billing usage: unavailable (HTTP {st})", flush=True)
+    if cut:
+        print("billing usage: response cut at the size limit: partial", flush=True)
+    st, text, _ = get_raw(f"/v6/deployments?projectId={pid}&target=production&limit=1", token, dl)
+    try:
+        deps = json.loads(text).get("deployments") or [] if st == 200 else []
+    except (ValueError, AttributeError):
+        deps = []
+    if not deps or not isinstance(deps[0], dict) or not deps[0].get("uid"):
+        sys.exit(f"no production deployment found (HTTP {st})")
+    st, events, cut = deployment_events(token, deps[0]["uid"], dl)
+    print("\n".join(request_report(st, events, cut)), flush=True)
     path = f"/v1/projects/{pid}/deployments/{deps[0]['uid']}/runtime-logs" + (f"?teamId={TEAM}" if TEAM else "")
-    seen, paths, rows, err = stream_logs(token, path, float(a[1] if len(a) > 1 else 25))
-    if err and err.startswith("HTTP ") and not seen:
-        sys.exit(f"runtime logs: {err}")
-    print(f"deployment state {deps[0].get('state')}; {seen} live log records; {len(rows)} warning/error rows"
+    try:
+        want = min(float(a[1]) if len(a) > 1 else 25.0, 200.0)
+    except ValueError:
+        want = 25.0
+    seen, counts, rows, err = stream_logs(token, path, want, dl)
+    state = deps[0].get("state") if deps[0].get("state") in ("READY", "ERROR", "BUILDING", "QUEUED", "CANCELED") else "?"
+    print(f"live stream: deployment {state}; {seen} records in up to {want:g} s; {len(rows)} warning/error rows"
           + (f"; last stream error {err}" if err else ""))
-    for k, n in sorted(paths.items(), key=lambda kv: -kv[1])[:30]:
-        print(f"  {n:4d}  {redact(k)}")
+    for k, n in sorted(counts.items(), key=lambda kv: -kv[1])[:30]:
+        print(f"  {n:4d}  {k}")
     print("\n".join(rows[-80:]))
-    return 0
+    return 1 if err and err.startswith("HTTP ") and not seen else 0
 
 
 def main(a):
+    global CALL_TIMEOUT
     token = vtoken()
+    if a[:1] == ["logs"]:
+        CALL_TIMEOUT = 20   # team + project lookups: at most 40 s before logs()' own 220 s deadline (job limit 300 s)
     resolve_team(token)
     if a[0] == "logs":   # read only: never create a project on a failed lookup
         st, j = call(VERCEL, f"/v9/projects/{PROJECT}", token)
+        if st == 200 and not isinstance(j.get("id"), str):
+            st = 0
         if st != 200:
             sys.exit(f"vercel project lookup: HTTP {st}")
         return logs(token, j["id"], a)
