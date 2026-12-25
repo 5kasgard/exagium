@@ -1,7 +1,7 @@
 """Train one family on one task card and export what the C programs run (PLAN.md, step 1).
 
 python3 transfer/families.py TASK_DIR FAMILY SEED OUT_WEIGHTS
-FAMILY: linear | mlp16 | mlp32 | mlp64 | lgn
+FAMILY: linear | mlp16 | mlp32 | mlp64 | lgn | cp32 | cp128 | cp512
 
 Every family sees the same bytes and the same per-feature types, with one shared encoding rule per kind:
   - table families (linear, mlp*): an ordinal byte is z-scored with training mean and sd; a categorical byte is
@@ -322,6 +322,49 @@ def cp_bytes(m, d):
     return out
 
 
+CP_H = 512   # most rules a train_cp model may have (with 32 the family looks 6 points worse on text than it is: PLAN.md, step 2)
+CP_SIZES = {"cp32": 32, "cp128": 128, "cp512": 512}
+
+
+def train_cp(card, X, y, seed):
+    """Greedy Horn rules over lgn_bits: each step adds the rule [one or two bits] -> class atom that raises cp_predict's accuracy most."""
+    rng = np.random.default_rng(seed)
+    bits = lgn_bits(card, X)
+    C = card["n_classes"]
+    default = int(np.bincount(y).argmax())
+    rules = []
+    if not bits:
+        return dict(bits=bits, rules=rules, C=C, default=default)
+    B = apply_bits(bits, X).astype(np.float32)
+    nb = B.shape[1]
+    low = np.full(len(y), C)                     # lowest class atom on per row, C if none
+    twice = np.tri(nb, nb, -1, dtype=bool)       # [a, b] and [b, a] are one rule
+    while len(rules) < CP_H:
+        # G[c, a, b]: exact change in right answers when the rule [a, b] -> c is added (a = b: one bit). Each row enters one matrix
+        # product, not one per class: on text (65 classes, 1,000 bits) a step takes 0.3 s instead of 20 s, with the same numbers.
+        now = np.where(low == C, default, low)   # prediction now
+        right = now == y
+        S = B[right & (low == C)]
+        D = S.T @ S                              # right by default: a rule for any other class would spoil them
+        lost = np.zeros((nb, nb), np.float32)    # right by a rule of a higher class: a rule for c would spoil them
+        G = np.empty((C, nb, nb), np.float32)
+        for c in range(C - 1, -1, -1):
+            W = B[~right & (y == c) & (low > c)]   # wrong now, right with a rule for c
+            G[c] = W.T @ W - lost - (D if c != default else 0)
+            S = B[right & (low == c)]
+            lost = lost + S.T @ S
+        G[:, twice] = -np.inf
+        best = G.max()
+        if not best > 0:
+            break
+        cands = np.argwhere(G == best)
+        c, a, b = (int(v) for v in cands[rng.integers(len(cands))])
+        rules.append([[a] if a == b else [a, b], nb + c])
+        fire = B[:, a] * B[:, b] > 0             # rows where the new rule's body holds
+        low = np.where(fire, np.minimum(low, c), low)
+    return dict(bits=bits, rules=rules, C=C, default=default)
+
+
 def main():
     task, fam, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     card, X, y, EX = load(task)
@@ -330,6 +373,12 @@ def main():
         m, ep = train_lgn(card, X, y, seed)
         blob, pred, ptr = lgn_bytes(m, card["d"]), lgn_predict(m, EX), lgn_predict(m, X)
         size = dict(input_bits=len(m["bits"]), gates=int(sum(len(o) for _, _, o in m["net"])))
+    elif fam in CP_SIZES:
+        global CP_H
+        CP_H = CP_SIZES[fam]
+        m, ep = train_cp(card, X, y, seed), None
+        blob, pred, ptr = cp_bytes(m, card["d"]), cp_predict(m, EX), cp_predict(m, X)
+        size = dict(input_bits=len(m["bits"]), rules=len(m["rules"]))
     else:
         H = {"linear": 0, "mlp16": 16, "mlp32": 32, "mlp64": 64}[fam]
         m, ep = train_table(card, X, y, H, seed)

@@ -3,7 +3,7 @@
 python3 transfer/meter.py TASK_DIR WEIGHTS_DIR OUT_JSON [--rounds 7] [--timing-items 20000] [--seed 1]
 
 WEIGHTS_DIR holds <family>-s<seed>.bin (+ .pred, + .json: the training log line) and the compiled programs
-infer_table and infer_lgn. For each artifact:
+infer_table, infer_lgn and infer_cp. For each artifact:
   - per-item outcomes: the C program's class for every eval item, which must equal families.py's numpy run of
     the same exported form byte for byte (else the artifact is listed under "problems");
   - instructions per item: valgrind (cachegrind, no cache simulation) "I refs" of one process classifying all
@@ -71,7 +71,7 @@ def main():
     for w in sorted(glob.glob(os.path.join(a.wdir, "*-s*.bin"))):
         name = os.path.basename(w)[:-4]
         fam = name.rsplit("-s", 1)[0]
-        prog = os.path.join(a.wdir, "infer_lgn" if fam == "lgn" else "infer_table")
+        prog = os.path.join(a.wdir, "infer_lgn" if fam == "lgn" else "infer_cp" if fam.startswith("cp") else "infer_table")
         r = subprocess.run([prog, w, ex, str(n)], stdout=subprocess.PIPE, timeout=TIMEOUT_S)
         pred = np.frombuffer(r.stdout, dtype=np.uint8)
         ref = np.fromfile(w + ".pred", dtype=np.uint8)
