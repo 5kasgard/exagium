@@ -78885,7 +78885,7 @@
    "id": "R203",
    "title": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow sys",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K468",
    "generated_at": "2026-12-25T00:31:47Z",
@@ -78953,11 +78953,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51696080860",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51696080860",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 9, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51696080860",
+     "at": "2026-12-25T00:49:12Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-51696080860",
-   "claimed_at": "2026-12-25T00:44:30Z",
-   "lease_until": "2026-12-25T02:44:30Z"
+   ]
   },
   {
    "id": "R204",
