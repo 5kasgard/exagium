@@ -81784,7 +81784,7 @@
    "id": "K496",
    "title": "Q103 step 1: experiment file skeleton with the full PLAN and an invalid rule stub",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81858,6 +81858,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T07:54:43Z",
+     "worker": "tier-claude-haiku-5-5-run51750750709",
+     "result": "tier (claude-haiku-5-5): PR #806 merged; model: The diff adds only experiments/register_queue_join.py, under 80 lines, with a PLAN string covering the required scopes, exact counts and rule wording, a run() returning a JSON-able dict, and a rule() returning verdict and why, with no network, secrets, deletion, subprocess or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
