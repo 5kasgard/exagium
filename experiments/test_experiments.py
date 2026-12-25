@@ -2331,8 +2331,17 @@ class ProposerHistorySize(unittest.TestCase):
             with open(os.path.join(d, "proposals", "lost.jsonl"), "w") as f:
                 f.write(json.dumps({"run": "1", "n": 3, "policy": P.POLICY}) + "\n" + json.dumps({"run": "2", "n": 3, "policy": "old"}) + "\n")
             git("add", "-A"); git("commit", "-qm", "x")
-            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []):
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []), \
+                    unittest.mock.patch.object(P, "reservations", lambda ref: {}):
                 self.assertEqual(P.run(ref="proposals")["lost_batches"], [3, 1])
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []):
+                self.assertIn("ledger not readable", P.rule(P.run(ref="proposals", ledger="no-such-branch"))["why"])   # no denominator: invalid
+            with open(os.path.join(d, "proposals", "lost.jsonl"), "a") as f:
+                f.write("{not json\n")
+            git("add", "-A"); git("commit", "-qm", "y")
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []), \
+                    unittest.mock.patch.object(P, "reservations", lambda ref: {}):
+                self.assertIn("lost.jsonl unreadable", P.rule(P.run(ref="proposals"))["why"])   # unreadable is not zero
         self.assertIn("; 6 slots in 2 batches lost with no record",
                       P.rule(P.run([dict(r, extract="extracted", valid=True, mean=0.9, over_floor=0.1) for r in ok], lost_in=[6, 2]))["why"])
 
@@ -2359,6 +2368,37 @@ class ProposerHistorySize(unittest.TestCase):
                   "valid": b % 2 == 0 or (k % 2 == 0 and b % 10 == 1), **({"mean": P.BEST["adult"], "over_floor": 0.1})} for b in range(800) for k in range(4)]
         v = P.rule(P.run(mixed))
         self.assertIn("gain per assigned proposal +0.100 (SE 0.018)", v["why"])
+
+    def test_reserved_slots_without_a_record_are_unknown(self):
+        """GPT review #248: with 1,600 recorded per arm and twice as many slots unknown, the rule said holds (+0.815). The ledger's
+        reservations are the denominator; under 98% recorded is invalid, and holds must survive the worst case for the unknown."""
+        import proposer_history as P
+        A = {"assignment": {"policy": P.POLICY}}
+        def rs(hist_hits):   # 3 slots a batch, both arms in each batch; control valid in half, history in hist_hits of 100
+            out = []
+            for i in range(3200):
+                a = ("history", "control")[i % 2]
+                ok = (i // 2) % 100 < (hist_hits if a == "history" else 50)
+                out.append(dict(A, name=f"prop-{1000 + i // 3}-{i % 3}", arm=a, task="adult", extracted=True, extract="extracted", valid=ok,
+                                **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})))
+            return out
+        full = {str(1000 + b): 3 for b in range(1067)}   # what the ledger reserved for those batches (the last holds 2 of 3)
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in=full))["verdict"], "holds")
+        v = P.rule(P.run(rs(90), lost_in=(6400, 2134)))   # GPT's case: 3,200 recorded, 6,400 known to be lost
+        self.assertEqual(v["verdict"], "invalid")
+        self.assertIn("too many slots without a record: 3200 slots recorded, 6400 unknown", v["why"])
+        gone = dict(full); gone.update({str(2000 + b): 3 for b in range(30)})   # 30 batches reserved, never recorded: outside the window
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in=gone))["verdict"], "holds")
+        part = {k: (v + 1 if int(k) % 25 == 0 else v) for k, v in full.items()}   # 43 more slots reserved inside the window, no record
+        v = P.rule(P.run(rs(90), reserved_in=part))
+        self.assertEqual(v["verdict"], "holds")
+        self.assertIn("3200 slots recorded, 44 unknown of 3244 reserved", v["why"])
+        more = {k: (v + 3 if int(k) % 15 == 0 else v) for k, v in full.items()}   # 216 unknown: 93% recorded
+        self.assertIn("needs 98%", P.rule(P.run(rs(90), reserved_in=more))["why"])
+        # a gain that clears 2 SE on the recorded slots but not in the worst case for 2% unknown fails
+        v = P.rule(P.run(rs(54), lost_in=(64, 22)))   # +0.040 against 2 SE of 0.035; worst case for 64 unknown about +0.02
+        self.assertEqual(v["verdict"], "fails", v["why"])
+        self.assertEqual(P.rule(P.run(rs(54)))["verdict"], "holds")
 
     def test_what_each_arm_spent_is_said(self):
         import proposer_history as P

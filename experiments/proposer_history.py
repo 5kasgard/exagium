@@ -30,6 +30,11 @@ SCORED = 600      # amendment 2026-12-23 (GPT review), before the first toss: a 
 NEED = 1600
 SCORED = 640
 POLICY = "history-trial 2026-12-25"   # runner/proposals/propose.py writes it into each slot's assignment; others are not counted
+# amendment 2026-12-25, later (GPT review #248), before the first toss: the slots the ledger reserved for the cohort's batches are
+# the denominator. A reserved slot with no record is unknown. Invalid under 98% of reserved slots recorded (1,103 batches,
+# 3,309 slots reserved 2026-12-15..25: all recorded); and "holds" needs the worst case for the unknown ones (history 0, control
+# the best gain seen) to clear 2 standard errors too
+COMPLETE = 0.98
 PER_TASK = 30     # a task is compared only with this many proposals in each arm
 SUPPORT = 0.9     # and the compared tasks must hold this share of the cohort, or the result is invalid
 
@@ -65,7 +70,7 @@ def records(ref="origin/proposals"):
             raise RuntimeError(f"missing object: {head[0].decode(errors='replace')}")
         size = int(head[2])
         body, i, k = raw[nl + 1:nl + 1 + size], nl + 2 + size, next(at)
-        if re.search(rb'"arm":\s*"(history|control)"', body):
+        if re.search(rb'"arm":\s*"(history|control)"', body) or (POLICY and POLICY.encode() in body):   # a baseline slot of a trial batch counts as recorded
             out.append(dict(json.loads(body), _recorded=k))   # the order it reached the branch: a late result joins at the end
     return out
 
@@ -76,12 +81,14 @@ def gain(r):
     return r["over_floor"] / (BEST[r["task"]] - (r["mean"] - r["over_floor"]))
 
 
-def run(rs=None, ref="origin/proposals", lost_in=(0, 0)):
-    read = rs is None   # from the branch: its lost.jsonl too
+def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None):
+    read = rs is None   # from the branch: its lost.jsonl and the ledger's reservations too
     try:
         rs = records(ref) if read else rs
+        res = reservations(ledger) if read else reserved_in
+        lb = lost(ref) if read else list(lost_in)
     except subprocess.CalledProcessError as e:
-        return {"error": f"proposals branch not readable: {e.stderr.decode(errors='replace')[-200:]}"}
+        return {"error": f"proposals branch or ledger not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
         return {"error": f"proposals branch not usable for a fixed cohort: {e}"}
     out, taken, cost = {}, {"history": 0, "control": 0}, {}
@@ -112,17 +119,53 @@ def run(rs=None, ref="origin/proposals", lost_in=(0, 0)):
         a["crashed"] += bool(r.get("extracted")) and not r.get("valid") and r.get("mean") is None
         a["new_best"] += bool(r.get("valid")) and r.get("task") in BEST and r["mean"] > BEST[r["task"]]
         a["repaired"] += bool(r.get("fixes"))
-    return {"tasks": out, "cost": cost, "lost_batches": lost(ref) if read else lost_in}
+    return {"tasks": out, "cost": cost, "lost_batches": lb, "coverage": coverage(rs, out, res, lb)}
+
+
+def coverage(rs, out, res, lb):
+    """{recorded, unknown, reserved} slots over the batches from the cohort's first to its last. With the ledger (res: run ->
+    slots reserved), a reserved slot with no record of this policy is unknown, whatever the proposals branch says about it;
+    without it (a synthetic test), the slots of lost.jsonl are the unknown ones."""
+    runs = [int(b) for x in out.values() for a in x.values() for b in a["runs"] if str(b).isdigit()]
+    if res is None or not runs:
+        n = sum(len(a["gains"]) for x in out.values() for a in x.values())
+        return {"recorded": n, "unknown": int(lb[0]), "reserved": None}
+    lo, hi = min(runs), max(runs)
+    got = {}
+    for r in rs:
+        b = batch(r)
+        if (r.get("assignment") or {}).get("policy") == POLICY and str(b).isdigit() and lo <= int(b) <= hi:
+            got[int(b)] = got.get(int(b), 0) + 1
+    want = {int(k): v for k, v in res.items() if lo <= int(k) <= hi}
+    unknown = sum(max(0, v - got.get(k, 0)) for k, v in want.items())
+    return {"recorded": sum(got.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values())}
+
+
+def reservations(ref="origin/worker-runs"):
+    """run id -> proposal slots the ledger reserved for it ("ledger: propose-<run> reserves nvidia:N,..."), from the ledger's
+    own history, which the proposals branch cannot rewrite. Raises if the branch is not there: the denominator is not known."""
+    out = {}
+    for line in git("log", "--format=%s", ref).decode().splitlines():
+        m = re.match(r"ledger: propose-(\d+) reserves (\S+)", line)
+        n = re.search(r"(?:^|,)nvidia:(\d+)", m.group(2)) if m else None
+        if n:
+            out[m.group(1)] = max(out.get(m.group(1), 0), int(n.group(1)))
+    return out
 
 
 def lost(ref="origin/proposals"):
-    """[slots, batches] of batches whose replies and manifest never reached the record job (proposals/lost.jsonl)."""
+    """[slots, batches] of batches whose replies and manifest never reached the record job (proposals/lost.jsonl). A line that
+    cannot be read raises: an unreadable count of lost slots is not zero."""
     try:
-        rows = [json.loads(x) for x in git("show", f"{ref}:proposals/lost.jsonl").decode().splitlines() if x.strip()]
-    except (subprocess.CalledProcessError, ValueError):
-        return [0, 0]
-    rows = [r for r in rows if isinstance(r, dict) and r.get("policy") == POLICY]   # batches dispatched under this trial's rule
-    return [sum(int(r.get("n") or 0) for r in rows), len(rows)]
+        text = git("show", f"{ref}:proposals/lost.jsonl").decode()
+    except subprocess.CalledProcessError:
+        return [0, 0]   # no file: no batch was lost that way
+    try:
+        rows = [json.loads(x) for x in text.splitlines() if x.strip()]
+        rows = [r for r in rows if r.get("policy") == POLICY]   # batches dispatched under this trial's rule
+        return [sum(int(r["n"]) for r in rows), len(rows)]
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise RuntimeError(f"proposals/lost.jsonl unreadable ({e}): lost slots unknown")
 
 
 def batch(r):
@@ -154,6 +197,12 @@ def rule(r):
     support = f"tasks compared {sorted(both)}, {inside} of {total} proposals; left out {sorted(set(t) - set(both))}"
     if inside < SUPPORT * total:
         return {"verdict": "invalid", "why": f"too little common support: {support} (needs {SUPPORT:.0%})"}
+    cv = r.get("coverage") or {"recorded": total, "unknown": 0}
+    known = cv["recorded"] / max(cv["recorded"] + cv["unknown"], 1)
+    slots = (f"{cv['recorded']} slots recorded, {cv['unknown']} unknown"
+             + (f" of {cv['reserved']} reserved" if cv.get("reserved") is not None else ""))
+    if known < COMPLETE:
+        return {"verdict": "invalid", "why": f"too many slots without a record: {slots} ({known:.1%}; needs {COMPLETE:.0%})"}
     d, var, dc, psi = 0.0, 0.0, 0.0, {}
     for t_, x in both.items():
         w = sum(len(x[a]["gains"]) for a in arms) / inside
@@ -187,4 +236,12 @@ def rule(r):
     lb = r.get("lost_batches") or [0, 0]
     if lb[1]:
         why += f"; {lb[0]} slots in {lb[1]} batches lost with no record (both arms; not in the cohort)"
-    return {"verdict": "holds" if d > 0 and d >= 2 * se else "fails", "why": why}
+    # the worst case for the unknown slots: half in each arm, history's at 0 and control's at the best gain recorded
+    u, top = cv["unknown"] / 2, max([g for x in both.values() for a in arms for g in x[a]["gains"]] + [0.0])
+    sums = {a: sum(sum(x[a]["gains"]) for x in both.values()) for a in arms}
+    cnt = {a: sum(len(x[a]["gains"]) for x in both.values()) for a in arms}
+    shift = (sums["history"] / cnt["history"] - sums["history"] / (cnt["history"] + u)) + \
+            ((sums["control"] + u * top) / (cnt["control"] + u) - sums["control"] / cnt["control"])
+    worst = d - shift
+    why += f"; {slots}; worst case for the unknown {worst:+.3f}"
+    return {"verdict": "holds" if d > 0 and d >= 2 * se and worst >= 2 * se else "fails", "why": why}

@@ -67,6 +67,17 @@ second model's included. Reported beside the verdict, never deciding it: gain pe
 seconds per arm (failed repair reruns included), slots lost before their call, and which model gave the reply against which was
 tried last. No result is dropped or chosen by model.
 
+**Amendment 2026-12-25, later still, before the first toss (GPT's review #248): the denominator is what the ledger reserved.**
+A slot that never reaches the proposals branch is not in the cohort, so a cohort could look complete while many assigned slots
+are unknown (GPT: 1,600 recorded per arm with twice as many unknown still said holds). The slots the ledger reserved
+(`ledger: propose-<run> reserves nvidia:N,...` on `worker-runs`, which the record job cannot rewrite) for every batch from the
+cohort's first to its last are the denominator; a reserved slot with no record under this policy is unknown, and so is every
+slot of `lost.jsonl` (an unreadable line there makes the count unknown, so the trial invalid, not zero). The ledger not being
+readable makes it invalid too. Invalid under 98% of those slots recorded: of 1,103 batches and 3,309 slots reserved 2026-12-15..25,
+all were recorded. "Holds" also needs the worst case for the unknown slots (half in each arm, history's at 0, control's at the
+best gain recorded) to clear 2 standard errors. The record job rebuilds lost slots from whichever copy of the manifest arrived,
+and its step is tested end to end against a local origin for every way the artifacts can arrive.
+
 ## Measures, fixed now
 Over the first 20 proposals:
 - **valid**: extracted, compiled in the jail, trained twice to identical weights, and dev accuracy above the floor
