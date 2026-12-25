@@ -78734,7 +78734,7 @@
    "id": "K473",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T22:32:19Z",
@@ -78878,6 +78878,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T03:03:15Z",
+     "worker": "tier-claude-haiku-5-5-run51713711716",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
