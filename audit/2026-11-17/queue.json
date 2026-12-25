@@ -82095,7 +82095,7 @@
    "id": "K498",
    "title": "Q93: verdict rule over the table rows (holds/fails on the rows already written)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -82217,6 +82217,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T13:32:32Z",
+     "worker": "tier-claude-haiku-5-5-run51792795521",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
