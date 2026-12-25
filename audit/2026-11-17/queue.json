@@ -1577,7 +1577,7 @@
    "id": "P3",
    "title": "Mixed first suite, incl. verifier-scored tasks and PFNs",
    "kind": "build",
-   "status": "waiting on the owner",
+   "status": "open",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -1609,6 +1609,14 @@
      "outcome": "decide_owner",
      "from": "open",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-25T00:57:46Z",
+     "worker": "chat-claude-opus-5-6-2026-12-25",
+     "result": "no longer waits on the owner: PR #709 (gate.yml's anomaly option) is on main as 95961fa10, merged 2026-12-24 on the owner's approval in chat. Its next step is as written: a pre-registered test-split plan for anomaly, then one gate run. Two facts for that plan: P5f confirmed five proposed programs on 8,000 fresh windows (seed 20261224, spent), and one decision tree gets 0.940 on held-out training windows against 0.959 for mlp16",
+     "outcome": "decide_open",
+     "from": "waiting on the owner",
+     "to": "open"
     }
    ],
    "work_types": {
