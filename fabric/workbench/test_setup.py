@@ -183,7 +183,9 @@ class Setup(unittest.TestCase):
         self.assertIn("2026-12-20                 1.017", text)          # 1 h + 60 s, in hours
         self.assertRegex(text, r"2026-12-21 +no row +no row")             # a missing day is not zero
         self.assertIn("forge-workbench 1.517 h, other project 1 1.000 h; all projects 2.517 h of 4 h", text)
-        self.assertIn("not counted: 1 rows of 'Fluid Active CPU': \"unknown unit 'Furlongs'\"", text)
+        self.assertIn("not counted: 1 rows of Fluid Active CPU: unknown unit", text)
+        self.assertNotIn("Furlongs", text)
+        self.assertIn("INCOMPLETE", text)
         self.assertIn("Function Invocations", text)
         self.assertNotIn("Edge Requests", text)
         self.assertIn("no Vercel Functions rows", S.usage_report([])[0])
@@ -305,8 +307,8 @@ class Setup(unittest.TestCase):
         text = "\n".join(out)
         self.assertLess(len(out), 12)                                   # 1971 does not print 20,000 rows
         self.assertIn("all projects 0.500 h of 4 h", text)
-        self.assertIn("4 rows of 'Fluid Active CPU': 'day missing or outside the window'", text)
-        self.assertIn("3 rows of 'Fluid Active CPU': 'no usable quantity'", text)
+        self.assertIn("4 rows of Fluid Active CPU: day missing or outside the window", text)
+        self.assertIn("3 rows of Fluid Active CPU: no usable quantity", text)
         self.assertNotIn("nan", text)
         only_bad = S.usage_report([self.cpu(1, "Hours", "", S.PROJECT)], today="2026-12-23")
         self.assertIn("no Vercel Functions rows", only_bad[0])
@@ -330,6 +332,34 @@ class Setup(unittest.TestCase):
             got = list(S.lines(Drip(), end=5.0))
         self.assertEqual(got, [])
         self.assertLessEqual(clock["t"], 5.5)
+
+    def test_billing_labels_are_fixed_names(self):
+        rows = [self.cpu(1, "demo-secret@example.test", "2026-12-20", S.PROJECT),
+                self.cpu(2, "Invocations", "2026-12-20", S.PROJECT, svc="Function Invocations x@y.z"),
+                self.cpu(3, "k@k.k", "2026-12-20", S.PROJECT, svc="Weird demo-secret@example.test product")]
+        text = "\n".join(S.usage_report(rows, today="2026-12-23"))
+        self.assertNotIn("@", text)
+        self.assertNotIn("demo-secret", text)
+        self.assertIn("Function Invocations", text)
+        self.assertIn("other Functions product", text)
+        self.assertIn("unknown unit", text)
+
+    def test_stream_ignores_unhashable_row_ids(self):
+        class R:
+            def __init__(self): self.data = [json.dumps({"rowId": {}, "requestPath": "/"}).encode() + b"\n",
+                                             json.dumps({"rowId": [1], "requestPath": "/"}).encode() + b"\n", b""]
+            def read1(self, n=-1): return self.data.pop(0)
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        clock = {"t": 0.0}
+        def fake(req, timeout=0):
+            clock["t"] += 50
+            return R()
+        with unittest.mock.patch.object(S.urllib.request, "urlopen", fake), \
+             unittest.mock.patch.object(S.time, "monotonic", lambda: clock["t"]), \
+             unittest.mock.patch.object(S.time, "sleep", lambda x: None):
+            seen = S.stream_logs("t", "/x", 60, S.Deadline(1000))[0]
+        self.assertEqual(seen, 2)
 
 
 if __name__ == "__main__":

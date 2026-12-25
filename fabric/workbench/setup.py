@@ -211,10 +211,27 @@ def charges(token, dl, days=35):
     frm = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now - days * 86400))
     to = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now + 86400))
     st, text, cut = get_raw(f"/v1/billing/charges?from={frm}&to={to}", token, dl)
-    return st, (jsonl(text) if st == 200 else []), cut
+    rows = jsonl(text) if st == 200 else []
+    return st, rows, cut or len(rows) >= 50000   # hitting the row cap is as partial as a cut body
 
 
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# Billing labels are printed only as these fixed names (GPT review #246: no raw provider strings in a public log).
+SERVICES = [("active cpu", "Fluid Active CPU"), ("provisioned memory", "Fluid Provisioned Memory"),
+            ("invocation", "Function Invocations"), ("duration", "Function Duration")]
+UNITS = {"hours": "hours", "hour": "hours", "hrs": "hours", "seconds": "seconds", "second": "seconds", "s": "seconds",
+         "milliseconds": "ms", "ms": "ms", "minutes": "minutes", "minute": "minutes", "gb-hrs": "GB-hours",
+         "gb-hours": "GB-hours", "gb-hr": "GB-hours", "requests": "requests", "invocations": "invocations",
+         "count": "count"}
+
+
+def service(name):
+    low = name.lower()
+    return next((label for key, label in SERVICES if key in low), "other Functions product")
+
+
+def unit_name(u):
+    return UNITS.get(u.strip().lower(), "unknown unit")
 
 
 def usage_report(rows, today=None, days_back=35):
@@ -231,6 +248,7 @@ def usage_report(rows, today=None, days_back=35):
         svc = r.get("ServiceName") if isinstance(r.get("ServiceName"), str) else ""
         if r.get("x_ServiceCategory") != FUNCTIONS and "active cpu" not in svc.lower():
             continue
+        svc = service(svc)
         tags = r.get("Tags") if isinstance(r.get("Tags"), dict) else {}
         pname = tags.get("ProjectName") if isinstance(tags.get("ProjectName"), str) else ""
         label = PROJECT if pname == PROJECT else names.setdefault(pname, f"other project {len(names) + 1}")
@@ -240,24 +258,23 @@ def usage_report(rows, today=None, days_back=35):
         except ValueError:
             day = None
         if day is None or not first <= day <= today + datetime.timedelta(days=1):
-            unknown[(svc[:40], "day missing or outside the window")] = unknown.get((svc[:40], "day missing or outside the window"), 0) + 1
+            unknown[(svc, "day missing or outside the window")] = unknown.get((svc, "day missing or outside the window"), 0) + 1
             continue
         qv = r.get("ConsumedQuantity")
         q = float(qv) if isinstance(qv, (int, float)) and not isinstance(qv, bool) and math.isfinite(qv) else None
         if q is None:
-            unknown[(svc[:40], "no usable quantity")] = unknown.get((svc[:40], "no usable quantity"), 0) + 1
+            unknown[(svc, "no usable quantity")] = unknown.get((svc, "no usable quantity"), 0) + 1
             continue
         unit = r.get("ConsumedUnit") if isinstance(r.get("ConsumedUnit"), str) else ""
-        if "active cpu" in svc.lower():
+        if svc == "Fluid Active CPU":
             f = TO_HOURS.get(unit.strip().lower())
             if f is None:
-                why = f"unknown unit {unit[:20]!r}"
-                unknown[(svc[:40], why)] = unknown.get((svc[:40], why), 0) + 1
+                unknown[(svc, "unknown unit")] = unknown.get((svc, "unknown unit"), 0) + 1
                 continue
             cpu.setdefault(label, {})
             cpu[label][day] = cpu[label].get(day, 0) + q * f
         else:
-            k = (svc[:40], unit[:20], label)
+            k = (svc, unit_name(unit), label)
             other[k] = other.get(k, 0) + q
     out = []
     if not cpu and not other:
@@ -277,9 +294,11 @@ def usage_report(rows, today=None, days_back=35):
         out.append(f"  last 30 days (from {last30}): " + ", ".join(f"{l} {h:.3f} h" for l, h in tot.items())
                    + f"; all projects {sum(tot.values()):.3f} h of {ALLOWANCE_H:g} h")
     for (svc, unit, label), q in sorted(other.items()):
-        out.append(f"  {svc!r:34s} {label:20s} {q:14.3f} {unit!r}")
-    for (svc, unit), c in sorted(unknown.items()):
-        out.append(f"  not counted: {c} rows of {svc!r}: {unit!r}")
+        out.append(f"  {svc:26s} {label:20s} {q:14.3f} {unit}")
+    for (svc, why), c in sorted(unknown.items()):
+        out.append(f"  not counted: {c} rows of {svc}: {why}")
+    if unknown:
+        out.append("  INCOMPLETE: some billing rows could not be counted, so the totals above are a lower bound")
     return out
 
 
@@ -395,6 +414,8 @@ def stream_logs(token, path, seconds, dl):
                     if not isinstance(rec, dict):
                         continue
                     rid = rec.get("rowId")
+                    if not (isinstance(rid, str) or type(rid) is int):
+                        rid = None   # only a string or integer id is deduped; anything else is counted as is
                     if rid is not None:
                         if rid in ids:
                             continue
@@ -493,7 +514,7 @@ def logs(token, pid, a):
     st, rows, cut = charges(token, dl)
     print("\n".join(usage_report(rows)) if st == 200 else f"billing usage: unavailable (HTTP {st})", flush=True)
     if cut:
-        print("billing usage: response cut at the size limit: partial", flush=True)
+        print("billing usage: INCOMPLETE (response cut at the size or row limit): totals are a lower bound", flush=True)
     st, text, _ = get_raw(f"/v6/deployments?projectId={pid}&target=production&limit=1", token, dl)
     try:
         j = json.loads(text) if st == 200 else {}
