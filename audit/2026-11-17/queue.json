@@ -80075,7 +80075,7 @@
    "id": "R205",
    "title": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K471",
    "generated_at": "2026-12-25T01:52:18Z",
@@ -80190,6 +80190,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T03:17:53Z",
+     "worker": "worker-51715730594",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -80207,7 +80215,10 @@
       "parked queue item fields filed by wake condition owner note"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51715730594",
+   "claimed_at": "2026-12-25T03:17:53Z",
+   "lease_until": "2026-12-25T05:17:53Z"
   },
   {
    "id": "R206",
