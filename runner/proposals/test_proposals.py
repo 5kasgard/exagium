@@ -1,5 +1,5 @@
 """Offline tests for the P5 proposer's extractor and judge. Run: python3 -m unittest runner/proposals/test_proposals.py"""
-import contextlib, glob, io, json, os, subprocess, sys, tempfile, unittest
+import contextlib, shutil, glob, io, json, os, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
@@ -403,7 +403,7 @@ class SecondModel(unittest.TestCase):
         a, up, call = w.index("--assign-only"), w.index("name: assignment"), w.index('propose.py "${args[@]}"')
         self.assertLess(a, up); self.assertLess(up, call)
         self.assertNotIn("NVIDIA_API_KEY", w[w.index("name: assign every slot"):up])   # the key only where calls are made
-        self.assertIn("judge.py lost assignment/manifest.jsonl replies", w)
+        self.assertIn('judge.py lost "$man" replies', w)
 
     def test_an_answer_keeps_the_first_model(self):
         self.assertEqual(self.batch({"N": [200], "G": [200]}), ("NNN", [("N", "by N")] * 3))
@@ -1013,13 +1013,110 @@ class NotScoredKeepsTheArm(unittest.TestCase):
         self.assertIn('"not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"', w)
         self.assertIn('cp "$man" "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
         self.assertIn('>> "$P/proposals/lost.jsonl"', w)
-        self.assertIn('man=assignment/manifest.jsonl; [ -f "$man" ] || man=replies/manifest.jsonl', w)   # a batch whose replies came back is not lost
+        self.assertIn('man=assignment/manifest.jsonl; [ -f "$man" ] || man=replies/manifest.jsonl', w)
+        self.assertIn('judge.py lost "$man" replies', w)   # a batch whose replies came back is not lost
         import propose, re, subprocess
         sed = re.search(r"pol=\$\(sed -n '([^']+)' runner/proposals/propose\.py\)", w).group(1)
         got = subprocess.run(["sed", "-n", sed, propose.__file__], capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(got, propose.POLICY)   # the record job reads the trial's policy from propose.py
         self.assertIn('"policy":"%s"', w)
         self.assertNotIn('"not scored" x x', w)
+
+class RecordJob(unittest.TestCase):
+    """GPT review #248: the record step of propose.yml itself, run with bash against a local origin, for each way the artifacts
+    can arrive: all of them, no replies, no assignment upload, neither. No network, no model, no key."""
+    ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    def step(self):
+        lines = open(os.path.join(self.ROOT, ".github", "workflows", "propose.yml")).read().splitlines()
+        i = next(i for i, l in enumerate(lines) if l.strip() == "- name: ledger, proposals branch and leaderboard")
+        i = next(j for j in range(i, len(lines)) if lines[j].strip() == "run: |") + 1
+        body = []
+        for l in lines[i:]:
+            if l.strip() and not l.startswith(" " * 10):
+                break
+            body.append(l[10:])
+        return "\n".join(body).replace("${{ github.token }}", "x").replace("${{ github.repository }}", "o/r")
+
+    def batch(self, tmp, have):
+        """The record step's inputs, as the jobs before it leave them, keeping only the artifacts named in have."""
+        import propose
+        out = os.path.join(tmp, "out")
+        with contextlib.redirect_stdout(io.StringIO()):
+            propose.main([out, "3", "0", "--history", os.path.join(tmp, "nohist"), "--assign-only"])
+        work = os.path.join(tmp, "work")
+        os.makedirs(work)
+        if "assignment" in have:
+            os.makedirs(os.path.join(work, "assignment"))
+            shutil.copy(os.path.join(out, "manifest.jsonl"), os.path.join(work, "assignment"))
+        if "replies" in have:   # slot 0 answered and scored; slots 1 and 2 never asked, the job stopped
+            shutil.copytree(out, os.path.join(work, "replies"))
+            for k in ("1", "2"):
+                if "partial" in have:
+                    shutil.rmtree(os.path.join(work, "replies", k))
+            open(os.path.join(work, "replies", "0", "reply.md"), "w").write("(no reply: status 503: x)")
+            open(os.path.join(work, "replies", "calls.jsonl"), "w").write(json.dumps({"engine": "nvidia", "model": "m", "status": 503}) + "\n")
+        return work
+
+    def run_step(self, have):
+        import shutil as sh
+        if not (sh.which("bash") and sh.which("git")):
+            self.skipTest("needs bash and git")
+        with tempfile.TemporaryDirectory() as tmp:
+            git = lambda *a, cwd=tmp: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True,
+                                                     env=dict(os.environ, HOME=tmp, GIT_CONFIG_GLOBAL=os.path.join(tmp, "gitconfig")))
+            origin = os.path.join(tmp, "origin.git")
+            git("init", "-q", "--bare", origin)
+            seed = os.path.join(tmp, "seed")
+            os.makedirs(os.path.join(seed, "ledger"))
+            open(os.path.join(seed, "ledger", "budget.json"), "w").write("{}")
+            git("init", "-q", "-b", "worker-runs", seed)
+            git("-c", "user.name=t", "-c", "user.email=t@t", "add", "-A", cwd=seed)
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "ledger", cwd=seed)
+            git("push", "-q", origin, "worker-runs", cwd=seed)
+            work = self.batch(tmp, have)
+            for d in ("runner", "worker", "tasks", "router", "experiments"):
+                if os.path.exists(os.path.join(self.ROOT, d)):
+                    os.symlink(os.path.join(self.ROOT, d), os.path.join(work, d))
+            git("init", "-q", cwd=work)
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x", cwd=work)
+            git("remote", "add", "origin", origin, cwd=work)
+            bin_ = os.path.join(tmp, "bin")
+            os.makedirs(bin_)
+            with open(os.path.join(bin_, "gh"), "w") as f:
+                f.write("#!/bin/sh\nexit 0\n")
+            os.chmod(os.path.join(bin_, "gh"), 0o755)
+            os.makedirs(os.path.join(tmp, "rt"))
+            env = dict(os.environ, HOME=tmp, GIT_CONFIG_GLOBAL=os.path.join(tmp, "gitconfig"), PATH=bin_ + os.pathsep + os.environ["PATH"],
+                       RUNNER_TEMP=os.path.join(tmp, "rt"), RUN="propose-77", SRC="77", RESCORE="", DRY="", N="3", START="0",
+                       PROPOSE_RESULT="success" if "partial" not in have and len(have) == 2 else "failure", GITHUB_STEP_SUMMARY=os.path.join(tmp, "summary"))
+            r = subprocess.run(["bash", "-e", "-c", self.step()], cwd=work, env=env, capture_output=True, text=True, timeout=300)
+            ok = 0 if env["PROPOSE_RESULT"] == "success" else 1   # a failed propose job ends the step red after recording, without chaining
+            self.assertEqual(r.returncode, ok, r.stdout[-1500:] + r.stderr[-1500:])
+            if ok:
+                self.assertIn("propose step failed: not chaining", r.stdout)
+            show = lambda path: subprocess.run(["git", "--git-dir", origin, "show", f"proposals:proposals/{path}"], capture_output=True, text=True)
+            got = {}
+            for k in range(3):
+                x = show(f"prop-77-{k}/result.json")
+                got[k] = json.loads(x.stdout) if x.returncode == 0 else None
+            return got, show("manifests/77.jsonl").returncode == 0, show("lost.jsonl").stdout
+
+    def test_every_slot_is_kept_however_the_artifacts_arrive(self):
+        import propose
+        for have in (("assignment", "replies"), ("assignment",), ("replies",), ("replies", "partial"), ()):
+            with self.subTest(have=have):
+                got, kept, lost = self.run_step(have)
+                if not have:   # nothing arrived: the batch is counted as lost, with the trial's policy
+                    self.assertEqual(got, {0: None, 1: None, 2: None})
+                    self.assertEqual(json.loads(lost)["policy"], propose.POLICY)
+                    continue
+                self.assertTrue(kept)
+                self.assertEqual(lost, "")
+                for k, v in got.items():
+                    self.assertEqual((v["extract"], v["assignment"]["policy"]), ("not scored", propose.POLICY), (k, v))
+                    self.assertTrue(v["not_scored_why"].startswith("no reply recorded" if (k or "replies" not in have) else "no model reply"), v)
+
 
 if __name__ == "__main__":
     unittest.main()
