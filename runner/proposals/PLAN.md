@@ -80,6 +80,6 @@ In all 24 of the 104 were valid. Its best on anomaly's dev split has 0.9815 (33,
 (11,079). The other chat's test could name no winner. PR #763 would have replaced the model after its first batch, which had no answer.
 
 **Amendment 2026-12-25: a program that only lacks M_PI is compiled with it.** 22 of those 104 answers died in the compiler on that one
-constant, which `-std=c11` hides, and were recorded as "dev.json missing". 24 older ones had died of it too: of 8,919 replies 61 use
+constant, which `-std=c11` hides, and were recorded as "dev.json missing". 26 older ones had died of it too: of 8,919 replies 61 use
 M_PI without defining it, and none of them ever got a valid score. `runner/jail.py` now compiles such a program once more with the
 constant given and says so in the log. A program that compiles without it is compiled exactly as before.

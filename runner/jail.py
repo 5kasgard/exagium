@@ -105,9 +105,9 @@ def jail(cmd, binds, timeout, cwd="/w", seccomp=True, limits=None):
     return subprocess.run(a, capture_output=True, timeout=timeout, preexec_fn=L._fresh_keyring)
 
 
-# -std=c11 hides the constant M_PI. Of the proposer's 8,919 replies up to 2026-12-24, 61 programs used it without defining it, and none of
-# them ever got a valid score; 22 were among the first 104 answers of the second model. Such a program is compiled once more with the
-# constant given. A program that compiles today is compiled exactly as before.
+# -std=c11 hides the constant M_PI. Of the proposer's 8,919 replies up to 2026-12-24, 61 used it without defining it, and none of them ever
+# got a valid score; 48 died in the compiler on it, 22 of these among the first 104 answers of the second model. Such a program is compiled
+# once more with the constant given. A program that compiles today is compiled exactly as before.
 PI = "-DM_PI=3.14159265358979323846"
 
 
@@ -126,7 +126,7 @@ def compile_candidate(src, out, timeout=300):
                         seccomp=False)
         r = gcc()
         if r.returncode and b"error: 'M_PI' undeclared" in r.stderr:
-            print(f"{src}: uses M_PI, which -std=c11 hides; compiled again with {PI}")
+            print(f"{src}: uses M_PI, which -std=c11 hides; compiled again with {PI}", flush=True)
             r = gcc(PI)
         if r.returncode or not os.path.exists(os.path.join(w, "infer")):
             raise L.Failed(f"{src} does not compile in the jail:\n{r.stderr.decode(errors='replace')[-2000:]}")
