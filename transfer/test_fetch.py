@@ -65,9 +65,10 @@ class MeterTimeout(unittest.TestCase):
             self.sleep(30)
 
     def test_a_time_is_not_rounded_to_the_steps_of_a_polling_wait(self):
-        """subprocess.run(timeout=...) looks after 0.5, 1.5, 3.5, 7.5, 15.5 and 31.5 ms, so it sees a run of 20 ms end after 31.5"""
-        ms = min(self.sleep(0.02) for _ in range(5)) / 1e6
-        self.assertTrue(20 <= ms < 26, ms)
+        """subprocess.run(timeout=...) looks after 0.5, 1.5, 3.5, 7.5, 15.5 and 31.5 ms: it sees runs of 17 and of 27 ms end together.
+        The difference leaves out what starting a process costs."""
+        short, long = (min(self.sleep(s) for _ in range(5)) / 1e6 for s in (0.017, 0.027))
+        self.assertTrue(7 < long - short < 13, (short, long))
 
     def test_a_run_that_fails_is_an_error(self):
         with self.assertRaises(RuntimeError):
