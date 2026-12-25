@@ -15,7 +15,7 @@ infer_table, infer_lgn, infer_cp and infer_tree. For each artifact:
 No jail: every program measured here was written in this plan, not proposed (PLAN.md, "Limits").
 Exit codes: 0 done, 1 a check failed (see "problems"), 3 failure.
 """
-import argparse, base64, glob, json, os, platform, random, re, subprocess, sys, time
+import argparse, base64, glob, json, os, platform, random, re, subprocess, sys, threading, time
 
 import numpy as np
 
@@ -38,12 +38,22 @@ def ir(prog, w, x, n):
 
 
 def wall_ns(prog, w, x, n, cpu):
-    t0 = time.perf_counter_ns()
-    r = subprocess.run([prog, w, x, str(n)], stdout=subprocess.DEVNULL,
-                       preexec_fn=lambda: os.sched_setaffinity(0, {cpu}), timeout=TIMEOUT_S)
-    t1 = time.perf_counter_ns()
-    if r.returncode:
-        raise RuntimeError(f"{prog} {w} exited {r.returncode}")
+    """Wall time of one run, by a wait that blocks. subprocess.run(timeout=...) looks after 0.5 ms and then sleeps 1, 2, 4, ... ms between
+    looks, so from 2026-11-20 to 2026-12-25 every time measured here fell on one of those steps. A second thread stops a run that hangs."""
+    box, late = [], []
+    dog = threading.Timer(TIMEOUT_S, lambda: (late.append(1), [p.kill() for p in box]))
+    dog.start()
+    try:
+        t0 = time.perf_counter_ns()
+        box.append(subprocess.Popen([prog, w, x, str(n)], stdout=subprocess.DEVNULL, preexec_fn=lambda: os.sched_setaffinity(0, {cpu})))
+        rc = box[0].wait()
+        t1 = time.perf_counter_ns()
+    finally:
+        dog.cancel()
+    if late:
+        raise subprocess.TimeoutExpired([prog, w, x, str(n)], TIMEOUT_S)
+    if rc:
+        raise RuntimeError(f"{prog} {w} exited {rc}")
     return t1 - t0
 
 

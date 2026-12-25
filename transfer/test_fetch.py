@@ -57,17 +57,21 @@ class Fetch(unittest.TestCase):
 
 
 class MeterTimeout(unittest.TestCase):
-    def test_wall_ns_has_timeout(self):
-        calls = []
+    def sleep(self, seconds):
+        return meter.wall_ns(shutil.which("sleep"), str(seconds), "0", 0, sorted(os.sched_getaffinity(0))[-1])
 
-        def fake_run(*args, **kwargs):
-            calls.append(kwargs)
-            return mock.Mock(returncode=0)
+    def test_a_run_that_hangs_is_stopped(self):
+        with mock.patch.object(meter, "TIMEOUT_S", 0.2), self.assertRaises(subprocess.TimeoutExpired):
+            self.sleep(30)
 
-        with mock.patch.object(meter.subprocess, "run", fake_run):
-            meter.wall_ns("prog", "w", "x", 0, 0)
-        self.assertIn("timeout", calls[0])
-        self.assertEqual(calls[0]["timeout"], meter.TIMEOUT_S)
+    def test_a_time_is_not_rounded_to_the_steps_of_a_polling_wait(self):
+        """subprocess.run(timeout=...) looks after 0.5, 1.5, 3.5, 7.5, 15.5 and 31.5 ms, so it sees a run of 20 ms end after 31.5"""
+        ms = min(self.sleep(0.02) for _ in range(5)) / 1e6
+        self.assertTrue(20 <= ms < 26, ms)
+
+    def test_a_run_that_fails_is_an_error(self):
+        with self.assertRaises(RuntimeError):
+            meter.wall_ns(shutil.which("false"), "", "", 0, sorted(os.sched_getaffinity(0))[-1])
 
     def test_main_timeout_exits_3(self):
         import json, runpy, subprocess
