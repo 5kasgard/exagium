@@ -1,7 +1,5 @@
-FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-46272293912-1/infer.c does not compile in the jail:
-/w/infer.c: In function 'main':
-/w/infer.c:58:37: error: 'M_PI' undeclared (first use in this function)
-   58 |     const double LOG2PI = log(2.0 * M_PI);
-      |                                     ^~~~
-/w/infer.c:58:37: note: each undeclared identifier is reported only once for each function it appears in
-
+/home/runner/work/exagium/exagium/runner/candidates/prop-46272293912-1/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+optdigits / dev (956 items, accuracy; floor majority = 0.0931; jail bwrap)
+  label-linear   0.9613 ± 0.0062  Ir/item     5058.6  ns/item     463.7  above floor: True
+  prop-46272293912-1 0.7071 ± 0.0147  Ir/item    53352.8  ns/item    3070.6  above floor: True
+  majority       0.0931 ± 0.0094  Ir/item      322.0  ns/item     117.0  above floor: None
