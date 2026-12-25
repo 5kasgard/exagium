@@ -83133,7 +83133,7 @@
    "id": "R211",
    "title": "What established rule-based criteria do workflow management systems use to classify table rows as keep, merge, or archive based on last-run age, references, and",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K498",
    "generated_at": "2026-12-25T08:37:46Z",
@@ -83169,6 +83169,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T09:38:49Z",
+     "worker": "drain-script-run51764180284",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.453; controls 0.981/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
