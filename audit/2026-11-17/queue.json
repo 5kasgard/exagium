@@ -80355,7 +80355,7 @@
    "id": "K482",
    "title": "Add the propose and worker keyed jobs to the call-site list",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80439,11 +80439,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51719543458",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51719543458",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The test imports the module incorrectly and the propose entry uses a non‑matching call name, so it won’t satisfy the required behavior."
+     ],
+     "worker": "worker-51719543458",
+     "at": "2026-12-25T03:56:47Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-51719543458",
-   "claimed_at": "2026-12-25T03:52:24Z",
-   "lease_until": "2026-12-25T05:52:24Z"
+   ]
   },
   {
    "id": "K483",
