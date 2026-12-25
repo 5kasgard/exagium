@@ -168,6 +168,66 @@ class Setup(unittest.TestCase):
         self.assertEqual(S.search_settings({"HAS_EXA": "true", "HAS_TAVILY": "true", "HAS_BRAVE": "false"}),
                          ("tavily,exa", "exa,jina,naive"))
 
+    def test_usage_report_names_only_this_project(self):
+        rows = [
+            {"x_ServiceCategory": "Vercel Functions", "ServiceName": "Fluid Active CPU", "ConsumedUnit": "Hours",
+             "ConsumedQuantity": 0.5, "ChargePeriodStart": "2026-12-20T08:00:00.000Z", "Tags": {"ProjectName": S.PROJECT}},
+            {"x_ServiceCategory": "Vercel Functions", "ServiceName": "Fluid Active CPU", "ConsumedUnit": "Hours",
+             "ConsumedQuantity": 0.25, "ChargePeriodStart": "2026-12-21T08:00:00.000Z", "Tags": {"ProjectName": S.PROJECT}},
+            {"x_ServiceCategory": "Vercel Functions", "ServiceName": "Fluid Active CPU", "ConsumedUnit": "Hours",
+             "ConsumedQuantity": 1.0, "ChargePeriodStart": "2026-12-21T08:00:00.000Z", "Tags": {"ProjectName": "private-site"}},
+            {"x_ServiceCategory": "Vercel Delivery Network", "ServiceName": "Edge Requests", "ConsumedUnit": "Requests",
+             "ConsumedQuantity": 9, "Tags": {"ProjectName": S.PROJECT}},
+        ]
+        text = "\n".join(S.usage_report(rows))
+        self.assertNotIn("private-site", text)
+        self.assertIn("other project 1", text)
+        self.assertIn("0.750 Hours", text)          # this project's total
+        self.assertIn("2026-12-21        0.250", text)
+        self.assertNotIn("Edge Requests", text)       # only Functions usage counts against the CPU allowance
+        self.assertEqual(S.usage_report([]), ["no Vercel Functions rows in the billing data"])
+
+    def test_caller_kinds_never_echo_a_browser_user_agent(self):
+        self.assertEqual(S.caller("Python-urllib/3.12"), "python urllib (Forge jobs)")
+        self.assertEqual(S.caller("node"), "node or lh CLI (Forge jobs)")
+        self.assertEqual(S.caller("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),
+                         "bot or scanner: Googlebot")
+        self.assertEqual(S.caller("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"), "browser")
+        self.assertEqual(S.caller("curl/8.5.0"), "bot or scanner: curl")
+        self.assertEqual(S.caller(""), "no user agent")
+
+    def test_request_report_counts_and_redacts(self):
+        ev = [{"type": "stdout", "payload": {"proxy": {"timestamp": 1766620800000 + i * 1000, "method": "GET",
+               "path": "/wp-admin/x.php?u=a@b.co", "statusCode": 404, "userAgent": ["zgrab/0.x"]}}} for i in range(3)]
+        ev.append({"type": "stdout", "payload": {"proxy": {"timestamp": 1766620900000, "method": "GET", "path": "/signin",
+                   "statusCode": 200, "userAgent": ["Python-urllib/3.12"]}}})
+        text = "\n".join(S.request_report(ev))
+        self.assertIn("4 requests", text)
+        self.assertIn("    3  bot or scanner: zgrab", text)
+        self.assertIn("    3  GET /wp-admin/x.php", text)
+        self.assertNotIn("a@b.co", text)
+        self.assertIn("no request records", S.request_report([{"type": "command"}])[0])
+
+    def test_stream_reopens_after_a_quiet_timeout(self):
+        opened = []
+        class R:
+            def __init__(self, lines): self.lines = lines
+            def readline(self):
+                if self.lines: return self.lines.pop(0)
+                raise OSError("cannot read from timed out object")
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        recs = [json.dumps({"rowId": "a", "requestPath": "/signin", "responseStatusCode": 200}).encode() + b"\n"]
+        def fake(req, timeout=0):
+            opened.append(1)
+            return R(list(recs) if len(opened) < 3 else [b""])
+        with unittest.mock.patch.object(S.urllib.request, "urlopen", fake), \
+             unittest.mock.patch.object(S.time, "time", unittest.mock.Mock(side_effect=[0] + [1] * 30 + [99] * 10)):
+            seen, paths, rows, err = S.stream_logs("t", "/x", 5)
+        self.assertGreaterEqual(len(opened), 2)      # reopened instead of crashing
+        self.assertEqual(seen, 1)                    # the same row twice counts once
+        self.assertIsNone(err)
+
 
 if __name__ == "__main__":
     unittest.main()
