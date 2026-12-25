@@ -80618,7 +80618,7 @@
    "id": "K486",
    "title": "Pure sync of the README proposer row from the rendered line",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80685,6 +80685,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T03:47:06Z",
+     "worker": "tier-claude-haiku-5-5-run51719333287",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #802 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model: The diff adds only the requested sync_proposer_row function, which splits and rejoins on newlines, replaces the first matching line, and raises ValueError when it is absent, plus a ProposerRowSync test class covering the stale-row and missing-row cases. It adds no network, secrets, deletion, subprocess, or eval.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
