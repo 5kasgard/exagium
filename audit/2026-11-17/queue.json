@@ -82463,7 +82463,7 @@
    "id": "R210",
    "title": "What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K501",
    "generated_at": "2026-12-25T05:30:34Z",
@@ -82535,11 +82535,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51737122222",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51737122222",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "checker: 0 usable replies of 3 for claims 0-0"
+     ],
+     "worker": "worker-51737122222",
+     "at": "2026-12-25T06:16:08Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-51737122222",
-   "claimed_at": "2026-12-25T06:12:18Z",
-   "lease_until": "2026-12-25T08:12:18Z"
+   ]
   },
   {
    "id": "K502",
