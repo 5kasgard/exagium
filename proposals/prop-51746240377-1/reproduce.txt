@@ -1,0 +1,12 @@
+FAILED: prop-51746240377-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 80, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    Fm = feats(X)
+         ^^^^^^^^
+  File "/w/train.py", line 44, in feats
+    Fm[:, 11] = ((x[:, 32:] * x[:, 33:]).sum(1) - (x[:, :32] * x[:, 1:32]).sum(1)) / 31.0
+                  ~~~~~~~~~~^~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (4000,32) (4000,31) 
+
