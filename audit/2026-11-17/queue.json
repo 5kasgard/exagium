@@ -80376,7 +80376,7 @@
    "id": "K482",
    "title": "Add the propose and worker keyed jobs to the call-site list",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80476,6 +80476,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T04:52:56Z",
+     "worker": "tier-claude-haiku-5-5-run51727459365",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The test imports the module incorrectly and the propose entry uses a non‑matching call name, so it won’t satisfy the required behavior.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ]
   },
