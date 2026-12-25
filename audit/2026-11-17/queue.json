@@ -83710,7 +83710,7 @@
    "id": "K505",
    "title": "Add a pure weekly no-human share trend helper to digest.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -83816,11 +83816,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/815",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51833623118",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51833623118",
+     "at": "2026-12-25T19:19:32Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51833623118",
-   "claimed_at": "2026-12-25T19:05:09Z",
-   "lease_until": "2026-12-25T21:05:09Z"
+   ]
   },
   {
    "id": "K506",
