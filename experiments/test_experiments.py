@@ -2318,5 +2318,14 @@ class TestWorkflowVerdict(unittest.TestCase):
         self.assertEqual(m.verdict({"idle_days": 20, "refs": [], "named_by_open_item": False, "shape_twin": False}), "archive")
 
 
+class TestParkedNoRuns(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import parked_no_runs as P
+        ok = {"decided": {"K1": "wake"}, "unknown": ["K2"], "total": 2}
+        self.assertEqual(P.rule(ok)["verdict"], "holds")
+        self.assertEqual(P.rule({"decided": {}, "unknown": [], "total": 1})["verdict"], "fails")
+        self.assertEqual(P.rule({"error": "no queue file readable", "decided": {}, "unknown": [], "total": 0})["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
