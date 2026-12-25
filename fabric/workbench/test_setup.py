@@ -280,7 +280,7 @@ class Setup(unittest.TestCase):
         dl = S.Deadline(100)
         with unittest.mock.patch.object(S.urllib.request, "urlopen", lambda req, timeout=0: seen.append(req.full_url) or R()):
             st, rows, cut = S.charges("t", dl)
-        self.assertEqual((st, rows[:2], cut), (200, [{"a": 1}, {"b": 2}], False))
+        self.assertEqual((st, rows[:2], cut), (200, [{"a": 1}, {"b": 2}], True))   # 'not json' makes it partial
         self.assertEqual(seen[0].count("teamId=team_x"), 1)
         self.assertRegex(seen[0], r"from=\d{4}-\d\d-\d\dT00:00:00\.000Z&to=")
         with unittest.mock.patch.object(S.urllib.request, "urlopen", lambda req, timeout=0: R()):
@@ -311,7 +311,8 @@ class Setup(unittest.TestCase):
         self.assertIn("3 rows of Fluid Active CPU: no usable quantity", text)
         self.assertNotIn("nan", text)
         only_bad = S.usage_report([self.cpu(1, "Hours", "", S.PROJECT)], today="2026-12-23")
-        self.assertIn("no Vercel Functions rows", only_bad[0])
+        self.assertIn("no countable Fluid Active CPU rows", only_bad[0])
+        self.assertIn("INCOMPLETE", only_bad[-1])
         ev = [{"payload": {"proxy": {"timestamp": v, "path": "/"}}} for v in ("1766620800000", float("inf"), None, 5)]
         self.assertIn("none among 4", S.request_report(200, ev, False)[0])
 
@@ -340,9 +341,25 @@ class Setup(unittest.TestCase):
         text = "\n".join(S.usage_report(rows, today="2026-12-23"))
         self.assertNotIn("@", text)
         self.assertNotIn("demo-secret", text)
-        self.assertIn("Function Invocations", text)
-        self.assertIn("other Functions product", text)
+        self.assertNotIn("Function Invocations", text)   # not the exact name: numbered, not trusted
+        self.assertIn("other Functions product 1", text)
         self.assertIn("unknown unit", text)
+
+    def test_distinct_products_and_units_are_never_summed_together(self):
+        rows = [self.cpu(100, "Invocations", "2026-12-20", S.PROJECT, svc="Middleware Invocations"),
+                self.cpu(5, "Invocations", "2026-12-20", S.PROJECT, svc="Function Invocations"),
+                self.cpu(7, "widgets", "2026-12-20", S.PROJECT, svc="Thing A"),
+                self.cpu(11, "gizmos", "2026-12-20", S.PROJECT, svc="Thing B"),
+                self.cpu(2, "Hours", "2026-12-20", S.PROJECT, svc="Edge Active CPU"),
+                self.cpu(3, "GB-Hrs", "2026-12-20", S.PROJECT)]
+        text = "\n".join(S.usage_report(rows, today="2026-12-23"))
+        self.assertRegex(text, r"Function Invocations +forge-workbench +5\.000 invocations")
+        self.assertRegex(text, r"other Functions product \d +forge-workbench +100\.000 invocations")
+        self.assertRegex(text, r"7\.000 unknown unit \d")
+        self.assertRegex(text, r"11\.000 unknown unit \d")
+        self.assertIn("a CPU product this report does not recognise", text)   # Edge Active CPU is not summed
+        self.assertIn("no countable Fluid Active CPU rows", text)              # the GB-Hrs CPU row is not counted
+        self.assertIn("INCOMPLETE", text)
 
     def test_stream_ignores_unhashable_row_ids(self):
         class R:

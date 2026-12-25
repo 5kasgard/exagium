@@ -192,17 +192,23 @@ def get_raw(path, token, dl, limit=8 << 20):
 
 
 def jsonl(text, cap=50000):
-    out = []
+    """(rows, bad): dict rows, and how many non-empty lines were not JSON objects."""
+    out, bad = [], 0
     for line in text.split("\n"):   # not splitlines(): U+2028 inside a JSON string is not a line end
         if len(out) >= cap:
             break
+        if not line.strip():
+            continue
         try:
             v = json.loads(line)
         except ValueError:
+            bad += 1
             continue
         if isinstance(v, dict):
             out.append(v)
-    return out
+        else:
+            bad += 1
+    return out, bad
 
 
 def charges(token, dl, days=35):
@@ -211,14 +217,15 @@ def charges(token, dl, days=35):
     frm = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now - days * 86400))
     to = time.strftime("%Y-%m-%dT00:00:00.000Z", time.gmtime(now + 86400))
     st, text, cut = get_raw(f"/v1/billing/charges?from={frm}&to={to}", token, dl)
-    rows = jsonl(text) if st == 200 else []
-    return st, rows, cut or len(rows) >= 50000   # hitting the row cap is as partial as a cut body
+    rows, bad = jsonl(text) if st == 200 else ([], 0)
+    return st, rows, cut or bad > 0 or len(rows) >= 50000   # unreadable lines or the row cap: as partial as a cut body
 
 
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # Billing labels are printed only as these fixed names (GPT review #246: no raw provider strings in a public log).
-SERVICES = [("active cpu", "Fluid Active CPU"), ("provisioned memory", "Fluid Provisioned Memory"),
-            ("invocation", "Function Invocations"), ("duration", "Function Duration")]
+SERVICES = {"fluid active cpu": "Fluid Active CPU", "active cpu": "Fluid Active CPU",
+            "fluid provisioned memory": "Fluid Provisioned Memory", "provisioned memory": "Fluid Provisioned Memory",
+            "function invocations": "Function Invocations", "function duration": "Function Duration"}
 UNITS = {"hours": "hours", "hour": "hours", "hrs": "hours", "seconds": "seconds", "second": "seconds", "s": "seconds",
          "milliseconds": "ms", "ms": "ms", "minutes": "minutes", "minute": "minutes", "gb-hrs": "GB-hours",
          "gb-hours": "GB-hours", "gb-hr": "GB-hours", "requests": "requests", "invocations": "invocations",
@@ -226,12 +233,12 @@ UNITS = {"hours": "hours", "hour": "hours", "hrs": "hours", "seconds": "seconds"
 
 
 def service(name):
-    low = name.lower()
-    return next((label for key, label in SERVICES if key in low), "other Functions product")
+    """The fixed label for an exactly known product name, else None (the caller numbers unknown ones)."""
+    return SERVICES.get(name.strip().lower())
 
 
 def unit_name(u):
-    return UNITS.get(u.strip().lower(), "unknown unit")
+    return UNITS.get(u.strip().lower())
 
 
 def usage_report(rows, today=None, days_back=35):
@@ -239,16 +246,22 @@ def usage_report(rows, today=None, days_back=35):
     30-day total against the allowance, and other Functions products as counts. Other projects are numbered, not
     named. A day with no row is shown as 'no row', not as zero: the billing data omits days without usage, and a
     missing day can also be missing data."""
-    names, cpu, other, unknown = {}, {}, {}, {}
+    names, cpu, other, unknown, svcs, units = {}, {}, {}, {}, {}, {}
     today = datetime.date.fromisoformat(today) if today else datetime.datetime.now(datetime.timezone.utc).date()
     first = today - datetime.timedelta(days=days_back)
     for r in rows:
         if not isinstance(r, dict) or r.get("ChargeCategory") not in (None, "Usage"):
             continue
-        svc = r.get("ServiceName") if isinstance(r.get("ServiceName"), str) else ""
-        if r.get("x_ServiceCategory") != FUNCTIONS and "active cpu" not in svc.lower():
+        raw = r.get("ServiceName") if isinstance(r.get("ServiceName"), str) else ""
+        if r.get("x_ServiceCategory") != FUNCTIONS and "cpu" not in raw.lower():
             continue
-        svc = service(svc)
+        # known products by exact name; any other is numbered, and one whose name mentions CPU makes the report
+        # INCOMPLETE, since it may be Active CPU under a name this code does not know
+        svc = service(raw) or svcs.setdefault(raw, f"other Functions product {len(svcs) + 1}")
+        if svc.startswith("other") and "cpu" in raw.lower():
+            unknown[(svc, "a CPU product this report does not recognise")] = \
+                unknown.get((svc, "a CPU product this report does not recognise"), 0) + 1
+            continue
         tags = r.get("Tags") if isinstance(r.get("Tags"), dict) else {}
         pname = tags.get("ProjectName") if isinstance(tags.get("ProjectName"), str) else ""
         label = PROJECT if pname == PROJECT else names.setdefault(pname, f"other project {len(names) + 1}")
@@ -274,11 +287,13 @@ def usage_report(rows, today=None, days_back=35):
             cpu.setdefault(label, {})
             cpu[label][day] = cpu[label].get(day, 0) + q * f
         else:
-            k = (svc, unit_name(unit), label)
+            k = (svc, unit_name(unit) or units.setdefault(unit, f"unknown unit {len(units) + 1}"), label)
             other[k] = other.get(k, 0) + q
     out = []
-    if not cpu and not other:
+    if not cpu and not other and not unknown:
         out.append("no Vercel Functions rows in the billing data (no usage, or the data is not available to this plan)")
+    elif not cpu:
+        out.append("no countable Fluid Active CPU rows (see below)")
     if cpu:
         span = sorted({d for v in cpu.values() for d in v})
         out.append(f"Fluid Active CPU, hours per day (days start 00:00 America/Los_Angeles), {span[0]} to {today}:")
@@ -371,7 +386,8 @@ def deployment_events(token, uid, dl, hours=24):
         v = json.loads(text)
         events = [e for e in v if isinstance(e, dict)] if isinstance(v, list) else []
     except ValueError:
-        events = jsonl(text)   # the stream variant: one event per line
+        events, bad = jsonl(text)   # the stream variant: one event per line
+        cut = cut or bad > 0
     return st, events, cut
 
 
@@ -514,7 +530,8 @@ def logs(token, pid, a):
     st, rows, cut = charges(token, dl)
     print("\n".join(usage_report(rows)) if st == 200 else f"billing usage: unavailable (HTTP {st})", flush=True)
     if cut:
-        print("billing usage: INCOMPLETE (response cut at the size or row limit): totals are a lower bound", flush=True)
+        print("billing usage: INCOMPLETE (response cut, unreadable lines or row limit): totals are a lower bound",
+              flush=True)
     st, text, _ = get_raw(f"/v6/deployments?projectId={pid}&target=production&limit=1", token, dl)
     try:
         j = json.loads(text) if st == 200 else {}
