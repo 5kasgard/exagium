@@ -80475,7 +80475,7 @@
    "id": "K483",
    "title": "Experiment keyed_hops: extra job hops per run for the broker design",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80523,6 +80523,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T04:06:34Z",
+     "worker": "drain-script-run51721278341",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.500; controls 0.995/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -80530,7 +80538,7 @@
    "id": "K484",
    "title": "Run experiment keyed_hops (P33)",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80566,6 +80574,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T04:06:34Z",
+     "worker": "drain-script-run51721278341",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=1.000; controls 1.000/0.000",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -81128,7 +81144,7 @@
    "id": "K489",
    "title": "Q103 step 1: experiment file with the full PLAN, git-verified inputs, and a placeholder rule",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81169,6 +81185,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T04:06:34Z",
+     "worker": "drain-script-run51721278341",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.218; controls 0.997/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -81260,7 +81284,7 @@
    "id": "K491",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81299,6 +81323,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T04:06:34Z",
+     "worker": "drain-script-run51721278341",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.217; controls 0.997/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
