@@ -36,16 +36,16 @@
 | #788 | Q100: 79 of 108 answers of the reviewer test (K407) | `2bb736548` | `51704267494 success` |
 | #789 | transfer: Q54's next family, one decision tree, with the rule fixed before the run | `6e8ca62ee` | `51702417955 success` |
 | #791 | transfer: Q54's tree family, first run: supported; the meter's clock repaired | `dd4dd5b12` | `51705848462 success` |
-| #792 | worker: K478 (code): held by the tier for its path only | `4583fc7b2` | `running at 02:07Z` |
+| #792 | worker: K478 (code): held by the tier for its path only | `4583fc7b2` | `51706583042 success` |
 
 ## Measured Runs
 - `transfer.yml, rules (step 2)` (run `51694043327`): **mixed** — text 0.3565 against linear 0.3335 for 2,561 instead of 6,975 instructions; Adult and digits no lead. transfer/results/2026-12-25/
 - `transfer.yml, tree (step 3)` (run `51702417603`): **supported** — text 0.4035 against 0.3335 (179 against 6,975; like for like 41 against 391), Adult 0.8625 against mlp16 0.8577 (85 against 1,975; 21 against 131). By time it would read mixed: 3 to 5 times faster than linear on text; on Adult, like for like, level with mlp16 and slower than linear, which is a point less accurate. transfer/results/2026-12-25/tree/
-- `propose.yml rescore, one run for each batch` (run `45 runs from 51694157604`): **29 of 47 valid** — programs that had died in the compiler on M_PI (PR #782): 13 of 23 by GLM-5.3 Flash, 16 of 24 older ones. Three of them are on anomaly's accuracy-cost front of 12 (485 valid programs, dev split): prop-51655906132-0 0.986 for 493,504 instructions, the most accurate of all; prop-51637253322-2 0.9795 for 23,008; prop-49970518520-2 0.9675 for 4,529. No model was called. Two batches (runs 51700933546 and 51703520949) were still scoring a slow neighbour at 02:01Z and record themselves
+- `propose.yml rescore, one run for each batch` (run `45 runs from 51694157604`): **30 of 49 valid** (recounted from branch `proposals` at `af3633a7a`, 02:11Z) — programs that had died in the compiler on M_PI (PR #782): 13 of 23 by GLM-5.3 Flash, 17 of 26 older ones. Three of them are on anomaly's accuracy-cost front of 12 (485 valid programs, dev split): prop-51655906132-0 0.986 for 493,504 instructions, the most accurate of all; prop-51637253322-2 0.9795 for 23,008; prop-49970518520-2 0.9675 for 4,529. No model was called. One batch (run 51700933546, with prop-50270333156-2) was still scoring a slow neighbour then and records itself; the program counts as not valid until it does
 - `decisions-probe.yml, reviewer test day 2` (run `51694200283`): **no verdict yet** — 79 of 108 answers in (#788); one call met the rate limit and is asked again
 
 ## Next Priorities
-- K407: third and last dispatch on 2026-12-26 after 00:30Z: `gh workflow run decisions-probe.yml -f checker=review:q100-facts` (29 calls), then commit rows.jsonl; probe.decide gives the verdict.
+- K407: third and last dispatch on 2026-12-26 after 00:30Z: `gh workflow run decisions-probe.yml -f checker=review:q100-facts` (29 calls), then commit rows.jsonl; probe.decide gives the verdict. This chat has set itself a wake-up for 00:35Z to do it; if the rows are not on main by 26 December 03:00Z, do it by hand.
 - Q104 (new): the tree as a baseline of the runner's label tasks, rule in the item. It may make many cheap proposals dominated: compare the proposer's front hits before and after.
 - P3 is open again: #709 is merged. Next is a pre-registered test-split plan for anomaly. One look at that split: put the best program however found, a textbook detector and the best rescued one (0.986 on dev) in one plan.
 - #726 (run() telemetry, Q101) was stacked on #698, which is merged. It needs main merged in and one independent look at its last version; two reviews found real faults, both fixed.
