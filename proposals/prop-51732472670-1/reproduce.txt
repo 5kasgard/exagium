@@ -1,0 +1,17 @@
+FAILED: prop-51732472670-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 58, in <module>
+    main()
+  File "/w/train.py", line 48, in main
+    W, b = fit(Xt, yt, d, C, g)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 32, in fit
+    W = np.linalg.solve(S, mu.T).T                      # W_c = S^-1 mu_c
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 463, in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 144, in _raise_linalgerror_singular
+    raise LinAlgError("Singular matrix")
+numpy.linalg.LinAlgError: Singular matrix
+
