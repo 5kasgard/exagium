@@ -293,7 +293,11 @@ class Setup(unittest.TestCase):
         expired = S.Deadline(0)
         self.assertEqual(S.get_raw("/x", "t", expired), (0, "", False))   # no budget: no request at all
         with unittest.mock.patch.object(S, "get_raw", lambda *a, **k: (200, "[1, {\"payload\": {}}]", False)):
-            self.assertEqual(S.deployment_events("t", "d", dl), (200, [{"payload": {}}], False))
+            self.assertEqual(S.deployment_events("t", "d", dl), (200, [{"payload": {}}], True))   # dropped item
+        with unittest.mock.patch.object(S, "get_raw", lambda *a, **k: (200, '{"payload": {}}', False)):
+            self.assertEqual(S.deployment_events("t", "d", dl), (200, [{"payload": {}}], False))  # one-event stream
+        with unittest.mock.patch.object(S, "get_raw", lambda *a, **k: (200, '"text"', False)):
+            self.assertEqual(S.deployment_events("t", "d", dl), (200, [], True))
         with unittest.mock.patch.object(S, "get_raw", lambda *a, **k: (200, '{"x": 1}\n{"y": 2}\n', False)):
             self.assertEqual(S.deployment_events("t", "d", dl)[1], [{"x": 1}, {"y": 2}])   # the stream variant
 
@@ -351,7 +355,9 @@ class Setup(unittest.TestCase):
                 self.cpu(7, "widgets", "2026-12-20", S.PROJECT, svc="Thing A"),
                 self.cpu(11, "gizmos", "2026-12-20", S.PROJECT, svc="Thing B"),
                 self.cpu(2, "Hours", "2026-12-20", S.PROJECT, svc="Edge Active CPU"),
-                self.cpu(3, "GB-Hrs", "2026-12-20", S.PROJECT)]
+                self.cpu(3, "GB-Hrs", "2026-12-20", S.PROJECT),
+                {**self.cpu(9, "Hours", "2026-12-20", S.PROJECT, svc="Active CPU"), "x_ServiceCategory": "Edge"},
+                {**self.cpu(9, "Hours", "2026-12-20", S.PROJECT, svc="Build CPU"), "x_ServiceCategory": "Builds"}]
         text = "\n".join(S.usage_report(rows, today="2026-12-23"))
         self.assertRegex(text, r"Function Invocations +forge-workbench +5\.000 invocations")
         self.assertRegex(text, r"other Functions product \d +forge-workbench +100\.000 invocations")
@@ -359,6 +365,7 @@ class Setup(unittest.TestCase):
         self.assertRegex(text, r"11\.000 unknown unit \d")
         self.assertIn("a CPU product this report does not recognise", text)   # Edge Active CPU is not summed
         self.assertIn("no countable Fluid Active CPU rows", text)              # the GB-Hrs CPU row is not counted
+        self.assertIn("2 CPU rows outside Vercel Functions", text)            # Edge and Build CPU: never summed
         self.assertIn("INCOMPLETE", text)
 
     def test_stream_ignores_unhashable_row_ids(self):

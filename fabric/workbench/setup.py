@@ -246,14 +246,16 @@ def usage_report(rows, today=None, days_back=35):
     30-day total against the allowance, and other Functions products as counts. Other projects are numbered, not
     named. A day with no row is shown as 'no row', not as zero: the billing data omits days without usage, and a
     missing day can also be missing data."""
-    names, cpu, other, unknown, svcs, units = {}, {}, {}, {}, {}, {}
+    names, cpu, other, unknown, svcs, units, outside = {}, {}, {}, {}, {}, {}, 0
     today = datetime.date.fromisoformat(today) if today else datetime.datetime.now(datetime.timezone.utc).date()
     first = today - datetime.timedelta(days=days_back)
     for r in rows:
         if not isinstance(r, dict) or r.get("ChargeCategory") not in (None, "Usage"):
             continue
         raw = r.get("ServiceName") if isinstance(r.get("ServiceName"), str) else ""
-        if r.get("x_ServiceCategory") != FUNCTIONS and "cpu" not in raw.lower():
+        if r.get("x_ServiceCategory") != FUNCTIONS:
+            if "cpu" in raw.lower():   # e.g. build CPU: not this allowance, but say it was seen
+                outside += 1
             continue
         # known products by exact name; any other is numbered, and one whose name mentions CPU makes the report
         # INCOMPLETE, since it may be Active CPU under a name this code does not know
@@ -310,6 +312,8 @@ def usage_report(rows, today=None, days_back=35):
                    + f"; all projects {sum(tot.values()):.3f} h of {ALLOWANCE_H:g} h")
     for (svc, unit, label), q in sorted(other.items()):
         out.append(f"  {svc:26s} {label:20s} {q:14.3f} {unit}")
+    if outside:
+        out.append(f"  {outside} CPU rows outside Vercel Functions (e.g. builds): not this allowance, not counted")
     for (svc, why), c in sorted(unknown.items()):
         out.append(f"  not counted: {c} rows of {svc}: {why}")
     if unknown:
@@ -384,7 +388,9 @@ def deployment_events(token, uid, dl, hours=24):
         return st, [], cut
     try:
         v = json.loads(text)
+        v = [v] if isinstance(v, dict) else v   # a one-event stream parses as a single object
         events = [e for e in v if isinstance(e, dict)] if isinstance(v, list) else []
+        cut = cut or not isinstance(v, list) or len(events) < len(v)   # dropped items: partial
     except ValueError:
         events, bad = jsonl(text)   # the stream variant: one event per line
         cut = cut or bad > 0
