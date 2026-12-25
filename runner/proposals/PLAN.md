@@ -55,11 +55,12 @@ floor **640 scored** in each arm (40%): the 1% quantile of the coverage those ba
 leave margin and an outage like 2026-12-19..21 makes the trial invalid. One day of data: if coverage or the variance moves far
 from these before the cohort fills, a new amendment says so before the count is read. The standard error that decides is the
 larger of the one with proposals taken as independent and the one with batches (`prop-<run>`) as the units, since a batch's
-slots share an outage and a model order. Every slot's task, arm, the sha256 of the history text shown and this policy's name are
-written before the batch's first call (`manifest.jsonl`, one `assignment.json` a slot); a slot the batch never reached is
-recorded as not scored, "no reply recorded", and counts 0 against its arm. The record job keeps each run's manifest
-(`proposals/manifests/<run>.jsonl`) and writes a line to `proposals/lost.jsonl` for a batch whose replies never arrived, so a lost
-batch is still counted as reserved. Each result keeps its proposal's own calls in order (model, status, latency, tokens), the
+slots share an outage and a model order. Every slot's task, arm, the sha256 of the history text it could be shown (in both
+arms) and this policy's name are written and uploaded before the batch's first call (`propose.py --assign-only`,
+`manifest.jsonl`, one `assignment.json` a slot); only results assigned under this policy enter the cohort. A slot the batch
+never answered is rebuilt from the manifest and recorded as not scored, "no reply recorded" (during its call, or before it),
+and counts 0 against its arm. The record job keeps each run's first manifest (`proposals/manifests/<run>.jsonl`); a batch with
+no manifest at all gets a line in `proposals/lost.jsonl`, reported beside the verdict. Each result keeps its proposal's own calls in order (model, status, latency, tokens), the
 second model's included. Reported beside the verdict, never deciding it: gain per model call, calls, model seconds and repair CPU
 seconds per arm (failed repair reruns included), slots lost before their call, and which model gave the reply against which was
 tried last. No result is dropped or chosen by model.

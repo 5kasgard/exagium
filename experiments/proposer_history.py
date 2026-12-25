@@ -29,6 +29,7 @@ SCORED = 600      # amendment 2026-12-23 (GPT review), before the first toss: a 
 # 2026-12-19..21 makes the trial invalid, ordinary failures do not
 NEED = 1600
 SCORED = 640
+POLICY = "history-trial 2026-12-25"   # runner/proposals/propose.py writes it into each slot's assignment; others are not counted
 PER_TASK = 30     # a task is compared only with this many proposals in each arm
 SUPPORT = 0.9     # and the compared tasks must hold this share of the cohort, or the result is invalid
 
@@ -75,9 +76,9 @@ def gain(r):
     return r["over_floor"] / (BEST[r["task"]] - (r["mean"] - r["over_floor"]))
 
 
-def run(rs=None):
+def run(rs=None, ref="origin/proposals", lost_in=(0, 0)):
     try:
-        rs = records() if rs is None else rs
+        rs = records(ref) if rs is None else rs
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
@@ -86,8 +87,8 @@ def run(rs=None):
     # in the order the results reached the branch, then by run and proposal number (prop-<run>-<k>): a result recorded late
     # (a record push redone later) joins the cohort at the end and cannot displace one already counted
     for r in sorted(rs, key=lambda r: [r.get("_recorded", 0)] + [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):
-        if r.get("arm") not in taken or taken[r["arm"]] >= NEED:
-            continue
+        if r.get("arm") not in taken or taken[r["arm"]] >= NEED or (r.get("assignment") or {}).get("policy") != POLICY:
+            continue   # a slot assigned under another rule (another branch's propose.py, an earlier test) is not this trial
         taken[r["arm"]] += 1   # assigned: counted whether or not it was answered or scored
         a = out.setdefault(r.get("task") or "?", {}).setdefault(r["arm"], {"gains": [], "runs": [], "scored": 0, "valid": 0, "crashed": 0, "new_best": 0, "repaired": 0})
         scored = r.get("extract") != "not scored" and r.get("task") in BEST
@@ -110,7 +111,16 @@ def run(rs=None):
         a["crashed"] += bool(r.get("extracted")) and not r.get("valid") and r.get("mean") is None
         a["new_best"] += bool(r.get("valid")) and r.get("task") in BEST and r["mean"] > BEST[r["task"]]
         a["repaired"] += bool(r.get("fixes"))
-    return {"tasks": out, "cost": cost}
+    return {"tasks": out, "cost": cost, "lost_batches": lost(ref) if rs is None else lost_in}
+
+
+def lost(ref="origin/proposals"):
+    """[slots, batches] of batches whose replies and manifest never reached the record job (proposals/lost.jsonl)."""
+    try:
+        rows = [json.loads(x) for x in git("show", f"{ref}:proposals/lost.jsonl").decode().splitlines() if x.strip()]
+    except (subprocess.CalledProcessError, ValueError):
+        return [0, 0]
+    return [sum(int(r.get("n") or 0) for r in rows), len(rows)]
 
 
 def batch(r):
@@ -170,5 +180,9 @@ def rule(r):
                 f"{c['control']['attempts']}, model seconds {c['history']['latency_s']:.0f} against {c['control']['latency_s']:.0f}, "
                 f"repair CPU seconds {c['history']['repair_cpu_s']:.0f} against {c['control']['repair_cpu_s']:.0f}; "
                 f"lost before asked {c['history']['lost']} against {c['control']['lost']}; answered by "
-                + " against ".join(", ".join(f"{k} {v}" for k, v in sorted(c[a]["answered_by"].items())) for a in arms))
+                + " against ".join(", ".join(f"{k} {v}" for k, v in sorted(c[a]["answered_by"].items())) for a in arms)
+                + "; tried last " + " against ".join(", ".join(f"{k} {v}" for k, v in sorted(c[a]["last_tried"].items())) for a in arms))
+    lb = r.get("lost_batches") or [0, 0]
+    if lb[1]:
+        why += f"; {lb[0]} slots in {lb[1]} batches lost with no record (both arms; not in the cohort)"
     return {"verdict": "holds" if d > 0 and d >= 2 * se else "fails", "why": why}

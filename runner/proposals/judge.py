@@ -128,6 +128,31 @@ def _assigned(path):
     return v
 
 
+def restore(manifest, replies):
+    """For each slot of manifest.jsonl (propose.py --assign-only) with no replies/<k>/task, write its task, arm and assignment
+    there, so the record job keeps it as assigned and lost. Returns the slots written. Lines that do not fit are skipped."""
+    done = []
+    for line in open(manifest):
+        try:
+            a = json.loads(line)
+            k, task, arm = int(a["k"]), str(a["task"]), str(a["arm"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        if not (0 <= k < 100 and re.fullmatch(r"[a-z0-9_]{1,40}", task) and arm in ("history", "control", "baseline", "packet")):
+            continue
+        d = os.path.join(replies, str(k))
+        if os.path.exists(os.path.join(d, "task")):
+            continue
+        os.makedirs(d, exist_ok=True)
+        for f, t in (("task", task), ("shown", arm)):
+            with open(os.path.join(d, f), "w") as fh:
+                fh.write(t)
+        with open(os.path.join(d, "assignment.json"), "w") as fh:
+            json.dump({x: a.get(x) for x in ("k", "task", "arm", "policy", "history_sha256")}, fh)
+        done.append(k)
+    return done
+
+
 def load_result(path):
     """One recorded result. A record made before no_reply() existed says "missing block(s)" where the provider gave no
     answer: it is read as not scored. So is one whose score job never ran (propose.yml then writes "not scored" and no
@@ -174,7 +199,9 @@ def one(name, extract_status, rep_path, dev_path, task=""):
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
         if _reply_text(rep_path) is None and os.path.exists(os.path.join(os.path.dirname(rep_path), "assignment.json")):
-            why = "no reply recorded: the batch stopped before this proposal"   # assigned, never asked: lost, not a failed idea
+            # assigned, never answered: lost, not a failed idea
+            asked = os.path.exists(os.path.join(os.path.dirname(rep_path), "asked"))
+            why = "no reply recorded: " + ("the job stopped during this proposal's call" if asked else "the batch stopped before this proposal")
         if why:
             v.update(extract="not scored", not_scored_why=why)
         return v
@@ -380,6 +407,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "bar":   # the task's best-known baseline name, or nothing (propose.yml scores it beside the proposal)
         print(BAR.get(a[1], ("",))[0])
+    elif a[0] == "lost":   # propose.yml record job: slots the manifest assigned and the replies never brought back
+        print("slots restored from the manifest:", restore(a[1], a[2]))
     elif a[0] == "one":
         v = one(a[1], a[2], a[3], a[4], a[6] if len(a) > 6 else "")
         json.dump(v, open(a[5], "w"), indent=1)
