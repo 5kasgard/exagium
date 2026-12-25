@@ -80828,6 +80828,248 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "K489",
+   "title": "Q103 step 1: experiment file with the full PLAN, git-verified inputs, and a placeholder rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py",
+     "experiments/graph_grade.py"
+    ],
+    "new": [
+     "experiments/register_queue_join.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/register_queue_join.py (under 80 lines). PLAN is a string stating everything the item requires: read audit/findings/register.jsonl and audit/2026-11-17/queue.json at commit aeb7af1049e80e0502136eda77f78de36c7c1782; the Scope A classes (open rows with dup_of null: unlinked on Q92's id list, unlinked not on it, linked none done, linked all done (candidate fix, never a fix), mixed, links to missing ids); the Scope B measures (bracket notes that differ from the queue status, links with no note, duplicate groups whose kept row is below the group's highest, fixed duplicates with an open kept row); high counts by own severity and by group highest; and the pass rule in words: holds only if every count equals 238 rows, 141 open, 133 in scope A, 42/40/38/13 (6 high)/0/0 unlinked and linked classes, 73 notes with 11 differing, 8 links with no note, 6 groups below highest, 1 fixed duplicate with open kept row, 9 and 10 high counts; fails with the differing counts otherwise; invalid if inputs are missing. run() calls graph_truth.load-style git checks of the two blob prefixes 6efb1bdf5a90 and 6bc7dedbee90 and returns {\"missing\": true} if either cannot be read or differs (catch CalledProcessError), Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K490",
+   "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, taking plain rows",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/source_ledger.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add cost_per_accepted(rows) where rows is a list of dicts with keys 'pool' (str), 'usd' (float) and 'accepted' (bool). It returns {pool: {'usd': total, 'accepted': count, 'per_accepted': usd/accepted or None when accepted is 0}}, sorted by pool name. It reads no file and makes no call; it does not yet read the ledger, so field names from source_ledger.py are not needed here. In worker/test_worker.py add class CostPerAccepted with a unittest case on a literal list of three rows over two pools (one pool with zero accepted returns per_accepted None) and check the exact dict. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K491",
+   "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/engines.py",
+     "worker/source_ledger.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add claude_tokens_per_finding(rows, landed) where rows is a list of dicts with keys 'pool' (str), 'in_tokens' (int) and 'out_tokens' (int), and landed is an int count of landed findings. It returns {'in_tokens': sum, 'out_tokens': sum, 'per_finding': (in+out)/landed, or None when landed is 0}. Keys are the plain names given here: do not read or hardcode any engine or pool name, so the caller chooses which rows are Claude's. In worker/test_worker.py add class ClaudeTokensPerFinding with one unittest on literal rows (two Claude rows and one other-pool row that the caller would filter out, landed=4) checking the exact dict, and one with landed=0 returning per_finding None. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K492",
+   "title": "Q86 step 1 (experiment): decide the 18 no-run parked items from their record, unknown stays parked and listed",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "code": {
+    "files": [
+     "experiments/parked_no_run.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/backlog.py"
+    ],
+    "new": [
+     "experiments/parked_no_run.py"
+    ],
+    "lane": "auto",
+    "experiment": "parked_no_run"
+   },
+   "touches": [
+    "experiments/parked_no_run.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/parked_no_run.py (under 80 lines) with PLAN (in words: for each queue item in parked with no run, decide from its structured record: a wake condition or owner ruling gives 'deferred' or 'owner', a refusal gives 'reject', otherwise 'unknown', which stays parked and is listed). run() loads the queue the way worker/backlog.py does and returns {decided: {id: class}, unknown: [ids], no_run_count: n}. Decide only from structured fields (run log 'to' and 'outcome', wake fields), never by matching text in reason strings. rule(result) returns 'holds' when len(decided)+len(unknown) equals no_run_count and every unknown id is listed, else 'fails'; 'invalid' when the queue cannot be loaded. Add to experiments/test_experiments.py a test that loads the module and checks PLAN, run and rule exist and that rule returns one of the three verdicts on a synthetic result with no hardcoded counts. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K493",
+   "title": "Run experiment parked_no_run (Q86)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "experiment": {
+    "name": "parked_no_run"
+   },
+   "touches": [
+    "router-runs:experiments/parked_no_run/"
+   ],
+   "next": "Runs experiments/parked_no_run.py once K492 lands; its own rule decides.",
+   "refs": [
+    "queue K492",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K492"
+   ],
+   "batch": null
+  },
+  {
+   "id": "K494",
+   "title": "Q86 step 3 (experiment): for the 54 resplit items, say whether the splitter produced their pieces",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "code": {
+    "files": [
+     "experiments/resplit_pieces.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/split.py",
+     "worker/drain.py"
+    ],
+    "new": [
+     "experiments/resplit_pieces.py"
+    ],
+    "lane": "auto",
+    "experiment": "resplit_pieces"
+   },
+   "touches": [
+    "experiments/resplit_pieces.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/resplit_pieces.py (under 80 lines) with PLAN (in words: for each parked item whose last parking run was a resplit, check whether worker/split.py produced sub-items for it (pieces exist) or recorded a split attempt with no pieces (tried, nothing worker-sized), else never tried). run() loads the queue as worker/split.py does and returns {pieces: [ids], tried_no_pieces: [ids], never_tried: [ids], resplit_total: n}. rule(result) returns 'holds' when the three groups partition resplit_total exactly (no id in two groups, none missing), else 'fails'; 'invalid' if the queue cannot be loaded. Add to experiments/test_experiments.py a test that checks PLAN, run and rule exist and that rule returns 'holds' on a synthetic partitioned result and 'fails' on one with a missing id, without fixed counts. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q86",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "K495",
+   "title": "Run experiment resplit_pieces (Q86)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q86",
+   "generated_at": "2026-12-25T03:27:09Z",
+   "experiment": {
+    "name": "resplit_pieces"
+   },
+   "touches": [
+    "router-runs:experiments/resplit_pieces/"
+   ],
+   "next": "Runs experiments/resplit_pieces.py once K494 lands; its own rule decides.",
+   "refs": [
+    "queue K494",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K494"
+   ],
+   "batch": null
   }
  ],
  "batches": [
