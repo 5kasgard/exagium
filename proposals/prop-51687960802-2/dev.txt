@@ -1,7 +1,10 @@
-FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51687960802-2/infer.c does not compile in the jail:
-/w/infer.c: In function 'main':
-/w/infer.c:86:36: error: 'M_PI' undeclared (first use in this function)
-   86 |                 double ang = 2.0 * M_PI * (double)kk * (double)t / 64.0;
-      |                                    ^~~~
-/w/infer.c:86:36: note: each undeclared identifier is reported only once for each function it appears in
-
+/home/runner/work/exagium/exagium/runner/candidates/prop-51687960802-2/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+anomaly / dev (2000 items, accuracy; floor majority = 0.8950; jail bwrap)
+  label-mlp2l    0.9500 ± 0.0049  Ir/item    33627.2  ns/item    3227.4  above floor: True
+  prop-51687960802-2 0.9455 ± 0.0051  Ir/item    86261.2  ns/item    5919.3  above floor: True
+  label-knn      0.9350 ± 0.0055  Ir/item  3121055.3  ns/item  185098.3  above floor: True
+  label-mlp16    0.9345 ± 0.0055  Ir/item     7724.6  ns/item     655.1  above floor: True
+  label-gbdt     0.9315 ± 0.0056  Ir/item     5098.1  ns/item     454.7  above floor: True
+  label-linear   0.9290 ± 0.0057  Ir/item     1920.3  ns/item     175.4  above floor: True
+  label-wisard   0.9215 ± 0.0060  Ir/item    28232.3  ns/item    1518.4  above floor: True
+  majority       0.8950 ± 0.0069  Ir/item      320.0  ns/item      45.1  above floor: None
