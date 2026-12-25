@@ -17,7 +17,7 @@ Kinds: provider keys and generated secrets are "sensitive" (runtime only: `verce
 build and its third-party scripts never see them); DATABASE_URL is "encrypted" because the build runs migrations.
 Reads VERCEL_API_KEY (and NEON_API_KEY for `neon`). Values are never printed: only names and what was done.
 """
-import base64, http.client, json, os, re, secrets, socket, subprocess, sys, time, urllib.error, urllib.request
+import base64, datetime, http.client, json, math, os, re, secrets, signal, socket, subprocess, sys, time, urllib.error, urllib.request
 
 PROJECT = "forge-workbench"
 DOMAIN = "workbench.exagium.xyz"   # forge-workbench.vercel.app served another site (owner, 2026-11-25: 404s)
@@ -105,9 +105,15 @@ def log_row(r):
     st = r.get("responseStatusCode") if isinstance(r.get("responseStatusCode"), int) else 0
     if r.get("level") not in ("warning", "error", "fatal") and st < 400:
         return None
-    when = time.strftime("%H:%M:%S", time.gmtime((r.get("timestampInMs") or 0) / 1000))
+    ts = ms(r.get("timestampInMs"))
+    when = time.strftime("%H:%M:%S", time.gmtime(ts / 1000)) if ts is not None else "??:??:??"
     level = r.get("level") if r.get("level") in LEVELS else "?"
     return f"{when} {level} {method(r.get('requestMethod'))} {route(r.get('requestPath'))} {st}"
+
+
+def ms(v):
+    """A plausible epoch time in milliseconds (2001 to 2096), else None: bad data must not crash a public report."""
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and 1e12 <= v <= 4e12 else None
 
 
 LEVELS = ("debug", "trace", "info", "warning", "error", "fatal")
@@ -172,7 +178,7 @@ def get_raw(path, token, dl, limit=8 << 20):
         with urllib.request.urlopen(req, timeout=t) as r:
             buf, size, chunk = [], 0, b""
             while size <= limit and dl.left(reserve=5) > 0:   # chunked, so a slow body cannot outlast the deadline
-                chunk = r.read(1 << 16)
+                chunk = r.read1(1 << 16)   # returns what has arrived: a slow-drip body cannot block past the deadline
                 if not chunk:
                     break
                 buf.append(chunk); size += len(chunk)
@@ -187,7 +193,7 @@ def get_raw(path, token, dl, limit=8 << 20):
 
 def jsonl(text, cap=50000):
     out = []
-    for line in text.splitlines():
+    for line in text.split("\n"):   # not splitlines(): U+2028 inside a JSON string is not a line end
         if len(out) >= cap:
             break
         try:
@@ -208,12 +214,17 @@ def charges(token, dl, days=35):
     return st, (jsonl(text) if st == 200 else []), cut
 
 
-def usage_report(rows, today=None):
+DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def usage_report(rows, today=None, days_back=35):
     """Lines: Active CPU in hours per day and project (units normalised; unknown units listed, never summed), the
     30-day total against the allowance, and other Functions products as counts. Other projects are numbered, not
     named. A day with no row is shown as 'no row', not as zero: the billing data omits days without usage, and a
     missing day can also be missing data."""
-    names, cpu, other, unknown, days = {}, {}, {}, {}, set()
+    names, cpu, other, unknown = {}, {}, {}, {}
+    today = datetime.date.fromisoformat(today) if today else datetime.datetime.now(datetime.timezone.utc).date()
+    first = today - datetime.timedelta(days=days_back)
     for r in rows:
         if not isinstance(r, dict) or r.get("ChargeCategory") not in (None, "Usage"):
             continue
@@ -223,11 +234,18 @@ def usage_report(rows, today=None):
         tags = r.get("Tags") if isinstance(r.get("Tags"), dict) else {}
         pname = tags.get("ProjectName") if isinstance(tags.get("ProjectName"), str) else ""
         label = PROJECT if pname == PROJECT else names.setdefault(pname, f"other project {len(names) + 1}")
-        day = r.get("ChargePeriodStart")[:10] if isinstance(r.get("ChargePeriodStart"), str) else "?"
+        cps = r.get("ChargePeriodStart") if isinstance(r.get("ChargePeriodStart"), str) else ""
         try:
-            q = float(r.get("ConsumedQuantity"))
-        except (TypeError, ValueError):
-            unknown[(svc[:40], "no quantity")] = unknown.get((svc[:40], "no quantity"), 0) + 1
+            day = datetime.date.fromisoformat(cps[:10]) if DAY.match(cps[:10]) else None
+        except ValueError:
+            day = None
+        if day is None or not first <= day <= today + datetime.timedelta(days=1):
+            unknown[(svc[:40], "day missing or outside the window")] = unknown.get((svc[:40], "day missing or outside the window"), 0) + 1
+            continue
+        qv = r.get("ConsumedQuantity")
+        q = float(qv) if isinstance(qv, (int, float)) and not isinstance(qv, bool) and math.isfinite(qv) else None
+        if q is None:
+            unknown[(svc[:40], "no usable quantity")] = unknown.get((svc[:40], "no usable quantity"), 0) + 1
             continue
         unit = r.get("ConsumedUnit") if isinstance(r.get("ConsumedUnit"), str) else ""
         if "active cpu" in svc.lower():
@@ -235,7 +253,6 @@ def usage_report(rows, today=None):
             if f is None:
                 unknown[(svc[:40], unit[:20])] = unknown.get((svc[:40], unit[:20]), 0) + 1
                 continue
-            days.add(day)
             cpu.setdefault(label, {})
             cpu[label][day] = cpu[label].get(day, 0) + q * f
         else:
@@ -245,23 +262,21 @@ def usage_report(rows, today=None):
     if not cpu and not other:
         out.append("no Vercel Functions rows in the billing data (no usage, or the data is not available to this plan)")
     if cpu:
-        today = today or time.strftime("%Y-%m-%d", time.gmtime())
-        span = sorted(d for d in days if d != "?")
-        out.append(f"Fluid Active CPU, hours per day (days start 00:00 America/Los_Angeles), {span[0]} to {span[-1]}:")
+        span = sorted({d for v in cpu.values() for d in v})
+        out.append(f"Fluid Active CPU, hours per day (days start 00:00 America/Los_Angeles), {span[0]} to {today}:")
         labels = [PROJECT] + sorted(l for l in cpu if l != PROJECT)
         out.append("  day         " + "  ".join(f"{l[:20]:>20s}" for l in labels))
-        d0 = time.strptime(span[0], "%Y-%m-%d")
-        n = int((time.mktime(time.strptime(today, "%Y-%m-%d")) - time.mktime(d0)) // 86400) + 1
-        for i in range(max(n, 1)):
-            day = time.strftime("%Y-%m-%d", time.localtime(time.mktime(d0) + i * 86400 + 43200))
+        day = span[0]
+        while day <= max(today, span[-1]):
             cells = [(f"{cpu[l][day]:20.3f}" if day in cpu.get(l, {}) else f"{'no row':>20s}") for l in labels]
             out.append(f"  {day}  " + "  ".join(cells))
-        last30 = time.strftime("%Y-%m-%d", time.gmtime(time.mktime(time.strptime(today, "%Y-%m-%d")) - 29 * 86400))
+            day += datetime.timedelta(days=1)
+        last30 = today - datetime.timedelta(days=29)
         tot = {l: sum(v for d, v in cpu[l].items() if d >= last30) for l in labels if l in cpu}
         out.append(f"  last 30 days (from {last30}): " + ", ".join(f"{l} {h:.3f} h" for l, h in tot.items())
                    + f"; all projects {sum(tot.values()):.3f} h of {ALLOWANCE_H:g} h")
     for (svc, unit, label), q in sorted(other.items()):
-        out.append(f"  {svc:32s} {label:20s} {q:14.3f} {unit}")
+        out.append(f"  {svc!r:34s} {label:20s} {q:14.3f} {unit!r}")
     for (svc, unit), c in sorted(unknown.items()):
         out.append(f"  not counted: {c} rows of {svc!r} in unit {unit!r}")
     return out
@@ -302,7 +317,7 @@ def request_report(st, events, cut):
     for e in events:
         pl = e.get("payload") if isinstance(e, dict) else None
         px = pl.get("proxy") if isinstance(pl, dict) else None
-        if isinstance(px, dict) and isinstance(px.get("timestamp"), (int, float)):
+        if isinstance(px, dict) and ms(px.get("timestamp")) is not None:
             reqs.append(px)
     note = " (response cut at the size limit: partial)" if cut else ""
     if not reqs:
@@ -340,6 +355,23 @@ def deployment_events(token, uid, dl, hours=24):
     return st, events, cut
 
 
+def lines(r, end, cap=1 << 16):
+    """Lines of a streamed body until END; read1 returns what has arrived, so a slow drip cannot hold past END.
+    A line longer than CAP is dropped."""
+    buf = b""
+    while time.monotonic() < end:
+        chunk = r.read1(1 << 16)
+        if not chunk:
+            return
+        buf += chunk
+        *done, buf = buf.split(b"\n")
+        for line in done:
+            if len(line) <= cap:
+                yield line
+        if len(buf) > cap:
+            buf = b""
+
+
 def stream_logs(token, path, seconds, dl):
     """Read the live runtime-log stream for SECONDS within the deadline. A quiet stream times out a read and leaves
     the connection unusable (run 51727970385: OSError "cannot read from timed out object" after 11 s, nothing
@@ -352,9 +384,8 @@ def stream_logs(token, path, seconds, dl):
         req = urllib.request.Request(VERCEL + path, headers={"Authorization": f"Bearer {token}"})
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
-                while time.monotonic() < end and seen < 20000:
-                    line = r.readline(1 << 16)
-                    if not line:
+                for line in lines(r, end):
+                    if seen >= 20000:
                         break
                     try:
                         rec = json.loads(line)
@@ -379,6 +410,8 @@ def stream_logs(token, path, seconds, dl):
             break
         except (socket.timeout, TimeoutError, OSError, urllib.error.URLError, http.client.HTTPException) as e:
             err = type(e).__name__
+        if seen >= 20000:
+            break
         if time.monotonic() - t_open < 2:   # failed or ended at once: back off within the window
             time.sleep(min(back, max(0.0, end - time.monotonic())))
             back = min(back * 2, 4.0)
@@ -462,11 +495,14 @@ def logs(token, pid, a):
         print("billing usage: response cut at the size limit: partial", flush=True)
     st, text, _ = get_raw(f"/v6/deployments?projectId={pid}&target=production&limit=1", token, dl)
     try:
-        deps = json.loads(text).get("deployments") or [] if st == 200 else []
-    except (ValueError, AttributeError):
-        deps = []
-    if not deps or not isinstance(deps[0], dict) or not deps[0].get("uid"):
+        j = json.loads(text) if st == 200 else {}
+    except ValueError:
+        j = {}
+    deps = j.get("deployments") if isinstance(j, dict) else None
+    dep = deps[0] if isinstance(deps, list) and deps and isinstance(deps[0], dict) else {}
+    if not isinstance(dep.get("uid"), str) or not re.fullmatch(r"dpl_[A-Za-z0-9]{8,64}", dep["uid"]):
         sys.exit(f"no production deployment found (HTTP {st})")
+    deps = [dep]
     st, events, cut = deployment_events(token, deps[0]["uid"], dl)
     print("\n".join(request_report(st, events, cut)), flush=True)
     path = f"/v1/projects/{pid}/deployments/{deps[0]['uid']}/runtime-logs" + (f"?teamId={TEAM}" if TEAM else "")
@@ -484,11 +520,18 @@ def logs(token, pid, a):
     return 1 if err and err.startswith("HTTP ") and not seen else 0
 
 
+def wall(signum, frame):
+    print("stopped at the 270 s wall: what is above is partial", flush=True)
+    os._exit(0)
+
+
 def main(a):
     global CALL_TIMEOUT
     token = vtoken()
     if a[:1] == ["logs"]:
         CALL_TIMEOUT = 20   # team + project lookups: at most 40 s before logs()' own 220 s deadline (job limit 300 s)
+        signal.signal(signal.SIGALRM, wall)
+        signal.alarm(270)   # a hard wall for everything, DNS and whole-body reads included: 30 s inside the job limit
     resolve_team(token)
     if a[0] == "logs":   # read only: never create a project on a failed lookup
         st, j = call(VERCEL, f"/v9/projects/{PROJECT}", token)

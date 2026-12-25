@@ -139,12 +139,12 @@ class Setup(unittest.TestCase):
     def test_log_rows_keep_errors_and_print_no_free_text(self):
         self.assertIsNone(S.log_row({"level": "info", "responseStatusCode": 200, "message": "ok"}))
         line = S.log_row({"level": "error", "requestMethod": "POST", "requestPath": "/trpc/x?input=secret",
-                          "responseStatusCode": 500, "timestampInMs": 0,
+                          "responseStatusCode": 500, "timestampInMs": 1766620800000,
                           "message": "boom for someone@example.com at forge-abc-team.vercel.app ip 10.1.2.3 "
                                      "tok " + "a" * 40 + " see https://x.y/z"})
         self.assertEqual(line, "00:00:00 error POST api (/trpc) 500")   # fixed fields only, never the message
         self.assertEqual(S.log_row({"level": "error\x1b[31m", "requestMethod": "X", "requestPath": "/invite/tok3n",
-                                    "responseStatusCode": 404}), "00:00:00 ? ? app pages 404")
+                                    "responseStatusCode": 404, "timestampInMs": float("nan")}), "??:??:?? ? ? app pages 404")
 
     def test_mobile_build_patch(self):
         import tempfile, pathlib
@@ -223,7 +223,7 @@ class Setup(unittest.TestCase):
         opened, slept = [], []
         class R:
             def __init__(self, lines, exc): self.lines, self.exc = lines, exc
-            def readline(self, n=-1):
+            def read1(self, n=-1):
                 if self.lines: return self.lines.pop(0)
                 if self.exc: raise self.exc
                 return b""
@@ -260,8 +260,12 @@ class Setup(unittest.TestCase):
         def fake(base, path, token, method="GET", body=None):
             calls.append(method)
             return 404, {}
-        with unittest.mock.patch.object(S, "call", fake), self.assertRaises(SystemExit):
+        alarms = []
+        with unittest.mock.patch.object(S, "call", fake), self.assertRaises(SystemExit), \
+             unittest.mock.patch.object(S.signal, "alarm", alarms.append), \
+             unittest.mock.patch.object(S.signal, "signal", lambda *a: None):   # no real alarm in the test process
             S.main(["logs", "5"])
+        self.assertEqual(alarms, [270])
         self.assertEqual(calls, ["GET"])
         S.CALL_TIMEOUT = 60
 
@@ -271,7 +275,7 @@ class Setup(unittest.TestCase):
         class R:
             status = 200
             def __init__(self): self.data = [b'{"a": 1}\nnot json\n', b'{"b": 2}\n' * 10, b""]
-            def read(self, n=-1): return self.data.pop(0)
+            def read1(self, n=-1): return self.data.pop(0)
             def __enter__(self): return self
             def __exit__(self, *a): return False
         dl = S.Deadline(100)
@@ -293,6 +297,42 @@ class Setup(unittest.TestCase):
             self.assertEqual(S.deployment_events("t", "d", dl), (200, [{"payload": {}}], False))
         with unittest.mock.patch.object(S, "get_raw", lambda *a, **k: (200, '{"x": 1}\n{"y": 2}\n', False)):
             self.assertEqual(S.deployment_events("t", "d", dl)[1], [{"x": 1}, {"y": 2}])   # the stream variant
+
+    def test_bad_billing_and_request_data_degrade(self):
+        rows = [self.cpu(0.5, "Hours", "2026-12-20", S.PROJECT), self.cpu(1, "Hours", "", S.PROJECT),
+                self.cpu(1, "Hours", "Dec 20 2026", S.PROJECT), self.cpu(1, "Hours", "1971-01-01", S.PROJECT),
+                self.cpu(float("nan"), "Hours", "2026-12-21", S.PROJECT), self.cpu(True, "Hours", "2026-12-21", S.PROJECT),
+                self.cpu("2", "Hours", "2026-12-21", S.PROJECT), {**self.cpu(1, "Hours", "2026-12-21", S.PROJECT),
+                "ChargePeriodStart": None}, {**self.cpu(9, "Hours", "2026-12-21", S.PROJECT), "ChargeCategory": "Purchase"}]
+        out = S.usage_report(rows, today="2026-12-23")
+        text = "\n".join(out)
+        self.assertLess(len(out), 12)                                   # 1971 does not print 20,000 rows
+        self.assertIn("all projects 0.500 h of 4 h", text)
+        self.assertIn("4 rows of 'Fluid Active CPU' in unit 'day missing or outside the window'", text)
+        self.assertIn("3 rows of 'Fluid Active CPU' in unit 'no usable quantity'", text)
+        self.assertNotIn("nan", text)
+        only_bad = S.usage_report([self.cpu(1, "Hours", "", S.PROJECT)], today="2026-12-23")
+        self.assertIn("no Vercel Functions rows", only_bad[0])
+        ev = [{"payload": {"proxy": {"timestamp": v, "path": "/"}}} for v in ("1766620800000", float("inf"), None, 5)]
+        self.assertIn("none among 4", S.request_report(200, ev, False)[0])
+
+    def test_logs_rejects_odd_deployment_lists(self):
+        S.TEAM = None
+        for body in ('{"deployments": {"0": 1}}', '[1]', '{"deployments": [{"uid": "../x"}]}'):
+            with unittest.mock.patch.object(S, "get_raw", lambda *a, b=body, **k: (200, b, False) if "/v6/" in a[0]
+                                            else (200, "", False)), self.assertRaises(SystemExit):
+                S.logs("t", "p", ["logs", "1"])
+
+    def test_slow_drip_stream_stops_at_the_window(self):
+        clock = {"t": 0.0}
+        class Drip:
+            def read1(self, n=-1):
+                clock["t"] += 0.5
+                return b"x"
+        with unittest.mock.patch.object(S.time, "monotonic", lambda: clock["t"]):
+            got = list(S.lines(Drip(), end=5.0))
+        self.assertEqual(got, [])
+        self.assertLessEqual(clock["t"], 5.5)
 
 
 if __name__ == "__main__":
