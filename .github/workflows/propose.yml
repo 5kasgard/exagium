@@ -250,9 +250,10 @@ jobs:
             done
             # the slots assigned before the first call (propose.py --assign-only): kept once per run; with no manifest at all the
             # batch is still counted as reserved (proposer_history.py reads lost.jsonl)
-            if [ -f assignment/manifest.jsonl ]; then mkdir -p "$P/proposals/manifests" && { [ -e "$P/proposals/manifests/$SRC.jsonl" ] || cp assignment/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"; }
-            elif [ -z "$RESCORE" ] && [ ! -f replies/manifest.jsonl ]; then
-              pol=$(sed -n 's/^POLICY = "\([a-z0-9 -]*\)"$/\1/p' runner/proposals/propose.py)
+            man=assignment/manifest.jsonl; [ -f "$man" ] || man=replies/manifest.jsonl   # the same file, saved again with the replies
+            if [ -f "$man" ]; then mkdir -p "$P/proposals/manifests" && { [ -e "$P/proposals/manifests/$SRC.jsonl" ] || cp "$man" "$P/proposals/manifests/$SRC.jsonl"; }
+            elif [ -z "$RESCORE" ]; then
+              pol=$(sed -n 's/^POLICY = "\([a-z0-9 -]*\)"$/\1/p' runner/proposals/propose.py); [ -n "$pol" ] || pol=unread   # test_proposals checks it reads
               printf '{"run":"%s","n":%s,"propose":"%s","policy":"%s"}\n' "$SRC" "$N" "$PROPOSE_RESULT" "$pol" >> "$P/proposals/lost.jsonl"
             fi
             python3 -I runner/proposals/judge.py board "$P/proposals"

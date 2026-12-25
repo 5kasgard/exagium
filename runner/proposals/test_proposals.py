@@ -1011,9 +1011,13 @@ class NotScoredKeepsTheArm(unittest.TestCase):
             self.assertEqual((v["arm"], v["task"], v["extract"]), ("history", "adult", "not scored"))
         w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".github", "workflows", "propose.yml")).read()
         self.assertIn('"not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"', w)
-        self.assertIn('cp assignment/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
+        self.assertIn('cp "$man" "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
         self.assertIn('>> "$P/proposals/lost.jsonl"', w)
-        self.assertIn('[ ! -f replies/manifest.jsonl ]', w)   # a batch whose replies came back is not lost
+        self.assertIn('man=assignment/manifest.jsonl; [ -f "$man" ] || man=replies/manifest.jsonl', w)   # a batch whose replies came back is not lost
+        import propose, re, subprocess
+        sed = re.search(r"pol=\$\(sed -n '([^']+)' runner/proposals/propose\.py\)", w).group(1)
+        got = subprocess.run(["sed", "-n", sed, propose.__file__], capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(got, propose.POLICY)   # the record job reads the trial's policy from propose.py
         self.assertIn('"policy":"%s"', w)
         self.assertNotIn('"not scored" x x', w)
 
