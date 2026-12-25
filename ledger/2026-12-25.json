@@ -16,7 +16,8 @@
    "tier-51694224269": "e7ba00ad13b7f62c5fd508566f262487a31a6798bf301d8a2ea71b4302689c91",
    "worker-51693073096": "a96b0973fef550448f2268de69e1d187b285ca17a668d2a6155cc66489f57775",
    "worker-51693606616": "acf9f5b7724d8afa4775dbaa9b0a4f7529da2fb6583d32da4ea8269599b7c0c5",
-   "worker-51693609237": "4abe6288167399e1364a2318784e4ac35014f793dd3be62a083124427613bb2a"
+   "worker-51693609237": "4abe6288167399e1364a2318784e4ac35014f793dd3be62a083124427613bb2a",
+   "worker-51694427786": "6d9e728d567a8ff1ca7eb86c96e758929aed40cf805087d263a6b8f2c4deec7a"
   }
  },
  "anthropic": {
@@ -32,20 +33,16 @@
     "usd": 0.00145
    },
    "worker": {
-    "calls": 2,
+    "calls": 3,
     "neurons": 0.0,
-    "usd": 0.005447
+    "usd": 0.008837
    }
   },
-  "calls": 12,
+  "calls": 13,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51694427786": 3
-  },
-  "pending_usd": {
-   "worker-51694427786": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 46,
   "runs": [
    "split-51691121037",
@@ -56,8 +53,8 @@
    "split-51694230249",
    "worker-51694427786"
   ],
-  "tokens": 99917,
-  "usd": 0.017374
+  "tokens": 122721,
+  "usd": 0.020764
  },
  "cloudflare": {
   "by_dept": {
@@ -92,23 +89,21 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 2,
+    "calls": 3,
     "neurons": 0.0
    }
   },
-  "calls": 2,
+  "calls": 3,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51694427786": 1
-  },
+  "pending_calls": {},
   "reserved": 3,
   "runs": [
    "worker-51693073096",
    "worker-51693609237",
    "worker-51694427786"
   ],
-  "tokens": 4579
+  "tokens": 6704
  },
  "nvidia": {
   "by_dept": {
@@ -126,7 +121,6 @@
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-51693537656": 3,
-   "worker-51694427786": 2,
    "worker-51694742016": 1,
    "worker-51694935216": 1
   },
@@ -191,12 +185,10 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51694427786": 3,
    "worker-51694742016": 3,
    "worker-51694935216": 3
   },
   "pending_usd": {
-   "worker-51694427786": 0.045,
    "worker-51694742016": 0.045,
    "worker-51694935216": 0.045
   },
