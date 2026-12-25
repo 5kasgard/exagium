@@ -1,0 +1,9 @@
+FAILED: prop-51763187778-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 93, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    logits = T1[fidx[idx]].sum(1) + T2[pcol[idx], ci].sum(1) + b
+                                    ~~^^^^^^^^^^^^^^^
+IndexError: index 235 is out of bounds for axis 1 with size 10
+

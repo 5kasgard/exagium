@@ -1,0 +1,12 @@
+FAILED: prop-51763187778-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 101, in <module>
+    main()
+  File "/w/train.py", line 86, in main
+    Ft = features(V, K)
+         ^^^^^^^^^^^^^^
+  File "/w/train.py", line 43, in features
+    coef = (V * B) @ a
+            ~~^~~
+ValueError: operands could not be broadcast together with shapes (4000,64) (2,64) 
+
