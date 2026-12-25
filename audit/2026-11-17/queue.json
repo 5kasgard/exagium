@@ -79184,7 +79184,7 @@
    "id": "K477",
    "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79250,6 +79250,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The PLAN string omits the required Scope A and Scope B measures, their 'holds' counts, and the pass rule in words, stating they were 'not provided', so the change does not do what the NEXT STEP specifies."
+     ],
+     "at": "2026-12-25T01:19:48Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #790 not merged: model verdict: reject; model: The PLAN string omits the required Scope A and Scope B measures, their 'holds' counts, and the pass rule in words, stating they were 'not provided', so the change does not do what the NEXT STEP specifies.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
