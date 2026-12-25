@@ -2441,6 +2441,16 @@ class TestWorkflowVerdict(unittest.TestCase):
         self.assertEqual(W.triggers(sample), ["push", "schedule", "workflow_dispatch"])
         self.assertEqual(W.triggers("name: y\non: [push]\njobs: {}\n"), ["push"])
 
+    def test_last_run_days(self):
+        import datetime as dt
+        import workflow_verdict as W
+        now = dt.datetime(2026, 1, 10, 12, 0, tzinfo=dt.timezone.utc)
+        self.assertIsNone(W.last_run_days({"workflow_runs": []}, now))
+        self.assertEqual(W.last_run_days({"workflow_runs": [{"created_at": "2026-01-07T12:00:00Z"}]}, now), 3)
+        runs = [{"created_at": "2026-01-01T00:00:00Z"}, {"created_at": "2026-01-09T12:00:00Z"},
+                {"created_at": "2026-01-05T00:00:00Z"}]
+        self.assertEqual(W.last_run_days({"workflow_runs": runs}, now), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
