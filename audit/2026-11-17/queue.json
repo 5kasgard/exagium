@@ -77830,7 +77830,7 @@
    "id": "K468",
    "title": "Group model call sites by keyed job and count hops per job",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77952,6 +77952,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: by_job computes hops by summing caller-supplied per-file boundary values over every call site, so a job with several sites in one file overcounts, and the hops are never derived from actual job boundaries as the item requires."
+     ],
+     "at": "2026-12-25T01:19:19Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier (claude-haiku-5-5): PR #785 not merged: files a person merges, or not the item's own: worker/callsites.py, worker/test_worker.py; model verdict: reject; model: `by_job` computes hops by summing caller-supplied per-file boundary values over every call site, so a job with several sites in one file overcounts, and the hops are never derived from actual job boundaries as the item requires.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
