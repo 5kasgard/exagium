@@ -83184,7 +83184,7 @@
    "id": "K503",
    "title": "Q103 step 2: git-verified loading of the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T08:38:10Z",
@@ -83221,7 +83221,17 @@
     "analysis": 0.679
    },
    "work_types_key": "c18e12cabffd5ef6",
-   "work_types_at": "2026-12-25T08:38:17Z"
+   "work_types_at": "2026-12-25T08:38:17Z",
+   "runs": [
+    {
+     "at": "2026-12-25T09:50:36Z",
+     "worker": "generator-run51765663700",
+     "result": "decision model p=0.871; controls 0.994/0.004",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
