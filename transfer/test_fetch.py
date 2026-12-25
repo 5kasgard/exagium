@@ -7,6 +7,7 @@ import tasks  # noqa: E402
 import meter  # noqa: E402
 from test_cp_fixture import CPPredict, CPBytes, TrainCP, table  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
 from test_tree import OwnPrograms, Tree, TreeInC  # noqa: E402,F401  PLAN.md, step 3
+from test_tm_fixture import TMPredict, TMBytes  # noqa: E402,F401  K479 (Q54 Tsetlin a): run with this file in CI
 
 GOOD = b"pinned bytes\n"
 
