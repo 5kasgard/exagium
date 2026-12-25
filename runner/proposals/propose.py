@@ -5,7 +5,7 @@ call through repair.run_arm when extract refuses the reply; baseline (default) i
 Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
 runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
 per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md), unless a model gives no
-answer: then the other of MODEL and SECOND is asked. <k>/model names the one asked last, so the one that wrote the reply.
+answer: then the next of MODELS is asked. <k>/model names the one asked last, so the one that wrote the reply.
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
 import glob, json, os, sys, tempfile
@@ -20,9 +20,15 @@ import repair  # noqa: E402
 import time  # noqa: E402
 
 ENGINE, MODEL, MAX_TOKENS = "nvidia", "nvidia/nemotron-3-ultra-550b-a55b", 16000
-# Asked when MODEL gives no answer, on the same free host and key (PLAN.md, amendment 2026-12-24). It always reasons, and at full
-# effort unless told otherwise (docs.nvidia.com, GLM-5.3-Flash); at that it used up its tokens before answering code jobs (slots.call)
+# Asked when MODEL gives no answer, on the same free host and key (PLAN.md, amendment 2026-12-24; kept by its verdict of 12-25). It always
+# reasons, and at full effort unless told otherwise (docs.nvidia.com, GLM-5.3-Flash); at that it used up its tokens before answering code jobs
 SECOND, SECOND_ARGS = "z-ai/glm-5.3-flash", {"effort": "low"}
+# Asked when neither answers (owner 2026-12-25: "good to have both"; PLAN.md amendment 2026-12-25): another host, so it does not go down
+# with NVIDIA. At full effort it spent all 16,000 tokens on reasoning (run 51481131551), hence "low"
+THIRD_ENGINE, THIRD, THIRD_ARGS = "openrouter", "nvidia/nemotron-3.5-super-vl:free", {"effort": "low"}
+MODELS = (MODEL, SECOND, THIRD)   # the order they are first asked in
+HOST = {MODEL: ENGINE, SECOND: ENGINE, THIRD: THIRD_ENGINE}
+ARGS = {SECOND: SECOND_ARGS, THIRD: THIRD_ARGS}
 TASKS = ("optdigits", "text", "adult")
 EXAMPLE = "label-linear"
 
@@ -265,7 +271,7 @@ def main(argv=None):
         bad = [t for t in chosen if t not in arms.tasks()]
         if bad or len(chosen) != n:
             sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
-    began, order = time.monotonic(), [MODEL, SECOND]   # a model that gave no answer goes to the back
+    began, order = time.monotonic(), list(MODELS)   # a model that gave no answer goes to the back
     for k in range(n):
         task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
         d = os.path.join(out, str(k))
@@ -282,8 +288,8 @@ def main(argv=None):
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
             for model in list(order):
-                r = engines.compat_call(ENGINE, model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
-                                        **(SECOND_ARGS if model == SECOND else {}))
+                r = engines.compat_call(HOST[model], model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
+                                        **ARGS.get(model, {}))
                 with open(os.path.join(out, "calls.jsonl"), "a") as f:
                     f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
                 if r.get("status") == 200:   # a 200 without text is the model's own failure (judge.no_reply)

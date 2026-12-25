@@ -1371,6 +1371,7 @@ _REPO_ROOT = os.path.dirname(HERE)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 from experiments.test_model_drift import TestDriftMonitor, TestRuleAndReplay  # noqa: E402
+from experiments.test_run_telemetry import RunTelemetry  # noqa: E402
 from runner.test_framework_lane import (  # noqa: E402
     CandidateDetection,
     ExperimentRuleTests,
@@ -2432,6 +2433,13 @@ class TestWorkflowVerdict(unittest.TestCase):
         self.assertIsInstance(m.run(), dict)
         self.assertTrue(callable(m.rule))
         self.assertEqual(m.verdict({"idle_days": 20, "refs": [], "named_by_open_item": False, "shape_twin": False}), "archive")
+
+    def test_triggers_from_text(self):
+        import workflow_verdict as W
+        sample = ("name: x\non:\n  push:\n    branches: [main]\n  schedule:\n    - cron: '0 1 * * *'\n"
+                  "  workflow_dispatch:\njobs:\n  a:\n    runs-on: ubuntu\n")
+        self.assertEqual(W.triggers(sample), ["push", "schedule", "workflow_dispatch"])
+        self.assertEqual(W.triggers("name: y\non: [push]\njobs: {}\n"), ["push"])
 
 
 if __name__ == "__main__":
