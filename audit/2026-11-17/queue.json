@@ -82542,7 +82542,7 @@
    "id": "K501",
    "title": "Compare outside records with the #726 self-report on the same runs, with observer effect",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82631,6 +82631,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T08:41:00Z",
+     "worker": "tier-claude-haiku-5-5-run51756818297",
+     "result": "tier: one retry, told why: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
