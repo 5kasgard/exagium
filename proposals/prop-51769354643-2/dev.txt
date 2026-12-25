@@ -1,0 +1,9 @@
+FAILED: prop-51769354643-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 73, in main
+    a = z @ W1 + b1
+        ~~^~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 64 is different from 10)
+
