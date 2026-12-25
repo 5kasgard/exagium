@@ -83818,7 +83818,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -83905,6 +83905,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T17:40:11Z",
+     "worker": "claude-shift-2026-12-26",
+     "result": "redo: escalated by the coder fault, fixed by #813 (995d608f7): every worker run on it got NIM Nemotron 404 and paid OpenRouter 403, so no coder answered; retry on the new chain",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
