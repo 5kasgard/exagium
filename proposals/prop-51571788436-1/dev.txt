@@ -1,7 +1,2 @@
-FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51571788436-1/infer.c does not compile in the jail:
-/w/infer.c: In function 'goertzel':
-/w/infer.c:37:22: error: 'M_PI' undeclared (first use in this function)
-   37 |     double w = 2.0 * M_PI * k / 32.0, c = 2.0 * cos(w), s1 = 0.0, s2 = 0.0;
-      |                      ^~~~
-/w/infer.c:37:22: note: each undeclared identifier is reported only once for each function it appears in
-
+/home/runner/work/exagium/exagium/runner/candidates/prop-51571788436-1/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+FAILED: output is malformed: record 27 is 256 bytes, over the bound 1
