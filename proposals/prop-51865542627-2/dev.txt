@@ -1,0 +1,12 @@
+FAILED: prop-51865542627-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 89, in <module>
+    main()
+  File "/w/train.py", line 52, in main
+    idx, Xg, F = features(X)
+                 ^^^^^^^^^^^
+  File "/w/train.py", line 32, in features
+    idx[:, j] = j * 256 + X[:, j]
+                ~~~~~~~~^~~~~~~~~
+OverflowError: Python integer 256 out of bounds for uint8
+
