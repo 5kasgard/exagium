@@ -1,0 +1,71 @@
+
+adult (AMD EPYC 9V45 96-Core Processor)
+  tree    acc 0.8625 [0.8637, 0.8634, 0.8604]  Ir/item      84.8  ns/item     -2.4
+  tree.own acc 0.8625 [0.8637, 0.8634, 0.8604]  Ir/item      20.7  ns/item     -0.3
+  tree128 acc 0.8602 [0.8602, 0.8602, 0.8602]  Ir/item     102.5  ns/item    100.8
+  tree128.own acc 0.8602 [0.8602, 0.8602, 0.8602]  Ir/item      26.0  ns/item     -2.6
+  mlp16   acc 0.8577 [0.8543, 0.8601, 0.8587]  Ir/item    1974.9  ns/item    298.4
+  mlp16.own acc 0.8577 [0.8543, 0.8601, 0.8587]  Ir/item     131.3  ns/item     -1.5
+  linear  acc 0.8529 [0.8529, 0.8533, 0.8525]  Ir/item     397.3  ns/item     -3.4
+  linear.own acc 0.8529 [0.8529, 0.8533, 0.8525]  Ir/item      34.3  ns/item     -1.3
+
+optdigits (INTEL(R) XEON(R) PLATINUM 8573C)
+  mlp16   acc 0.9725 [0.977, 0.9686, 0.9718]  Ir/item    8332.2  ns/item    710.2
+  mlp16.own acc 0.9725 [0.977, 0.9686, 0.9718]  Ir/item     691.8  ns/item    164.1
+  linear  acc 0.9613 [0.9613, 0.9613, 0.9613]  Ir/item    4728.8  ns/item    343.1
+  linear.own acc 0.9613 [0.9613, 0.9613, 0.9613]  Ir/item     584.0  ns/item    101.8
+  tree    acc 0.8849 [0.886, 0.886, 0.8828]  Ir/item     104.2  ns/item    105.7
+  tree.own acc 0.8849 [0.886, 0.886, 0.8828]  Ir/item      30.3  ns/item      2.0
+  tree128 acc 0.8839 [0.8839, 0.8839, 0.8839]  Ir/item     102.3  ns/item    105.2
+  tree128.own acc 0.8839 [0.8839, 0.8839, 0.8839]  Ir/item      29.8  ns/item      1.3
+
+text (INTEL(R) XEON(R) PLATINUM 8573C)
+  tree    acc 0.4035 [0.4048, 0.402, 0.4038]  Ir/item     179.3  ns/item    103.3
+  tree.own acc 0.4035 [0.4048, 0.402, 0.4038]  Ir/item      41.4  ns/item      0.8
+  tree128 acc 0.3568 [0.3568, 0.3568, 0.3568]  Ir/item     128.9  ns/item    102.1
+  tree128.own acc 0.3568 [0.3568, 0.3568, 0.3568]  Ir/item      31.3  ns/item      1.3
+  linear  acc 0.3335 [0.334, 0.3326, 0.3338]  Ir/item    6974.9  ns/item    706.1
+  linear.own acc 0.3335 [0.334, 0.3326, 0.3338]  Ir/item     390.9  ns/item     -1.1
+  mlp16   acc 0.3327 [0.334, 0.325, 0.3392]  Ir/item    9709.6  ns/item   1512.9
+  mlp16.own acc 0.3327 [0.334, 0.325, 0.3392]  Ir/item     542.8  ns/item    101.6
+  majority class on adult: 0.7638
+  majority class on optdigits: 0.0931
+  majority class on text: 0.1494
+
+flips: {'acc': 24, 'ir': 6, 'ns': 5}
+   {"measure": "acc", "pair": ["linear", "tree"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "adult_acc_diff": -0.009622668550252851, "adult_acc_se": 0.002110775747567629}
+   {"measure": "acc", "pair": ["linear", "tree"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "text_acc_diff": -0.07006666666666668, "text_acc_se": 0.00601467425322316}
+   {"measure": "acc", "pair": ["linear", "tree.own"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "adult_acc_diff": -0.009622668550252851, "adult_acc_se": 0.002110775747567629}
+   {"measure": "acc", "pair": ["linear", "tree.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "text_acc_diff": -0.07006666666666668, "text_acc_se": 0.00601467425322316}
+   {"measure": "acc", "pair": ["linear", "tree128"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "adult_acc_diff": -0.007329607108490472, "adult_acc_se": 0.0020473490977489877}
+   {"measure": "acc", "pair": ["linear", "tree128"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "text_acc_diff": -0.023333333333333338, "text_acc_se": 0.005585654394796973}
+   {"measure": "ns", "pair": ["linear", "tree128"], "better_on": "adult", "worse_on": "optdigits", "adult_ns_diff": -104.19400476190476, "adult_ns_se": 1.8353031179503105, "optdigits_ns_diff": 237.86316428571428, "optdigits_ns_se": 24.770151792444338}
+   {"measure": "ns", "pair": ["linear", "tree128"], "better_on": "adult", "worse_on": "text", "adult_ns_diff": -104.19400476190476, "adult_ns_se": 1.8353031179503105, "text_ns_diff": 604.0086119047619, "text_ns_se": 1.3894775709244267}
+   {"measure": "acc", "pair": ["linear", "tree128.own"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "adult_acc_diff": -0.007329607108490472, "adult_acc_se": 0.0020473490977489877}
+   {"measure": "acc", "pair": ["linear", "tree128.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "text_acc_diff": -0.023333333333333338, "text_acc_se": 0.005585654394796973}
+   {"measure": "acc", "pair": ["linear.own", "tree"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "adult_acc_diff": -0.009622668550252851, "adult_acc_se": 0.002110775747567629}
+   {"measure": "acc", "pair": ["linear.own", "tree"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "text_acc_diff": -0.07006666666666668, "text_acc_se": 0.00601467425322316}
+   {"measure": "ir", "pair": ["linear.own", "tree"], "better_on": "adult", "worse_on": "optdigits", "adult_ir_ratio": 0.4038006705191878, "optdigits_ir_ratio": 5.6021574431789665}
+   {"measure": "ir", "pair": ["linear.own", "tree"], "better_on": "adult", "worse_on": "text", "adult_ir_ratio": 0.4038006705191878, "text_ir_ratio": 2.1802773194044014}
+   {"measure": "acc", "pair": ["linear.own", "tree.own"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "adult_acc_diff": -0.009622668550252851, "adult_acc_se": 0.002110775747567629}
+   {"measure": "acc", "pair": ["linear.own", "tree.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07635983263598327, "optdigits_acc_se": 0.010429744655251382, "text_acc_diff": -0.07006666666666668, "text_acc_se": 0.00601467425322316}
+   {"measure": "ns", "pair": ["linear.own", "tree.own"], "better_on": "text", "worse_on": "optdigits", "text_ns_diff": -1.9292214285714289, "text_ns_se": 0.5156554648298795, "optdigits_ns_diff": 99.79493333333335, "optdigits_ns_se": 1.522115342595303}
+   {"measure": "acc", "pair": ["linear.own", "tree128"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "adult_acc_diff": -0.007329607108490472, "adult_acc_se": 0.0020473490977489877}
+   {"measure": "acc", "pair": ["linear.own", "tree128"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "text_acc_diff": -0.023333333333333338, "text_acc_se": 0.005585654394796973}
+   {"measure": "ir", "pair": ["linear.own", "tree128"], "better_on": "adult", "worse_on": "optdigits", "adult_ir_ratio": 0.3343231176167017, "optdigits_ir_ratio": 5.709465954879221}
+   {"measure": "ir", "pair": ["linear.own", "tree128"], "better_on": "adult", "worse_on": "text", "adult_ir_ratio": 0.3343231176167017, "text_ir_ratio": 3.0336377435566333}
+   {"measure": "acc", "pair": ["linear.own", "tree128.own"], "better_on": "optdigits", "worse_on": "adult", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "adult_acc_diff": -0.007329607108490472, "adult_acc_se": 0.0020473490977489877}
+   {"measure": "acc", "pair": ["linear.own", "tree128.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.07740585774058577, "optdigits_acc_se": 0.01088998748128504, "text_acc_diff": -0.023333333333333338, "text_acc_se": 0.005585654394796973}
+   {"measure": "ns", "pair": ["linear.own", "tree128.own"], "better_on": "text", "worse_on": "optdigits", "text_ns_diff": -2.4329619047619047, "text_ns_se": 0.9239138573212272, "optdigits_ns_diff": 100.55217380952381, "optdigits_ns_se": 1.1338398102651102}
+   {"measure": "acc", "pair": ["mlp16", "tree"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08751743375174337, "optdigits_acc_se": 0.01011710143199207, "text_acc_diff": -0.07080000000000002, "text_acc_se": 0.006801865346031792}
+   {"measure": "acc", "pair": ["mlp16", "tree.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08751743375174337, "optdigits_acc_se": 0.01011710143199207, "text_acc_diff": -0.07080000000000002, "text_acc_se": 0.006801865346031792}
+   {"measure": "acc", "pair": ["mlp16", "tree128"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08856345885634588, "optdigits_acc_se": 0.010566775603925452, "text_acc_diff": -0.024066666666666674, "text_acc_se": 0.006579804057185353}
+   {"measure": "acc", "pair": ["mlp16", "tree128.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08856345885634588, "optdigits_acc_se": 0.010566775603925452, "text_acc_diff": -0.024066666666666674, "text_acc_se": 0.006579804057185353}
+   {"measure": "acc", "pair": ["mlp16.own", "tree"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08751743375174337, "optdigits_acc_se": 0.01011710143199207, "text_acc_diff": -0.07080000000000002, "text_acc_se": 0.006801865346031792}
+   {"measure": "acc", "pair": ["mlp16.own", "tree.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08751743375174337, "optdigits_acc_se": 0.01011710143199207, "text_acc_diff": -0.07080000000000002, "text_acc_se": 0.006801865346031792}
+   {"measure": "acc", "pair": ["mlp16.own", "tree128"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08856345885634588, "optdigits_acc_se": 0.010566775603925452, "text_acc_diff": -0.024066666666666674, "text_acc_se": 0.006579804057185353}
+   {"measure": "ns", "pair": ["mlp16.own", "tree128"], "better_on": "adult", "worse_on": "optdigits", "adult_ns_diff": -102.28483095238094, "adult_ns_se": 2.0881735844707294, "optdigits_ns_diff": 58.88812857142857, "optdigits_ns_se": 10.987808148388373}
+   {"measure": "acc", "pair": ["mlp16.own", "tree128.own"], "better_on": "optdigits", "worse_on": "text", "optdigits_acc_diff": 0.08856345885634588, "optdigits_acc_se": 0.010566775603925452, "text_acc_diff": -0.024066666666666674, "text_acc_se": 0.006579804057185353}
+   {"measure": "ir", "pair": ["tree", "tree128"], "better_on": "adult", "worse_on": "text", "adult_ir_ratio": 0.8279409669796854, "text_ir_ratio": 1.391399945574515}
+   {"measure": "ir", "pair": ["tree.own", "tree128.own"], "better_on": "adult", "worse_on": "text", "adult_ir_ratio": 0.7964345441640889, "text_ir_ratio": 1.3201297596256116}
+VERDICT: rankings differ 

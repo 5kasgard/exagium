@@ -57,17 +57,33 @@ class Fetch(unittest.TestCase):
 
 
 class MeterTimeout(unittest.TestCase):
-    def test_wall_ns_has_timeout(self):
-        calls = []
+    def sleep(self, seconds):
+        return meter.wall_ns(shutil.which("sleep"), str(seconds), "0", 0, sorted(os.sched_getaffinity(0))[-1])
 
-        def fake_run(*args, **kwargs):
-            calls.append(kwargs)
-            return mock.Mock(returncode=0)
+    def test_a_run_that_hangs_is_stopped(self):
+        with mock.patch.object(meter, "TIMEOUT_S", 0.2), self.assertRaises(subprocess.TimeoutExpired):
+            self.sleep(30)
 
-        with mock.patch.object(meter.subprocess, "run", fake_run):
-            meter.wall_ns("prog", "w", "x", 0, 0)
-        self.assertIn("timeout", calls[0])
-        self.assertEqual(calls[0]["timeout"], meter.TIMEOUT_S)
+    def test_the_wait_does_not_poll(self):
+        """With a timeout, Popen.wait and subprocess.run look, sleep 1, 2, 4, ... ms and look again: every time lands on one of those steps
+        (2026-11-20 to 2026-12-25). Not measured here: a shared test machine is too noisy."""
+        seen, cpus = [], os.sched_getaffinity(0)
+
+        class Run:
+            def __init__(self, *a, **k):
+                seen.append((os.sched_getaffinity(0), sorted(k)))
+
+            def wait(self, timeout=None):
+                seen.append(timeout)
+                return 0
+        with mock.patch.object(meter.subprocess, "Popen", Run), mock.patch.object(meter.subprocess, "run", side_effect=AssertionError):
+            self.assertGreater(meter.wall_ns("prog", "w", "x", 0, max(cpus)), 0)
+        self.assertEqual(seen, [({max(cpus)}, ["stdout"]), None])   # pinned as it starts, with no preexec_fn; then a wait without a timeout
+        self.assertEqual(os.sched_getaffinity(0), cpus)             # and the meter itself is free again
+
+    def test_a_run_that_fails_is_an_error(self):
+        with self.assertRaises(RuntimeError):
+            meter.wall_ns(shutil.which("false"), "", "", 0, sorted(os.sched_getaffinity(0))[-1])
 
     def test_main_timeout_exits_3(self):
         import json, runpy, subprocess

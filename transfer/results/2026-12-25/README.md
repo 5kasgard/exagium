@@ -16,7 +16,7 @@ every eval item) and `train-*.jsonl`. Hosts: optdigits on a Xeon 6975P-C, text o
 ## What it says
 - **The first cost lead at matched accuracy off digits.** Logic gates (step 1) and lookup tables (P3 step 1) had none.
 - **On text fewer rules also do.** 128 rules get 0.3438 (+1.03 points, SE 0.53) for 717 instructions, about a tenth of linear's. 32 rules
-  get 0.3088 and are not matched. Native time on that host: 300 ns for 512 rules, 96 ns for 128, 705 ns for linear.
+  get 0.3088 and are not matched. The native times in `decision.txt` are void: the meter's clock was broken (`tree/README.md`).
 - **It is no lead over the best known method for text.** On these same 5,000 items the project's n-gram model was right on 0.482
   (`runner/results/2026-12-02-p5d/`), and its table form needs 262 instructions per item (`distill/text/`, counted on the dev split). The
   rules beat the two general baselines, not the method made for the task.
@@ -43,4 +43,4 @@ gate; queue item K383 (`queue.json` on the pilot branch) had asked for dev split
 these two tasks has to count this use.
 
 ## What follows
-Q54 stays open: it has one of the two non-digit tasks it needs. The next question is a third such task, not a larger model on these.
+Q54 stays open: it has one of the two non-digit tasks it needs. Later that day a fourth family had both: [one decision tree](tree/README.md).
