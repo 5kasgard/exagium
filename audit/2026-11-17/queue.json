@@ -80833,7 +80833,7 @@
    "id": "K487",
    "title": "Regenerate README proposer numbers from the leaderboard in the doc job, with a failing-then-passing test",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80977,6 +80977,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T04:52:58Z",
+     "worker": "tier-claude-haiku-5-5-run51727459365",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
