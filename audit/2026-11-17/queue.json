@@ -82482,7 +82482,7 @@
    "id": "R210",
    "title": "What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K501",
    "generated_at": "2026-12-25T05:30:34Z",
@@ -82571,6 +82571,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T07:54:31Z",
+     "worker": "tier-claude-haiku-5-5-run51750750709",
+     "result": "tier: the job failed, not the question: the same question once more; last: checker: 0 usable replies of 3 for claims 0-0",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
