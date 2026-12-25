@@ -3863,6 +3863,32 @@ class ProposerBoard(unittest.TestCase):
         self.assertEqual(result["beat_label_linear"], 2)
 
 
+class ProposerRow(unittest.TestCase):
+    """K485: proposer_row renders the deduped board counts (denominator: unique designs)."""
+
+    DESIGNS = [
+        {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+        {"train": b"train1", "infer": b"infer1", "valid": False, "beat_label_linear": False},
+        {"train": b"train2", "infer": b"infer2", "valid": True, "beat_label_linear": False},
+        {"train": b"train2", "infer": b"infer2", "valid": True, "beat_label_linear": False},
+    ]
+
+    def test_counts_are_deduped(self):
+        out = PB.board(self.DESIGNS)
+        self.assertEqual((out["proposals"], out["unique"], out["valid"], out["beat_label_linear"]), (4, 2, 2, 1))
+
+    def test_rate_uses_unique_denominator(self):
+        row = PB.proposer_row(PB.board(self.DESIGNS), 10, 3)
+        self.assertIn("| 4 | 2 (100%) |", row)
+        self.assertNotIn("50%", row)
+
+    def test_line_format(self):
+        row = PB.proposer_row(PB.board(self.DESIGNS), 10, 3)
+        self.assertRegex(row, r"^\| 4 \| 2 \(100%\) \| \[\d\.\d{2}, \d\.\d{2}\] \| 1 \| 5\.00 \| 3 \|$")
+        lo, hi = PB.wilson(2, 2)
+        self.assertIn("[%.2f, %.2f]" % (lo, hi), row)
+
+
 class ShadowMetShare(unittest.TestCase):
     """K316: pure share of slots started within tolerance."""
 
