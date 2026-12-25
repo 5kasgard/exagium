@@ -78691,7 +78691,7 @@
    "id": "K476",
    "title": "Q93: pure keep/merge/archive verdict in an experiment file (rule fixed, no secrets)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78747,11 +78747,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/784",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51693609237",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51693609237",
+     "at": "2026-12-25T00:34:41Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51693609237",
-   "claimed_at": "2026-12-25T00:25:36Z",
-   "lease_until": "2026-12-25T02:25:36Z"
+   ]
   },
   {
    "id": "R202",
