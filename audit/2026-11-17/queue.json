@@ -81107,7 +81107,7 @@
    "id": "K495",
    "title": "Run experiment resplit_pieces (Q86)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81129,7 +81129,17 @@
    "blocked_by": [
     "K494"
    ],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-25T03:27:25Z",
+     "worker": "generator-run51715955224",
+     "result": "decision model p=0.970; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
