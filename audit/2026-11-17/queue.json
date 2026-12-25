@@ -81510,7 +81510,7 @@
    "id": "K492",
    "title": "Q86 step 1 (experiment): decide the 18 no-run parked items from their record, unknown stays parked and listed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81665,6 +81665,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T18:32:26Z",
+     "worker": "drain-script-run51829316478",
+     "result": "closed by rule: failed sub-item of Q86 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -81679,7 +81687,7 @@
    "id": "K493",
    "title": "Run experiment parked_no_run (Q86)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81710,6 +81718,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T18:32:26Z",
+     "worker": "drain-script-run51829316478",
+     "result": "closed by rule: waited on K492 (directly or through a sibling), a failed sub-item of Q86 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
