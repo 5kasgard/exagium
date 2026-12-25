@@ -81056,7 +81056,7 @@
    "id": "K490",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, taking plain rows",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81120,6 +81120,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T03:47:24Z",
+     "worker": "tier-claude-haiku-5-5-run51719333287",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #803 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The diff adds only the requested pure cost_per_accepted helper and a matching unittest with the specified three-row literal and exact expected dict, with no file, network, secret, deletion, subprocess, or eval additions and no other changes.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
