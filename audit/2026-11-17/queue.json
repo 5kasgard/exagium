@@ -77623,7 +77623,7 @@
    "id": "K467",
    "title": "P20a-1f: Pure join of graded attempts with per-call costs, keyed by the attempt id that router/bench4/attempt.py writes",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P20",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -77768,6 +77768,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T00:30:52Z",
+     "worker": "tier-claude-haiku-5-5-run51694224269",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
