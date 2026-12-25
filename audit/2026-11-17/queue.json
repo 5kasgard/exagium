@@ -80995,7 +80995,7 @@
    "id": "K490",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, taking plain rows",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81033,13 +81033,24 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T03:38:32Z",
+     "worker": "worker-51718301435",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "fded958e635324f5",
-   "work_types_at": "2026-12-25T03:27:35Z"
+   "work_types_at": "2026-12-25T03:27:35Z",
+   "claimed_by": "worker-51718301435",
+   "claimed_at": "2026-12-25T03:38:32Z",
+   "lease_until": "2026-12-25T05:38:32Z"
   },
   {
    "id": "K491",
