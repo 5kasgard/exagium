@@ -39,16 +39,19 @@ def ir(prog, w, x, n):
 
 def wall_ns(prog, w, x, n, cpu):
     """Wall time of one run, by a wait that blocks. subprocess.run(timeout=...) looks after 0.5 ms and then sleeps 1, 2, 4, ... ms between
-    looks, so from 2026-11-20 to 2026-12-25 every time measured here fell on one of those steps. A second thread stops a run that hangs."""
-    box, late = [], []
+    looks, so from 2026-11-20 to 2026-12-25 every time measured here fell on one of those steps. A second thread stops a run that hangs.
+    The run is pinned by pinning this thread while it starts: a preexec_fn can block for ever beside another thread."""
+    box, late, cpus = [], [], os.sched_getaffinity(0)
     dog = threading.Timer(TIMEOUT_S, lambda: (late.append(1), [p.kill() for p in box]))
     dog.start()
     try:
+        os.sched_setaffinity(0, {cpu})
         t0 = time.perf_counter_ns()
-        box.append(subprocess.Popen([prog, w, x, str(n)], stdout=subprocess.DEVNULL, preexec_fn=lambda: os.sched_setaffinity(0, {cpu})))
+        box.append(subprocess.Popen([prog, w, x, str(n)], stdout=subprocess.DEVNULL))
         rc = box[0].wait()
         t1 = time.perf_counter_ns()
     finally:
+        os.sched_setaffinity(0, cpus)
         dog.cancel()
     if late:
         raise subprocess.TimeoutExpired([prog, w, x, str(n)], TIMEOUT_S)

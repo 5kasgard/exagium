@@ -21,23 +21,27 @@ and 0.8602 on adult (+0.25 points, 102 and 26). Forecast in the plan: text 0.98,
 - **On adult the accuracy is matched, not beaten:** +0.48 points is 1.8 SE.
 - **Not the best known.** On these same 5,000 text items the project's n-gram model was right on 0.482 (`runner/results/2026-12-02-p5d/`), for
   262 instructions in its table form. The boosted trees of P3, learned from fewer rows, had 0.367 there for 131,154.
-- **Digits need many weak signs added up**, and one path through a tree cannot do that.
+- **Digits are not matched**, probably because many weak signs have to be added up there, which one path through a tree cannot do (not tested).
 
-## Time: a lead on text, not on adult against linear
-The rule counts instructions, and a tree's branches are hard to predict, which such a count does not see. **The run's own times are void:** the
-meter waited with `subprocess.run(timeout=...)`, which polls, so since PR #21 (2026-11-20) every time fell on a step of 0.5, 1.5, 3.5, 7.5, 15.5
-or 31.5 ms. That touches the two runs of 2026-12-25 only; the clock is repaired beside this file. Measured again with it, on held-out training
-rows drawn at random (no eval item), one core of a Xeon at 2.1 GHz, median of 7 rounds, ns per item:
+## Time: a lead on text only
+The rule counts instructions, and a tree's branches are hard to predict, which such a count does not see. So the times matter as a check on
+what "cheaper" means. Measured on held-out training rows drawn at random (no eval item), one core of a Xeon at 2.1 GHz, median of 7 rounds
+(`clock.py`, raw rounds in `clock.json`), ns per item:
 
 | | linear | mlp16 | tree |
 |---|---|---|---|
-| text, a program made for each model | 205 | 248 | **60** |
-| text, generic programs | 1,910 | 2,629 | **305** |
-| adult, a program made for each model | **29** | 50 | 40 |
-| adult, generic programs | **119** | 546 | 175 |
+| text, a program made for each model | 84 | 102 | **27** |
+| text, generic programs | 766 | 1,230 | **148** |
+| adult, a program made for each model | **13** | 17 | 17 |
+| adult, generic programs | **47** | 208 | 80 |
 
-On text the tree is three to six times faster than linear. On adult it is faster than mlp16, the baseline it matches, and slower than linear, which
-is a point less accurate.
+On text the tree is three to five times faster than linear. **On adult it is not faster like for like:** level with mlp16, whose accuracy it
+matches, and slower than linear, which is a point less accurate. By time instead of instructions Q54 would read "mixed".
+
+**The run's own times are void.** The meter waited with `subprocess.run(timeout=...)`, which polls, so since PR #21 (2026-11-20) every wall time
+fell on a step of 0.5, 1.5, 3.5, 7.5, 15.5 or 31.5 ms. That touches the two runs of 2026-12-25 only; the clock is repaired beside this file.
+It does not touch the verdict: the rule uses accuracy and instructions, and the "problem in the meter" that would make a run invalid is an entry
+of the meter's `problems` list (a C program that disagrees with numpy, a failed run), which is empty for all three tasks.
 
 ## Costs besides the answer
 | | tree | linear | mlp16 |
