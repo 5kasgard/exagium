@@ -1,0 +1,121 @@
+{
+ "decides": "cp512",
+ "problems": [],
+ "tasks": {
+  "adult": {
+   "cp128": {
+    "accuracy": 0.8337325717093544,
+    "against": "mlp16",
+    "baseline": 0.857727821796368,
+    "baseline_ir": 397.30016583747926,
+    "cost_against": "linear",
+    "diff": -0.02399525008701349,
+    "ir": 568.7731711811314,
+    "leads": false,
+    "matched": false,
+    "se": 0.0027295644873121514
+   },
+   "cp32": {
+    "accuracy": 0.8335483078434985,
+    "against": "mlp16",
+    "baseline": 0.857727821796368,
+    "baseline_ir": 397.30016583747926,
+    "cost_against": "linear",
+    "diff": -0.024179513952869394,
+    "ir": 217.01291894437279,
+    "leads": false,
+    "matched": false,
+    "se": 0.0027577318158888394
+   },
+   "cp512": {
+    "accuracy": 0.8329955162459308,
+    "against": "mlp16",
+    "baseline": 0.857727821796368,
+    "baseline_ir": 397.30016583747926,
+    "cost_against": "linear",
+    "diff": -0.024732305550437112,
+    "ir": 686.1384845320721,
+    "leads": false,
+    "matched": false,
+    "se": 0.0027728909073830516
+   }
+  },
+  "optdigits": {
+   "cp128": {
+    "accuracy": 0.49825662482566246,
+    "against": "mlp16",
+    "baseline": 0.9724546722454672,
+    "baseline_ir": 4728.805439330544,
+    "cost_against": "linear",
+    "diff": -0.4741980474198047,
+    "ir": 107.82566248256624,
+    "leads": false,
+    "matched": false,
+    "se": 0.01634508207286743
+   },
+   "cp32": {
+    "accuracy": 0.49825662482566246,
+    "against": "mlp16",
+    "baseline": 0.9724546722454672,
+    "baseline_ir": 4728.805439330544,
+    "cost_against": "linear",
+    "diff": -0.4741980474198047,
+    "ir": 107.84030683403068,
+    "leads": false,
+    "matched": false,
+    "se": 0.01634508207286743
+   },
+   "cp512": {
+    "accuracy": 0.49825662482566246,
+    "against": "mlp16",
+    "baseline": 0.9724546722454672,
+    "baseline_ir": 4728.805439330544,
+    "cost_against": "linear",
+    "diff": -0.4741980474198047,
+    "ir": 107.82566248256624,
+    "leads": false,
+    "matched": false,
+    "se": 0.01634508207286743
+   }
+  },
+  "text": {
+   "cp128": {
+    "accuracy": 0.3438,
+    "against": "linear",
+    "baseline": 0.3334666666666667,
+    "baseline_ir": 6974.91,
+    "cost_against": "linear",
+    "diff": 0.010333333333333337,
+    "ir": 717.1845333333333,
+    "leads": true,
+    "matched": true,
+    "se": 0.005313066697825946
+   },
+   "cp32": {
+    "accuracy": 0.3088,
+    "against": "linear",
+    "baseline": 0.3334666666666667,
+    "baseline_ir": 6974.91,
+    "cost_against": "linear",
+    "diff": -0.02466666666666666,
+    "ir": 212.7334,
+    "leads": false,
+    "matched": false,
+    "se": 0.0053652821325242
+   },
+   "cp512": {
+    "accuracy": 0.35646666666666665,
+    "against": "linear",
+    "baseline": 0.3334666666666667,
+    "baseline_ir": 6974.91,
+    "cost_against": "linear",
+    "diff": 0.023,
+    "ir": 2560.937733333333,
+    "leads": true,
+    "matched": true,
+    "se": 0.005797561298517565
+   }
+  }
+ },
+ "verdict": "mixed"
+}
