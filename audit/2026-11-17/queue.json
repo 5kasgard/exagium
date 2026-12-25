@@ -67388,7 +67388,7 @@
    "id": "K382",
    "title": "Q54 step b: train_cp (greedy per-class Horn clauses over lgn_bits), after its own known-answer fixture",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67558,6 +67558,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T00:28:25Z",
+     "worker": "chat-claude-opus-5-6-2026-12-25",
+     "result": "PR #762 merged as 38024bad5: the worker's train_cp from PR #760, regrouped (59 times faster on text), with at most 512 rules, no error on a table without bits, and its contract tightened after separate reviews. PR #760 is closed in its favour",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
