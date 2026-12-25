@@ -82346,6 +82346,38 @@
    },
    "work_types_key": "d326dab67b23c948",
    "work_types_at": "2026-12-25T05:20:26Z"
+  },
+  {
+   "id": "R210",
+   "title": "What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K501",
+   "generated_at": "2026-12-25T05:30:34Z",
+   "research": {
+    "question": "What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when comparing self-reported to externally measured run metrics?",
+    "queries": [
+     "observer effect runtime telemetry overhead benchmarking",
+     "self-reported vs externally measured CPU wall time agreement",
+     "calibration overhead threshold performance measurement telemetry",
+     "measurement instrumentation overhead wall clock time percent"
+    ]
+   },
+   "touches": [
+    "research/cards/R210.md"
+   ],
+   "refs": [
+    "queue K501",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [

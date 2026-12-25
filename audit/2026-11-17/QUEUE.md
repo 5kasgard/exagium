@@ -344,6 +344,12 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K486 | B3 |  | minor | medium | fix | Pure sync of the README proposer row from the rendered line | Add `sync_proposer_row(readme_text, row)` to worker/proposer_board.py. It replaces only the line that starts with "| [`runner/proposals/`]" with `row` and returns the new text. It raises if that line is absent, and leaves all other lines byte-identical. In worker/test_worker.py add a test class ProposerRowSync. It feeds a README string with a stale row (104 proposals) and asserts that the output has the new row and that every other line is unchanged. It also asserts that a README without the row raises. Existing tests must still pass. | queue G21; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
+
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
+
 ## Parked (76)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
