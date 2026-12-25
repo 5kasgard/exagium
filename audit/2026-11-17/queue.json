@@ -1515,6 +1515,42 @@
    ]
   },
   {
+   "id": "Q104",
+   "title": "One decision tree as a baseline of every label task in the runner (label-tree), after Q54's verdict",
+   "kind": "build",
+   "severity": "minor",
+   "status": "open",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "origin": "follow-up",
+   "split_from": "Q54",
+   "parent": "Q54",
+   "touches": [
+    "runner/candidates/label-tree/"
+   ],
+   "refs": [
+    "transfer/PLAN.md step 3",
+    "transfer/results/2026-12-25/tree/",
+    "transfer/families.py train_tree",
+    "transfer/infer_tree.c",
+    "runner/candidates/label-gbdt/"
+   ],
+   "next": "Add runner/candidates/label-tree/ with train.py and infer.c, after runner/CONTRACT.md and as label-gbdt does it. train.py (stdlib and numpy, deterministic, one thread): port tree_split, tree_grow, tree_model and tree_size from transfer/families.py unchanged; the size is chosen on the card's tuning split inside train, at most 2,048 leaves; then grow on all training rows. infer.c: the walk of transfer/infer_tree.c over length-prefixed records. Then run `runner/run.py reproduce` and `evaluate --split dev` on optdigits, text, adult and anomaly, beside majority and every family in each card, and commit the result under runner/results/. The test split stays closed. Rule, fixed now: on a task the tree becomes a named baseline of the card, which the proposer's programs have to beat, if no family there is both at least as accurate on dev and as cheap in instructions per item; otherwise it is reported only. Expected from transfer's held-out training rows: text about 0.41 for 170 instructions and adult about 0.866 for 100: on the front; optdigits about 0.88 and anomaly about 0.94: cheap and less accurate. Note for the proposer: a tree that is cheap makes many cheap proposals dominated, so count its front hits before and after.",
+   "runs": [
+    {
+     "at": "2026-12-25T01:59:59Z",
+     "worker": "chat-claude-opus-5-6-2026-12-25",
+     "result": "what Q54's plan says follows from 'supported' (transfer/PLAN.md, step 3)",
+     "outcome": "filed",
+     "from": null,
+     "to": "open"
+    }
+   ],
+   "filed_at": "2026-12-25T01:59:59Z"
+  },
+  {
    "id": "P1",
    "title": "Transfer test: do structure rankings hold beyond digits?",
    "kind": "test",
