@@ -78904,7 +78904,7 @@
    "id": "R202",
    "title": "What published techniques detect duplicate issue reports and align their severity levels when reconciling a findings register with a development work queue?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "Q103",
    "generated_at": "2026-12-25T00:19:59Z",
@@ -78998,6 +78998,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T01:30:28Z",
+     "worker": "worker-51702052527",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -79015,7 +79023,10 @@
       "issue tracker link consistency note status mismatch audit"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51702052527",
+   "claimed_at": "2026-12-25T01:30:28Z",
+   "lease_until": "2026-12-25T03:30:28Z"
   },
   {
    "id": "R203",
