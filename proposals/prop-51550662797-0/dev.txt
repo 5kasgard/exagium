@@ -1,7 +1,10 @@
-FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51550662797-0/infer.c does not compile in the jail:
-/w/infer.c: In function 'main':
-/w/infer.c:55:40: error: 'M_PI' undeclared (first use in this function)
-   55 |             ctab[k - 1][j] = cos(2.0 * M_PI * k * j / D),
-      |                                        ^~~~
-/w/infer.c:55:40: note: each undeclared identifier is reported only once for each function it appears in
-
+/home/runner/work/exagium/exagium/runner/candidates/prop-51550662797-0/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+anomaly / dev (2000 items, accuracy; floor majority = 0.8950; jail bwrap)
+  prop-51550662797-0 0.9690 ± 0.0039  Ir/item    19678.0  ns/item    1457.0  above floor: True
+  label-mlp2l    0.9500 ± 0.0049  Ir/item    33627.2  ns/item    3514.9  above floor: True
+  label-knn      0.9350 ± 0.0055  Ir/item  3121055.3  ns/item  187279.1  above floor: True
+  label-mlp16    0.9345 ± 0.0055  Ir/item     7724.6  ns/item     643.8  above floor: True
+  label-gbdt     0.9315 ± 0.0056  Ir/item     5098.1  ns/item     468.6  above floor: True
+  label-linear   0.9290 ± 0.0057  Ir/item     1920.3  ns/item     206.3  above floor: True
+  label-wisard   0.9215 ± 0.0060  Ir/item    28232.3  ns/item    1522.6  above floor: True
+  majority       0.8950 ± 0.0069  Ir/item      320.0  ns/item      46.5  above floor: None
