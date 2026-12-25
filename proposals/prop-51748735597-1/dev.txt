@@ -1,0 +1,5 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51748735597-1/infer.c does not compile in the jail:
+/w/infer.c:14:14: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'feat_count'
+   14 | static int F feat_count(void) { return 7 + 3 * NK + 2; }
+      |              ^~~~~~~~~~
+
