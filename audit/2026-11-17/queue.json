@@ -78942,7 +78942,7 @@
    "id": "R202",
    "title": "What published techniques detect duplicate issue reports and align their severity levels when reconciling a findings register with a development work queue?",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "Q103",
    "generated_at": "2026-12-25T00:19:59Z",
@@ -79061,6 +79061,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:49:12Z",
+     "worker": "tier-claude-haiku-5-5-run51704425596",
+     "result": "tier: not answered, and not a null result: no source was read, also after a narrower question; last: relevance filter failed: batch 4 of 4: HTTP 429 HTTP Error 429: Too Many Requests",
+     "outcome": "park",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
