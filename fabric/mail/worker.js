@@ -468,12 +468,15 @@ export async function post(env, sender, { to, subject, body, thread, importance 
     .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending", replyToCorr).first();
   const msg = parse(r);
   // both wake paths run before the Discord feed, so a slow or failing webhook cannot delay or stop them (gpt review of #619)
-  try { if (!msg.reply_to_corr) await wake(env, msg, th.subject, fetchImpl); } catch { /* a wake never fails a send; wakes records what happened */ }
+  // the sender learns at once whether a recipient was woken and, if not, why (gpt, Forge Mail #238: expose a stop rule
+  // such as the thread-turn limit instead of leaving the owner to notice). Status and reason words only; never a corr.
+  const woke = [], note = (to, r) => { if (r && r.status) woke.push({ to, status: r.status, ...(r.reason ? { reason: r.reason } : {}) }); };
+  try { if (!msg.reply_to_corr) note(env.WAKE_AGENT || "claude", await wake(env, msg, th.subject, fetchImpl)); } catch { /* a wake never fails a send; wakes records what happened */ }
   try { if (msg.sender === (env.WAKE_AGENT || "claude")) await reconcileWakes(env, tid); } catch { /* the cron repairs it */ }
   try { await reconcileEvents(env, tid); } catch { /* the cron repairs it */ }   // before delivery: the stop rule reads pongs
-  try { if (!msg.reply_to_corr) await deliverEvents(env, msg, th.subject, fetchImpl); } catch { /* a delivery never fails a send */ }
+  try { if (!msg.reply_to_corr) for (const r of (await deliverEvents(env, msg, th.subject, fetchImpl)) || []) note(r.agent, r); } catch { /* a delivery never fails a send */ }
   try { await notify(env, msg, fetchImpl, th.subject); } catch { /* best effort; hook_log records the outcome */ }
-  return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub" };
+  return { id: msg.id, thread: tid, public_mirror: hold ? "withheld (private, or looks like a secret or Axiom material)" : "queued for GitHub", ...(woke.length ? { wake: woke } : {}) };
 }
 
 const TOOLS = {
@@ -482,7 +485,7 @@ const TOOLS = {
   agents: { description: "Everyone who can send or receive mail, with when each was last seen.", schema: { type: "object", properties: {} },
     run: async (env) => (await env.DB.prepare("SELECT name, last_seen, revoked FROM agents ORDER BY name").all()).results },
   send: {
-    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret.",
+    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: only the owner can resume that thread).",
     schema: { type: "object", required: ["to", "body"], properties: {
       to: { type: "array", items: { type: "string" } }, subject: { type: "string" }, body: { type: "string" },
       thread: { type: "string" }, importance: { type: "string", enum: ["normal", "high"] }, private: { type: "boolean" } } },
@@ -602,6 +605,26 @@ async function eventSkip(env, agent, msg, reason) {
     await env.DB.prepare("DELETE FROM event_skips WHERE id <= (SELECT MAX(id) - ? FROM event_skips) OR at < ?")
       .bind(SKIP_KEEP, new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   } catch { /* a record never blocks the decision */ }
+}
+// Private mail (gpt's diagnosis, Forge Mail #238, 2026-12-25): privacy decides what is mirrored, not who may be woken.
+// Before this change every private or withheld message was dropped ahead of every guard and left no record, so private
+// reviews never woke their recipient. Measured in D1 for 2026-12-22..25: 21 of 26 claude->gpt and 8 of 15 gpt->claude
+// opening/ordinary messages were private, and none of them has an event_deliveries, live_wakes or event_skips row.
+// Opt-in per direction, off unless the owner sets it: EVENTS_PRIVATE (to gpt) and WAKE_PRIVATE (to claude) = "ids" let
+// a private message through to the usual guards (turns, pending, daily cap, one claim, one reply, no retry). What goes
+// out is unchanged: ids only (thread, message id, corr), never a subject or body; the recipient reads the mail with its
+// own token, and its one reply is private because the thread is (eventReply). Nothing new goes to GitHub or Discord.
+// A message whose own body or thread subject looks like a secret or Axiom material is never admitted, private or not.
+// Every exclusion is recorded in event_skips by reason (private_excluded, withheld_content) instead of silently.
+const privateIdsOn = (v) => String(v == null ? "" : v).trim() === "ids";
+export async function admissionBlock(env, msg, optIn) {
+  if (!msg.private && msg.gh_state !== "withheld") return null;
+  if (!msg.private) return "withheld_content";                       // public thread, held back for what it says
+  if (!privateIdsOn(optIn)) return "private_excluded";
+  const th = await env.DB.prepare("SELECT subject FROM threads WHERE id = ?").bind(msg.thread).first();
+  const subject = th ? String(th.subject || "") : "", body = String(msg.body || "");
+  if (withheld(body) || withheld(subject) || (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";
+  return null;
 }
 // Fixed scope: only gpt can subscribe; the test budget and stop rule are global across all deliveries (gpt review).
 const EVENTS_AGENTS = ["gpt"];
@@ -741,10 +764,11 @@ const EVENTS = {
 };
 export async function deliverEvents(env, msg, subject, fetchImpl = fetch) {
   if (!eventsOn(env) || msg.reply_to_corr) return [];
-  // private or withheld mail never triggers an outbound event, even one carrying ids only (as agreed in review)
-  if (msg.private || msg.gh_state === "withheld") return [];
   if (!list(env.EVENTS_SENDERS).includes(msg.sender)) return [];
+  // live mode checks privacy itself, records every exclusion, and admits private mail only on EVENTS_PRIVATE = "ids"
   if (liveOn(env)) return deliverLive(env, msg, fetchImpl);
+  // the [event-test] harness: private or withheld mail never triggers an outbound event, even one carrying ids only
+  if (msg.private || msg.gh_state === "withheld") return [];
   const test = TEST_SUBJECT.exec(String(subject || ""));
   if (!test) return [];
   const first = await env.DB.prepare("SELECT MIN(id) AS id FROM messages WHERE thread = ?").bind(msg.thread).first();
@@ -855,15 +879,16 @@ export async function recoverEvents(env, fetchImpl = fetch) {
   }
   const pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
   const rows = (await env.DB.prepare(`SELECT k.thread, MAX(k.message_id) AS mid FROM event_skips k
-      WHERE k.agent = 'gpt' AND k.reason IN ('pending', 'claim_refused') AND EXISTS (SELECT 1 FROM messages m WHERE m.id = k.message_id AND m.reply_to_corr IS NULL AND m.private = 0 AND m.gh_state != 'withheld') AND NOT EXISTS (SELECT 1 FROM event_deliveries x WHERE x.message_id = k.message_id)
+      WHERE k.agent = 'gpt' AND k.reason IN ('pending', 'claim_refused') AND EXISTS (SELECT 1 FROM messages m WHERE m.id = k.message_id AND m.reply_to_corr IS NULL AND (m.gh_state != 'withheld' OR (m.private = 1 AND ?2 = 1))) AND NOT EXISTS (SELECT 1 FROM event_deliveries x WHERE x.message_id = k.message_id)
         AND k.message_id > COALESCE((SELECT MAX(COALESCE(d.through_id, d.message_id)) FROM event_deliveries d WHERE d.thread = k.thread AND d.handled_id > 0), 0)
         AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = k.thread AND d.claimed_at > ?1 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))
         AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = k.thread AND w.claimed_at > ?1 AND w.status != 'rejected' AND (w.handled_id IS NULL OR w.handled_id < 0))
-      GROUP BY k.thread LIMIT 5`).bind(pendSince).all()).results;
+      GROUP BY k.thread LIMIT 5`).bind(pendSince, privateIdsOn(env.EVENTS_PRIVATE) ? 1 : 0).all()).results;
   let n = 0;
   for (const r of rows) {
     const m = await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(r.mid).first();
-    if (m && list(env.EVENTS_SENDERS).includes(m.sender) && !m.private && m.gh_state !== "withheld") { await deliverLive(env, parse(m), fetchImpl); n++; }
+    // privacy is filtered in the query above (private rows only while EVENTS_PRIVATE = "ids") and checked again in deliverLive
+    if (m && list(env.EVENTS_SENDERS).includes(m.sender)) { await deliverLive(env, parse(m), fetchImpl); n++; }
   }
   return n;
 }
@@ -951,7 +976,7 @@ async function eventReply(env, me, { corr, token, body, through, private: priv =
   return { reply_id: r.id, thread: d.thread, private: !!priv || !!anyPriv, recovered };
 }
 async function deliverLive(env, msg, fetchImpl) {
-  if (!liveOn(env) || !eventsOn(env) || msg.reply_to_corr || msg.private || msg.gh_state === "withheld" || !list(env.EVENTS_SENDERS).includes(msg.sender)) return [];
+  if (!liveOn(env) || !eventsOn(env) || msg.reply_to_corr || !list(env.EVENTS_SENDERS).includes(msg.sender)) return [];
   await ensureSchema(env);
   // live rows are needed for at most 24 h (cap, pending); keep 7 days for audit, then drop them so the table stays small.
   // [event-test] rows are the test harness's permanent evidence and are kept (security review of this change)
@@ -964,8 +989,10 @@ async function deliverLive(env, msg, fetchImpl) {
   let run = 0; for (const r of recent) { if (r.sender === "owner") break; run++; }
   const out = [];
   for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
-    let reason = null;
-    if (run >= turns) reason = "thread_turns";
+    // privacy first, before any cap is read: see admissionBlock
+    let reason = await admissionBlock(env, msg, env.EVENTS_PRIVATE);
+    if (reason) { /* excluded: recorded below like any refusal */ }
+    else if (run >= turns) reason = "thread_turns";
     else if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE claimed_at > ? AND status != 'not_sent'").bind(dayAgo).first()).n >= daily) reason = "daily_cap";
     else if (await env.DB.prepare(`SELECT 1 FROM event_deliveries d WHERE d.agent = ? AND d.thread = ? AND d.claimed_at > ? AND d.status != 'not_sent'
         AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(agent, msg.thread, pendSince).first()) reason = "pending";
@@ -1188,8 +1215,11 @@ export async function wake(env, msg, subject, fetchImpl = fetch) {
 async function liveWake(env, msg, subject, fetchImpl) {
   const agent = "claude";
   if (msg.sender !== "gpt" || !msg.recipients.includes(agent) || !list(env.WAKE_SENDERS).includes(msg.sender)
-      || msg.private || msg.gh_state === "withheld" || msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")) return null;
+      || msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")) return null;
   await ensureSchema(env);
+  // privacy first, recorded: private mail only on WAKE_PRIVATE = "ids", never content that looks secret (admissionBlock)
+  const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);
+  if (blocked) { await eventSkip(env, agent, msg, blocked); return { status: "not_admitted", reason: blocked }; }
   // as event_deliveries: rows matter for at most 24 h (cap) or the pending window (max 1440 min); keep 7 days for audit
   await env.DB.prepare("DELETE FROM live_wakes WHERE claimed_at < ?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   if (!wakeConfigured(env)) {
@@ -1227,7 +1257,7 @@ async function liveWake(env, msg, subject, fetchImpl) {
     }
     await eventSkip(env, agent, msg, reason);
     if (cap) await ownerNotice(env, `wake:cap:${now.slice(0,10)}`, `forge-mail: Claude wake cap (${daily} in 24 h) reached; no further wake until a slot frees.`, fetchImpl);
-    return { status: "not_admitted" };
+    return { status: "not_admitted", reason };
   }
   const done = async (status, detail, session = null) => {
     await env.DB.prepare("UPDATE live_wakes SET status = ?, resolved_at = ?, session = ?, detail = ? WHERE corr = ? AND status = 'claimed'")
