@@ -38,6 +38,16 @@ def counts(records):
     return c
 
 
+def by_job(records, jobs, boundaries):
+    """K468: group call sites by the keyed job that reaches them. jobs: {job: [files it runs]} (the job holding the key);
+    boundaries: {file: job boundaries crossed between a keyless step and the keyed call}. A job with no sites has 0 hops."""
+    out = {}
+    for job, files in jobs.items():
+        mine = sorted((r for r in records if r["file"] in files), key=lambda r: (r["file"], r["line"], r["call"]))
+        out[job] = {"sites": mine, "hops": sum(boundaries.get(r["file"], 0) for r in mine)}
+    return out
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     recs = sites(root)

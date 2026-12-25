@@ -4015,6 +4015,26 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
 
 
+class CallSitesByJob(unittest.TestCase):
+    """K468: call sites grouped by the keyed job that reaches them, with hops per job (worker/callsites.py by_job)."""
+
+    def test_grouping_and_hops(self):
+        import callsites as CS
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.py"), "w") as f:
+                f.write("x = engines.call(p)\n")
+            with open(os.path.join(d, "b.py"), "w") as f:
+                f.write("y = anthropic_call(p)\n")
+            with open(os.path.join(d, "helper.py"), "w") as f:
+                f.write("def build(p):\n    return p\n")
+            recs = CS.sites(d)
+        got = CS.by_job(recs, {"job_a": ["a.py"], "job_b": ["b.py"], "job_c": ["helper.py"]}, {"a.py": 1, "b.py": 2})
+        self.assertEqual(got["job_a"], {"sites": [{"file": "a.py", "line": 1, "call": "engines.call"}], "hops": 1})
+        self.assertEqual(got["job_b"], {"sites": [{"file": "b.py", "line": 1, "call": "anthropic_call"}], "hops": 2})
+        self.assertEqual(got["job_c"], {"sites": [], "hops": 0})
+        json.dumps(got)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
