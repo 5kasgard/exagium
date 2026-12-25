@@ -2451,6 +2451,25 @@ class TestWorkflowVerdict(unittest.TestCase):
                 {"created_at": "2026-01-05T00:00:00Z"}]
         self.assertEqual(W.last_run_days({"workflow_runs": runs}, now), 1)
 
+    def test_table_joins_refs_and_runs(self):
+        import datetime as dt
+        import workflow_verdict as W
+        now = dt.datetime(2026, 1, 10, 12, 0, tzinfo=dt.timezone.utc)
+        refs_rows = {"old-report.yml": {"refs": [], "triggers": ["schedule"]},
+                     "a-deploy.yml": {"refs": [], "triggers": ["workflow_dispatch"]},
+                     "live.yml": {"refs": ["x.py"], "triggers": ["push"]}}
+        runs = {"old-report.yml": ["2025-12-20T00:00:00Z"],
+                "a-deploy.yml": ["2026-01-10T00:00:00Z"],
+                "live.yml": ["2026-01-09T00:00:00Z"]}
+        t = W.table(refs_rows, runs, now)
+        self.assertEqual(len(t), len(refs_rows))                             # one row per input workflow
+        by_file = {r["file"]: r for r in t}
+        self.assertEqual(by_file["old-report.yml"]["verdict"], "archive")    # idle 21 days, no refs
+        self.assertEqual(by_file["a-deploy.yml"]["verdict"], "keep")         # the deploy trap: no code refs, but it ran today
+        self.assertEqual(by_file["live.yml"]["verdict"], "keep")
+        self.assertEqual(by_file["live.yml"]["refs"], 1)
+        self.assertEqual(by_file["live.yml"]["last_run_days"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

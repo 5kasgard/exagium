@@ -49,6 +49,20 @@ def verdict(row):
     return "keep"
 
 
+def table(refs_rows, runs_by_file, now):
+    """One keep/merge/archive row per workflow: the refs rows from workflow_code_refs joined with each file's run timestamps (pure)."""
+    out = []
+    for name in sorted(refs_rows):
+        entry = refs_rows[name]
+        refs = entry["refs"]
+        days = last_run_days({"workflow_runs": [{"created_at": t} for t in runs_by_file.get(name, [])]}, now)
+        row = {"name": name, "idle_days": 10 ** 6 if days is None else days, "refs": refs,
+               "named_by_open_item": False, "shape_twin": False}   # never ran counts as fully idle; no open-item/shape info here
+        out.append({"file": name, "triggers": entry.get("triggers", []), "last_run_days": days,
+                    "refs": len(refs), "verdict": verdict(row)})
+    return out
+
+
 def run():
     return {"verdicts": {r["name"]: verdict(r) for r in ROWS},
             "triggers": {r["name"]: triggers(r.get("text", "")) for r in ROWS}}
