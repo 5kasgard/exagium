@@ -81582,6 +81582,115 @@
    },
    "work_types_key": "dc850a98b65f3b90",
    "work_types_at": "2026-12-25T03:27:35Z"
+  },
+  {
+   "id": "K496",
+   "title": "Q103 step 1: experiment file skeleton with the full PLAN and an invalid rule stub",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2026-12-25T04:07:46Z",
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": [
+     "experiments/register_queue_join.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/register_queue_join.py (under 80 lines) with a PLAN string that states, in words: the read-only measure over audit/findings/register.jsonl and audit/2026-11-17/queue.json at pilot commit aeb7af1049e80e0502136eda77f78de36c7c1782; Scope A (rows with status 'open' and dup_of null, each in exactly one class: unlinked and on Q92's id list, unlinked and not on it, linked with none done, linked with all done (a candidate fix, never a fix), mixed; links to missing ids counted as not done and listed; high counted by own severity and by group highest); Scope B (links whose bracket note differs from the queue status, links with no note, duplicate groups whose kept row is below the group's highest with '?' never below, fixed duplicates whose kept row is open); the exact holds counts (238 rows, 141 open, 133 in scope A, 42/40/38/13 (6 high)/0 mixed/0 missing-id links, 73 notes with 11 differing, 8 no-note links, 6 groups below highest, 1 fixed duplicate with open kept row, 9 high by own severity, 10 by group highest); and the rule wording (invalid if missing, holds only if every count equals, otherwise fails with the differing counts). Add run() that returns {\"missing\": True}, and rule(result) tha Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K497",
+   "title": "Q93: pure last-run age parser in the verdict experiment (gh api runs JSON, no network)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-25T04:07:46Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "worker/digest.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py add a pure function last_run_days(runs_json, now) that takes the parsed JSON of `gh api repos/.../actions/workflows/<file>/runs` (a dict with a 'workflow_runs' list, each with 'created_at' in ISO 8601 UTC) and returns whole days since the newest created_at, or None when the list is empty. Keep PLAN, run() and rule() unchanged. Add a test in experiments/test_experiments.py: an empty list gives None; one run created 3 days before now gives 3; the newest of several runs is used.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K498",
+   "title": "Q93: verdict rule over the table rows (holds/fails on the rows already written)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-25T04:07:46Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py replace the stub rule(result) so it returns holds when every row's verdict is one of keep, merge, archive and every row with an 'archive' verdict has last_run_days >= 14 and no refs and no open item named in its 'items' list; it returns fails with the first offending workflow name in 'why' otherwise, and invalid when result has no rows. Add the 'experiment': 'workflow_verdict' field to this sub-item. Test in experiments/test_experiments.py: a row with no run for 14 days, no refs and no items gives holds; an archive row with a reference gives fails and names that workflow; an empty result gives invalid.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
