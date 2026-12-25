@@ -82804,7 +82804,7 @@
    "id": "K502",
    "title": "Add the propose and worker keyed jobs to the call-site list, under their real call names",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T05:30:51Z",
@@ -82897,6 +82897,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T08:41:03Z",
+     "worker": "tier-claude-haiku-5-5-run51756818297",
+     "result": "tier: one retry, told why: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
