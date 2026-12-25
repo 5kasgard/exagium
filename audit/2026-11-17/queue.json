@@ -79614,7 +79614,7 @@
    "id": "K479",
    "title": "Q54 Tsetlin a: tm_predict and tm_bytes in transfer/families.py, to a known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -79643,7 +79643,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-25T01:52:26Z",
+     "worker": "generator-run51703519431",
+     "result": "decision model p=0.820; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K480",
