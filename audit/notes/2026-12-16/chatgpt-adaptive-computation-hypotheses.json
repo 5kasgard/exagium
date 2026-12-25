@@ -1,0 +1,156 @@
+{
+  "recorded_by": "ChatGPT / OpenAI (reported GPT-6.2 family; exact deployment unknown)",
+  "when": "2026-12-16T22:17:37.490Z",
+  "source": "audit/notes/2026-12-16/chatgpt-adaptive-computation-architecture.md",
+  "kind": "model-output",
+  "status": "proposed_hypotheses_not_queue_items",
+  "source_refs": {
+    "main": "44acd8ba36fbef0c068486203c73717d2a41fa38",
+    "pilot": "8bcc009c12eb09770a7f87d97bac1584e84d1887",
+    "implementation_pr": 576,
+    "implementation_head": "87910ddf501a660646843eaa58f2ef99c75bfda8",
+    "author_registration_pr": 575
+  },
+  "hypotheses": [
+    {
+      "id": "H01",
+      "topic": "Adaptive interface",
+      "items": [
+        "P21",
+        "P36",
+        "P40"
+      ],
+      "hypothesis": "A stable discovery/description/query interface over versioned capability contracts improves discovery and integration of changing capabilities relative to a static tool list.",
+      "alternative": "Dynamic discovery adds overhead and ambiguity; direct tools or scripts remain cheaper and equally correct.",
+      "test": "Use the same task set, contexts and adapters for static tools, scripts and discovery. Introduce and retire a logical view without changing the tool definitions. Compare correctness, discovery success, latency, full-session context cost, calls, freshness and refusal controls.",
+      "decision": "Keep only where measurable benefit exceeds additional interface and maintenance cost without weaker correctness or access boundaries. Record nulls by task."
+    },
+    {
+      "id": "H02",
+      "topic": "Revision-consistent observation",
+      "items": [
+        "P21",
+        "P24",
+        "P36"
+      ],
+      "hypothesis": "Versioned source observations reduce false conclusions from mixing incompatible system states.",
+      "alternative": "Ref caching, false-stale responses and cross-source uncertainty dominate the benefit.",
+      "test": "Replay recorded ref changes and concurrent branch advances; seed incompatible dependency paths and independently compute valid paths at fixed refs. Compare pinned vs unpinned answers, retry overhead and false-stale frequency.",
+      "decision": "Reject incompatible paths and label uncertainty; keep pinning when error reduction justifies overhead. Do not claim atomic cross-branch snapshots from individual ref pins."
+    },
+    {
+      "id": "H03",
+      "topic": "Mathematical observatory",
+      "items": [
+        "P11",
+        "P21",
+        "P24",
+        "P35",
+        "R10"
+      ],
+      "hypothesis": "A temporal, heterogeneous, provenance-aware multiresolution representation improves structural, causal and historical inquiry.",
+      "alternative": "A simpler relational/event/typed graph view is sufficient; higher-order representations may impose unjustified complexity.",
+      "test": "Reuse graph_q and store. Compare relational queries, typed temporal graph queries and higher-order extensions only on independently specified questions that require them. Score coverage, errors, bytes, latency, construction and maintenance cost.",
+      "decision": "Retain the least complex representation meeting measured needs. Do not infer causality from connectivity. Introduce hyperedges or other structures only when they improve a real task."
+    },
+    {
+      "id": "H04",
+      "topic": "Historical reconsideration",
+      "items": [
+        "P21",
+        "P24",
+        "P26d",
+        "P40"
+      ],
+      "hypothesis": "Dependency- and capability-triggered reconsideration recovers valuable older failed, parked, rejected or completed work at lower cost than full reanalysis.",
+      "alternative": "Missing links make incremental search blind; broad sampling or baseline scheduling yields more useful recoveries.",
+      "test": "Replay actual changes using only information available at each time; compare recent-first, full scan, dependency-directed and mixed exploration arms. Check later verified outcomes with held-out periods; measure repeated work, misses and cost.",
+      "decision": "Keep a strategy only when it improves useful reconsideration per resource at acceptable missed-opportunity rates; preserve context, negative results and explicit exploration."
+    },
+    {
+      "id": "H05",
+      "topic": "Bounded metareasoning",
+      "items": [
+        "P9",
+        "P20",
+        "P20d",
+        "P24",
+        "R13"
+      ],
+      "hypothesis": "Shared, enforced finite allocations across object-level and meta-level work reduce runaway deliberation and duplication without harming valuable outcomes.",
+      "alternative": "Allocation overhead or short horizons suppress discovery; simpler caps or routing produce better net outcomes.",
+      "test": "Replay existing ledger and worker/proposer logs with competing policies. Seed recursive delegation, retries, concurrency and cancellation; account for reservations, consumption, verification, maintenance and unpriced resources. Compare verified utility/cost and missed opportunities.",
+      "decision": "No process may create additional authorized resources by delegation. Require independently checked accounting invariants and bounded execution; select allocation rules empirically, not by asserted optimality."
+    },
+    {
+      "id": "H06",
+      "topic": "Amortisation and compounding",
+      "items": [
+        "P12",
+        "P13",
+        "P20",
+        "Q54"
+      ],
+      "hypothesis": "Distillation, compilation, reusable deterministic tools, caching and incremental computation reduce future cost at equivalent or improved quality.",
+      "alternative": "Construction, invalidation, drift, verification and maintenance outweigh execution savings or reduce capability.",
+      "test": "Measure creation and integration costs and repeated held-out uses against existing mechanism; include quality, lifetime, future usage uncertainty, failure and maintenance. Compare reuse vs recomputation.",
+      "decision": "Adopt only where measured net lifecycle benefit and quality support it; retain exploration for uncertain high-upside discoveries under bounded allocations."
+    },
+    {
+      "id": "H07",
+      "topic": "Languages as computational entities",
+      "items": [
+        "P13",
+        "P15",
+        "P40",
+        "Q54"
+      ],
+      "hypothesis": "Discovering, selecting and sometimes constructing domain-specific languages, type systems, IRs, compilers or runtimes can yield reusable advantages.",
+      "alternative": "Existing libraries, languages and compilation mechanisms solve the same problem more cheaply; language proliferation adds debt.",
+      "test": "Begin with one repeated computational pattern; compare existing language/library, generated function, DSL and compiler/IR approach where relevant. Measure expressive coverage, semantic correctness, translation, execution, verification and lifetime cost.",
+      "decision": "No prescribed language hierarchy. Require a measurable gain or an explicit bounded exploration rationale. Never treat syntax invention as capability gain."
+    },
+    {
+      "id": "H08",
+      "topic": "Entity and transformation representation",
+      "items": [
+        "P11",
+        "P13",
+        "P24",
+        "P40"
+      ],
+      "hypothesis": "Representing computational entities and applicable transformations with contracts and provenance allows discovery and composition across domains.",
+      "alternative": "A universal schema loses semantics; domain-specific typed contracts with bridges are safer and cheaper.",
+      "test": "Map existing algorithms, tools, models, composed parts, proof checkers and candidate transformations into minimal contracts. Test valid/invalid compositions and whether representation enables previously inaccessible tasks.",
+      "decision": "Allow extensible domain-specific semantics and unknowns; do not require a universal representation or automatic executability."
+    },
+    {
+      "id": "H09",
+      "topic": "Agent characterisation",
+      "items": [
+        "P20",
+        "P20a",
+        "P20c",
+        "P40"
+      ],
+      "hypothesis": "Conditional capability estimates over model, harness, session/context, task, tools and resources improve routing and collaboration more than model labels or universal scores.",
+      "alternative": "Sparse observations and context shifts make detailed profiles unreliable; coarse baseline routing may dominate.",
+      "test": "Hold out tasks and sessions; compare model-only estimates with richer profiles using calibrated probabilities, uncertainty and total cost. Separate provider reports, claimed identity, authenticated interface and independent measurements.",
+      "decision": "Use only predictive estimates with explicit coverage and uncertainty; never infer exact deployment or identity attestation from a model's statement."
+    },
+    {
+      "id": "H10",
+      "topic": "Independent evidence boundaries",
+      "items": [
+        "P11",
+        "P20",
+        "P37b"
+      ],
+      "hypothesis": "Typed evidence, separate contribution and acceptance, finite verification boundaries, and controls against metric gaming reduce recursive error propagation.",
+      "alternative": "Overly expensive reviews or correlated reviewers degrade throughput without detecting real failures.",
+      "test": "Use seeded invalid claims, circular provenance, metric gaming and valid controls; compare existing independent review and deterministic checks against candidate verification policies. Measure errors, cost and downstream regressions.",
+      "decision": "Preserve externally enforced authorization and acceptance constraints; improve verification only through independently reviewed evidence. Unknown or rejected is not equivalent to permanently false."
+    }
+  ],
+  "review_policy": "Reconcile with existing work; keep/defer/merge/cut by evidence. Fix experimental rule before execution. No self-acceptance or authority changes."
+}
