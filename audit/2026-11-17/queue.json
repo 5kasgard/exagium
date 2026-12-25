@@ -79889,7 +79889,7 @@
    "id": "K481",
    "title": "Run experiment q54_tm (Q54)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -79911,7 +79911,17 @@
    "blocked_by": [
     "K480"
    ],
-   "batch": "B1"
+   "batch": "B1",
+   "runs": [
+    {
+     "at": "2026-12-25T02:10:44Z",
+     "worker": "generator-run51706135259",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R205",
