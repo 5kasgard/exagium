@@ -3,8 +3,8 @@
 python3 transfer/decide_cp.py RESULT_JSON... [--out DECISION_JSON]      the meter outputs of optdigits, text and adult
 
 On a task a size of the family leads when its accuracy is not below the better baseline's by more than 2 SE (decide.py's SE) and its
-instructions per item x 1.10 (decide.py's tolerance) are below those of every baseline that is itself within 2 SE of the better one.
-cp512 decides, the other sizes are reported: supported if it leads on text and on adult, weakened if on neither, mixed if on one.
+instructions per item x 1.10 (decide.py's tolerance) are below those of every baseline that counts. A baseline counts unless it is more
+than 2 SE behind both the better baseline and that size. cp512 decides, the other sizes are reported: supported if it leads on text and on adult, weakened if on neither, mixed if on one.
 A problem listed by the meter, a missing task or a missing family: invalid.
 Exit codes: 0 done, 1 invalid.
 """
@@ -23,18 +23,18 @@ def gap(s, f, g):
 
 
 def compare(res):
-    """per size: accuracy against the better baseline of this task, instructions against the cheapest baseline that matches it"""
+    """per size: accuracy against the better baseline of this task, instructions against the cheapest baseline that counts"""
     s = decide.task_summary(res)
     if any(f not in s for f in BASE):
         return {}
     best = max(BASE, key=lambda f: s[f]["acc"])
-    level = [f for f in BASE if f == best or gap(s, f, best)[0] >= -2 * gap(s, f, best)[1]]
-    cheap = min(level, key=lambda f: s[f]["ir"])
+    behind = lambda f, g: f != g and gap(s, f, g)[0] < -2 * gap(s, f, g)[1]
     out = {}
     for f in SIZES:
         if f not in s:
             continue
         diff, se = gap(s, f, best)
+        cheap = min((b for b in BASE if not (behind(b, best) and behind(b, f))), key=lambda b: s[b]["ir"])
         matched, cheaper = diff >= -2 * se, s[f]["ir"] * 1.10 < s[cheap]["ir"]
         out[f] = dict(against=best, accuracy=s[f]["acc"], baseline=s[best]["acc"], diff=diff, se=se, matched=bool(matched),
                       ir=s[f]["ir"], cost_against=cheap, baseline_ir=s[cheap]["ir"], leads=bool(matched and cheaper))

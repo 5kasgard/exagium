@@ -256,6 +256,22 @@ class DecideCP(unittest.TestCase):
         self.assertEqual((got(599)["against"], got(599)["cost_against"], got(599)["leads"]), ("mlp16", "linear", False))   # separate review
         self.assertEqual((got(500)["cost_against"], got(500)["leads"]), ("mlp16", True))   # linear is far behind: its cost does not count
 
+    def test_a_cheap_baseline_counts_when_the_family_is_not_clearly_ahead_of_it(self):
+        """Separate review: linear is 10 items behind mlp16 on the same rows, which is clear. The rules err on other rows, so their
+        gap to both is noise. Linear is then as good as they are, and cheaper."""
+        import decide_cp
+        import numpy as np
+        b64 = lambda a: base64.b64encode(np.asarray(a, dtype="<u1").tobytes()).decode()
+        rows = np.arange(1000)
+        for n, leads in (585, False), (595, False), (640, True):    # 5 items behind linear, 5 ahead, and 50 ahead (SE 0.015)
+            r = self.result("text", dict(linear=590, mlp16=600, cp512=0), dict(linear=100, mlp16=600, cp512=300))
+            for s in (1, 2, 3):
+                r["artifacts"][f"cp512-s{s}"]["pred_b64"] = b64((rows < 100) | (rows >= n + 100))
+            got = decide_cp.compare(r)["cp512"]
+            self.assertAlmostEqual(got["accuracy"], n / 1000)
+            self.assertTrue(got["matched"])
+            self.assertEqual((got["cost_against"], got["leads"]), ("mlp16", True) if leads else ("linear", False), n)
+
     def test_a_missing_task_or_family_is_no_verdict(self):
         import decide_cp
         ir = dict(linear=1000, mlp16=5000, cp512=100)

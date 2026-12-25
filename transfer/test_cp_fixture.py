@@ -92,7 +92,8 @@ class TrainCP(unittest.TestCase):
       same seed); when none raises it, training ends. So a table whose bits say nothing about the class gives no rule, the
       last rule for a class is never idle, and training does not stop while a rule under the cap would still raise accuracy.
       Rules are listed in the order they were added. A body has one or two bits. Three were tried on 2026-12-24 on training rows of
-      optdigits and adult and brought neither within 2 points of linear or mlp16; on text two already pass both (PLAN.md, step 2).
+      optdigits and adult and brought neither within 2 points of the better of linear and mlp16; on text two already pass both
+      (PLAN.md, step 2).
       A rule whose head is a derived atom never raises accuracy on its own, so one rule at a time only adds class rules.
     - CP_H, a constant of the module read when train_cp runs, is the most rules a model may have.
     """
