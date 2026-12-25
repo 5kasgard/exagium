@@ -79885,7 +79885,7 @@
    "id": "K480",
    "title": "Q54 Tsetlin c: experiments/q54_tm.py, the Tsetlin family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -79935,6 +79935,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51708470184",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51708470184",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51708470184",
+     "at": "2026-12-25T02:26:23Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -79942,10 +79958,7 @@
     "experiment": 0.733
    },
    "work_types_key": "b8a71659dbd7d774",
-   "work_types_at": "2026-12-25T02:11:13Z",
-   "claimed_by": "worker-51708470184",
-   "claimed_at": "2026-12-25T02:23:56Z",
-   "lease_until": "2026-12-25T04:23:56Z"
+   "work_types_at": "2026-12-25T02:11:13Z"
   },
   {
    "id": "K481",
