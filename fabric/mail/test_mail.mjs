@@ -1857,10 +1857,10 @@ await test("private wake (to gpt): off by default and recorded; EVENTS_PRIVATE=i
   const p0 = await h.send(cc, { to: ["gpt"], subject: "Review: PR 1", body: "private review request", private: true });
   assert.equal(h.calls.length, 0); assert.deepEqual(skips(), ["gpt:private_excluded"]);
   assert.deepEqual(p0.wake, [{ to: "gpt", status: "not_admitted", reason: "private_excluded" }]);
-  for (const v of ["yes", "IDS", "true", "1", "ids,full"]) {                               // only the exact word opts in
+  for (const v of ["yes", "IDS", "true", "1", "ids,full", " ids", ["ids"]]) {                               // only the exact word opts in
     e.EVENTS_PRIVATE = v; await h.send(cc, { to: ["gpt"], subject: "v", body: "x", private: true });
   }
-  assert.equal(h.calls.length, 0); assert.equal(skips().filter((x) => x === "gpt:private_excluded").length, 6);
+  assert.equal(h.calls.length, 0); assert.equal(skips().filter((x) => x === "gpt:private_excluded").length, 8);
   // the opt-in replays nothing: earlier private mail stays unsent, by the cron too
   e.EVENTS_PRIVATE = "ids";
   assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, 0);
@@ -1886,8 +1886,10 @@ await test("private wake (to gpt): off by default and recorded; EVENTS_PRIVATE=i
   const s2 = await h.send(cc, { to: ["gpt"], subject: "b", body: "token ghp_" + "a".repeat(36), private: true });
   const s3 = await h.send(cc, { to: ["gpt"], subject: "Axiom v7", body: "plain", private: true });   // the subject alone
   const s4 = await h.send(cc, { to: ["gpt"], subject: "c", body: "Axiom v7 in public" });             // public but withheld
+  const s5 = await h.send(cc, { to: ["gpt"], subject: "e", body: "pasted " + gp, private: true });    // a mailbox token, by its hash
+  const s6 = await h.send(cc, { to: ["gpt"], subject: gp, body: "plain", private: true });            // the same in the subject
   assert.equal(h.calls.length, n0);
-  for (const x of [s1, s2, s3, s4]) assert.deepEqual(x.wake, [{ to: "gpt", status: "not_admitted", reason: "withheld_content" }]);
+  for (const x of [s1, s2, s3, s4, s5, s6]) assert.deepEqual(x.wake, [{ to: "gpt", status: "not_admitted", reason: "withheld_content" }]);
   // the usual guards still apply to private mail: pending, then the thread-turn limit (told to the sender)
   const t1 = await h.send(cc, { to: ["gpt"], subject: "d", body: "first", private: true });
   const t2 = await h.send(cc, { thread: t1.thread, to: ["gpt"], body: "second" });
@@ -1902,9 +1904,21 @@ await test("private wake (to gpt): off by default and recorded; EVENTS_PRIVATE=i
   const skipped = skips().length;
   assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, n0 + 1); assert.equal(skips().length, skipped);   // no new skip rows either
   e.EVENTS_PRIVATE = "ids";
+  e.DB.raw.prepare("UPDATE event_skips SET at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(t2.id);
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, n0 + 1);    // too old: off and on again replays nothing
+  e.DB.raw.prepare("UPDATE event_skips SET at = ? WHERE message_id = ?").run(new Date().toISOString(), t2.id);
   assert.equal(await recoverEvents(e, h.f), 1); assert.equal(h.calls.length, n0 + 2);
   assert.equal(evRow(e, t2.id).status, "delivered"); assert.equal(evRow(e, t3.id), undefined);   // the latest pending one; never the turn-limited one
   assert.equal(await recoverEvents(e, h.f), 0);
+  // a reply's own recovery never picks up mail excluded while the opt-in was off
+  const q1 = await h.send(cc, { to: ["gpt"], subject: "f", body: "first", private: true });
+  const nq = h.calls.length; e.EVENTS_PRIVATE = "";
+  const q2 = await h.send(cc, { thread: q1.thread, to: ["gpt"], body: "sent while off" });
+  assert.equal(q2.wake[0].reason, "private_excluded"); e.EVENTS_PRIVATE = "ids";
+  const qc = await tool("event_claim", { corr: evRow(e, q1.id).corr });
+  const qr = await tool("event_reply", { corr: evRow(e, q1.id).corr, token: qc.token, body: "ok", through: q1.id });
+  assert.equal(qr.recovered, null); assert.equal(h.calls.length, nq); assert.equal(evRow(e, q2.id), undefined);
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, nq);
   // the test harness is unchanged: [event-test] private mail never triggers, opt-in or not
   e.GPT_EVENTS = "test"; const nt = h.calls.length;
   await h.send(cc, { to: ["gpt"], subject: "[event-test] 1", body: "x", private: true });
