@@ -78926,7 +78926,7 @@
    "id": "R204",
    "title": "When reporting validation rates from deduplicated design sets, should the Wilson score interval denominator be the count of unique designs or total submissions,",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K475",
    "generated_at": "2026-12-25T00:31:47Z",
@@ -78969,11 +78969,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51694935216",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51694935216",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 2 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51694935216",
+     "at": "2026-12-25T00:39:59Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-51694935216",
-   "claimed_at": "2026-12-25T00:35:36Z",
-   "lease_until": "2026-12-25T02:35:36Z"
+   ]
   },
   {
    "id": "K477",
