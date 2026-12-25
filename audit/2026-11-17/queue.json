@@ -80432,7 +80432,7 @@
    "id": "K487",
    "title": "Regenerate README proposer numbers from the leaderboard in the doc job, with a failing-then-passing test",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80461,7 +80461,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T02:49:48Z",
+     "worker": "generator-run51711949701",
+     "result": "decision model p=0.909; controls 0.995/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K488",
