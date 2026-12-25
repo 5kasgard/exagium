@@ -73,3 +73,13 @@ full effort). Another chat is testing which free model should stand in, on the p
 that test does not come, the switch rule above holds for it, fixed before its first answer: with fewer than 2 valid of its first 20
 answers it goes. No script applies that rule yet; the model's name in each result lets anyone count. Nemotron's valid rate for comparison: 0.58 of 5,824 scored answers (optdigits 0.80, anomaly 0.57, text 0.50, adult
 0.43). Twenty answers cannot show which model finds more that is new; the front shows that, as for every proposal.
+
+**Verdict 2026-12-25 on the second model, by the rule fixed on 12-24: it stays.** From 12-24 01:42Z to 23:33Z GLM-5.3 Flash answered 104
+of 156 calls; the other 52 ended with status 504 after 300 s. 6 of its first 20 answers were valid programs, and the rule asked for 2.
+In all 24 of the 104 were valid. Its best on anomaly's dev split has 0.9815 (33,004 instructions per item); the best before was 0.977
+(11,079). The other chat's test could name no winner. PR #763 would have replaced the model after its first batch, which had no answer.
+
+**Amendment 2026-12-25: a program that only lacks M_PI is compiled with it.** 22 of those 104 answers died in the compiler on that one
+constant, which `-std=c11` hides, and were recorded as "dev.json missing". 26 older ones had died of it too: of 8,919 replies 61 use
+M_PI without defining it, and none of them ever got a valid score. `runner/jail.py` now compiles such a program once more with the
+constant given and says so in the log. A program that compiles without it is compiled exactly as before.
