@@ -79795,6 +79795,245 @@
    "value": "high",
    "blocked_by": [],
    "batch": null
+  },
+  {
+   "id": "K482",
+   "title": "Add the propose and worker keyed jobs to the call-site list",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/propose.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/callsites.py, add entries for the keyed jobs 'propose' and 'worker' that name each file and line where engines.call, slots.call or anthropic_call is made on their behalf (propose.py for propose; the worker's slot and engine calls for worker). Each entry gives the job name, file and call-site function, and no per-file boundary value. Add a test in worker/test_worker.py that asserts every keyed job name in the job list (propose, worker, tier, and the rest) has at least one call site. The test passes only when propose and worker are both present, so the gap that refused K469 ('keyed jobs without a call site listed: propose, worker') cannot recur.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K483",
+   "title": "Experiment keyed_hops: extra job hops per run for the broker design",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "code": {
+    "files": [
+     "experiments/keyed_hops.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/callsites.py"
+    ],
+    "new": [
+     "experiments/keyed_hops.py"
+    ],
+    "lane": "auto",
+    "experiment": "keyed_hops"
+   },
+   "touches": [
+    "experiments/keyed_hops.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/keyed_hops.py (under 80 lines) with a PLAN string: measure, from the call-site list in worker/callsites.py and the ledger of calls per run, the number of extra keyed-job hops each run would need if prompt building and parsing ran keyless and only the call layer and ledger ran keyed. run() returns a JSON-able dict with per-job hop counts. Hops are counted from distinct job boundaries (a job with several call sites in one file counts as one hop), not by summing per-file values (the K468 fault). rule(result) returns holds when the median extra hops per run is at most 3 and every keyed job has a call site, fails when the median is above 3, and invalid when any job lacks a call site or no runs are found. In experiments/test_experiments.py, add a test that loads keyed_hops, checks PLAN, run() and rule() exist, and that rule() returns one of holds, fails or invalid with a why string. Do not change the verdict thresholds in the test. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K484",
+   "title": "Run experiment keyed_hops (P33)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "experiment": {
+    "name": "keyed_hops"
+   },
+   "touches": [
+    "router-runs:experiments/keyed_hops/"
+   ],
+   "next": "Runs experiments/keyed_hops.py once K483 lands; its own rule decides.",
+   "refs": [
+    "queue K483",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [
+    "K483"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K485",
+   "title": "Pure proposer README row renderer from the deduped board, keyed to board()'s real return keys",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/proposer_board.py add `proposer_row(board_out)` that returns the exact cell text of README.md line 111 for the proposer row (proposals, valid with its share, Wilson 95% interval, beat label-linear, calls per valid, first-20 KEEP count). First read board()'s return dict in worker/proposer_board.py and use only the keys it actually returns. State in a docstring that the denominator is the unique-design count, because the leaderboard counts duplicates. In worker/test_worker.py add a test class ProposerRow with a fixture that includes duplicate identical designs. It asserts that proposer_row output has the deduped counts, that the rate uses the stated denominator, and that the line format matches README.md line 111 structurally. Existing board() tests must still pass.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K486",
+   "title": "Pure sync of the README proposer row from the rendered line",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Add `sync_proposer_row(readme_text, row)` to worker/proposer_board.py. It replaces only the line that starts with \"| [`runner/proposals/`]\" with `row` and returns the new text. It raises if that line is absent, and leaves all other lines byte-identical. In worker/test_worker.py add a test class ProposerRowSync. It feeds a README string with a stale row (104 proposals) and asserts that the output has the new row and that every other line is unchanged. It also asserts that a README without the row raises. Existing tests must still pass.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K487",
+   "title": "Regenerate README proposer numbers from the leaderboard in the doc job, with a failing-then-passing test",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "code": {
+    "files": [
+     "worker/doc_job.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/proposer_board.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/doc_job.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/doc_job.py add a function that reads the proposals leaderboard text, builds board() from it, calls proposer_row() and sync_proposer_row() on the README text, and returns the regenerated README text, without writing a file. In worker/test_worker.py add a test that runs this function on a leaderboard fixture with duplicate designs and asserts that README line 111 equals proposer_row of the deduped board. This test must fail on the old doc_job code, where no regeneration exists, and pass after the change. Change nothing else in README.md.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K488",
+   "title": "Q93: add each workflow's triggers to the verdict row (text parse, no yaml library)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-25T01:53:06Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py add a pure function triggers(text) that returns the sorted event names under the top-level `on:` key of a workflow file's text, found by indentation (a line such as `  push:` or `  workflow_dispatch:` at the first nested level, and the inline form `on: [push]`), without a yaml library. Add each row's 'triggers' list to the output of the existing verdict/run path, leaving the keep/merge/archive verdict unchanged. In experiments/test_experiments.py add a test that feeds a fixed sample workflow text (with `on:` containing push, schedule and workflow_dispatch) to triggers() and asserts exactly ['push', 'schedule', 'workflow_dispatch'], and that the inline form `on: [push]` gives ['push'].",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
