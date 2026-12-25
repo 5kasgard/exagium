@@ -102,7 +102,7 @@ def log_row(r):
     regex redaction of free text is incomplete (GPT review of #807, 2026-12-25)."""
     if not isinstance(r, dict):
         return None
-    st = r.get("responseStatusCode") if isinstance(r.get("responseStatusCode"), int) else 0
+    st = r.get("responseStatusCode") if type(r.get("responseStatusCode")) is int else 0
     if r.get("level") not in ("warning", "error", "fatal") and st < 400:
         return None
     ts = ms(r.get("timestampInMs"))
@@ -251,7 +251,8 @@ def usage_report(rows, today=None, days_back=35):
         if "active cpu" in svc.lower():
             f = TO_HOURS.get(unit.strip().lower())
             if f is None:
-                unknown[(svc[:40], unit[:20])] = unknown.get((svc[:40], unit[:20]), 0) + 1
+                why = f"unknown unit {unit[:20]!r}"
+                unknown[(svc[:40], why)] = unknown.get((svc[:40], why), 0) + 1
                 continue
             cpu.setdefault(label, {})
             cpu[label][day] = cpu[label].get(day, 0) + q * f
@@ -278,7 +279,7 @@ def usage_report(rows, today=None, days_back=35):
     for (svc, unit, label), q in sorted(other.items()):
         out.append(f"  {svc!r:34s} {label:20s} {q:14.3f} {unit!r}")
     for (svc, unit), c in sorted(unknown.items()):
-        out.append(f"  not counted: {c} rows of {svc!r} in unit {unit!r}")
+        out.append(f"  not counted: {c} rows of {svc!r}: {unit!r}")
     return out
 
 
@@ -328,7 +329,7 @@ def request_report(st, events, cut):
            f"{time.strftime('%m-%d %H:%M', time.gmtime(t1 / 1000))} UTC"]
     for title, key in (("by kind of caller", lambda p: caller(p.get("userAgent"))),
                        ("by route", lambda p: f"{method(p.get('method'))} {route(p.get('path'))}"),
-                       ("by status", lambda p: str(p["statusCode"]) if isinstance(p.get("statusCode"), int) else "?"),
+                       ("by status", lambda p: str(p["statusCode"]) if type(p.get("statusCode")) is int else "?"),
                        ("by cache", lambda p: p["vercelCache"] if p.get("vercelCache") in
                         ("BYPASS", "HIT", "MISS", "PRERENDER", "REVALIDATED", "STALE") else "?"),
                        ("by hour (UTC)", lambda p: time.strftime("%m-%d %H", time.gmtime(p["timestamp"] / 1000)))):
@@ -399,7 +400,7 @@ def stream_logs(token, path, seconds, dl):
                             continue
                         ids.add(rid)
                     seen += 1
-                    st = rec.get("responseStatusCode") if isinstance(rec.get("responseStatusCode"), int) else ""
+                    st = rec.get("responseStatusCode") if type(rec.get("responseStatusCode")) is int else ""
                     k = f"{method(rec.get('requestMethod'))} {route(rec.get('requestPath'))} {st}"
                     counts[k] = counts.get(k, 0) + 1
                     row = log_row(rec)
@@ -522,7 +523,7 @@ def logs(token, pid, a):
 
 def wall(signum, frame):
     print("stopped at the 270 s wall: what is above is partial", flush=True)
-    os._exit(0)
+    os._exit(124)   # red, like the job timeout it replaces: a partial report must not read as a complete one
 
 
 def main(a):
@@ -530,8 +531,6 @@ def main(a):
     token = vtoken()
     if a[:1] == ["logs"]:
         CALL_TIMEOUT = 20   # team + project lookups: at most 40 s before logs()' own 220 s deadline (job limit 300 s)
-        signal.signal(signal.SIGALRM, wall)
-        signal.alarm(270)   # a hard wall for everything, DNS and whole-body reads included: 30 s inside the job limit
     resolve_team(token)
     if a[0] == "logs":   # read only: never create a project on a failed lookup
         st, j = call(VERCEL, f"/v9/projects/{PROJECT}", token)
@@ -596,4 +595,7 @@ def main(a):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["logs"]:   # here, not in main(): an import (the tests) never arms a real alarm
+        signal.signal(signal.SIGALRM, wall)
+        signal.alarm(270)   # a hard wall: 30 s inside the job limit; a blocking DNS lookup may delay it by its own timeout
     sys.exit(main(sys.argv[1:]))

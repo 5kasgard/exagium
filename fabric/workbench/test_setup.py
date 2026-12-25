@@ -183,7 +183,7 @@ class Setup(unittest.TestCase):
         self.assertIn("2026-12-20                 1.017", text)          # 1 h + 60 s, in hours
         self.assertRegex(text, r"2026-12-21 +no row +no row")             # a missing day is not zero
         self.assertIn("forge-workbench 1.517 h, other project 1 1.000 h; all projects 2.517 h of 4 h", text)
-        self.assertIn("not counted: 1 rows of 'Fluid Active CPU' in unit 'Furlongs'", text)
+        self.assertIn("not counted: 1 rows of 'Fluid Active CPU': \"unknown unit 'Furlongs'\"", text)
         self.assertIn("Function Invocations", text)
         self.assertNotIn("Edge Requests", text)
         self.assertIn("no Vercel Functions rows", S.usage_report([])[0])
@@ -260,12 +260,9 @@ class Setup(unittest.TestCase):
         def fake(base, path, token, method="GET", body=None):
             calls.append(method)
             return 404, {}
-        alarms = []
-        with unittest.mock.patch.object(S, "call", fake), self.assertRaises(SystemExit), \
-             unittest.mock.patch.object(S.signal, "alarm", alarms.append), \
-             unittest.mock.patch.object(S.signal, "signal", lambda *a: None):   # no real alarm in the test process
+        with unittest.mock.patch.object(S, "call", fake), self.assertRaises(SystemExit):
             S.main(["logs", "5"])
-        self.assertEqual(alarms, [270])
+        self.assertEqual(S.signal.alarm(0), 0)    # main() arms no alarm: only the script entry point does
         self.assertEqual(calls, ["GET"])
         S.CALL_TIMEOUT = 60
 
@@ -308,8 +305,8 @@ class Setup(unittest.TestCase):
         text = "\n".join(out)
         self.assertLess(len(out), 12)                                   # 1971 does not print 20,000 rows
         self.assertIn("all projects 0.500 h of 4 h", text)
-        self.assertIn("4 rows of 'Fluid Active CPU' in unit 'day missing or outside the window'", text)
-        self.assertIn("3 rows of 'Fluid Active CPU' in unit 'no usable quantity'", text)
+        self.assertIn("4 rows of 'Fluid Active CPU': 'day missing or outside the window'", text)
+        self.assertIn("3 rows of 'Fluid Active CPU': 'no usable quantity'", text)
         self.assertNotIn("nan", text)
         only_bad = S.usage_report([self.cpu(1, "Hours", "", S.PROJECT)], today="2026-12-23")
         self.assertIn("no Vercel Functions rows", only_bad[0])
