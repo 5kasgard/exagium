@@ -78482,6 +78482,77 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "K475",
+   "title": "Pure README proposer-row renderer from the deduped board, with a test that uses duplicate designs",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-25T00:07:45Z",
+   "code": {
+    "files": [
+     "worker/proposer_board.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/proposer_board.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/proposer_board.py, read the keys that board() actually returns (the previous attempt assumed the wrong ones) and add render_proposer_row(board, meta) returning the README.md line 111 proposer-row text in the same shape: '| [`runner/proposals/`](runner/proposals/) free proposer | running 24/7: N proposals, V valid (R, Wilson LO–HI), B beat label-linear, C free calls per valid; first 20 → KEEP (K valid) (proposals branch `LEADERBOARD.md`, DATE) |'. Count proposals and valid on the deduped set, and use valid/proposals as the Wilson denominator (matching the README's 66/104 = 0.63), so the rate is stated by definition. Add a unittest in worker/test_worker.py whose fixture has at least two identical designs (same train.py and infer.c hash) and asserts the exact row string; it must fail if the dedupe is removed. Run python3 -m unittest worker/test_worker.py.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K476",
+   "title": "Q93: pure keep/merge/archive verdict in an experiment file (rule fixed, no secrets)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-25T00:07:45Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/workflow_verdict.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/workflow_verdict.py (under 80 lines) with PLAN (the verdict rule in words: archive = no run in 14 days AND no code reference AND no open or parked item naming it; merge = same job shape differing only by target, the 7 *-deploy.yml; keep otherwise), a pure verdict(row) function where row = {name, idle_days, refs, named_by_open_item, shape_twin}, run() returning {\"verdicts\": {}} for a fixed list of hand-written rows (no network), and rule(result) returning {\"verdict\": \"invalid\", \"why\": \"stub until the trap rows are checked\"}. Test: experiments/test_experiments.py loads the new file and checks it has PLAN, run and rule, so the file is valid from its first commit. Do not add \"experiment\" here; the next sub-item completes the rule. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
