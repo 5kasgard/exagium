@@ -79094,7 +79094,7 @@
    "id": "K477",
    "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79125,7 +79125,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T01:03:17Z",
+     "worker": "generator-run51698381746",
+     "result": "decision model p=0.742; controls 0.998/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K478",

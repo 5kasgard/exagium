@@ -40,6 +40,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q103 | - | P26c | B3 | experiments/register_queue_join.py, experiments/test_register_queue_join.py |
 | Q103 | - | P26e | B3 | experiments/register_queue_join.py, experiments/test_register_queue_join.py |
 | Q103 | - | P26g | B3 | experiments/register_queue_join.py, experiments/test_register_queue_join.py |
+| Q103 | - | K477 | B3 | experiments/register_queue_join.py |
 | P7b | B7 | P26a | B3 | worker/research_job.py |
 | P7b | B7 | P26g | B3 | worker/research_job.py |
 | P7b | B7 | Q66 | B3 | .github/workflows/worker.yml |
@@ -174,7 +175,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K469 | B3 | K472 | None | experiments/test_experiments.py |
 | K471 | None | K472 | None | experiments/test_experiments.py |
 | K471 | None | K476 | B3 | experiments/test_experiments.py |
+| K471 | None | K477 | B3 | experiments/test_experiments.py |
 | K472 | None | K476 | B3 | experiments/test_experiments.py |
+| K472 | None | K477 | B3 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -191,9 +194,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| K477 | B3 |  | minor | high | fix | Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub | Create experiments/register_queue_join.py with a module-level PLAN string (the Q103 Scope A and Scope B measures, the 'holds' counts exactly as in the item's NEXT STEP, and the pass rule in words), a run() and a rule(result). run() takes the pilot commit aeb7af1049e80e0502136eda77f78de36c7c1782 and reads audit/findings/register.jsonl and audit/2026-11-17/queue.json with git (via graph_truth.load, catching CalledProcessError). It checks `git rev-parse <commit>:<path>` against the blob prefixes 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue); if either file cannot be read or differs, run() returns {"missing": true}. Otherwise it returns {"missing": false, "register": rows, "queue": items} as JSON-able data. The Scope A/B counting is not written yet. rule(result) returns {"verdict": "invalid", "why": "counts not yet computed"} for now, and no 'experiment' key is set. Test in experiments/test_experiments.py: the file loads, PLAN, run and rule exist, and run() returns missing true when the blob prefix is faked to a wrong value. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q103; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -329,11 +334,10 @@ No open item has a job a worker can claim.
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K477 | B3 |  | minor | high | fix | Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub | Create experiments/register_queue_join.py with a module-level PLAN string (the Q103 Scope A and Scope B measures, the 'holds' counts exactly as in the item's NEXT STEP, and the pass rule in words), a run() and a rule(result). run() takes the pilot commit aeb7af1049e80e0502136eda77f78de36c7c1782 and reads audit/findings/register.jsonl and audit/2026-11-17/queue.json with git (via graph_truth.load, catching CalledProcessError). It checks `git rev-parse <commit>:<path>` against the blob prefixes 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue); if either file cannot be read or differs, run() returns {"missing": true}. Otherwise it returns {"missing": false, "register": rows, "queue": items} as JSON-able data. The Scope A/B counting is not written yet. rule(result) returns {"verdict": "invalid", "why": "counts not yet computed"} for now, and no 'experiment' key is set. Test in experiments/test_experiments.py: the file loads, PLAN, run and rule exist, and run() returns missing true when the blob prefix is faked to a wrong value. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q103; worker/split.py |
 | K478 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in design_variance row(), with a test that calls row() | In router/analysis/design_variance.py row(d, bench), change the calls lookup so a 0 is not skipped by `or`: read d.get('calls'), then d.get('llm_calls'), then d.get('actions'), taking the first one that is not None (not the first truthy one). Then set "calls" to float(calls) if calls is not None else None. Do not change the tokens handling or the module-level loop. In the DesignVariance class of router/test_router.py, add test_zero_calls_is_kept: build the input dict with the same keys and value shapes that the existing DesignVariance tests in that class already use (copy their fixture; the earlier failure came from passing a wrong shape, an int where a dict was expected), with calls set to 0 and llm_calls absent or None, and assert row(d, 'b')['calls'] == 0.0. Also assert that a dict with no calls key at all still gives None. The zero-calls assertion must fail on the current code and pass after the change. | queue G9; worker/split.py |
 
 ## Parked (75)
