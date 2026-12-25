@@ -80344,7 +80344,7 @@
    "id": "K482",
    "title": "Add the propose and worker keyed jobs to the call-site list",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80412,6 +80412,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T03:47:29Z",
+     "worker": "tier-claude-haiku-5-5-run51719333287",
+     "result": "tier: one retry, told why: reviewer: reject: The change only adds a propose entry and omits the required worker entry and comprehensive test, not satisfying the item requirements.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
