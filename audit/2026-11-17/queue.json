@@ -78839,17 +78839,18 @@
    "id": "R202",
    "title": "What published techniques detect duplicate issue reports and align their severity levels when reconciling a findings register with a development work queue?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q103",
    "generated_at": "2026-12-25T00:19:59Z",
    "research": {
-    "question": "What published techniques detect duplicate issue reports and align their severity levels when reconciling a findings register with a development work queue?",
+    "question": "Which published text-similarity methods detect duplicate bug reports in issue trackers, and how do they compare on benchmark datasets?",
     "queries": [
-     "duplicate bug report detection severity alignment issue tracker",
-     "static analysis findings register linked to work queue validation",
-     "reconciling vulnerability findings with remediation backlog duplicate grouping",
-     "issue tracker link consistency note status mismatch audit"
+     "duplicate bug report detection benchmark comparison",
+     "siamese network duplicate bug report retrieval",
+     "sentence embedding duplicate issue detection",
+     "duplicate bug report detection Eclipse Mozilla evaluation",
+     "bug report deduplication recall evaluation"
     ]
    },
    "touches": [
@@ -78899,13 +78900,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:18:53Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources cover duplicate detection only, so the severity-alignment and findings-register parts of the original question went unanswered, and a narrower duplicate-detection question can be answered from published work.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.992
    },
    "work_types_key": "9017bf680d978cd2",
-   "work_types_at": "2026-12-25T00:20:22Z"
+   "work_types_at": "2026-12-25T00:20:22Z",
+   "research_history": [
+    {
+     "question": "What published techniques detect duplicate issue reports and align their severity levels when reconciling a findings register with a development work queue?",
+     "queries": [
+      "duplicate bug report detection severity alignment issue tracker",
+      "static analysis findings register linked to work queue validation",
+      "reconciling vulnerability findings with remediation backlog duplicate grouping",
+      "issue tracker link consistency note status mismatch audit"
+     ]
+    }
+   ]
   },
   {
    "id": "R203",
