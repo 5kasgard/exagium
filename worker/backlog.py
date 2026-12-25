@@ -10,7 +10,8 @@ Lanes, each with the job that consumes it:
   worker          ready() now: the free worker (worker.yml)
   splitter        split.candidates(): make-work / the idle job (worker/split.py)
   gate            proposed: the generator's decision model (worker/generate.py, split.regate)
-  review          review / escalated: the free tier (tier.yml), then the Claude shift
+  review          review / escalated, and taken() names the automated part that moves it (tier, pr-sync or drain); one
+                  that none of them selects is an orphan
   in progress     claimed by a worker (lease: queue_ops.expire)
   scheduled       an experiment job running (dispatch_experiments.py)
   blocked         waits on its blockers; an orphan if a blocker is parked or itself an orphan
@@ -116,8 +117,27 @@ def wake_state(i, by, items, now):
     return "watched", "wakes on: " + "; ".join(pending)
 
 
+def taken(i, q, now):
+    """The automated part that will move this review or escalated item, or None. Each part is asked with its own selection
+    rule, so this cannot drift from what they do. Before 2026-12-22 every such item was called "review: the tier, then the
+    Claude shift": 15 waited 1 to 12 days that no part selected, 10 of them with nothing at all that could move them."""
+    import pr_sync as PS, tier as T1
+    one = {"items": [i]}
+    if T1.candidates(one) or T1.code_prs(one) or (i.get("status") == "escalated" and i.get("code")):   # the last: tier.retry_code
+        return "tier"
+    if PS.watched(i) and PS.pr_number(i):
+        return f"pr-sync, once a person merges or closes PR #{PS.pr_number(i)}"
+    return "drain" if drains(i, q, now) else None
+
+
+def drains(i, q, now):
+    """Whether worker/drain.py will move this experiment run, by its own rule (within WAIT_D days: the longest any of its rules waits)."""
+    import drain as D
+    return any(m[0] == i["id"] for g in D.plan_runs(q, lambda x: "same" if x is i else None, now + dt.timedelta(days=D.WAIT_D)) for m in g)
+
+
 def lanes(q, now=None):
-    import split as S
+    import dispatch_experiments as DE, split as S
     now = now or Q.now()
     items = q["items"]
     by = {i["id"]: i for i in items}
@@ -134,7 +154,15 @@ def lanes(q, now=None):
             cat = T.owner_only(r) or T.owner_only(nxt.lower()) or ("owner-hold" if HOLD.search(nxt) else None)
             return ("owner-only", cat) if cat else ("orphan", "waiting on the owner with no owner-only category")
         if st in ("review", "escalated"):
-            return "review", st
+            import drain as D
+            by_whom = taken(i, q, now)
+            r = (i.get("runs") or [{}])[-1]
+            if by_whom == "drain" and D.waits(i):   # nothing is late: it comes back by itself
+                return "blocked", f"waits for data; worker/drain.py starts it again every {D.WAIT_D} days"
+            if by_whom:
+                return "review", f"{st}: {by_whom}"
+            return "orphan", f"{st} after {r.get('outcome')!r}: " + (
+                "runs again only if its code changes, and it has no goal to cut again" if i.get("experiment") else "no automated part takes it")
         if st == "proposed":
             return "gate", ""
         if st in ("in progress", "scheduled"):
@@ -152,11 +180,16 @@ def lanes(q, now=None):
             why = r.get("result") or nxt
             return ("parked", why[:80]) if why.strip() else ("orphan", "parked with no recorded reason")
         if st == "blocked" or (st == "open" and any(by.get(b, {}).get("status") != "done" for b in i.get("blocked_by", []))):
-            dead = [b for b in i.get("blocked_by", []) if by.get(b, {}).get("status") in ("parked", None)]
+            # a parked goal the splitter still cuts can yet be achieved (parked -> done), so it is a live blocker (K265 behind K260)
+            dead = [b for b in i.get("blocked_by", []) if by.get(b, {}).get("status") in ("parked", None) and not S.failed_leaf(by.get(b, {}))]
             return ("orphan", f"blocked by parked or missing {dead}") if dead else ("blocked", ",".join(i.get("blocked_by", [])))
         if st == "open":
             n = (i.get("experiment") or {}).get("name", "")
             if re.fullmatch(r"[a-z0-9_]+", n) and os.path.isfile(os.path.join(os.path.dirname(HERE), "experiments", n + ".py")):
+                if DE.moot(q, i):
+                    goal = by[i["split_from"]]
+                    return ("review", f"drain: its goal {goal['id']} is done") if drains(i, q, now) else (
+                        "orphan", f"its goal {goal['id']} is {goal['status']}: the dispatcher does not start it")
                 return "worker", "experiment"   # worker/dispatch_experiments.py starts it from the idle job (K89 was shown as claude work)
             if i["id"] in ready:
                 return "worker", Q.job_type(i) or ""

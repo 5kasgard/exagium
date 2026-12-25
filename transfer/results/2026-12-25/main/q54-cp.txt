@@ -1,0 +1,10 @@
+adult     cp512 acc 0.8330 against mlp16 0.8577: -2.47 points (SE 0.28), not matched; Ir/item 686 against linear 397: no lead
+adult     cp128 acc 0.8337 against mlp16 0.8577: -2.40 points (SE 0.27), not matched; Ir/item 569 against linear 397: no lead
+adult     cp32  acc 0.8335 against mlp16 0.8577: -2.42 points (SE 0.28), not matched; Ir/item 217 against linear 397: no lead
+optdigits cp512 acc 0.4983 against mlp16 0.9725: -47.42 points (SE 1.63), not matched; Ir/item 108 against linear 4729: no lead
+optdigits cp128 acc 0.4983 against mlp16 0.9725: -47.42 points (SE 1.63), not matched; Ir/item 108 against linear 4729: no lead
+optdigits cp32  acc 0.4983 against mlp16 0.9725: -47.42 points (SE 1.63), not matched; Ir/item 108 against linear 4729: no lead
+text      cp512 acc 0.3565 against linear 0.3335: +2.30 points (SE 0.58), matched; Ir/item 2561 against linear 6975: LEADS
+text      cp128 acc 0.3438 against linear 0.3335: +1.03 points (SE 0.53), matched; Ir/item 717 against linear 6975: LEADS
+text      cp32  acc 0.3088 against linear 0.3335: -2.47 points (SE 0.54), not matched; Ir/item 213 against linear 6975: no lead
+VERDICT for Q54, rule family (cp512): mixed

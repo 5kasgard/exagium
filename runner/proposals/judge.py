@@ -97,6 +97,14 @@ def _reply_beside(path):
     return no_reply(t) if t is not None else None
 
 
+def _wrote(path):
+    """{"model": the model that gave the reply} from propose.py's file in the same folder as path, or {} without one."""
+    try:
+        return {"model": open(os.path.join(os.path.dirname(path), "model")).read().strip()[:80]}
+    except OSError:
+        return {}
+
+
 def load_result(path):
     """One recorded result. A record made before no_reply() existed says "missing block(s)" where the provider gave no
     answer: it is read as not scored. So is one whose score job never ran (propose.yml then writes "not scored" and no
@@ -131,7 +139,7 @@ def own_fault(log_path, name):
 
 
 def one(name, extract_status, rep_path, dev_path, task=""):
-    v = {"name": name, "task": task, "extracted": extract_status == "extracted", "extract": extract_status,
+    v = {"name": name, "task": task, **_wrote(rep_path), "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/

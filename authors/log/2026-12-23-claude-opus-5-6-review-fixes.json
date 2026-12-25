@@ -1,0 +1,70 @@
+{
+  "id": "2026-12-23-claude-opus-5-6-review-fixes",
+  "started_at": "2026-12-23T11:21:25Z",
+  "finished_at": "2026-12-23T12:55:00Z",
+  "harness": "Claude app, cloud session (Claude Code harness)",
+  "session_ref": "cse_01DdaGg2rSfnEyfEhkczuYku",
+  "context_segment": "whole session, continued once from a summary",
+  "attribution_source": "runtime-api",
+  "summary": "Five open PRs of the 12-22 sprint (#695, #696, #698, #715, #718) had findings from GPT that nobody was fixing. All were reproduced and fixed; a separate agent of the same model then attacked the fixes (one must-fix and six smaller points: six changed, one documented), and GPT's findings were answered on their PRs. New: #735 (P5f), the plan and the workflow change that test the proposer's anomaly programs on new data; no candidate has been scored on it. Nothing was merged or started. Order for the owner: #585, #734, #698, #696, then #695, #718, #715 and #735 in any order.",
+  "participants": [
+    {
+      "author": "author:claude-opus-5-6",
+      "role": "author",
+      "targets": [
+        "PR #695",
+        "PR #696",
+        "PR #698",
+        "PR #715",
+        "PR #718",
+        "PR #735"
+      ]
+    }
+  ],
+  "commits": [
+    "8644b441e1",
+    "66e56bf515",
+    "6a7893bcbc",
+    "acc6c07216",
+    "a712e9c49c",
+    "ccd1f22e54",
+    "3f1e7d2753",
+    "fd24a20adb",
+    "1341a2c45f",
+    "23a83fb2ec",
+    "0590562144",
+    "651fdf377a",
+    "1e3e0c196a",
+    "6e46023fa5",
+    "5578806dc2",
+    "f68b8bec3f",
+    "ed111aca12",
+    "c12c108fc6",
+    "9e04447120"
+  ],
+  "files": [
+    ".github/workflows/confirm.yml",
+    "README.md",
+    "experiments/README.md",
+    "experiments/checks_due.py",
+    "experiments/test_experiments.py",
+    "experiments/tier_recheck_rule.py",
+    "router/review/q100-facts/PLAN.md",
+    "runner/proposals/confirm/PLAN-P5f.md",
+    "runner/proposals/confirm/decide.py",
+    "runner/proposals/confirm/split.py",
+    "runner/proposals/confirm/test_decide.py",
+    "worker/README.md",
+    "worker/backlog.py",
+    "worker/change_facts.py",
+    "worker/code_job.py",
+    "worker/digest.py",
+    "worker/drain.py",
+    "worker/note.py",
+    "worker/pr_sync.py",
+    "worker/split.py",
+    "worker/test_backlog.py",
+    "worker/test_change_facts.py",
+    "worker/test_worker.py"
+  ]
+}

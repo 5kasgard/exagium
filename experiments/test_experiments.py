@@ -17,6 +17,28 @@ class Contract(unittest.TestCase):
             m, _ = run_one.load(n)
             self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40, n)
 
+    def test_every_rule_speaks_the_runner_s_words(self):
+        """2026-12-22: 4 of 12 runs without a verdict had one, in a word (mapping_no_guard, H1) or a shape (a bare string) that
+        run_one.py refuses; the tests of packaging_count and aim_scores asserted just that."""
+        import ast
+        for p in glob.glob(os.path.join(HERE, "*.py")):
+            n = os.path.basename(p)[:-3]
+            if n == "run_one" or n.startswith("test_"):
+                continue
+            rules = [f for f in ast.parse(open(p, encoding="utf-8").read()).body if isinstance(f, ast.FunctionDef) and f.name == "rule"]
+            def own(f):   # rule()'s nodes without those of a helper defined inside it
+                for c in ast.iter_child_nodes(f):
+                    if not isinstance(c, (ast.FunctionDef, ast.Lambda)):
+                        yield c
+                        yield from own(c)
+            for x in (x for f in rules for x in own(f)):
+                if isinstance(x, ast.Return):
+                    self.assertNotIsInstance(x.value, ast.Constant, f"{n}:{x.lineno} rule() returns {{'verdict': ..., 'why': ...}}")
+                if isinstance(x, ast.Dict):
+                    for k, v in zip(x.keys, x.values):
+                        if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
+                            self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
+
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
         records = []
@@ -1470,11 +1492,26 @@ class RedoArmsRule(unittest.TestCase):
 class PackagingCountRule(unittest.TestCase):
     def test_verdicts(self):
         import packaging_count as P
-        base = {"folders": {"runner": {"files": 1, "path_inserts": 1}}}
+        base = {"folders": {"runner": {"files": 1, "path_inserts": 1}}, "guard_known": True}
         self.assertEqual(P.rule({"folders": {}})["verdict"], "invalid")
-        self.assertEqual(P.rule(dict(base, probe_ok=False, guard_edits=[]))["verdict"], "no_install_path")
-        self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=[]))["verdict"], "mapping_no_guard")
-        self.assertEqual(P.rule(dict(base, probe_ok=True, guard_edits=["worker/tier.py"]))["verdict"], "mapping_guard")
+        self.assertEqual(P.rule({"folders": base["folders"], "probe_ok": True, "guard_edits": []})["verdict"], "invalid")   # both runs before 2026-12-24
+        for r, verdict, path in (({"probe_ok": False, "guard_edits": []}, "fails", "no_install_path"), ({"probe_ok": True, "guard_edits": []}, "holds", "mapping_no_guard"),
+                                 ({"probe_ok": True, "guard_edits": ["worker/tier.py"]}, "holds", "mapping_guard")):
+            v = P.rule(dict(base, **r))
+            self.assertEqual((v["verdict"], v["why"].split(":")[0]), (verdict, path))   # why starts with the path Q96 takes
+
+    def test_a_guard_file_with_a_path_insert_is_found(self):
+        """The rule had moved out of tier.py, so none was ever found, and "no guard file needs an edit" was true of any code."""
+        from unittest import mock
+        import packaging_count as P
+        G = P.guard()
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(P, "ROOT", d):
+            os.mkdir(os.path.join(d, "runner"))
+            for name, text in (("jail.py", "sys.path.insert(0, x)\n"), ("run.py", "sys.path.insert(0, x)\n"), ("score.py", "pass\n")):
+                with open(os.path.join(d, "runner", name), "w") as f:
+                    f.write(text)
+            folders, edits = P.count(G)
+        self.assertEqual((folders["runner"], edits), ({"files": 3, "path_inserts": 2}, ["runner/jail.py"]))
 
 
 class TestS110SelectorReplayRule(unittest.TestCase):
@@ -1910,6 +1947,58 @@ class TestPoolRedundancy(unittest.TestCase):
         self.assertEqual(P.rule({"pools": {}, "clean_stop": {}})["verdict"], "invalid")
 
 
+class ProposerStall(unittest.TestCase):
+    """K260, K265: the four explanations, each alone, together and absent; and what counts as a proposal at all."""
+    @staticmethod
+    def rows(n, valid, hit, repeat, bar):   # counts per 1,000, spread evenly
+        return [{k: (i * c) % 1000 < c for k, c in (("valid", valid), ("hit", hit), ("repeat", repeat), ("bar", bar))} for i in range(n)]
+
+    def test_each_explanation_alone(self):
+        import proposer_stall as P
+        base = (600, 20, 40, 200)
+        def verdict(*last, n=4000):
+            r = P.rule(P.run(self.rows(n, *base) + self.rows(1000, *last)))
+            return r["verdict"], r["why"].split(":")[0]
+        self.assertEqual(verdict(600, 18, 40, 200), ("holds", "chance"))
+        self.assertEqual([verdict(600, h, 40, 200)[1] for h in (13, 12)], ["chance", "harder_front"])   # 20 expected: p 0.065 and 0.037
+        self.assertEqual(verdict(450, 5, 40, 150), ("holds", "validity"))          # 0.75 x 600; the bar share fell too
+        self.assertEqual(verdict(451, 5, 40, 150), ("fails", "none of the four"))
+        self.assertEqual(verdict(600, 5, 60, 150), ("holds", "exhaustion"))        # 1.5 x 40
+        self.assertEqual(verdict(600, 5, 59, 150), ("fails", "none of the four"))
+        self.assertEqual(verdict(600, 5, 40, 200), ("holds", "harder_front"))
+        self.assertEqual(verdict(450, 18, 90, 150), ("fails", "chance and validity"))   # fewer valid programs: repeats explain nothing more
+        self.assertEqual(verdict(600, 18, 40, 200, n=1999)[0], "invalid")
+        self.assertEqual(verdict(600, 18, 40, 200, n=2000)[0], "holds")
+        self.assertAlmostEqual(P.at_most(0, 1000, 13 / 4694), (1 - 13 / 4694) ** 1000)   # 0.062: "about 0.06" in K260
+        self.assertAlmostEqual(P.at_most(3, 10, 0.5), 176 / 1024)
+        self.assertEqual(P.blocks(self.rows(1200, *base))[2], {"n": 200, "valid": 120, "hits": 4})
+
+    def test_an_unanswered_call_is_no_proposal(self):
+        import subprocess, unittest.mock
+        import proposer_stall as P
+        reply = lambda x: f"```hypothesis\nx\n```\n```python\n{x}\n```\n```c\nint main(void){{return 0;}}\n```\n"
+        ok = dict(task="adult", extract="extracted", valid=True, mean=0.86, se=0.004, ir_per_item=100.0, ir_per_item_with_startup=400.0, beats_linear=True)
+        bad = {"task": "adult", "extract": "not extracted: no ```hypothesis", "valid": False}
+        props = {"prop-9-0": (dict(ok), reply("a = 1")), "prop-10-0": (dict(ok, mean=0.87, ir_per_item=90.0, ir_per_item_with_startup=390.0), reply("b = 1")),
+                 "prop-10-1": (dict(ok, mean=0.80, ir_per_item=500.0, beats_linear=False), reply("a = 1  ")), "prop-11-0": (bad, "(no reply: status 400: DEGRADED)"),
+                 "prop-11-1": (bad, "(no reply: status 200: )"), "prop-12-0": (dict(bad, extract="not scored"), reply("c = 1")), "prop-12-1": (dict(bad, extract="not scored"), "(no reply: status 0: cut)")}
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            for n, (r, text) in props.items():
+                os.makedirs(os.path.join(d, "proposals", n))
+                json.dump(dict(r, name=n), open(os.path.join(d, "proposals", n, "result.json"), "w"))
+                open(os.path.join(d, "proposals", n, "reply.md"), "w").write(text)
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(P, "PER", 1), unittest.mock.patch.object(P, "git", lambda *a, data=None: subprocess.run(["git", "-C", d, *a], input=data, capture_output=True, check=True).stdout):
+                answered, everything, by_task = P.records("proposals")
+        self.assertEqual((len(answered), len(everything)), (4, 6))       # unanswered: 11-0, 12-1; a failed scoring job (12-0) is in neither
+        self.assertEqual([r["hit"] for r in answered], [False, True, False, False])   # 9-0 was the front until 10-0 beat it
+        self.assertEqual([r["repeat"] for r in answered], [False, False, True, False])
+        self.assertEqual([r["bar"] for r in answered], [True, True, False, False])
+        self.assertEqual({t: len(x) for t, x in by_task.items()}, {"adult": 4})   # the answered ones
+
+
 class TestAimScores(unittest.TestCase):
     def test_rule_verdicts(self):
         import aim_scores as S
@@ -1918,11 +2007,146 @@ class TestAimScores(unittest.TestCase):
             "k1": {"headroom": None, "evaluable": True, "clean": None, "record": 2, "card_cost": 1.5},
             "k2": {"headroom": None, "evaluable": False, "clean": None, "record": 0, "card_cost": 3.0},
         }
-        self.assertEqual(S.rule(full), "holds")
+        self.assertEqual(S.rule(full)["verdict"], "holds")
         missing = {k: dict(v) for k, v in full.items()}
         del missing["k2"]["record"]
-        self.assertEqual(S.rule(missing), "invalid")
-        self.assertEqual(S.rule({}), "invalid")
+        self.assertEqual(S.rule(missing), {"verdict": "invalid", "why": "1 of 2 kinds have no record (first: k2)"})
+        self.assertEqual(S.rule({})["verdict"], "invalid")
+        full["k1"]["headroom"] = 2
+        self.assertEqual(S.rule(full)["verdict"], "fails")
+
+
+class ChecksDue(unittest.TestCase):
+    """2026-12-22: six changes name in their PR how their effect is judged; one script applies it to the first cases since each landed."""
+    T0 = "2026-12-23T00:00:00Z"
+
+    def test_only_the_first_cases_since_the_change_count(self):
+        import checks_due as C
+        call = lambda k, st=200, lat=100, run="propose-1", day="24": {"t": f"2026-12-{day}T{k // 60:02}:{k % 60:02}:00Z", "status": st, "latency_s": lat, "run": run}
+        calls = [call(0, 0, 340, day="22")] * 9 + [call(k, 0, 340) for k in range(3)] + [call(3, 0, 20), call(4, 503), call(5, 400), call(6, 0, 340, run="tier-1")] \
+            + [call(k) for k in range(7, 203)] + [call(k, 0, 340) for k in range(203, 230)]
+        r = C.stream(self.T0, calls[::-1])
+        self.assertEqual(r, {"n": 200, "need": 200, "cut": 3, "unstreamed": "1/1"})     # not the day before, other statuses, other callers, short failures or later calls
+        self.assertEqual(C.stream(self.T0, [call(1, 503), call(2, 400), call(3, 0, 340)])["n"], 1)   # an error the provider sent is neither
+        # 2026-12-23: in the first 13 hours no streamed call was cut off, and none of the worker's 25 unstreamed ones: the provider had recovered
+        others = [dict(call(k, st, 340, run="worker-1"), model=m) for k, st, m in ((3, 200, None), (4, 0, None), (5, 0, "another"), (6, 503, None), (250, 0, None))]
+        self.assertEqual(C.stream(self.T0, [call(k) for k in range(1, 9)] + others)["unstreamed"], "1/2")   # the same model, answered or cut off, while ours were counted
+        self.assertEqual(C.stream(self.T0, []), {"n": 0, "need": 200, "cut": 0, "unstreamed": "0/0"})
+        self.assertEqual(C.one("stream", dict(r, since="x"))[0], "holds"); self.assertEqual(C.one("stream", dict(r, cut=4, since="x"))[0], "fails")   # under 2%
+        res = [{"name": f"prop-{k}-0", "fixes": 1, "valid": k < 109} for k in range(99, 121)] + [{"name": "prop-1-0", "valid": True}]
+        self.assertEqual(C.repair(self.T0, res[::-1]), {"n": 20, "need": 20, "valid": 10})   # 99 to 118, by number
+        self.assertEqual([C.one("repair", {"n": 20, "need": 20, "valid": v, "since": "x"})[0] for v in (8, 7)], ["holds", "fails"])
+
+    def test_the_first_eleven_experiments_are_fixed_by_when_they_started(self):
+        """GPT's review of 2026-12-23: 8 lost runs were passed over and the next 11 verdicts read as 11 of 11."""
+        import checks_due as C
+        say = {"holds": ("verdict", "experiment x: holds: 3 (u)"), "late": ("late_result", "late, after the item left scheduled: experiment x: fails: 3 (u)"),
+               "late_invalid": ("late_result", "late, after the item left scheduled: experiment x: invalid: 3 (u)")}
+        ex = lambda k, *out, h=1, status="done", born="2026-12-24T00:00:00Z", **o: dict({"id": k, "status": status, "experiment": {"name": "x"}, "split_from": "P1", "origin": "generated",
+            "generated_at": born, "runs": [{"at": f"2026-12-25T{h:02}:{n:02}:00Z", "outcome": say.get(x, (x, x))[0], "result": say.get(x, (x, x))[1]} for n, x in enumerate(out)]}, **o)
+        count = lambda *items: C.dry_run(self.T0, {"items": list(items)[::-1]})
+        verdicts = [ex(f"V{i:02}", "dispatch", "holds", h=9) for i in range(11)]
+        lost = lambda st: [ex(f"L{i}", "dispatch", "lost", status=st) for i in range(8)]
+        r = count(*lost("done"), *verdicts)
+        self.assertEqual(r, {"n": 11, "need": 11, "verdict": 3, "invalid": 0, "lost": 8, "waiting": 0})
+        self.assertEqual(C.one("dry_run", dict(r, since="x"))[0], "fails")
+        r = count(*lost("open"), *verdicts)                       # they will be started again: nothing is decided, and nobody takes their place
+        self.assertEqual((r["n"], r["waiting"], C.one("dry_run", dict(r, since="x"))[0]), (3, 8, "pending"))
+        one = lambda *out, **o: next(k for k, v in count(ex("A", *out, **o)).items() if k not in ("n", "need") and v)
+        self.assertEqual([one("dispatch", "lost", "dispatch", "holds"), one("dispatch", "invalid", "redo", "dispatch", "holds"), one("dispatch", "lost", "late"),
+                          one("dispatch", "lost", "late_invalid"), one("dispatch", status="scheduled"), one("dispatch", "lost", "lost", status="escalated"), one("dispatch", "lost", status="parked")],
+                         ["verdict", "invalid", "verdict", "invalid", "waiting", "waiting", "lost"])   # K274; the first word that comes back counts
+        for other in (ex("C", "dispatch", "holds", born="2026-12-20T00:00:00Z"), ex("D", "dispatch", "holds", split_from=None), ex("E", "dispatch", "holds", origin="follow-up"),
+                      ex("F", "decide_done"), dict(ex("G", "dispatch", "holds"), experiment=None)):   # cut before the change, not by the splitter, never started, no experiment
+            self.assertEqual(count(other)["n"] + count(other)["waiting"], 0, other["id"])
+        self.assertEqual([C.one("dry_run", dict(r, n=11, verdict=v, since="x"))[0] for v in (8, 7)], ["holds", "fails"])
+
+    def test_defects_found_by_look_up_are_mended_or_not(self):
+        import checks_due as C
+        run = lambda k, looked, day="24": {"at": f"2026-12-{day}T00:{k:02}:00Z", **({"looked": looked} if looked else {})}
+        q = {"items": [{"id": "A", "runs": [run(k, [2, 0] if k < 5 else [1, 1]) for k in range(9, -1, -1)] + [run(11, [1, 0]), run(3, None)]},
+                       {"id": "B", "runs": [run(1, [1, 0], day="22")]}, {"id": "C"}]}
+        r = C.lookup(self.T0, q)
+        self.assertEqual(r, {"n": 10, "need": 10, "mended": 5, "unknown": 0})   # not the run before the change, not the eleventh, not those without a defect
+        self.assertEqual([C.one("lookup", dict(r, since="x", **o))[0] for o in ({}, {"mended": 4}, {"n": 9})], ["holds", "fails", "pending"])
+        # GPT's review of 2026-12-23: a last draft that could not be looked up is not one without defects
+        q["items"][0]["runs"] += [run(k, [3, None]) for k in (0, 4)] + [run(30, [3, None])]
+        self.assertEqual(C.lookup(self.T0, q), {"n": 10, "need": 10, "mended": 5, "unknown": 2})   # the one after the tenth is not counted
+        self.assertEqual(C.lookup(self.T0, {"items": [{"runs": [run(1, [3, None]), run(2, [1, 0])]}]}), {"n": 1, "need": 10, "mended": 1, "unknown": 1})
+
+    def test_retries_are_counted_up_to_the_hundredth(self):
+        import types, unittest.mock
+        import checks_due as C
+        runs = lambda q, since: [r for i in q["items"] for r in i["runs"] if r["at"] >= since and r["k"]]
+        fake = types.SimpleNamespace(retry_yield=lambda q, since, told=None: (len(runs(q, since)), sum(r["k"] == "pr" for r in runs(q, since)), sum(r["k"] == "same" for r in runs(q, since)))
+                                     if told is None else (60, 20, 9))
+        kinds = ["pr"] * 36 + ["same"] * 13 + ["other"] * 51 + ["pr"] * 40       # what comes after the hundredth must not count
+        q = {"items": [{"id": "K", "runs": [{"at": f"2026-12-24T{n // 60:02}:{n % 60:02}:00Z", "k": k} for n, k in enumerate(kinds)]}, {"id": "L", "runs": [{"at": "2026-12-22T00:00:00Z", "k": "pr"}]}]}
+        with unittest.mock.patch.dict(sys.modules, {"digest": fake}):
+            r = C.reasons(self.T0, q)
+            self.assertEqual(r, {"n": 100, "need": 100, "pr": 36, "same": 13, "told": [60, 20, 9]})   # told: beside it, never deciding
+            self.assertEqual(C.reasons(self.T0, {"items": [dict(q["items"][0], runs=q["items"][0]["runs"][:7])]})["n"], 7)
+            self.assertEqual(C.reasons(self.T0, {"items": []})["n"], 0)
+        self.assertEqual([C.one("reasons", dict(r, since="x", **o))[0] for o in ({}, {"pr": 35}, {"pr": 35, "same": 12}, {"n": 99})], ["holds", "fails", "holds", "pending"])
+
+    def test_the_verdict_names_every_check(self):
+        import checks_due as C
+        pend = {c: {"since": None} for c in C.LANDED}
+        got = C.rule(pend)
+        self.assertEqual((got["verdict"], got["why"][:26]), ("invalid", "pending: 0 of 6 settled. s"))
+        # GPT's review of 2026-12-23: one check that held closed the item, and the other five were never looked at again
+        ok = {"stream": {"n": 200, "need": 200, "cut": 1}, "reasons": {"n": 100, "need": 100, "pr": 40, "same": 5, "told": [60, 30, 4]}, "dry_run": {"n": 11, "need": 11, "verdict": 9},
+              "repair": {"n": 20, "need": 20, "valid": 9}, "lookup": {"n": 10, "need": 10, "mended": 6, "unknown": 0}, "history": {"own": {"verdict": "holds", "why": "gain"}, "n": 800, "need": 800}}
+        ok = {c: dict(v, since="x") for c, v in ok.items()}
+        self.assertEqual(C.rule(ok)["verdict"], "holds")
+        for c in C.LANDED:   # each of them alone keeps the item open, whatever the others say
+            got = C.rule(dict(ok, **{c: {"since": None}}))
+            self.assertEqual((got["verdict"], got["why"].startswith("pending: 5 of 6 settled. ")), ("invalid", True), c)
+        bad = dict(ok, repair=dict(ok["repair"], valid=7))
+        self.assertEqual(C.rule(bad)["verdict"], "fails")
+        self.assertTrue(C.rule(bad)["why"].startswith("repair fails (20/20: valid 7); stream holds (200/200: cut 1)"), C.rule(bad)["why"])
+        # review 2026-12-23: with its whole cohort assigned and too few of it scored, the comparison stays invalid for ever; read as a wait it kept five settled checks open
+        void = dict(ok, history={"since": "x", "own": {"verdict": "invalid", "why": "only 500 scored"}, "n": 800, "need": 800})
+        got = C.rule(void)
+        self.assertEqual((got["verdict"], got["why"][:43]), ("invalid", "history undecidable (only 500 scored); stre"))   # no "pending: ": the drain closes it, with the reason
+        self.assertEqual(C.rule(dict(void, repair=bad["repair"]))["verdict"], "fails")
+        got = C.rule(dict(bad, history={"since": "x", "own": {"verdict": "invalid", "why": "12 of 800 " + "x" * 900}, "n": 12, "need": 800}))
+        self.assertTrue(got["why"].startswith("pending: 5 of 6 settled. repair fails (20/20: valid 7)"), got["why"])   # what is settled is named at once, first what failed
+        self.assertLess(len(got["why"]), 420); self.assertIn("history pending (12 of 800", got["why"])
+        import run_one
+        self.assertIn(got["verdict"], run_one.VERDICTS)
+
+    def test_the_history_check_counts_who_was_assigned(self):
+        import types, unittest.mock
+        import checks_due as C
+        run = lambda h, c: {"tasks": {"a": {"history": {"gains": [0] * h}, "control": {"gains": [0] * c}}, "b": {"history": {"gains": [0] * 5}}}}
+        for r, n in ((run(795, 800), 800), (run(795, 799), 799), ({"error": "not readable"}, 0)):   # a run that failed is tried again
+            with unittest.mock.patch.dict(sys.modules, {"proposer_history": types.SimpleNamespace(run=lambda: r, rule=lambda x: {"verdict": "invalid", "why": "w"}, NEED=800)}):
+                got = C.history(self.T0, None)
+            self.assertEqual(got, {"own": {"verdict": "invalid", "why": "w"}, "n": n, "need": 800})
+            self.assertEqual(C.one("history", dict(got, since="x"))[0], "undecidable" if n == 800 else "pending")
+
+    def test_it_finds_when_a_change_landed_and_what_was_repaired(self):
+        import subprocess, unittest.mock
+        import checks_due as C
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, GIT_COMMITTER_DATE="2026-12-24T08:00:00+10:00", GIT_AUTHOR_DATE="2026-12-20T08:00:00+10:00")
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, env=env)
+            git("init", "-q")
+            for f, text in (("worker/digest.py", "x = 1\n"), ("worker/digest.py", "def retry_yield(q, since):\n    pass\n"), ("proposals/prop-1-0/result.json", '{"name": "prop-1-0", "fixes": 2}'),
+                            ("proposals/prop-1-0/fixes.json", "[]"), ("proposals/prop-1-1/result.json", '{"name": "prop-1-1"}')):
+                os.makedirs(os.path.join(d, os.path.dirname(f)), exist_ok=True)
+                with open(os.path.join(d, f), "w") as fh:
+                    fh.write(text)
+                git("add", "-A"); git("commit", "-qm", "x")
+            git("update-ref", "refs/remotes/origin/proposals", "HEAD")
+            env["GIT_COMMITTER_DATE"] = "2026-12-28T08:00:00+10:00"   # a later commit that touches the same text is not the landing
+            with open(os.path.join(d, "worker/digest.py"), "a") as fh:
+                fh.write("def retry_yield(q, since):\n    return 1\n")
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(C, "ROOT", d), unittest.mock.patch.dict(os.environ, {"TZ": "Australia/Brisbane"}):
+                self.assertEqual((C.landed("reasons"), C.landed("stream")), ("2026-12-23T22:00:00Z", None))   # the commit's own time, in UTC
+                self.assertEqual(C.proposals(), [{"name": "prop-1-0", "fixes": 2}])
 
 
 class TestWorkflowCodeRefs(unittest.TestCase):
@@ -1969,6 +2193,28 @@ class TestFulltextReach(unittest.TestCase):
         self.assertEqual(FR.rule(dead)["verdict"], "invalid")
 
 
+class TestTierRecheckRule(unittest.TestCase):
+    def test_contract(self):
+        import run_one as R
+        m, _ = R.load("tier_recheck_rule")
+        self.assertTrue(isinstance(m.PLAN, str) and len(m.PLAN) > 40)
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertIn(m.rule(r)["verdict"], ("holds", "fails", "invalid"))
+
+    def test_rule_invalid_lt40(self):
+        import tier_recheck_rule as T
+        got = T.rule({"labelled": 39, "rows": [{}]*39})
+        self.assertEqual(got["verdict"], "invalid")
+        self.assertTrue(got["why"].startswith("pending: "))   # it waits for labels, it has not failed
+
+    def test_rule_invalid_bad_row(self):
+        import tier_recheck_rule as T
+        rows = [{"id": "1", "should_land": True, "today_once": True, "two_of_three": True, "facts_once": True}] * 40
+        rows[0]["should_land"] = "x"
+        self.assertEqual(T.rule({"labelled": 40, "rows": rows})["verdict"], "invalid")
+
+
 class TestJailAttackCalibration(unittest.TestCase):
     def test_stub_plan_run_rule(self):
         import run_one as R
@@ -1989,6 +2235,87 @@ class TestPerfXcheck(unittest.TestCase):
         self.assertIsNone(X.parse_perf_stderr("<not counted>,,instructions:u,0,0.00,,"))
         self.assertIsInstance(X.run(), dict)
         self.assertIn(X.rule(X.run())["verdict"], ("holds", "fails", "invalid"))
+
+    def test_run_without_perf(self):
+        import unittest.mock
+        import perf_xcheck as X
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"PATH": d}):
+            r = X.run()
+        self.assertIsNone(r["perf_ir"])
+        self.assertIsInstance(r["perf_why"], str)
+        self.assertTrue(r["perf_why"].strip())
+        self.assertLessEqual({"perf_ir", "perf_why", "cachegrind_ir", "cachegrind_why"}, set(r))
+        self.assertIn("qemu_ir", r)
+        self.assertIsInstance(r["qemu_why"], str)
+
+    def test_qemu_parse_and_missing(self):
+        import unittest.mock
+        import perf_xcheck as X
+        self.assertEqual(X.parse_qemu_output("total insns: 4242\n"), 4242)
+        self.assertIsNone(X.parse_qemu_output("no count here\n"))
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"PATH": d}):
+            n, why = X.qemu_count(X.FIXED)
+        self.assertIsNone(n)
+        self.assertTrue(why.strip())
+
+    def test_rule_verdicts(self):
+        import perf_xcheck as X
+        self.assertEqual(X.META["experiment"], "perf_xcheck")
+        base = {"perf_ir": 1000, "perf_why": "", "qemu_ir": 1000, "qemu_why": "", "cachegrind_ir": 1030, "cachegrind_why": None}
+        cases = [
+            (base, "holds"),
+            (dict(base, cachegrind_ir=1100), "fails"),
+            (dict(base, cachegrind_ir=1200), "fails"),
+            (dict(base, perf_ir=None, perf_why="no PMU", qemu_ir=None, qemu_why="no plugin"), "invalid"),
+            (dict(base, cachegrind_ir=None, cachegrind_why="no count"), "invalid"),
+        ]
+        for res, verdict in cases:
+            got = X.rule(res)
+            self.assertEqual(got["verdict"], verdict, res)
+            self.assertTrue(got["why"].strip(), res)
+
+
+class TestPerfXcheckChoice(unittest.TestCase):
+    def test_rule_chooses_among_independent_counts(self):
+        import perf_xcheck as X
+        base = {"perf_ir": 1000, "perf_why": "", "qemu_ir": 1000, "qemu_why": "", "cachegrind_ir": 1030, "cachegrind_why": None}
+        only_perf = X.rule(dict(base, qemu_ir=1500))
+        self.assertEqual(only_perf["verdict"], "holds")
+        self.assertIn("chosen: perf", only_perf["why"])
+        only_qemu = X.rule(dict(base, perf_ir=1500))
+        self.assertEqual(only_qemu["verdict"], "holds")
+        self.assertIn("chosen: qemu", only_qemu["why"])
+        both = X.rule(base)
+        self.assertEqual(both["verdict"], "holds")
+        self.assertIn("chosen: perf", both["why"])
+        neither = X.rule(dict(base, perf_ir=1500, qemu_ir=2000))
+        self.assertEqual(neither["verdict"], "fails")
+        self.assertIn("perf 1500", neither["why"])
+        self.assertIn("qemu 2000", neither["why"])
+        none = X.rule(dict(base, perf_ir=None, qemu_ir=None))
+        self.assertEqual(none["verdict"], "invalid")
+
+
+class TestJailAttackCurrent(unittest.TestCase):
+    def test_stub_plan_run_rule(self):
+        import run_one as R
+        m, _ = R.load("jail_attack_current")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertEqual(r["status"], "not_run")
+        self.assertNotIn("experiment", r)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+
+
+class TestWorkflowVerdict(unittest.TestCase):
+    def test_file_has_plan_run_rule(self):
+        import run_one as R
+        m, _ = R.load("workflow_verdict")
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN.strip())
+        self.assertIsInstance(m.run(), dict)
+        self.assertTrue(callable(m.rule))
+        self.assertEqual(m.verdict({"idle_days": 20, "refs": [], "named_by_open_item": False, "shape_twin": False}), "archive")
 
 
 

@@ -447,6 +447,9 @@ class CompatCallSchema(unittest.TestCase):
         # The body has the same keys it had before K102.
         self.assertEqual(sorted(sent[0]), ["max_tokens", "messages", "model"])
 
+    def test_effort_is_sent_only_when_given(self):
+        self.assertEqual(self._run(effort="low")[0]["reasoning_effort"], "low")
+
     def test_schema_adds_response_format_and_invalid_schema_raises_before_sending(self):
         schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
         sent = self._run(schema=("answer_schema", schema))
@@ -495,13 +498,19 @@ class CompatCallStream(unittest.TestCase):
                     self.send_response(200); self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+                if kind == "odd reasoning":   # not text: only the count may ignore it, the answer still stands
+                    self.wfile.write(b'data: {"choices": [{"delta": {"reasoning": 5, "content": "ok"}, "finish_reason": "stop"}]}\n\ndata: [DONE]\n\n'); return
+                if kind == "queued":   # accepted, never started: keep-alive comments only
+                    for _ in range(6):
+                        time.sleep(cut / 4); self.wfile.write(b": keep-alive\n\n"); self.wfile.flush()
+                    return
 
                 def ev(**c):
                     self.wfile.write(b"data: " + json.dumps({"id": "x", "choices": [dict({"index": 0}, **c)]}).encode() + b"\n\n"); self.wfile.flush()
                 ev(delta={"role": "assistant"})
                 for _ in range(6):   # 1.5 x CUT in all, never silent for CUT
                     time.sleep(cut / 4)
-                    ev(delta={"reasoning_content": "hm"})
+                    ev(delta={"reasoning" if kind == "slow, other name" else "reasoning_content": "hm"})
                 self.wfile.write(b": keep-alive\n\n")
                 if kind == "stream error":
                     self.wfile.write(b'data: {"error": {"message": "worker lost"}}\n\n'); return
@@ -551,6 +560,16 @@ class CompatCallStream(unittest.TestCase):
         r = self.ask("slow", timeout=self.CUT / 2)   # each silence is shorter than this; the answer is not
         self.assertEqual((r["ok"], r["status"]), (False, 0))
         self.assertIn("TimeoutError", r["error"])
+
+    def test_a_cut_stream_says_whether_text_was_coming(self):
+        for kind in ("slow", "slow, other name"):
+            r = self.ask(kind, timeout=self.CUT)
+            self.assertEqual((r["ok"], r["status"], r["text"]), (False, 0, None))   # still a failed call
+            self.assertRegex(r["error"], r"still open after 0\.6 s: 0 characters of answer and [2468] of reasoning came, the first after 0 s$")
+        r = self.ask("queued", timeout=self.CUT)
+        self.assertEqual((r["ok"], r["status"]), (False, 0))
+        self.assertRegex(r["error"], r"still open after 0\.6 s: no text came in [1-5] lines$")
+        self.assertEqual([self.ask("odd reasoning")[k] for k in ("ok", "text", "error")], [True, "ok", None])
 
 
 class ClaimControlProbe(unittest.TestCase):
@@ -909,6 +928,29 @@ class CodeReviewerChain(unittest.TestCase):
         self.assertNotEqual(c[0][1].split("/")[0], c[1][1].split("/")[0])
         for f in (("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b")):
             self.assertIn(f, c[2:])
+
+
+class DesignVariance(unittest.TestCase):
+    """K460: design_variance.py imports without running its script body; row() builds one result's dict."""
+    def test_import_and_row(self):
+        import importlib
+        with mock.patch.object(sys, "argv", ["design_variance.py", "/nonexistent/runs"]):
+            dv = importlib.import_module("router.analysis.design_variance")
+        # tokens as a dict: the code reads tokens.get(...), so a bare int would fail in the existing token expression
+        r = dv.row({"task": "t", "arm": "a", "passed": True, "calls": 3, "tokens": {"total": 100}}, "b")
+        self.assertIsInstance(r, dict)
+        self.assertEqual(r["calls"], 3.0)
+
+    def test_zero_calls_is_kept(self):
+        import importlib
+        with mock.patch.object(sys, "argv", ["design_variance.py", "/nonexistent/runs"]):
+            dv = importlib.import_module("router.analysis.design_variance")
+        d = {"task": "t", "arm": "a", "passed": True, "calls": 0, "tokens": {"total": 100}}
+        self.assertEqual(dv.row(d, "b")["calls"], 0.0)
+        d_none = dict(d, calls=0, llm_calls=None)
+        self.assertEqual(dv.row(d_none, "b")["calls"], 0.0)
+        d_nokey = {"task": "t", "arm": "a", "passed": True, "tokens": {"total": 100}}
+        self.assertIsNone(dv.row(d_nokey, "b")["calls"])
 
 
 if __name__ == "__main__":

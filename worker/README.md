@@ -31,22 +31,39 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   CLAUDE, VERIFY, BRIEF, SKILL, handoffs, .claude/), and cards with claims from forums, Q&A or Wikipedia (text anyone
   can write; cards also carry an untrusted-data banner); a new line may not add a link, HTML or mention; card text is
   cleaned to one line with no links, HTML, mentions or issue references; a card is never overwritten.
-- **Failures:** an item that fails twice waits on the owner instead of being retried hourly; a failed push to main falls
-  back to a PR.
+- **Failures:** a code item gets two runs, one retry by the tier with two more, then its parent is split again
+  (`transitions.py`, `tier.py`); a failed push to main falls back to a PR. Every later attempt, and the next split, is shown
+  why the earlier ones were refused: the failing tests by name, the script check's problems, the reviewer's words
+  (`code_job.refusal`, `code_job.earlier`, `split.outcome_line`; 2026-12-22, when 164 of 210 retries had been told only "no
+  accepted edit" or "model verdict: reject"). Whether retries learn from it is in the daily digest (`digest.retry_yield`).
 - **Budget:** a run checks headroom before it claims, then `ledger.py` reserves its calls by commit, against caps of
   half each free pool's daily allowance. Calls are counted exactly; Cloudflare neurons are projected (1,000 per call)
   and checked against recorded use, so one run can overshoot by the difference. Paid pools are reserved too
   (`openrouter_paid:3:8` per research or code run).
+- **Looked up, not guessed** (`change_facts.py`, no model): before a review, a script finds names that no scope or module
+  defines, calls a signature cannot take, modules nobody has, experiments and test files that cannot be loaded where they run,
+  and paths one step out of the repository; the coder gets them for its one repair. A finding that is left refuses nothing:
+  reading cannot be certain, so the review and the tests decide, and the finding stays in the run's record. What the text does
+  not settle is not reported. Lines for the reviewer (where a used name is defined, what a named module offers) are kept in
+  `draft.json` and shown to it only if `router/review/q100-facts` says so (`code_job.SHOW_FACTS`). When the same tests fail with
+  the same errors without the change, the draft stays refused and the record says that it is not settled whose fault it was
+  (`code_job.main_fails`).
 - **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
   the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
   (write, no keys).
+- **What moves an item that no worker holds:** a code PR in review, a refused or failed code item, and research that found
+  or read nothing: the tier (`tier.py`). A PR only a person may merge: `pr_sync.py`, once it is merged or closed. An
+  experiment run without a verdict: `drain.py`, which runs it again if its code changed, each week while its rule says
+  `pending: ` (its data are still being collected; its goal can be cut further meanwhile), and otherwise closes it with the
+  reason for the goal's next split. `backlog.taken` asks each part itself and `backlog.py` lists what none of them takes;
+  `test_backlog.py` (`EveryWaitingStateHasAnExit`) fails if a new outcome has no way out.
 - **Pause:** a file `worker/PAUSE` on main stops every run before it claims.
 
 **Measured** (`digest.py`, P9's first measures): claims, double claims (target 0), releases, expired leases, results
 by kind, budget used per pool. Spot-check acceptance is recorded per item by Claude or the owner.
 
 **Files.** `queue_ops.py` (claims), `ledger.py` (budget), `doc_job.py`, `research_job.py`, `code_job.py`,
-`transitions.py`, `tier.py`, `generate.py`, `split.py`, `diagnose.py`, `note.py`, `digest.py`,
+`change_facts.py`, `transitions.py`, `tier.py`, `generate.py`, `split.py`, `diagnose.py`, `note.py`, `digest.py`,
 `shift_brief.py`, `closeout.py`, `test_context_econ.py`, `test_worker.py`;
 workflows `worker.yml` (hourly) and `digest.yml` (daily, 06:23 Brisbane). Records: the queue's items (`runs`), and
 the `worker-runs` branch (`ledger/`, `digest/`).

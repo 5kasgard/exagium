@@ -199,17 +199,24 @@ def _stream_h(req):
     9 took longer than 340 s (worker-runs ledger/calls.jsonl, 2026-12-22); an outside measurement of the same endpoint
     found a 300 s limit on silence and a stream that ran 1,513 s (NVIDIA developer forum, thread 378789, 2026-07-31).
     A stream that stops before its finish_reason is a failed call, never a short answer. The model's schema has no
-    stream_options (docs.api.nvidia.com, nemotron-3-ultra-550b-a55b), so a streamed reply may carry no usage."""
-    text, finish, usage, end = [], None, None, time.time() + TIMEOUT
+    stream_options (docs.api.nvidia.com, nemotron-3-ultra-550b-a55b), so a streamed reply may carry no usage.
+    A call cut at TIMEOUT says what had come by then. From 2026-12-23 12:23Z all 14 proposer calls that got a stream were cut
+    at 600 s with lines still arriving, after 165 answers at a median of 103 s, and the record could not tell a slow answer (a
+    longer limit saves it) from a queue's keep-alive comments (only waiting, or another model, does)."""
+    text, finish, usage, t0 = [], None, None, time.time()
+    think, first, lines = 0, None, 0   # what has come so far, for the record of a call that is cut
     try:
         with urllib.request.urlopen(_ua(req), timeout=TIMEOUT) as r:
             limits = {k.lower(): v for k, v in r.headers.items() if "ratelimit" in k.lower() or "retry" in k.lower()}
             if "text/event-stream" not in (r.headers.get("Content-Type") or ""):   # the server answered in one piece
                 return r.status, json.loads(r.read().decode()), limits
             for raw in r:
-                if time.time() > end:   # the socket timeout only bounds each silence
-                    raise TimeoutError(f"stream still open after {TIMEOUT} s")
+                if time.time() > t0 + TIMEOUT:   # the socket timeout only bounds each silence
+                    came = (f"{sum(map(len, text))} characters of answer and {think} of reasoning came, the first after {first:.0f} s"
+                            if first is not None else f"no text came in {lines} lines")
+                    raise TimeoutError(f"stream still open after {TIMEOUT} s: {came}")
                 line = raw.decode("utf-8", "replace").strip()
+                lines += bool(line)
                 if not line.startswith("data:"):   # blank separators, comments, event names
                     continue
                 data = line[5:].strip()
@@ -220,7 +227,12 @@ def _stream_h(req):
                     return 0, {"_error": _scrub("error in the stream: " + json.dumps(j["error"]))[:600]}, limits
                 usage = j.get("usage") or usage
                 for c in j.get("choices") or []:
-                    text.append((c.get("delta") or {}).get("content") or "")
+                    d = c.get("delta") or {}
+                    text.append(d.get("content") or "")
+                    r1 = d.get("reasoning_content") or d.get("reasoning")   # NIM uses either name, by model
+                    think += len(r1) if isinstance(r1, str) else 0   # a count for the record must never fail a good answer
+                    if first is None and (text[-1] or think):
+                        first = time.time() - t0
                     finish = c.get("finish_reason") or finish
         if finish is None:
             return 0, {"_error": f"the stream ended without a finish_reason after {sum(map(len, text))} characters"}, limits
@@ -240,8 +252,9 @@ def compat_models(name):
     return st, sorted(m.get("id", "") for m in j.get("data", []) if isinstance(m, dict)), h
 
 
-def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False):
-    """stream=True asks for the reply as it is written (see _stream_h); the record returned is the same."""
+def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False, effort=None):
+    """stream=True asks for the reply as it is written (see _stream_h); the record returned is the same. effort: the
+    reasoning_effort of a model that takes one."""
     paid_guard(name, len(prompt), max_tokens)
     worker_guard(name, model, len(prompt), max_tokens)
     t0 = time.time()
@@ -251,6 +264,8 @@ def compat_call(name, model, prompt, max_tokens=64, schema=None, stream=False):
         body["response_format"] = schema_response_format(*schema)
     if stream:
         body["stream"] = True
+    if effort is not None:
+        body["reasoning_effort"] = effort
     base, key = compat_base(name), os.environ[OPENAI_COMPAT[name][1]]
     req = urllib.request.Request(base + "/chat/completions", method="POST",
                                  data=json.dumps(body).encode(),

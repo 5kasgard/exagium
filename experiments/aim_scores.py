@@ -47,15 +47,18 @@ def _num(x):
 
 def rule(result):
     """'holds' when every kind has evaluable, record and card_cost as numbers/booleans and headroom/clean
-    are null or numbers in [0, 1]; 'invalid' when any kind lacks evaluable, record or card_cost; 'fails' otherwise."""
+    are null or numbers in [0, 1]; 'invalid' when any kind lacks evaluable, record or card_cost; 'fails' otherwise.
+    The conditions are unchanged since 2026-12-17; until 2026-12-22 it returned the bare word, which run_one.py refuses
+    (run 49987520183), so the reason below was never on record."""
     if not isinstance(result, dict) or not result:
-        return "invalid"
-    for v in result.values():
-        if not all(_num(v.get(f)) for f in ("evaluable", "record", "card_cost")):
-            return "invalid"
-    for v in result.values():
+        return {"verdict": "invalid", "why": "no kinds scored"}
+    for f in ("evaluable", "record", "card_cost"):
+        lack = [n for n, v in result.items() if not _num(v.get(f))]
+        if lack:
+            return {"verdict": "invalid", "why": f"{len(lack)} of {len(result)} kinds have no {f} (first: {lack[0]})"}
+    for n, v in result.items():
         for f in ("headroom", "clean"):
             x = v.get(f)
             if x is not None and not (_num(x) and 0 <= x <= 1):
-                return "fails"
-    return "holds"
+                return {"verdict": "fails", "why": f"{n}: {f} is {x!r}, not null or a number in [0, 1]"}
+    return {"verdict": "holds", "why": f"all {len(result)} kinds have evaluable, record and card_cost"}

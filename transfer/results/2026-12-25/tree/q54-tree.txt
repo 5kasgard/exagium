@@ -1,0 +1,13 @@
+adult     tree        acc 0.8625 against mlp16 0.8577: +0.48 points (SE 0.26), matched; Ir/item 85 against mlp16 1975: LEADS
+adult     tree.own    acc 0.8625 against mlp16 0.8577: +0.48 points (SE 0.26), matched; Ir/item 21 against mlp16 131: LEADS
+adult     tree128     acc 0.8602 against mlp16 0.8577: +0.25 points (SE 0.25), matched; Ir/item 102 against mlp16 1975: LEADS
+adult     tree128.own acc 0.8602 against mlp16 0.8577: +0.25 points (SE 0.25), matched; Ir/item 26 against mlp16 131: LEADS
+optdigits tree        acc 0.8849 against mlp16 0.9725: -8.75 points (SE 1.01), not matched; Ir/item 104 against linear 4729: no lead
+optdigits tree.own    acc 0.8849 against mlp16 0.9725: -8.75 points (SE 1.01), not matched; Ir/item 30 against linear 584: no lead
+optdigits tree128     acc 0.8839 against mlp16 0.9725: -8.86 points (SE 1.06), not matched; Ir/item 102 against linear 4729: no lead
+optdigits tree128.own acc 0.8839 against mlp16 0.9725: -8.86 points (SE 1.06), not matched; Ir/item 30 against linear 584: no lead
+text      tree        acc 0.4035 against linear 0.3335: +7.01 points (SE 0.60), matched; Ir/item 179 against linear 6975: LEADS
+text      tree.own    acc 0.4035 against linear 0.3335: +7.01 points (SE 0.60), matched; Ir/item 41 against linear 391: LEADS
+text      tree128     acc 0.3568 against linear 0.3335: +2.33 points (SE 0.56), matched; Ir/item 129 against linear 6975: LEADS
+text      tree128.own acc 0.3568 against linear 0.3335: +2.33 points (SE 0.56), matched; Ir/item 31 against linear 391: LEADS
+VERDICT for Q54, decision tree (tree): supported
