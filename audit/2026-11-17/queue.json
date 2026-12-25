@@ -81587,7 +81587,7 @@
    "id": "K496",
    "title": "Q103 step 1: experiment file skeleton with the full PLAN and an invalid rule stub",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81618,7 +81618,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T04:07:48Z",
+     "worker": "generator-run51721278341",
+     "result": "decision model p=0.908; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K497",
