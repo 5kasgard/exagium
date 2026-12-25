@@ -82225,7 +82225,7 @@
    "id": "R209",
    "title": "What are the established techniques and accuracy limits for measuring a child process's wall time, CPU time, and peak RSS from a parent process without instrume",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "Q105",
    "generated_at": "2026-12-25T05:19:28Z",
@@ -82342,6 +82342,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T08:40:53Z",
+     "worker": "tier-claude-haiku-5-5-run51756818297",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: On Linux, does ru_maxrss from wait4 or getrusage(RUSAGE_CHILDREN) reliably report a child process's peak resident set size, and what are its known limitations such as page granularity, shared pages, or ",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
