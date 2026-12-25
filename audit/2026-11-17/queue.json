@@ -78264,7 +78264,7 @@
    "id": "K471",
    "title": "Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78392,6 +78392,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The reason() function decides 'deferred' by string prefix matching on parked_reason, which is the text matching the item forbids, and the script guesses among three queue file paths without confirming from backlog.py how parked state is stored."
+     ],
+     "at": "2026-12-25T03:02:49Z",
+     "worker": "tier-claude-haiku-5-5-run51713711716",
+     "result": "tier (claude-haiku-5-5): PR #793 not merged: model verdict: reject; model: The reason() function decides 'deferred' by string prefix matching on parked_reason, which is the text matching the item forbids, and the script guesses among three queue file paths without confirming from backlog.py how parked state is stored.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
