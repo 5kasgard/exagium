@@ -83353,6 +83353,181 @@
      "to": "escalated"
     }
    ]
+  },
+  {
+   "id": "K504",
+   "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-25T13:44:30Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/source_ledger.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add def claude_tokens_per_finding(rows, landed): rows are plain dicts, and the input keys (engine or pool name, prompt and completion token counts, landed flag) must be the exact names that worker/source_ledger.py writes for Claude calls, and that router/engines.py's claude_cost and anthropic_call record (copy the key names from them, do not guess). Return {'tokens': total tokens on Claude rows, 'landed': count of landed findings, 'per_finding': tokens/landed, or None when landed is 0}. Add a test in worker/test_worker.py that builds two rows with those exact keys copied from source_ledger.py and asserts per_finding equals the hand-computed value, and that landed=0 gives None.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K505",
+   "title": "Add a pure weekly no-human share trend helper to digest.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-25T13:44:30Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add def no_human_trend(weeks): weeks is a list, oldest first, of per-week lists of actor labels (the same labels no_human_count takes). For each week call no_human_count on that list and return a list of {'week': index, 'no_human': n, 'total': t, 'share': n/t or None when t is 0}. Add a test in worker/test_worker.py with three weeks of known labels (one empty) asserting the exact list, so the share trend is shown to rise or fall correctly.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K506",
+   "title": "Pure README proposer-row replacer in worker/doc_job.py, with a failing-then-passing test",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-25T13:44:30Z",
+   "code": {
+    "files": [
+     "worker/doc_job.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/proposer_board.py",
+     "worker/indicators.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/doc_job.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/doc_job.py add a pure function replace_proposer_row(readme_text, row) that finds the single README.md line (the one starting with '| [`runner/proposals/`]') and returns the text with that line replaced by row, or the text unchanged if there is no such line. Use the row format that worker/proposer_board.py already renders (read its return keys there; do not guess them). Add a test in worker/test_worker.py with a small README fixture that has a stale row (for example '104 proposals, 66 valid'). The test asserts that the replacer swaps in the row built from a board whose counts are 245 proposals, 156 valid, 44 beat label-linear, and that a README without the row is returned unchanged. The test must fail before this change because the function does not exist yet.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K507",
+   "title": "Doc job regenerates the README proposer row from the leaderboard on each run",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G21",
+   "generated_at": "2026-12-25T13:44:30Z",
+   "code": {
+    "files": [
+     "worker/doc_job.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/proposer_board.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/doc_job.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/doc_job.py, where the doc job already writes README.md, read the proposals branch LEADERBOARD.md, build the board with the deduped counts from worker/proposer_board.py, render the row, and write the README through replace_proposer_row (added in the previous sub-item). Do nothing if the leaderboard is missing. Add a test in worker/test_worker.py that runs the doc job on a temporary README and a temporary leaderboard whose duplicate identical designs are counted once. The test asserts that the README row afterwards shows the deduped numbers and that a second run changes nothing. It must fail before this change, when the doc job does not touch the proposer row.",
+   "refs": [
+    "queue G21",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K508",
+   "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-25T13:44:30Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py add table(refs_rows, runs_by_file, now) that takes the rows produced by workflow_code_refs (one per workflow file, each with a refs list) and, per file, the list of its run timestamps. It computes last_run_days with the existing parser and returns one dict per workflow: file, triggers, last_run_days, refs count, and the verdict from the existing verdict(row) function. Do not change the verdict rule. Add a test in experiments/test_experiments.py over hand-written rows: a file with no run in 14 days and no refs gives archive; a *-deploy.yml file with no code refs but recent runs gives keep (the deploy trap); a file with recent runs gives keep. The test asserts the verdict string for each of these three rows and that the table has one entry per input row.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
