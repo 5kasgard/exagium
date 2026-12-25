@@ -1,7 +1,2 @@
-FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51627399554-1/infer.c does not compile in the jail:
-/w/infer.c: In function 'main':
-/w/infer.c:73:36: error: 'M_PI' undeclared (first use in this function)
-   73 |                 double ang = 2.0 * M_PI * b * j / 64.0;
-      |                                    ^~~~
-/w/infer.c:73:36: note: each undeclared identifier is reported only once for each function it appears in
-
+/home/runner/work/exagium/exagium/runner/candidates/prop-51627399554-1/infer.c: uses M_PI, which -std=c11 hides; compiled again with -DM_PI=3.14159265358979323846
+FAILED: prop-51627399554-1: infer exited 3
