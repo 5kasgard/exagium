@@ -82033,7 +82033,14 @@
     "queue Q101",
     "experiments/run_one.py Telemetry"
    ],
-   "next": "Why: PR #726 (merged 2026-12-25 as 2e622e1, owner's delegation) records wall and CPU of run() from inside the experiment's own process. GPT (Forge Mail #239) accepted it only as a cooperative, best-effort self-report: experiment code can disturb or falsify it (reproduced: a sys.setprofile call counter turns holds into fails, main 15 calls vs #726 52). So no routing, scoring or selection (Q101 included) may use it alone. Build: experiments/run_outside.py starts `python3 -I experiments/run_one.py NAME OUT` as a child and records from the parent: wall time of the whole child process tree (load, run(), rule(), verdict write), user and system CPU of the waited tree (os.wait4 / RUSAGE_CHILDREN of the parent), peak RSS, exit code or signal, and the cost of a kill or timeout; null with a reason, never 0, for any reading it cannot take; GPU, RAM and power later where the host exposes them. experiment.yml then saves its record beside verdict.json (workflow change: owner review). Calibrate first: a no-op experiment and known CPU burns (0.3 s in the process, 0.3 s in a waited child), 20 runs each, recording the wrapper's own overhead and spread. Compare on the same runs, rule fixed now: per run, agreement = the self-report's run()-only CPU is <= the outside tree CPU plus the calibrated overhead, and its wall_s <= the outside wall; report the share of runs that agree, the observer effect (outside wall of the same experiment with telemetry on vs a runner without it), missingness of each record by reason, and the added cost per run. Adopt the outside record as the routing input for Q101 if it has no unexplained missingness on the calibration set and its overhead is below 1% of p50 run time (3.0 min, Q101 baseline); keep the self-report as a cross-check, flagged wherever the two disagree. No paid or GPU runs."
+   "next": "Why: PR #726 (merged 2026-12-25 as 2e622e1, owner's delegation) records wall and CPU of run() from inside the experiment's own process. GPT (Forge Mail #239) accepted it only as a cooperative, best-effort self-report: experiment code can disturb or falsify it (reproduced: a sys.setprofile call counter turns holds into fails, main 15 calls vs #726 52). So no routing, scoring or selection (Q101 included) may use it alone. Build: experiments/run_outside.py starts `python3 -I experiments/run_one.py NAME OUT` as a child and records from the parent: wall time of the whole child process tree (load, run(), rule(), verdict write), user and system CPU of the waited tree (os.wait4 / RUSAGE_CHILDREN of the parent), peak RSS, exit code or signal, and the cost of a kill or timeout; null with a reason, never 0, for any reading it cannot take; GPU, RAM and power later where the host exposes them. experiment.yml then saves its record beside verdict.json (workflow change: owner review). Calibrate first: a no-op experiment and known CPU burns (0.3 s in the process, 0.3 s in a waited child), 20 runs each, recording the wrapper's own overhead and spread. Compare on the same runs, rule fixed now: per run, agreement = the self-report's run()-only CPU is <= the outside tree CPU plus the calibrated overhead, and its wall_s <= the outside wall; report the share of runs that agree, the observer effect (outside wall of the same experiment with telemetry on vs a runner without it), missingness of each record by reason, and the added cost per run. Adopt the outside record as the routing input for Q101 if it has no unexplained missingness on the calibration set and its overhead is below 1% of p50 run time (3.0 min, Q101 baseline); keep the self-report as a cross-check, flagged wherever the two disagree. No paid or GPU runs.",
+   "work_types": {
+    "code_change": 0.89,
+    "build": 0.566,
+    "experiment": 0.452
+   },
+   "work_types_key": "debd5d72e9dcf021",
+   "work_types_at": "2026-12-25T05:20:26Z"
   },
   {
    "id": "R208",
@@ -82118,7 +82125,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "literature": 0.993
+   },
+   "work_types_key": "deffcf29af89f435",
+   "work_types_at": "2026-12-25T05:20:26Z"
   },
   {
    "id": "K499",
@@ -82208,7 +82220,12 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "code_change": 0.985
+   },
+   "work_types_key": "4969d8ab113f8d16",
+   "work_types_at": "2026-12-25T05:20:26Z"
   },
   {
    "id": "K501",
@@ -82255,7 +82272,13 @@
      "from": "proposed",
      "to": "open"
     }
-   ]
+   ],
+   "work_types": {
+    "experiment": 0.952,
+    "code_change": 0.603
+   },
+   "work_types_key": "d326dab67b23c948",
+   "work_types_at": "2026-12-25T05:20:26Z"
   }
  ],
  "batches": [
