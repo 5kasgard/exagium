@@ -78658,7 +78658,7 @@
    "id": "K475",
    "title": "Pure README proposer-row renderer from the deduped board, with a test that uses duplicate designs",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78762,6 +78762,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The renderer reads board_out[\"unique\"] and board_out[\"beat_label_linear\"], but the diff never shows board()'s return keys, and the NEXT STEP specifically warned that the previous attempt used the wrong keys, so the code may still fail or mis-count. The test run is also not shown."
+     ],
+     "at": "2026-12-25T01:19:30Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier (claude-haiku-5-5): PR #787 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The renderer reads board_out[\"unique\"] and board_out[\"beat_label_linear\"], but the diff never shows board()'s return keys, and the NEXT STEP specifically warned that the previous attempt used the wrong keys, so the code may still fail or mis-count. The test run is also not shown.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
