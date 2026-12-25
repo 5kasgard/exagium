@@ -83280,7 +83280,7 @@
    "id": "K503",
    "title": "Q103 step 2: git-verified loading of the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T08:38:10Z",
@@ -83375,6 +83375,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T17:39:55Z",
+     "worker": "claude-shift-2026-12-26",
+     "result": "redo: escalated by the coder fault, fixed by #813 (995d608f7): every worker run on it got NIM Nemotron 404 and paid OpenRouter 403, so no coder answered; retry on the new chain",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
