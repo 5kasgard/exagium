@@ -64,11 +64,21 @@ class MeterTimeout(unittest.TestCase):
         with mock.patch.object(meter, "TIMEOUT_S", 0.2), self.assertRaises(subprocess.TimeoutExpired):
             self.sleep(30)
 
-    def test_a_time_is_not_rounded_to_the_steps_of_a_polling_wait(self):
-        """subprocess.run(timeout=...) looks after 0.5, 1.5, 3.5, 7.5, 15.5 and 31.5 ms: it sees runs of 17 and of 27 ms end together.
-        The difference leaves out what starting a process costs."""
-        short, long = (min(self.sleep(s) for _ in range(5)) / 1e6 for s in (0.017, 0.027))
-        self.assertTrue(7 < long - short < 13, (short, long))
+    def test_the_wait_does_not_poll(self):
+        """With a timeout, Popen.wait and subprocess.run look, sleep 1, 2, 4, ... ms and look again: every time lands on one of those steps
+        (2026-11-20 to 2026-12-25). Not measured here: a shared test machine is too noisy."""
+        waits = []
+
+        class Run:
+            def __init__(self, *a, **k):
+                pass
+
+            def wait(self, timeout=None):
+                waits.append(timeout)
+                return 0
+        with mock.patch.object(meter.subprocess, "Popen", Run), mock.patch.object(meter.subprocess, "run", side_effect=AssertionError):
+            self.assertGreater(meter.wall_ns("prog", "w", "x", 0, 0), 0)
+        self.assertEqual(waits, [None])
 
     def test_a_run_that_fails_is_an_error(self):
         with self.assertRaises(RuntimeError):
