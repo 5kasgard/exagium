@@ -1,0 +1,9 @@
+FAILED: prop-51716829509-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 108, in <module>
+    main()
+  File "/w/train.py", line 97, in main
+    a = ((np.arange(256) - mu) / sd)[:, None]        # (256, d) z-scored byte values
+          ~~~~~~~~~~~~~~~^~~~
+ValueError: operands could not be broadcast together with shapes (256,) (64,) 
+
