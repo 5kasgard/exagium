@@ -2333,10 +2333,10 @@ class TestSkippedBySource(unittest.TestCase):
         writes = re.findall(r'insert into skipped values \(\?,\?\)", \([^()]*?, "[^"]+"\)', src)
         self.assertEqual(len(writes) + 1, src.count("into skipped"),   # + 1: read_peritem's reason, written as `bad`
                          "a write into skipped this test cannot read: keep reasons as one-line string literals")
-        classed = m.RECOVERABLE | m.INTEGRITY | m.NOT_A_RESULT | m.MISSING
+        classed = m.RECOVERABLE | m.INTEGRITY | m.UNREAD_FORMAT | m.MISSING
         self.assertEqual(written - classed, set(), "a reason store/build.py writes is not classed")
         self.assertEqual(classed - written, set(), "a classed reason store/build.py no longer writes")
-        self.assertEqual(sum(map(len, (m.RECOVERABLE, m.INTEGRITY, m.NOT_A_RESULT, m.MISSING))), len(classed))
+        self.assertEqual(sum(map(len, (m.RECOVERABLE, m.INTEGRITY, m.UNREAD_FORMAT, m.MISSING))), len(classed))
 
     def test_report_classes_and_outcomes_known_answer(self):
         import sqlite3
@@ -2351,37 +2351,51 @@ class TestSkippedBySource(unittest.TestCase):
                 ("proposals:p3/result.json", "proposal not scored"),
                 ("proposals:p4/result.json", "unreadable result.json"),
                 ("proposals:p5/peritem.json", "per-item scores for another task or split"),
-                ("runner/results/a/bad.json", "no per-candidate results")])
+                ("runner/results/a/bad.json", "no per-candidate results"),       # unread shape: debt
+                ("runner/results/a/ci/jail-adult.json", "no per-candidate results"),   # a jail config: no result
+                ("proposals:p10/result.json", "no per-item scores")])   # nothing left to rerun it from
+            files = {f"proposals:{p}/{f}" for p in ("p1", "p2", "p3") for f in ("result.json", "reply.md", "task")}
             db.executemany("insert into outcome values (?,?,?,?)", [
                 ("part:p1", "valid", None, 0.9), ("part:p6", "not valid", "ran, but not above the floor", 0.4),
                 ("part:p7", "not valid", "no reason recorded", None), ("part:p9", "not valid", "infer exited 3", None),
                 ("part:p8", "no reply", "no model reply", None), ("part:p4", "unreadable", "x", None)])
-            r = m.report(m.load_builder(), db)
+            r = m.report(m.load_builder(), db, files)
             db.execute("insert into skipped values ('x', 'a reason nobody classed')")
-            odd = m.report(m.load_builder(), db)
+            odd = m.report(m.load_builder(), db, files)
             db.execute("insert into skipped values ('router-runs', 'router-runs ref not found')")
-            missing = m.report(m.load_builder(), db)
-        self.assertEqual(r["by_kind"], {"recoverable": 3, "integrity": 2, "not_a_result": 1, "missing": 0})
+            missing = m.report(m.load_builder(), db, files)
+        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 1, "integrity": 2, "not_a_result": 1,
+                                        "no_inputs": 1, "missing": 0})
+        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 1})
         self.assertEqual(r["recoverable_by_source"], {"proposals (no per-item scores)": 2, "proposals (proposal not scored)": 1})
         self.assertEqual(r["outcomes"], {"valid": 1, "not valid": 3, "no reply": 1, "unreadable": 1})
         self.assertEqual(r["not_valid"], {"measured below the floor": 1, "unknown cause": 1, "failed with a recorded cause": 1})
-        self.assertEqual(r["total_skipped"], 6)
-        cov = {k: {"files": 2, "unread": 1} for k in m.REFS}
+        self.assertEqual(r["total_skipped"], 8)
+        cov = {k: {"files": 2, "read": 1, "unread": 1} for k in m.REFS}
         r["coverage"] = odd["coverage"] = missing["coverage"] = cov
         v = m.rule(r)
         self.assertEqual(v["verdict"], "holds")
         for part in ("largest presumed-recoverable source proposals (no per-item scores): 2 of 3",
                      "1 measured below the floor, 1 unknown cause, 1 failed with a recorded cause",
-                     "did not read: proposals 1 of 2, router_runs 1 of 2, worker_runs 1 of 2.", "not completeness"):
+                     "1 files in a shape the builder does not read (an adapter, not a rerun), 1 without rerun inputs, "
+                     "2 damaged or mislabelled, 1 not results (8 skipped)",
+                     "did not read: proposals 1 of 2, router_runs 1 of 2, worker_runs 1 of 2;", "not completeness"):
             self.assertIn(part, v["why"])
-        self.assertNotIn("pilot", v["why"])   # a workspace, not a source of unread evidence
+        self.assertNotIn("pilot 1 of 2", v["why"])   # a workspace, reported as such, not as unread evidence
+        self.assertIn("pilot workspace: 0 of 2 files are not on main", v["why"])
         self.assertEqual(m.rule(odd)["verdict"], "fails")
         self.assertIn("a reason nobody classed", m.rule(odd)["why"])
         self.assertEqual(m.rule(missing)["verdict"], "invalid")
         for broken in (dict(r, total_skipped=7), dict(r, sources=9), dict(r, coverage={}),
                        dict(r, by_kind=dict(r["by_kind"], integrity=3)), dict(r, recoverable_by_source={"x": 2}),
-                       dict(r, not_valid={"unknown cause": 3, "x": 1}), dict(r, by_kind=dict(r["by_kind"], recoverable="3"))):
+                       dict(r, not_valid={"unknown cause": 3, "x": 1}), dict(r, by_kind=dict(r["by_kind"], recoverable="3")),
+                       dict(r, unread_format_by_source={"runner/results/a": 2})):
             self.assertEqual(m.rule(broken)["verdict"], "fails", broken)
+        # a source the builder read nothing from, or verdicts read and none stored, is a silent drop: invalid
+        for dropped in (dict(r, coverage=dict(cov, worker_runs={"files": 2, "read": 0, "unread": 2})),
+                        dict(r, verdicts_read=3, tables={"experiments": 0, "actor_measure": 1})):
+            self.assertEqual(m.rule(dropped)["verdict"], "invalid", dropped)
+        self.assertEqual(m.rule(dict(r, verdicts_read=3, tables={"experiments": 3}))["verdict"], "holds")
         self.assertEqual(m.rule(dict(r, outcomes={}))["verdict"], "invalid")
         self.assertEqual(m.rule({"error": "missing ref"})["verdict"], "invalid")
 
@@ -2407,6 +2421,8 @@ class TestSkippedBySource(unittest.TestCase):
             "proposals": {
                 "proposals/p1/result.json": '{"task":"adult","extract":"not scored","valid":false}',   # not scored
                 "proposals/p1/prompt.md": "never read",
+                "proposals/p1/reply.md": "a reply to rerun", "proposals/p1/task": "adult",
+                "proposals/p3/reply.md": "a reply to rerun", "proposals/p3/task": "adult",   # p4: nothing to rerun from
                 "proposals/p2/result.json": '{"extract":"not scored"}',      # no valid: unreadable since #697
                 "proposals/p3/result.json": ok,                              # valid, no per-item scores
                 "proposals/p4/result.json": ok.replace('"valid":true,"mean":0.8', '"valid":false,"mean":0.3'),
@@ -2426,7 +2442,9 @@ class TestSkippedBySource(unittest.TestCase):
             "worker-runs": {"ledger/calls.jsonl": "", "digest/d.md": "unread"},
             "pilot/lgn-20261115": {"audit/2026-11-17/queue.json": '{"items":[]}', "explore/notes.md": "workspace"},
         }
-        put({"store/seeds.json": '{"problems":[]}', "runner/results/a/bad.json": "not JSON"})
+        put({"store/seeds.json": '{"problems":[]}', "runner/results/a/bad.json": "not JSON",
+             "runner/results/a/scores.json": '{"accuracy": 0.9, "se": 0.01}',   # a result the builder cannot read
+             "runner/results/a/ci/jail-adult.json": '{"mode": "bwrap"}'})      # a jail config: not a result
         if not distinct:   # the first fixture's shape: every source branch at one commit holding everything
             put({k: v for files in branches.values() for k, v in files.items()})
             for branch in branches:
@@ -2462,24 +2480,65 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertEqual(r["by_source"], {
                 "proposals (damaged per-item scores)": 1, "proposals (no per-item scores (below the floor))": 1,
                 "proposals (no per-item scores)": 1, "proposals (per-item scores for another task or split)": 1,
-                "proposals (proposal not scored)": 1, "proposals (unreadable result.json)": 1, "runner/results/a": 1})
-            self.assertEqual(r["by_kind"], {"recoverable": 3, "integrity": 4, "not_a_result": 0, "missing": 0})   # runner/results/a: not JSON
+                "proposals (proposal not scored)": 1, "proposals (unreadable result.json)": 1, "runner/results/a": 3})
+            # p1 and p3 have their rerun inputs, p4 none; runner/results/a: bad.json not JSON (integrity), scores.json
+            # unread debt, ci/jail-adult.json a jail config
+            self.assertEqual(r["by_kind"], {"recoverable": 2, "unread_format": 1, "integrity": 4, "not_a_result": 1,
+                                            "no_inputs": 1, "missing": 0})
+            self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 1})
+            self.assertEqual((r["tables"]["experiments"], r["verdicts_read"]), (1, 1))
             self.assertEqual(r["unknown_reasons"], {})
             self.assertEqual(r["outcomes"], {"no reply": 1, "not scored": 1, "not valid": 3, "unreadable": 1, "valid": 4})
             self.assertEqual(r["not_valid"], {"failed with a recorded cause": 1, "measured below the floor": 1, "unknown cause": 1})
             # traced reads: every result.json, p5/p8/p9's peritem.json, p6's reply.md, p7's reproduce.txt;
-            # unread: p1's prompt.md and p5's answered reply.md
+            # unread: p1's prompt.md, the answered reply.md of p1, p3 and p5, and p1's and p3's task
             self.assertEqual({k: (c["files"], c["read"], c["unread_by_folder"]) for k, c in r["coverage"].items()}, {
-                "proposals": (17, 15, {"proposals/*/prompt.md": 1, "proposals/*/reply.md": 1}), "router_runs": (3, 1, {"bench": 1, "experiments": 1}),
+                "proposals": (21, 15, {"proposals/*/prompt.md": 1, "proposals/*/reply.md": 3, "proposals/*/task": 2}),
+                "router_runs": (3, 1, {"bench": 1, "experiments": 1}),
                 "worker_runs": (2, 1, {"digest": 1}), "pilot": (2, 1, {"explore": 1})})
             self.assertIn("workspace", r["coverage"]["pilot"])
+            self.assertEqual(r["coverage"]["pilot"]["not_on_head"], 2)
             why = m.rule(r)["why"]
-            self.assertIn("did not read: proposals 2 of 17, router_runs 2 of 3, worker_runs 1 of 2.", why)
+            self.assertIn("did not read: proposals 6 of 21, router_runs 2 of 3, worker_runs 1 of 2;", why)
+            self.assertIn("pilot workspace: 2 of 2 files are not on main", why)
             self.assertIn("1 unknown cause", why)
             self.assertFalse((p / "store/forge.db").exists())
             self.assertEqual(git("status", "--porcelain"), "")
+            # a tracked change outside the build inputs (this experiment file in a --draft run) does not block it;
+            # one inside them does
+            (p / "notes.md").write_text("x"); git("add", "notes.md"); git("commit", "-qm", "notes")
+            (p / "notes.md").write_text("changed")
+            self.assertNotIn("error", m.run(p))
+            (p / "store/seeds.json").write_text('{"problems": []}\n')
+            self.assertIn("tracked build inputs have uncommitted changes", m.run(p)["error"])
+            git("checkout", "--", "store/seeds.json", "notes.md")
             (p / "runner/results/a/untracked.json").write_text("not JSON")
             self.assertIn("untracked build inputs", m.run(p)["error"])
+
+    def test_a_source_the_builder_would_drop_silently_is_invalid(self):
+        from pathlib import Path
+        from unittest import mock
+        m, _ = run_one.load("skipped_by_source")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            git, shas = self._fixture(p)
+            real = m.load_builder
+
+            def no_spine():
+                b = real()
+                b._load_worker_spine_mods = lambda: (None, None)
+                return b
+            with mock.patch.object(m, "load_builder", no_spine):   # worker modules fail to import: no actor rows
+                r = m.run(p)
+            self.assertIn("does not load", r["error"])
+            self.assertEqual(m.rule(r)["verdict"], "invalid")
+            git("checkout", "-q", "pilot/lgn-20261115")   # an unparseable queue would be read as an empty one
+            (p / "audit/2026-11-17/queue.json").write_text("{not json")
+            git("commit", "-qam", "broken queue")
+            git("checkout", "-q", "main")
+            r = m.run(p)
+            self.assertIn("pilot queue.json is not JSON", r["error"])
+            self.assertEqual(m.rule(r)["verdict"], "invalid")
 
     def test_missing_or_shared_source_refs_are_invalid(self):
         from pathlib import Path
