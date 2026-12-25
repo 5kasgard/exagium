@@ -2308,7 +2308,61 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class ProposerHistorySize(unittest.TestCase):
+    def test_the_size_of_2026_12_25(self):
+        """GPT review #237: sized from per-proposal coverage measured since the second model (PLAN.md), before the first toss."""
+        import proposer_history as P
+        self.assertEqual((P.NEED, P.SCORED, P.PER_TASK, P.SUPPORT), (1600, 640, 30, 0.9))
+        self.assertIn("first 1,600 proposals", P.PLAN)
+        self.assertIn("under 640 scored", P.PLAN)
+
+    def test_batches_are_the_units_when_their_proposals_move_together(self):
+        """Proposals of one batch share an outage and a model (gain correlation 0.19 within a batch, 2026-12-25). Where whole
+        batches fall to one arm and their slots move together, counting proposals as independent overstates the evidence."""
+        import unittest.mock
+        import proposer_history as P
+        def rs(hit_batches):   # batches of 4, all of one arm; a batch's slots share their outcome
+            out = []
+            for a, hits in (("history", hit_batches), ("control", 200)):
+                for b in range(400):
+                    for k in range(4):
+                        ok = b < hits
+                        out.append({"name": f"prop-{a[0]}{b}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted",
+                                    "valid": ok, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})})
+            return out
+        v = P.rule(P.run(rs(220)))   # +0.05: 2.8 independent SEs, 1.4 batch SEs
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("independent 0.018, by batch 0.035 (800 batches)", v["why"])
+        self.assertEqual(P.rule(P.run(rs(240)))["verdict"], "holds")   # +0.10: 2.8 batch SEs
+        # arms mixed in each batch, a shared batch effect: the batch SE is the smaller, so the independent one decides
+        mixed = [{"name": f"prop-{b}-{k}", "arm": ("history", "control")[k % 2], "task": "adult", "extracted": True, "extract": "extracted",
+                  "valid": b % 2 == 0 or (k % 2 == 0 and b % 10 == 1), **({"mean": P.BEST["adult"], "over_floor": 0.1})} for b in range(800) for k in range(4)]
+        v = P.rule(P.run(mixed))
+        self.assertIn("gain per assigned proposal +0.100 (SE 0.018)", v["why"])
+
+    def test_what_each_arm_spent_is_said(self):
+        import proposer_history as P
+        def one(a, k, ok, calls):
+            return {"name": f"prop-{k}-0", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    "model": "g", "n_attempts": len(calls), "repair_cost": {"cpu_s": 2},
+                    "attempts": [{"model": m, "status": s, "latency_s": 10} for m, s in calls],
+                    **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}
+        rs = ([one("history", k, k % 2 == 0, [("n", 503), ("g", 200)]) for k in range(1600)]
+              + [one("control", k, k % 2 == 0, [("g", 200)]) for k in range(1600)])
+        v = P.rule(P.run(rs))
+        self.assertIn("gain per model call 0.250 against 0.500; calls 3200 against 1600, model seconds 32000 against 16000", v["why"])
+        self.assertIn("repair CPU seconds 3200 against 3200; lost before asked 0 against 0; answered by g 1600 against g 1600", v["why"])
+
+
 class ProposerHistory(unittest.TestCase):
+    def setUp(self):   # the mechanism, at the size it was first registered with (the size itself: ProposerHistorySize)
+        import unittest.mock
+        import proposer_history as P
+        for name, v in (("NEED", 800), ("SCORED", 600)):
+            p = unittest.mock.patch.object(P, name, v)
+            p.start()
+            self.addCleanup(p.stop)
+
     def test_the_comparison_is_the_registered_one(self):
         import proposer_history as P
         self.assertEqual(P.gain({"valid": False, "mean": 0.9}), 0.0)

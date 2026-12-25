@@ -3,20 +3,32 @@ import json, math, os, re, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN = ("A coin per proposal (runner/proposals/propose.py --history) shows the task's record to half of the proposals (arm "
-        "history) and withholds it from the other half (arm control). Cohort: the first 800 proposals assigned to each arm, in "
+        "history) and withholds it from the other half (arm control). Cohort: the first 1,600 proposals assigned to each arm, in "
         "the order their results reached the proposals branch (then by run), each with its result as first recorded on the proposals branch (a later rescore never "
         "changes it). Measure: the normalised gain per assigned proposal, 0 if the program did not run, did not beat the "
         "floor or was not scored (no reply, an outage, a lost score), else its accuracy above the floor over BEST above the "
         "floor (BEST: each task's best accuracy on 2026-12-21, before the first toss). The difference history - control is "
         "taken per task and weighted by the task's share of the cohort. A task counts only with at least 30 proposals in "
-        "each arm. Rule: invalid under 800 assigned in either arm, under 600 scored in either arm, or if the counted tasks "
-        "hold under 90% of the cohort; holds if the difference is at least 2 standard errors above 0; fails otherwise. "
-        "Reported beside it, never deciding: the gain among scored proposals only, the not-scored and repaired counts per arm.")
+        "each arm. Rule: invalid under 1,600 assigned in either arm, under 640 scored in either arm, or if the counted tasks "
+        "hold under 90% of the cohort; holds if the difference is at least 2 standard errors above 0 (the larger of the "
+        "standard error with proposals taken as independent and with batches as the units); fails otherwise. "
+        "Reported beside it, never deciding: the gain among scored proposals only, the not-scored and repaired counts per arm, "
+        "and from 2026-12-25 what each arm spent: model calls (the second model's included), the gain per call, model seconds, "
+        "repair CPU seconds, slots lost before their call, and which model answered. Every slot's task and arm are written "
+        "before the batch's first call (manifest.jsonl), so a batch that stops part way still records the slots it lost.")
 BEST = {"adult": 0.8680, "text": 0.4998, "optdigits": 0.9906, "anomaly": 0.9770}   # proposals branch f45668ee
 # per arm: the difference then has a standard error of 0.018 (SD within a task 0.357 over the 5,655 answered so far), so a true
 # gain of 0.05 (on a mean of 0.43) is found 4 times in 5. About 10 days at the 158 answered a day of 2026-12-05..18
 NEED = 800
 SCORED = 600      # amendment 2026-12-23 (GPT review), before the first toss: a cohort mostly lost to outages decides nothing
+# amendment 2026-12-25 (GPT review #237), before the first toss, sized from what a proposal got since the second model came
+# (#758, 2026-12-24 01:39Z to 12-25 00:00Z: 186 assigned in 62 batches, 108 scored = 58%; gain per assigned proposal SD 0.337,
+# within-batch correlation 0.19 for the gain and 0.45 for being scored). At 1,600 a arm the smallest difference found 4 times
+# in 5 is 0.035 per assigned proposal (0.061 among scored ones), about 17 days at 186 a day; at 800 it was 0.050. The floor of
+# 640 scored (40%) sits below the 1% quantile of the coverage those batches give at this size (55%): an outage like
+# 2026-12-19..21 makes the trial invalid, ordinary failures do not
+NEED = 1600
+SCORED = 640
 PER_TASK = 30     # a task is compared only with this many proposals in each arm
 SUPPORT = 0.9     # and the compared tasks must hold this share of the cohort, or the result is invalid
 
@@ -70,23 +82,42 @@ def run(rs=None):
         return {"error": f"proposals branch not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
         return {"error": f"proposals branch not usable for a fixed cohort: {e}"}
-    out, taken = {}, {"history": 0, "control": 0}
+    out, taken, cost = {}, {"history": 0, "control": 0}, {}
     # in the order the results reached the branch, then by run and proposal number (prop-<run>-<k>): a result recorded late
     # (a record push redone later) joins the cohort at the end and cannot displace one already counted
     for r in sorted(rs, key=lambda r: [r.get("_recorded", 0)] + [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):
         if r.get("arm") not in taken or taken[r["arm"]] >= NEED:
             continue
         taken[r["arm"]] += 1   # assigned: counted whether or not it was answered or scored
-        a = out.setdefault(r.get("task") or "?", {}).setdefault(r["arm"], {"gains": [], "scored": 0, "valid": 0, "crashed": 0, "new_best": 0, "repaired": 0})
+        a = out.setdefault(r.get("task") or "?", {}).setdefault(r["arm"], {"gains": [], "runs": [], "scored": 0, "valid": 0, "crashed": 0, "new_best": 0, "repaired": 0})
         scored = r.get("extract") != "not scored" and r.get("task") in BEST
         g = gain(r) if scored else 0.0
         a["gains"].append(g)
+        a["runs"].append(batch(r))
+        c = cost.setdefault(r["arm"], {"attempts": 0, "known": 0, "latency_s": 0.0, "repair_cpu_s": 0.0, "lost": 0, "answered_by": {}, "last_tried": {}})
+        if "attempts" in r:   # recorded since 2026-12-25: every call this proposal made, the second model's included
+            c["known"] += 1
+            c["gain"] = c.get("gain", 0.0) + g
+            c["attempts"] += r.get("n_attempts", len(r["attempts"]))
+            c["latency_s"] += sum(x.get("latency_s") or 0 for x in r["attempts"])
+            by = next((x.get("model") for x in r["attempts"] if x.get("status") == 200), None)
+            c["answered_by"][by or "none"] = c["answered_by"].get(by or "none", 0) + 1
+        c["last_tried"][r.get("model") or "?"] = c["last_tried"].get(r.get("model") or "?", 0) + 1
+        c["repair_cpu_s"] += (r.get("repair_cost") or {}).get("cpu_s") or 0
+        c["lost"] += (r.get("not_scored_why") or "").startswith("no reply recorded")
         a["scored"] += scored
         a["valid"] += bool(r.get("valid"))
         a["crashed"] += bool(r.get("extracted")) and not r.get("valid") and r.get("mean") is None
         a["new_best"] += bool(r.get("valid")) and r.get("task") in BEST and r["mean"] > BEST[r["task"]]
         a["repaired"] += bool(r.get("fixes"))
-    return {"tasks": out}
+    return {"tasks": out, "cost": cost}
+
+
+def batch(r):
+    """The batch a proposal ran in (prop-<run>-<k>): its slots share a time, an outage and a model order, so they are not
+    independent (measured 2026-12-25: correlation 0.19 for the gain within a batch)."""
+    m = re.match(r"prop-(.+)-\d+$", r.get("name") or "")
+    return m.group(1) if m else id(r)
 
 
 def _var(xs):
@@ -111,19 +142,33 @@ def rule(r):
     support = f"tasks compared {sorted(both)}, {inside} of {total} proposals; left out {sorted(set(t) - set(both))}"
     if inside < SUPPORT * total:
         return {"verdict": "invalid", "why": f"too little common support: {support} (needs {SUPPORT:.0%})"}
-    d, var, dc = 0.0, 0.0, 0.0
-    for x in both.values():
+    d, var, dc, psi = 0.0, 0.0, 0.0, {}
+    for t_, x in both.items():
         w = sum(len(x[a]["gains"]) for a in arms) / inside
         m = {a: sum(x[a]["gains"]) / len(x[a]["gains"]) for a in arms}
         d += w * (m["history"] - m["control"])
         var += w * w * sum(_var(x[a]["gains"]) / len(x[a]["gains"]) for a in arms)
+        for a, sign in (("history", 1), ("control", -1)):   # each proposal's share of the difference, summed by batch
+            runs = x[a].get("runs") or [(t_, a, i) for i in range(len(x[a]["gains"]))]
+            for g, b in zip(x[a]["gains"], runs):
+                psi[b] = psi.get(b, 0.0) + sign * w * (g - m[a]) / len(x[a]["gains"])
         ms = {a: sum(x[a]["gains"]) / x[a]["scored"] if x[a]["scored"] else 0.0 for a in arms}
         dc += w * (ms["history"] - ms["control"])
-    se = math.sqrt(var)
+    G = len(psi)   # the larger of the two standard errors decides: proposals taken as independent, or batches as the units
+    se_b = math.sqrt(G / (G - 1) * sum(v * v for v in psi.values())) if G > 1 else 0.0
+    se = max(math.sqrt(var), se_b)
     tot = {k: {a: sum(x[a][k] for x in both.values()) for a in arms} for k in ("valid", "new_best", "repaired", "scored")}
     share = {a: tot["valid"][a] / sum(len(x[a]["gains"]) for x in both.values()) for a in arms}
     why = (f"gain per assigned proposal {d:+.3f} (SE {se:.3f}); {support}; scored {sc['history']} and {sc['control']} of {NEED}; "
-           f"gain among scored only {dc:+.3f} (not deciding); valid {share['history']:.2f} against {share['control']:.2f}; "
+           f"SE taken as independent {math.sqrt(var):.3f}, by batch {se_b:.3f} ({G} batches); gain among scored only {dc:+.3f} (not deciding); valid {share['history']:.2f} against {share['control']:.2f}; "
            f"new best {tot['new_best']['history']} against {tot['new_best']['control']}; "
            f"repaired by rule {tot['repaired']['history']} against {tot['repaired']['control']}")
+    c = r.get("cost") or {}
+    if all(c.get(a, {}).get("known") for a in arms):   # what each arm spent (GPT review #237): calls, time, who answered
+        per = {a: c[a]["gain"] / max(c[a]["attempts"], 1) for a in arms}
+        why += (f"; gain per model call {per['history']:.3f} against {per['control']:.3f}; calls {c['history']['attempts']} against "
+                f"{c['control']['attempts']}, model seconds {c['history']['latency_s']:.0f} against {c['control']['latency_s']:.0f}, "
+                f"repair CPU seconds {c['history']['repair_cpu_s']:.0f} against {c['control']['repair_cpu_s']:.0f}; "
+                f"lost before asked {c['history']['lost']} against {c['control']['lost']}; answered by "
+                + " against ".join(", ".join(f"{k} {v}" for k, v in sorted(c[a]["answered_by"].items())) for a in arms))
     return {"verdict": "holds" if d > 0 and d >= 2 * se else "fails", "why": why}
