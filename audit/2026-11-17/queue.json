@@ -80589,7 +80589,7 @@
    "id": "K485",
    "title": "Pure proposer README row renderer from the deduped board, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80717,6 +80717,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item requires proposer_row to render all six README line 111 cells, including calls per valid and the first-20 KEEP count, but the diff omits both and its test asserts a shorter line, so it does not match the spec or demonstrably match README.md line 111."
+     ],
+     "at": "2026-12-25T04:52:42Z",
+     "worker": "tier-claude-haiku-5-5-run51727459365",
+     "result": "tier (claude-haiku-5-5): PR #805 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The item requires proposer_row to render all six README line 111 cells, including calls per valid and the first-20 KEEP count, but the diff omits both and its test asserts a shorter line, so it does not match the spec or demonstrably match README.md line 111.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
