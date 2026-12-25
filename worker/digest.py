@@ -187,6 +187,15 @@ def no_human_count(actors):
     return sum(a in NO_HUMAN for a in actors), len(actors)
 
 
+def no_human_trend(weeks):
+    """K505: per-week no-human share, oldest week first; each week is a list of actor labels as no_human_count takes."""
+    out = []
+    for ix, labels in enumerate(weeks):
+        n, t = no_human_count(labels)
+        out.append({"week": ix, "no_human": n, "total": t, "share": n / t if t else None})
+    return out
+
+
 def idle_runs(since):
     """Worker runs in the window that claimed nothing although not stopped for budget (needs GH_TOKEN; else None)."""
     if not os.environ.get("GH_TOKEN"):
