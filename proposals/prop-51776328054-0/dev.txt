@@ -1,0 +1,9 @@
+FAILED: prop-51776328054-0 on text: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 90, in <module>
+    main()
+  File "/w/train.py", line 65, in main
+    logits = W[rows * C].reshape(len(idx), d, C).sum(axis=1) + bias  # (b, C)
+             ~^^^^^^^^^^
+IndexError: index 58463535 is out of bounds for axis 0 with size 58389760
+
