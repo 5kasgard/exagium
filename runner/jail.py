@@ -105,6 +105,12 @@ def jail(cmd, binds, timeout, cwd="/w", seccomp=True, limits=None):
     return subprocess.run(a, capture_output=True, timeout=timeout, preexec_fn=L._fresh_keyring)
 
 
+# -std=c11 hides the constant M_PI. Of the proposer's 8,919 replies up to 2026-12-24, 61 programs used it without defining it, and none of
+# them ever got a valid score; 22 were among the first 104 answers of the second model. Such a program is compiled once more with the
+# constant given. A program that compiles today is compiled exactly as before.
+PI = "-DM_PI=3.14159265358979323846"
+
+
 def compile_candidate(src, out, timeout=300):
     """Queue Q56: compile a candidate's infer.c inside the jail, never on the host. Only the source is copied in
     (/w, the one writable place); gcc sees /usr, the Python roots and the jail's own files, so an #include of a host
@@ -115,8 +121,13 @@ def compile_candidate(src, out, timeout=300):
     build()
     with tempfile.TemporaryDirectory(prefix="exagium-cc-") as w:
         shutil.copy2(src, os.path.join(w, "infer.c"))
-        r = jail(["gcc", *L.CFLAGS, "-pipe", "-o", "/w/infer", "/w/infer.c", "-lm"], [(w, "/w", True)], timeout,
-                 seccomp=False)
+        def gcc(*more):
+            return jail(["gcc", *L.CFLAGS, *more, "-pipe", "-o", "/w/infer", "/w/infer.c", "-lm"], [(w, "/w", True)], timeout,
+                        seccomp=False)
+        r = gcc()
+        if r.returncode and b"error: 'M_PI' undeclared" in r.stderr:
+            print(f"{src}: uses M_PI, which -std=c11 hides; compiled again with {PI}")
+            r = gcc(PI)
         if r.returncode or not os.path.exists(os.path.join(w, "infer")):
             raise L.Failed(f"{src} does not compile in the jail:\n{r.stderr.decode(errors='replace')[-2000:]}")
         shutil.copy2(os.path.join(w, "infer"), out)
