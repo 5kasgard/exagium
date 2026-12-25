@@ -941,6 +941,17 @@ class DesignVariance(unittest.TestCase):
         self.assertIsInstance(r, dict)
         self.assertEqual(r["calls"], 3.0)
 
+    def test_zero_calls_is_kept(self):
+        import importlib
+        with mock.patch.object(sys, "argv", ["design_variance.py", "/nonexistent/runs"]):
+            dv = importlib.import_module("router.analysis.design_variance")
+        d = {"task": "t", "arm": "a", "passed": True, "calls": 0, "tokens": {"total": 100}}
+        self.assertEqual(dv.row(d, "b")["calls"], 0.0)
+        d_none = dict(d, calls=0, llm_calls=None)
+        self.assertEqual(dv.row(d_none, "b")["calls"], 0.0)
+        d_nokey = {"task": "t", "arm": "a", "passed": True, "tokens": {"total": 100}}
+        self.assertIsNone(dv.row(d_nokey, "b")["calls"])
+
 
 if __name__ == "__main__":
     unittest.main()
