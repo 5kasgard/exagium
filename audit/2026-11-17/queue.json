@@ -67565,7 +67565,7 @@
    "id": "K383",
    "title": "Q54 step c: experiments/q54_cp.py, the CP family under Q54's registered rule on optdigits, text and adult",
    "kind": "fix",
-   "status": "open",
+   "status": "scheduled",
    "origin": "follow-up",
    "split_from": "Q54",
    "code": {
@@ -67620,6 +67620,14 @@
      "outcome": "decide_open",
      "from": "done",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T00:28:22Z",
+     "worker": "chat-claude-opus-5-6-2026-12-25",
+     "result": "its run is transfer.yml 51694043327, started 2026-12-25 00:28Z on plan commit 38024bad5 (PR #762): the rule family on optdigits, text and adult against linear and mlp16, decided by transfer/decide_cp.py. No experiments/q54_cp.py is needed: this harness trains, meters and decides. The verdict is written here when the run ends",
+     "outcome": "decide_scheduled",
+     "from": "open",
+     "to": "scheduled"
     }
    ]
   },
