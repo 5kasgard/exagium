@@ -79711,6 +79711,70 @@
     "K480"
    ],
    "batch": "B1"
+  },
+  {
+   "id": "R205",
+   "title": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K471",
+   "generated_at": "2026-12-25T01:52:18Z",
+   "research": {
+    "question": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no execution record, and how do they validate that every item is either decided or explicitly marked unknown?",
+    "queries": [
+     "rule based classification queued items structured fields no execution record",
+     "exact field matching versus keyword matching disposition reason queue",
+     "decided unknown completeness validation classified workflow records",
+     "parked queue item fields filed by wake condition owner note"
+    ]
+   },
+   "touches": [
+    "research/cards/R205.md"
+   ],
+   "refs": [
+    "queue K471",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K471. Why: It identifies established patterns for exact-field decision logic and decided/unknown accounting that the parked_no_runs.py PLAN and rule() can follow.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
+  },
+  {
+   "id": "R206",
+   "title": "What published approaches verify that a splitter/resplit operation generated every expected child piece linked to its parent, and how do they detect missing or ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K472",
+   "generated_at": "2026-12-25T01:52:18Z",
+   "research": {
+    "question": "What published approaches verify that a splitter/resplit operation generated every expected child piece linked to its parent, and how do they detect missing or unlinked pieces?",
+    "queries": [
+     "verify all child pieces created after parent split data integrity",
+     "detect missing sub-items after resplit parent child reference audit",
+     "splitter output completeness check parent child relationship validation",
+     "orphaned child records detection after record splitting process"
+    ]
+   },
+   "touches": [
+    "research/cards/R206.md"
+   ],
+   "refs": [
+    "queue K472",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K472. Why: Published verification patterns would inform how to count resplit items with and without pieces and how rule() should classify holds, fails, or invalid.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": null
   }
  ],
  "batches": [
