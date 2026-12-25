@@ -80833,7 +80833,7 @@
    "id": "K489",
    "title": "Q103 step 1: experiment file with the full PLAN, git-verified inputs, and a placeholder rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -80865,7 +80865,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T03:27:11Z",
+     "worker": "generator-run51715955224",
+     "result": "decision model p=0.218; controls 0.997/0.001",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K490",
