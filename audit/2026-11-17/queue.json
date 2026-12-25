@@ -78780,7 +78780,7 @@
    "id": "K476",
    "title": "Q93: pure keep/merge/archive verdict in an experiment file (rule fixed, no secrets)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78854,6 +78854,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T01:19:41Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier (claude-haiku-5-5): PR #784 merged; model: The new file defines PLAN, a pure verdict(row) implementing the specified archive/merge/keep rule, run() over hand-written rows, and a stub rule() returning invalid, with no network, secrets, deletion, subprocess, or eval; the test change only adds the requested load-and-check class.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ]
   },
