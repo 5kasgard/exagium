@@ -81716,7 +81716,7 @@
    "id": "K494",
    "title": "Q86 step 3 (experiment): for the 54 resplit items, say whether the splitter produced their pieces",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81872,6 +81872,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T13:43:42Z",
+     "worker": "drain-script-run51794017027",
+     "result": "closed by rule: failed sub-item of Q86 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -81886,7 +81894,7 @@
    "id": "K495",
    "title": "Run experiment resplit_pieces (Q86)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-25T03:27:09Z",
@@ -81917,6 +81925,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T13:43:42Z",
+     "worker": "drain-script-run51794017027",
+     "result": "closed by rule: waited on K494 (directly or through a sibling), a failed sub-item of Q86 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -82111,7 +82127,7 @@
    "id": "K498",
    "title": "Q93: verdict rule over the table rows (holds/fails on the rows already written)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -82241,6 +82257,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T13:43:42Z",
+     "worker": "drain-script-run51794017027",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -82539,7 +82563,7 @@
    "id": "K500",
    "title": "Outside-measurement wrapper: measure one child run from the parent",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82693,6 +82717,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T13:43:42Z",
+     "worker": "drain-script-run51794017027",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
