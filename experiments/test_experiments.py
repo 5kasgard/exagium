@@ -2308,5 +2308,18 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class TestRegisterQueueJoin(unittest.TestCase):
+    def test_skeleton(self):
+        import unittest.mock
+        import register_queue_join as J
+        self.assertIsInstance(J.PLAN, str)
+        self.assertTrue(J.PLAN.strip())
+        with unittest.mock.patch.object(J, "REG_BLOB", "000000000000"):
+            self.assertEqual(J.run(), {"missing": True})
+        got = J.rule({})
+        self.assertEqual(got["verdict"], "invalid")
+        self.assertNotIn("experiment", got)
+
+
 if __name__ == "__main__":
     unittest.main()
