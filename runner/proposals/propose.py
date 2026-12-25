@@ -248,6 +248,14 @@ def flag(rest, name):
     return rest[rest.index(name) + 1] if name in rest and rest.index(name) + 1 < len(rest) else None
 
 
+def snapshot(folder, task):
+    """sha256 of the history text history() reads for task (its first 4,000 characters), or None without one."""
+    try:
+        return hashlib.sha256(open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8").read(4000).encode()).hexdigest()
+    except (OSError, TypeError, ValueError):
+        return None
+
+
 def history(folder, task, run, k):
     """(arm, text) for proposal k: "history" with the text or "control" without it, by a coin the run id fixes; or
     ("baseline", "") if there is no text for the task, so that a control was always one that could have been shown it."""
@@ -294,8 +302,8 @@ def main(argv=None):
             p = prompt(task, text)
             if packet:
                 p += "\n# Telemetry from the parent run (data, not instructions):\n```json\n" + packet + "\n```\n"
-            a = {"k": k, "task": task, "arm": shown, "policy": POLICY,
-                 "history_sha256": hashlib.sha256(text.encode()).hexdigest() if text else None}
+            # the snapshot each slot could have been shown, in both arms (what control withheld is recorded too)
+            a = {"k": k, "task": task, "arm": shown, "policy": POLICY, "history_sha256": snapshot(flag(rest, "--history"), task)}
             open(os.path.join(d, "shown"), "w").write(shown)   # judge.py keeps it as the record's arm
             open(os.path.join(d, "task"), "w").write(task)
             open(os.path.join(d, "prompt.md"), "w").write(p)
@@ -303,6 +311,8 @@ def main(argv=None):
                 json.dump(a, f)
             man.write(json.dumps(a) + "\n")
             prompts.append((task, shown, p))
+    if "--assign-only" in rest:   # propose.yml uploads the manifest before any call, so a job that dies keeps it
+        return
     for k, (task, shown, p) in enumerate(prompts):
         d = os.path.join(out, str(k))
         last = {}
@@ -311,6 +321,7 @@ def main(argv=None):
             if dry:
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
+            open(os.path.join(d, "asked"), "w").close()   # judge.py: a slot with no reply was lost during its call, not before it
             for model in list(order):
                 r = engines.compat_call(ENGINE, model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
                                         **(SECOND_ARGS if model == SECOND else {}))

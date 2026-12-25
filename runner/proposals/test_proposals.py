@@ -757,15 +757,34 @@ class SecondModel(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), \
                 mock.patch.object(P, "prompt", lambda task, past="": task), contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(RuntimeError):
-                P.main([out, "3", "0"])
+                P.main([out, "4", "0"])   # slot 2's call fails, slot 3 is never asked
             man = [json.loads(l) for l in open(os.path.join(out, "manifest.jsonl"))]
-            self.assertEqual([(m["k"], m["task"], m["policy"]) for m in man], [(k, P.TASKS[k], P.POLICY) for k in range(3)])
+            self.assertEqual([(m["k"], m["task"], m["policy"]) for m in man], [(k, P.TASKS[k % 3], P.POLICY) for k in range(4)])
             first = judge.one("prop-9-0", "extracted", os.path.join(out, "0", "reproduce.json"), "x", P.TASKS[0])
             self.assertEqual([(a["model"], a["status"]) for a in first["attempts"]], [(P.MODEL, 503), (P.SECOND, 200)])
             self.assertEqual((first["n_attempts"], first["assignment"]["arm"], first["assignment"]["policy"]), (2, "baseline", P.POLICY))
-            lost = judge.one("prop-9-2", "not extracted: no reply.md", os.path.join(out, "2", "reproduce.json"), "x", P.TASKS[2])
-            self.assertEqual((lost["extract"], lost["not_scored_why"][:17]), ("not scored", "no reply recorded"))
+            lost = judge.one("prop-9-3", "not extracted: no reply.md", os.path.join(out, "3", "reproduce.json"), "x", P.TASKS[0])
+            self.assertEqual((lost["extract"], lost["not_scored_why"]), ("not scored", "no reply recorded: the batch stopped before this proposal"))
             self.assertEqual(lost["assignment"]["arm"], "baseline")
+            mid = judge.one("prop-9-2", "not extracted: no reply.md", os.path.join(out, "2", "reproduce.json"), "x", P.TASKS[2])
+            self.assertIn("during this proposal's call", mid["not_scored_why"])   # its call was under way when the job died
+            # the record job rebuilds slots whose replies never arrived from the uploaded manifest alone
+            with tempfile.TemporaryDirectory() as rep:
+                os.makedirs(os.path.join(rep, "0"))
+                open(os.path.join(rep, "0", "task"), "w").write("kept")
+                with open(os.path.join(rep, "m.jsonl"), "w") as f:
+                    f.write(open(os.path.join(out, "manifest.jsonl")).read() + '{"k": 5, "task": "../x", "arm": "history"}\nnot json\n')
+                self.assertEqual(judge.restore(os.path.join(rep, "m.jsonl"), rep), [1, 2, 3])   # slot 0 had its own; bad lines skipped
+                self.assertEqual(open(os.path.join(rep, "0", "task")).read(), "kept")
+                v = judge.one("prop-9-2", "not scored", os.path.join(rep, "2", "reproduce.json"), "x", P.TASKS[2])
+                self.assertEqual((v["extract"], v["assignment"]["arm"], v["not_scored_why"][:17]), ("not scored", "baseline", "no reply recorded"))
+
+    def test_the_assignment_is_uploaded_before_any_call(self):
+        w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".github", "workflows", "propose.yml")).read()
+        a, up, call = w.index("--assign-only"), w.index("name: assignment"), w.index('propose.py "${args[@]}"')
+        self.assertLess(a, up); self.assertLess(up, call)
+        self.assertNotIn("NVIDIA_API_KEY", w[w.index("name: assign every slot"):up])   # the key only where calls are made
+        self.assertIn("judge.py lost assignment/manifest.jsonl replies", w)
 
     def test_an_answer_keeps_the_first_model(self):
         self.assertEqual(self.batch({"N": [200], "G": [200]}), ("NNN", [("N", "by N")] * 3))
@@ -1418,7 +1437,7 @@ class NotScoredKeepsTheArm(unittest.TestCase):
             self.assertEqual((v["arm"], v["task"], v["extract"]), ("history", "adult", "not scored"))
         w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".github", "workflows", "propose.yml")).read()
         self.assertIn('"not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"', w)
-        self.assertIn('cp replies/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
+        self.assertIn('cp assignment/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
         self.assertIn('>> "$P/proposals/lost.jsonl"', w)
         self.assertNotIn('"not scored" x x', w)
 
