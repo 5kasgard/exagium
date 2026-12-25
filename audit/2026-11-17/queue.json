@@ -81685,7 +81685,7 @@
    "id": "K496",
    "title": "Q103 step 1: experiment file skeleton with the full PLAN and an invalid rule stub",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81733,6 +81733,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/806",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51726233748",
+     "edits": 1,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51726233748",
+     "at": "2026-12-25T04:51:25Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -81741,10 +81759,7 @@
     "experiment": 0.476
    },
    "work_types_key": "c9511871762890dc",
-   "work_types_at": "2026-12-25T04:08:01Z",
-   "claimed_by": "worker-51726233748",
-   "claimed_at": "2026-12-25T04:42:29Z",
-   "lease_until": "2026-12-25T06:42:29Z"
+   "work_types_at": "2026-12-25T04:08:01Z"
   },
   {
    "id": "K497",
