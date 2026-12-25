@@ -70535,7 +70535,7 @@
    "id": "K411",
    "title": "Run experiment tier_recheck_rule (K408)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "K408",
    "generated_at": "2026-12-23T01:04:03Z",
@@ -70614,6 +70614,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T05:20:31Z",
+     "worker": "experiment-dispatch-run51730621957",
+     "result": "experiment tier_recheck_rule started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
