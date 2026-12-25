@@ -78804,7 +78804,7 @@
    "id": "R203",
    "title": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow sys",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K468",
    "generated_at": "2026-12-25T00:31:47Z",
@@ -78831,7 +78831,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T00:31:49Z",
+     "worker": "generator-run51694230249",
+     "result": "decision model p=0.835; controls 0.990/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R204",
