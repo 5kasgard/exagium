@@ -78555,7 +78555,7 @@
    "id": "K475",
    "title": "Pure README proposer-row renderer from the deduped board, with a test that uses duplicate designs",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78622,6 +78622,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff reads board[\"unique\"], but the visible return dict only shows \"valid\" and \"beat_label_linear\", and the item specifically warns that the previous attempt used the wrong keys, so the \"unique\" key is unverified and the test run is unconfirmed."
+     ],
+     "at": "2026-12-25T00:30:47Z",
+     "worker": "tier-claude-haiku-5-5-run51694224269",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #783 not merged: files a person merges, or not the item's own: worker/proposer_board.py, worker/test_worker.py; model verdict: reject; model: The diff reads board[\"unique\"], but the visible return dict only shows \"valid\" and \"beat_label_linear\", and the item specifically warns that the previous attempt used the wrong keys, so the \"unique\" key ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
