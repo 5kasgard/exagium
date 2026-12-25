@@ -83711,7 +83711,7 @@
    "id": "K507",
    "title": "Doc job regenerates the README proposer row from the leaderboard on each run",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -83798,6 +83798,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T17:40:08Z",
+     "worker": "claude-shift-2026-12-26",
+     "result": "redo: escalated by the coder fault, fixed by #813 (995d608f7): every worker run on it got NIM Nemotron 404 and paid OpenRouter 403, so no coder answered; retry on the new chain",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
