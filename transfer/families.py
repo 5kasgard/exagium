@@ -323,6 +323,29 @@ def cp_bytes(m, d):
     return out
 
 
+def tm_predict(m, X):
+    """Tsetlin model over lgn_bits. Literal 2i is input bit i, 2i+1 its negation. A clause fires when all its literals hold; an empty one never fires.
+    A positive clause adds 1 to its class score when it fires, a negative one subtracts 1. Argmax, lowest index on a tie."""
+    B = apply_bits(m["bits"], X)
+    L = np.stack([B, ~B], axis=2).reshape(len(X), -1)
+    S = np.zeros((len(X), m["C"]), dtype=np.int64)
+    for c, pol, lits in m["clauses"]:
+        if lits:
+            S[:, c] += pol * L[:, lits].all(axis=1)
+    return S.argmax(axis=1)
+
+
+def tm_bytes(m, d):
+    """Header (magic, d, C, input bits, clauses), input bits, then each clause: class, polarity, literal count, literals."""
+    out = struct.pack("<5i", 0x544D4E31, d, m["C"], len(m["bits"]), len(m["clauses"]))
+    out += np.array(m["bits"], dtype="<i4").tobytes()
+    for c, pol, lits in m["clauses"]:
+        out += struct.pack("<3i", c, pol, len(lits))
+        if lits:
+            out += np.array(lits, dtype="<i4").tobytes()
+    return out
+
+
 CP_H = 512   # most rules a train_cp model may have (with 32 the family looks 6 points worse on text than it is: PLAN.md, step 2)
 CP_SIZES = {"cp32": 32, "cp128": 128, "cp512": 512}
 
