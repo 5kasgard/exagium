@@ -80865,17 +80865,18 @@
    "id": "R207",
    "title": "What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K487",
    "generated_at": "2026-12-25T03:26:12Z",
    "research": {
-    "question": "What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated rows into documentation text in an idempotent, side-effect-free way?",
+    "question": "How do published information-extraction methods parse leaderboard tables from papers into structured records?",
     "queries": [
-     "parse leaderboard text build board deduplicate designs",
-     "synchronize documentation rows from structured data README",
-     "idempotent text regeneration duplicate entries test fixture",
-     "failing then passing test documentation generator no existing regeneration"
+     "leaderboard table extraction structured records",
+     "parsing leaderboard tables information extraction",
+     "AxCell automatic extraction leaderboards papers",
+     "table structure recognition scientific papers results",
+     "duplicate entity detection records deduplication survey"
     ]
    },
    "touches": [
@@ -80949,13 +80950,32 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T03:46:49Z",
+     "worker": "tier-claude-haiku-5-5-run51719333287",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The original question bundled four separate sub-problems (parsing, deduplication, doc synchronization, and idempotent test design) that no single article answers, and the job read no sources because of a 429 error, so a narrower question about the literature on leaderboard extraction is the part pub",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "18c86aa142031afa",
-   "work_types_at": "2026-12-25T03:27:35Z"
+   "work_types_at": "2026-12-25T03:27:35Z",
+   "research_history": [
+    {
+     "question": "What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated rows into documentation text in an idempotent, side-effect-free way?",
+     "queries": [
+      "parse leaderboard text build board deduplicate designs",
+      "synchronize documentation rows from structured data README",
+      "idempotent text regeneration duplicate entries test fixture",
+      "failing then passing test documentation generator no existing regeneration"
+     ]
+    }
+   ]
   },
   {
    "id": "K489",
