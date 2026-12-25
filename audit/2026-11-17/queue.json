@@ -82378,6 +82378,42 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K502",
+   "title": "Add the propose and worker keyed jobs to the call-site list, under their real call names",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-25T05:30:51Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/propose.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/callsites.py, add entries for the keyed jobs 'propose' and 'worker' that are missing from the list. For each, use the call name the code actually makes: read runner/proposals/propose.py for propose (its model calls go through engines.call or slots.call), and read router/engines.py for the exact call names it exports (engines.call, slots.call, anthropic_call). Each entry records the file, line and call name. Add a test to worker/test_worker.py that imports worker/callsites.py by its module path, asserts that every keyed job named in the list has at least one call site, and asserts that the two new jobs appear with a call name that exists in router/engines.py. Do not change the hop count logic. The test must pass with the change and fail if either job is removed.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
