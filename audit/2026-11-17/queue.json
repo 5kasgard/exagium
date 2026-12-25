@@ -79465,7 +79465,7 @@
    "id": "K478",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a test that calls row()",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79551,6 +79551,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T01:49:36Z",
+     "worker": "tier-claude-haiku-5-5-run51704425596",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #792 not merged: files a person merges, or not the item's own: router/analysis/design_variance.py, router/test_router.py; model: The row() change does exactly what the item asks (first non-None lookup and `is not None` for calls), leaves tokens and the module loop untouched, and the added test asserts 0.0 for calls=0, which fails on the old `or` code, with no network, secrets, deletion, subprocess or eval added; I could not verify that the fixture was copied verbatim from the existing class tests, but its dict shap",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
