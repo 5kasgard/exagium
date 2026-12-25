@@ -80681,7 +80681,7 @@
    "id": "K487",
    "title": "Regenerate README proposer numbers from the leaderboard in the doc job, with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80751,16 +80751,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51717562440",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51717562440",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51717562440",
+     "at": "2026-12-25T03:36:32Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.989
    },
    "work_types_key": "aa50a31b86b717c4",
-   "work_types_at": "2026-12-25T03:27:35Z",
-   "claimed_by": "worker-51717562440",
-   "claimed_at": "2026-12-25T03:34:19Z",
-   "lease_until": "2026-12-25T05:34:19Z"
+   "work_types_at": "2026-12-25T03:27:35Z"
   },
   {
    "id": "K488",
