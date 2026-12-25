@@ -2495,22 +2495,33 @@ class ProposerHistorySize(unittest.TestCase):
             for i in range(3200):
                 a = ("history", "control")[i % 2]
                 ok = (i // 2) % 100 < (hist_hits if a == "history" else 50)
-                out.append(dict(A, name=f"prop-{1000 + i // 3}-{i % 3}", arm=a, task="adult", extracted=True, extract="extracted", valid=ok,
+                out.append(dict(A, name=f"prop-{1000 + 2 * (i // 3)}-{i % 3}", arm=a, task="adult", extracted=True, extract="extracted", valid=ok,
                                 **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})))
             return out
-        full = {str(1000 + b): 3 for b in range(1067)}   # what the ledger reserved for those batches (the last holds 2 of 3)
+        full = {str(1000 + 2 * b): 3 for b in range(1067)}   # what the ledger reserved for those batches (the last holds 2 of 3)
         self.assertEqual(P.rule(P.run(rs(90), reserved_in=full))["verdict"], "holds")
         v = P.rule(P.run(rs(90), lost_in=(6400, 2134)))   # GPT's case: 3,200 recorded, 6,400 known to be lost
         self.assertEqual(v["verdict"], "invalid")
         self.assertIn("too many slots without a record: 3200 slots recorded, 6400 unknown", v["why"])
-        gone = dict(full); gone.update({str(2000 + b): 3 for b in range(30)})   # 30 batches reserved, never recorded: outside the window
+        gone = dict(full); gone.update({str(4000 + b): 3 for b in range(30)})   # 30 batches reserved, never recorded: outside the window
         self.assertEqual(P.rule(P.run(rs(90), reserved_in=gone))["verdict"], "holds")
-        part = {k: (v + 1 if int(k) % 25 == 0 else v) for k, v in full.items()}   # 43 more slots reserved inside the window, no record
+        part = {k: (v + 1 if int(k) % 50 == 0 else v) for k, v in full.items()}   # 43 more slots reserved inside the window, no record
         v = P.rule(P.run(rs(90), reserved_in=part))
         self.assertEqual(v["verdict"], "holds")
         self.assertIn("3200 slots recorded, 44 unknown of 3244 reserved", v["why"])
-        more = {k: (v + 3 if int(k) % 15 == 0 else v) for k, v in full.items()}   # 216 unknown: 93% recorded
+        more = {k: (v + 3 if int(k) % 30 == 0 else v) for k, v in full.items()}   # 214 unknown: 94% recorded
         self.assertIn("needs 98%", P.rule(P.run(rs(90), reserved_in=more))["why"])
+        # a ledger with no reservation for batches of this trial (rebuilt, compacted, reworded) cannot bound the unknown: invalid
+        for res in ({}, {k: v for k, v in full.items() if int(k) % 2}, {k: 2 for k in full}):
+            v = P.rule(P.run(rs(90), reserved_in=res))
+            self.assertEqual(v["verdict"], "invalid", v["why"])
+            self.assertIn("the ledger and the proposals branch disagree", v["why"])
+        # a batch dispatched from another branch, recorded under another policy, is not this trial's slots
+        other = {**full, **{str(1001 + 2 * b): 3 for b in range(40)}}   # 40 batches in between, under another policy: 120 slots
+        self.assertIn("needs 98%", P.rule(P.run(rs(90), reserved_in=other))["why"])   # no record at all: unknown
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in=other, other_in={str(1001 + 2 * b) for b in range(40)}))["verdict"], "holds")
+        mixed = {str(1000 + 2 * b) for b in range(5)}   # a batch with this policy's slots is never set aside as another's
+        self.assertIn("31 unknown of 3231 reserved", P.rule(P.run(rs(90), reserved_in={k: (9 if k in mixed else v) for k, v in full.items()}, other_in=mixed))["why"])
         # a gain that clears 2 SE on the recorded slots but not in the worst case for 2% unknown fails
         v = P.rule(P.run(rs(54), lost_in=(64, 22)))   # +0.040 against 2 SE of 0.035; worst case for 64 unknown about +0.02
         self.assertEqual(v["verdict"], "fails", v["why"])
