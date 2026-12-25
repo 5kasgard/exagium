@@ -78746,7 +78746,7 @@
    "id": "R202",
    "title": "What published techniques detect duplicate issue reports and align their severity levels when reconciling a findings register with a development work queue?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "Q103",
    "generated_at": "2026-12-25T00:19:59Z",
@@ -78789,16 +78789,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51693606616",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51693606616",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 12, reader_claims 10, script_dropped 1, script_kept 9, checker_kept 0"
+     ],
+     "worker": "worker-51693606616",
+     "at": "2026-12-25T00:33:08Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.992
    },
    "work_types_key": "9017bf680d978cd2",
-   "work_types_at": "2026-12-25T00:20:22Z",
-   "claimed_by": "worker-51693606616",
-   "claimed_at": "2026-12-25T00:28:19Z",
-   "lease_until": "2026-12-25T02:28:19Z"
+   "work_types_at": "2026-12-25T00:20:22Z"
   },
   {
    "id": "R203",
