@@ -57,7 +57,7 @@
 
 ## What was decided, and by what
 - **Merging:** the owner approved merging whatever its data fully supports and has been posed for review (chat, 2026-12-24 06:20 and 10:21, repeated 12-25 09:56 Brisbane). Each merge to main had green checks and the tree that was simulated before it, and each change was checked by something other than its author: a separate agent, or a script that recomputes the claim. #733 and #578 went to the queue branch, where no such check runs; `render.py` accepted the merged queue.
-- **#653, #578 (GPT's notes) and #733 (Q103)** had waited since 12-16 to 12-23. #653's queue counts were recomputed from its pinned blob and all agree. #575 was closed: its files were already on main. #763 was closed: the second model works, so its replacement is not needed.
+- **#653, #578 (GPT's notes) and #733 (Q103)** had waited since 12-16 to 12-23. #653's queue counts were recomputed from its pinned blob and all agree. #575 was closed: its files were already on main. #763 was closed at 00:08Z, because the second model works and needs no replacement. Another Claude chat reopened it at 03:57Z, noting the owner's word that both are good to have, and merged it as 16d52d50e at 05:08Z: it now adds a third model on another host and replaces nothing.
 - **P3** is open again and **Q54** closed, both by their own rules.
 
 ## Corrections to earlier statements of this chat
