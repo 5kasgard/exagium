@@ -79043,17 +79043,18 @@
    "id": "R204",
    "title": "When reporting validation rates from deduplicated design sets, should the Wilson score interval denominator be the count of unique designs or total submissions,",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K475",
    "generated_at": "2026-12-25T00:31:47Z",
    "research": {
-    "question": "When reporting validation rates from deduplicated design sets, should the Wilson score interval denominator be the count of unique designs or total submissions, and how does that choice change the stated proportion and confidence bounds?",
+    "question": "When binary outcomes contain exact duplicate samples, does the standard Wilson score interval require the denominator to be the number of independent units rather than the raw count of submissions?",
     "queries": [
-     "Wilson score interval denominator unique designs vs total submissions",
-     "content hash deduplication train.py infer.c machine learning designs",
-     "binomial proportion confidence interval deduped validation rate",
-     "automated README markdown table row generation proposer board"
+     "Wilson score interval duplicate samples pseudoreplication",
+     "binomial proportion confidence interval non-independent observations",
+     "unit of analysis proportion confidence interval duplicates",
+     "clustered binary data Wilson interval effective sample size",
+     "deduplication effect on evaluation metrics benchmark"
     ]
    },
    "touches": [
@@ -79127,6 +79128,25 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:19:08Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The previous searches returned off-topic pages (Hugging Face, Hacker News, Discourse) and read no sources, but the statistical core of the question, which denominator is valid for a Wilson interval when duplicates are present, is answerable from the statistics literature on pseudoreplication and non",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "When reporting validation rates from deduplicated design sets, should the Wilson score interval denominator be the count of unique designs or total submissions, and how does that choice change the stated proportion and confidence bounds?",
+     "queries": [
+      "Wilson score interval denominator unique designs vs total submissions",
+      "content hash deduplication train.py infer.c machine learning designs",
+      "binomial proportion confidence interval deduped validation rate",
+      "automated README markdown table row generation proposer board"
+     ]
     }
    ]
   },
