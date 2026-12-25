@@ -1,0 +1,163 @@
+{
+ "decides": "tree",
+ "problems": [],
+ "tasks": {
+  "adult": {
+   "tree": {
+    "accuracy": 0.8661139259941655,
+    "against": "mlp16",
+    "baseline": 0.8621730897179999,
+    "baseline_ir": 397.7190234914786,
+    "cost_against": "linear",
+    "diff": 0.0039408362761656195,
+    "generic": true,
+    "ir": 100.27463022672603,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.8661139259941655,
+     "against": "mlp16",
+     "baseline": 0.8621730897179999,
+     "baseline_ir": 34.610624904038076,
+     "cost_against": "linear",
+     "diff": 0.0039408362761656195,
+     "ir": 25.289114079533242,
+     "leads": true,
+     "matched": true,
+     "se": 0.0030128715654727796
+    },
+    "se": 0.0030128715654727796
+   },
+   "tree128": {
+    "accuracy": 0.8602794411177644,
+    "against": "mlp16",
+    "baseline": 0.8621730897179999,
+    "baseline_ir": 397.7190234914786,
+    "cost_against": "linear",
+    "diff": -0.0018936486002354242,
+    "generic": true,
+    "ir": 108.14616920006142,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.8602794411177644,
+     "against": "mlp16",
+     "baseline": 0.8621730897179999,
+     "baseline_ir": 34.610624904038076,
+     "cost_against": "linear",
+     "diff": -0.0018936486002354242,
+     "ir": 27.33087670812222,
+     "leads": true,
+     "matched": true,
+     "se": 0.0031872612713331754
+    },
+    "se": 0.0031872612713331754
+   }
+  },
+  "optdigits": {
+   "tree": {
+    "accuracy": 0.8803716608594657,
+    "against": "linear",
+    "baseline": 0.9709639953542393,
+    "baseline_ir": 4732.205574912892,
+    "cost_against": "linear",
+    "diff": -0.09059233449477352,
+    "generic": false,
+    "ir": 95.48780487804878,
+    "leads": false,
+    "matched": false,
+    "own": {
+     "accuracy": 0.8803716608594657,
+     "against": "linear",
+     "baseline": 0.9709639953542393,
+     "baseline_ir": 586.9512195121952,
+     "cost_against": "linear",
+     "diff": -0.09059233449477352,
+     "ir": 30.765389082462253,
+     "leads": false,
+     "matched": false,
+     "se": 0.013513652027476307
+    },
+    "se": 0.013513652027476307
+   },
+   "tree128": {
+    "accuracy": 0.89198606271777,
+    "against": "linear",
+    "baseline": 0.9709639953542393,
+    "baseline_ir": 4732.205574912892,
+    "cost_against": "linear",
+    "diff": -0.07897793263646921,
+    "generic": false,
+    "ir": 106.02439024390245,
+    "leads": false,
+    "matched": false,
+    "own": {
+     "accuracy": 0.89198606271777,
+     "against": "linear",
+     "baseline": 0.9709639953542393,
+     "baseline_ir": 586.9512195121952,
+     "cost_against": "linear",
+     "diff": -0.07897793263646921,
+     "ir": 33.70557491289198,
+     "leads": false,
+     "matched": false,
+     "se": 0.012691189957364108
+    },
+    "se": 0.012691189957364108
+   }
+  },
+  "text": {
+   "tree": {
+    "accuracy": 0.413,
+    "against": "linear",
+    "baseline": 0.3502777777777778,
+    "baseline_ir": 6974.782666666667,
+    "cost_against": "linear",
+    "diff": 0.06272222222222222,
+    "generic": true,
+    "ir": 169.68394444444445,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.413,
+     "against": "linear",
+     "baseline": 0.3502777777777778,
+     "baseline_ir": 391.73094444444445,
+     "cost_against": "linear",
+     "diff": 0.06272222222222222,
+     "ir": 39.66822222222222,
+     "leads": true,
+     "matched": true,
+     "se": 0.0057492196349400665
+    },
+    "se": 0.0057492196349400665
+   },
+   "tree128": {
+    "accuracy": 0.36516666666666664,
+    "against": "linear",
+    "baseline": 0.3502777777777778,
+    "baseline_ir": 6974.782666666667,
+    "cost_against": "linear",
+    "diff": 0.014888888888888896,
+    "generic": true,
+    "ir": 132.30733333333333,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.36516666666666664,
+     "against": "linear",
+     "baseline": 0.3502777777777778,
+     "baseline_ir": 391.73094444444445,
+     "cost_against": "linear",
+     "diff": 0.014888888888888896,
+     "ir": 31.8605,
+     "leads": true,
+     "matched": true,
+     "se": 0.005493446790781384
+    },
+    "se": 0.005493446790781384
+   }
+  }
+ },
+ "verdict": "supported"
+}
