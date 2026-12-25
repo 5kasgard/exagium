@@ -1,0 +1,9 @@
+FAILED: prop-51805049423-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 100, in main
+    if acc > best_acc:
+       ^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'float' and 'tuple'
+
