@@ -739,6 +739,34 @@ class SecondModel(unittest.TestCase):
             self.assertEqual((calls, kept), ("NGGG", [("G", "by G")] * 3))   # the first is not asked again once the second has answered
         self.assertEqual([more for _, more in self.asked], [{}] + [{"effort": "low"}] * 3)
 
+    def test_each_proposal_keeps_its_own_calls_and_its_assignment(self):
+        """GPT review #237 (2026-12-25): the attempts behind each proposal, fallbacks included, and every slot's task and arm
+        written before the first call, so a batch that stops part way still records what it never asked."""
+        from unittest import mock
+        import judge
+        import propose as P
+        name = {P.MODEL: "N", P.SECOND: "G"}
+        seen = []
+
+        def fake(engine, model, text, max_tokens=0, stream=False, **more):
+            if len(seen) == 3:
+                raise RuntimeError("the job died here")
+            seen.append(model)
+            ok = name[model] == "G"
+            return {"model": model, "status": 200 if ok else 503, "ok": ok, "text": "by G" if ok else None, "latency_s": 2.0, "finish": "stop"}
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), \
+                mock.patch.object(P, "prompt", lambda task, past="": task), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(RuntimeError):
+                P.main([out, "3", "0"])
+            man = [json.loads(l) for l in open(os.path.join(out, "manifest.jsonl"))]
+            self.assertEqual([(m["k"], m["task"], m["policy"]) for m in man], [(k, P.TASKS[k], P.POLICY) for k in range(3)])
+            first = judge.one("prop-9-0", "extracted", os.path.join(out, "0", "reproduce.json"), "x", P.TASKS[0])
+            self.assertEqual([(a["model"], a["status"]) for a in first["attempts"]], [(P.MODEL, 503), (P.SECOND, 200)])
+            self.assertEqual((first["n_attempts"], first["assignment"]["arm"], first["assignment"]["policy"]), (2, "baseline", P.POLICY))
+            lost = judge.one("prop-9-2", "not extracted: no reply.md", os.path.join(out, "2", "reproduce.json"), "x", P.TASKS[2])
+            self.assertEqual((lost["extract"], lost["not_scored_why"][:17]), ("not scored", "no reply recorded"))
+            self.assertEqual(lost["assignment"]["arm"], "baseline")
+
     def test_an_answer_keeps_the_first_model(self):
         self.assertEqual(self.batch({"N": [200], "G": [200]}), ("NNN", [("N", "by N")] * 3))
         calls, kept = self.batch({"N": [-200], "G": [200]})   # a 200 without text is the model's own failure, not an outage
@@ -1345,6 +1373,8 @@ class NotScoredKeepsTheArm(unittest.TestCase):
             self.assertEqual((v["arm"], v["task"], v["extract"]), ("history", "adult", "not scored"))
         w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".github", "workflows", "propose.yml")).read()
         self.assertIn('"not scored" "replies/$k/reproduce.json" x "$d/result.json" "$(cat "replies/$k/task")"', w)
+        self.assertIn('cp replies/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"', w)   # kept per run; none: a lost batch
+        self.assertIn('>> "$P/proposals/lost.jsonl"', w)
         self.assertNotIn('"not scored" x x', w)
 
 if __name__ == "__main__":

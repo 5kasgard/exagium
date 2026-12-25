@@ -105,6 +105,29 @@ def _wrote(path):
         return {}
 
 
+ATTEMPTS = 8   # propose.py makes at most two calls a proposal (repair.py) times two models; more is kept as a count
+
+
+def _assigned(path):
+    """What propose.py fixed before its first call (assignment.json: the arm, the history text's sha256, the trial's rule) and
+    this proposal's own calls in order (attempts.jsonl: model, status, latency, usage), from the folder of path. A result
+    without them was made before 2026-12-25."""
+    v, d = {}, os.path.dirname(path)
+    try:
+        a = json.load(open(os.path.join(d, "assignment.json")))
+        v["assignment"] = {k: a.get(k) for k in ("arm", "history_sha256", "policy")}
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        with open(os.path.join(d, "attempts.jsonl")) as f:
+            rows = [json.loads(x) for x in f if x.strip()]
+        v["attempts"] = [{k: r.get(k) for k in ("model", "status", "latency_s", "usage")} for r in rows[:ATTEMPTS]]
+        v["n_attempts"] = len(rows)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return v
+
+
 def load_result(path):
     """One recorded result. A record made before no_reply() existed says "missing block(s)" where the provider gave no
     answer: it is read as not scored. So is one whose score job never ran (propose.yml then writes "not scored" and no
@@ -147,12 +170,15 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         shown = ""
     if shown in ("history", "control", "packet"):
         v["arm"] = shown
+    v.update(_assigned(rep_path))
     if extract_status.startswith("not extracted:") and "fixes.json does not fit" in extract_status:
         # recorded edits that no longer fit their reply: a fault of the record, not of the idea (also after a cut-off prefix)
         v.update(extract="not scored", not_scored_why=extract_status[len("not extracted: "):])
         return v
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
+        if _reply_text(rep_path) is None and os.path.exists(os.path.join(os.path.dirname(rep_path), "assignment.json")):
+            why = "no reply recorded: the batch stopped before this proposal"   # assigned, never asked: lost, not a failed idea
         if why:
             v.update(extract="not scored", not_scored_why=why)
         return v

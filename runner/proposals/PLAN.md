@@ -47,6 +47,25 @@ commit the log does not show, a missing object. Known gap: a batch whose propose
 leaves no record, so its proposals are not in the cohort; both arms are assigned within a batch, so such a loss is not
 expected to favour either.
 
+**Amendment 2026-12-25, before the first toss (GPT's review #237 of #699 and #700).** Sized from what a proposal actually got
+since the second model came (#758, 2026-12-24 01:39Z to 12-25 00:00Z, proposals branch): 186 slots assigned in 62 batches, 108
+scored (58%), 44 valid; per batch 0, 1, 2 or 3 of 3 scored in 14, 11, 14 and 23 batches; gain per assigned proposal mean 0.18,
+SD 0.34; correlation within a batch 0.19 for the gain and 0.45 for being scored. With those numbers, at 80% power under the
+2-standard-error rule, the smallest difference found per assigned proposal is 0.050 at 800 a arm (8 days at 186 slots a day),
+0.041 at 1,200, 0.035 at 1,600 (17 days) and 0.032 at 2,000. The cohort becomes the first **1,600** assigned to each arm, and the
+floor **640 scored** in each arm (40%): the 1% quantile of the coverage those batches give at 1,600 is 55%, so ordinary failures
+leave margin and an outage like 2026-12-19..21 makes the trial invalid. One day of data: if coverage or the variance moves far
+from these before the cohort fills, a new amendment says so before the count is read. The standard error that decides is the
+larger of the one with proposals taken as independent and the one with batches (`prop-<run>`) as the units, since a batch's
+slots share an outage and a model order. Every slot's task, arm, the sha256 of the history text shown and this policy's name are
+written before the batch's first call (`manifest.jsonl`, one `assignment.json` a slot); a slot the batch never reached is
+recorded as not scored, "no reply recorded", and counts 0 against its arm. The record job keeps each run's manifest
+(`proposals/manifests/<run>.jsonl`) and writes a line to `proposals/lost.jsonl` for a batch whose replies never arrived, so a lost
+batch is still counted as reserved. Each result keeps its proposal's own calls in order (model, status, latency, tokens), the
+second model's included. Reported beside the verdict, never deciding it: gain per model call, calls, model seconds and repair CPU
+seconds per arm (failed repair reruns included), slots lost before their call, and which model gave the reply against which was
+tried last. No result is dropped or chosen by model.
+
 ## Measures, fixed now
 Over the first 20 proposals:
 - **valid**: extracted, compiled in the jail, trained twice to identical weights, and dev accuracy above the floor
