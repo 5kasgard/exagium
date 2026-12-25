@@ -79007,7 +79007,7 @@
    "id": "R203",
    "title": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow sys",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K468",
    "generated_at": "2026-12-25T00:31:47Z",
@@ -79100,6 +79100,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T01:25:17Z",
+     "worker": "worker-51701014552",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "research_history": [
@@ -79113,7 +79121,10 @@
       "call graph extraction engines.call slots.call anthropic_call"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51701014552",
+   "claimed_at": "2026-12-25T01:25:17Z",
+   "lease_until": "2026-12-25T03:25:17Z"
   },
   {
    "id": "R204",
