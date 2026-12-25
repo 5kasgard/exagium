@@ -83099,7 +83099,7 @@
    "id": "K502",
    "title": "Add the propose and worker keyed jobs to the call-site list, under their real call names",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T05:30:51Z",
@@ -83281,8 +83281,19 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T18:17:43Z",
+     "worker": "worker-51827850801",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-51827850801",
+   "claimed_at": "2026-12-25T18:17:43Z",
+   "lease_until": "2026-12-25T20:17:43Z"
   },
   {
    "id": "R211",
