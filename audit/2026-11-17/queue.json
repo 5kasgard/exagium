@@ -81634,7 +81634,7 @@
    "id": "K497",
    "title": "Q93: pure last-run age parser in the verdict experiment (gh api runs JSON, no network)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T04:07:46Z",
@@ -81664,7 +81664,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T04:07:50Z",
+     "worker": "generator-run51721278341",
+     "result": "decision model p=0.975; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K498",
