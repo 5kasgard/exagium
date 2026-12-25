@@ -1,0 +1,163 @@
+{
+ "decides": "tree",
+ "problems": [],
+ "tasks": {
+  "adult": {
+   "tree": {
+    "accuracy": 0.8624982085457487,
+    "against": "mlp16",
+    "baseline": 0.857727821796368,
+    "baseline_ir": 1974.8963618123375,
+    "cost_against": "mlp16",
+    "diff": 0.00477038674938067,
+    "generic": true,
+    "ir": 84.84231107835309,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.8624982085457487,
+     "against": "mlp16",
+     "baseline": 0.857727821796368,
+     "baseline_ir": 131.26988514219028,
+     "cost_against": "mlp16",
+     "diff": 0.00477038674938067,
+     "ir": 20.699813688757857,
+     "leads": true,
+     "matched": true,
+     "se": 0.002612314853366251
+    },
+    "se": 0.002612314853366251
+   },
+   "tree128": {
+    "accuracy": 0.8602051471039862,
+    "against": "mlp16",
+    "baseline": 0.857727821796368,
+    "baseline_ir": 1974.8963618123375,
+    "cost_against": "mlp16",
+    "diff": 0.0024773253076182905,
+    "generic": true,
+    "ir": 102.47386524169278,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.8602051471039862,
+     "against": "mlp16",
+     "baseline": 0.857727821796368,
+     "baseline_ir": 131.26988514219028,
+     "cost_against": "mlp16",
+     "diff": 0.0024773253076182905,
+     "ir": 25.990602542841348,
+     "leads": true,
+     "matched": true,
+     "se": 0.0024910400760042987
+    },
+    "se": 0.0024910400760042987
+   }
+  },
+  "optdigits": {
+   "tree": {
+    "accuracy": 0.8849372384937239,
+    "against": "mlp16",
+    "baseline": 0.9724546722454672,
+    "baseline_ir": 4728.834728033473,
+    "cost_against": "linear",
+    "diff": -0.08751743375174337,
+    "generic": false,
+    "ir": 104.24163179916319,
+    "leads": false,
+    "matched": false,
+    "own": {
+     "accuracy": 0.8849372384937239,
+     "against": "mlp16",
+     "baseline": 0.9724546722454672,
+     "baseline_ir": 583.9780334728033,
+     "cost_against": "linear",
+     "diff": -0.08751743375174337,
+     "ir": 30.281380753138077,
+     "leads": false,
+     "matched": false,
+     "se": 0.01011710143199207
+    },
+    "se": 0.01011710143199207
+   },
+   "tree128": {
+    "accuracy": 0.8838912133891214,
+    "against": "mlp16",
+    "baseline": 0.9724546722454672,
+    "baseline_ir": 4728.834728033473,
+    "cost_against": "linear",
+    "diff": -0.08856345885634588,
+    "generic": false,
+    "ir": 102.28242677824268,
+    "leads": false,
+    "matched": false,
+    "own": {
+     "accuracy": 0.8838912133891214,
+     "against": "mlp16",
+     "baseline": 0.9724546722454672,
+     "baseline_ir": 583.9780334728033,
+     "cost_against": "linear",
+     "diff": -0.08856345885634588,
+     "ir": 29.84937238493724,
+     "leads": false,
+     "matched": false,
+     "se": 0.010566775603925452
+    },
+    "se": 0.010566775603925452
+   }
+  },
+  "text": {
+   "tree": {
+    "accuracy": 0.40353333333333335,
+    "against": "linear",
+    "baseline": 0.3334666666666667,
+    "baseline_ir": 6974.9044,
+    "cost_against": "linear",
+    "diff": 0.07006666666666668,
+    "generic": true,
+    "ir": 179.29746666666668,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.40353333333333335,
+     "against": "linear",
+     "baseline": 0.3334666666666667,
+     "baseline_ir": 390.9182,
+     "cost_against": "linear",
+     "diff": 0.07006666666666668,
+     "ir": 41.37286666666667,
+     "leads": true,
+     "matched": true,
+     "se": 0.00601467425322316
+    },
+    "se": 0.00601467425322316
+   },
+   "tree128": {
+    "accuracy": 0.3568,
+    "against": "linear",
+    "baseline": 0.3334666666666667,
+    "baseline_ir": 6974.9044,
+    "cost_against": "linear",
+    "diff": 0.023333333333333338,
+    "generic": true,
+    "ir": 128.8612,
+    "leads": true,
+    "matched": true,
+    "own": {
+     "accuracy": 0.3568,
+     "against": "linear",
+     "baseline": 0.3334666666666667,
+     "baseline_ir": 390.9182,
+     "cost_against": "linear",
+     "diff": 0.023333333333333338,
+     "ir": 31.34,
+     "leads": true,
+     "matched": true,
+     "se": 0.005585654394796973
+    },
+    "se": 0.005585654394796973
+   }
+  }
+ },
+ "verdict": "supported"
+}

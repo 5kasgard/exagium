@@ -74,9 +74,23 @@ that test does not come, the switch rule above holds for it, fixed before its fi
 answers it goes. No script applies that rule yet; the model's name in each result lets anyone count. Nemotron's valid rate for comparison: 0.58 of 5,824 scored answers (optdigits 0.80, anomaly 0.57, text 0.50, adult
 0.43). Twenty answers cannot show which model finds more that is new; the front shows that, as for every proposal.
 
-**Amendment 2026-12-24, later: the second model moves to another host.** GLM-5.3 Flash left its first batch without an answer: status 504
-after 302 s, three times (run 51484650511, 01:42Z to 01:57Z). The other chat's test could name no winner; it found that at full effort
-16,000 tokens are not enough for this prompt. The second is now Nemotron 3.5 Super VL, free on OpenRouter, at low effort. It answered all
-91 calls that the ledger has since 12-10, 82 of them with a text (short jobs; the longest prompt, 4,533 tokens at full effort, was one of
-the nine without). Being on another host, it does not go down with NVIDIA. It has never written a proposal. Fixed before its first
-answer: fewer than 2 valid of its first 20 answers, or 10 calls in a row without an answer, and it goes; Qwen4 35B is next.
+**Verdict 2026-12-25 on the second model, by the rule fixed on 12-24: it stays.** From 12-24 01:42Z to 23:33Z GLM-5.3 Flash answered 104
+of 156 calls; the other 52 ended with status 504 after 300 s. 6 of its first 20 answers were valid programs, and the rule asked for 2.
+In all 24 of the 104 were valid. Its best on anomaly's dev split has 0.9815 (33,004 instructions per item); the best before was 0.977
+(11,079). The other chat's test could name no winner. PR #763 would have replaced the model after its first batch, which had no answer.
+
+**Amendment 2026-12-25: a program that only lacks M_PI is compiled with it.** 22 of those 104 answers died in the compiler on that one
+constant, which `-std=c11` hides, and were recorded as "dev.json missing". 26 older ones had died of it too: of 8,919 replies 61 use
+M_PI without defining it, and none of them ever got a valid score. `runner/jail.py` now compiles such a program once more with the
+constant given and says so in the log. A program that compiles without it is compiled exactly as before.
+
+**Amendment 2026-12-25, later: a third model, on another host (owner: "good to have both").** GLM-5.3 Flash stays second by its
+verdict above. Both it and the first model are on NVIDIA's host, and from 12-24 01:42Z to 23:33Z 52 of GLM's 156 calls ended with
+status 504 after 300 s. When neither answers, Nemotron 3.5 Super VL, free on OpenRouter, is asked, at low effort (at full effort it
+spent all 16,000 tokens on reasoning, run 51481131551). It answered all 91 calls that the ledger had for it from 12-10 to 12-24, 82 of
+them with a text; it has never written a proposal. Only `:free` models are sent to OpenRouter (`engines.compat_call` refuses the
+rest before any request, since that account holds credit), and its key is given to the call step alone. Each batch reserves one
+OpenRouter call per proposal beside the NVIDIA ones; the record job releases what was not used (the pool's cap is 500 a day, about
+100 used a day on 12-22..25). The batch still keeps one call time limit for each proposal still to come and one to spare, so the
+job fits its 45 minutes. Fixed before its first answer: fewer than 2 valid of its first 20 answers, or 10 calls in a row without
+an answer, and it goes; Qwen4 35B is next. The model that wrote each reply is in its result.

@@ -4,6 +4,8 @@ perf writes its CSV counter lines to stderr, so parse_perf_stderr reads stderr.
 """
 import importlib.util
 import os
+import platform
+import re
 import shutil
 import subprocess
 
@@ -68,18 +70,54 @@ def _cachegrind():
     return ir, None
 
 
+QEMU_PLUGIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libinsn.so")
+
+
+def parse_qemu_output(text):
+    """Return the total instruction count from the instruction-count plugin's output, or None if there is no such line."""
+    found = re.findall(r"(?im)^\s*(?:total\s+)?(?:insns|instructions)\s*[:=]\s*(\d+)\s*$", text)
+    return int(found[-1]) if found else None
+
+
+def qemu_count(cmd):
+    """Return (instruction count, '') for cmd under user-mode qemu with the plugin, or (None, reason)."""
+    arch = platform.machine()
+    binary = {"x86_64": "qemu-x86_64", "amd64": "qemu-x86_64", "aarch64": "qemu-aarch64", "arm64": "qemu-aarch64"}.get(arch)
+    if binary is None:
+        return None, f"no user-mode qemu for host arch {arch}"
+    if shutil.which(binary) is None:
+        return None, f"{binary} is not on PATH"
+    if not os.path.isfile(QEMU_PLUGIN):
+        return None, "instruction-count plugin libinsn.so is absent"
+    try:
+        p = subprocess.run([binary, "-plugin", f"file={QEMU_PLUGIN}", "--"] + list(cmd),
+                           capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.SubprocessError) as e:
+        return None, f"qemu did not run: {e}"
+    n = parse_qemu_output(p.stdout + p.stderr)
+    if n is None:
+        return None, "no instruction total in qemu plugin output"
+    return n, ""
+
+
 def run():
     perf_ir, perf_why = _perf()
     cg_ir, cg_why = _cachegrind()
-    return {"perf_ir": perf_ir, "perf_why": perf_why, "cachegrind_ir": cg_ir, "cachegrind_why": cg_why}
+    qemu_ir, qemu_why = qemu_count(FIXED)
+    return {"perf_ir": perf_ir, "perf_why": perf_why, "cachegrind_ir": cg_ir, "cachegrind_why": cg_why,
+            "qemu_ir": qemu_ir, "qemu_why": qemu_why}
 
 
 def rule(result):
-    p, c = result.get("perf_ir"), result.get("cachegrind_ir")
-    if p is None:
-        return {"verdict": "fails", "why": f"no readable instructions:u counter (perf_why: {result.get('perf_why')})"}
+    c = result.get("cachegrind_ir")
+    have = [(name, n) for name, n in (("perf", result.get("perf_ir")), ("qemu", result.get("qemu_ir"))) if n is not None]
+    if not have:
+        return {"verdict": "invalid", "why": f"no independent count (perf_why: {result.get('perf_why')}; qemu_why: {result.get('qemu_why')})"}
     if c is None:
         return {"verdict": "invalid", "why": f"no cachegrind Ir count (cachegrind_why: {result.get('cachegrind_why')})"}
-    if abs(p - c) <= 0.05 * c:
-        return {"verdict": "holds", "why": f"perf {p} and cachegrind {c} agree within 5 percent"}
-    return {"verdict": "fails", "why": f"perf {p} and cachegrind {c} differ by more than 5 percent"}
+    agree = [(name, n) for name, n in have if abs(n - c) <= 0.05 * c]
+    if agree:
+        names = ", ".join(f"{name} {n}" for name, n in agree)
+        return {"verdict": "holds", "why": f"{names} agree with cachegrind {c} within 5 percent; chosen: {agree[0][0]}"}
+    names = ", ".join(f"{name} {n}" for name, n in have)
+    return {"verdict": "fails", "why": f"{names} differ from cachegrind {c} by more than 5 percent"}

@@ -335,18 +335,19 @@ class SecondModel(unittest.TestCase):
         (status, seconds), after that many. Returns the models' initials in the order asked, and what each proposal kept: (initial, reply)."""
         from unittest import mock
         import propose as P
-        name, asked, clock = {P.MODEL: "N", P.SECOND: "G"}, [], [0]
+        name, asked, clock = {P.MODEL: "N", P.SECOND: "G", P.THIRD: "O"}, [], [0]
 
         def fake(engine, model, text, max_tokens=0, stream=False, **more):
             left = script[name[model]]
             status = left.pop(0) if len(left) > 1 else left[0]
             status, seconds = status if isinstance(status, tuple) else (status, 1)
             asked.append((name[model], more)); clock[0] += seconds
-            self.assertEqual(engine, {"N": "nvidia", "G": "openrouter"}[name[model]])   # each on its own host
+            self.assertEqual(engine, {"N": "nvidia", "G": "nvidia", "O": "openrouter"}[name[model]])   # the third on another host
             text = {200: "by " + name[model]}.get(status)
             return {"engine": engine, "model": model, "status": abs(status), "ok": text is not None, "text": text, "error": "x", "finish": "stop"}
+        models = P.MODELS if "O" in script else P.MODELS[:2]   # a script without "O": the two NVIDIA models alone, as from 12-24
         with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), mock.patch.object(P.time, "monotonic", lambda: clock[0]), \
-                mock.patch.object(P, "prompt", lambda task: task), contextlib.redirect_stdout(io.StringIO()):
+                mock.patch.object(P, "prompt", lambda task: task), mock.patch.object(P, "MODELS", models), contextlib.redirect_stdout(io.StringIO()):
             P.main([out, str(n), "0"])
             read = lambda k, f: open(os.path.join(out, str(k), f)).read()
             self.assertEqual([name[json.loads(l)["model"]] for l in open(os.path.join(out, "calls.jsonl"))], [m for m, _ in asked])   # each call is in the ledger's log
@@ -399,6 +400,31 @@ class SecondModel(unittest.TestCase):
                 if used.count(cut) < 2:   # up to one long wait, a proposal is lost only if both models left it, never for want of time
                     self.assertGreaterEqual(len(used) - used.count(answer), 2 * lost, seq)
 
+    def test_the_third_is_asked_only_when_neither_nvidia_model_answers(self):
+        """Owner 2026-12-25, "good to have both": GLM stays second; the free model on OpenRouter is asked when both NVIDIA models are out."""
+        self.assertEqual(self.batch({"N": [200], "G": [200], "O": [200]}), ("NNN", [("N", "by N")] * 3))
+        self.assertEqual(self.batch({"N": [503], "G": [200], "O": [200]}), ("NGGG", [("G", "by G")] * 3))
+        calls, kept = self.batch({"N": [503], "G": [504], "O": [200]})   # NVIDIA down: the other host writes the batch
+        self.assertEqual((calls, kept), ("NGOOO", [("O", "by O")] * 3))
+        self.assertEqual([more for _, more in self.asked], [{}, {"effort": "low"}] + [{"effort": "low"}] * 3)
+        calls, kept = self.batch({"N": [404], "G": [503], "O": [429]})
+        self.assertEqual(calls, "NGONGONGO")
+        self.assertTrue(all((judge.no_reply(r) or "").startswith("no model reply: status 429") for _, r in kept), kept)
+
+    def test_with_three_every_order_of_answers_and_outages_fits_the_job(self):
+        import itertools
+        answer, refused, cut = (200, 5), (404, 1), (0, 601.3)
+        for n in (1, 2, 3):
+            for seq in itertools.product((answer, refused, cut), repeat=min(3 * n, 5)):
+                calls = list(seq) + [refused] * 9   # the three draw from one list: what matters is which call comes when
+                asked, got = self.batch({"N": calls, "G": calls, "O": calls}, n)
+                used = (list(seq) + [refused] * 9)[:len(asked)]
+                lost = sum(judge.no_reply(r) is not None for _, r in got)
+                self.assertLessEqual(self.took, 600 * (n + 1) + 90, seq)   # propose.yml gives the job 45 minutes
+                self.assertEqual(used.count(answer), n - lost, seq)   # no answer is thrown away
+                if used.count(cut) < 2:   # up to one long wait, a proposal is lost only if all three left it
+                    self.assertGreaterEqual(len(used) - used.count(answer), 3 * lost, seq)
+
     def test_the_result_names_the_model(self):
         with tempfile.TemporaryDirectory() as d:
             for model in ("nvidia/nemotron-3.5-super-vl:free", None):
@@ -409,6 +435,51 @@ class SecondModel(unittest.TestCase):
                 subprocess.run([sys.executable, "-I", judge.__file__, "one", "prop-1-0", "extracted", os.path.join(d, "reproduce.json"), "x",
                                 os.path.join(d, "result.json"), "text"], check=True, capture_output=True)
                 self.assertEqual(json.load(open(os.path.join(d, "result.json"))).get("model"), model)
+
+
+class CompileWithPi(unittest.TestCase):
+    """2026-12-25: every program that used M_PI without defining it died in the compiler (-std=c11 hides it)."""
+
+    def compile(self, source):
+        """The program's output, or None if it does not compile, and the flags of each gcc call. The jail is replaced by the
+        host's gcc: only the sources below are compiled here."""
+        from unittest import mock
+        sys.path.insert(0, os.path.join(os.path.dirname(judge.__file__), ".."))
+        import jail
+        calls = []
+
+        def host(cmd, binds, timeout, seccomp=True):
+            w = binds[0][0]
+            calls.append([a for a in cmd if a.startswith("-D")])
+            return subprocess.run([a.replace("/w/", w + "/") for a in cmd], capture_output=True, env=jail.L.ENV)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(jail, "jail", host), mock.patch.object(jail, "build"), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            with open(os.path.join(d, "infer.c"), "w") as f:
+                f.write(source)
+            try:
+                jail.compile_candidate(os.path.join(d, "infer.c"), os.path.join(d, "infer"))
+            except jail.L.Failed as e:
+                return None, calls, str(e)
+            out = subprocess.run([os.path.join(d, "infer")], capture_output=True, text=True, check=True).stdout
+        return out, calls, said.getvalue()
+
+    MAIN = '#include <math.h>\n#include <stdio.h>\n%s\nint main(void) { printf("%%.15g", (double)(%s)); return 0; }\n'
+
+    def test_a_program_that_only_lacks_the_constant_gets_it(self):
+        out, calls, said = self.compile(self.MAIN % ("", "2 * M_PI"))
+        self.assertEqual((out, calls), ("6.28318530717959", [[], ["-DM_PI=3.14159265358979323846"]]))
+        self.assertIn("uses M_PI", said)                            # the record says so
+
+    def test_a_program_that_has_its_own_is_compiled_as_before(self):
+        for own in ("#define M_PI 3.0", "#ifndef M_PI\n#define M_PI 3.0\n#endif", "static const double M_PI = 3.0;"):
+            self.assertEqual(self.compile(self.MAIN % (own, "M_PI"))[:2], ("3", [[]]), own)
+
+    def test_another_fault_still_fails(self):
+        out, calls, why = self.compile(self.MAIN % ("", "M_PI * nothing"))
+        self.assertEqual((out, len(calls)), (None, 2))
+        self.assertIn("'nothing' undeclared", why)
+        out, calls, why = self.compile(self.MAIN % ("", "M_E"))     # no other name is given
+        self.assertEqual((out, len(calls)), (None, 1))
 
 
 class TestProposeArm(unittest.TestCase):

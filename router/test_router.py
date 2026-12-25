@@ -492,13 +492,13 @@ class CompatCallOpenRouter(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("propose_for_test", os.path.join(os.path.dirname(engines.__file__), "..", "runner", "proposals", "propose.py"))
         P = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(P)
-        self.assertEqual(P.SECOND_ENGINE, "openrouter")
-        r, sent = self.ask(P.SECOND, max_tokens=P.MAX_TOKENS, stream=True, **P.SECOND_ARGS)
+        self.assertEqual(P.HOST[P.THIRD], "openrouter")
+        r, sent = self.ask(P.THIRD, max_tokens=P.MAX_TOKENS, stream=True, **P.THIRD_ARGS)
         self.assertEqual((r["engine"], r["text"], len(sent)), ("openrouter", "x", 1))   # booked on the free pool; its declared limits let it through
         url, key, body = sent[0]
         self.assertEqual((url, key), ("https://openrouter.ai/api/v1/chat/completions", "Bearer k"))
         self.assertEqual({k: body[k] for k in ("model", "max_tokens", "stream", "reasoning")},
-                         {"model": P.SECOND, "max_tokens": 16000, "stream": True, "reasoning": {"effort": "low"}})
+                         {"model": P.THIRD, "max_tokens": 16000, "stream": True, "reasoning": {"effort": "low"}})
         self.assertNotIn("reasoning_effort", body)
 
     def test_a_model_that_costs_money_is_refused_before_sending(self):
@@ -966,6 +966,29 @@ class CodeReviewerChain(unittest.TestCase):
         self.assertNotEqual(c[0][1].split("/")[0], c[1][1].split("/")[0])
         for f in (("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b")):
             self.assertIn(f, c[2:])
+
+
+class DesignVariance(unittest.TestCase):
+    """K460: design_variance.py imports without running its script body; row() builds one result's dict."""
+    def test_import_and_row(self):
+        import importlib
+        with mock.patch.object(sys, "argv", ["design_variance.py", "/nonexistent/runs"]):
+            dv = importlib.import_module("router.analysis.design_variance")
+        # tokens as a dict: the code reads tokens.get(...), so a bare int would fail in the existing token expression
+        r = dv.row({"task": "t", "arm": "a", "passed": True, "calls": 3, "tokens": {"total": 100}}, "b")
+        self.assertIsInstance(r, dict)
+        self.assertEqual(r["calls"], 3.0)
+
+    def test_zero_calls_is_kept(self):
+        import importlib
+        with mock.patch.object(sys, "argv", ["design_variance.py", "/nonexistent/runs"]):
+            dv = importlib.import_module("router.analysis.design_variance")
+        d = {"task": "t", "arm": "a", "passed": True, "calls": 0, "tokens": {"total": 100}}
+        self.assertEqual(dv.row(d, "b")["calls"], 0.0)
+        d_none = dict(d, calls=0, llm_calls=None)
+        self.assertEqual(dv.row(d_none, "b")["calls"], 0.0)
+        d_nokey = {"task": "t", "arm": "a", "passed": True, "tokens": {"total": 100}}
+        self.assertIsNone(dv.row(d_nokey, "b")["calls"])
 
 
 if __name__ == "__main__":

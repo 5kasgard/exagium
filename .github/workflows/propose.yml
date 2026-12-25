@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           persist-credentials: false
-      - name: one call per proposal (Nemotron 3 Ultra, NVIDIA NIM free; without an answer, a free model on OpenRouter)
+      - name: one call per proposal (Nemotron 3 Ultra, NVIDIA NIM free; without an answer GLM there, then a free model on OpenRouter)
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}   # only ":free" models: engines.compat_call refuses the rest

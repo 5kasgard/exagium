@@ -1,0 +1,41 @@
+
+adult (AMD EPYC 9V74 80-Core Processor)
+  mlp16   acc 0.8577 [0.8543, 0.8601, 0.8587]  Ir/item    1974.9  ns/item    302.9
+  linear  acc 0.8529 [0.8529, 0.8533, 0.8525]  Ir/item     397.3  ns/item     -0.3
+  cp128   acc 0.8337 [0.8342, 0.8331, 0.8339]  Ir/item     568.8  ns/item    103.4
+  cp32    acc 0.8335 [0.834, 0.8332, 0.8334]  Ir/item     217.0  ns/item    101.7
+  cp512   acc 0.8330 [0.8335, 0.8318, 0.8336]  Ir/item     686.1  ns/item    103.6
+
+optdigits (Intel(R) Xeon(R) 6975P-C)
+  mlp16   acc 0.9725 [0.977, 0.9686, 0.9718]  Ir/item    8332.2  ns/item    706.9
+  linear  acc 0.9613 [0.9613, 0.9613, 0.9613]  Ir/item    4728.8  ns/item    306.1
+  cp128   acc 0.4983 [0.4979, 0.499, 0.4979]  Ir/item     107.8  ns/item      3.7
+  cp32    acc 0.4983 [0.4979, 0.499, 0.4979]  Ir/item     107.8  ns/item     12.9
+  cp512   acc 0.4983 [0.4979, 0.499, 0.4979]  Ir/item     107.8  ns/item      8.6
+
+text (AMD EPYC 9V45 96-Core Processor)
+  cp512   acc 0.3565 [0.3588, 0.3556, 0.355]  Ir/item    2560.9  ns/item    300.3
+  cp128   acc 0.3438 [0.3434, 0.3436, 0.3444]  Ir/item     717.2  ns/item     95.8
+  linear  acc 0.3335 [0.334, 0.3326, 0.3338]  Ir/item    6974.9  ns/item    705.0
+  mlp16   acc 0.3327 [0.334, 0.325, 0.3392]  Ir/item    9709.6  ns/item    703.8
+  cp32    acc 0.3088 [0.3088, 0.3088, 0.3088]  Ir/item     212.7  ns/item     -6.7
+  majority class on adult: 0.7638
+  majority class on optdigits: 0.0931
+  majority class on text: 0.1494
+
+flips: {'acc': 4, 'ir': 4, 'ns': 6}
+   {"measure": "ir", "pair": ["cp128", "linear"], "better_on": "optdigits", "worse_on": "adult", "optdigits_ir_ratio": 0.022801881757654022, "adult_ir_ratio": 1.4315956047544047}
+   {"measure": "ir", "pair": ["cp128", "linear"], "better_on": "text", "worse_on": "adult", "text_ir_ratio": 0.1028234820712143, "adult_ir_ratio": 1.4315956047544047}
+   {"measure": "ns", "pair": ["cp128", "linear"], "better_on": "optdigits", "worse_on": "adult", "optdigits_ns_diff": -302.39736904761907, "optdigits_ns_se": 4.493586306558461, "adult_ns_diff": 103.72507142857144, "adult_ns_se": 0.8416728671209143}
+   {"measure": "ns", "pair": ["cp128", "linear"], "better_on": "text", "worse_on": "adult", "text_ns_diff": -609.1969285714287, "text_ns_se": 1.9994125322644283, "adult_ns_diff": 103.72507142857144, "adult_ns_se": 0.8416728671209143}
+   {"measure": "ns", "pair": ["cp32", "linear"], "better_on": "optdigits", "worse_on": "adult", "optdigits_ns_diff": -293.2492261904762, "optdigits_ns_se": 7.975389366754086, "adult_ns_diff": 102.04627380952381, "adult_ns_se": 0.705295424385757}
+   {"measure": "ns", "pair": ["cp32", "linear"], "better_on": "text", "worse_on": "adult", "text_ns_diff": -711.6918071428571, "text_ns_se": 1.7831528064421394, "adult_ns_diff": 102.04627380952381, "adult_ns_se": 0.705295424385757}
+   {"measure": "acc", "pair": ["cp512", "linear"], "better_on": "text", "worse_on": "adult", "text_acc_diff": 0.023, "text_acc_se": 0.005797561298517565, "adult_acc_diff": -0.019880023749564935, "adult_acc_se": 0.00227339809862368}
+   {"measure": "acc", "pair": ["cp512", "linear"], "better_on": "text", "worse_on": "optdigits", "text_acc_diff": 0.023, "text_acc_se": 0.005797561298517565, "optdigits_acc_diff": -0.4630404463040447, "optdigits_acc_se": 0.016430582063551906}
+   {"measure": "ir", "pair": ["cp512", "linear"], "better_on": "optdigits", "worse_on": "adult", "optdigits_ir_ratio": 0.022801881757654022, "adult_ir_ratio": 1.7270027639826002}
+   {"measure": "ir", "pair": ["cp512", "linear"], "better_on": "text", "worse_on": "adult", "text_ir_ratio": 0.36716426926416734, "adult_ir_ratio": 1.7270027639826002}
+   {"measure": "ns", "pair": ["cp512", "linear"], "better_on": "optdigits", "worse_on": "adult", "optdigits_ns_diff": -297.58802380952375, "optdigits_ns_se": 5.346849193186638, "adult_ns_diff": 103.93742142857143, "adult_ns_se": 0.5820728896327566}
+   {"measure": "ns", "pair": ["cp512", "linear"], "better_on": "text", "worse_on": "adult", "text_ns_diff": -404.74018333333333, "text_ns_se": 2.7885332500083337, "adult_ns_diff": 103.93742142857143, "adult_ns_se": 0.5820728896327566}
+   {"measure": "acc", "pair": ["cp512", "mlp16"], "better_on": "text", "worse_on": "adult", "text_acc_diff": 0.023733333333333342, "text_acc_se": 0.006761943696474308, "adult_acc_diff": -0.024732305550437112, "adult_acc_se": 0.0027728909073830516}
+   {"measure": "acc", "pair": ["cp512", "mlp16"], "better_on": "text", "worse_on": "optdigits", "text_acc_diff": 0.023733333333333342, "text_acc_se": 0.006761943696474308, "optdigits_acc_diff": -0.4741980474198047, "optdigits_acc_se": 0.01634508207286743}
+VERDICT: rankings differ 
