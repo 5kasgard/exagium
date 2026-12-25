@@ -48,7 +48,7 @@ jobs:
       ks: ${{ steps.res.outputs.ks }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0  # zizmor: ignore[artipacked] this job pushes the ledger with the checkout token and uploads no artifact
-      - name: reserve one free call per proposal
+      - name: reserve one free call per proposal, on each of the two hosts
         id: res
         env:
           N_IN: ${{ github.event.inputs.n }}
@@ -70,7 +70,7 @@ jobs:
           if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE"; exit 1; fi
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
           git fetch -q origin worker-runs && git worktree add -q --detach "$RUNNER_TEMP/r" FETCH_HEAD
-          rc=0; python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$RUN" "nvidia:$N_IN" || rc=$?
+          rc=0; python3 -I worker/ledger.py reserve "$RUNNER_TEMP/r" "$RUN" "nvidia:$N_IN,openrouter:$N_IN" || rc=$?   # the third model's calls too; record releases what was not used
           if [ "$rc" != 0 ]; then
             echo "no budget for $N_IN calls today (ledger exit $rc): handing over to keeper.yml for 00:05 UTC"
             GH_TOKEN="${{ github.token }}" gh workflow run keeper.yml -R "${{ github.repository }}" --ref main \
@@ -110,9 +110,10 @@ jobs:
         with:
           name: assignment
           path: out/manifest.jsonl
-      - name: one call per proposal (Nemotron 3 Ultra, NVIDIA NIM free; GLM when it gives no answer)
+      - name: one call per proposal (Nemotron 3 Ultra, NVIDIA NIM free; without an answer GLM there, then a free model on OpenRouter)
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}   # only ":free" models: engines.compat_call refuses the rest
         run: |
           read -r -a args < args.txt
           if [ "$DRY" = 1 ]; then python3 -I runner/proposals/propose.py "${args[@]}" --dry

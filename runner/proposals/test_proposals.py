@@ -716,17 +716,19 @@ class SecondModel(unittest.TestCase):
         (status, seconds), after that many. Returns the models' initials in the order asked, and what each proposal kept: (initial, reply)."""
         from unittest import mock
         import propose as P
-        name, asked, clock = {P.MODEL: "N", P.SECOND: "G"}, [], [0]
+        name, asked, clock = {P.MODEL: "N", P.SECOND: "G", P.THIRD: "O"}, [], [0]
 
         def fake(engine, model, text, max_tokens=0, stream=False, **more):
             left = script[name[model]]
             status = left.pop(0) if len(left) > 1 else left[0]
             status, seconds = status if isinstance(status, tuple) else (status, 1)
             asked.append((name[model], more)); clock[0] += seconds
+            self.assertEqual(engine, {"N": "nvidia", "G": "nvidia", "O": "openrouter"}[name[model]])   # the third on another host
             text = {200: "by " + name[model]}.get(status)
             return {"engine": engine, "model": model, "status": abs(status), "ok": text is not None, "text": text, "error": "x", "finish": "stop"}
+        models = P.MODELS if "O" in script else P.MODELS[:2]   # a script without "O": the two NVIDIA models alone, as from 12-24
         with tempfile.TemporaryDirectory() as out, mock.patch.object(P.engines, "compat_call", fake), mock.patch.object(P.time, "monotonic", lambda: clock[0]), \
-                mock.patch.object(P, "prompt", lambda task, past="": task), contextlib.redirect_stdout(io.StringIO()):
+                mock.patch.object(P, "prompt", lambda task, past="": task), mock.patch.object(P, "MODELS", models), contextlib.redirect_stdout(io.StringIO()):
             P.main([out, str(n), "0"])
             read = lambda k, f: open(os.path.join(out, str(k), f)).read()
             self.assertEqual([name[json.loads(l)["model"]] for l in open(os.path.join(out, "calls.jsonl"))], [m for m, _ in asked])   # each call is in the ledger's log
@@ -826,9 +828,34 @@ class SecondModel(unittest.TestCase):
                 if used.count(cut) < 2:   # up to one long wait, a proposal is lost only if both models left it, never for want of time
                     self.assertGreaterEqual(len(used) - used.count(answer), 2 * lost, seq)
 
+    def test_the_third_is_asked_only_when_neither_nvidia_model_answers(self):
+        """Owner 2026-12-25, "good to have both": GLM stays second; the free model on OpenRouter is asked when both NVIDIA models are out."""
+        self.assertEqual(self.batch({"N": [200], "G": [200], "O": [200]}), ("NNN", [("N", "by N")] * 3))
+        self.assertEqual(self.batch({"N": [503], "G": [200], "O": [200]}), ("NGGG", [("G", "by G")] * 3))
+        calls, kept = self.batch({"N": [503], "G": [504], "O": [200]})   # NVIDIA down: the other host writes the batch
+        self.assertEqual((calls, kept), ("NGOOO", [("O", "by O")] * 3))
+        self.assertEqual([more for _, more in self.asked], [{}, {"effort": "low"}] + [{"effort": "low"}] * 3)
+        calls, kept = self.batch({"N": [404], "G": [503], "O": [429]})
+        self.assertEqual(calls, "NGONGONGO")
+        self.assertTrue(all((judge.no_reply(r) or "").startswith("no model reply: status 429") for _, r in kept), kept)
+
+    def test_with_three_every_order_of_answers_and_outages_fits_the_job(self):
+        import itertools
+        answer, refused, cut = (200, 5), (404, 1), (0, 601.3)
+        for n in (1, 2, 3):
+            for seq in itertools.product((answer, refused, cut), repeat=min(3 * n, 5)):
+                calls = list(seq) + [refused] * 9   # the three draw from one list: what matters is which call comes when
+                asked, got = self.batch({"N": calls, "G": calls, "O": calls}, n)
+                used = (list(seq) + [refused] * 9)[:len(asked)]
+                lost = sum(judge.no_reply(r) is not None for _, r in got)
+                self.assertLessEqual(self.took, 600 * (n + 1) + 90, seq)   # propose.yml gives the job 45 minutes
+                self.assertEqual(used.count(answer), n - lost, seq)   # no answer is thrown away
+                if used.count(cut) < 2:   # up to one long wait, a proposal is lost only if all three left it
+                    self.assertGreaterEqual(len(used) - used.count(answer), 3 * lost, seq)
+
     def test_the_result_names_the_model(self):
         with tempfile.TemporaryDirectory() as d:
-            for model in ("z-ai/glm-5.3-flash", None):
+            for model in ("nvidia/nemotron-3.5-super-vl:free", None):
                 if model:
                     open(os.path.join(d, "model"), "w").write(model + "\n")
                 else:

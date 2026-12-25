@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-23-claude-q101-telemetry-fail-open",
+  "started_at": "2026-12-23T09:29:43Z",
+  "finished_at": "2026-12-23T09:36:27Z",
+  "harness": "Claude Code cloud routine",
+  "session_ref": "session_01DdaGfziEF6ZhsTE5sxUnCh",
+  "via_account": "owner-github-oauth",
+  "attribution_source": "unexposed-harness",
+  "summary": "Q101-PROFILE-FIX on draft PR #726: a telemetry reading that fails before, after or while run() raises no longer changes the verdict, exit code or result.json (defect: PR #726 comment 7986682434, reproduced against parent 84485fa72d6c before the fix); regression tests in experiments/test_run_telemetry.py. No independent review of this correction yet.",
+  "participants": [
+    {
+      "author": "author:claude-code-routine",
+      "role": "author",
+      "targets": [
+        "pr:726",
+        "item:Q101",
+        "item:K214"
+      ]
+    }
+  ],
+  "commits": [],
+  "files": [
+    "experiments/run_one.py",
+    "experiments/test_run_telemetry.py",
+    "experiments/README.md"
+  ]
+}

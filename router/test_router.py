@@ -471,6 +471,44 @@ class CompatCallSchema(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class CompatCallOpenRouter(unittest.TestCase):
+    """The proposer's second model (2026-12-24): OpenRouter through the same call as the other free hosts, for its free models only."""
+
+    def ask(self, model, **kw):
+        sent = []
+
+        def fake_send(req):
+            sent.append((req.full_url, req.get_header("Authorization"), json.loads(req.data)))
+            return 200, {"choices": [{"message": {"content": "x"}, "finish_reason": "stop"}], "usage": {}}, {}
+        with mock.patch.object(engines, "_send_h", fake_send), mock.patch.object(engines, "_stream_h", fake_send), \
+                mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k", "ROUTER_PAID_POOLS": "openrouter,openrouter_paid", "ROUTER_PAID_CALLS": "openrouter_paid:9"}):
+            try:
+                return engines.compat_call("openrouter", model, "hi", **kw), sent
+            except engines.Refused:
+                return None, sent
+
+    def test_the_proposers_request(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("propose_for_test", os.path.join(os.path.dirname(engines.__file__), "..", "runner", "proposals", "propose.py"))
+        P = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(P)
+        self.assertEqual(P.HOST[P.THIRD], "openrouter")
+        r, sent = self.ask(P.THIRD, max_tokens=P.MAX_TOKENS, stream=True, **P.THIRD_ARGS)
+        self.assertEqual((r["engine"], r["text"], len(sent)), ("openrouter", "x", 1))   # booked on the free pool; its declared limits let it through
+        url, key, body = sent[0]
+        self.assertEqual((url, key), ("https://openrouter.ai/api/v1/chat/completions", "Bearer k"))
+        self.assertEqual({k: body[k] for k in ("model", "max_tokens", "stream", "reasoning")},
+                         {"model": P.THIRD, "max_tokens": 16000, "stream": True, "reasoning": {"effort": "low"}})
+        self.assertNotIn("reasoning_effort", body)
+
+    def test_a_model_that_costs_money_is_refused_before_sending(self):
+        for model in ("z-ai/glm-5.3-flash", "nvidia/nemotron-3.5-super-vl", "x/y:free:online", ""):
+            self.assertEqual(self.ask(model), (None, []), model)
+
+    def test_the_probe_does_not_ask_every_model_there(self):
+        self.assertNotIn("openrouter", engines.OPENAI_COMPAT)
+
+
 class CompatCallStream(unittest.TestCase):
     """engines._stream_h against a local server that behaves like NVIDIA's hosted endpoint: it drops a connection that has
     been silent for CUT seconds, so a plain request for a slow answer never comes back (2026-12-22: 643 calls at 340 s)."""
