@@ -1,7 +1,7 @@
 """Train one family on one task card and export what the C programs run (PLAN.md, step 1).
 
 python3 transfer/families.py TASK_DIR FAMILY SEED OUT_WEIGHTS
-FAMILY: linear | mlp16 | mlp32 | mlp64 | lgn | cp32 | cp128 | cp512
+FAMILY: linear | mlp16 | mlp32 | mlp64 | lgn | cp32 | cp128 | cp512 | tree | tree128
 
 Every family sees the same bytes and the same per-feature types, with one shared encoding rule per kind:
   - table families (linear, mlp*): an ordinal byte is z-scored with training mean and sd; a categorical byte is
@@ -19,11 +19,12 @@ Exported forms (little-endian):
   lgn: int32 magic 0x4C474E31, d, C, g (gates per class group), U (input bits used), L (layers); U x (int32 j,
     kind 0 = '>=' / 1 = '==', value); per layer: int32 width, then width x (int32 a, b, op). Layer 0 indexes the
     U used input bits; class c scores the popcount of last-layer gates c*g .. c*g+g-1; argmax, first max wins.
+  cp*: cp_bytes; tree*: tree_bytes (both below).
 Prints one JSON line: family, seed, epochs, train accuracy (of the exported form), sizes, seconds.
 Also writes OUT_WEIGHTS + ".pred" (uint8 class per eval item, from a numpy run of the exported form), which the
 meter checks against the C program's output byte for byte.
 """
-import json, math, os, struct, sys, time
+import heapq, json, math, os, struct, sys, time
 
 import numpy as np
 
@@ -365,6 +366,121 @@ def train_cp(card, X, y, seed):
     return dict(bits=bits, rules=rules, C=C, default=default)
 
 
+# ---------------------------------------------------------------- one decision tree (PLAN.md, step 3)
+TREE_MAX = 2048                                 # most leaves a tree may choose for itself
+TREE_SIZES = {"tree": None, "tree128": 128}     # leaves; None: chosen inside the training rows
+
+
+def tree_split(X, y, C, cat):
+    """(gain, (column, lo, span)) of the test on one byte that lowers Gini impurity x rows the most, or None if none lowers it.
+    A test asks whether lo <= byte <= lo + span: "byte <= v" on every column, "byte == v" on a categorical one."""
+    n, d = X.shape
+    tot = np.bincount(y, minlength=C).astype(np.float64)
+    if tot.max() == n:
+        return None
+    V = int(X.max()) + 1
+    at = (X.astype(np.int64) + np.arange(d) * V) * C + y[:, None]
+    H = np.bincount(at.ravel(), minlength=d * V * C).reshape(d, V, C).astype(np.float64)   # rows with byte v in column j, by class
+    best = (1e-9, None)
+    for equal, cols in ((False, np.arange(d)), (True, np.flatnonzero(cat))):
+        if not len(cols):
+            continue
+        inside = H[cols] if equal else H.cumsum(axis=1)
+        a = inside.sum(axis=2)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            g = (inside ** 2).sum(axis=2) / a + ((tot - inside) ** 2).sum(axis=2) / (n - a) - (tot ** 2).sum() / n
+        g[(a == 0) | (a == n)] = -1.0
+        k = int(g.argmax())
+        if g.flat[k] > best[0]:
+            j, v = divmod(k, V)
+            best = (float(g.flat[k]), (int(cols[j]), v, 0) if equal else (j, 0, v))
+    return best if best[1] else None
+
+
+def tree_inside(X, test):
+    j, lo, span = test
+    return (X[:, j] >= lo) & (X[:, j] <= lo + span)
+
+
+def tree_grow(X, y, C, cat, leaves):
+    """Best first: the leaf whose best split gains the most is split next, until there are that many leaves or no split gains.
+    So a tree with fewer leaves is the first part of one with more. Returns the splits in order: (node, test, inside, outside)."""
+    rows, heap, splits = {0: np.arange(len(y))}, [], []
+
+    def look(k):
+        s = tree_split(X[rows[k]], y[rows[k]], C, cat)
+        if s:
+            heapq.heappush(heap, (-s[0], k, s[1]))
+    look(0)
+    while heap and len(splits) + 1 < leaves:
+        _, k, test = heapq.heappop(heap)
+        r, a, b = rows.pop(k), 2 * len(splits) + 1, 2 * len(splits) + 2
+        on = tree_inside(X[r], test)
+        rows[a], rows[b] = r[on], r[~on]
+        splits.append((k, test, a, b))
+        look(a)
+        look(b)
+    return splits
+
+
+def tree_model(splits, X, y, C):
+    """Leaves get the most frequent class of their training rows; nodes keep the order of the splits, so a child comes after its parent."""
+    rows, at = {0: np.arange(len(y))}, {k: i for i, (k, _, _, _) in enumerate(splits)}
+    for k, test, a, b in splits:
+        r = rows.pop(k)
+        on = tree_inside(X[r], test)
+        rows[a], rows[b] = r[on], r[~on]
+    ref = lambda k: at[k] if k in at else ~int(np.bincount(y[rows[k]], minlength=C).argmax())
+    return dict(root=ref(0), nodes=[(*test, ref(a), ref(b)) for _, test, a, b in splits], C=C)
+
+
+def tree_predict(m, X):
+    k = np.full(len(X), m["root"], dtype=np.int64)
+    T = np.array(m["nodes"], dtype=np.int64).reshape(-1, 5)
+    while (k >= 0).any():
+        on = np.flatnonzero(k >= 0)
+        t = T[k[on]]
+        v = X[on, t[:, 0]]
+        k[on] = np.where((v >= t[:, 1]) & (v <= t[:, 1] + t[:, 2]), t[:, 3], t[:, 4])
+    return ~k
+
+
+def tree_size(splits, X, y, C, V, yv):
+    """The number of leaves with the most right answers on (V, yv), of all sizes these splits pass through; the smallest one on a tie."""
+    top = lambda r: int(np.bincount(y[r], minlength=C).argmax())
+    rows, held = {0: np.arange(len(y))}, {0: np.arange(len(yv))}
+    right = {0: int((yv == top(rows[0])).sum())}
+    now = right[0]
+    best = (now, -1)
+    for n, (k, test, a, b) in enumerate(splits, 2):
+        r, h = rows.pop(k), held.pop(k)
+        on, hon = tree_inside(X[r], test), tree_inside(V[h], test)
+        now -= right.pop(k)
+        for c, rc, hc in ((a, r[on], h[hon]), (b, r[~on], h[~hon])):
+            rows[c], held[c] = rc, hc
+            right[c] = int((yv[hc] == top(rc)).sum())
+            now += right[c]
+        best = max(best, (now, -n))
+    return -best[1]
+
+
+def train_tree(card, X, y, seed, leaves=None):
+    """One decision tree on the raw bytes. With leaves=None it chooses its size inside the training rows: a tree grown on four fifths of them
+    (drawn with the seed) is scored on the last fifth after every split, and one with the best number of leaves is grown on all rows."""
+    C, cat = card["n_classes"], np.array([t == "categorical" for t in card["types"]])
+    if leaves is None:
+        p, cut = np.random.default_rng(seed).permutation(len(y)), len(y) * 8 // 10
+        a, b = np.sort(p[:cut]), np.sort(p[cut:])
+        leaves = tree_size(tree_grow(X[a], y[a], C, cat, TREE_MAX), X[a], y[a], C, X[b], y[b])
+    return tree_model(tree_grow(X, y, C, cat, leaves), X, y, C)
+
+
+def tree_bytes(m, d):
+    """int32 magic 0x54524545, d, C, nodes n, root; n x (int32 column, lo, span, child inside, child outside); a child < 0 is the leaf ~child."""
+    return (struct.pack("<5i", 0x54524545, d, m["C"], len(m["nodes"]), m["root"])
+            + np.array(m["nodes"], dtype="<i4").reshape(-1, 5).tobytes())
+
+
 def main():
     task, fam, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     card, X, y, EX = load(task)
@@ -379,6 +495,10 @@ def main():
         m, ep = train_cp(card, X, y, seed), None
         blob, pred, ptr = cp_bytes(m, card["d"]), cp_predict(m, EX), cp_predict(m, X)
         size = dict(input_bits=len(m["bits"]), rules=len(m["rules"]))
+    elif fam in TREE_SIZES:
+        m, ep = train_tree(card, X, y, seed, TREE_SIZES[fam]), None
+        blob, pred, ptr = tree_bytes(m, card["d"]), tree_predict(m, EX), tree_predict(m, X)
+        size = dict(leaves=len(m["nodes"]) + 1)
     else:
         H = {"linear": 0, "mlp16": 16, "mlp32": 32, "mlp64": 64}[fam]
         m, ep = train_table(card, X, y, H, seed)

@@ -14,7 +14,7 @@ on:
         description: "JSON list of tasks"
         default: '["optdigits", "text", "adult"]'
       families:
-        description: "space-separated families (step 2: linear mlp16 cp32 cp128 cp512)"
+        description: "space-separated families (step 2: linear mlp16 cp32 cp128 cp512; step 3: linear mlp16 tree tree128)"
         default: "lgn mlp64 mlp32 mlp16 linear"
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
           mkdir -p out
           git cat-file -e "$PLAN_COMMIT^{commit}" || { echo "plan commit not found"; exit 1; }
           git merge-base --is-ancestor "$PLAN_COMMIT" "$GITHUB_SHA" || { echo "registered plan commit is not an ancestor of this run"; exit 1; }
-          paths=(transfer/PLAN.md transfer/decide.py transfer/families.py transfer/tasks.py transfer/meter.py transfer/infer_table.c transfer/infer_lgn.c transfer/infer_cp.c transfer/decide_cp.py .github/workflows/transfer.yml)
+          paths=(transfer/PLAN.md transfer/decide.py transfer/families.py transfer/tasks.py transfer/meter.py transfer/infer_table.c transfer/infer_lgn.c transfer/infer_cp.c transfer/infer_tree.c transfer/decide_cp.py .github/workflows/transfer.yml)
           if ! git diff --quiet "$PLAN_COMMIT" "$GITHUB_SHA" -- "${paths[@]}"; then
             echo "transfer inputs changed after registration; refusing to run against an amended plan"
             git diff --stat "$PLAN_COMMIT" "$GITHUB_SHA" -- "${paths[@]}" | tee out/amended.txt
@@ -65,11 +65,12 @@ jobs:
           TRANSFER_BUDGET_X: ${{ github.event.inputs.budget_x }}
         run: |
           case "$TRANSFER_BUDGET_X" in 1|4) ;; *) echo "budget_x must be 1 or 4"; exit 1 ;; esac
-          for f in $FAMILIES; do case "$f" in lgn|mlp64|mlp32|mlp16|linear|cp512|cp128|cp32) ;; *) echo "bad family $f"; exit 1 ;; esac; done
+          for f in $FAMILIES; do case "$f" in lgn|mlp64|mlp32|mlp16|linear|cp512|cp128|cp32|tree|tree128) ;; *) echo "bad family $f"; exit 1 ;; esac; done
           W="$RUNNER_TEMP/w"; mkdir -p "$W"
           gcc -O2 -std=c11 -ffp-contract=off -Wall transfer/infer_table.c -o "$W/infer_table"
           gcc -O2 -std=c11 -ffp-contract=off -Wall transfer/infer_lgn.c -o "$W/infer_lgn"
           gcc -O2 -std=c11 -ffp-contract=off -Wall transfer/infer_cp.c -o "$W/infer_cp"
+          gcc -O2 -std=c11 -ffp-contract=off -Wall transfer/infer_tree.c -o "$W/infer_tree"
           for f in $FAMILIES; do for s in 1 2 3; do echo "$f $s"; done; done |
             xargs -P "$(nproc)" -L 1 bash -c 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
               "$0/venv/bin/python" -I transfer/families.py "$0/tasks/$TASK" "$1" "$2" "$0/w/$1-s$2.bin" \
@@ -106,11 +107,17 @@ jobs:
           rc=0; "$RUNNER_TEMP/venv/bin/python" -I transfer/decide.py in/*/result-*.json --out out/decision.json \
             | tee out/decision.txt || rc=$?
           echo "decide exit $rc"; exit $rc
-      - name: decide Q54 for the rule family (PLAN.md, step 2)
-        if: ${{ !cancelled() && contains(github.event.inputs.families, 'cp512') }}
+      - name: decide Q54 for each family that ran (PLAN.md, steps 2 and 3)
+        if: ${{ !cancelled() }}
+        env:
+          FAMILIES: ${{ github.event.inputs.families }}
         run: |
-          rc=0; "$RUNNER_TEMP/venv/bin/python" -I transfer/decide_cp.py in/*/result-*.json --out out/q54-cp.json \
-            | tee out/q54-cp.txt || rc=$?
+          rc=0
+          for x in cp:cp512 tree:tree; do f="${x%%:*}"
+            case " $FAMILIES " in *" ${x#*:} "*) ;; *) continue ;; esac
+            "$RUNNER_TEMP/venv/bin/python" -I transfer/decide_cp.py in/*/result-*.json --family "$f" --out "out/q54-$f.json" \
+              | tee "out/q54-$f.txt" || rc=$?
+          done
           echo "decide_cp exit $rc"; exit $rc
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}

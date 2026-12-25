@@ -134,3 +134,54 @@ Leads on text 0.90, on adult 0.03. Supported 0.03, mixed 0.87, weakened 0.10.
 - Digits cannot support Q54, and here they will not: a list of rules with a fixed order of classes cannot add up weak evidence.
 - Instructions count the answer only. Training time is in the logs (text, 512 rules: about 12 minutes a seed on one core); reading bits is included.
 - One encoding, one learner. A weaker result on adult is a result about this learner as well as about the family.
+
+# Step 3, for Q54: one decision tree
+
+Written on 2026-12-25, before its run. The merge commit of this section is its registration, as in step 2.
+
+## Question
+Step 2 gave Q54 its first lead, on text only. Rules lost adult because a list with a fixed order cannot weigh signs against each other. A
+decision tree is the plainest program there is: compare one byte, branch, compare the next. Does it hold a cost lead at matched accuracy on
+text and on adult? The project has only tried boosted trees (P3 step 1), which add up dozens of them and cost 3 to 18 times what linear and
+mlp16 do.
+
+## Family
+- **tree**: one tree on the raw bytes, grown best first by Gini impurity. A test is "byte <= v" on any column or "byte == v" on a categorical
+  one. It chooses its size inside the training rows: a tree of at most 2,048 leaves is grown on four fifths of them (drawn with the seed) and
+  scored on the last fifth after every split; then a tree with the best number of leaves is grown on all of them.
+- **tree128**: the same tree with 128 leaves, whatever the task. It answers the objection that only the tree may choose its size.
+- `infer_tree.c` is a generic program that walks the node table. The tree is not compiled into code of its own, which would be cheaper.
+- **linear** and **mlp16** as in step 1. Same three tasks, eval splits, measures and seeds (1, 2, 3).
+
+## The rule (`decide_cp.py --family tree`), fixed now
+Step 2's rule, word for word, with **tree** in the place of cp512. tree128 is reported.
+
+## What was looked at before
+Training rows only, 80/20 as in step 2, the eval splits not opened. The question and what would follow from each answer were written down
+first. A dress rehearsal through the real scripts, mean of three seeds, read "supported":
+
+| task | linear | mlp16 | tree | tree128 | instructions per item: linear, tree, tree128 |
+|---|---|---|---|---|---|
+| text | 0.350 | 0.340 | **0.413** (509 to 551 leaves) | 0.365 | 6,975, **170**, 132 |
+| adult | 0.856 | 0.862 | **0.866** (60 to 86 leaves) | 0.860 | 398, **100**, 108 |
+| optdigits | 0.971 | 0.967 | 0.880 (70 to 89 leaves) | 0.892 | 4,732, 95, 106 |
+
+On the anomaly windows (training rows, 80/20) a tree gets 0.940, linear 0.950 and mlp16 0.959: one byte at a time cannot see a shape.
+
+## Forecast
+Leads on text 0.98, on adult 0.93. Supported 0.92, mixed 0.08, weakened 0.00.
+
+## What follows
+- **Supported:** Q54 is recorded as supported for compare-and-branch programs on these tasks, no wider. A tree then becomes a baseline of every
+  label task in the runner, which the proposer's programs have to beat.
+- **Mixed or weakened:** recorded as it is. The size rule is not changed and the run is not repeated.
+
+## Limits, stated in advance
+- It is the fourth family tried for Q54, and the hypothesis needs only one to hold. The leads expected here are far above what four tries
+  give by chance, but "supported" says that such a family exists, not that every native structure is cheap.
+- **A use of sealed items.** For text and adult the eval items are the runner's test split. Steps 1 and 2 and P5d (text) have scored other
+  families on them. This is the first and only use for this family, under this plan's freeze and not the runner's ledger gate.
+- Digits will not be matched (0.88 against 0.97 on the held-out rows), so Q54 cannot say more here than "off digits".
+- linear and mlp16 are the baselines the rule names, not the best known: boosted trees are more accurate on both tasks, and the n-gram model
+  is far better on text. The claim is about cost at the baselines' accuracy.
+- Instructions count the answer only. Training time and size are in the logs.

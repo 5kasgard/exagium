@@ -1,10 +1,11 @@
-"""Q54 for the rule family (PLAN.md, step 2): as accurate as the better of linear and mlp16, for fewer instructions?
+"""Q54 for one family (PLAN.md, steps 2 and 3): as accurate as the better of linear and mlp16, for fewer instructions?
 
-python3 transfer/decide_cp.py RESULT_JSON... [--out DECISION_JSON]      the meter outputs of optdigits, text and adult
+python3 transfer/decide_cp.py RESULT_JSON... [--family cp|tree] [--out DECISION_JSON]      the meter outputs of optdigits, text and adult
 
 On a task a size of the family leads when its accuracy is not below the better baseline's by more than 2 SE (decide.py's SE) and its
 instructions per item x 1.10 (decide.py's tolerance) are below those of every baseline that counts. A baseline counts unless it is more
-than 2 SE behind both the better baseline and that size. cp512 decides, the other sizes are reported: supported if it leads on text and on adult, weakened if on neither, mixed if on one.
+than 2 SE behind both the better baseline and that size. One size decides (cp512; tree), the others are reported: supported if it leads on
+text and on adult, weakened if on neither, mixed if on one.
 A problem listed by the meter, a missing task or a missing family: invalid.
 Exit codes: 0 done, 1 invalid.
 """
@@ -13,7 +14,8 @@ import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decide  # noqa: E402
 
-BASE, SIZES, DECIDES, NON_DIGIT = ("linear", "mlp16"), ("cp512", "cp128", "cp32"), "cp512", ("text", "adult")
+BASE, NON_DIGIT = ("linear", "mlp16"), ("text", "adult")
+SIZES = {"cp": ("cp512", "cp128", "cp32"), "tree": ("tree", "tree128")}   # the first one decides
 
 
 def gap(s, f, g):
@@ -22,7 +24,7 @@ def gap(s, f, g):
     return (v["acc_diff"] if a == f else -v["acc_diff"]), v["acc_se"]
 
 
-def compare(res):
+def compare(res, sizes=SIZES["cp"]):
     """per size: accuracy against the better baseline of this task, instructions against the cheapest baseline that counts"""
     s = decide.task_summary(res)
     if any(f not in s for f in BASE):
@@ -30,7 +32,7 @@ def compare(res):
     best = max(BASE, key=lambda f: s[f]["acc"])
     behind = lambda f, g: f != g and gap(s, f, g)[0] < -2 * gap(s, f, g)[1]
     out = {}
-    for f in SIZES:
+    for f in sizes:
         if f not in s:
             continue
         diff, se = gap(s, f, best)
@@ -41,10 +43,10 @@ def compare(res):
     return out
 
 
-def verdict(tables, problems):
-    if problems or any(DECIDES not in tables.get(t, {}) for t in ("optdigits",) + NON_DIGIT):
+def verdict(tables, problems, decides="cp512"):
+    if problems or any(decides not in tables.get(t, {}) for t in ("optdigits",) + NON_DIGIT):
         return "invalid"
-    n = sum(tables[t][DECIDES]["leads"] for t in NON_DIGIT)
+    n = sum(tables[t][decides]["leads"] for t in NON_DIGIT)
     return ("weakened", "mixed", "supported")[n]
 
 
@@ -52,18 +54,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+")
     ap.add_argument("--out")
+    ap.add_argument("--family", choices=sorted(SIZES), default="cp")
     a = ap.parse_args()
     res = [json.load(open(p)) for p in a.results]
     problems = [f"{r['task']}: {p}" for r in res for p in r["problems"]]
-    tables = {r["task"]: compare(r) for r in res}
-    v = verdict(tables, problems)
+    decides = SIZES[a.family][0]
+    tables = {r["task"]: compare(r, SIZES[a.family]) for r in res}
+    v = verdict(tables, problems, decides)
     if a.out:
-        json.dump(dict(verdict=v, decides=DECIDES, problems=problems, tasks=tables), open(a.out, "w"), indent=1, sort_keys=True)
+        json.dump(dict(verdict=v, decides=decides, problems=problems, tasks=tables), open(a.out, "w"), indent=1, sort_keys=True)
     for t in sorted(tables):
         for f, x in tables[t].items():
-            print(f"{t:9s} {f:5s} acc {x['accuracy']:.4f} against {x['against']} {x['baseline']:.4f}: {100 * x['diff']:+.2f} points (SE {100 * x['se']:.2f}), "
+            print(f"{t:9s} {f:7s} acc {x['accuracy']:.4f} against {x['against']} {x['baseline']:.4f}: {100 * x['diff']:+.2f} points (SE {100 * x['se']:.2f}), "
                   f"{'matched' if x['matched'] else 'not matched'}; Ir/item {x['ir']:.0f} against {x['cost_against']} {x['baseline_ir']:.0f}: {'LEADS' if x['leads'] else 'no lead'}")
-    print(f"VERDICT for Q54, rule family ({DECIDES}): {v}" + "".join(f"\n  problem: {p}" for p in problems))
+    print(f"VERDICT for Q54, {dict(cp='rule family', tree='decision tree')[a.family]} ({decides}): {v}" + "".join(f"\n  problem: {p}" for p in problems))
     sys.exit(1 if v == "invalid" else 0)
 
 

@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import tasks  # noqa: E402
 import meter  # noqa: E402
 from test_cp_fixture import CPPredict, CPBytes, TrainCP, table  # noqa: E402,F401  Q54 steps a and b: run with this file in CI
+from test_tree import Tree, TreeInC  # noqa: E402,F401  PLAN.md, step 3
 
 GOOD = b"pinned bytes\n"
 
@@ -271,6 +272,20 @@ class DecideCP(unittest.TestCase):
             self.assertAlmostEqual(got["accuracy"], n / 1000)
             self.assertTrue(got["matched"])
             self.assertEqual((got["cost_against"], got["leads"]), ("mlp16", True) if leads else ("linear", False), n)
+
+    def test_each_family_runs_in_its_own_program(self):
+        for prog, fams in dict(table="linear mlp16 mlp32 mlp64", lgn="lgn", cp="cp32 cp128 cp512", tree="tree tree128").items():
+            self.assertEqual({meter.program(f) for f in fams.split()}, {"infer_" + prog})
+
+    def test_the_tree_is_judged_by_its_own_size(self):
+        import decide_cp
+        ir = dict(linear=1000, mlp16=5000, cp512=100, tree=100, tree128=2000)
+        res = {t: self.result(t, dict(linear=600, mlp16=500, cp512=300, tree=600, tree128=600), ir) for t in ("optdigits", "text", "adult")}
+        for family, decides, want in ("cp", "cp512", "weakened"), ("tree", "tree", "supported"):
+            tables = {t: decide_cp.compare(r, decide_cp.SIZES[family]) for t, r in res.items()}
+            self.assertEqual(decide_cp.SIZES[family][0], decides)
+            self.assertEqual(decide_cp.verdict(tables, [], decides), want)
+        self.assertFalse(tables["text"]["tree128"]["leads"])        # reported, and too dear
 
     def test_a_missing_task_or_family_is_no_verdict(self):
         import decide_cp
