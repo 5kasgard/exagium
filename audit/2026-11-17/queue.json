@@ -77975,7 +77975,7 @@
    "id": "K469",
    "title": "Experiment: extra hops per run for the broker design",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78122,6 +78122,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:49:38Z",
+     "worker": "tier-claude-haiku-5-5-run51704425596",
+     "result": "tier: failed after its retry, parked for a smaller split; last: dry run of experiments/keyed_hops.py: gives no verdict, and its run would start as soon as this lands: keyed jobs without a call site listed: ['propose', 'worker'] rc 1",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
