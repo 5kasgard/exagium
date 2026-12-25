@@ -14,7 +14,8 @@
    "split-51692749998": "b5617ab76daf36e32ab215064faf2956cf61ad503c96261efcd86fe99d992ba0",
    "split-51694230249": "b47010fe3039a5451ba261f3c463ab960e8f6b32824354e2f9a172b8d186f76b",
    "tier-51694224269": "e7ba00ad13b7f62c5fd508566f262487a31a6798bf301d8a2ea71b4302689c91",
-   "worker-51693073096": "a96b0973fef550448f2268de69e1d187b285ca17a668d2a6155cc66489f57775"
+   "worker-51693073096": "a96b0973fef550448f2268de69e1d187b285ca17a668d2a6155cc66489f57775",
+   "worker-51693606616": "acf9f5b7724d8afa4775dbaa9b0a4f7529da2fb6583d32da4ea8269599b7c0c5"
   }
  },
  "anthropic": {
@@ -61,22 +62,22 @@
    "digest": {
     "calls": 1,
     "neurons": 971.199
+   },
+   "worker": {
+    "calls": 1,
+    "neurons": 285.617
    }
   },
-  "calls": 1,
-  "neurons": 971.199462890625,
+  "calls": 2,
+  "neurons": 1256.8169555664062,
   "neurons_reserved": 600,
-  "pending": {
-   "worker-51693606616": 600
-  },
-  "pending_calls": {
-   "worker-51693606616": 1
-  },
+  "pending": {},
+  "pending_calls": {},
   "reserved": 1,
   "runs": [
    "worker-51693606616"
   ],
-  "tokens": 28999
+  "tokens": 35019
  },
  "groq": {
   "by_dept": {
@@ -103,14 +104,17 @@
    "propose": {
     "calls": 12,
     "neurons": 0.0
+   },
+   "worker": {
+    "calls": 1,
+    "neurons": 0.0
    }
   },
-  "calls": 12,
+  "calls": 13,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-51693537656": 3,
-   "worker-51693606616": 1,
    "worker-51693609237": 2
   },
   "reserved": 11,
@@ -136,14 +140,16 @@
    "split": {
     "calls": 4,
     "neurons": 0.0
+   },
+   "worker": {
+    "calls": 4,
+    "neurons": 0.0
    }
   },
-  "calls": 13,
+  "calls": 17,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51693606616": 4
-  },
+  "pending_calls": {},
   "reserved": 31,
   "runs": [
    "gen-51691121037",
@@ -164,11 +170,9 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51693606616": 3,
    "worker-51693609237": 3
   },
   "pending_usd": {
-   "worker-51693606616": 0.045,
    "worker-51693609237": 0.045
   },
   "reserved": 9,
