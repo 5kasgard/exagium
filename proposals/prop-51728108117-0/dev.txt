@@ -1,0 +1,9 @@
+FAILED: prop-51728108117-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 92, in <module>
+    main()
+  File "/w/train.py", line 83, in main
+    left = np.array([x[2] for x in tr], dtype=np.int32)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
