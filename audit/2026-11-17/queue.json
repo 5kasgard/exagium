@@ -80445,7 +80445,7 @@
    "id": "K485",
    "title": "Pure proposer README row renderer from the deduped board, keyed to board()'s real return keys",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80518,11 +80518,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/800",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51713934163",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51713934163",
+     "at": "2026-12-25T03:16:59Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51713934163",
-   "claimed_at": "2026-12-25T03:06:19Z",
-   "lease_until": "2026-12-25T05:06:19Z"
+   ]
   },
   {
    "id": "K486",
