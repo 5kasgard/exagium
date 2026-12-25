@@ -83937,7 +83937,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84032,6 +84032,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-25T18:25:01Z",
+     "worker": "worker-51828756321",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -84039,7 +84047,10 @@
     "analysis": 0.425
    },
    "work_types_key": "aef79cfb81b71dd2",
-   "work_types_at": "2026-12-25T15:41:25Z"
+   "work_types_at": "2026-12-25T15:41:25Z",
+   "claimed_by": "worker-51828756321",
+   "claimed_at": "2026-12-25T18:25:01Z",
+   "lease_until": "2026-12-25T20:25:01Z"
   }
  ],
  "batches": [
