@@ -80032,17 +80032,16 @@
    "id": "R205",
    "title": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K471",
    "generated_at": "2026-12-25T01:52:18Z",
    "research": {
-    "question": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no execution record, and how do they validate that every item is either decided or explicitly marked unknown?",
+    "question": "Which published workflow or ticket-triage systems assign disposition reasons to queued items by exact structured-field rules rather than keyword matching?",
     "queries": [
-     "rule based classification queued items structured fields no execution record",
-     "exact field matching versus keyword matching disposition reason queue",
-     "decided unknown completeness validation classified workflow records",
-     "parked queue item fields filed by wake condition owner note"
+     "rule-based triage structured fields queued items",
+     "exact field matching versus keyword matching ticket classification",
+     "disposition reason assignment rule-based workflow queue"
     ]
    },
    "touches": [
@@ -80116,13 +80115,32 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T03:02:34Z",
+     "worker": "tier-claude-haiku-5-5-run51713711716",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job read no sources because the relevance filter failed on a multi-part question during a transient HTTP 429 rate-limit error, so a narrower single-part question with fresh queries can be retried without any need for inaccessible data.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "a5f3214899a85532",
-   "work_types_at": "2026-12-25T02:11:13Z"
+   "work_types_at": "2026-12-25T02:11:13Z",
+   "research_history": [
+    {
+     "question": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no execution record, and how do they validate that every item is either decided or explicitly marked unknown?",
+     "queries": [
+      "rule based classification queued items structured fields no execution record",
+      "exact field matching versus keyword matching disposition reason queue",
+      "decided unknown completeness validation classified workflow records",
+      "parked queue item fields filed by wake condition owner note"
+     ]
+    }
+   ]
   },
   {
    "id": "R206",
