@@ -146,10 +146,10 @@ class TreeInC(unittest.TestCase):
 
 
 def table_model(rng, d, H, C):
-    """random weights in families.py's exported form of a table model"""
+    """random weights in families.py's exported form of a table model; every score is far below 0, where unused places in a vector would win"""
     w = H or C
-    m = dict(T=rng.normal(size=(d, 256, w)).astype(np.float32), b1=rng.normal(size=w).astype(np.float32), H=H, C=C)
-    return dict(m, W2=rng.normal(size=(H, C)).astype(np.float32), b2=rng.normal(size=C).astype(np.float32)) if H else m
+    m = dict(T=rng.normal(size=(d, 256, w)).astype(np.float32), b1=(rng.normal(size=w) - (0 if H else 40)).astype(np.float32), H=H, C=C)
+    return dict(m, W2=rng.normal(size=(H, C)).astype(np.float32), b2=(rng.normal(size=C) - 400).astype(np.float32)) if H else m
 
 
 @unittest.skipUnless("avx2" in open("/proc/cpuinfo").read(), "programs of own.py need AVX2")
