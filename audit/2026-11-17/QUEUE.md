@@ -182,13 +182,14 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (3)
+## Can run now (4)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | R205 | None |  | minor | high | test | What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex | Worker job (research): literature card for K471. Why: It identifies established patterns for exact-field decision logic and decided/unknown accounting that the parked_no_runs.py PLAN and rule() can follow. | queue K471; queue P27 (generator) |
 | K486 | B3 |  | minor | medium | fix | Pure sync of the README proposer row from the rendered line | Add `sync_proposer_row(readme_text, row)` to worker/proposer_board.py. It replaces only the line that starts with "| [`runner/proposals/`]" with `row` and returns the new text. It raises if that line is absent, and leaves all other lines byte-identical. In worker/test_worker.py add a test class ProposerRowSync. It feeds a README string with a stale row (104 proposals) and asserts that the output has the new row and that every other line is unchanged. It also asserts that a README without the row raises. Existing tests must still pass. | queue G21; worker/split.py |
 | K487 | B3 |  | minor | medium | fix | Regenerate README proposer numbers from the leaderboard in the doc job, with a failing-then-passing test | In worker/doc_job.py add a function that reads the proposals leaderboard text, builds board() from it, calls proposer_row() and sync_proposer_row() on the README text, and returns the regenerated README text, without writing a file. In worker/test_worker.py add a test that runs this function on a leaderboard fixture with duplicate designs and asserts that README line 111 equals proposer_row of the deduped board. This test must fail on the old doc_job code, where no regeneration exists, and pass after the change. Change nothing else in README.md. | queue G21; worker/split.py |
+| R207 | B3 |  | minor | medium | test | What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated | Worker job (research): literature card for K487. Why: Published guidance on parsing, deduplication, and idempotent documentation sync will inform the implementation and red-green test for the leaderboard-to-README function. | queue K487; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -319,12 +320,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
 | K484 | B3 |  | minor | high | test | Run experiment keyed_hops (P33) | Runs experiments/keyed_hops.py once K483 lands; its own rule decides. (blocked by K483) | queue K483; experiments/README.md |
-| R207 | B3 |  | minor | medium | test | What are established approaches for parsing semi-structured leaderboard text into a board structure, deduplicating repeated designs, and synchronizing generated | Worker job (research): literature card for K487. Why: Published guidance on parsing, deduplication, and idempotent documentation sync will inform the implementation and red-green test for the leaderboard-to-README function. | queue K487; queue P27 (generator) |
 
 ## Parked (77)
 
