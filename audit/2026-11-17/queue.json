@@ -77461,7 +77461,7 @@
    "id": "K466",
    "title": "Keep calls == 0 as 0.0 in design_variance row(), with a failing-then-passing test",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G9",
    "generated_at": "2026-12-24T17:33:37Z",
@@ -77603,6 +77603,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T00:30:50Z",
+     "worker": "tier-claude-haiku-5-5-run51694224269",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
