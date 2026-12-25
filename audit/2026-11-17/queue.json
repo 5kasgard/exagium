@@ -83553,7 +83553,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -83582,7 +83582,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T14:07:57Z",
+     "worker": "generator-run51796940398",
+     "result": "decision model p=0.964; controls 0.996/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
