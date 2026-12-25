@@ -78547,7 +78547,7 @@
    "id": "K475",
    "title": "Pure README proposer-row renderer from the deduped board, with a test that uses duplicate designs",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78596,11 +78596,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/783",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51693073096",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51693073096",
+     "at": "2026-12-25T00:29:19Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51693073096",
-   "claimed_at": "2026-12-25T00:21:34Z",
-   "lease_until": "2026-12-25T02:21:34Z"
+   ]
   },
   {
    "id": "K476",
