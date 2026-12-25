@@ -18,10 +18,12 @@ mutants={
  "private-loose-optin": ('typeof v === "string" && v === "ids";','String(v).trim().toLowerCase() === "ids";'),
  "private-content": ('if (withheld(body) || withheld(subject) || (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','if (withheld(body)) return "withheld_content";'),
  "private-wrong-optin": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = await admissionBlock(env, msg, env.EVENTS_PRIVATE);'),
+ "cron-recovers-private": ('AND ${RECOVERABLE}) AND NOT EXISTS','AND 1) AND NOT EXISTS'),
+ "reply-recovers-private": ('      AND ${RECOVERABLE}\n      AND EXISTS (SELECT 1 FROM event_skips k','      AND EXISTS (SELECT 1 FROM event_skips k'),
  "private-token-check": ('|| (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','|| false) return "withheld_content";'),
- "reply-recovers-excluded": ("k.reason IN ('pending', 'claim_refused')) ORDER BY m.id DESC LIMIT 1","k.reason IN ('pending', 'claim_refused', 'private_excluded')) ORDER BY m.id DESC LIMIT 1"),
- "private-recover-any-age": ("OR (m.private = 1 AND ?2 = 1 AND k.at > ?3)))","OR (m.private = 1 AND ?2 = 1 AND ?3 IS NOT NULL)))"),
- "recover-ignores-optin": ("OR (m.private = 1 AND ?2 = 1 AND k.at > ?3)))","OR (m.private = 1 AND ?2 >= 0 AND k.at > ?3)))"),
+ # Not listed, because they are equivalent once RECOVERABLE excludes withheld mail (every private message is withheld,
+ # and only private messages get private_excluded): dropping "m.private = 0" from RECOVERABLE, and adding
+ # 'private_excluded' to eventReply's recovery reasons. The behaviour they would break is covered by the two above.
  "harness-private": ('  if (msg.private || msg.gh_state === "withheld") return [];\n  const test = TEST_SUBJECT','  const test = TEST_SUBJECT'),
  "silent-exclusion": ('if (blocked) { await eventSkip(env, agent, msg, blocked); return','if (blocked) { return'),
  "private-reply": ('private: !!priv || !!anyPriv }, fetchImpl, String(corr)','private: !!priv }, fetchImpl, String(corr)'),

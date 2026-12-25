@@ -616,9 +616,11 @@ async function eventSkip(env, agent, msg, reason) {
 // own token, and its one reply is private because the thread is (eventReply). Nothing new goes to GitHub or Discord.
 // A message whose own body or thread subject looks like a secret or Axiom material is never admitted, private or not.
 // Every exclusion is recorded in event_skips by reason (private_excluded, withheld_content) instead of silently.
-// a private 'pending' skip is recovered only if it is younger than this, so switching the opt-in off and on again
-// cannot deliver week-old private mail (review of #799). 24 h: a guess, the same window as the daily caps.
-const PRIVATE_RECOVER_MS = 24 * 3600e3;
+// Recovery (the cron's and a reply's own) never resends private or withheld mail, opt-in or not: a private message gets
+// one admission attempt, when it is sent. A skip-time age bound was not enough (gpt's review of #799, Forge Mail #247: a
+// reply's recovery bypassed it, a refused claim refreshes the skip time, and an old pending row can sit beside a later
+// private_excluded one). One SQL condition shared by both recovery paths; the sender still sees 'pending' in its send result.
+const RECOVERABLE = "m.private = 0 AND m.gh_state != 'withheld'";
 const privateIdsOn = (v) => typeof v === "string" && v === "ids";   // exactly the word: no trimming, no arrays (review of #799)
 export async function admissionBlock(env, msg, optIn) {
   if (!msg.private && msg.gh_state !== "withheld") return null;
@@ -882,15 +884,15 @@ export async function recoverEvents(env, fetchImpl = fetch) {
   }
   const pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
   const rows = (await env.DB.prepare(`SELECT k.thread, MAX(k.message_id) AS mid FROM event_skips k
-      WHERE k.agent = 'gpt' AND k.reason IN ('pending', 'claim_refused') AND EXISTS (SELECT 1 FROM messages m WHERE m.id = k.message_id AND m.reply_to_corr IS NULL AND (m.gh_state != 'withheld' OR (m.private = 1 AND ?2 = 1 AND k.at > ?3))) AND NOT EXISTS (SELECT 1 FROM event_deliveries x WHERE x.message_id = k.message_id)
+      WHERE k.agent = 'gpt' AND k.reason IN ('pending', 'claim_refused') AND EXISTS (SELECT 1 FROM messages m WHERE m.id = k.message_id AND m.reply_to_corr IS NULL AND ${RECOVERABLE}) AND NOT EXISTS (SELECT 1 FROM event_deliveries x WHERE x.message_id = k.message_id)
         AND k.message_id > COALESCE((SELECT MAX(COALESCE(d.through_id, d.message_id)) FROM event_deliveries d WHERE d.thread = k.thread AND d.handled_id > 0), 0)
         AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = k.thread AND d.claimed_at > ?1 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))
         AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = k.thread AND w.claimed_at > ?1 AND w.status != 'rejected' AND (w.handled_id IS NULL OR w.handled_id < 0))
-      GROUP BY k.thread LIMIT 5`).bind(pendSince, privateIdsOn(env.EVENTS_PRIVATE) ? 1 : 0, new Date(Date.now() - PRIVATE_RECOVER_MS).toISOString()).all()).results;
+      GROUP BY k.thread LIMIT 5`).bind(pendSince).all()).results;
   let n = 0;
   for (const r of rows) {
     const m = await env.DB.prepare("SELECT * FROM messages WHERE id = ?").bind(r.mid).first();
-    // privacy is filtered in the query above (private rows only while EVENTS_PRIVATE = "ids") and checked again in deliverLive
+    // private and withheld rows are filtered out above (RECOVERABLE); deliverLive checks admission again
     if (m && list(env.EVENTS_SENDERS).includes(m.sender)) { await deliverLive(env, parse(m), fetchImpl); n++; }
   }
   return n;
@@ -973,6 +975,7 @@ async function eventReply(env, me, { corr, token, body, through, private: priv =
   // recovery: sender mail skipped (pending, or lost a concurrent claim) after what this reply covered gets one fresh
   // event now (the latest one; the task reads the whole thread). The usual guards apply and record any refusal.
   const late = await env.DB.prepare(`SELECT m.* FROM messages m WHERE m.thread = ? AND m.id > ? AND m.id < ? AND m.sender = ?
+      AND ${RECOVERABLE}
       AND EXISTS (SELECT 1 FROM event_skips k WHERE k.agent = 'gpt' AND k.message_id = m.id AND k.reason IN ('pending', 'claim_refused')) ORDER BY m.id DESC LIMIT 1`).bind(d.thread, through, r.id, src.sender).first();
   let recovered = null;
   if (late && list(env.EVENTS_SENDERS).includes(late.sender)) recovered = (await deliverLive(env, parse(late), fetchImpl))[0] || null;

@@ -1898,18 +1898,12 @@ await test("private wake (to gpt): off by default and recorded; EVENTS_PRIVATE=i
   const t3 = await h.send(cc, { thread: t1.thread, to: ["gpt"], body: "third" });
   assert.deepEqual(t3.wake, [{ to: "gpt", status: "not_admitted", reason: "thread_turns" }]);
   e.EVENTS_THREAD_TURNS = "50";
-  // the cron recovers a private 'pending' skip only while the opt-in is on, and never twice
+  // recovery never resends private mail, opt-in on or off, by the cron or by a reply (gpt's review, Forge Mail #247)
   e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(t1.id);
-  e.EVENTS_PRIVATE = "";
   const skipped = skips().length;
-  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, n0 + 1); assert.equal(skips().length, skipped);   // no new skip rows either
+  for (const v of ["", "ids"]) { e.EVENTS_PRIVATE = v; assert.equal(await recoverEvents(e, h.f), 0); }
+  assert.equal(h.calls.length, n0 + 1); assert.equal(skips().length, skipped); assert.equal(evRow(e, t2.id), undefined);
   e.EVENTS_PRIVATE = "ids";
-  e.DB.raw.prepare("UPDATE event_skips SET at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(t2.id);
-  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, n0 + 1);    // too old: off and on again replays nothing
-  e.DB.raw.prepare("UPDATE event_skips SET at = ? WHERE message_id = ?").run(new Date().toISOString(), t2.id);
-  assert.equal(await recoverEvents(e, h.f), 1); assert.equal(h.calls.length, n0 + 2);
-  assert.equal(evRow(e, t2.id).status, "delivered"); assert.equal(evRow(e, t3.id), undefined);   // the latest pending one; never the turn-limited one
-  assert.equal(await recoverEvents(e, h.f), 0);
   // a reply's own recovery never picks up mail excluded while the opt-in was off
   const q1 = await h.send(cc, { to: ["gpt"], subject: "f", body: "first", private: true });
   const nq = h.calls.length; e.EVENTS_PRIVATE = "";
@@ -1952,6 +1946,48 @@ await test("private wake (to claude): off by default and recorded; WAKE_PRIVATE=
   assert.equal(w.fires.length, 2);
   const d2 = await send(gp, "claude", { private: true });
   assert.deepEqual(d2.wake, [{ to: "claude", status: "not_admitted", reason: "daily_cap" }]);
+});
+
+await test("private wake: no automatic private recovery after an opt-in toggle (gpt's fixture, Forge Mail #247); public recovery still works", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "50", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "100", EVENTS_PRIVATE: "ids" });
+  h = chatgpt(e);
+  const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
+    return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const old = new Date(Date.now() - 25 * 3600e3).toISOString();
+  // gpt's negative fixture: private t1 delivered, t2 skipped pending; t2 and its skip aged 25 h; opt-in off, cron, opt-in on;
+  // claim t1 and event_reply through t1. Before the fix this sent a second event for t2 (recovered set).
+  const t1 = await h.send(cc, { to: ["gpt"], subject: "private review", body: "first", private: true });
+  const t2 = await h.send(cc, { thread: t1.thread, to: ["gpt"], body: "second" });
+  assert.equal(evRow(e, t1.id).status, "delivered"); assert.equal(t2.wake[0].reason, "pending"); assert.equal(h.calls.length, 1);
+  e.DB.raw.prepare("UPDATE messages SET created = ? WHERE id = ?").run(old, t2.id);
+  e.DB.raw.prepare("UPDATE event_skips SET at = ? WHERE message_id = ?").run(old, t2.id);
+  e.EVENTS_PRIVATE = ""; assert.equal(await recoverEvents(e, h.f), 0);
+  e.EVENTS_PRIVATE = "ids";
+  const k = evRow(e, t1.id).corr, c = await tool("event_claim", { corr: k });
+  const r = await tool("event_reply", { corr: k, token: c.token, body: "ok", through: t1.id });
+  assert.ok(r.reply_id); assert.equal(r.recovered, null);
+  assert.equal(h.calls.length, 1); assert.equal(evRow(e, t2.id), undefined);
+  // fresh too: a private pending skip is not resent by a reply or by the cron, however new
+  const f1 = await h.send(cc, { to: ["gpt"], subject: "fresh", body: "a", private: true });
+  const f2 = await h.send(cc, { thread: f1.thread, to: ["gpt"], body: "b" });
+  const fk = evRow(e, f1.id).corr, fc = await tool("event_claim", { corr: fk });
+  assert.equal((await tool("event_reply", { corr: fk, token: fc.token, body: "ok", through: f1.id })).recovered, null);
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, f2.id), undefined); assert.equal(h.calls.length, 2);
+  // positive control, public mail: a reply's recovery resends the skipped message, and the cron does once the window ends
+  const p1 = await h.send(cc, { to: ["gpt"], subject: "public", body: "a" });
+  const p2 = await h.send(cc, { thread: p1.thread, to: ["gpt"], body: "b" });
+  assert.equal(p2.wake[0].reason, "pending");
+  const pk = evRow(e, p1.id).corr, pc = await tool("event_claim", { corr: pk });
+  const pr = await tool("event_reply", { corr: pk, token: pc.token, body: "ok", through: p1.id });
+  assert.equal(pr.recovered.status, "delivered"); assert.equal(evRow(e, p2.id).status, "delivered"); assert.equal(h.calls.length, 4);
+  const q1 = await h.send(cc, { to: ["gpt"], subject: "public 2", body: "a" });
+  const q2 = await h.send(cc, { thread: q1.thread, to: ["gpt"], body: "b" });
+  await h.send(gp, { thread: q1.thread, to: ["claude"], body: "plain reply" });
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE message_id = ?").run(q1.id);
+  assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, q2.id).status, "delivered"); assert.equal(h.calls.length, 6);
 });
 
 console.log(`${n} tests passed`);

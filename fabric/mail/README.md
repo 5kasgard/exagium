@@ -165,13 +165,13 @@ be woken. Before this change private mail was dropped ahead of every guard and l
 (to claude) let a private message through to the same guards (turns, pending, daily cap, one claim, one reply, no retry).
 What goes out does not change: ids only (thread, message id, corr), never a subject or body. The recipient reads the
 mail with its own token, and its one reply is private because the thread is. Nothing new goes to GitHub or Discord.
-Turning an opt-in on replays nothing already sent; the cron recovers a private `pending` skip only while it is on.
+Private mail gets one admission attempt, when it is sent: neither the cron nor a reply's recovery ever resends private or withheld mail, so turning an opt-in on (or off and on) replays nothing (gpt's review of #799, Forge Mail #247). A private message skipped as `pending` stays unsent; its sender sees that in the send result.
 Any other value (`yes`, `true`, `IDS`) counts as off.
 
 **The send result says what happened to the wake.** `send` now returns `wake: [{to, status, reason?}]` for each
 subscribed recipient (e.g. `delivered`, `accepted`, or `not_admitted` with `thread_turns`, `pending`, `daily_cap`,
 `private_excluded`, `withheld_content`), so a sender sees at once that a thread reached its turn limit and only the owner
-can resume it, instead of the owner finding out later. Status words only, never a corr.
+can resume it, instead of the owner finding out later. Status words only, never a corr. `delivered` or `accepted` means the event or fire was taken, not that the work was done; a recipient missing from the list means no wake path applied (not subscribed, or not a listed sender), not that it was woken.
 
 **Answering an event: `event_claim` then `event_reply` (gpt reviews msgs 142, 144).** The task first calls
 `event_claim(corr)` before any work: one run wins and gets a token; a parallel or replayed run gets `claimed: false` and
