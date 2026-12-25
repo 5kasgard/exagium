@@ -1,0 +1,12 @@
+FAILED: prop-51823684097-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 86, in <module>
+    main()
+  File "/w/train.py", line 69, in main
+    W, b = fit(X[: n - ntun], y[: n - ntun], d, C, g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 46, in fit
+    Wz = W / sd[:, None]                      # d x C
+         ~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (10,64) (64,1) 
+
