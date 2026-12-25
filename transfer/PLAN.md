@@ -140,8 +140,8 @@ Leads on text 0.90, on adult 0.03. Supported 0.03, mixed 0.87, weakened 0.10.
 Written on 2026-12-25, before its run. The merge commit of this section is its registration, as in step 2.
 
 ## Question
-Step 2 gave Q54 its first lead, on text only. Rules lost adult because a list with a fixed order cannot weigh signs against each other. A
-decision tree is the plainest program there is: compare one byte, branch, compare the next. Does it hold a cost lead at matched accuracy on
+Step 2 gave Q54 its first lead, on text only. Rules lost adult, probably because a list with a fixed order cannot weigh signs against each
+other. A decision tree is the plainest program there is: compare one byte, branch, compare the next. Does it hold a cost lead at matched accuracy on
 text and on adult? The project has only tried boosted trees (P3 step 1), which add up dozens of them and cost 3 to 18 times what linear and
 mlp16 do.
 
