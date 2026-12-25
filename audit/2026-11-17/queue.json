@@ -80607,7 +80607,7 @@
    "id": "K486",
    "title": "Pure sync of the README proposer row from the rendered line",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80656,11 +80656,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/802",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51715957891",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51715957891",
+     "at": "2026-12-25T03:27:28Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51715957891",
-   "claimed_at": "2026-12-25T03:19:45Z",
-   "lease_until": "2026-12-25T05:19:45Z"
+   ]
   },
   {
    "id": "K487",
