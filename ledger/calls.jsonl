@@ -18696,3 +18696,4 @@
 {"t": "2026-12-25T13:52:13Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 174.94, "usage": null, "run": "propose-51794751221"}
 {"t": "2026-12-25T13:55:08Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 256.87, "usage": null, "run": "propose-51794751221"}
 {"t": "2026-12-25T14:07:47Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": true, "status": 200, "latency_s": 0.79, "usage": {"input_tokens": 1920, "output_tokens": 7, "cost": 0, "is_byok": false, "cost_details": {"upstream_inference_cost": 0, "upstream_inference_prompt_cost": 0, "upstream_inference_completions_cost": 0}}, "run": "split-51796940398"}
+{"t": "2026-12-25T14:08:06Z", "engine": "openrouter", "model": "perplexity/pplx-decider-v1.3:free", "ok": false, "status": 429, "latency_s": 0.15, "usage": {}, "run": "classify-51796940398"}
