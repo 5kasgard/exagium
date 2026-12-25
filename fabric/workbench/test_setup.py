@@ -195,38 +195,86 @@ class Setup(unittest.TestCase):
         self.assertEqual(S.caller("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"), "browser")
         self.assertEqual(S.caller("curl/8.5.0"), "bot or scanner: curl")
         self.assertEqual(S.caller(""), "no user agent")
+        for ua in ("alex.duff@example.com-script/1.0", "scanner-alex@example.com", "bot-0412345678/1"):
+            self.assertNotIn("@", S.caller(ua)); self.assertNotIn("0412345678", S.caller(ua))
 
     def test_request_report_counts_and_redacts(self):
         ev = [{"type": "stdout", "payload": {"proxy": {"timestamp": 1766620800000 + i * 1000, "method": "GET",
                "path": "/wp-admin/x.php?u=a@b.co", "statusCode": 404, "userAgent": ["zgrab/0.x"]}}} for i in range(3)]
-        ev.append({"type": "stdout", "payload": {"proxy": {"timestamp": 1766620900000, "method": "GET", "path": "/signin",
-                   "statusCode": 200, "userAgent": ["Python-urllib/3.12"]}}})
+        ev.append({"type": "stdout", "payload": {"proxy": {"timestamp": 1766620900000, "method": "GET",
+                   "path": "/me@mail.example.org/x", "statusCode": 200, "userAgent": "Python-urllib/3.12"}}})
+        ev.append("not a dict")
         text = "\n".join(S.request_report(ev))
         self.assertIn("4 requests", text)
         self.assertIn("    3  bot or scanner: zgrab", text)
         self.assertIn("    3  GET /wp-admin/x.php", text)
         self.assertNotIn("a@b.co", text)
+        self.assertNotIn("me@mail", text)                       # an email in a path segment is redacted
+        self.assertIn("python urllib (Forge jobs)", text)       # a user agent given as a string, not a list
         self.assertIn("no request records", S.request_report([{"type": "command"}])[0])
 
     def test_stream_reopens_after_a_quiet_timeout(self):
+        import http.client
         opened = []
         class R:
-            def __init__(self, lines): self.lines = lines
+            def __init__(self, lines, exc): self.lines, self.exc = lines, exc
             def readline(self):
                 if self.lines: return self.lines.pop(0)
-                raise OSError("cannot read from timed out object")
+                raise self.exc
             def __enter__(self): return self
             def __exit__(self, *a): return False
-        recs = [json.dumps({"rowId": "a", "requestPath": "/signin", "responseStatusCode": 200}).encode() + b"\n"]
+        a = json.dumps({"rowId": "a", "requestPath": "/signin", "responseStatusCode": 200}).encode() + b"\n"
+        n = json.dumps({"requestPath": "/x", "responseStatusCode": 500, "level": "error"}).encode() + b"\n"
+        script = [R([a, n], OSError("cannot read from timed out object")),
+                  R([a, n], http.client.IncompleteRead(b"")), R([], OSError("quiet"))]
+        clock = {"t": 0.0}
         def fake(req, timeout=0):
-            opened.append(1)
-            return R(list(recs) if len(opened) < 3 else [b""])
+            opened.append(1); clock["t"] += 1
+            return script[min(len(opened), len(script)) - 1]
         with unittest.mock.patch.object(S.urllib.request, "urlopen", fake), \
-             unittest.mock.patch.object(S.time, "time", unittest.mock.Mock(side_effect=[0] + [1] * 30 + [99] * 10)):
-            seen, paths, rows, err = S.stream_logs("t", "/x", 5)
-        self.assertGreaterEqual(len(opened), 2)      # reopened instead of crashing
-        self.assertEqual(seen, 1)                    # the same row twice counts once
-        self.assertIsNone(err)
+             unittest.mock.patch.object(S.time, "time", lambda: clock["t"]), \
+             unittest.mock.patch.object(S.time, "sleep", lambda x: None):
+            seen, paths, rows, err = S.stream_logs("t", "/x", 100)
+        self.assertEqual(len(opened), 40)            # reopened (capped), never crashed
+        self.assertEqual(seen, 3)                    # row "a" counts once; records without a rowId all count
+        self.assertEqual(len(rows), 2)               # both 500s are kept as error rows
+        self.assertEqual(err, "OSError")
+
+    def test_stream_stops_on_http_error(self):
+        def fake(req, timeout=0):
+            raise S.urllib.error.HTTPError("u", 403, "forbidden", {}, None)
+        with unittest.mock.patch.object(S.urllib.request, "urlopen", fake):
+            self.assertEqual(S.stream_logs("t", "/x", 30)[3], "HTTP 403")
+
+    def test_logs_never_creates_a_project(self):
+        os.environ["VERCEL_API_KEY"] = "t"
+        calls = []
+        def fake(base, path, token, method="GET", body=None):
+            calls.append(method)
+            return 404, {}
+        with unittest.mock.patch.object(S, "call", fake), self.assertRaises(SystemExit):
+            S.main(["logs", "5"])
+        self.assertEqual(calls, ["GET"])
+
+    def test_charges_parses_jsonl_and_degrades(self):
+        S.TEAM = "team_x"
+        seen = []
+        class R:
+            def read(self): return b'{"a": 1}\nnot json\n{"b": 2}\n'
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        with unittest.mock.patch.object(S.urllib.request, "urlopen", lambda req, timeout=0: seen.append(req.full_url) or R()):
+            st, rows = S.charges("t")
+        self.assertEqual((st, rows), (200, [{"a": 1}, {"b": 2}]))
+        self.assertEqual(seen[0].count("teamId=team_x"), 1)
+        self.assertRegex(seen[0], r"from=\d{4}-\d\d-\d\dT00:00:00\.000Z&to=")
+        def boom(req, timeout=0): raise S.urllib.error.URLError("down")
+        with unittest.mock.patch.object(S.urllib.request, "urlopen", boom):
+            self.assertEqual(S.charges("t"), (0, []))
+        with unittest.mock.patch.object(S, "call", lambda *a, **k: (_ for _ in ()).throw(ValueError("ndjson"))):
+            self.assertEqual(S.deployment_events("t", "d"), (0, []))
+        with unittest.mock.patch.object(S, "call", lambda *a, **k: (200, {"not": "a list"})):
+            self.assertEqual(S.deployment_events("t", "d"), (200, []))
 
 
 if __name__ == "__main__":

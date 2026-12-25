@@ -17,7 +17,7 @@ Kinds: provider keys and generated secrets are "sensitive" (runtime only: `verce
 build and its third-party scripts never see them); DATABASE_URL is "encrypted" because the build runs migrations.
 Reads VERCEL_API_KEY (and NEON_API_KEY for `neon`). Values are never printed: only names and what was done.
 """
-import base64, json, os, re, secrets, socket, subprocess, sys, time, urllib.error, urllib.request
+import base64, http.client, json, os, re, secrets, socket, subprocess, sys, time, urllib.error, urllib.request
 
 PROJECT = "forge-workbench"
 DOMAIN = "workbench.exagium.xyz"   # forge-workbench.vercel.app served another site (owner, 2026-11-25: 404s)
@@ -116,11 +116,11 @@ def charges(token, days=35):
     path = f"/v1/billing/charges?from={frm}&to={to}" + (f"&teamId={TEAM}" if TEAM else "")
     req = urllib.request.Request(VERCEL + path, headers={"Authorization": f"Bearer {token}"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=25) as r:
             body = r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, []
-    except (urllib.error.URLError, OSError):
+    except (urllib.error.URLError, OSError, http.client.HTTPException):
         return 0, []
     rows = []
     for line in body.splitlines():
@@ -136,12 +136,18 @@ def usage_report(rows):
     Other projects are numbered, not named (public logs)."""
     names, out, per_day, totals = {}, [], {}, {}
     for r in rows:
+        if not isinstance(r, dict):
+            continue
         if r.get("x_ServiceCategory") != FUNCTIONS and "CPU" not in (r.get("ServiceName") or ""):
             continue
-        pname = ((r.get("Tags") or {}).get("ProjectName")) or "?"
+        tags = r.get("Tags") if isinstance(r.get("Tags"), dict) else {}
+        pname = tags.get("ProjectName") or "?"
         label = PROJECT if pname == PROJECT else names.setdefault(pname, f"other project {len(names) + 1}")
         svc, unit = r.get("ServiceName") or "?", r.get("ConsumedUnit") or ""
-        q = float(r.get("ConsumedQuantity") or 0)
+        try:
+            q = float(r.get("ConsumedQuantity") or 0)
+        except (TypeError, ValueError):
+            continue
         totals[(svc, unit, label)] = totals.get((svc, unit, label), 0) + q
         if label == PROJECT and "CPU" in svc:
             day = (r.get("ChargePeriodStart") or "")[:10]
@@ -174,10 +180,16 @@ def caller(ua):
         return "node or lh CLI (Forge jobs)"
     if BOT.search(ua):
         hit = next((t for t in re.split(r"[ ;()+,]", ua) if BOT.search(t)), "?")
-        return "bot or scanner: " + (hit.split("/")[0] or hit)[:30]
+        return "bot or scanner: " + safe_name(hit.split("/")[0] or hit)
     if ua.startswith("Mozilla/"):
         return "browser"
-    return "other: " + re.split(r"[/ ;(]", ua)[0][:30]
+    return "other: " + safe_name(re.split(r"[/ ;(]", ua)[0])
+
+
+def safe_name(token):
+    """A product name from a user agent, or '?' when it could carry anything personal (an @, a long digit run)."""
+    token = re.sub(r"[^A-Za-z0-9._-]", "", token)[:30]
+    return "?" if not token or "@" in token or re.search(r"\d{5,}", token) else token
 
 
 def path_class(path):
@@ -188,17 +200,19 @@ def path_class(path):
 
 def request_report(events):
     """Lines: requests found in the deployment's events, by hour, path, status and kind of caller."""
-    reqs = [(e.get("payload") or {}).get("proxy") for e in events]
-    reqs = [p for p in reqs if p and p.get("timestamp")]
+    reqs = [(e.get("payload") or {}).get("proxy") for e in events if isinstance(e, dict)]
+    reqs = [p for p in reqs if isinstance(p, dict) and isinstance(p.get("timestamp"), (int, float))]
     if not reqs:
         kinds = {}
         for e in events:
+            e = e if isinstance(e, dict) else {}
             kinds[e.get("type")] = kinds.get(e.get("type"), 0) + 1
         return [f"no request records in the deployment's events ({len(events)} events: {kinds})"]
     t0, t1 = min(p["timestamp"] for p in reqs), max(p["timestamp"] for p in reqs)
     out = [f"{len(reqs)} requests from {time.strftime('%m-%d %H:%M', time.gmtime(t0 / 1000))} to "
            f"{time.strftime('%m-%d %H:%M', time.gmtime(t1 / 1000))} UTC"]
-    for title, key in (("by kind of caller", lambda p: caller(" ".join(p.get("userAgent") or []))),
+    ua = lambda p: p.get("userAgent") if isinstance(p.get("userAgent"), str) else " ".join(p.get("userAgent") or [])
+    for title, key in (("by kind of caller", lambda p: caller(ua(p))),
                        ("by path", lambda p: f"{p.get('method', '')} {path_class(p.get('path'))}"),
                        ("by status", lambda p: str(p.get("statusCode") or "?")),
                        ("by cache", lambda p: p.get("vercelCache") or "?"),
@@ -214,16 +228,21 @@ def request_report(events):
 
 
 def deployment_events(token, uid, hours=24):
+    """The deployment's events since HOURS ago, or (status, []): never raises (the live stream still runs)."""
     since = int((time.time() - hours * 3600) * 1000)
-    st, j = call(VERCEL, f"/v3/deployments/{uid}/events?direction=backward&limit=-1&since={since}", token)
+    try:
+        st, j = call(VERCEL, f"/v3/deployments/{uid}/events?direction=backward&limit=-1&since={since}", token)
+    except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError):
+        return 0, []
     return st, (j if isinstance(j, list) else [])
 
 
 def stream_logs(token, path, seconds):
     """Read the live runtime-log stream for SECONDS. A quiet stream times out a read and leaves the connection
     unusable (2026-12-25: OSError "cannot read from timed out object" after 11 s, nothing printed), so reopen it."""
-    rows, seen, paths, ids, end, err = [], 0, {}, set(), time.time() + seconds, None
-    while time.time() < end:
+    rows, seen, paths, ids, end, err, opens = [], 0, {}, set(), time.time() + seconds, None, 0
+    while time.time() < end and opens < 40:   # 40 opens: a 10 s quiet read each covers a 300 s window (job limit 5 min)
+        opens += 1
         req = urllib.request.Request(VERCEL + path, headers={"Authorization": f"Bearer {token}"})
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
@@ -235,9 +254,13 @@ def stream_logs(token, path, seconds):
                         rec = json.loads(line)
                     except ValueError:
                         continue
-                    if rec.get("rowId") in ids:
+                    if not isinstance(rec, dict):
                         continue
-                    ids.add(rec.get("rowId"))
+                    rid = rec.get("rowId")
+                    if rid is not None:
+                        if rid in ids:
+                            continue
+                        ids.add(rid)
                     seen += 1
                     k = f"{(rec.get('requestPath') or '').split('?')[0][:60]} {rec.get('responseStatusCode') or ''}"
                     paths[k] = paths.get(k, 0) + 1
@@ -247,8 +270,10 @@ def stream_logs(token, path, seconds):
         except urllib.error.HTTPError as e:
             err = f"HTTP {e.code}"
             break
-        except (socket.timeout, TimeoutError, OSError, urllib.error.URLError):
-            continue   # quiet for 10 s: open the stream again until the window ends
+        except (socket.timeout, TimeoutError, OSError, urllib.error.URLError, http.client.HTTPException) as e:
+            err = type(e).__name__
+            time.sleep(1)   # a connection that fails at once must not hammer the API for the whole window
+            continue   # quiet for 10 s (or cut): open the stream again until the window ends
     return seen, paths, rows, err
 
 
@@ -317,9 +342,36 @@ def resolve_team(token):
     TEAM = os.environ.get("VERCEL_TEAM_ID") or TEAM
 
 
+def logs(token, pid, a):
+    """Usage first (what counts against the Hobby allowance), then requests, then the live stream. GET only."""
+    st, rows = charges(token)
+    print("\n".join(usage_report(rows)) if st == 200 else f"billing usage: unavailable (HTTP {st})")
+    st, j = call(VERCEL, f"/v6/deployments?projectId={pid}&target=production&limit=1", token)
+    deps = j.get("deployments") or []
+    if not deps:
+        sys.exit(f"no production deployment (HTTP {st})")
+    st, events = deployment_events(token, deps[0]["uid"])
+    print("\n".join(request_report(events)) if st == 200 else f"request history: unavailable (HTTP {st})", flush=True)
+    path = f"/v1/projects/{pid}/deployments/{deps[0]['uid']}/runtime-logs" + (f"?teamId={TEAM}" if TEAM else "")
+    seen, paths, rows, err = stream_logs(token, path, float(a[1] if len(a) > 1 else 25))
+    if err and err.startswith("HTTP ") and not seen:
+        sys.exit(f"runtime logs: {err}")
+    print(f"deployment state {deps[0].get('state')}; {seen} live log records; {len(rows)} warning/error rows"
+          + (f"; last stream error {err}" if err else ""))
+    for k, n in sorted(paths.items(), key=lambda kv: -kv[1])[:30]:
+        print(f"  {n:4d}  {redact(k)}")
+    print("\n".join(rows[-80:]))
+    return 0
+
+
 def main(a):
     token = vtoken()
     resolve_team(token)
+    if a[0] == "logs":   # read only: never create a project on a failed lookup
+        st, j = call(VERCEL, f"/v9/projects/{PROJECT}", token)
+        if st != 200:
+            sys.exit(f"vercel project lookup: HTTP {st}")
+        return logs(token, j["id"], a)
     pid, made = project_id(token)
     if a[0] == "project":
         print(f"vercel project {PROJECT}: {'created' if made else 'exists'}")
@@ -367,24 +419,6 @@ def main(a):
             put_env(token, pid, "SEARCH_PROVIDERS", search, kind="plain")
         put_env(token, pid, "CRAWLER_IMPLS", crawl, kind="plain")
         print(f"SEARCH_PROVIDERS: {search or 'none (no search key yet)'}; CRAWLER_IMPLS: {crawl}")
-        return 0
-    if a[0] == "logs":   # usage first (what counts against the Hobby allowance), then the live stream
-        st, rows = charges(token)
-        print("\n".join(usage_report(rows)) if st == 200 else f"billing usage: unavailable (HTTP {st})")
-        st, j = call(VERCEL, f"/v6/deployments?projectId={pid}&target=production&limit=1", token)
-        deps = j.get("deployments") or []
-        if not deps:
-            sys.exit(f"no production deployment (HTTP {st})")
-        st, events = deployment_events(token, deps[0]["uid"])
-        print("\n".join(request_report(events)) if st == 200 else f"request history: unavailable (HTTP {st})")
-        path = f"/v1/projects/{pid}/deployments/{deps[0]['uid']}/runtime-logs" + (f"?teamId={TEAM}" if TEAM else "")
-        seen, paths, rows, err = stream_logs(token, path, float(a[1] if len(a) > 1 else 25))
-        if err and not seen:
-            sys.exit(f"runtime logs: {err}")
-        print(f"deployment state {deps[0].get('state')}; {seen} live log records; {len(rows)} warning/error rows")
-        for k, n in sorted(paths.items(), key=lambda kv: -kv[1])[:30]:
-            print(f"  {n:4d}  {redact(k)}")
-        print("\n".join(rows[-80:]))
         return 0
     if a[0] == "set":
         put_env(token, pid, a[1], a[2], kind="plain")
