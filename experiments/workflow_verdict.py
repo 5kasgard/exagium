@@ -1,5 +1,7 @@
 """Workflow verdict: keep, merge or archive each workflow file, from hand-written rows (no network, no secrets)."""
 
+import re
+
 PLAN = """Verdict per workflow file, from its row {name, idle_days, refs, named_by_open_item, shape_twin}.
 archive = no run in 14 days AND no code reference AND no open or parked item naming it.
 merge = same job shape as another workflow, differing only by target (the 7 *-deploy.yml).
@@ -12,6 +14,24 @@ ROWS = [
 ]
 
 
+def triggers(text):
+    """Sorted event names under the top-level `on:` key, found by indentation (no yaml library)."""
+    keys, on = [], False
+    for line in text.splitlines():
+        if re.match(r"^on:", line):
+            rest = line.split(":", 1)[1].strip()
+            if rest:
+                return sorted(k.strip() for k in rest.strip("[]").split(",") if k.strip())
+            on = True
+            continue
+        if on and line and line[0] not in " #":
+            break
+        m = re.match(r"^  ([A-Za-z_]+):", line)
+        if on and m:
+            keys.append(m.group(1))
+    return sorted(keys)
+
+
 def verdict(row):
     if row["idle_days"] >= 14 and not row["refs"] and not row["named_by_open_item"]:
         return "archive"
@@ -21,7 +41,8 @@ def verdict(row):
 
 
 def run():
-    return {"verdicts": {r["name"]: verdict(r) for r in ROWS}}
+    return {"verdicts": {r["name"]: verdict(r) for r in ROWS},
+            "triggers": {r["name"]: triggers(r.get("text", "")) for r in ROWS}}
 
 
 def rule(result):
