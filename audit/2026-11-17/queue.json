@@ -82112,18 +82112,17 @@
    "id": "R209",
    "title": "What are the established techniques and accuracy limits for measuring a child process's wall time, CPU time, and peak RSS from a parent process without instrume",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "Q105",
    "generated_at": "2026-12-25T05:19:28Z",
    "research": {
-    "question": "What are the established techniques and accuracy limits for measuring a child process's wall time, CPU time, and peak RSS from a parent process without instrumenting the child, and how much observer effect does external telemetry introduce?",
+    "question": "What is the measurement accuracy of ru_maxrss from wait4 or getrusage(RUSAGE_CHILDREN) for a child process's peak resident memory?",
     "queries": [
-     "parent measure child process wall CPU peak RSS wait4 getrusage",
-     "external telemetry observer effect process monitoring overhead",
-     "self-report versus external measurement process resource usage accuracy",
-     "Python subprocess RUSAGE_CHILDREN peak memory resource usage",
-     "process tree resource accounting parent child monitoring"
+     "getrusage RUSAGE_CHILDREN ru_maxrss accuracy",
+     "wait4 rusage peak resident set size",
+     "peak RSS measurement process memory profiling accuracy",
+     "external process memory sampling overhead /proc"
     ]
    },
    "touches": [
@@ -82197,13 +82196,33 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T07:54:28Z",
+     "worker": "tier-claude-haiku-5-5-run51750750709",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job failed on an HTTP 429 rate limit in the relevance filter, not because the sources were off-topic, and the multi-part question is what made the filter reject results, so a narrower single-part question can be retried.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "deffcf29af89f435",
-   "work_types_at": "2026-12-25T05:20:26Z"
+   "work_types_at": "2026-12-25T05:20:26Z",
+   "research_history": [
+    {
+     "question": "What are the established techniques and accuracy limits for measuring a child process's wall time, CPU time, and peak RSS from a parent process without instrumenting the child, and how much observer effect does external telemetry introduce?",
+     "queries": [
+      "parent measure child process wall CPU peak RSS wait4 getrusage",
+      "external telemetry observer effect process monitoring overhead",
+      "self-report versus external measurement process resource usage accuracy",
+      "Python subprocess RUSAGE_CHILDREN peak memory resource usage",
+      "process tree resource accounting parent child monitoring"
+     ]
+    }
+   ]
   },
   {
    "id": "K499",
