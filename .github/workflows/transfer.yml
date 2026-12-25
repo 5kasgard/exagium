@@ -48,7 +48,7 @@ jobs:
           mkdir -p out
           git cat-file -e "$PLAN_COMMIT^{commit}" || { echo "plan commit not found"; exit 1; }
           git merge-base --is-ancestor "$PLAN_COMMIT" "$GITHUB_SHA" || { echo "registered plan commit is not an ancestor of this run"; exit 1; }
-          paths=(transfer/PLAN.md transfer/decide.py transfer/families.py transfer/tasks.py transfer/meter.py transfer/infer_table.c transfer/infer_lgn.c transfer/infer_cp.c transfer/infer_tree.c transfer/decide_cp.py .github/workflows/transfer.yml)
+          paths=(transfer/PLAN.md transfer/decide.py transfer/families.py transfer/tasks.py transfer/meter.py transfer/infer_table.c transfer/infer_lgn.c transfer/infer_cp.c transfer/infer_tree.c transfer/own.py transfer/own_table.c transfer/decide_cp.py .github/workflows/transfer.yml)
           if ! git diff --quiet "$PLAN_COMMIT" "$GITHUB_SHA" -- "${paths[@]}"; then
             echo "transfer inputs changed after registration; refusing to run against an amended plan"
             git diff --stat "$PLAN_COMMIT" "$GITHUB_SHA" -- "${paths[@]}" | tee out/amended.txt
@@ -76,6 +76,7 @@ jobs:
               "$0/venv/bin/python" -I transfer/families.py "$0/tasks/$TASK" "$1" "$2" "$0/w/$1-s$2.bin" \
               > "$0/w/$1-s$2.json"' "$RUNNER_TEMP"
           cat "$W"/*.json | tee out/train.jsonl
+          case " $FAMILIES " in *" tree "*) "$RUNNER_TEMP/venv/bin/python" -I transfer/own.py "$W" ;; esac   # step 3: a program for each model too
       - name: meter
         run: |
           rc=0

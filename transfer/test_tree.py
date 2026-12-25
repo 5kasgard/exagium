@@ -1,11 +1,12 @@
 """Known answers for the decision tree of PLAN.md, step 3: the learner against its own definition, the C program against numpy."""
-import os, struct, subprocess, sys, tempfile, unittest
+import json, os, struct, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import families as F  # noqa: E402
+import own  # noqa: E402
 
 
 def noisy(n=300, seed=5):
@@ -142,6 +143,71 @@ class TreeInC(unittest.TestCase):
             self.assertEqual(run(blob), (3, []), blob[:20])
         for n in 3, -1, 2 ** 62:                                    # more items than the file holds
             self.assertEqual(self.run_c(two(*ok), X, n=n), (2, []))
+
+
+def table_model(rng, d, H, C):
+    """random weights in families.py's exported form of a table model"""
+    w = H or C
+    m = dict(T=rng.normal(size=(d, 256, w)).astype(np.float32), b1=rng.normal(size=w).astype(np.float32), H=H, C=C)
+    return dict(m, W2=rng.normal(size=(H, C)).astype(np.float32), b2=rng.normal(size=C).astype(np.float32)) if H else m
+
+
+@unittest.skipUnless("avx2" in open("/proc/cpuinfo").read(), "programs of own.py need AVX2")
+class OwnPrograms(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def answers(self, name, blob, X, n=None):
+        w, x = os.path.join(self.tmp.name, name + ".bin"), os.path.join(self.tmp.name, "x")
+        with open(w, "wb") as f:
+            f.write(blob)
+        if not os.path.exists(w[:-4] + ".exe"):
+            own.build(w, w[:-4] + ".exe")
+        X.tofile(x)
+        r = subprocess.run([w[:-4] + ".exe", w, x, str(len(X) if n is None else n)], capture_output=True, timeout=60)
+        return r.returncode, np.frombuffer(r.stdout, np.uint8)
+
+    def test_a_table_model_gives_the_same_answers(self):
+        rng = np.random.default_rng(2)
+        for d, H, C in (14, 0, 2), (14, 16, 2), (16, 0, 65), (16, 16, 65), (3, 0, 8), (2, 0, 3), (5, 3, 9), (1, 9, 3):
+            m, X = table_model(rng, d, H, C), rng.integers(0, 256, (4000, d)).astype(np.uint8)
+            rc, got = self.answers(f"t{d}-{H}-{C}", F.table_bytes(m, d), X)
+            want = F.table_predict(m, X)
+            self.assertEqual((rc, len(got)), (0, 4000))
+            self.assertLessEqual(int((got != want).sum()), 4, (d, H, C))      # the order of the sums differs
+            self.assertGreater(len(np.unique(want)), 1)
+
+    def test_a_tree_gives_the_same_answers(self):
+        X, y, cat = noisy()
+        anything = np.random.default_rng(3).integers(0, 256, (2000, 3)).astype(np.uint8)
+        odd = dict(root=0, nodes=[(0, 100, 20, 1, ~0), (1, 0, 0, ~2, 2), (2, 255, 0, ~1, ~2)], C=3)     # a range, "<= 0" and "== 255"
+        for k, m in enumerate([odd] + [F.tree_model(F.tree_grow(X, y, 3, cat, n), X, y, 3) for n in (1, 2, 10 ** 6)]):
+            rc, got = self.answers(f"tree{k}", F.tree_bytes(m, 3), anything)
+            self.assertEqual((rc, got.tolist()), (0, F.tree_predict(m, anything).tolist()))
+
+    def test_the_program_refuses_other_weights_and_too_many_items(self):
+        rng = np.random.default_rng(4)
+        X = np.zeros((2, 4), np.uint8)
+        self.assertEqual(self.answers("t", F.table_bytes(table_model(rng, 4, 0, 2), 4), X)[0], 0)
+        self.assertEqual(self.answers("t", F.table_bytes(table_model(rng, 4, 0, 3), 4), X)[0], 3)
+        self.assertEqual(self.answers("t", F.table_bytes(table_model(rng, 4, 0, 2), 4), X, n=3)[0], 2)
+
+    def test_every_model_of_the_step_gets_its_program(self):
+        d = self.tmp.name
+        rng, X = np.random.default_rng(5), np.zeros((1, 4), np.uint8)
+        tree = F.tree_bytes(dict(root=~1, nodes=[], C=2), 4)
+        for name, blob in dict(linear=F.table_bytes(table_model(rng, 4, 0, 2), 4), mlp16=F.table_bytes(table_model(rng, 4, 16, 2), 4),
+                               tree=tree, tree128=tree, cp32=b"not one of them").items():
+            for end, data in (".bin", blob), (".bin.pred", b"\1"), (".json", json.dumps(dict(family=name, seed=1)).encode()):
+                with open(os.path.join(d, f"{name}-s1{end}"), "wb") as f:
+                    f.write(data)
+        with mock.patch.object(sys, "argv", ["own.py", d]), mock.patch("builtins.print"):
+            own.main()
+            own.main()                                              # a second pass makes no programs of programs
+        self.assertEqual({f for f in os.listdir(d) if f.endswith(".exe")}, {f"{f}.own-s1.exe" for f in ("linear", "mlp16", "tree", "tree128")})
+        with open(os.path.join(d, "tree.own-s1.json")) as f:
+            self.assertEqual(json.load(f), dict(family="tree.own", seed=1))
 
 
 if __name__ == "__main__":

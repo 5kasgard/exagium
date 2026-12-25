@@ -150,26 +150,41 @@ mlp16 do.
   one. It chooses its size inside the training rows: a tree of at most 2,048 leaves is grown on four fifths of them (drawn with the seed) and
   scored on the last fifth after every split; then a tree with the best number of leaves is grown on all of them.
 - **tree128**: the same tree with 128 leaves, whatever the task. It answers the objection that only the tree may choose its size.
-- `infer_tree.c` is a generic program that walks the node table. The tree is not compiled into code of its own, which would be cheaper.
 - **linear** and **mlp16** as in step 1. Same three tasks, eval splits, measures and seeds (1, 2, 3).
 
+## Two programs for every model
+A separate review of this step's first version found that adult's lead hung on how linear's program is written: `infer_table.c` needs 397
+instructions per item there, a program made for two classes and 14 bytes needs 35. So every model is measured twice:
+- in the **generic** program of its kind, as in steps 1 and 2 (`infer_table.c`, `infer_tree.c`);
+- in a **program of its own** (`own.py`, artifacts `<family>.own`). A table model gets every benefit found: fixed sizes, all loops unrolled,
+  eight floats added at a time, one score for two classes. A tree becomes nested ifs. Same compiler and flags for all. The answers are the
+  generic program's; one item in a thousand may differ, because the sums run in another order.
+
 ## The rule (`decide_cp.py --family tree`), fixed now
-Step 2's rule, word for word, with **tree** in the place of cp512. tree128 is reported.
+Step 2's rule, word for word, with **tree** in the place of cp512, applied twice: among the generic programs, and among the programs made for
+one model each. The tree leads on a task only if it leads **both times**. tree128 is reported.
 
 ## What was looked at before
 Training rows only, 80/20 as in step 2, the eval splits not opened. The question and what would follow from each answer were written down
-first. A dress rehearsal through the real scripts, mean of three seeds, read "supported":
+first; there the size was still to be fixed from these rows, and letting the tree choose it came after the first look at the curve. A dress
+rehearsal through the real scripts, mean of three seeds, read "supported":
 
-| task | linear | mlp16 | tree | tree128 | instructions per item: linear, tree, tree128 |
-|---|---|---|---|---|---|
-| text | 0.350 | 0.340 | **0.413** (509 to 551 leaves) | 0.365 | 6,975, **170**, 132 |
-| adult | 0.856 | 0.862 | **0.866** (60 to 86 leaves) | 0.860 | 398, **100**, 108 |
-| optdigits | 0.971 | 0.967 | 0.880 (70 to 89 leaves) | 0.892 | 4,732, 95, 106 |
+| task | accuracy: linear | mlp16 | tree | tree128 |
+|---|---|---|---|---|
+| text | 0.350 | 0.340 | **0.413** (509 to 551 leaves) | 0.365 |
+| adult | 0.856 | 0.862 | **0.866** (60 to 86 leaves) | 0.860 |
+| optdigits | 0.971 | 0.967 | 0.880 (70 to 89 leaves) | 0.892 |
+
+| instructions per item | generic: linear | mlp16 | tree | tree128 | own: linear | mlp16 | tree | tree128 |
+|---|---|---|---|---|---|---|---|---|
+| text | 6,975 | 9,709 | **170** | 132 | 392 | 543 | **40** | 32 |
+| adult | 398 | 1,976 | **100** | 108 | 35 | 132 | **25** | 27 |
+| optdigits | 4,732 | 8,336 | 95 | 106 | 587 | 695 | 31 | 34 |
 
 On the anomaly windows (training rows, 80/20) a tree gets 0.940, linear 0.950 and mlp16 0.959: one byte at a time cannot see a shape.
 
 ## Forecast
-Leads on text 0.98, on adult 0.93. Supported 0.92, mixed 0.08, weakened 0.00.
+Leads on text 0.98, on adult 0.92. Supported 0.91, mixed 0.09, weakened 0.00.
 
 ## What follows
 - **Supported:** Q54 is recorded as supported for compare-and-branch programs on these tasks, no wider. A tree then becomes a baseline of every
@@ -177,8 +192,11 @@ Leads on text 0.98, on adult 0.93. Supported 0.92, mixed 0.08, weakened 0.00.
 - **Mixed or weakened:** recorded as it is. The size rule is not changed and the run is not repeated.
 
 ## Limits, stated in advance
-- It is the fourth family tried for Q54, and the hypothesis needs only one to hold. The leads expected here are far above what four tries
-  give by chance, but "supported" says that such a family exists, not that every native structure is cheap.
+- It is the fourth family tried for Q54, and the hypothesis needs only one to hold: "supported" says that such a family exists, not that
+  every native structure is cheap. On adult the tree is expected to match the baselines, not to beat them: +0.39 points, SE 0.30, above.
+- **Adult's lead is small like for like**, about 25 instructions against 35, and instructions can be traded for memory: one table for every
+  pair of bytes would halve linear's count for 2 MB of tables. That is not done, for the tree neither. Native time is reported beside it and
+  decides nothing: a tree's branches are hard to predict, which this count does not see.
 - **A use of sealed items.** For text and adult the eval items are the runner's test split. Steps 1 and 2 and P5d (text) have scored other
   families on them. This is the first and only use for this family, under this plan's freeze and not the runner's ledger gate.
 - Digits will not be matched (0.88 against 0.97 on the held-out rows), so Q54 cannot say more here than "off digits".
