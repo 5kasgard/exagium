@@ -75,7 +75,8 @@ def card_hours(cards, log):
 
 def card_snapshot(ref, git=_git):
     """c_card at a fixed commit: ({card: hours}, median or None, n). Cards are the folders under tasks/ in ref's tree,
-    each card's times come from ref's own ancestry, so commits after ref cannot change the answer."""
+    each card's times come from ref's own ancestry, so commits after ref cannot change the answer. git log's default
+    history simplification is part of the measure: --full-history would count merge fb6d24bd and give 73.18 h, not 25.61."""
     from datetime import datetime
     cards = [p.split("/")[1] for p in git("ls-tree", "-d", "--name-only", ref, "tasks/").split()]
     spans = card_hours(sorted(c for c in cards if not c.startswith("__")),
@@ -92,6 +93,8 @@ def score(kinds, card_cost, results=(), bars=None, card_n=0, ref=None, spans=Non
     out = {}
     for k in kinds:
         name = k["name"]
+        if name in out:   # a later cohort must never overwrite a frozen kind
+            raise ValueError(f"kind {name!r} appears twice")
         out[name] = {
             "cohort": k["cohort"],
             "headroom": None,

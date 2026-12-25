@@ -2073,12 +2073,13 @@ class TestAimScores(unittest.TestCase):
     def test_card_snapshot_ignores_later_commits(self):
         # GPT's counterexample on #797 at a75158e: a card deleted after the rule was fixed moved c_card (48 -> 36 h,
         # n 3 -> 2) with the same recorded window. A pinned commit's tree and ancestry cannot move.
-        import aim_scores as S, subprocess, tempfile
+        import aim_scores as S, shutil, subprocess, tempfile
         d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
         def g(*a, env=None):
             return subprocess.run(["git", *a], cwd=d, capture_output=True, text=True, check=True,
                                   env=dict(os.environ, **(env or {}))).stdout
-        g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
+        g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t"); g("config", "commit.gpgsign", "false")
         def commit(path, when, text="x", rm=False):
             full = os.path.join(d, path)
             if rm:
@@ -2098,9 +2099,32 @@ class TestAimScores(unittest.TestCase):
         commit("tasks/c", "2026-12-11T00:00:00+00:00", rm=True)                     # later delete
         commit("tasks/d/f", "2026-11-01T00:00:00+00:00")                             # later add, backdated
         commit("tasks/a/f", "2026-12-20T00:00:00+00:00", "more")                    # later edit
+        g("mv", "tasks/b", "tasks/b2")                                               # later move
+        g("commit", "-qm", "mv", env={"GIT_AUTHOR_DATE": "2026-11-01T00:00:00+00:00", "GIT_COMMITTER_DATE": "2026-11-01T00:00:00+00:00"})
         self.assertEqual(S.card_snapshot(snap, git), before)
         self.assertNotEqual(S.card_snapshot(g("rev-parse", "HEAD").strip(), git), before)   # HEAD would have moved it
         self.assertRegex(S.SNAPSHOT, r"^[0-9a-f]{40}$")
+
+    def test_run_reads_the_pinned_snapshot_and_keeps_cohorts_apart(self):
+        import aim_scores as S, json
+        seen, real_git, real_snap = [], S._git, S.card_snapshot
+        def fake(*a):
+            if a[0] == "rev-parse":
+                return "false\n"
+            if a[0] == "show" and a[1].endswith(":store/seeds.json"):
+                seen.append(a[1])
+                return json.dumps({"problems": [{"id": k} for k in self.seeds()]})
+            return "\n".join(f"| {k} | pass | x |" for k in self.seeds() + [f"extra:e{i}" for i in range(8)])
+        S._git, S.card_snapshot = fake, lambda ref: (seen.append(ref) or ({"a": 1.0}, 1.0, 1))
+        try:
+            out = S.run()
+        finally:
+            S._git, S.card_snapshot = real_git, real_snap
+        self.assertEqual(seen, [f"{S.SNAPSHOT}:store/seeds.json", S.SNAPSHOT])
+        self.assertTrue(all(v["card_cost_ref"] == S.SNAPSHOT for v in out.values()))
+        with self.assertRaises(ValueError):
+            S.score([{"name": "k", "evaluable": True, "cohort": "p42_frozen"},
+                     {"name": "k", "evaluable": False, "cohort": "exploratory"}], 1.0)
 
     @staticmethod
     def seeds():
