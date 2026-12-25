@@ -80248,7 +80248,7 @@
    "id": "K483",
    "title": "Experiment keyed_hops: extra job hops per run for the broker design",
    "kind": "fix",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80287,7 +80287,17 @@
     "code_change": 0.72
    },
    "work_types_key": "28662afe49c71d14",
-   "work_types_at": "2026-12-25T02:11:13Z"
+   "work_types_at": "2026-12-25T02:11:13Z",
+   "runs": [
+    {
+     "at": "2026-12-25T02:49:41Z",
+     "worker": "generator-run51711949701",
+     "result": "decision model p=0.500; controls 0.995/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K484",
