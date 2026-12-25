@@ -1371,6 +1371,7 @@ _REPO_ROOT = os.path.dirname(HERE)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 from experiments.test_model_drift import TestDriftMonitor, TestRuleAndReplay  # noqa: E402
+from experiments.test_run_telemetry import RunTelemetry  # noqa: E402
 from runner.test_framework_lane import (  # noqa: E402
     CandidateDetection,
     ExperimentRuleTests,
