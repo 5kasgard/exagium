@@ -3862,6 +3862,19 @@ class ProposerBoard(unittest.TestCase):
         self.assertEqual(result["valid"], 2)
         self.assertEqual(result["beat_label_linear"], 2)
 
+    def test_proposer_row_counts_deduped_designs(self):
+        designs = [
+            {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+            {"train": b"train1", "infer": b"infer1", "valid": True, "beat_label_linear": True},
+            {"train": b"train2", "infer": b"infer2", "valid": False, "beat_label_linear": False},
+        ]
+        meta = {"calls": 10, "kept": 1, "date": "2026-12-25"}
+        row = PB.render_proposer_row(PB.board(designs), meta)
+        self.assertEqual(row, "| [`runner/proposals/`](runner/proposals/) free proposer | running 24/7: "
+                              "2 proposals, 1 valid (0.50, Wilson 0.09–0.91), 1 beat label-linear, "
+                              "10.0 free calls per valid; first 20 → KEEP (1 valid) "
+                              "(proposals branch `LEADERBOARD.md`, 2026-12-25) |")
+
 
 class ShadowMetShare(unittest.TestCase):
     """K316: pure share of slots started within tolerance."""
