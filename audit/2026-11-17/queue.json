@@ -79584,7 +79584,7 @@
    "id": "K477",
    "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79669,6 +79669,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51707272778",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51707272778",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: PLAN string omits the required Scope A/B measures, holds counts, and pass rule wording required by the item"
+     ],
+     "worker": "worker-51707272778",
+     "at": "2026-12-25T02:19:59Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -79678,10 +79694,7 @@
     "build": 0.212
    },
    "work_types_key": "841d4ef28c10b9fe",
-   "work_types_at": "2026-12-25T02:11:13Z",
-   "claimed_by": "worker-51707272778",
-   "claimed_at": "2026-12-25T02:14:23Z",
-   "lease_until": "2026-12-25T04:14:23Z"
+   "work_types_at": "2026-12-25T02:11:13Z"
   },
   {
    "id": "K478",
