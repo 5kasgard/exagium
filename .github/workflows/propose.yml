@@ -118,7 +118,7 @@ jobs:
           if [ "$DRY" = 1 ]; then python3 -I runner/proposals/propose.py "${args[@]}" --dry
           else python3 -I runner/proposals/propose.py "${args[@]}"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}   # after a timeout too: the slots already answered or under way keep their record
         with:
           name: replies
           path: out/
@@ -251,7 +251,10 @@ jobs:
             # the slots assigned before the first call (propose.py --assign-only): kept once per run; with no manifest at all the
             # batch is still counted as reserved (proposer_history.py reads lost.jsonl)
             if [ -f assignment/manifest.jsonl ]; then mkdir -p "$P/proposals/manifests" && { [ -e "$P/proposals/manifests/$SRC.jsonl" ] || cp assignment/manifest.jsonl "$P/proposals/manifests/$SRC.jsonl"; }
-            elif [ -z "$RESCORE" ]; then printf '{"run":"%s","n":%s,"propose":"%s"}\n' "$SRC" "$N" "$PROPOSE_RESULT" >> "$P/proposals/lost.jsonl"; fi
+            elif [ -z "$RESCORE" ] && [ ! -f replies/manifest.jsonl ]; then
+              pol=$(sed -n 's/^POLICY = "\([a-z0-9 -]*\)"$/\1/p' runner/proposals/propose.py)
+              printf '{"run":"%s","n":%s,"propose":"%s","policy":"%s"}\n' "$SRC" "$N" "$PROPOSE_RESULT" "$pol" >> "$P/proposals/lost.jsonl"
+            fi
             python3 -I runner/proposals/judge.py board "$P/proposals"
             python3 -I runner/proposals/history.py "$P/proposals" "$P/proposals" || echo "history exit $?: the next batch reads the last one"
             # the feedback loop (arms.py): this batch's results decide the next batch's tasks; every decision is kept

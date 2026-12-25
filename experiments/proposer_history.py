@@ -77,8 +77,9 @@ def gain(r):
 
 
 def run(rs=None, ref="origin/proposals", lost_in=(0, 0)):
+    read = rs is None   # from the branch: its lost.jsonl too
     try:
-        rs = records(ref) if rs is None else rs
+        rs = records(ref) if read else rs
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
@@ -111,7 +112,7 @@ def run(rs=None, ref="origin/proposals", lost_in=(0, 0)):
         a["crashed"] += bool(r.get("extracted")) and not r.get("valid") and r.get("mean") is None
         a["new_best"] += bool(r.get("valid")) and r.get("task") in BEST and r["mean"] > BEST[r["task"]]
         a["repaired"] += bool(r.get("fixes"))
-    return {"tasks": out, "cost": cost, "lost_batches": lost(ref) if rs is None else lost_in}
+    return {"tasks": out, "cost": cost, "lost_batches": lost(ref) if read else lost_in}
 
 
 def lost(ref="origin/proposals"):
@@ -120,6 +121,7 @@ def lost(ref="origin/proposals"):
         rows = [json.loads(x) for x in git("show", f"{ref}:proposals/lost.jsonl").decode().splitlines() if x.strip()]
     except (subprocess.CalledProcessError, ValueError):
         return [0, 0]
+    rows = [r for r in rows if isinstance(r, dict) and r.get("policy") == POLICY]   # batches dispatched under this trial's rule
     return [sum(int(r.get("n") or 0) for r in rows), len(rows)]
 
 

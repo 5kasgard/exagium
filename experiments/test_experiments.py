@@ -2323,6 +2323,15 @@ class ProposerHistorySize(unittest.TestCase):
         self.assertIn("0 history and 0 control proposals scored of 1600 each", P.rule(P.run(ok))["why"])
         other = [dict(r, assignment={"policy": "x"}) for r in ok]
         self.assertIn("0 history and 0 control proposals assigned", P.rule(P.run(other))["why"])
+        import subprocess, unittest.mock
+        with tempfile.TemporaryDirectory() as d:   # read from the branch: only this trial's batches
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals"); os.makedirs(os.path.join(d, "proposals"))
+            with open(os.path.join(d, "proposals", "lost.jsonl"), "w") as f:
+                f.write(json.dumps({"run": "1", "n": 3, "policy": P.POLICY}) + "\n" + json.dumps({"run": "2", "n": 3, "policy": "old"}) + "\n")
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []):
+                self.assertEqual(P.run(ref="proposals")["lost_batches"], [3, 1])
         self.assertIn("; 6 slots in 2 batches lost with no record",
                       P.rule(P.run([dict(r, extract="extracted", valid=True, mean=0.9, over_floor=0.1) for r in ok], lost_in=[6, 2]))["why"])
 
