@@ -79237,7 +79237,7 @@
    "id": "R204",
    "title": "When reporting validation rates from deduplicated design sets, should the Wilson score interval denominator be the count of unique designs or total submissions,",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K475",
    "generated_at": "2026-12-25T00:31:47Z",
@@ -79355,6 +79355,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:49:25Z",
+     "worker": "tier-claude-haiku-5-5-run51704425596",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: When identical binary evaluation items are duplicated, does computing a Wilson interval with the raw submission count instead of the number of distinct items make the interval too narrow?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "research_history": [
