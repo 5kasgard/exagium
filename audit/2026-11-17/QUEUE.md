@@ -111,6 +111,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26a | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26a | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26a | B3 | K472 | None | experiments/resplit_pieces.py, experiments/test_experiments.py |
+| P26a | B3 | K480 | B1 | experiments/q54_tm.py, experiments/test_experiments.py |
 | P26c | B3 | P33 | - | router/slots.py |
 | P26c | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26c | B3 | K127 | B1 | experiments/proof_arms.py |
@@ -119,6 +120,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26c | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26c | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26c | B3 | K472 | None | experiments/resplit_pieces.py, experiments/test_experiments.py |
+| P26c | B3 | K480 | B1 | experiments/q54_tm.py, experiments/test_experiments.py |
 | P26e | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26e | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26e | B3 | K135 | B1 | experiments/proof_search.py |
@@ -126,6 +128,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26e | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26e | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26e | B3 | K472 | None | experiments/resplit_pieces.py, experiments/test_experiments.py |
+| P26e | B3 | K480 | B1 | experiments/q54_tm.py, experiments/test_experiments.py |
 | P26g | B3 | P34 | - | experiments/minif2f_lean_*.py |
 | P26g | B3 | K127 | B1 | experiments/proof_arms.py |
 | P26g | B3 | K135 | B1 | experiments/proof_search.py |
@@ -133,6 +136,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | P26g | B3 | Q99 | - | experiments/loop_rounds.py |
 | P26g | B3 | K471 | None | experiments/parked_no_runs.py, experiments/test_experiments.py |
 | P26g | B3 | K472 | None | experiments/resplit_pieces.py, experiments/test_experiments.py |
+| P26g | B3 | K480 | B1 | experiments/q54_tm.py, experiments/test_experiments.py |
 | Q63 | B3 | Q89 | None | ledger |
 | Q66 | B3 | P33 | - | .github/workflows/worker.yml |
 | Q66 | B3 | Q84 | - | .github/workflows/keys-probe.yml, .github/workflows/router.yml |
@@ -169,9 +173,13 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | Q101 | - | K473 | B3 | worker/test_worker.py |
 | P45 | B3 | K471 | None | experiments/test_experiments.py |
 | P45 | B3 | K472 | None | experiments/test_experiments.py |
+| P45 | B3 | K480 | B1 | experiments/test_experiments.py |
 | K471 | None | K472 | None | experiments/test_experiments.py |
 | K471 | None | K477 | B3 | experiments/test_experiments.py |
+| K471 | None | K480 | B1 | experiments/test_experiments.py |
 | K472 | None | K477 | B3 | experiments/test_experiments.py |
+| K472 | None | K480 | B1 | experiments/test_experiments.py |
+| K477 | B3 | K480 | B1 | experiments/test_experiments.py |
 
 ## Batches (related items done together)
 
@@ -188,10 +196,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (5)
+## Can run now (6)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K480 | B1 | 1 | minor | high | fix | Q54 Tsetlin c: experiments/q54_tm.py, the Tsetlin family under Q54's registered rule on optdigits, text and adult | Write experiments/q54_tm.py with PLAN (train_tm against linear and mlp16 on optdigits, text and adult at matched accuracy; pass rule as Q54 registers it: the Tsetlin family's instruction cost lead holds on at least 2 non-digit tasks at matched accuracy, weakened if it holds only on digits or vanishes at matched accuracy), run() returning per-task accuracy, standard errors and instruction counts as a JSON-able dict, and rule(result) returning holds, fails or invalid with a why. Reuse the gap logic of transfer/decide_cp.py rather than rewriting it. Add to experiments/test_experiments.py a check that rule() returns one of the three verdicts on a synthetic result dict. PLAN, run() and rule() all exist in the first commit. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q54; worker/split.py |
 | K471 | None |  | minor | high | fix | Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment) | Create experiments/parked_no_runs.py with PLAN (in words: list every item in the queue whose state is parked and that has no run record; for each, decide its reason from fields its own record holds, such as filed-by, a wake condition, or an owner note, using exact field checks and no keyword matching on text; any item the record cannot settle is 'unknown' and listed by id). run() returns a JSON-able dict {decided: {id: reason}, unknown: [ids], total: n}. rule(result) returns 'holds' when decided plus unknown equals total and every unknown id is listed, else 'fails', and 'invalid' when no queue file is readable. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result and checks the verdict. Do not edit backlog.py; read it only to see how parked state is stored. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q86; worker/split.py |
 | K472 | None |  | minor | high | fix | Q86 step 3: measure whether the splitter produced the pieces of the 54 resplit items (experiment) | Create experiments/resplit_pieces.py with PLAN (in words: for each item whose last parking run was a resplit, check the field that split.py's mark_tried writes on it, and whether any sub-item exists that names it as its parent; count the items with pieces, without pieces, and with the mark but no pieces). run() returns a JSON-able dict with those three counts and the ids in each group. rule(result) returns 'holds' when every resplit item falls in exactly one group, 'fails' when a group is missing or the counts do not sum to 54, and 'invalid' when the queue cannot be read. Add a case to experiments/test_experiments.py that runs rule() on a fixed fake result. Do not reopen or close any item in this step; the result alone decides the next split. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine. | queue Q86; worker/split.py |
 | K473 | B3 |  | minor | high | fix | Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records | Before writing any code, read worker/source_ledger.py to find the exact keys it writes for each run record: the pool name, the cost field, and the accepted or landed flag. Use those names only, with no fallbacks. Add a pure function to worker/digest.py that takes the ledger records and returns {pool: cost per accepted item} (None where a pool has no accepted item), and make loop_metrics unchanged in its return type. Add a test in the existing Digest class in worker/test_worker.py with a fixture built from those same keys: two pools, one with two accepted records costing 1.0 and 3.0 (expect 2.0), one with no accepted record (expect None). Run python3 -m unittest worker/test_worker.py and report its result in the PR. | queue P9; worker/split.py |
@@ -317,11 +326,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K478 | B3 |  | minor | medium | fix | Keep calls == 0 as 0.0 in design_variance row(), with a test that calls row() | In router/analysis/design_variance.py row(d, bench), change the calls lookup so a 0 is not skipped by `or`: read d.get('calls'), then d.get('llm_calls'), then d.get('actions'), taking the first one that is not None (not the first truthy one). Then set "calls" to float(calls) if calls is not None else None. Do not change the tokens handling or the module-level loop. In the DesignVariance class of router/test_router.py, add test_zero_calls_is_kept: build the input dict with the same keys and value shapes that the existing DesignVariance tests in that class already use (copy their fixture; the earlier failure came from passing a wrong shape, an int where a dict was expected), with calls set to 0 and llm_calls absent or None, and assert row(d, 'b')['calls'] == 0.0. Also assert that a dict with no calls key at all still gives None. The zero-calls assertion must fail on the current code and pass after the change. | queue G9; worker/split.py |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (4)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (3)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K480 | B1 | 1 | minor | high | fix | Q54 Tsetlin c: experiments/q54_tm.py, the Tsetlin family under Q54's registered rule on optdigits, text and adult | Write experiments/q54_tm.py with PLAN (train_tm against linear and mlp16 on optdigits, text and adult at matched accuracy; pass rule as Q54 registers it: the Tsetlin family's instruction cost lead holds on at least 2 non-digit tasks at matched accuracy, weakened if it holds only on digits or vanishes at matched accuracy), run() returning per-task accuracy, standard errors and instruction counts as a JSON-able dict, and rule(result) returning holds, fails or invalid with a why. Reuse the gap logic of transfer/decide_cp.py rather than rewriting it. Add to experiments/test_experiments.py a check that rule() returns one of the three verdicts on a synthetic result dict. PLAN, run() and rule() all exist in the first commit. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today. | queue Q54; worker/split.py |
 | K481 | B1 |  | minor | high | test | Run experiment q54_tm (Q54) | Runs experiments/q54_tm.py once K480 lands; its own rule decides. (blocked by K480) | queue K480; experiments/README.md |
 | R205 | None |  | minor | high | test | What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex | Worker job (research): literature card for K471. Why: It identifies established patterns for exact-field decision logic and decided/unknown accounting that the parked_no_runs.py PLAN and rule() can follow. | queue K471; queue P27 (generator) |
 | R206 | None |  | minor | high | test | What published approaches verify that a splitter/resplit operation generated every expected child piece linked to its parent, and how do they detect missing or  | Worker job (research): literature card for K472. Why: Published verification patterns would inform how to count resplit items with and without pieces and how rule() should classify holds, fails, or invalid. | queue K472; queue P27 (generator) |
