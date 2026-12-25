@@ -80799,7 +80799,7 @@
    "id": "K488",
    "title": "Q93: add each workflow's triggers to the verdict row (text parse, no yaml library)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80872,6 +80872,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T03:47:19Z",
+     "worker": "tier-claude-haiku-5-5-run51719333287",
+     "result": "tier (claude-haiku-5-5): PR #798 merged; model: The triggers() function parses both the block and inline `on:` forms by indentation using only the stdlib re module, the verdict logic is untouched, the run() output gains a triggers mapping, and the added test checks both required cases, with no network, secrets, deletion, subprocess or eval.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
