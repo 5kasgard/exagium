@@ -82214,7 +82214,7 @@
    "id": "K501",
    "title": "Compare outside records with the #726 self-report on the same runs, with observer effect",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82245,7 +82245,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T05:20:18Z",
+     "worker": "generator-run51730621957",
+     "result": "decision model p=0.927; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
