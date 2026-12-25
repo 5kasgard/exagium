@@ -1,0 +1,12 @@
+FAILED: prop-51857355556-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 96, in <module>
+    main()
+  File "/w/train.py", line 68, in main
+    Xf = np.stack([feats_one(X[i]) for i in range(len(X))])
+                   ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 44, in feats_one
+    m = cs[t + b:b + t] - cs[t:b + t]  # placeholder, replaced below
+           ^
+UnboundLocalError: cannot access local variable 't' where it is not associated with a value
+
