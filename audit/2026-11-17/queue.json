@@ -80466,7 +80466,7 @@
    "id": "K484",
    "title": "Run experiment keyed_hops (P33)",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80493,7 +80493,17 @@
     "experiment": 0.903
    },
    "work_types_key": "294373ea832ceb69",
-   "work_types_at": "2026-12-25T02:11:13Z"
+   "work_types_at": "2026-12-25T02:11:13Z",
+   "runs": [
+    {
+     "at": "2026-12-25T03:26:22Z",
+     "worker": "generator-run51715955224",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K485",
