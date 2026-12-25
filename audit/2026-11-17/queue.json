@@ -82507,7 +82507,7 @@
    "id": "K500",
    "title": "Outside-measurement wrapper: measure one child run from the parent",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82612,16 +82612,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51758486086",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51758486086",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51758486086",
+     "at": "2026-12-25T08:59:24Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.985
    },
    "work_types_key": "4969d8ab113f8d16",
-   "work_types_at": "2026-12-25T05:20:26Z",
-   "claimed_by": "worker-51758486086",
-   "claimed_at": "2026-12-25T08:57:33Z",
-   "lease_until": "2026-12-25T10:57:33Z"
+   "work_types_at": "2026-12-25T05:20:26Z"
   },
   {
    "id": "K501",
