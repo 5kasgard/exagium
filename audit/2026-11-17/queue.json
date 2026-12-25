@@ -78931,18 +78931,18 @@
    "id": "R203",
    "title": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow sys",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K468",
    "generated_at": "2026-12-25T00:31:47Z",
    "research": {
-    "question": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow systems, and how do they count intermediate hops between keyless preprocessing steps and keyed calls?",
+    "question": "Which interprocedural taint-tracking techniques measure the path length or hop count from a source to a sink across function or service boundaries in serverless or distributed applications?",
     "queries": [
-     "static analysis track API key across function boundaries call graph hops",
-     "data flow analysis credential propagation workflow job boundaries",
-     "interprocedural analysis count hops between preprocessing and sensitive call",
-     "LLM orchestration API key usage call site grouping workflow",
-     "call graph extraction engines.call slots.call anthropic_call"
+     "LeakChain serverless sensitive data leakage path",
+     "taint path length metric interprocedural analysis",
+     "cross-service taint analysis microservices call chain",
+     "source to sink path length static analysis",
+     "distributed dataflow graph taint tracking workflow"
     ]
    },
    "touches": [
@@ -79016,6 +79016,26 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T01:19:01Z",
+     "worker": "tier-claude-haiku-5-5-run51700539675",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources cover cross-boundary taint tracking in general, but none addresses hop counting between keyless preprocessing and keyed calls, so the question needs narrowing to what published work can actually answer.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "Which static analysis and data-flow techniques are used to trace API keys or sensitive credentials across function or job boundaries in distributed workflow systems, and how do they count intermediate hops between keyless preprocessing steps and keyed calls?",
+     "queries": [
+      "static analysis track API key across function boundaries call graph hops",
+      "data flow analysis credential propagation workflow job boundaries",
+      "interprocedural analysis count hops between preprocessing and sensitive call",
+      "LLM orchestration API key usage call site grouping workflow",
+      "call graph extraction engines.call slots.call anthropic_call"
+     ]
     }
    ]
   },
