@@ -2341,7 +2341,20 @@ class TestSkippedBySource(unittest.TestCase):
     def test_report_classes_and_outcomes_known_answer(self):
         import sqlite3
         from contextlib import closing
+        from pathlib import Path
         m, _ = run_one.load("skipped_by_source")
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, root)
+        for name, body in {   # runner/results files: excluded only by file name AND shape
+                "a/bad.json": '{"accuracy": 0.9}',
+                "a/ci/jail-adult.json": '{"mode": "bwrap", "limits": {}}',
+                "a/reproduce-text.json": '[{"candidate": "majority", "identical": true}]',
+                "a/q55-local.json": '{"weights": {"x": "ab"}}',
+                "a/recipes_card.json": '[{"loads": [0], "steps": []}]',
+                "a/reproduce-scored.json": '[{"candidate": "m", "identical": true, "accuracy": 0.8}]',   # scored: debt
+                "a/reproduce-y/s.json": '{"score": 0.7}'}.items():   # a folder named like a non-result: debt
+            (root / "runner/results" / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / "runner/results" / name).write_text(body)
         with closing(sqlite3.connect(":memory:")) as db:
             db.execute("create table skipped(path text, reason text)")
             db.execute("create table outcome(part text, result text, reason text, mean real)")
@@ -2351,34 +2364,38 @@ class TestSkippedBySource(unittest.TestCase):
                 ("proposals:p3/result.json", "proposal not scored"),
                 ("proposals:p4/result.json", "unreadable result.json"),
                 ("proposals:p5/peritem.json", "per-item scores for another task or split"),
-                ("runner/results/a/bad.json", "no per-candidate results"),       # unread shape: debt
-                ("runner/results/a/ci/jail-adult.json", "no per-candidate results"),   # a jail config: no result
-                ("proposals:p10/result.json", "no per-item scores")])   # nothing left to rerun it from
+                *(("runner/results/a/" + n, "no per-candidate results") for n in (
+                    "bad.json", "ci/jail-adult.json", "reproduce-text.json", "q55-local.json", "recipes_card.json",
+                    "reproduce-scored.json", "reproduce-y/s.json")),
+                ("proposals:p10/result.json", "no per-item scores"),    # nothing left to rerun it from
+                ("proposals:p11/result.json", "no per-item scores"),    # a task but no reply
+                ("proposals:p12/result.json", "proposal not scored")])  # a reply but no task
             files = {f"proposals:{p}/{f}" for p in ("p1", "p2", "p3") for f in ("result.json", "reply.md", "task")}
+            files |= {"proposals:p11/task", "proposals:p12/reply.md"}
             db.executemany("insert into outcome values (?,?,?,?)", [
                 ("part:p1", "valid", None, 0.9), ("part:p6", "not valid", "ran, but not above the floor", 0.4),
                 ("part:p7", "not valid", "no reason recorded", None), ("part:p9", "not valid", "infer exited 3", None),
                 ("part:p8", "no reply", "no model reply", None), ("part:p4", "unreadable", "x", None)])
-            r = m.report(m.load_builder(), db, files)
+            r = m.report(m.load_builder(), db, files, root)
             db.execute("insert into skipped values ('x', 'a reason nobody classed')")
-            odd = m.report(m.load_builder(), db, files)
+            odd = m.report(m.load_builder(), db, files, root)
             db.execute("insert into skipped values ('router-runs', 'router-runs ref not found')")
-            missing = m.report(m.load_builder(), db, files)
-        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 1, "integrity": 2, "not_a_result": 1,
-                                        "no_inputs": 1, "missing": 0})
-        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 1})
+            missing = m.report(m.load_builder(), db, files, root)
+        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 3, "integrity": 2, "not_a_result": 4,
+                                        "no_inputs": 3, "missing": 0})
+        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 3})
         self.assertEqual(r["recoverable_by_source"], {"proposals (no per-item scores)": 2, "proposals (proposal not scored)": 1})
         self.assertEqual(r["outcomes"], {"valid": 1, "not valid": 3, "no reply": 1, "unreadable": 1})
         self.assertEqual(r["not_valid"], {"measured below the floor": 1, "unknown cause": 1, "failed with a recorded cause": 1})
-        self.assertEqual(r["total_skipped"], 8)
+        self.assertEqual(r["total_skipped"], 15)
         cov = {k: {"files": 2, "read": 1, "unread": 1} for k in m.REFS}
         r["coverage"] = odd["coverage"] = missing["coverage"] = cov
         v = m.rule(r)
         self.assertEqual(v["verdict"], "holds")
         for part in ("largest presumed-recoverable source proposals (no per-item scores): 2 of 3",
                      "1 measured below the floor, 1 unknown cause, 1 failed with a recorded cause",
-                     "1 files in a shape the builder does not read (an adapter, not a rerun), 1 without rerun inputs, "
-                     "2 damaged or mislabelled, 1 not results (8 skipped)",
+                     "3 files in a shape the builder does not read (an adapter, not a rerun), 3 without rerun inputs, "
+                     "2 damaged or mislabelled, 4 not results (15 skipped)",
                      "did not read: proposals 1 of 2, router_runs 1 of 2, worker_runs 1 of 2;", "not completeness"):
             self.assertIn(part, v["why"])
         self.assertNotIn("pilot 1 of 2", v["why"])   # a workspace, reported as such, not as unread evidence
@@ -2392,10 +2409,14 @@ class TestSkippedBySource(unittest.TestCase):
                        dict(r, unread_format_by_source={"runner/results/a": 2})):
             self.assertEqual(m.rule(broken)["verdict"], "fails", broken)
         # a source the builder read nothing from, or verdicts read and none stored, is a silent drop: invalid
-        for dropped in (dict(r, coverage=dict(cov, worker_runs={"files": 2, "read": 0, "unread": 2})),
-                        dict(r, verdicts_read=3, tables={"experiments": 0, "actor_measure": 1})):
+        for dropped in (*(dict(r, coverage=dict(cov, **{k: {"files": 2, "read": 0, "unread": 2}})) for k in m.REFS),
+                        dict(r, verdicts_read=3, tables={"experiments": 0, "actor_measure": 1}),
+                        dict(r, verdicts_read=3, malformed_verdicts=1, tables={"experiments": 1, "actor_measure": 1}),
+                        dict(r, calls=5, tables={"actor_measure": 0})):
             self.assertEqual(m.rule(dropped)["verdict"], "invalid", dropped)
-        self.assertEqual(m.rule(dict(r, verdicts_read=3, tables={"experiments": 3}))["verdict"], "holds")
+        for kept in (dict(r, verdicts_read=3, malformed_verdicts=1, tables={"experiments": 2, "actor_measure": 1}),
+                     dict(r, calls=5, tables={"actor_measure": 2}), dict(r, calls=0, tables={"actor_measure": 0})):
+            self.assertEqual(m.rule(kept)["verdict"], "holds", kept)
         self.assertEqual(m.rule(dict(r, outcomes={}))["verdict"], "invalid")
         self.assertEqual(m.rule({"error": "missing ref"})["verdict"], "invalid")
 
@@ -2422,7 +2443,8 @@ class TestSkippedBySource(unittest.TestCase):
                 "proposals/p1/result.json": '{"task":"adult","extract":"not scored","valid":false}',   # not scored
                 "proposals/p1/prompt.md": "never read",
                 "proposals/p1/reply.md": "a reply to rerun", "proposals/p1/task": "adult",
-                "proposals/p3/reply.md": "a reply to rerun", "proposals/p3/task": "adult",   # p4: nothing to rerun from
+                "proposals/p3/reply.md": "a reply to rerun", "proposals/p3/task": "adult",
+                "proposals/p4/task": "adult",   # p4: a task but no reply, so nothing to rerun from
                 "proposals/p2/result.json": '{"extract":"not scored"}',      # no valid: unreadable since #697
                 "proposals/p3/result.json": ok,                              # valid, no per-item scores
                 "proposals/p4/result.json": ok.replace('"valid":true,"mean":0.8', '"valid":false,"mean":0.3'),
@@ -2444,7 +2466,8 @@ class TestSkippedBySource(unittest.TestCase):
         }
         put({"store/seeds.json": '{"problems":[]}', "runner/results/a/bad.json": "not JSON",
              "runner/results/a/scores.json": '{"accuracy": 0.9, "se": 0.01}',   # a result the builder cannot read
-             "runner/results/a/ci/jail-adult.json": '{"mode": "bwrap"}'})      # a jail config: not a result
+             "runner/results/a/ci/jail-adult.json": '{"mode": "bwrap", "limits": {}}',   # a jail config: not a result
+             "runner/results/a/notes.md": "the builder's *.json glob never sees this"})
         if not distinct:   # the first fixture's shape: every source branch at one commit holding everything
             put({k: v for files in branches.values() for k, v in files.items()})
             for branch in branches:
@@ -2493,13 +2516,15 @@ class TestSkippedBySource(unittest.TestCase):
             # traced reads: every result.json, p5/p8/p9's peritem.json, p6's reply.md, p7's reproduce.txt;
             # unread: p1's prompt.md, the answered reply.md of p1, p3 and p5, and p1's and p3's task
             self.assertEqual({k: (c["files"], c["read"], c["unread_by_folder"]) for k, c in r["coverage"].items()}, {
-                "proposals": (21, 15, {"proposals/*/prompt.md": 1, "proposals/*/reply.md": 3, "proposals/*/task": 2}),
+                "proposals": (22, 15, {"proposals/*/prompt.md": 1, "proposals/*/reply.md": 3, "proposals/*/task": 3}),
                 "router_runs": (3, 1, {"bench": 1, "experiments": 1}),
                 "worker_runs": (2, 1, {"digest": 1}), "pilot": (2, 1, {"explore": 1})})
             self.assertIn("workspace", r["coverage"]["pilot"])
             self.assertEqual(r["coverage"]["pilot"]["not_on_head"], 2)
             why = m.rule(r)["why"]
-            self.assertIn("did not read: proposals 6 of 21, router_runs 2 of 3, worker_runs 1 of 2;", why)
+            self.assertIn("did not read: proposals 7 of 22, router_runs 2 of 3, worker_runs 1 of 2;", why)
+            self.assertIn("1 non-JSON runner/results files the builder never looks at", why)
+            self.assertEqual(r["calls"], 0)
             self.assertIn("pilot workspace: 2 of 2 files are not on main", why)
             self.assertIn("1 unknown cause", why)
             self.assertFalse((p / "store/forge.db").exists())
@@ -2512,8 +2537,11 @@ class TestSkippedBySource(unittest.TestCase):
             (p / "store/seeds.json").write_text('{"problems": []}\n')
             self.assertIn("tracked build inputs have uncommitted changes", m.run(p)["error"])
             git("checkout", "--", "store/seeds.json", "notes.md")
-            (p / "runner/results/a/untracked.json").write_text("not JSON")
-            self.assertIn("untracked build inputs", m.run(p)["error"])
+            for d in m.BUILD_INPUTS:   # an untracked file in any build input blocks the run
+                (p / d).mkdir(exist_ok=True)
+                (p / d / "untracked.json").write_text("{}")
+                self.assertIn("untracked build inputs", m.run(p)["error"], d)
+                (p / d / "untracked.json").unlink()
 
     def test_a_source_the_builder_would_drop_silently_is_invalid(self):
         from pathlib import Path
@@ -2539,6 +2567,11 @@ class TestSkippedBySource(unittest.TestCase):
             r = m.run(p)
             self.assertIn("pilot queue.json is not JSON", r["error"])
             self.assertEqual(m.rule(r)["verdict"], "invalid")
+            git("checkout", "-q", "pilot/lgn-20261115")   # JSON, but no items list: also read as an empty queue
+            (p / "audit/2026-11-17/queue.json").write_text('{"queue": []}')
+            git("commit", "-qam", "queue without items")
+            git("checkout", "-q", "main")
+            self.assertIn("no items list", m.run(p)["error"])
 
     def test_missing_or_shared_source_refs_are_invalid(self):
         from pathlib import Path

@@ -52,11 +52,34 @@ INTEGRITY = {     # present but damaged or mislabelled: to repair or explain, ne
     "contribution log names unknown author", "malformed lineage record", "malformed composition record"}
 UNREAD_FORMAT = {  # runner/results files without the shape ingest_results reads: debt unless NON_RESULTS names them
     "no per-candidate results"}
-# Paths under runner/results that hold no measured result (jail configs, reproduce hash lists, weight hashes, the recipe
-# inputs of a search). Anything else the builder cannot read is counted as unread debt, so a new results shape is never
-# hidden as a non-result: on 2026-12-25 new_windows.json, chosen.json, run_*.json, pick_*.json, overlap-*.json and the
-# exagium-count records all held scores or measured counts.
-NON_RESULTS = ("*/jail-*.json", "*/reproduce-*.json", "*/q55-*.json", "*/recipes_*.json")
+# runner/results files that hold no score, recognised by file name AND shape, so a scored file never hides behind a
+# name: jail configs, reproduce checks (per candidate, were two runs byte-identical), per-CPU weight hashes, and the
+# recipe inputs of a search. Anything else the builder cannot read counts as unread debt: on 2026-12-25 that was
+# exagium-count records, overlap-*.json, new_windows.json, chosen.json, frozen.json and the run/island/pick traces.
+def _is_dict_with(o, *keys):
+    return isinstance(o, dict) and all(k in o for k in keys)
+
+
+NON_RESULTS = {
+    "jail-*.json": lambda o: _is_dict_with(o, "mode", "limits"),
+    "reproduce-*.json": lambda o: isinstance(o, list) and bool(o) and all(
+        _is_dict_with(x, "candidate", "identical") and not ({"mean", "score", "accuracy"} & set(x)) for x in o),
+    "q55-*.json": lambda o: _is_dict_with(o, "weights") and not ({"mean", "score", "accuracy"} & set(o)),
+    "recipes_*.json": lambda o: isinstance(o, list) and bool(o) and all(_is_dict_with(x, "loads", "steps") for x in o),
+}
+
+
+def non_result(root, path):
+    name = path.rpartition("/")[2]
+    for pattern, shape in NON_RESULTS.items():
+        if fnmatch.fnmatchcase(name, pattern):
+            try:
+                return shape(json.loads((Path(root) / path).read_text()))
+            except (OSError, ValueError):
+                return False
+    return False
+
+
 RERUN_INPUTS = ("reply.md", "task")   # what a CPU rerun of a proposal needs on the proposals ref
 MISSING = {       # an input ref the builder could not find: the measurement is invalid
     "proposals ref not found", "router-runs ref not found"}
@@ -68,9 +91,10 @@ WORKSPACE_REFS = {"pilot": "audit/2026-11-17/queue.json"}
 BUILD_INPUTS = ("store", "tasks", "runner", "ledger", "research", "authors", "distill", "compose", "worker", "router")
 
 
-def kind(reason, path="", files=None):
+def kind(reason, path="", files=None, root=ROOT):
     """The class of one skipped row. files, when given, is the set of "sha:path" on the proposals ref: a presumed
-    recoverable proposal without its rerun inputs there is no_inputs, a genuine exclusion."""
+    recoverable proposal without its rerun inputs there is no_inputs, a genuine exclusion. root is the checkout whose
+    runner/results the builder read."""
     if reason in RECOVERABLE:
         if files is not None and path.endswith("/result.json"):
             folder = path[:-len("result.json")]
@@ -78,7 +102,7 @@ def kind(reason, path="", files=None):
                 return "no_inputs"
         return "recoverable"
     if reason in UNREAD_FORMAT:
-        return "not_a_result" if any(fnmatch.fnmatch(path, "runner/results/" + g) for g in NON_RESULTS) else "unread_format"
+        return "not_a_result" if non_result(root, path) else "unread_format"
     for k, reasons in (("integrity", INTEGRITY), ("missing", MISSING)):
         if reason in reasons:
             return k
@@ -153,7 +177,7 @@ def load_builder():
     return mod
 
 
-def report(builder, db, files=None):
+def report(builder, db, files=None, root=ROOT):
     lines = builder.skipped_report(db)
     counts = {}
     for line in lines[:-1]:
@@ -164,8 +188,9 @@ def report(builder, db, files=None):
     if not lines or not lines[-1].startswith("skipped total: "):
         raise ValueError("missing report total")
     by_kind, recoverable, other, unread_format = dict.fromkeys(CLASSES, 0), {}, {}, {}
+    malformed_verdicts = 0
     for path, reason in db.execute("select path, reason from skipped"):
-        k = kind(reason, path, files)
+        k = kind(reason, path, files, root)
         if k == "unknown":
             other[reason] = other.get(reason, 0) + 1
             continue
@@ -173,6 +198,8 @@ def report(builder, db, files=None):
         if k == "recoverable":
             src = builder.skipped_source(path, reason)
             recoverable[src] = recoverable.get(src, 0) + 1
+        if reason == "malformed experiment verdict":
+            malformed_verdicts += 1
         elif k == "unread_format":
             src = builder.skipped_source(path, reason)
             unread_format[src] = unread_format.get(src, 0) + 1
@@ -187,7 +214,7 @@ def report(builder, db, files=None):
     return {"by_source": counts, "sources": len(counts),
             "total_skipped": int(lines[-1].removeprefix("skipped total: ")),
             "by_kind": by_kind, "unknown_reasons": other, "recoverable_by_source": recoverable,
-            "unread_format_by_source": unread_format, "tables": tables,
+            "unread_format_by_source": unread_format, "tables": tables, "malformed_verdicts": malformed_verdicts,
             "outcomes": outcomes, "not_valid": not_valid}
 
 
@@ -212,6 +239,8 @@ def run(repo=ROOT):
             raise ValueError("pilot queue.json is not JSON: the builder would drop it silently") from exc
         if not (isinstance(queue, dict) and isinstance(queue.get("items"), list)):
             raise ValueError("pilot queue.json has no items list: the builder would drop it silently")
+        calls = sum(1 for line in git(repo, "show", f"{refs['worker_runs']}:{REFS['worker_runs'][1]}").splitlines()
+                    if line.strip())
         builder = load_builder()
         if None in builder._load_worker_spine_mods():   # likewise: no call attribution at all, and no skipped row
             raise ValueError("worker/flowmap.py or worker/provenance.py does not load: actor rows would drop silently")
@@ -221,10 +250,13 @@ def run(repo=ROOT):
                                        refs["router_runs"], refs["worker_runs"], refs["pilot"])) as db:
                 files = {f"{refs['proposals']}:{n}" for n in
                          git(repo, "ls-tree", "-r", "--name-only", refs["proposals"], "proposals/").splitlines()}
-                result = report(builder, db, files)
+                result = report(builder, db, files, repo)
                 result["verdicts_read"] = sum(1 for x in read if x.startswith(refs["router_runs"] + ":")
                                               and x.endswith("/verdict.json"))
-        return {"refs": refs, **result, "coverage": coverage(repo, refs, read)}
+        # runner/results files the builder's *.json glob never sees: not counted in skipped at all
+        other_files = git(repo, "ls-files", "--", "runner/results").splitlines()
+        result["runner_results_not_json"] = sum(1 for n in other_files if not n.endswith(".json"))
+        return {"refs": refs, **result, "calls": calls, "coverage": coverage(repo, refs, read)}
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         return {"refs": refs, "error": str(exc)}
 
@@ -241,8 +273,12 @@ def rule(r):
     unread_refs = [k for k, c in cov.items() if isinstance(c, dict) and c.get("read") == 0]
     if unread_refs:
         return {"verdict": "invalid", "why": f"the builder read nothing on {', '.join(unread_refs)}"}
-    if r.get("verdicts_read") and not (r.get("tables") or {}).get("experiments"):
-        return {"verdict": "invalid", "why": "experiment verdicts were read but none was stored"}
+    tables = r.get("tables") or {}
+    if "verdicts_read" in r and tables.get("experiments", 0) + r.get("malformed_verdicts", 0) != r["verdicts_read"]:
+        return {"verdict": "invalid", "why": f"{r['verdicts_read']} experiment verdicts read, but "
+                f"{tables.get('experiments', 0)} stored and {r.get('malformed_verdicts', 0)} skipped as malformed"}
+    if r.get("calls") and not tables.get("actor_measure"):
+        return {"verdict": "invalid", "why": f"{r['calls']} worker calls read, but no actor rows and no skipped row"}
     vals = [*bs.values(), *kinds.values(), *rec.values(), *uf.values(), *r["outcomes"].values(), *nv.values(), r.get("sources"),
             r.get("total_skipped"), *(c.get("unread") for c in cov.values() if isinstance(c, dict))]
     if (unknown or unknown is None or not all(type(v) is int and v >= 0 for v in vals) or set(kinds) != set(CLASSES)
@@ -256,6 +292,8 @@ def rule(r):
            f"{kinds['recoverable']}" if rec else "no presumed-recoverable debt reported")
     o = r["outcomes"]
     unread = ", ".join(f"{k} {c['unread']} of {c['files']}" for k, c in cov.items() if k not in WORKSPACE_REFS)
+    loose = (f"; {r['runner_results_not_json']} non-JSON runner/results files the builder never looks at"
+             if r.get("runner_results_not_json") else "")
     ws = "; ".join(f"{k} workspace: {c.get('not_on_head', 0)} of {c['files']} files are not on main"
                    for k, c in cov.items() if k in WORKSPACE_REFS)
     return {"verdict": "holds", "why": (
@@ -265,4 +303,4 @@ def rule(r):
         f"({nv.get('measured below the floor', 0)} measured below the floor, {nv.get('unknown cause', 0)} unknown cause, "
         f"{nv.get('failed with a recorded cause', 0)} failed with a recorded cause), {o.get('no reply', 0)} no reply, "
         f"{o.get('not scored', 0)} not scored, {o.get('unreadable', 0)} unreadable. Files on the source refs the builder "
-        f"did not read: {unread}; {ws}. Reported debt only, not completeness.")}
+        f"did not read: {unread}; {ws}{loose}. Reported debt only, not completeness.")}
