@@ -82039,7 +82039,7 @@
    "id": "R208",
    "title": "How does capping a single decision tree at 2,048 leaves affect its accuracy–inference-cost Pareto position relative to majority and other model families across ",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "Q104",
    "generated_at": "2026-12-25T05:19:28Z",
@@ -82065,7 +82065,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T05:19:30Z",
+     "worker": "generator-run51730621957",
+     "result": "decision model p=0.485; controls 0.982/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "R209",
