@@ -78417,7 +78417,7 @@
    "id": "K472",
    "title": "Q86 step 3: measure whether the splitter produced the pieces of the 54 resplit items (experiment)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78539,6 +78539,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-25T03:03:13Z",
+     "worker": "tier-claude-haiku-5-5-run51713711716",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added test expects a 'holds' verdict for only 53 items, contradicting the specification that 'holds' requires exactly 54 items, so the change fails the new test and does not meet the item requirements.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
