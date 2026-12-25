@@ -78264,7 +78264,7 @@
    "id": "K471",
    "title": "Q86 step 1: measure the 18 parked items with no run, decided from their record (experiment)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78403,6 +78403,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T03:25:34Z",
+     "worker": "drain-script-run51715955224",
+     "result": "closed by rule: failed sub-item of Q86 (parent live); last: tier (claude-haiku-5-5): PR #793 not merged: model verdict: reject; model: The reason() function decides 'deferred' by string prefix matching on parked_reason, which is the text matching the item forbids, and the script guesses among three queue file paths without confirming from backlog.py how parked state is stored.; parked for a smalle",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -78417,7 +78425,7 @@
    "id": "K472",
    "title": "Q86 step 3: measure whether the splitter produced the pieces of the 54 resplit items (experiment)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q86",
    "generated_at": "2026-12-24T17:58:47Z",
@@ -78547,6 +78555,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T03:25:34Z",
+     "worker": "drain-script-run51715955224",
+     "result": "closed by rule: failed sub-item of Q86 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The added test expects a 'holds' verdict for only 53 items, contradicting the specification that 'holds' requires exactly 54 items, so the change fails the new test and does not meet the item requirements.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -78734,7 +78750,7 @@
    "id": "K473",
    "title": "Add a pure cost-per-accepted-item helper per pool to digest.py, keyed as the ledger writes its records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-24T22:32:19Z",
@@ -78886,6 +78902,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T03:25:34Z",
+     "worker": "drain-script-run51715955224",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -79611,7 +79635,7 @@
    "id": "K477",
    "title": "Q103 step 1: experiment skeleton with git-verified inputs and an invalid rule stub",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T00:32:24Z",
@@ -79720,6 +79744,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-25T03:25:34Z",
+     "worker": "drain-script-run51715955224",
+     "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: PLAN string omits the required Scope A/B measures, holds counts, and pass rule wording required by the item",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
