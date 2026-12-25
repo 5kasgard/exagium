@@ -82905,6 +82905,43 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K503",
+   "title": "Q103 step 2: git-verified loading of the register and the queue, with missing and blob-mismatch tests",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q103",
+   "generated_at": "2026-12-25T08:38:10Z",
+   "code": {
+    "files": [
+     "experiments/register_queue_join.py"
+    ],
+    "test": "experiments/test_register_queue_join.py",
+    "context": [
+     "experiments/graph_truth.py"
+    ],
+    "new": [
+     "experiments/test_register_queue_join.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/register_queue_join.py",
+    "experiments/test_register_queue_join.py"
+   ],
+   "next": "In run(), read audit/findings/register.jsonl and audit/2026-11-17/queue.json at commit aeb7af1049e80e0502136eda77f78de36c7c1782 with git (use graph_truth.load, catching CalledProcessError). Check `git rev-parse <commit>:<path>` starts with 6efb1bdf5a90 (register) and 6bc7dedbee90 (queue); return {\"missing\": true} if either read fails or a prefix differs. Otherwise return the parsed rows and queue, not yet classified. rule() stays 'invalid'. Tests: a fake git result with a mismatched blob returns missing; a read failure returns missing; a matching prefix returns the parsed rows (use a temporary repo or patched subprocess). Keep the change under 80 lines.",
+   "refs": [
+    "queue Q103",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
