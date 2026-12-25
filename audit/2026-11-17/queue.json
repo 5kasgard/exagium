@@ -80477,7 +80477,7 @@
    "id": "K488",
    "title": "Q93: add each workflow's triggers to the verdict row (text parse, no yaml library)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T01:53:06Z",
@@ -80507,7 +80507,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-25T02:49:50Z",
+     "worker": "generator-run51711949701",
+     "result": "decision model p=0.968; controls 0.995/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
