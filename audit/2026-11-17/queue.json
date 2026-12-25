@@ -79820,7 +79820,7 @@
    "id": "K479",
    "title": "Q54 Tsetlin a: tm_predict and tm_bytes in transfer/families.py, to a known-answer fixture (no learner)",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "Q54",
    "generated_at": "2026-12-25T01:03:35Z",
@@ -79884,6 +79884,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-25T03:02:59Z",
+     "worker": "tier-claude-haiku-5-5-run51713711716",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #794 not merged: files a person merges, or not the item's own: transfer/families.py, transfer/test_tm_fixture.py; model: The diff adds only tm_predict and tm_bytes plus a fixture file; I hand-checked each test case and the byte-length arithmetic (20 + 24 + 48 = 92) and they match the code, with no network, secrets, deletion, subprocess, or eval. I could not verify that apply_bits exists in families.py or that the bit-tuple format matches it, since neither is shown in the diff.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ],
    "work_types": {
