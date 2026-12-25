@@ -91,8 +91,9 @@ gpt-oss-120b (Cloudflare, free) reviewed the first draft: `router-runs`, `review
 
 # Step 2, for Q54: the rule family (constraint propagation)
 
-Fixed on 2026-12-24, before its run. The merge commit of this section is its registration; `transfer.yml` refuses to run if this file,
-the scripts or the programs change after it.
+Written on 2026-12-24; on 2026-12-25 its cost rule was made stricter after a separate review, twice. Both came before its run. The merge
+commit of this section is its registration; `transfer.yml` refuses to run if this file, the scripts, the programs or the workflow change
+after it.
 
 ## Question
 Q54 is the owner's hypothesis (2026-11-18): the cheapest artifact is the one whose structure is the process the hardware already runs.
