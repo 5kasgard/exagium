@@ -78572,7 +78572,7 @@
    "id": "K476",
    "title": "Q93: pure keep/merge/archive verdict in an experiment file (rule fixed, no secrets)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T00:07:45Z",
@@ -78611,7 +78611,17 @@
     "experiment": 0.626
    },
    "work_types_key": "c62458f6fa07c4fb",
-   "work_types_at": "2026-12-25T00:07:53Z"
+   "work_types_at": "2026-12-25T00:07:53Z",
+   "runs": [
+    {
+     "at": "2026-12-25T00:20:13Z",
+     "worker": "generator-run51692749998",
+     "result": "decision model p=0.873; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R202",
