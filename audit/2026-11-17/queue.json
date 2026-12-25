@@ -82176,7 +82176,7 @@
    "id": "R209",
    "title": "What are the established techniques and accuracy limits for measuring a child process's wall time, CPU time, and peak RSS from a parent process without instrume",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "Q105",
    "generated_at": "2026-12-25T05:19:28Z",
@@ -82276,6 +82276,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51751477579",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51751477579",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 2, reader_claims 2, script_dropped 0, script_kept 2, checker_kept 0"
+     ],
+     "worker": "worker-51751477579",
+     "at": "2026-12-25T08:06:48Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -82294,10 +82311,7 @@
       "process tree resource accounting parent child monitoring"
      ]
     }
-   ],
-   "claimed_by": "worker-51751477579",
-   "claimed_at": "2026-12-25T08:00:11Z",
-   "lease_until": "2026-12-25T10:00:11Z"
+   ]
   },
   {
    "id": "K499",
