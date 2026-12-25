@@ -80007,7 +80007,7 @@
    "id": "R205",
    "title": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K471",
    "generated_at": "2026-12-25T01:52:18Z",
@@ -80074,16 +80074,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51708893668",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51708893668",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 2 of 3: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51708893668",
+     "at": "2026-12-25T02:27:47Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.993
    },
    "work_types_key": "a5f3214899a85532",
-   "work_types_at": "2026-12-25T02:11:13Z",
-   "claimed_by": "worker-51708893668",
-   "claimed_at": "2026-12-25T02:24:19Z",
-   "lease_until": "2026-12-25T04:24:19Z"
+   "work_types_at": "2026-12-25T02:11:13Z"
   },
   {
    "id": "R206",
