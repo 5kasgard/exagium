@@ -79902,7 +79902,7 @@
    "id": "R205",
    "title": "What published approaches use exact structured-field checks rather than free-text keyword matching to assign disposition reasons to queued items that have no ex",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K471",
    "generated_at": "2026-12-25T01:52:18Z",
@@ -79928,7 +79928,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": null
+   "batch": null,
+   "runs": [
+    {
+     "at": "2026-12-25T02:10:15Z",
+     "worker": "generator-run51706135259",
+     "result": "decision model p=0.711; controls 0.990/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R206",
