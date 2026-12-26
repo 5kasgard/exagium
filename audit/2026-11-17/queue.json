@@ -85766,7 +85766,7 @@
    "id": "R213",
    "title": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K518",
    "generated_at": "2026-12-26T06:26:42Z",
@@ -85833,16 +85833,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51911621078",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51911621078",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 2, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-51911621078",
+     "at": "2026-12-26T06:57:55Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "da4c9725911e7680",
-   "work_types_at": "2026-12-26T06:27:12Z",
-   "claimed_by": "worker-51911621078",
-   "claimed_at": "2026-12-26T06:54:08Z",
-   "lease_until": "2026-12-26T08:54:08Z"
+   "work_types_at": "2026-12-26T06:27:12Z"
   },
   {
    "id": "R214",
