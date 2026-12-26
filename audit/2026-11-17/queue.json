@@ -88054,7 +88054,7 @@
    "id": "K533",
    "title": "Run experiment outside_calibrate (Q105)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88076,7 +88076,17 @@
    "blocked_by": [
     "K532"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T12:39:41Z",
+     "worker": "generator-run51948677476",
+     "result": "decision model p=0.736; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K534",
