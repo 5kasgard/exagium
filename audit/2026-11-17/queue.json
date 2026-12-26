@@ -85107,7 +85107,7 @@
    "id": "K512",
    "title": "Outside wrapper: measure one child process tree from the parent (pure function, no experiment yet)",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85230,6 +85230,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-26T08:18:15Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier (claude-haiku-5-5): PR #827 merged; model: The diff implements the requested measure() with the specified fields, null-with-reason handling, process-group kill on timeout, and the required PLAN/run/rule contract, and the added tests match the item without adding network access, secrets, file deletion, or unrequested subprocess or eval use.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
