@@ -85818,7 +85818,7 @@
    "id": "K518",
    "title": "Q93: grep workflow references in .toml files and the fabric/act/discord.js dispatch lists too",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85920,6 +85920,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The scan already covers *.toml and every discord.js file, so the added DISPATCH clause is redundant with no behavior change, and the new test was not shown to pass or to exercise that clause (e.g., whether patching WF affects the relative-path logic and whether refs use the asserted path format)."
+     ],
+     "at": "2026-12-26T08:18:24Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier (claude-haiku-5-5): PR #835 not merged: model verdict: reject; model: The scan already covers *.toml and every discord.js file, so the added DISPATCH clause is redundant with no behavior change, and the new test was not shown to pass or to exercise that clause (e.g., whether patching WF affects the relative-path logic and whether refs use the asserted path format).; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
