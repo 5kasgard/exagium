@@ -87354,7 +87354,7 @@
    "id": "K528",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py as literal call-site entries",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87416,6 +87416,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T10:37:41Z",
+     "worker": "tier-claude-haiku-5-5-run51935605752",
+     "result": "tier: one retry, told why: reviewer: reject: The change adds literal entries but likely uses incorrect line numbers/call names and introduces a faulty import ( import callsites ) that will not resolve to worker/callsites.py , breaking the new test.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
