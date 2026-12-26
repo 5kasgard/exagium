@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52000247623-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'whalf':
+/w/infer.c:78:15: error: 'm' undeclared (first use in this function)
+   78 |         (void)m;
+      |               ^
+/w/infer.c:78:15: note: each undeclared identifier is reported only once for each function it appears in
+
