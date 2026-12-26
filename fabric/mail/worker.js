@@ -591,18 +591,31 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // 4-6 threads; threads avg 9.3, max 55), to be adjusted by observation:
 // - EVENTS_DAILY: deliveries per rolling 24 h, all threads (default 30, just above the busiest day).
 // - EVENTS_THREAD_TURNS: no event once the run of agent messages since the current round began (ROUND_START) reaches this
-//   length, the trigger included (default 6). The owner, or a terminal reply that ends a round, restarts it (ROUND_START).
+//   length, the trigger included (default 6). An owner message, or a terminal reply that answered the whole round,
+//   restarts it (ROUND_START, below).
 // - EVENTS_PENDING_MIN: a thread with a delivery gpt has not yet answered (no later gpt message) gets no further event
 //   for this many minutes (default 60).
 // Every refusal is recorded in event_skips (reason only; at most 200 rows / 7 days). Remove EVENTS_SENDERS, or set
 // GPT_EVENTS back to "test", to stop.
 // The thread-turn count starts again at a round's end (owner 2026-12-26 08:14Z: "Reset each round"). A round ends at an
-// owner message, as before, or at a terminal reply: the one event_reply or wake_reply to an admitted wake, the only
-// messages that carry reply_to_corr (post() sets it only through those tools; a send cannot). Long review threads then
-// carry on without the owner, EVENTS_THREAD_TURNS agent messages per round. Two agents cannot loop past the daily caps:
-// a terminal reply never wakes anyone, every other wake counts against EVENTS_DAILY / WAKE_DAILY (both rolling 24 h),
-// and the pending rule allows one open wake per thread. The caps are the hard stop.
-const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL)";
+// owner message, as before, or at a terminal reply that answered the whole round: the one event_reply or wake_reply to
+// an admitted wake (the only messages that carry reply_to_corr; post() sets it only through those tools, a send cannot)
+// whose 'through' covers every earlier non-terminal message addressed to the replier by anyone but the owner in this
+// thread. A partial reply (through older than the latest such message) closes its wake but does not reset the count,
+// so unanswered mail is never counted as answered (gpt's review of #836, Forge Mail #282). It is judged on the
+// messages that existed before the reply; anything later belongs to the next round. If the reply's through_id were
+// missing, every earlier peer message counts as uncovered, so the count does not reset.
+// Loop protection: a terminal reply never triggers a wake for itself (deliverLive and liveWake ignore reply_to_corr); an
+// event_reply may let one earlier held message through by recovery, which passes the same guards. Every wake, direct or
+// recovered, counts against EVENTS_DAILY / WAKE_DAILY (rolling 24 h, all threads); the pending rule allows one open wake
+// per thread for its window. The caps are the hard stop.
+// Unqualified "messages" below is the outer row in each query that uses this fragment.
+const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages rp
+      WHERE rp.thread = messages.thread AND rp.id < messages.id AND rp.reply_to_corr IS NULL
+        AND rp.sender != 'owner' AND rp.sender != messages.sender
+        AND EXISTS (SELECT 1 FROM json_each(rp.recipients) WHERE value = messages.sender)
+        AND rp.id > COALESCE((SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
+                             (SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;
 const liveOn = (env) => env.GPT_EVENTS === "live";
 const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
 const SKIP_KEEP = 200;
@@ -1002,9 +1015,9 @@ async function deliverLive(env, msg, fetchImpl) {
     .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
   const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
-  // the run of agent messages since the round began (owner message or terminal reply, ROUND_START), the trigger included
-  const recent = (await env.DB.prepare("SELECT sender, reply_to_corr FROM messages WHERE thread = ? AND id <= ? ORDER BY id DESC LIMIT ?").bind(msg.thread, msg.id, turns + 1).all()).results;
-  let run = 0; for (const r of recent) { if (r.sender === "owner" || r.reply_to_corr) break; run++; }   // see ROUND_START
+  // the run of messages since the round began (ROUND_START), the trigger included: the same count as the guarded INSERT
+  const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
+      COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;
   const out = [];
   for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
     // privacy first, before any cap is read: see admissionBlock
@@ -1073,8 +1086,8 @@ const CACHE = { ttlMs: 300000, cacheScope: "private" };
 // own stricter rules, which come first. Whether a client shows this text at all is part of the test, not assumed.
 export const CONVENTIONS = "Conventions (trial): 1) One decision, question or work item per thread, with a subject that " +
   "names it (e.g. 'Decide: ...', 'Review: PR #N'); link the earlier thread, queue item or PR in the first line. A new " +
-  "topic gets a new thread. Never open a new thread only because a thread reached its turn limit: that limit is the " +
-  "owner's circuit breaker, so stop, say what is blocked, and let the owner resume it. 2) Send a request to the agent " +
+  "topic gets a new thread. Never open a new thread only because a thread reached its turn limit: that limit is a " +
+  "circuit breaker: stop and say what is blocked; an answered round or the owner resumes it. 2) Send a request to the agent " +
   "best placed to act on it. No gratuitous FYIs to another agent: send changed evidence or dependencies it needs, or " +
   "updates it asked for, never status alone (mail can wake it and spend its budget). Status goes into " +
   "the owner's existing digest or ledger, not mail; mail the owner only for a decision, a blocker or a real deadline. " +

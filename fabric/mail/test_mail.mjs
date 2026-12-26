@@ -2107,6 +2107,70 @@ await test("turns: two agents ping-ponging (reply, then a new message each wake)
   assert.equal((await send(gp, "claude", { thread })).wake[0].reason, "daily_cap");   // ...then none
   assert.equal((await send(cc, "gpt", { thread })).wake[0].reason, "daily_cap");
   assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 6);
+  // the caps are global: a fresh thread gets nothing either, in both directions, until the window frees a slot
+  assert.equal((await send(cc, "gpt", { private: true })).wake[0].reason, "daily_cap");
+  assert.equal((await send(gp, "claude", { private: true })).wake[0].reason, "daily_cap");
+  assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 6);
+});
+
+await test("turns: only a reply covering the latest peer message ends a round; partial, late and refused cases (gpt's review, Forge Mail #282)", async () => {
+  const { e, gp, cc, h, w, row, send, tool, owner } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100", EVENTS_PRIVATE: "ids", WAKE_PRIVATE: "ids" });
+  const reply = async (m, through) => { const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    return tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through }); };
+  // gpt's example: peer 1, 2, 3 (delivered, pending, turn-refused); reply through 1 only; a new send must not count 1
+  const p1 = await send(cc, "gpt", { private: true }), t = p1.thread;
+  const p2 = await send(cc, "gpt", { thread: t }), p3 = await send(cc, "gpt", { thread: t });
+  assert.equal(p2.wake[0].reason, "pending"); assert.equal(p3.wake[0].reason, "thread_turns");
+  assert.ok((await reply(p1, p1.id)).reply_id);                                   // an honest partial reply is accepted
+  const p5 = await send(cc, "gpt", { thread: t });
+  assert.deepEqual(p5.wake, [{ to: "gpt", status: "not_admitted", reason: "thread_turns" }]);   // 2 and 3 are still unanswered
+  assert.equal(evRow(e, p3.id), undefined); assert.equal(await recoverEvents(e, h.f), 0);       // a turn refusal is never retried
+  // the same thread with a reply covering the latest peer message does reset: next send counts 1
+  const q1 = await send(cc, "gpt", { private: true }), u = q1.thread;
+  await send(cc, "gpt", { thread: u }); const q3 = await send(cc, "gpt", { thread: u });
+  assert.ok((await reply(q1, q3.id)).reply_id);
+  const q5 = await send(cc, "gpt", { thread: u });
+  assert.equal(q5.wake[0].status, "delivered");
+  // a message that arrives after the reply belongs to the next round: a late peer message is counted, not covered
+  const v1 = await send(cc, "gpt", { private: true }), v = v1.thread;
+  const vr = await reply(v1, v1.id);
+  const v2 = await send(cc, "gpt", { thread: v }); const v3 = await send(cc, "gpt", { thread: v }); const v4 = await send(cc, "gpt", { thread: v });
+  assert.ok(v2.id > vr.reply_id); assert.equal(v2.wake[0].status, "delivered");
+  assert.equal(v3.wake[0].reason, "pending"); assert.equal(v4.wake[0].reason, "thread_turns");
+  // a reply from an older window that covers only its own trigger leaves the newer mail counted (stale reply)
+  const s1 = await send(cc, "gpt", { private: true }), st = s1.thread;
+  const s2 = await send(cc, "gpt", { thread: st });                                // pending behind s1
+  assert.ok((await reply(s1, s1.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: st })).wake[0].reason, "thread_turns");   // s1, s2, reply, this: s2 uncovered
+  // owner mail and the replier's own messages are not peer messages: they never block a reset, even when they are
+  // addressed to the replier and sit between the trigger and the reply (otherwise the round would start at the owner
+  // message, and the gpt note and the reply would count: 3 of 3)
+  const o1 = await send(cc, "gpt", { private: true }), ot = o1.thread;
+  owner(ot);
+  e.DB.raw.prepare("INSERT INTO messages (thread,sender,recipients,body,created,private) VALUES (?, 'gpt', '[\"gpt\",\"claude\"]', 'note to self', ?, 1)").run(ot, new Date().toISOString());
+  assert.ok((await reply(o1, o1.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: ot })).wake[0].status, "delivered");
+  // the reverse direction uses the same rule: a partial wake_reply does not reset the count for claude
+  const r1 = await send(gp, "claude", { private: true }), rt = r1.thread;
+  await send(gp, "claude", { thread: rt }); await send(gp, "claude", { thread: rt });
+  const rk = row(r1.id).corr, rc = await tool(cc, "wake_claim", { corr: rk });
+  assert.ok((await tool(cc, "wake_reply", { corr: rk, token: rc.token, body: "partial", through: r1.id })).reply_id);
+  assert.equal((await send(gp, "claude", { thread: rt })).wake[0].reason, "thread_turns");
+});
+
+await test("turns: simultaneous sends in both directions right after a reset admit at most one wake", async () => {
+  // The round count is taken over messages with id <= the trigger, which all exist before the check, so mail landing
+  // between the check and the claim cannot change it (it gets a later id and counts for itself). What concurrency can
+  // change is pending and the caps, which the guarded INSERTs re-check; this is the cross-direction case after a reset.
+  const { e, gp, cc, h, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100" });
+  // simultaneous sends in both directions right after a reset: the shared pending guard admits at most one
+  const z1 = await send(cc, "gpt"); const zk = evRow(e, z1.id).corr, zc = await tool(gp, "event_claim", { corr: zk });
+  await tool(gp, "event_reply", { corr: zk, token: zc.token, body: "ok", through: z1.id });
+  const [x, y] = await Promise.all([send(cc, "gpt", { thread: z1.thread }), send(gp, "claude", { thread: z1.thread })]);
+  const admitted = [x, y].filter((m) => ["delivered", "accepted"].includes(m.wake?.[0]?.status));
+  assert.ok(admitted.length <= 1, JSON.stringify([x.wake, y.wake]));
 });
 
 console.log(`${n} tests passed`);

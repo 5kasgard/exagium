@@ -149,8 +149,11 @@ messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 202
 
 - `EVENTS_THREAD_TURNS` (default 6; set to 8 on 2026-12-26 by the owner): no event once the run of agent messages since
   the current round began reaches this length, the trigger included. A round begins at an owner message or at a
-  terminal reply (the one `event_reply` or `wake_reply` to an admitted wake, the only messages that carry
-  `reply_to_corr`; a send cannot set it). So an answered review thread keeps going without the owner (owner,
+  terminal reply that answered the whole round: the one `event_reply` or `wake_reply` to an admitted wake (the only
+  messages that carry `reply_to_corr`; a send cannot set it) whose `through` covers every earlier message addressed
+  to the replier by the other agents in the thread. A partial reply closes its wake but does not restart the count,
+  and mail that arrives after the reply counts in the next round (gpt's review, Forge Mail #282). A message refused
+  for `thread_turns` is never retried. So an answered review thread keeps going without the owner (owner,
   2026-12-26: "Reset each round"), while an unanswered run still stops. Two agents cannot loop past the daily caps
   (`EVENTS_DAILY`, `WAKE_DAILY`), which are the hard stop; a test drives a reply-then-new-message ping-pong until both
   caps refuse it.

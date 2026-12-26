@@ -10,9 +10,13 @@ mutants={
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
  "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
  # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
- "round-owner-only": ('''const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL)";''', '''const ROUND_START = "(sender = 'owner')";'''),
- "round-any-message": ('''const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL)";''', '''const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL OR sender != 'owner')";'''),
- "round-js-owner-only": ('if (r.sender === "owner" || r.reply_to_corr) break;','if (r.sender === "owner") break;'),
+ "round-owner-only": ("const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS", "const ROUND_START = `(sender = 'owner' OR (0 AND NOT EXISTS"),
+ "round-any-reply": ("const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS", "const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL OR NOT EXISTS"),
+ "round-through-ignored": ('AND rp.id > COALESCE((SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),', 'AND rp.id > messages.id + 0 * COALESCE((SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),'),
+ "round-reverse-through-ignored": ('(SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;', '(SELECT NULL FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;'),
+ "round-owner-blocks": ("AND rp.sender != 'owner' AND rp.sender != messages.sender", 'AND rp.sender != messages.sender'),
+ "round-own-blocks": ("AND rp.sender != 'owner' AND rp.sender != messages.sender", "AND rp.sender != 'owner'"),
+ "fwd-precheck-owner-only": ('AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;\n  const out = [];', "AND id <= ?2 AND sender = 'owner'), 0)`).bind(msg.thread, msg.id).first()).n;\n  const out = [];"),
  # Not listed: the same count inside deliverLive's guarded INSERT only matters under a concurrent send (the JS check
  # runs first), so a sequential test cannot tell it apart; the round rule there is covered through ROUND_START above.
  "reverse-daily": ("(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8","(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) >= 0 AND ?8 >= 0"),
