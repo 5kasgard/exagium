@@ -86167,6 +86167,241 @@
    "value": "high",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K519",
+   "title": "Add the propose and worker keyed jobs to worker/callsites.py using only engines.call, slots.call and anthropic_call",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/proposals/propose.py",
+     "router/engines.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "Read runner/proposals/propose.py and the keyed worker's call sites. For each keyed job missing from worker/callsites.py (propose, worker), add its entries as the job's real call sites, using only the names engines.call, slots.call or anthropic_call as they appear in the source. Do not invent or wrap call names (no compat_call or similar). Add a test to worker/test_worker.py, class CallSiteJobs, that loads the callsites list and asserts that every keyed job named in the item appears, that every entry's call name is one of the three allowed names, and that each entry's file exists in the repository. Keep the change under 40 lines.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K520",
+   "title": "Outside wrapper as a standalone CLI in experiments/run_outside.py (self-contained, no import of other modules)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "code": {
+    "files": [
+     "experiments/run_outside.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/run_one.py"
+    ],
+    "new": [
+     "experiments/run_outside.py"
+    ],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/run_outside.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/run_outside.py (under 80 lines, stdlib only, no import from worker/ or other experiments). It runs `python3 -I experiments/run_one.py NAME OUT` as a child with subprocess.Popen in its own process group, waits with os.wait4, and returns a dict: wall_s (parent clock around the whole child tree), user_cpu_s and sys_cpu_s from the wait4 rusage, maxrss_kb, exit_code or signal, and kill_cost_s on timeout (kill the process group, then reap). Any reading it cannot take is null with a reason string in a sibling key, never 0. Expose run_outside(name, out, timeout) and a __main__ that prints the JSON and writes it beside OUT/outside.json. Test in experiments/test_experiments.py: a child that exits 0 gives non-null wall_s and exit_code 0; a child that sleeps past timeout gives signal or exit set, kill_cost_s present, and a null-with-reason where a reading is unavailable; no reading is 0 when it was not measured. Contract (experiments/test_experiments.py loads every experiments/*.py): the new file must define PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str} in this same change; a stub rule() returning invalid is fine.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K521",
+   "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "code": {
+    "files": [
+     "experiments/outside_calibrate.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [],
+    "new": [
+     "experiments/outside_calibrate.py"
+    ],
+    "lane": "auto",
+    "experiment": "outside_calibrate"
+   },
+   "touches": [
+    "experiments/outside_calibrate.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/outside_calibrate.py with PLAN (20 runs each of: a no-op child, a child burning 0.3 s CPU in its own process, a parent-spawned child burning 0.3 s CPU, all measured via run_outside.run_outside; report the wrapper overhead as wall of no-op minus its nominal 0 and the spread as the sample SD of the no-op wall), run() returning the per-run readings and the overhead and spread summary as a JSON-able dict, and rule(result) returning holds only if every reading is non-null, the burn CPU reads 0.3 s within 0.05 s, and overhead is below 0.05 s, otherwise fails or invalid with a why. Use only the local machine, no network, no paid calls. Test in experiments/test_experiments.py that the file has PLAN, run and rule from its first commit, and that rule() returns one of holds/fails/invalid for a hand-built result dict. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q105",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K522",
+   "title": "Run experiment outside_calibrate (Q105)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q105",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "experiment": {
+    "name": "outside_calibrate"
+   },
+   "touches": [
+    "router-runs:experiments/outside_calibrate/"
+   ],
+   "next": "Runs experiments/outside_calibrate.py once K521 lands; its own rule decides.",
+   "refs": [
+    "queue K521",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K521"
+   ],
+   "batch": "B3"
+  },
+  {
+   "id": "K523",
+   "title": "Digest: count moves and lease expiries from run records, not commit subjects (whole fix, one test)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py: (a) in metrics(queue_wt, since, q) and facts(main_wt, queue_wt, runs_wt, out, hours), stop calling git(main_wt, \"log\", ..., \"--format=%h %s\") and stop applying the move and lease-expiry regexes to commit subjects; count moves and lease expiries from the queue items' structured run records, read the same way the existing functions in digest.py already read run records (use the fields those functions already use; do not invent a new record format). Keep every other count (claims, double claims, releases, outcomes) computed exactly as before. (b) In worker/test_worker.py, add exactly one new test method inside the existing class Digest (do not create a new class, and do not split the scenario across two tests). Build its fixture with the same helper the existing Digest tests use: one run record inside the window that makes one move, one run record inside the window that records one lease expiry, and one run record before `since` that must be excluded. Assert the move count and the lease-expiry count equal exactly 1 and 1. The test must fail on the current code (where subjects are parsed) and pass after the change. (c) If an existing Digest test asserts a count that came from commit subjects, update only that expectation in worker/test_worker.py so it matches the run-record count. Do not touch any other function, file or test. Run python3 -m unittest worker/test_worker.py and confirm it passes.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K524",
+   "title": "Q93: rule() in the verdict experiment checks the known deploy and idle-row verdicts",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "experiments/tier_recheck_rule.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "workflow_verdict"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py, replace the stub rule(result) so it returns {\"verdict\": \"holds\", \"why\": ...} when verdict(row) gives keep for each *-deploy.yml row (no code refs, but the only deploy path) and archive for each idle row with no reference and no open item (anchor-test, record-e2e, bench, bench2, bench3, bench4, bench5, transfer); otherwise \"fails\" and name the first mismatch. Keep run() and PLAN unchanged. Add a test in experiments/test_experiments.py that calls rule(run()) and asserts verdict is \"holds\", and that verdict() of a deploy row with no refs is \"keep\" while one with a ref and recent run is \"keep\". Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K525",
+   "title": "Run experiment workflow_verdict (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-26T08:19:39Z",
+   "experiment": {
+    "name": "workflow_verdict"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_verdict/"
+   ],
+   "next": "Runs experiments/workflow_verdict.py once K524 lands; its own rule decides.",
+   "refs": [
+    "queue K524",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K524"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
