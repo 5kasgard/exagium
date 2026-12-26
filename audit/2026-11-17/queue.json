@@ -83675,7 +83675,7 @@
    "id": "K504",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -83870,6 +83870,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T06:26:15Z",
+     "worker": "drain-script-run51908744682",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #821 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item requires row keys copied from worker/source_ledger.py, but the diff and test cite only router/engines.py and never show source_ledger.py's keys; the helper also ignores t",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -84016,7 +84024,7 @@
    "id": "K506",
    "title": "Pure README proposer-row replacer in worker/doc_job.py, with a failing-then-passing test",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84211,6 +84219,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T06:26:15Z",
+     "worker": "drain-script-run51908744682",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier (claude-haiku-5-5): PR #822 not merged: files a person merges, or not the item's own: worker/doc_job.py, worker/test_worker.py; model verdict: reject; model: The item says to read the row format and return keys from worker/proposer_board.py rather than guess them, but the diff hand-builds the row and uses unverified keys (c['proposal",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -84218,7 +84234,7 @@
    "id": "K507",
    "title": "Doc job regenerates the README proposer row from the leaderboard on each run",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84427,6 +84443,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T06:26:15Z",
+     "worker": "drain-script-run51908744682",
+     "result": "closed by rule: failed sub-item of G21 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
