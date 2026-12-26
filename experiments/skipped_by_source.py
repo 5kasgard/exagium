@@ -46,6 +46,8 @@ RECOVERABLE = {   # presumed recoverable by a rerun or rescore (CPU only, no mod
     "no per-item scores", "no per-item scores (below the floor)", "proposal not scored"}
 INTEGRITY = {     # present but damaged or mislabelled: to repair or explain, never to count as a result
     "unreadable result.json", "damaged per-item scores", "per-item scores for another task or split",
+    "per-item scores for another or unverified scoring scope", "per-item vector differs from the scored summary",
+    "unverified or damaged dev scores",
     "per-item scores without their task or split", "not JSON", "no mean", "malformed experiment verdict",
     "malformed call record", "malformed ledger entry", "unknown ledger kind", "duplicate ledger seq",
     "verdict names no ingested plan", "research card has no header", "research card id differs from file name",

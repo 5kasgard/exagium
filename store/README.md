@@ -63,3 +63,12 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   `actor -> fills -> slot:<slot>` edges, and `loop:worker` health in `loop_health`; `ingest_proposals` also records
   `loop:proposer` rolling-1000 health in `loop_health`.
 - **Not yet:** router prose benchmarks (`router/bench*`) and automated calibration checks over structured forecasts.
+
+### Scoring identity (proposed migration)
+
+See [proposal scope repair](../experiments/proposal_scope_repair/README.md)
+for the exact provenance, archived reconstruction, packed anomaly scores,
+and strict-allocation cold-start constraint. Scope-specific composition
+uses only matching verified scores; the historical unscoped view remains
+a diagnostic, not proof of compatible observations. The current allocator
+replay and historical S1-01 board have separate loop-health records.

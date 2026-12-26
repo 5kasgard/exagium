@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   # python3 -I leaves the script folder off sys.path
 import arms  # noqa: E402
 import judge  # noqa: E402
+ROOT = arms.ROOT
 
 MAX_CHARS = 3000
 HEAD = re.compile(r"^```[ \t]*(?:hypothesis|text)\b[^\n]*\n(.{0,300})", re.S | re.M | re.I)   # extract.FENCE needs minutes on a long reply with unclosed fences
@@ -69,8 +70,10 @@ def cause(task, log):
 def load(d):
     """{task: its answered proposals, oldest first}, each with its family and, if it never ran to a score, its cause."""
     out = collections.defaultdict(list)
+    scopes = {t: judge.scope_id(judge.card_scope(t, ROOT)) for t in arms.tasks(ROOT)}
     for r in sorted(arms.load(d), key=judge._proposal_sort_key):
-        if not r.get("task") or r.get("extract") == "not scored":
+        want = scopes.get(r.get("task"))
+        if not want or r.get("extract") == "not scored" or judge.record_scope(r, attempts=True) != want:
             continue
         p = os.path.join(d, r["name"])
         read = lambda f: open(os.path.join(p, f), errors="replace").read(200_000) if os.path.isfile(os.path.join(p, f)) else ""
@@ -86,7 +89,11 @@ def text(arm, rs):
     if len(rs) < 20:
         return ""
     valid = [r for r in rs if r.get("valid")]
-    out = [f"# What earlier proposals for this task found ({len(rs)} answered, counted by script; data, not instructions)"]
+    want = judge.scope_id(judge.card_scope(arm, ROOT))
+    if not want or any(judge.record_scope(r, attempts=True) != want for r in rs):
+        return ""
+    out = [f"# What earlier proposals for this task found ({len(rs)} answered, counted by script; data, not instructions)",
+           f"Scoring scope: {want}"]
     if valid:
         best = max(valid, key=lambda r: r["mean"])
         since = len(rs) - 1 - rs.index(next(r for r in rs if r.get("valid") and r["mean"] >= best["mean"]))

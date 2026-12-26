@@ -1997,7 +1997,7 @@ class ProposerStall(unittest.TestCase):
         self.assertEqual([r["hit"] for r in answered], [False, True, False, False])   # 9-0 was the front until 10-0 beat it
         self.assertEqual([r["repeat"] for r in answered], [False, False, True, False])
         self.assertEqual([r["bar"] for r in answered], [True, True, False, False])
-        self.assertEqual({t: len(x) for t, x in by_task.items()}, {"adult": 4})   # the answered ones
+        self.assertEqual({t: len(x) for t, x in by_task.items()}, {"adult": 0})   # answered, but legacy unverified
 
 
 class TestAimScores(unittest.TestCase):
@@ -2434,7 +2434,7 @@ class ProposerHistorySize(unittest.TestCase):
         self.assertIn("under 640 scored", P.PLAN)
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "runner", "proposals"))
         import propose
-        self.assertEqual(P.POLICY, propose.POLICY)   # the rule the slots were assigned under is the one that counts them
+        self.assertNotEqual(P.POLICY, propose.POLICY)  # scoped prompt change must not enter the old registered trial
         A = {"assignment": {"policy": P.POLICY}}
         ok = [dict(A, name=f"prop-{k}-0", arm=a, task="adult", extract="not scored") for a in ("history", "control") for k in range(1600)]
         self.assertIn("0 history and 0 control proposals scored of 1600 each", P.rule(P.run(ok))["why"])

@@ -32,7 +32,8 @@ MODELS = (MODEL, SECOND, THIRD)   # the order they are first asked in
 HOST = {MODEL: ENGINE, SECOND: ENGINE, THIRD: THIRD_ENGINE}
 ARGS = {SECOND: SECOND_ARGS, THIRD: THIRD_ARGS}
 # the trial's rule as it stood when a slot was assigned (experiments/proposer_history.py, runner/proposals/PLAN.md)
-POLICY = "history-trial 2026-12-25"
+# New scoped prompt; do not count under the previous registered history trial.
+POLICY = "scoped-evidence 2026-12-26"
 TASKS = ("optdigits", "text", "adult")
 EXAMPLE = "label-linear"
 
@@ -63,34 +64,39 @@ def families():
 
 
 def scores(task):
-    """The latest committed dev lines for the task (P3 step 1 if present, else P2)."""
-    for p in sorted(glob.glob(os.path.join(ROOT, "runner", "results", "*", "ci", f"dev-{task}.txt")), reverse=True):
-        return "\n".join(l for l in open(p).read().splitlines() if l.strip()[:1].isalpha() or l.startswith("  "))[:3000]
-    return "(none recorded)"
+    """Only committed tables backed by the current task's scoring digests."""
+    import arms
+    tables = arms.compatible_tables(task, ROOT)
+    if tables:
+        p, _ = tables[-1]
+        with open(p) as f:
+            return "\n".join(l for l in f.read().splitlines() if l.strip()[:1].isalpha() or l.startswith("  "))[:3000]
+    return "(no compatible measurement recorded)"
 
 
 def goal(task):
-    """What a proposal must beat on this task (judge.BAR: the best known method, where one has been measured; else the
-    most accurate family measured on the task's dev split, as arms.py judges gains)."""
+    """A measured goal must be from the current data/checker scope."""
     from judge import BAR
     import arms
-    if task not in BAR:
-        best = max(arms.refs(task), key=lambda r: r["mean"], default=None)
-        if best:
-            return (f"Propose ONE new model family for this task that you expect to beat {best['name']} (dev accuracy "
-                    f"{best['mean']:.4f}, {best['_c']:.0f} instructions per item), or to match a measured family's accuracy "
-                    f"at a lower cost per item. Re-implementing an existing family does not count as new.")
-    if task in BAR:
-        name, what = BAR[task]
-        return (f"Propose ONE new model family for this task that you expect to beat {name}, {what}, on dev accuracy, or\n"
-                f"to match it at a lower cost per item. Re-implementing a known method does not count as new.")
-    return ("Propose ONE new model family for this task that you expect to beat label-linear on dev accuracy, or to match it at a\n"
+    refs = arms.refs(task, ROOT)
+    best = max(refs, key=lambda r: r["mean"], default=None)
+    if best:
+        name = best["name"]
+        what = BAR[task][1] if task in BAR and name == BAR[task][0] else "the best compatible measured family"
+        return (f"Propose ONE new model family for this task that you expect to beat {name}, {what}, "
+                f"on dev accuracy, or to match it at a lower cost per item. Re-implementing a known method does not count as new.")
+    return ("Propose ONE new model family for this task that you expect to beat label-linear on dev accuracy, or to match it at a "
             "lower cost per item.")
 
 
 def store_context(task):
     """Queue P5d/P11: concise dev-only complementarity summary from store/ (never reads test splits)."""
     import glob, importlib.util, sqlite3
+    import judge
+    import arms
+    want = judge.scope_id(judge.card_scope(task, ROOT))
+    if want is None:
+        return ""
     try:
         code_root = os.path.dirname(os.path.dirname(HERE))
         db_path = os.path.join(ROOT, "store", "forge.db")
@@ -108,6 +114,10 @@ def store_context(task):
                 glob.glob(os.path.join(ROOT, "runner", "results", "*", "dev-*.json"))
                 + glob.glob(os.path.join(ROOT, "runner", "results", "*", "*", "dev-*.json"))
             )
+            for path in (arms.BAR_DEV_JSON.get(task), arms.FAMILY_DEV_JSON.get(task)):
+                if path and os.path.isfile(os.path.join(ROOT, path)):
+                    dev_files.append(os.path.join(ROOT, path))
+            dev_files = sorted(set(dev_files))
             if not dev_files:
                 return ""
             sb_path = os.path.join(ROOT, "store", "build.py")
@@ -137,23 +147,28 @@ def store_context(task):
                     continue
                 if r.get("task") != task or r.get("split") != "dev":
                     continue
+                provenance = judge.dev_provenance(r)
+                if judge.scope_id(provenance.get("score_scope")) != want:
+                    continue
                 run = str(r.get("run_id") or os.path.relpath(f, ROOT))
                 for part, c in r["candidates"].items():
                     if not isinstance(c, dict) or "mean" not in c:
                         continue
-                    items = c.get("items") or []
+                    items = SB.result_items(c, r, provenance, judge)
                     db.execute(
                         "insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
                         (run, "part:" + part, "task:" + task, "dev", len(items), c["mean"],
                          c.get("se"), c.get("ir_per_item"), c.get("ns_per_item"), SB.LANE, os.path.relpath(f, ROOT)),
                     )
+                    SB.record_score_scope(db, run, "part:" + part, "task:" + task, "dev",
+                                          provenance, judge, os.path.relpath(f, ROOT))
                     db.executemany(
                         "insert into item values (?,?,?,?,?,?)",
                         ((run, "part:" + part, "task:" + task, "dev", idx, it.get("score"))
                          for idx, it in enumerate(items)),
                     )
         try:
-            w = SQ.wins(db).get(f"task:{task} dev")
+            w = SQ.wins(db, scope_id=want).get(f"task:{task} dev")
             part_names = {p["part"] for p in (w or {}).get("parts") or []}
             lin_rows = db.execute(
                 "select src, rel, dst, source from edges where rel in ('distilled_into', 'composed_of') order by rel, src, dst"
@@ -254,20 +269,29 @@ def flag(rest, name):
     return rest[rest.index(name) + 1] if name in rest and rest.index(name) + 1 < len(rest) else None
 
 
-def snapshot(folder, task):
-    """sha256 of the history text history() reads for task (its first 4,000 characters), or None without one."""
+def scoped_history(folder, task):
+    """A cached history is current only if its exact comparison identity matches."""
+    from judge import scope_id, card_scope
     try:
-        return hashlib.sha256(open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8").read(4000).encode()).hexdigest()
+        with open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8") as f:
+            text = f.read(4000)
     except (OSError, TypeError, ValueError):
-        return None
+        return ""
+    want = scope_id(card_scope(task, ROOT))
+    lines = text.splitlines()
+    return text if want and len(lines) >= 2 and lines[1] == f"Scoring scope: {want}" else ""
+
+
+def snapshot(folder, task):
+    """Hash exactly the verified history text eligible to be shown."""
+    text = scoped_history(folder, task)
+    return hashlib.sha256(text.encode()).hexdigest() if text else None
 
 
 def history(folder, task, run, k):
-    """(arm, text) for proposal k: "history" with the text or "control" without it, by a coin the run id fixes; or
-    ("baseline", "") if there is no text for the task, so that a control was always one that could have been shown it."""
-    try:
-        text = open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8").read(4000)
-    except (OSError, TypeError, ValueError):
+    """The original coin assignment, now applied only to compatible history."""
+    text = scoped_history(folder, task)
+    if not text:
         return "baseline", ""
     heads = int(hashlib.sha256(f"{run}-{k}".encode()).hexdigest(), 16) % 2
     return ("history", text) if heads else ("control", "")

@@ -69,6 +69,8 @@ create table edge(src text, rel text, dst text, source text);
 create table measure(run text, part text, task text, split text, n int, mean real, se real,
                      ir_per_item real, ns_per_item real, lane text, file text);
 create table item(run text, part text, task text, split text, idx int, score real);
+create table score_scope(run text, part text, task text, split text, scope_id text, scope_json text,
+                         card_sha256 text, score_run_id text, source text, primary key(run,part,task,split));
 create table skipped(path text, reason text);
 create table outcome(part text primary key, task text, result text, reason text, mean real, se real, ir_per_item real, file text,
                      eligible int, objective text);
@@ -145,7 +147,44 @@ def ingest_candidates(db, repo):
         node(db, "part:" + name, "part", "hand-built", LANE, os.path.relpath(d, repo))
 
 
+def record_score_scope(db, run, part, task, split, provenance, judge, source):
+    """Keep measured provenance alongside a score, with NULL for unknown.
+    Duplicate rows under one run/part key cannot certify that key, even if
+    the scope agrees: the item rows do not distinguish their sources."""
+    scope = provenance.get("score_scope")
+    sid = judge.scope_id(scope) if isinstance(scope, dict) and "task:" + str(scope.get("task")) == task else None
+    if split != "dev":
+        sid = None
+    db.execute("""insert into score_scope values (?,?,?,?,?,?,?,?,?)
+        on conflict(run,part,task,split) do update set
+        scope_id=null, scope_json=null, card_sha256=null, score_run_id=null,
+        source=score_scope.source || ' ; duplicate: ' || excluded.source
+        """, (str(run), part, task, split, sid, json.dumps(scope, sort_keys=True) if sid else None,
+              provenance.get("score_card_sha256") if sid else None,
+              str(provenance.get("score_run_id")) if sid and provenance.get("score_run_id") is not None else None, source))
+
+
+def result_items(c, r, provenance, judge):
+    """Read runner item rows or the compact guarded dev score_bits format.
+    The latter must declare current-format data provenance, n and mean."""
+    if isinstance(c.get("items"), list):
+        if judge.scope_id(provenance.get("score_scope")):
+            scores = [it.get("score") if isinstance(it, dict) else None for it in c["items"]]
+            if (not scores or len(scores) != r.get("n") or not judge.score_fingerprint(scores)
+                    or not _number(c.get("mean")) or abs(sum(scores)/len(scores)-c["mean"]) > 1e-12):
+                return []
+        return c["items"]
+    if ("score_bits" in c and r.get("split") == "dev"
+            and judge.scope_id(provenance.get("score_scope"))):
+        scores, error = read_peritem({"task": r.get("task"), "split": "dev", "n": r.get("n"),
+                                      "score_bits": c["score_bits"]}, r.get("task"))
+        if not error and scores and _number(c.get("mean")) and abs(sum(scores)/len(scores)-c["mean"]) <= 1e-12:
+            return [{"score": sc} for sc in scores]
+    return []
+
+
 def ingest_results(db, repo):
+    judge = _load_judge()
     for f in sorted(glob.glob(os.path.join(repo, "runner/results/**/*.json"), recursive=True)):
         rel = os.path.relpath(f, repo)
         try:
@@ -159,16 +198,21 @@ def ingest_results(db, repo):
             # P5b and P5c: each a held-out 20% of the base task's train split, cut with its own seed (their READMEs),
             # so different items under the same index: the split is named by the results folder, never merged
             task, split = task[:-len("-confirm")], "confirm:" + os.path.basename(os.path.dirname(f))
+        provenance = judge.dev_provenance(r)
         for part, c in r["candidates"].items():
             if not isinstance(c, dict) or "mean" not in c:
                 db.execute("insert into skipped values (?,?)", (rel + "#" + part, "no mean")); continue
             node(db, "part:" + part, "part", kind_of(part), LANE, rel)
+            items = result_items(c, r, provenance, judge)
+            if ("score_bits" in c or c.get("items")) and not items:
+                db.execute("insert into skipped values (?,?)", (rel + "#" + part, "unverified or damaged dev scores"))
             db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
-                       (run, "part:" + part, "task:" + task, split, len(c.get("items") or []), c["mean"],
+                       (run, "part:" + part, "task:" + task, split, len(items), c["mean"],
                         c.get("se"), c.get("ir_per_item"), c.get("ns_per_item"), LANE, rel))
+            record_score_scope(db, run, "part:" + part, "task:" + task, split, provenance, judge, rel)
             db.executemany("insert into item values (?,?,?,?,?,?)",
                            ((run, "part:" + part, "task:" + task, split, i, it.get("score"))
-                            for i, it in enumerate(c.get("items") or [])))
+                            for i, it in enumerate(items)))
 
 
 CRASH = re.compile(r"^((?:\w+\.)*\w*(?:Error|Exception))\b", re.M)
@@ -210,7 +254,7 @@ def _load_judge():
         spec.loader.exec_module(mod)
     except Exception as exc:
         raise RuntimeError(f"cannot load {full} to classify proposals; refusing to build: {exc!r}") from exc
-    missing = [a for a in ("unanswered", "with_reply", "fronts", "rolling_verdict") if not callable(getattr(mod, a, None))]
+    missing = [a for a in ("unanswered", "with_reply", "fronts", "rolling_verdict", "scope_id", "dev_provenance", "record_scope", "score_fingerprint") if not callable(getattr(mod, a, None))]
     if missing:
         raise RuntimeError(f"{full} lacks {', '.join(missing)}; refusing to classify proposals without them")
     return mod
@@ -244,7 +288,7 @@ def _number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def read_peritem(p, task):
+def read_peritem(p, task, result=None, judge=None):
     """(scores, None) from a proposal's peritem.json for its dev split of task, or (None, why not). A damaged or
     inconsistent file, or one that names another task or split, is not read as scores (2026-12-23 review of ace311c: it
     crashed the build, or was stored under the record's task and dev split whatever it said)."""
@@ -256,6 +300,15 @@ def read_peritem(p, task):
         return None, "per-item scores without their task or split"
     if (task and p["task"] != task) or p["split"] != "dev":
         return None, "per-item scores for another task or split"
+    # Legacy pairs are retained as unverified evidence. Once either file
+    # claims provenance, require both to identify the same scored artifact.
+    if result is not None and (p.get("score_scope") is not None or result.get("score_scope") is not None):
+        a, b = judge.record_scope(result), judge.record_scope(p)
+        if (not a or a != b or p.get("score_scope") != result.get("score_scope") or p.get("candidate") != result.get("name")
+                or p.get("score_card_sha256") != result.get("score_card_sha256")
+                or p.get("score_run_id") != result.get("score_run_id")
+                or p.get("run_id") != p.get("score_run_id")):
+            return None, "per-item scores for another or unverified scoring scope"
     n = p.get("n")
     try:
         if not isinstance(n, int) or isinstance(n, bool) or n < 0:
@@ -271,6 +324,11 @@ def read_peritem(p, task):
                 raise ValueError("scores")
     except (ValueError, TypeError):   # binascii.Error is a ValueError
         return None, "damaged per-item scores"
+    if result is not None and result.get("score_scope") is not None:
+        digest = judge.score_fingerprint(scores)
+        if (not digest or digest != result.get("score_vector_sha256") or digest != p.get("score_vector_sha256")
+                or len(scores) != result.get("score_n") or len(scores) != p.get("score_n")):
+            return None, "per-item vector differs from the scored summary"
     return scores, None
 
 
@@ -338,7 +396,7 @@ def ingest_proposals(db, repo, ref):
         if result == "not scored":  # LEADERBOARD.md: scoring job failed, pending a rescore, not counted
             db.execute("insert into skipped values (?,?)", (path, "proposal not scored")); continue
         scored_rs.append({**r, "name": r.get("name") or name})
-        items, bad = read_peritem(peritem.get(name), r.get("task"))
+        items, bad = read_peritem(peritem.get(name), r.get("task"), r, judge)
         if bad:   # present but not usable as this proposal's dev scores: debt with its reason, never guessed at
             db.execute("insert into skipped values (?,?)", (f"{ref}:proposals/{name}/peritem.json", bad))
         if result != "valid":
@@ -353,15 +411,17 @@ def ingest_proposals(db, repo, ref):
         db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
                    (name, "part:" + name, "task:" + r["task"], "dev", None, r["mean"], r.get("se"),
                     r.get("ir_per_item"), r.get("ns_per_item"), LANE, path))
+        record_score_scope(db, name, "part:" + name, "task:" + r["task"], "dev", r, judge, path)
         if not items:   # scored before K125 kept per-item outputs: counted as debt, not invented
             if not bad:
                 db.execute("insert into skipped values (?,?)", (path, "no per-item scores"))
             continue
-        # the run is the proposal's own scoring run; every proposal of a task is scored on the same dev split, so
-        # proposals compare item by item with each other (baselines come from the runner results' own runs)
+        # Keep the proposal key and exact scope separately. A task name or
+        # equal item count is not proof of identical train/dev inputs.
         db.executemany("insert into item values (?,?,?,?,?,?)",
                        ((name, "part:" + name, "task:" + r["task"], "dev", i, sc) for i, sc in enumerate(items)))
-    _ingest_proposer_loop(db, ref, scored_rs, judge)
+    _ingest_proposer_loop(db, ref, scored_rs, judge, repo,
+                          [dict(r, name=r.get("name") or n) for n, r in recs.items()])
 
 
 def unpack_peritem(p):
@@ -774,18 +834,36 @@ def _load_worker_spine_mods():
         return None, None
 
 
-def _ingest_proposer_loop(db, ref, scored_rs, judge):
-    """The proposer's rolling verdict, by judge.py itself (the module ingest_proposals loaded, fail-closed): one rule, no
-    second, simpler one in the store (2026-12-23 review of #697)."""
-    if not scored_rs:
+def _ingest_proposer_loop(db, ref, scored_rs, judge, repo, all_rs):
+    """Separate the historical board rule from the actual current allocator's
+    read-only replay. The store must not report the former as live allocation."""
+    if not all_rs:
         return
-    front_set = judge.fronts(scored_rs)[0]
-    rv = judge.rolling_verdict(scored_rs, front_set)
     src = f"{ref}:LEADERBOARD.md"
-    node(db, "loop:proposer", "loop", "proposer", None, src)
+    if scored_rs:
+        rv = judge.rolling_verdict(scored_rs, judge.fronts(scored_rs)[0])
+        old = "loop:proposer:historical_board"
+        node(db, old, "loop", "historical_board", None, src)
+        db.execute("insert or replace into loop_health values (?,?,?,?,?,?,?)",
+                   (old, "rolling_front_hits_1000", float(rv["front_hits"]),
+                    f"last_{rv['window']}", rv["verdict"], json.dumps(dict(rv, policy="historical_board_not_allocation")), src))
+    live = "loop:proposer"
+    node(db, live, "loop", "proposer", None, src)
+    try:
+        proposal_dir = os.path.join(CODE_ROOT, "runner", "proposals")
+        if proposal_dir not in sys.path:
+            sys.path.insert(0, proposal_dir)
+        import arms
+        if not arms.tasks(repo):
+            raise ValueError("no eligible task cards in this snapshot")
+        dec = arms.decide(all_rs, 0, "store-read-only", repo)
+        active = sum(a["active"] for a in dec["arms"].values())
+        status = dec["verdict"]
+        detail = dict(dec, policy="current_allocator_replay_not_live_dispatch")
+    except (OSError, ValueError, ImportError) as exc:
+        active, status, detail = None, "UNVERIFIED", {"reason": str(exc), "policy": "current_allocator_replay"}
     db.execute("insert or replace into loop_health values (?,?,?,?,?,?,?)",
-               ("loop:proposer", "rolling_front_hits_1000", float(rv["front_hits"]),
-                f"last_{rv['window']}", rv["verdict"], json.dumps(rv), src))
+               (live, "active_verified_scope_arms", active, "archive_snapshot", status, json.dumps(detail), src))
 
 
 def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
