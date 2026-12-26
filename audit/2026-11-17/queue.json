@@ -86135,6 +86135,38 @@
      "to": "done"
     }
    ]
+  },
+  {
+   "id": "R215",
+   "title": "How do verified loaders use Git blob identifiers at a pinned commit to confirm the integrity of append-only register and queue files before parsing them?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K515",
+   "generated_at": "2026-12-26T08:18:54Z",
+   "research": {
+    "question": "How do verified loaders use Git blob identifiers at a pinned commit to confirm the integrity of append-only register and queue files before parsing them?",
+    "queries": [
+     "git rev-parse commit path verify blob before parsing",
+     "Git content-addressable storage blob hash prefix integrity check loader",
+     "parse JSONL register and JSON queue after git object verification",
+     "handling CalledProcessError when git rev-parse cannot read a blob"
+    ]
+   },
+   "touches": [
+    "research/cards/R215.md"
+   ],
+   "refs": [
+    "queue K515",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K515. Why: It directs the search toward published patterns for pinned-commit blob verification and safe JSON parsing that the run() implementation must follow.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
