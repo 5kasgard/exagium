@@ -85258,7 +85258,7 @@
    "id": "K513",
    "title": "Calibration experiment: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85405,6 +85405,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T08:18:30Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier: failed after its retry, parked for a smaller split; last: dry run of experiments/outside_calibrate.py: run() failed: FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/exagium/exagium/experiments/run_outside.py' rc 1: FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/exagium/exagium/experiments/run_outside.p",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
