@@ -86619,7 +86619,7 @@
    "id": "K521",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86690,6 +86690,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/842",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51934100683",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51934100683",
+     "at": "2026-12-26T10:36:12Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -86698,10 +86716,7 @@
     "build": 0.219
    },
    "work_types_key": "a1f4bd38447f85ee",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51934100683",
-   "claimed_at": "2026-12-26T10:23:21Z",
-   "lease_until": "2026-12-26T12:23:21Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "K522",
