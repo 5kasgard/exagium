@@ -18,7 +18,7 @@ problems  likely defects: a name that only another function binds, a name its re
           Checked against real imports of the same drafts: all 25 failed imports named, none of the 679 files that load called
           broken. On the 497 commits of main that change Python: 4, of which one crashed when it ran (K201), two import a new
           package and one is a test run from its own folder. Scripts and table: audit/notes/2026-12-22/change-facts-replay.md.
-facts     looked-up lines for a judge of the diff, at most MAX_FACTS: where the names the change uses are defined, what a module
+facts     looked-up lines about the diff, kept on record, at most MAX_FACTS: where the names the change uses are defined, what a module
           named in the item offers, keys that nothing in the repository holds, imported modules that are scripts. Kept on
           record; no live judge reads them yet (router/review/q100-facts).
 Lines, not files: added file context made diff review worse for all 8 models of SWE-PRBench (arXiv 2603.26130, cited in tier.py).

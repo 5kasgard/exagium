@@ -2809,5 +2809,330 @@ class TestWorkflowVerdict(unittest.TestCase):
         self.assertEqual(W.last_run_days({"workflow_runs": runs}, now), 1)
 
 
+
+class TestSkippedBySource(unittest.TestCase):
+    """P44's measurement (PR #693, ChatGPT; amended 2026-12-23 for the store of #697)."""
+
+    def test_every_skipped_reason_the_builder_writes_is_classed(self):
+        import re
+        m, _ = run_one.load("skipped_by_source")
+        src = (m.ROOT / "store/build.py").read_text()
+        written = set(re.findall(r'insert into skipped values \(\?,\?\)", \([^()]*?, "([^"]+)"\)', src))
+        body = src[src.index("def read_peritem("):src.index("def ingest_proposals(")]
+        written |= set(re.findall(r'return None, "([^"]+)"', body))   # read_peritem's reasons reach skipped via `bad`
+        self.assertGreaterEqual(len(written), 25)   # 28 on 2026-12-23
+        writes = re.findall(r'insert into skipped values \(\?,\?\)", \([^()]*?, "[^"]+"\)', src)
+        self.assertEqual(len(writes) + 1, src.count("into skipped"),   # + 1: read_peritem's reason, written as `bad`
+                         "a write into skipped this test cannot read: keep reasons as one-line string literals")
+        classed = m.RECOVERABLE | m.INTEGRITY | m.UNREAD_FORMAT | m.MISSING
+        self.assertEqual(written - classed, set(), "a reason store/build.py writes is not classed")
+        self.assertEqual(classed - written, set(), "a classed reason store/build.py no longer writes")
+        self.assertEqual(sum(map(len, (m.RECOVERABLE, m.INTEGRITY, m.UNREAD_FORMAT, m.MISSING))), len(classed))
+
+    def test_report_classes_and_outcomes_known_answer(self):
+        import sqlite3
+        from contextlib import closing
+        from pathlib import Path
+        m, _ = run_one.load("skipped_by_source")
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, root)
+        LIM = '{"as_bytes": 1, "fsize": 1, "nofile": 1}'
+        for name, body in {   # runner/results files: excluded only by file name AND an exact schema
+                "a/bad.json": '{"accuracy": 0.9}',
+                "a/ci/jail-adult.json": '{"mode": "bwrap", "limits": %s}' % LIM,
+                "a/reproduce-text.json": '[{"candidate": "majority", "identical": true}]',
+                "a/q55-local.json": '{"cpu": "x", "weights": {"label-linear/Zen": "%s"}}' % ("ab" * 32),
+                "a/recipes_card.json": '[{"loads": [0], "steps": []}]',
+                "a/reproduce-scored.json": '[{"candidate": "m", "identical": true, "accuracy": 0.8}]',   # scored: debt
+                "a/reproduce-y/s.json": '{"score": 0.7}',   # a folder named like a non-result: debt
+                # GPT's counterexamples (Forge Mail #257): a score beside the expected keys, or nested, is debt
+                "a/jail-scored.json": '{"mode": "bwrap", "limits": %s, "accuracy": 0.9}' % LIM,
+                "a/recipes_scored.json": '[{"loads": [0], "steps": [], "score": 0.9}]',
+                "a/q55-scored.json": '{"weights": {}, "metrics": {"accuracy": 0.9}}',
+                "a/recipes_valued.json": '[{"loads": [0], "steps": [[0.93]]}]',   # a value of the wrong kind: debt
+                "a/q55-valued.json": '{"weights": {"label-linear/Zen": "0.97"}}',   # not a hash: debt
+                "a/q55-short.json": '{"weights": {"label-linear/Zen": "ab"}}'}.items():   # too short for a hash
+            (root / "runner/results" / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / "runner/results" / name).write_text(body)
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("create table skipped(path text, reason text)")
+            db.execute("create table outcome(part text, result text, reason text, mean real)")
+            db.executemany("insert into skipped values (?,?)", [
+                ("proposals:p1/result.json", "no per-item scores"),
+                ("proposals:p2/result.json", "no per-item scores"),
+                ("proposals:p3/result.json", "proposal not scored"),
+                ("proposals:p4/result.json", "unreadable result.json"),
+                ("proposals:p5/peritem.json", "per-item scores for another task or split"),
+                *(("runner/results/a/" + n, "no per-candidate results") for n in (
+                    "bad.json", "ci/jail-adult.json", "reproduce-text.json", "q55-local.json", "recipes_card.json",
+                    "reproduce-scored.json", "reproduce-y/s.json", "jail-scored.json", "recipes_scored.json",
+                    "q55-scored.json", "recipes_valued.json", "q55-valued.json", "q55-short.json")),
+                ("proposals:p10/result.json", "no per-item scores"),    # nothing left to rerun it from
+                ("proposals:p11/result.json", "no per-item scores"),    # a task but no reply
+                ("proposals:p12/result.json", "proposal not scored")])  # a reply but no task
+            files = {f"proposals:{p}/{f}" for p in ("p1", "p2", "p3") for f in ("result.json", "reply.md", "task")}
+            files |= {"proposals:p11/task", "proposals:p12/reply.md"}
+            db.executemany("insert into outcome values (?,?,?,?)", [
+                ("part:p1", "valid", None, 0.9), ("part:p6", "not valid", "ran, but not above the floor", 0.4),
+                ("part:p7", "not valid", "no reason recorded", None), ("part:p9", "not valid", "infer exited 3", None),
+                ("part:p8", "no reply", "no model reply", None), ("part:p4", "unreadable", "x", None)])
+            r = m.report(m.load_builder(), db, files, root)
+            db.execute("insert into skipped values ('x', 'a reason nobody classed')")
+            odd = m.report(m.load_builder(), db, files, root)
+            db.execute("insert into skipped values ('router-runs', 'router-runs ref not found')")
+            missing = m.report(m.load_builder(), db, files, root)
+        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 9, "integrity": 2, "not_a_result": 4,
+                                        "no_inputs": 3, "missing": 0})
+        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 9})
+        self.assertEqual(r["recoverable_by_source"], {"proposals (no per-item scores)": 2, "proposals (proposal not scored)": 1})
+        self.assertEqual(r["outcomes"], {"valid": 1, "not valid": 3, "no reply": 1, "unreadable": 1})
+        self.assertEqual(r["not_valid"], {"measured below the floor": 1, "unknown cause": 1, "failed with a recorded cause": 1})
+        self.assertEqual(r["total_skipped"], 21)
+        cov = {k: {"files": 2, "read": 1, "unread": 1} for k in m.REFS}
+        r["coverage"] = odd["coverage"] = missing["coverage"] = cov
+        v = m.rule(r)
+        self.assertEqual(v["verdict"], "holds")
+        for part in ("largest presumed-recoverable source proposals (no per-item scores): 2 of 3",
+                     "1 measured below the floor, 1 unknown cause, 1 failed with a recorded cause",
+                     "9 files in a shape the builder does not read (an adapter, not a rerun), 3 without rerun inputs, "
+                     "2 damaged or mislabelled, 4 not results (21 skipped)",
+                     "did not read: proposals 1 of 2, router_runs 1 of 2, worker_runs 1 of 2;", "not completeness"):
+            self.assertIn(part, v["why"])
+        self.assertNotIn("pilot 1 of 2", v["why"])   # a workspace, reported as such, not as unread evidence
+        self.assertIn("pilot workspace: 0 of 2 files are not on main", v["why"])
+        self.assertEqual(m.rule(odd)["verdict"], "fails")
+        self.assertIn("a reason nobody classed", m.rule(odd)["why"])
+        self.assertEqual(m.rule(missing)["verdict"], "invalid")
+        for broken in (dict(r, total_skipped=7), dict(r, sources=9), dict(r, coverage={}),
+                       dict(r, by_kind=dict(r["by_kind"], integrity=3)), dict(r, recoverable_by_source={"x": 2}),
+                       dict(r, not_valid={"unknown cause": 3, "x": 1}), dict(r, by_kind=dict(r["by_kind"], recoverable="3")),
+                       dict(r, unread_format_by_source={"runner/results/a": 2})):
+            self.assertEqual(m.rule(broken)["verdict"], "fails", broken)
+        # a source the builder read nothing from, or verdicts read and none stored, is a silent drop: invalid
+        for dropped in (*(dict(r, coverage=dict(cov, **{k: {"files": 2, "read": 0, "unread": 2}})) for k in m.REFS),
+                        dict(r, verdicts_read=3, tables={"experiments": 0, "actor_measure": 1}),
+                        dict(r, verdicts_read=3, malformed_verdicts=1, tables={"experiments": 1, "actor_measure": 1}),
+                        dict(r, calls=5, tables={"actor_measure": 0})):
+            self.assertEqual(m.rule(dropped)["verdict"], "invalid", dropped)
+        for kept in (dict(r, verdicts_read=3, malformed_verdicts=1, tables={"experiments": 2, "actor_measure": 1}),
+                     dict(r, calls=5, tables={"actor_measure": 2}), dict(r, calls=0, tables={"actor_measure": 0})):
+            self.assertEqual(m.rule(kept)["verdict"], "holds", kept)
+        self.assertEqual(m.rule(dict(r, outcomes={}))["verdict"], "invalid")
+        self.assertEqual(m.rule({"error": "missing ref"})["verdict"], "invalid")
+
+    @staticmethod
+    def _fixture(p, distinct=True):
+        import subprocess
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(p), *args], stderr=subprocess.PIPE, text=True).strip()
+        def put(files):
+            for name, body in files.items():
+                f = p / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(body)
+            git("add", "-A")
+            git("commit", "-qm", "fixture")
+        git("init", "-q", "-b", "main")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        ok = '{"task":"adult","extracted":true,"extract":"extracted","reproduced":true,"valid":true,"mean":0.8,"se":0.01}'
+        crash = '{"task":"adult","extracted":true,"extract":"extracted","reproduced":false,"valid":false}'
+        bits = lambda task, split: '{"task":"%s","split":"%s","n":3,"score_bits":"BQ=="}' % (task, split)
+        branches = {
+            "proposals": {
+                "proposals/p1/result.json": '{"task":"adult","extract":"not scored","valid":false}',   # not scored
+                "proposals/p1/prompt.md": "never read",
+                "proposals/p1/reply.md": "a reply to rerun", "proposals/p1/task": "adult",
+                "proposals/p3/reply.md": "a reply to rerun", "proposals/p3/task": "adult",
+                "proposals/p4/task": "adult",   # p4: a task but no reply, so nothing to rerun from
+                "proposals/p2/result.json": '{"extract":"not scored"}',      # no valid: unreadable since #697
+                "proposals/p3/result.json": ok,                              # valid, no per-item scores
+                "proposals/p4/result.json": ok.replace('"valid":true,"mean":0.8', '"valid":false,"mean":0.3'),
+                "proposals/p5/result.json": ok, "proposals/p5/peritem.json": bits("adult", "dev"),   # read
+                "proposals/p5/reply.md": "an answered call: the builder does not open it",
+                "proposals/p6/result.json": '{"task":"adult","extracted":false,"extract":"not extracted: missing block(s): c","valid":false}',
+                "proposals/p6/reply.md": "(no reply: status 503: Service Unavailable)",   # read: no reply
+                "proposals/p7/result.json": crash,
+                "proposals/p7/reproduce.txt": "FAILED: p7 on adult: infer exited 3\n",   # read: its cause
+                "proposals/p8/result.json": ok, "proposals/p8/peritem.json": '{"task":"adult","split":"dev","n":20,"score_bits":"AQ=="}',
+                "proposals/p9/result.json": ok, "proposals/p9/peritem.json": bits("text", "test"),
+                "proposals/p10/result.json": crash.replace('"reproduced":false', '"reproduced":true'),   # no recorded cause
+            },
+            "router-runs": {
+                "experiments/x/1/verdict.json": '{"name":"x","verdict":{"verdict":"holds","why":"fixture"}}',
+                "experiments/x/1/result.json": "{}", "bench/run/a.json": "{}"},
+            "worker-runs": {"ledger/calls.jsonl": "", "digest/d.md": "unread"},
+            "pilot/lgn-20261115": {"audit/2026-11-17/queue.json": '{"items":[]}', "explore/notes.md": "workspace"},
+        }
+        put({"store/seeds.json": '{"problems":[]}', "runner/results/a/bad.json": "not JSON",
+             "runner/results/a/scores.json": '{"accuracy": 0.9, "se": 0.01}',   # a result the builder cannot read
+             "runner/results/a/ci/jail-adult.json":   # a jail config: not a result
+                 '{"mode": "bwrap", "limits": {"as_bytes": 1, "fsize": 1, "nofile": 1}}',
+             "runner/results/a/notes.md": "the builder's *.json glob never sees this"})
+        if not distinct:   # the first fixture's shape: every source branch at one commit holding everything
+            put({k: v for files in branches.values() for k, v in files.items()})
+            for branch in branches:
+                git("branch", branch)
+            return git, {}
+        shas = {}
+        for branch, files in branches.items():   # each source on its own commit holding only its own files
+            git("checkout", "-q", "--orphan", branch)
+            git("rm", "-rqf", ".")
+            put(files)
+            shas[branch] = git("rev-parse", "HEAD")
+            git("checkout", "-q", "main")
+        return git, shas
+
+    def test_full_build_of_distinct_pinned_sources(self):
+        from pathlib import Path
+        m, _ = run_one.load("skipped_by_source")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            git, shas = self._fixture(p)
+            # CI's checkout has the sources as origin refs: those win over a stale local branch of the same name
+            stale = shas["router-runs"]
+            git("update-ref", "refs/remotes/origin/router-runs", stale)
+            git("checkout", "-q", "router-runs")
+            (p / "bench/run/b.json").write_text("{}")
+            git("add", "-A"); git("commit", "-qm", "local only")
+            git("checkout", "-q", "main")
+            r = m.run(p)
+            self.assertEqual(m.rule(r)["verdict"], "holds", r)
+            self.assertEqual({k: r["refs"][k] for k in m.REFS},
+                             {"proposals": shas["proposals"], "router_runs": stale,
+                              "worker_runs": shas["worker-runs"], "pilot": shas["pilot/lgn-20261115"]})
+            self.assertEqual(r["by_source"], {
+                "proposals (damaged per-item scores)": 1, "proposals (no per-item scores (below the floor))": 1,
+                "proposals (no per-item scores)": 1, "proposals (per-item scores for another task or split)": 1,
+                "proposals (proposal not scored)": 1, "proposals (unreadable result.json)": 1, "runner/results/a": 3})
+            # p1 and p3 have their rerun inputs, p4 none; runner/results/a: bad.json not JSON (integrity), scores.json
+            # unread debt, ci/jail-adult.json a jail config
+            self.assertEqual(r["by_kind"], {"recoverable": 2, "unread_format": 1, "integrity": 4, "not_a_result": 1,
+                                            "no_inputs": 1, "missing": 0})
+            self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 1})
+            self.assertEqual((r["tables"]["experiments"], r["verdicts_read"]), (1, 1))
+            self.assertEqual(r["unknown_reasons"], {})
+            self.assertEqual(r["outcomes"], {"no reply": 1, "not scored": 1, "not valid": 3, "unreadable": 1, "valid": 4})
+            self.assertEqual(r["not_valid"], {"failed with a recorded cause": 1, "measured below the floor": 1, "unknown cause": 1})
+            # traced reads: every result.json, p5/p8/p9's peritem.json, p6's reply.md, p7's reproduce.txt;
+            # unread: p1's prompt.md, the answered reply.md of p1, p3 and p5, and p1's and p3's task
+            self.assertEqual({k: (c["files"], c["read"], c["unread_by_folder"]) for k, c in r["coverage"].items()}, {
+                "proposals": (22, 15, {"proposals/*/prompt.md": 1, "proposals/*/reply.md": 3, "proposals/*/task": 3}),
+                "router_runs": (3, 1, {"bench": 1, "experiments": 1}),
+                "worker_runs": (2, 1, {"digest": 1}), "pilot": (2, 1, {"explore": 1})})
+            self.assertIn("workspace", r["coverage"]["pilot"])
+            self.assertEqual(r["coverage"]["pilot"]["not_on_head"], 2)
+            why = m.rule(r)["why"]
+            self.assertIn("did not read: proposals 7 of 22, router_runs 2 of 3, worker_runs 1 of 2;", why)
+            self.assertIn("1 non-JSON runner/results files the builder never looks at", why)
+            self.assertEqual(r["calls"], 0)
+            self.assertIn("pilot workspace: 2 of 2 files are not on main", why)
+            self.assertIn("1 unknown cause", why)
+            self.assertFalse((p / "store/forge.db").exists())
+            # GPT's reproduction (Forge Mail #257): an ignored file the builder's glob would see must not change the
+            # count at the same HEAD and refs
+            with open(p / ".git/info/exclude", "a") as f:
+                f.write("runner/results/a/ignored.json\n")
+            (p / "runner/results/a/ignored.json").write_text('{"accuracy": 0.97}')
+            self.assertEqual(git("status", "--porcelain"), "")
+            again = m.run(p)
+            self.assertEqual((again["total_skipped"], again["by_kind"]), (r["total_skipped"], r["by_kind"]))
+            self.assertEqual(git("worktree", "list", "--porcelain").count("worktree "), 1)   # its checkout is removed
+            (p / "runner/results/a/ignored.json").unlink()
+            # the builder's code is imported from this checkout: an ignored .py in a build input could shadow it
+            with open(p / ".git/info/exclude", "a") as f:
+                f.write("router/slots/\n")
+            (p / "router/slots").mkdir(parents=True)
+            (p / "router/slots/__init__.py").write_text("")
+            self.assertIn("could shadow", m.run(p)["error"])
+            __import__("shutil").rmtree(p / "router")
+            # a build that raises still removes its checkout
+            from unittest import mock
+            real = m.load_builder
+
+            def raising():
+                b = real()
+                b.build = mock.Mock(side_effect=RuntimeError("build failed"))
+                return b
+            with mock.patch.object(m, "load_builder", raising):
+                self.assertIn("build failed", m.run(p)["error"])
+            self.assertEqual(git("worktree", "list", "--porcelain").count("worktree "), 1)
+            self.assertEqual(git("status", "--porcelain"), "")
+            # a tracked change outside the build inputs (this experiment file in a --draft run) does not block it;
+            # one inside them does
+            (p / "notes.md").write_text("x"); git("add", "notes.md"); git("commit", "-qm", "notes")
+            (p / "notes.md").write_text("changed")
+            self.assertNotIn("error", m.run(p))
+            (p / "store/seeds.json").write_text('{"problems": []}\n')
+            self.assertIn("tracked build inputs have uncommitted changes", m.run(p)["error"])
+            git("checkout", "--", "store/seeds.json", "notes.md")
+            for d in m.BUILD_INPUTS:   # an untracked file in any build input blocks the run
+                (p / d).mkdir(exist_ok=True)
+                (p / d / "untracked.json").write_text("{}")
+                self.assertIn("untracked build inputs", m.run(p)["error"], d)
+                (p / d / "untracked.json").unlink()
+
+    def test_a_source_the_builder_would_drop_silently_is_invalid(self):
+        from pathlib import Path
+        from unittest import mock
+        m, _ = run_one.load("skipped_by_source")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            git, shas = self._fixture(p)
+            real = m.load_builder
+
+            def no_spine():
+                b = real()
+                b._load_worker_spine_mods = lambda: (None, None)
+                return b
+            with mock.patch.object(m, "load_builder", no_spine):   # worker modules fail to import: no actor rows
+                r = m.run(p)
+            self.assertIn("does not load", r["error"])
+            self.assertEqual(m.rule(r)["verdict"], "invalid")
+            git("checkout", "-q", "pilot/lgn-20261115")   # an unparseable queue would be read as an empty one
+            (p / "audit/2026-11-17/queue.json").write_text("{not json")
+            git("commit", "-qam", "broken queue")
+            git("checkout", "-q", "main")
+            r = m.run(p)
+            self.assertIn("pilot queue.json is not JSON", r["error"])
+            self.assertEqual(m.rule(r)["verdict"], "invalid")
+            git("checkout", "-q", "pilot/lgn-20261115")   # JSON, but no items list: also read as an empty queue
+            (p / "audit/2026-11-17/queue.json").write_text('{"queue": []}')
+            git("commit", "-qam", "queue without items")
+            git("checkout", "-q", "main")
+            self.assertIn("no items list", m.run(p)["error"])
+
+    def test_missing_or_shared_source_refs_are_invalid(self):
+        from pathlib import Path
+        from unittest import mock
+        m, _ = run_one.load("skipped_by_source")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            git, _ = self._fixture(p, distinct=False)
+            r = m.run(p)
+            self.assertEqual(m.rule(r)["verdict"], "invalid")
+            self.assertIn("same commit", r["error"])
+            git("branch", "-f", "pilot/lgn-20261115", git("commit-tree", git("write-tree"), "-m", "pilot"))
+            self.assertIn("same commit", m.run(p)["error"])   # three of four still shared
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            git, shas = self._fixture(p)
+            # one commit standing in for worker-runs and pilot (both files on it), the other two distinct: still invalid
+            git("checkout", "-q", "worker-runs")
+            (p / "audit/2026-11-17").mkdir(parents=True)
+            (p / "audit/2026-11-17/queue.json").write_text('{"items":[]}')
+            git("add", "-A"); git("commit", "-qm", "worker-runs and pilot on one commit")
+            git("branch", "-f", "pilot/lgn-20261115", "HEAD")
+            git("checkout", "-q", "main")
+            self.assertIn("same commit", m.run(p)["error"])
+            git("branch", "-f", "pilot/lgn-20261115", shas["pilot/lgn-20261115"])
+            git("branch", "-f", "worker-runs", shas["worker-runs"])
+            self.assertNotIn("error", m.run(p))
+            with mock.patch.object(m, "load_builder", side_effect=RuntimeError("cannot load judge.py")):
+                self.assertEqual(m.rule(m.run(p))["verdict"], "invalid")   # a builder that refuses: invalid, not a crash
+            git("branch", "-D", "worker-runs")
+            self.assertIn("missing branch worker-runs", m.run(p)["error"])
+
+
 if __name__ == "__main__":
     unittest.main()
