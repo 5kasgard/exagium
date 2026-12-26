@@ -15,4 +15,5 @@ exist already, a test that may not have run. The prompt holds the diff alone and
 - too_mild: good rise by at least 3, but bad by more than 1.
 - does_not_help otherwise. too_few if the truth holds under 6 good or under 6 bad among all 30.
 The same rule is applied to a cascade (files only after a refusal on the diff), reported second and not decisive.
+**Amended before any verdict:** the first build (d2aaf39) excluded old cases by number and not by job; rebuilt.
 **Limits:** one answer a case; many cases in one sitting; every judge is of one family.

@@ -1,7 +1,7 @@
 import json,re,subprocess,hashlib,os,collections
 H='/home/claude/forge/hist'; I=json.load(open('/tmp/q.json'))['items']; by={i['id']:i for i in I}
 g=lambda *a: subprocess.run(['git','-C',H,*a],capture_output=True,text=True).stdout
-used={int(m) for l in open('/tmp/tp.jsonl') for m in re.findall(r'"(?:pr|n|case|pull)": *"?#?(\d+)',l)}
+used={json.loads(l)['item'] for l in open('/tmp/tp.jsonl')}   # by job, not by case number
 NS=re.compile(r"never shows?|not (?:be )?shown|does(?:n't| not) show|without showing|unverified|probably|may still|assumed|cannot (?:be )?(?:confirm|verif|see)|not (?:visible|provided|verif)|no evidence|never cited")
 C={'a':[],'b':[],'c':[]}
 for i in I:
@@ -10,7 +10,7 @@ for i in I:
         s=str(r.get('result')); m=re.search(r'PR #(\d+)',s)
         if not m or not str(r.get('worker')).startswith('tier') or (r.get('at') or '')<'2026-12-05': continue
         n=int(m.group(1))
-        if n in used or str(n) in used: continue
+        if i['id'] in used: continue
         if 'model verdict: reject' in s: C['a' if NS.search(s.split('; model: ')[-1]) else 'b'].append((n,i['id'],r['at']))
         elif r.get('outcome')=='confirm' and 'merged' in s: C['c'].append((n,i['id'],r['at']))
 h=lambda t: hashlib.sha256(('ctx'+str(t[0])).encode()).hexdigest()
