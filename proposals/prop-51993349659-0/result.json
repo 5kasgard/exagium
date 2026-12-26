@@ -1,0 +1,32 @@
+{
+ "name": "prop-51993349659-0",
+ "task": "optdigits",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "not scored",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "71d873f0cd9df7512896848963ca77fef7abeee6dad160ccbf74de23086a9eee",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 404,
+   "latency_s": 0.11,
+   "usage": null
+  },
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 340.3,
+   "usage": null
+  }
+ ],
+ "n_attempts": 2,
+ "not_scored_why": "reproduce.json missing"
+}
