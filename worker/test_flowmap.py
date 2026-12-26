@@ -38,7 +38,7 @@ class TestFlowmap(unittest.TestCase):
         self.assertEqual(res["loops"], ["X1"])
         self.assertEqual(res["transitions"][("failed", "failed")], 1)
         self.assertEqual(res["transitions"][("failed", "pr")], 1)
-        self.assertEqual(res["per_item"]["X1"], {"attempts": 3, "calls": 1, "tokens": 500})
+        self.assertEqual(res["per_item"]["X1"], {"attempts": 3, "calls": 1, "tokens": 500, "tokens_unknown_calls": 0})
 
     def test_claim_events_skipped_and_shared_worker_deduped(self):
         q = {
@@ -62,7 +62,7 @@ class TestFlowmap(unittest.TestCase):
         res = flowmap.build(q, calls)
         self.assertEqual(res["loops"], ["X2"])
         self.assertEqual(res["transitions"][("failed", "failed")], 1)
-        self.assertEqual(res["per_item"]["X2"], {"attempts": 2, "calls": 2, "tokens": 250})
+        self.assertEqual(res["per_item"]["X2"], {"attempts": 2, "calls": 2, "tokens": 250, "tokens_unknown_calls": 0})
 
     def test_event_run_id_variants(self):
         self.assertEqual(flowmap.event_run_id("worker-123"), "123")
@@ -113,6 +113,36 @@ class TestFlowmap(unittest.TestCase):
         self.assertEqual(s["drained_items"], 1)
         self.assertEqual(s["raw_done_items"], 2)
         self.assertEqual(s["calls_per_finished_item"], 1.0)
+
+    def test_shared_run_calls_counted_once_and_unknown_usage_not_zero(self):
+        """GPT #291's control: two items on one tier run, 2 calls (one 20 tokens, one with no usage). The old join gave
+        each item both calls and 20 tokens (4 calls, 40 tokens in total) from a ledger of 2 calls and 20 known tokens."""
+        run = [{"outcome": "confirm", "worker": "tier-x-run123", "to": "done"}]
+        q = {"items": [{"id": "A", "status": "done", "runs": run}, {"id": "B", "status": "done", "runs": run}]}
+        calls = [{"run": "tier-x-123", "usage": {"total_tokens": 20}}, {"run": "tier-x-123"}]
+        res = flowmap.build(q, calls)
+        self.assertEqual(res["per_item"]["A"]["calls"] + res["per_item"]["B"]["calls"], 0)
+        self.assertEqual(res["accounting"], {"unique_calls": 2, "usage_unknown": 1, "shared": 2, "shared_tokens_known": 20})
+        s = flowmap.summary(q, calls)
+        self.assertEqual((s["joined_calls"], s["shared_calls"], s["unique_calls"], s["usage_unknown_calls"]), (0, 2, 2, 1))
+
+    def test_buckets_reconcile_to_unique_calls(self):
+        q = {"items": [{"id": "A", "status": "done", "runs": [{"outcome": "merged", "worker": "worker-1"}]},
+                       {"id": "B", "status": "open", "runs": [{"outcome": "failed", "worker": "generator-run7"}]},
+                       {"id": "C", "status": "open", "runs": [{"outcome": "accept", "worker": "generator-run7"}]}]}
+        calls = [{"run": "worker-1", "usage": {"input_tokens": 5}}, {"run": "worker-1", "usage": {}},
+                 {"run": "generator-7"}, {"run": "worker-999"}, {"run": "no-id-here"}, {}]
+        a = flowmap.build(q, calls)["accounting"]
+        self.assertEqual((a["attributed"], a["shared"], a["unmatched"]), (2, 1, 3))
+        self.assertEqual(a["attributed"] + a["shared"] + a["unmatched"], a["unique_calls"])
+        self.assertEqual(flowmap.build(q, calls)["per_item"]["A"], {"attempts": 1, "calls": 2, "tokens": 5, "tokens_unknown_calls": 1})
+
+    def test_known_tokens_none_when_unreported_and_call_tokens_compatible(self):
+        self.assertIsNone(flowmap.known_tokens({"usage": {}}))
+        self.assertIsNone(flowmap.known_tokens({"usage": {"total_tokens": True}}))
+        self.assertEqual(flowmap.known_tokens({"usage": {"prompt_tokens": 0, "output_tokens": 3}}), 3)
+        self.assertEqual(flowmap.call_tokens({}), 0)
+        self.assertEqual(flowmap.call_tokens({"usage": {"total_tokens": 7.0}}), 7)
 
 
 if __name__ == "__main__":
