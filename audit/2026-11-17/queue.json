@@ -86542,7 +86542,7 @@
    "id": "K520",
    "title": "Outside wrapper as a standalone CLI in experiments/run_outside.py (self-contained, no import of other modules)",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86638,6 +86638,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T10:57:11Z",
+     "worker": "worker-51937687861",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -86645,7 +86653,10 @@
     "build": 0.214
    },
    "work_types_key": "68402d63d65c5f8c",
-   "work_types_at": "2026-12-26T09:40:51Z"
+   "work_types_at": "2026-12-26T09:40:51Z",
+   "claimed_by": "worker-51937687861",
+   "claimed_at": "2026-12-26T10:57:11Z",
+   "lease_until": "2026-12-26T12:57:11Z"
   },
   {
    "id": "K521",
