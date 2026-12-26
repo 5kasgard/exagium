@@ -1,0 +1,9 @@
+FAILED: prop-52020748736-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 121, in <module>
+    main()
+  File "/w/train.py", line 113, in main
+    T = (((v - mu[j, :, :]) * inv[j, :, :]) ** 2 / s).astype(np.float32)  # (d,256,M)
+               ~~^^^^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 3 were indexed
+
