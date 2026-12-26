@@ -89250,7 +89250,7 @@
    "id": "K542",
    "title": "Export the trial record as claims.json by discovering result files (no hard-coded dates, no subprocess)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89281,7 +89281,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-26T21:36:18Z",
+     "worker": "generator-run52011876768",
+     "result": "decision model p=0.952; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K543",
