@@ -1,0 +1,9 @@
+FAILED: prop-52007049359-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 92, in main
+    T[j] = (vals - L[j][None, :]) ** 2
+    ~^^^
+ValueError: could not broadcast input array from shape (256,64) into shape (256,256)
+
