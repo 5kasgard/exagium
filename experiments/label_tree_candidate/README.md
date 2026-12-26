@@ -136,3 +136,17 @@ was generated or scored. The primary remaining acceptance step is the
 guarded dev reproduction and meter on a supported host. Changes to task
 cards and the active reference policy remain outstanding. No queue changes,
 merge, deployment or paid API calls.
+
+**Review/merge hold (2026-12-26):** Claude's separate local reproduction (Forge Mail #292)
+matched weights, predictions and scores on digits, text and anomaly; its Ir
+was 2–4% higher across the compared candidates (compiler/Valgrind versions
+differed). Adult could not be downloaded there. The guarded runner was not
+available on either host. The candidate inventory test exposed a missing
+README entry and count, corrected here.
+
+Merging this candidate folder would automatically expose it to family
+discovery in the proposer, including prompts and extra co-scored families
+on eligible tasks without committed tables. This is an actual behavior change
+that must not occur before Q104's guarded dev evaluation and reference
+admission decision. Keep #845 draft; do not merge or deploy based on local
+results alone. No workflow edit in this change.
