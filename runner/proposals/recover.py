@@ -2,7 +2,8 @@
 their original propose run and accepting the replay only when its outputs are the original run's, round by round.
 
     python3 -I recover.py plan PROPOSALS_DIR TASK MAX OUT_JSON      which proposals to try, stratified, capped
-    python3 -I recover.py verify PROPOSALS_DIR NAME REPLAY_DIR META_JSON OUT_DIR   compare one replay with its original
+    python3 -I recover.py verify PROPOSALS_DIR NAME REPLAY_DIR META_JSON OUT_DIR [DEV_KEY]   compare one replay
+                                                                     with its original (and each score with the key)
     python3 -I recover.py write PROPOSALS_DIR STAGED_DIR [PLAN_JSON RUN]   add verified files beside the originals,
                                                                      and log every outcome
 
@@ -25,6 +26,7 @@ write never overwrites: a proposal that already has peritem.json is left alone (
 different one a conflict), and the original result.json, dev.txt and records are never touched. Each written
 peritem.json gets a recovery.json beside it with the provenance and digests, which store/build.py checks before it
 ingests the scores."""
+import base64
 import hashlib
 import json
 import os
@@ -71,58 +73,84 @@ def records_in(folder):
     return out, dup
 
 
+def _hex64(h):
+    return isinstance(h, str) and len(h) == 64 and all(c in "0123456789abcdef" for c in h)
+
+
 def _complete(dg):
-    """A record that can vouch for a run: at least one round, every round with an output hash, and its inputs."""
-    return (bool(dg["outputs"]) and all(isinstance(h, str) and len(h) == 64 for h in dg["outputs"])
-            and bool(dg["inputs"]) and all(isinstance(h, str) and len(h) == 64 for h in dg["inputs"].values()))
+    """A record that can vouch for a run: at least one round, every round with an output hash, and the digests of
+    the inputs that matter by name, the weights and the input records (GPT #283: any non-empty map was accepted)."""
+    return (bool(dg["outputs"]) and all(map(_hex64, dg["outputs"]))
+            and all(_hex64(dg["inputs"].get(k)) for k in ("weights.bin", "in.rec"))
+            and all(map(_hex64, dg["inputs"].values())))
+
+
+def _here(mod):
+    d = os.path.dirname(os.path.abspath(__file__))
+    for p in (d, os.path.join(d, "..")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    return __import__(mod)
 
 
 def _peritem_mean(p):
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import peritem   # noqa: E402  (runner/proposals/peritem.py)
-    scores, _ = peritem.unpack(p)
+    scores, _ = _here("peritem").unpack(p)
     return sum(scores) / len(scores) if scores else None
 
 
-def verify(orig, replay, name, meta):
-    """-> (recovery record, peritem bytes or None). orig and replay are folders; nothing is written here."""
+def verify(orig, replay, name, meta, key=None):
+    """-> (recovery record, peritem bytes or None). orig and replay are folders; nothing is written here.
+
+    The per-item scores are never taken from the replay's own peritem.json: they are extracted again here from its
+    dev.json, whose decoded output stream must hash to the original run's own record on every round, for the same
+    task, split and item count; with key (the task's dev.key, its digest the one dev.json names) every score is
+    checked again against the outputs (the label checker: output record == key record). A peritem.json the replay
+    left must be byte for byte the one extracted here (GPT #283: a swapped one verified)."""
     rec = {"name": name, "status": "failed", "reason": "", **{k: meta.get(k) for k in (
         "original_run", "replies_run_head", "replay_commit", "replay_run", "recover_commit", "software")}}
     try:
         o = load(os.path.join(orig, "result.json"))
-        rec["task"] = o.get("task")
+        task = o.get("task")
+        rec["task"] = task
         res = os.path.join(replay, "result.json")
         if not os.path.exists(res):
             rec["reason"] = "the replay left no result.json"; return rec, None
         n = load(res)
         rec["original"] = {k: o.get(k) for k in SUMMARY}
         rec["replayed"] = {k: n.get(k) for k in SUMMARY}
-        dev = os.path.join(replay, "dev.json")
-        if os.path.exists(dev):
-            dj = load(dev)
-            rec["split"] = dj.get("split")
-            rec["dataset"] = {d["name"]: d["sha256"] for d in dj.get("digests") or []
-                              if str(d.get("name", "")).startswith(f"built/{o.get('task')}/")}
-        pi = os.path.join(replay, "peritem.json")
-        pbytes = open(pi, "rb").read() if os.path.exists(pi) and os.path.getsize(pi) else None
-        if pbytes is None:
+        dev_path = os.path.join(replay, "dev.json")
+        if not os.path.exists(dev_path):
+            rec["reason"] = "the replay left no dev.json"; return rec, None
+        dj = load(dev_path)
+        rec["split"] = dj.get("split")
+        rec["dataset"] = {d["name"]: d["sha256"] for d in dj.get("digests") or []
+                          if str(d.get("name", "")).startswith(f"built/{task}/")}
+        pi = _here("peritem").extract(dj, name)
+        if not pi:
             rec["reason"] = "the replay produced no per-item scores"; return rec, None
-        p = json.loads(pbytes)
+        pbytes = json.dumps(pi, separators=(",", ":")).encode()
+        p = pi
         rec["peritem"] = {"sha256": sha(pbytes), "n": p.get("n"), "mean": _peritem_mean(p),
                           "task": p.get("task"), "split": p.get("split")}
-        if p.get("task") != o.get("task") or p.get("split") != "dev":
+        left = os.path.join(replay, "peritem.json")
+        if os.path.exists(left) and open(left, "rb").read() != pbytes:
+            rec["status"], rec["reason"] = "mismatch", "the replay's peritem.json is not what its dev.json holds"
+            return rec, None
+        if p.get("task") != task or p.get("split") != "dev" or dj.get("task") != task or dj.get("split") != "dev":
             rec["status"], rec["reason"] = "mismatch", "per-item scores for another task or split"; return rec, None
+        if not isinstance(p.get("n"), int) or p["n"] <= 0 or dj.get("n") != p["n"]:
+            rec["status"], rec["reason"] = "mismatch", "per-item scores of another size than the run"; return rec, None
         if any(rec["original"][k] != rec["replayed"][k] for k in SUMMARY):
             rec["status"], rec["reason"] = "mismatch", "valid, mean, se or ir_per_item differ"; return rec, None
         if rec["peritem"]["mean"] != o.get("mean"):
             rec["status"], rec["reason"] = "mismatch", "per-item scores do not average to the recorded mean"; return rec, None
         (od, odup), (nd, ndup) = records_in(orig), records_in(replay)
         rec["rounds"] = {k: {"original": v, "replayed": nd.get(k)} for k, v in od.items()}
-        own = f"{name}-n{p.get('n')}"   # the proposal's own record on the scored items: the one that must come back
+        own = f"{name}-n{p['n']}"   # the proposal's own record on the scored items: the one that must come back
         if not od:
             rec["status"], rec["reason"] = "unverified", "the original run kept no counter records to compare"
             return rec, None
-        if own not in od or not isinstance(p.get("n"), int) or p["n"] <= 0:
+        if own not in od:
             rec["status"], rec["reason"] = "unverified", f"the original run kept no record of {own}"
             return rec, None
         if odup or ndup:
@@ -133,12 +161,34 @@ def verify(orig, replay, name, meta):
         differ = [k for k in od if k in nd and od[k] != nd[k]]
         if incomplete or missing or differ:
             rec["status"] = "mismatch"
-            rec["reason"] = (f"records without every round's output hash or their inputs {incomplete}, missing from "
-                             f"the replay {missing}, or with other outputs or inputs {differ}")
+            rec["reason"] = (f"records without every round's output hash or the weights and input digests {incomplete}, "
+                             f"missing from the replay {missing}, or with other outputs or inputs {differ}")
             return rec, None
-        rec["status"], rec["reason"] = "verified", f"{len(od)} counter records, every round's outputs equal"
+        # the scored outputs are the ones the original run hashed, on every round
+        stream = base64.b64decode((dj["candidates"][name] or {}).get("output_b64") or "")
+        rec["output_stream_sha256"] = sha(stream)
+        if set(od[own]["outputs"]) != {sha(stream)}:
+            rec["status"], rec["reason"] = "mismatch", "the scored outputs are not the ones the original run hashed"
+            return rec, None
+        scores, outs = _here("peritem").unpack(p)
+        recs = _here("records").unpack(stream)
+        if outs is not None and list(outs) != list(recs):
+            rec["status"], rec["reason"] = "mismatch", "per-item outputs are not the scored output stream"; return rec, None
+        if key is None:
+            rec["status"], rec["reason"] = "unverified", "no dev.key to check each score against its output"
+            return rec, None
+        kb = open(key, "rb").read()
+        if sha(kb) != rec["dataset"].get(f"built/{task}/dev.key"):
+            rec["status"], rec["reason"] = "mismatch", "the dev.key here is not the one the replay scored against"
+            return rec, None
+        keys = _here("records").unpack(kb)
+        if len(keys) != len(recs) or [int(k == x) for k, x in zip(keys, recs)] != list(scores):
+            rec["status"], rec["reason"] = "mismatch", "a score does not follow from its output and the key"
+            return rec, None
+        rec["status"] = "verified"
+        rec["reason"] = f"{len(od)} counter records, every round's outputs equal; {len(scores)} scores checked against dev.key"
         return rec, pbytes
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         rec["status"], rec["reason"] = "failed", f"{type(exc).__name__}: {exc}"[:300]
         return rec, None
 
@@ -226,9 +276,10 @@ def main(argv):
         json.dump(out, open(argv[5], "w"), indent=1)
         print(f"replay {len(out['replay'])}, unverifiable {len(out['unverifiable'])}")
         return 0
-    if cmd == "verify" and len(argv) == 7:
-        _, _, proposals, name, replay, meta, out = argv
-        rec, pbytes = verify(os.path.join(proposals, "proposals", name), replay, name, load(meta))
+    if cmd == "verify" and len(argv) in (7, 8):
+        proposals, name, replay, meta, out = argv[2:7]
+        rec, pbytes = verify(os.path.join(proposals, "proposals", name), replay, name, load(meta),
+                             argv[7] if len(argv) == 8 else None)
         d = os.path.join(out, name)
         os.makedirs(d, exist_ok=True)
         json.dump(rec, open(os.path.join(d, "recovery.json"), "w"), indent=1, sort_keys=True)

@@ -174,9 +174,10 @@ jobs:
           path: replay/
   record:
     needs: [plan, replay]
-    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.n != '0' }}
+    # also when nothing was replayed (every proposal without original records): those outcomes are still logged
+    if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: write   # the proposals branch, only when write=true
     steps:
@@ -191,10 +192,20 @@ jobs:
         with:
           name: recover-plan
           path: plan
+      - name: the task's dev key, built here by main's dataset builder (every score is checked against it)
+        env:
+          TASK_IN: ${{ github.event.inputs.task }}
+        run: |
+          case "$TASK_IN" in optdigits|text|adult) ;; *) echo "bad task"; exit 1 ;; esac
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q numpy==2.5.3
+          "$RUNNER_TEMP/venv/bin/python" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$TASK_IN" \
+            || echo "::warning::dataset build failed: every replay will be unverified"
       - name: verify every replay again here (no generated code ran in this job), report, then write only verified ones
         env:
           WRITE_IN: ${{ github.event.inputs.write }}
+          TASK_IN: ${{ github.event.inputs.task }}
         run: |
+          key="$RUNNER_TEMP/built/$TASK_IN/dev.key"; [ -f "$key" ] || key=""
           git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/v" FETCH_HEAD
           mkdir -p staged
           for d in replays/*/; do
@@ -202,7 +213,8 @@ jobs:
             name=$(basename "$d")
             case "$name" in prop-[0-9]*-[0-9]*) ;; *) echo "skipping $name"; continue ;; esac
             meta="$d/meta.json"; [ -f "$meta" ] || { echo '{}' > "$RUNNER_TEMP/empty.json"; meta="$RUNNER_TEMP/empty.json"; }
-            python3 -I runner/proposals/recover.py verify "$RUNNER_TEMP/v" "$name" "$d" "$meta" staged || true
+            # shellcheck disable=SC2086  # key is one path or empty (then the replay stays unverified)
+            python3 -I runner/proposals/recover.py verify "$RUNNER_TEMP/v" "$name" "$d" "$meta" staged $key || true
           done
           python3 -I - staged plan/plan.json <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import collections, glob, json, os, sys
