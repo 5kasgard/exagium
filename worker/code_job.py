@@ -98,7 +98,7 @@ SAYS_NOTHING = ("no edits", "no edit proposed", "tests did not run")
 # For the records before that, and for the tier's: what a run can end on that says nothing about the change. A busy provider only
 # where the entry begins with it: GPT's review of 2026-12-23 had "The code must handle HTTP 429 from the provider" dropped.
 NOT_THE_CHANGE = re.compile(r"no usable reply|gave no verdict|could not judge it|^(?:quota: )?[\w ]{0,30}call failed|^(?:\w+: )?(?:HTTP(?: Error)?|status) 429\b|"
-                            r"controls wrong|tests did not run|^failed: no draft|draft time budget spent|"
+                            r"controls wrong|tests did not run|^failed: no draft|"
                             r"before a note was written|the check or apply step exited|conflicts with today's main|^lease (lost|expired)|^no edits$")
 A_MODEL_REFUSED = re.compile(r"(?:reviewer|model verdict): reject\b")   # its words are about the change, whatever they mention
 
@@ -338,27 +338,7 @@ def look(files, new, item):
         return change_facts.look(os.path.dirname(HERE), files, new, item)
     except Exception as e:
         print(f"change_facts failed: {type(e).__name__}: {e}", file=sys.stderr)
-        return [], None   # None: nothing was looked up, so a judge is told nothing
-
-
-FACTS = """ESTABLISHED BY SCRIPT, from the repository (not claims of the author, and no sign that the change is right):
-{lines}
-
-DIFF:
-"""
-# what holds for every draft without a finding that reaches the reviewer. "Found none", not "there are none": look() is silent where
-# the text does not settle it (GPT's review, 2026-12-23)
-CHECKED = ("the changed Python files parse, and a look-up of the names, imports and calls they add found no missing one; the tests run after "
-           "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
-OPEN = "a look-up suggests, and the tests after this review will show whether it is so: "   # before each finding the repair left
-SHOW_FACTS = False   # whether the live reviewer reads them: on if router/review/q100-facts says adopt (its PLAN.md), not before
-
-
-def judged(prompt, facts):
-    """The prompt of a model that judges a diff, with looked-up facts above the diff. Q100, 2026-12-22: 27 of 166 refusals named
-    a missing name, an import that cannot work or a test that will fail, and the same run's tests passed; 20 of them are
-    answered by a line look() gives (audit/notes/2026-12-11/failure-classes.md, pilot branch)."""
-    return prompt.replace("DIFF:\n", FACTS.format(lines="\n".join(f"- {x}" for x in facts)), 1) if facts else prompt
+        return [], None   # None: nothing was looked up, which is not the same as nothing found
 
 
 # The tier merges no PR over 80 changed lines (worker/tier.py MERGE_MAX_LINES, sourced there; test_worker checks the two
@@ -438,35 +418,18 @@ ASKS_TEST = re.compile(r"(?<!not )\badd(?:s|ing)? (?:to \S*test_\w+\.py:? )?(?:f
                        r"|\btests? in \S*test_\w+\.py|\bin \S*test_\w+\.py,? (?:first )?add\b|(?<!not )\badd to \S*test_\w+\.py|\b(?:item|change),? with a test\b", re.I)
 
 
-# The draft job has 45 minutes (worker.yml). One draft can ask the coder up to 5 times (draft, repair, review repair, its repair,
-# the second arm) and the reviewer chain up to 3 times, so calls cut at 600 s each could outlast the job, and a cancelled job
-# uploads no draft. Each call gets at most what is left of this budget; with less than CALL_MIN_S left no call is sent, since a
-# streamed GLM call takes a median 194 s and a cut call counts against its model. 2,100 s leaves room for a stream's last silent
-# gap (NIM drops one at about 300 s), the checkout and the upload. It is a soft budget: a call already sent is bounded only by
-# its socket timeout, so a stream that goes quiet near the end can still run past it (GPT review of #816).
-DRAFT_BUDGET_S, CALL_MIN_S = 2100, 240
-
-
-def draft(out, clock=time.monotonic):
+def draft(out):
     import engines, slots
     engines.TIMEOUT = 600
-    began, spent = clock(), []
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
-    looked, first, seen = {}, [], {}   # the diff a reviewer is shown -> (facts, findings) of look() on that very draft; how many findings the first had
+    first, seen = [], {}   # how many findings the first draft had; a draft -> (facts, findings) of look() on it
     # A finding goes to the coder once and refuses nothing by itself (change_facts.py says why); a script check still does.
     key = lambda n: tuple(sorted(n.items()))   # by its text: a diff of the largest test file takes seconds
     about = lambda n: seen.get(key(n), (None, None)) if n else (None, None)   # None: not looked up
     said = lambda n: about(n)[1] or []
 
     def ask(pool, model, prompt):
-        left = DRAFT_BUDGET_S - (clock() - began)
-        if left < CALL_MIN_S:   # not sent, so not a call: the chain moves on, and the draft is written with what came
-            spent.append(1)
-            return {"ok": False, "status": None, "text": None, "error": "draft time budget spent", "skipped": True}
-        engines.TIMEOUT = min(600, int(left))
-        if SHOW_FACTS:
-            prompt = judged(prompt, next((([OPEN + x for x in v[1]] or [CHECKED]) + v[0] for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r
@@ -475,8 +438,7 @@ def draft(out, clock=time.monotonic):
         proposal, d, tries = slots.run("coder", b["prompt"], ask, parse_reply)
         fail = []
         if proposal is None:
-            fail.append(("quota: " if tries and all(t["status"] == 429 for t in tries) else "")
-                        + ("draft time budget spent before the coder answered" if not tries and spent else "coder gave no usable reply"))
+            fail.append(("quota: " if all(t["status"] == 429 for t in tries) else "") + "coder gave no usable reply")
             proposal = {"edits": []}
         def checked(prop):
             e, w = check_edits(b["files"], prop.get("edits"))
@@ -491,7 +453,7 @@ def draft(out, clock=time.monotonic):
             found, known = look(b["files"], n, item) if n else ([], [])
             first.append(len(found))
             if known is not None and n:
-                looked[D.diff(b["files"], n)[:20000]] = seen[key(n)] = known, found
+                seen[key(n)] = known, found
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
                 f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
@@ -579,12 +541,11 @@ def draft(out, clock=time.monotonic):
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
                    "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
                    "facts": known, "looked": [first[0], None if left is None else len(left)] if first[0] else None, "found": left,
-                   "refused_edits": refused, "budget_spent": bool(spent)},
+                   "refused_edits": refused},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
     finally:
-        engines.TIMEOUT = 600
         D.write_calls(out, calls)
 
 

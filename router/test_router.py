@@ -810,29 +810,6 @@ class SlotsNimArgs(unittest.TestCase):
         self.assertEqual(sent["body"]["reasoning_effort"], "low")
 
 
-class SlotsSkippedCall(unittest.TestCase):
-    """GPT review of #816: a call the caller did not send (its draft budget was spent) ends the chain and is no failure."""
-
-    def test_a_skipped_call_is_not_recorded_anywhere(self):
-        import slots
-        reg, asked = mock.Mock(), []
-        def ask(pool, model, prompt):
-            asked.append((pool, model))
-            return {"ok": False, "status": None, "text": None, "error": "draft time budget spent", "skipped": True}
-        for outcomes in ({"coder": {"nvidia:z-ai/glm-5.3-flash": {"api_passes": 1.0, "api_fails": 0.0}}},   # factorized
-                         {"coder": {"nvidia:z-ai/glm-5.3-flash": {"passes": 1.0, "fails": 0.0}}}):          # legacy
-            before = json.dumps(outcomes, sort_keys=True)
-            asked.clear()
-            with mock.patch.dict(os.environ, {"ROUTER_OUTCOMES_JSON": ""}):
-                got, last, tries = slots.run("coder", "p", ask, lambda t: t, registry=reg, outcomes=outcomes)
-            self.assertIsNone(got)
-            self.assertEqual(tries, [])
-            self.assertEqual(len(asked), 1)                       # the chain stops at the first skip
-            self.assertEqual(json.dumps(outcomes, sort_keys=True), before)
-            self.assertTrue(last["skipped"])
-        reg.record.assert_not_called()
-
-
 class SlotsCircuitBreaker(unittest.TestCase):
     """Outcomes copied from worker run 49759999124's router_outcomes.json (2026-12-16): both paid OpenRouter fillers
     had only API failures (403, credit spent) yet were tried before Haiku."""

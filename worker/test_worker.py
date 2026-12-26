@@ -3221,39 +3221,6 @@ class ReviewRepair(unittest.TestCase):
         self.assertEqual(d["review_repair"][0]["reason"], "X must be 2, not 3")
         self.assertEqual(d["review_repair"][0]["verdict"], "approve")
 
-    def test_no_call_is_sent_once_the_draft_time_budget_is_spent(self):
-        """A draft whose first call took the whole budget sends no repair or review call and still writes draft.json."""
-        import code_job as C, slots, engines
-        from unittest import mock
-        now, sent, timeouts = [0.0], [], []
-        def fake(eng, pool, model, prompt):
-            sent.append((pool, model)); timeouts.append(engines.TIMEOUT)
-            now[0] += C.DRAFT_BUDGET_S - C.CALL_MIN_S + 1   # this call left less than CALL_MIN_S of the budget
-            return {"ok": True, "status": 200, "text": self._block("pkg/m.py", "X = 1", "X = 3"), "pool": pool, "model": model}
-        with tempfile.TemporaryDirectory() as out:
-            self._bundle(out, "K3")
-            with mock.patch.object(slots, "call", fake):
-                C.draft(out, clock=lambda: now[0])
-            d = json.load(open(os.path.join(out, "draft.json")))
-        self.assertEqual(len(sent), 1)          # the test file is missing, so without the budget a repair call would follow
-        self.assertEqual(timeouts, [600])
-        self.assertIsNone(d["review"])
-        self.assertTrue(d["budget_spent"])
-        self.assertEqual(d["coder_tries"][0]["parse_ok"], True)   # the one call that was sent; the skipped ones are not tries
-
-    def test_a_call_gets_at_most_what_is_left_of_the_budget(self):
-        import code_job as C, slots, engines
-        from unittest import mock
-        times, timeouts = iter([0.0]), []   # the draft starts at 0; every later reading is 300 s before the budget ends
-        def fake(eng, pool, model, prompt):
-            timeouts.append(engines.TIMEOUT)
-            return {"ok": False, "status": 504, "text": None}
-        with tempfile.TemporaryDirectory() as out:
-            self._bundle(out, "K3")
-            with mock.patch.object(slots, "call", fake):
-                C.draft(out, clock=lambda: next(times, C.DRAFT_BUDGET_S - 300.0))
-        self.assertTrue(timeouts and all(t == 300 for t in timeouts), timeouts)
-
     def test_approved_draft_gets_no_repair_round(self):
         ok = self._block("pkg/m.py", "X = 1", "X = 2") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t")
         d = self._run([ok, '{"verdict": "approve", "reason": "ok"}'])
