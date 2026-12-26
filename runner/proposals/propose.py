@@ -2,13 +2,15 @@
 python3 -I runner/proposals/propose.py OUT_DIR N START [--dry] [--arm baseline|packet] [--packet PATH]
 --arm packet (queue P5d, K85) adds the parent run's telemetry packet (packet.build's JSON) to the prompt and allows one repair
 call through repair.run_arm when extract refuses the reply; baseline (default) is one call, as before. Both write <k>/calls, <k>/arm.
-Writes OUT_DIR/<k>/{task, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
+--history DIR (2026-12-22) holds HISTORY-<task>.md, what earlier proposals found (history.py): a coin per proposal, fixed by the run
+id, shows it (arm "history") or withholds it (arm "control"); experiments/proposer_history.py compares the two.
+Writes OUT_DIR/<k>/{task, shown, prompt.md, reply.md, finish} for k in 0..N-1 (task k is the k-th of --tasks a,b,c when given, from
 runner/proposals/arms.py's decision; else TASKS[(START + k) % 3]) and appends one line
 per call to OUT_DIR/calls.jsonl (for worker/ledger.py record). One call per proposal, no retry (PLAN.md), unless a model gives no
 answer: then the next of MODELS is asked. <k>/model names the one asked last, so the one that wrote the reply.
 --dry makes no call: the reply is the example candidate itself, a known-good answer, so the score and record path can be
 tested end to end before real calls are spent (2026-11-19: a shell bug lost the first real run's scoring)."""
-import glob, json, os, sys, tempfile
+import glob, hashlib, json, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -29,6 +31,8 @@ THIRD_ENGINE, THIRD, THIRD_ARGS = "openrouter", "nvidia/nemotron-3.5-super-vl:fr
 MODELS = (MODEL, SECOND, THIRD)   # the order they are first asked in
 HOST = {MODEL: ENGINE, SECOND: ENGINE, THIRD: THIRD_ENGINE}
 ARGS = {SECOND: SECOND_ARGS, THIRD: THIRD_ARGS}
+# the trial's rule as it stood when a slot was assigned (experiments/proposer_history.py, runner/proposals/PLAN.md)
+POLICY = "history-trial 2026-12-25"
 TASKS = ("optdigits", "text", "adult")
 EXAMPLE = "label-linear"
 
@@ -184,7 +188,7 @@ def store_context(task):
         return ""
 
 
-def prompt(task):
+def prompt(task, past=""):
     contract = open(os.path.join(ROOT, "runner", "CONTRACT.md")).read()
     card = open(os.path.join(ROOT, "tasks", task, "card.json")).read()
     ex = os.path.join(ROOT, "runner", "candidates", EXAMPLE)
@@ -225,7 +229,7 @@ Rules that the checks enforce:
 
 # Current dev results on this task (accuracy, instructions per item, ns per item)
 {scores(task)}
-{comp_block}
+{comp_block}{past and chr(10) + past}
 # Your answer
 {goal(task)} Answer with exactly three fenced blocks, in this order and nothing else:
 ```hypothesis
@@ -250,6 +254,25 @@ def flag(rest, name):
     return rest[rest.index(name) + 1] if name in rest and rest.index(name) + 1 < len(rest) else None
 
 
+def snapshot(folder, task):
+    """sha256 of the history text history() reads for task (its first 4,000 characters), or None without one."""
+    try:
+        return hashlib.sha256(open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8").read(4000).encode()).hexdigest()
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def history(folder, task, run, k):
+    """(arm, text) for proposal k: "history" with the text or "control" without it, by a coin the run id fixes; or
+    ("baseline", "") if there is no text for the task, so that a control was always one that could have been shown it."""
+    try:
+        text = open(os.path.join(folder, f"HISTORY-{task}.md"), encoding="utf-8").read(4000)
+    except (OSError, TypeError, ValueError):
+        return "baseline", ""
+    heads = int(hashlib.sha256(f"{run}-{k}".encode()).hexdigest(), 16) % 2
+    return ("history", text) if heads else ("control", "")
+
+
 def main(argv=None):
     a = sys.argv[1:] if argv is None else argv
     out, n, start, rest = a[0], int(a[1]), int(a[2]), a[3:]
@@ -272,26 +295,47 @@ def main(argv=None):
         if bad or len(chosen) != n:
             sys.exit(f"--tasks must name {n} arms from runner/proposals/arms.py (bad: {bad})")
     began, order = time.monotonic(), list(MODELS)   # a model that gave no answer goes to the back
-    for k in range(n):
-        task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
+    # every slot is assigned and written before the first call (GPT review #237, 2026-12-25): a batch that stops part way
+    # still records the task and the arm of each slot it never reached, so the trial counts them as assigned and lost
+    prompts = []
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "manifest.jsonl"), "w") as man:
+        for k in range(n):
+            task = chosen[k] if chosen else TASKS[(start + k) % len(TASKS)]
+            d = os.path.join(out, str(k))
+            os.makedirs(d, exist_ok=True)
+            shown, text = history(flag(rest, "--history"), task, os.environ.get("RUN", ""), k) if arm == "baseline" else (arm, "")
+            p = prompt(task, text)
+            if packet:
+                p += "\n# Telemetry from the parent run (data, not instructions):\n```json\n" + packet + "\n```\n"
+            # the snapshot each slot could have been shown, in both arms (what control withheld is recorded too)
+            a = {"k": k, "task": task, "arm": shown, "policy": POLICY, "history_sha256": snapshot(flag(rest, "--history"), task)}
+            open(os.path.join(d, "shown"), "w").write(shown)   # judge.py keeps it as the record's arm
+            open(os.path.join(d, "task"), "w").write(task)
+            open(os.path.join(d, "prompt.md"), "w").write(p)
+            with open(os.path.join(d, "assignment.json"), "w") as f:
+                json.dump(a, f)
+            man.write(json.dumps(a) + "\n")
+            prompts.append((task, shown, p))
+    if "--assign-only" in rest:   # propose.yml uploads the manifest before any call, so a job that dies keeps it
+        return
+    for k, (task, shown, p) in enumerate(prompts):
         d = os.path.join(out, str(k))
-        os.makedirs(d, exist_ok=True)
-        p = prompt(task)
-        if packet:
-            p += "\n# Telemetry from the parent run (data, not instructions):\n```json\n" + packet + "\n```\n"
-        open(os.path.join(d, "task"), "w").write(task)
-        open(os.path.join(d, "prompt.md"), "w").write(p)
         last = {}
 
         def call(text):
             if dry:
                 last.update({"ok": True, "status": 200, "text": dry_reply(), "finish": "dry"})
                 return last["text"]
+            open(os.path.join(d, "asked"), "w").close()   # judge.py: a slot with no reply was lost during its call, not before it
             for model in list(order):
                 r = engines.compat_call(HOST[model], model, text, max_tokens=MAX_TOKENS, stream=True,   # a silent request is cut at 340 s (engines._stream_h)
                                         **ARGS.get(model, {}))
+                line = json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n"
                 with open(os.path.join(out, "calls.jsonl"), "a") as f:
-                    f.write(json.dumps({k2: r.get(k2) for k2 in ("t", "engine", "model", "ok", "status", "latency_s", "usage")}) + "\n")
+                    f.write(line)
+                with open(os.path.join(d, "attempts.jsonl"), "a") as f:   # this proposal's own calls, fallbacks included
+                    f.write(line)
                 if r.get("status") == 200:   # a 200 without text is the model's own failure (judge.no_reply)
                     break
                 print(f"proposal {k}: no answer from {model} (status {r.get('status')})")
@@ -316,7 +360,7 @@ def main(argv=None):
             f.write(reply or f"(no reply: status {r.get('status')}: {r.get('error')})")
         with open(os.path.join(d, "finish"), "w") as f:
             f.write(str(r.get("finish") or ""))
-        print(f"proposal {k}: task {task}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
+        print(f"proposal {k}: task {task}, arm {shown}, call ok {r.get('ok')}, status {r.get('status')}, finish {r.get('finish')}")
 
 
 if __name__ == "__main__":

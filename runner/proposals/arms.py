@@ -221,6 +221,9 @@ def main(argv=None):
     a = sys.argv[1:] if argv is None else argv
     if a[:1] == ["check"] and len(a) == 2:
         return 0 if a[1] in tasks() else 1
+    if a == ["tasks"]:
+        print(" ".join(tasks()))
+        return 0
     if a[:1] == ["refs-cands"] and len(a) == 2:
         print(" ".join(refs_cands(a[1])))
         return 0
