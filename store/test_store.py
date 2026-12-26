@@ -897,5 +897,29 @@ class ActorsAndLoops(unittest.TestCase):
                 db.close()
 
 
+class TrialExport(unittest.TestCase):
+    """K542: claims.json is discovered from result files, not hard-coded dates."""
+
+    def test_export_claims(self):
+        spec = importlib.util.spec_from_file_location("gnomon_export", os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "gnomon-trial", "export.py"))
+        ex = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ex)
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/gnomon-trial/QUESTIONS.md", "see research/cards/R1.md")
+            write(r, "transfer/results/2026-11-18/main/decision.json", {"flips": [], "run_id": 555})
+            write(r, "runner/results/x/dev-optdigits.json",
+                  result("optdigits", "dev", "44486290814", {"a": ([1, 1], 1)}))
+            write(r, "runner/results/y/dev-text.json", result("text", "dev", "7", {"a": ([0], 1)}))
+            cs = ex.build(r)
+            self.assertTrue(any("44486290814" in c["run_ids"] for c in cs))
+            self.assertTrue(all(os.path.exists(os.path.join(r, c["evidence"])) for c in cs))
+            self.assertEqual({c["id"] for c in cs if "44486290814" in c["run_ids"]},
+                             {"claim:" + f[:-5] for d, _, fs in os.walk(os.path.join(r, "runner", "results"))
+                              for f in fs if f.endswith(".json") and
+                              str(json.load(open(os.path.join(d, f))).get("run_id")) == "44486290814"})
+            self.assertTrue(os.path.exists(os.path.join(r, "store", "gnomon-trial", "claims.json")))
+
+
 if __name__ == "__main__":
     unittest.main()
