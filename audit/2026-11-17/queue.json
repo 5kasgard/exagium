@@ -88101,7 +88101,7 @@
    "id": "K531",
    "title": "Outside wrapper: run_outside(name, out_dir) runs experiments/run_one.py as a child and returns the record",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88165,6 +88165,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The wrapper code matches the spec, but test (b) is vacuous: it only checks entries that happen to be None and reads an undefined r['reasons'] dict that the item never specifies, so it may raise KeyError or pass without checking that unreadable fields carry a reason and never 0."
+     ],
+     "at": "2026-12-26T13:32:42Z",
+     "worker": "tier-claude-haiku-5-5-run51954747484",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #851 not merged: model verdict: reject; model: The wrapper code matches the spec, but test (b) is vacuous: it only checks entries that happen to be None and reads an undefined r['reasons'] dict that the item never specifies, so it may raise KeyError or pass without checking that unreadable fields carry a reason and never 0.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
