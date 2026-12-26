@@ -86768,7 +86768,7 @@
    "id": "K526",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T08:31:28Z",
@@ -86832,6 +86832,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not show that the field names ('at', 'outcome', 'lease_expired') were read from runner/records.py as the item required, and counting every non-'claim' outcome as a move is an unrequested definition that could overcount, so the change is not clearly what the item asked for."
+     ],
+     "at": "2026-12-26T09:37:18Z",
+     "worker": "tier-claude-haiku-5-5-run51929080375",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #840 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not show that the field names ('at', 'outcome', 'lease_expired') were read from runner/records.py as the item required, and counting every non-'claim' outcome as a move is an unrequested definition",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
