@@ -89126,7 +89126,7 @@
    "id": "K541",
    "title": "Put Kimi K3.1 Pro first and Step 5 second in the coder chain in router/slots.py",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89189,13 +89189,24 @@
      "outcome": "outage",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T18:02:32Z",
+     "worker": "worker-51986595620",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "853541a808510367",
-   "work_types_at": "2026-12-26T17:46:27Z"
+   "work_types_at": "2026-12-26T17:46:27Z",
+   "claimed_by": "worker-51986595620",
+   "claimed_at": "2026-12-26T18:02:32Z",
+   "lease_until": "2026-12-26T20:02:32Z"
   }
  ],
  "batches": [
