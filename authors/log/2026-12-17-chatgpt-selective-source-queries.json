@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-17-chatgpt-selective-source-queries",
+  "started_at": "2026-12-16T23:01:23.954Z",
+  "finished_at": "2026-12-16T23:01:23.954Z",
+  "harness": "ChatGPT",
+  "context_segment": "selective-source-queries",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Follow-up to merged #580: recursive tree summary/filter, digest-checked ref inventory and bounded JSON Pointer record navigation. 24 injected fixture assertions passed and live GitHub tree response replay through actual adapter confirmed 295 Python blobs among 1252 entries. No archive. Real Node/CI and independent review pending. No deployed changes, queue transitions, permission changes or paid compute. Timestamp marks record assembly; start not captured.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "pr:580",
+        "item:P21",
+        "item:P36",
+        "item:P40"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/worker/repository_read.mjs",
+    "fabric/mcp/capabilities.v1.json",
+    "fabric/mcp/DIRECT_SOURCE_ACCESS.md",
+    "fabric/worker/capability_transport.mjs",
+    "fabric/worker/test_capability_transport.mjs",
+    "fabric/worker/test_worker.mjs",
+    "fabric/worker/test_repository_queries.mjs",
+    "authors/log/2026-12-17-chatgpt-selective-source-queries.json"
+  ]
+}

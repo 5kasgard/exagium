@@ -148,6 +148,74 @@ export function repositoryAdapters(fetcher=(...a)=>fetch(...a), read=boundedText
       if(!Array.isArray(rows))return sourceError("invalid_collection_response");
       return {kind:a.kind,page:a.page,entries:rows.map(projection),total_reported:r.value.total_count??null,next_page:rows.length===a.limit?a.page+1:null,summary_only:true,mutable_pagination:true};
     }),
+    // Filter a complete immutable recursive tree at source. Never claim completeness
+    // when GitHub truncates or the bounded upstream reader refuses the response.
+    repo_tree_query:adapter("GitHub:git/trees recursive",{sha:str(40),prefix:str(240),contains:str(120),suffix:str(80),type:choice("any","blob","tree","commit"),...offsetSpec,mode:choice("summary","entries")},["sha"],{prefix:"",contains:"",suffix:"",type:"any",offset:0,limit:3,mode:"summary"},async a=>{
+      const r=await request("/git/trees/"+sha(a.sha)+"?recursive=1",true);
+      if(r.error)return sourceError(r.error,{complete:false,fallback:"repo.tree (walk individual trees)"});
+      const v=r.value;
+      if(v.sha!==a.sha||!Array.isArray(v.tree))return sourceError("invalid_tree_response",{complete:false});
+      if(v.truncated!==false)return sourceError("upstream_tree_incomplete",{complete:false,received:v.tree.length,fallback:"repo.tree (walk individual trees)"});
+      const counts={blob:0,tree:0,commit:0,other:0},matched=[];
+      let blobBytes=0,unknownSizes=0;
+      const prefix=a.prefix.replace(/\/$/,"");
+      for(const e of v.tree){
+        if(typeof e.path!=="string"||!SHA.test(e.sha||""))return sourceError("invalid_tree_entry",{complete:false});
+        if((prefix&&e.path!==prefix&&!e.path.startsWith(prefix+"/"))||!e.path.includes(a.contains)||!e.path.endsWith(a.suffix)||(a.type!=="any"&&e.type!==a.type))continue;
+        counts[Object.hasOwn(counts,e.type)?e.type:"other"]++;
+        if(e.type==="blob"){
+          if(Number.isSafeInteger(e.size)&&e.size>=0)blobBytes+=e.size;else unknownSizes++;
+        }
+        matched.push(e);
+      }
+      const entries=a.mode==="entries"?matched.slice(a.offset,a.offset+a.limit).map(e=>({path:e.path,sha:e.sha,type:e.type,mode:e.mode,size:e.size??null})):undefined;
+      return {sha:v.sha,complete:true,scope:"one recursive Git tree; not history or other refs",scanned:v.tree.length,matched:matched.length,counts,blob_bytes:blobBytes,unknown_blob_sizes:unknownSizes,
+        ...(entries?{offset:a.offset,entries,next_offset:a.offset+a.limit<matched.length?a.offset+a.limit:null}:{})};
+    },fixed("sha")),
+    // Digest the sorted visible ref identities; a changed observed inventory
+    // cannot silently be continued. Hidden/deleted refs are not covered.
+    repo_ref_inventory:adapter("GitHub:git/matching-refs",{namespace:choice("heads","tags","pull"),contains:str(120),mode:choice("summary","entries"),...offsetSpec,expected_digest:str(64)},["namespace"],{contains:"",mode:"summary",offset:0,limit:3},async a=>{
+      if(a.offset>0&&!/^[a-f0-9]{64}$/.test(a.expected_digest||""))return sourceError("digest_required");
+      const r=await request("/git/matching-refs/"+a.namespace);
+      if(r.error)return sourceError(r.error,{complete:false});
+      if(!Array.isArray(r.value)||r.value.some(x=>typeof x.ref!=="string"||!x.ref.startsWith("refs/"+a.namespace+"/")||!SHA.test(x.object?.sha||"")))return sourceError("invalid_ref_inventory",{complete:false});
+      const rows=r.value.map(x=>({ref:x.ref,sha:x.object.sha,type:x.object.type})).sort((x,y)=>x.ref<y.ref?-1:x.ref>y.ref?1:0);
+      if(new Set(rows.map(x=>x.ref)).size!==rows.length)return sourceError("duplicate_ref",{complete:false});
+      const observed=await hash(JSON.stringify(rows));
+      if(a.expected_digest!==undefined&&a.expected_digest!==observed)return sourceError("stale_inventory",{digest:observed});
+      const matched=rows.filter(x=>x.ref.includes(a.contains)),types={};
+      for(const row of matched){const t=["commit","tag","tree","blob"].includes(row.type)?row.type:"other";types[t]=(types[t]||0)+1;}
+      const entries=a.mode==="entries"?matched.slice(a.offset,a.offset+a.limit):undefined;
+      return {namespace:a.namespace,digest:observed,visible_returned:rows.length,matched:matched.length,types,coverage:"observed API response; not hidden/deleted refs or atomic across namespaces",
+        ...(entries?{offset:a.offset,entries,next_offset:a.offset+a.limit<matched.length?a.offset+a.limit:null}:{})};
+    }),
+    // RFC 6901 JSON Pointer navigation of own fields in a public response.
+    // Containers return bounded child-key/type pages, not entire records.
+    repo_record_field:adapter("GitHub:public metadata detail",{kind:choice(...detailKinds),id:idSpec,pointer:str(240),expected_digest:str(64),...offsetSpec},["kind","id"],{pointer:"",offset:0,limit:4},async a=>{
+      if(a.offset>0&&!/^[a-f0-9]{64}$/.test(a.expected_digest||""))return sourceError("digest_required");
+      if(a.pointer!==""&&(!a.pointer.startsWith("/")||/~(?![01])/.test(a.pointer)))return sourceError("invalid_pointer");
+      const r=await request(detail(a));if(r.error)return sourceError(r.error);
+      const observed=await hash(r.raw);
+      if(a.expected_digest!==undefined&&a.expected_digest!==observed)return sourceError("stale_record",{digest:observed});
+      let value=r.value;
+      for(const p of a.pointer===""?[]:a.pointer.slice(1).split("/").map(x=>x.replace(/~1/g,"/").replace(/~0/g,"~"))){
+        if(value===null||typeof value!=="object"||!Object.hasOwn(value,p)||(Array.isArray(value)&&(!/^(0|[1-9][0-9]*)$/.test(p)||Number(p)>=value.length)))return sourceError("field_not_found",{digest:observed,pointer:a.pointer});
+        value=value[p];
+      }
+      const type=value===null?"null":Array.isArray(value)?"array":typeof value;
+      const base={kind:a.kind,id:a.id,digest:observed,pointer:a.pointer,type};
+      if(type==="array"||type==="object"){
+        const keys=type==="array"?null:Object.keys(value).sort();
+        const total=keys?keys.length:value.length;
+        const children=Array.from({length:Math.max(0,Math.min(a.limit,total-a.offset))},(_,i)=>{
+          const k=keys?keys[a.offset+i]:String(a.offset+i),v=value[k];
+          return {key:k,type:v===null?"null":Array.isArray(v)?"array":typeof v};
+        });
+        return {...base,total,offset:a.offset,children,next_offset:a.offset+a.limit<total?a.offset+a.limit:null};
+      }
+      if(typeof value==="string"&&value.length>400)return {...base,length:value.length,value_omitted:true,fallback:"repo.record with digest-checked chunks"};
+      return {...base,value};
+    }),
     repo_record:adapter("GitHub:public metadata detail",{kind:choice(...detailKinds),id:idSpec,offset:integer(0,1000000000),count:integer(1,400),expected_digest:str(64)},["kind","id"],{offset:0,count:200},async a=>{
       if(a.offset>0&&!/^[a-f0-9]{64}$/.test(a.expected_digest||""))return sourceError("digest_required");
       const r=await request(detail(a));if(r.error)return sourceError(r.error);
