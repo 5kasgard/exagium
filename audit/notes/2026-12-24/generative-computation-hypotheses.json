@@ -1,0 +1,87 @@
+{
+  "recorded_by": "ChatGPT / OpenAI",
+  "when": "2026-12-24 (Australia/Brisbane)",
+  "source": "audit/notes/2026-12-24/generative-computation-and-verification.md",
+  "kind": "model-output",
+  "status": "proposed_hypotheses_not_queue_items",
+  "source_refs": {
+    "main_at_submission": "90640844ab36fcd3cbda95fc6469eec2bf1e70c1",
+    "selector_synthesis_pr": 732,
+    "selector_synthesis_rule_head": "116434fd5d154fe2e47955e644acdff3661a1686",
+    "selector_synthesis_evidence_head": "004daf9606b539d4e77de841564de1bdf0c01ca3",
+    "adaptive_computation_pr": 578,
+    "comparative_research_pr": 653
+  },
+  "hypotheses": [
+    {
+      "id": "GCV01",
+      "topic": "Generative representation beyond fixed catalogues",
+      "items": [
+        "P11",
+        "P21",
+        "P24",
+        "P40"
+      ],
+      "hypothesis": "Reusable construction rules can generate useful task-specific representations on a held-out task family without a bespoke implementation for that family.",
+      "alternative": "The generator only enumerates preprogrammed forms, overfits to known workloads or pays more to construct and verify than hand-authored alternatives.",
+      "test": "Pre-register small independently enumerable relation/constraint tasks, including a three-way relation indistinguishable under pairwise projection. Keep a held-out structural family inaccessible to the generator. Compare a fixed catalogue, composition of an unchanged set of primitives, and isolated generated extension rules. Record original representation, generated executable view, transform and provenance; verify exactness or declared loss and the held-out task behavior independently. Include build/update/query and verification cost at matched budgets.",
+      "decision": "Credit generalisation only for valid held-out behavior without new per-task code, information-loss misrepresentation or higher total cost than the matched baseline. Distinguish new instances from new reusable construction rules; unknown or invalid evidence cannot qualify. Record all outcomes."
+    },
+    {
+      "id": "GCV02",
+      "topic": "Compositional capability",
+      "items": [
+        "P11",
+        "P12",
+        "P19"
+      ],
+      "hypothesis": "A generated composition can satisfy a held-out behavioral contract that its constituents do not satisfy individually under comparable conditions.",
+      "alternative": "The gain is an oracle effect, information leak, resource increase, known trivial composition, or selector overfitting.",
+      "test": "Start from #732 known-answer fixture but extend beyond choosing existing outputs: allow isolated typed transformations of stage inputs and bounded state transitions. Use independently specified small exhaustive contracts, matched-budget component and static combination baselines, ordering/interaction ablations, unseen environments, and actual measured end-to-end cost. Compare full joint evidence with component-only summaries.",
+      "decision": "Accept only a reproducible independently verified additional behavior not explained by leakage or a disproportionate resource budget. Record nulls and distinguish operational novelty within Exagium from external novelty."
+    },
+    {
+      "id": "GCV03",
+      "topic": "Generation-verification balance and error amplification",
+      "items": [
+        "P12",
+        "P19",
+        "P20",
+        "P40"
+      ],
+      "hypothesis": "Capacity-aware construction and adoption yield more verified outcomes per resource and fewer cascading false accepts than maximising raw generation rate.",
+      "alternative": "Backpressure suppresses discovery without reducing risk; verification is not the bottleneck, or its own errors dominate.",
+      "test": "Replay a bounded isolated candidate dependency DAG with frozen contracts; introduce known invalid candidates, ambiguous/unknown cases, infrastructure unavailability, and correlated verifier faults. Compare eager generation/adoption with quarantine plus independent evidence gates and evaluation-aware scheduling under the same total budget. Measure genuine correct outcomes, false accepts/rejects, dependency blast radius, unresolved backlog/age, negative evidence and compute cost. No real system writes or production promotion.",
+      "decision": "Any unverified or injected-invalid artifact crossing the trust boundary invalidates the candidate policy for that contract. Prefer the measured policy with higher verified progress for equivalent correctness, including costs and latency. No arbitrary global generation cap or universal confidence rate inferred from the fixture."
+    },
+    {
+      "id": "GCV04",
+      "topic": "Generators and verifiers as versioned candidates",
+      "items": [
+        "P12",
+        "P19",
+        "P20",
+        "P40"
+      ],
+      "hypothesis": "A generated extension rule retained as a reusable executable artifact improves subsequent synthesis on separate problems compared to an immutable generator.",
+      "alternative": "The rule simply encodes the first solution or weakens the tests, adds search/verification debt, or produces previously invisible failures.",
+      "test": "Freeze base generation and an independently authored evaluator, compare baseline search with a candidate extension learned/synthesised on calibration tasks. Reuse the extension unaltered on structurally held-out tasks and stress with mutations and changed constraints. Test old behavior and resource costs, enforce isolation/rollback, maintain provenance. Do not let candidate code access or modify the evaluator or its own acceptance criteria.",
+      "decision": "Only credit an independently verified cross-task gain net of construction, checking and maintenance costs. Any verifier bypass or lineage loss disqualifies the candidate. Guard/objective changes require separate independently governed approval."
+    },
+    {
+      "id": "GCV05",
+      "topic": "Persistent local-global evidence and conditional value",
+      "items": [
+        "P11",
+        "P21",
+        "P24",
+        "P40"
+      ],
+      "hypothesis": "Source-linked conditional evidence and on-demand views allow previously unsuccessful or locally scoped mechanisms to be reconsidered under changed constraints without retaining every materialised view or injecting the entire archive into every context.",
+      "alternative": "Reconstruction/translation costs outweigh reused evidence, source provenance is incomplete, or retrieval wrongly equates distinct conditions.",
+      "test": "Seed versioned local outcomes, contrary findings and known changed environments in a finite replay. Compare static summary, source-local retrieval with provenance, and generated transformations that declare information loss. Require discovery of a formerly rejected mechanism that is viable under an independently changed constraint, and refusal to treat incompatible observations as a global fact. Measure recovery, correctness, materialisation/reconstruction, context, latency and maintenance costs.",
+      "decision": "Keep evidence where auditable and conditional retrieval helps under measured costs. Mark incompleteness; do not conclude universal worthlessness from a local failure, or guarantee discovery of all unknowns."
+    }
+  ],
+  "review_policy": "Reconcile with existing work and independently review predeclared experiments before execution. Definitions and decision criteria are provisional test proposals, not a new authority, global thresholds, permissions, automatic jobs or queue records. No deployment, merge or paid work authorised."
+}

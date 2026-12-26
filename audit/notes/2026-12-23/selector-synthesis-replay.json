@@ -1,0 +1,1012 @@
+{
+  "rule_commit": "116434fd5d154fe2e47955e644acdff3661a1686",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "wall_s": 5.864888334999932,
+  "result": {
+    "adult-dev": {
+      "n": 6513,
+      "n_parts": 7,
+      "folds": [
+        {
+          "n": 1303,
+          "generated": {
+            "single": 7,
+            "cascade": 17,
+            "pair": 17
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1144,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1144,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "cascade",
+              "primary": "label-linear",
+              "secondary": "label-gbdt",
+              "keys": [
+                1
+              ],
+              "correct": 1126,
+              "cost_proxy": 2357.528374386477,
+              "secondary_invoked": 282
+            }
+          }
+        },
+        {
+          "n": 1303,
+          "generated": {
+            "single": 7,
+            "cascade": 18,
+            "pair": 18
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1112,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1112,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1112,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1303,
+          "generated": {
+            "single": 7,
+            "cascade": 20,
+            "pair": 20
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1126,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1126,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1126,
+              "cost_proxy": 7570.427759864886,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1302,
+          "generated": {
+            "single": 7,
+            "cascade": 16,
+            "pair": 16
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1127,
+              "cost_proxy": 7570.427759864885,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1127,
+              "cost_proxy": 7570.427759864885,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1127,
+              "cost_proxy": 7570.427759864885,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1302,
+          "generated": {
+            "single": 7,
+            "cascade": 17,
+            "pair": 17
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1134,
+              "cost_proxy": 7570.427759864885,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 1134,
+              "cost_proxy": 7570.427759864885,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "cascade",
+              "primary": "label-linear",
+              "secondary": "label-gbdt",
+              "keys": [
+                1
+              ],
+              "correct": 1123,
+              "cost_proxy": 2172.724020469047,
+              "secondary_invoked": 250
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "accuracy": 0.866421004145555,
+          "cost_proxy": 7570.427759864886,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "quality": {
+          "accuracy": 0.866421004145555,
+          "cost_proxy": 7570.427759864886,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "economy": {
+          "accuracy": 0.8619683709504069,
+          "cost_proxy": 5448.484236454514,
+          "cost_ratio": 0.7197062582566347,
+          "gain": -0.004452633195148165,
+          "paired_se": 0.001463742277042481,
+          "composite_folds": 2
+        }
+      },
+      "native": {
+        "policy": {
+          "kind": "cascade",
+          "primary": "majority",
+          "secondary": "label-gbdt",
+          "keys": [
+            0
+          ]
+        },
+        "representations": {
+          "sparse": {
+            "table_bytes": 2,
+            "source_sha256": "6049943c6228fd1719bc333f0636d5fccd2438daea6e8b9aa5eae5aaaae4fe05",
+            "checked_inputs": 256
+          },
+          "dense": {
+            "table_bytes": 32,
+            "source_sha256": "56027c86becbbf099aaa6c0b6c598d73b60d830ea7f9d02e341935a0be4412cd",
+            "checked_inputs": 256
+          }
+        }
+      }
+    },
+    "text-dev": {
+      "n": 6000,
+      "n_parts": 7,
+      "folds": [
+        {
+          "n": 1200,
+          "generated": {
+            "single": 7,
+            "cascade": 28,
+            "pair": 30
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 466,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 466,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 466,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1200,
+          "generated": {
+            "single": 7,
+            "cascade": 30,
+            "pair": 34
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 485,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 485,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 485,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1200,
+          "generated": {
+            "single": 7,
+            "cascade": 28,
+            "pair": 32
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 466,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 466,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 466,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1200,
+          "generated": {
+            "single": 7,
+            "cascade": 27,
+            "pair": 30
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 460,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 460,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 460,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 1200,
+          "generated": {
+            "single": 7,
+            "cascade": 30,
+            "pair": 31
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 477,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 477,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "label-gbdt",
+              "secondary": "",
+              "keys": [],
+              "correct": 477,
+              "cost_proxy": 131153.74333333335,
+              "secondary_invoked": 0
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "accuracy": 0.3923333333333333,
+          "cost_proxy": 131153.74333333335,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "quality": {
+          "accuracy": 0.3923333333333333,
+          "cost_proxy": 131153.74333333335,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "economy": {
+          "accuracy": 0.3923333333333333,
+          "cost_proxy": 131153.74333333335,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        }
+      },
+      "native": {
+        "policy": {
+          "kind": "cascade",
+          "primary": "label-gbdt",
+          "secondary": "label-linear",
+          "keys": [
+            26
+          ]
+        },
+        "representations": {
+          "sparse": {
+            "table_bytes": 2,
+            "source_sha256": "f4abce436a4bf711289f7a3d91bda8be02acce7325aa64c84c9fbf201641aadf",
+            "checked_inputs": 256
+          },
+          "dense": {
+            "table_bytes": 32,
+            "source_sha256": "37d42526c82bb212b8e705fac2b73ffc5662e117fb51af3be574e346e9766f9e",
+            "checked_inputs": 256
+          }
+        }
+      }
+    },
+    "digits-confirm": {
+      "n": 573,
+      "n_parts": 9,
+      "folds": [
+        {
+          "n": 115,
+          "generated": {
+            "single": 9,
+            "cascade": 8,
+            "pair": 8
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 113,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 113,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 113,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 115,
+          "generated": {
+            "single": 9,
+            "cascade": 9,
+            "pair": 8
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 114,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 114,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 114,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 115,
+          "generated": {
+            "single": 9,
+            "cascade": 9,
+            "pair": 8
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 112,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 112,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 112,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 114,
+          "generated": {
+            "single": 9,
+            "cascade": 8,
+            "pair": 8
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 114,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 114,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 114,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 114,
+          "generated": {
+            "single": 9,
+            "cascade": 8,
+            "pair": 8
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 111,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46768330808-0",
+              "secondary": "",
+              "keys": [],
+              "correct": 111,
+              "cost_proxy": 263447.21640488657,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-44929503127-1",
+              "secondary": "",
+              "keys": [],
+              "correct": 107,
+              "cost_proxy": 164092.96160558463,
+              "secondary_invoked": 0
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "accuracy": 0.9842931937172775,
+          "cost_proxy": 263447.21640488657,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "quality": {
+          "accuracy": 0.9842931937172775,
+          "cost_proxy": 263447.21640488657,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "economy": {
+          "accuracy": 0.9773123909249564,
+          "cost_proxy": 243680.40131392598,
+          "cost_ratio": 0.9249685938583561,
+          "gain": -0.006980802792321117,
+          "paired_se": 0.003481236212561576,
+          "composite_folds": 0
+        }
+      },
+      "native": {
+        "policy": {
+          "kind": "cascade",
+          "primary": "majority",
+          "secondary": "prop-46768330808-0",
+          "keys": [
+            4
+          ]
+        },
+        "representations": {
+          "sparse": {
+            "table_bytes": 2,
+            "source_sha256": "b5980564b71d85f4fbcf0cd2bb1ce3802b4a6f2b649d64ec47783525868663db",
+            "checked_inputs": 256
+          },
+          "dense": {
+            "table_bytes": 32,
+            "source_sha256": "582b8a3ccefb2dcee17853d0b7872f52eb0c846741ce94d70057d6c6fde9874a",
+            "checked_inputs": 256
+          }
+        }
+      }
+    },
+    "text-confirm": {
+      "n": 4800,
+      "n_parts": 9,
+      "folds": [
+        {
+          "n": 960,
+          "generated": {
+            "single": 9,
+            "cascade": 43,
+            "pair": 57
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 525,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 525,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 525,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 960,
+          "generated": {
+            "single": 9,
+            "cascade": 43,
+            "pair": 55
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 518,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 518,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "cascade",
+              "primary": "prop-46263009076-2",
+              "secondary": "prop-46084072558-2",
+              "keys": [
+                1,
+                21,
+                39,
+                42,
+                43,
+                46,
+                47,
+                50,
+                52,
+                53,
+                56,
+                58
+              ],
+              "correct": 508,
+              "cost_proxy": 36089.34007747395,
+              "secondary_invoked": 791
+            }
+          }
+        },
+        {
+          "n": 960,
+          "generated": {
+            "single": 9,
+            "cascade": 46,
+            "pair": 55
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 487,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 487,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "cascade",
+              "primary": "prop-46263009076-2",
+              "secondary": "prop-46084072558-2",
+              "keys": [
+                1,
+                21,
+                39,
+                42,
+                43,
+                46,
+                47,
+                52,
+                53,
+                56,
+                57
+              ],
+              "correct": 473,
+              "cost_proxy": 32036.06201497396,
+              "secondary_invoked": 695
+            }
+          }
+        },
+        {
+          "n": 960,
+          "generated": {
+            "single": 9,
+            "cascade": 43,
+            "pair": 53
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 544,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 544,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 544,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            }
+          }
+        },
+        {
+          "n": 960,
+          "generated": {
+            "single": 9,
+            "cascade": 45,
+            "pair": 53
+          },
+          "policies": {
+            "baseline": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 506,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "quality": {
+              "kind": "single",
+              "primary": "prop-46084072558-2",
+              "secondary": "",
+              "keys": [],
+              "correct": 506,
+              "cost_proxy": 40532.780625,
+              "secondary_invoked": 0
+            },
+            "economy": {
+              "kind": "cascade",
+              "primary": "prop-44879338368-2",
+              "secondary": "prop-46084072558-2",
+              "keys": [
+                1,
+                42,
+                43,
+                46,
+                47,
+                50,
+                52,
+                53,
+                56,
+                57,
+                58,
+                59
+              ],
+              "correct": 503,
+              "cost_proxy": 36110.785427083334,
+              "secondary_invoked": 784
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline": {
+          "accuracy": 0.5375,
+          "cost_proxy": 40532.780625,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "quality": {
+          "accuracy": 0.5375,
+          "cost_proxy": 40532.780625,
+          "cost_ratio": 1.0,
+          "gain": 0.0,
+          "paired_se": 0.0,
+          "composite_folds": 0
+        },
+        "economy": {
+          "accuracy": 0.531875,
+          "cost_proxy": 37060.349753906245,
+          "cost_ratio": 0.9143303070366701,
+          "gain": -0.005625,
+          "paired_se": 0.0018265040696404545,
+          "composite_folds": 3
+        }
+      },
+      "native": {
+        "policy": {
+          "kind": "pair",
+          "primary": "prop-46084072558-2",
+          "secondary": "prop-44879338368-2",
+          "keys": [
+            303,
+            308
+          ]
+        },
+        "representations": {
+          "sparse": {
+            "table_bytes": 4,
+            "source_sha256": "a68db1188f594035a36122fa9beaf4319a5bc8cba2c1fb62bd09a36e9ed79433",
+            "checked_inputs": 65536
+          },
+          "dense": {
+            "table_bytes": 8192,
+            "source_sha256": "736169e0794fc91ad553576b69c919690c94b6f47fc80458ddc200dc260f8b6a",
+            "checked_inputs": 65536
+          }
+        }
+      }
+    }
+  },
+  "verdict": {
+    "verdict": "fails",
+    "why": "text-confirm: quality=False, economy=False; cost is component Ir proxy only"
+  }
+}
