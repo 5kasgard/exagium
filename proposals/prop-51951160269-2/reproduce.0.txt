@@ -1,0 +1,9 @@
+FAILED: prop-51951160269-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 86, in <module>
+    main()
+  File "/w/train.py", line 81, in main
+    out += struct.pack("<4i", nd[0], nd[1], nd[2], nd[3])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: required argument is not an integer
+
