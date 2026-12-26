@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1751 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 6 answers after it did better.
+# What earlier proposals for this task found (1752 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9916 at 1646822 instructions per item (krr). None of the 7 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - mlp: 380, 97%, 0.9874
 - poly: 140, 88%, 0.9895
@@ -11,7 +11,7 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - fm: 53, 47%, 0.9822
 180 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9854 at 6333 (mlp); 0.9529 at 1396 (rf); 0.9153 at 1305 (forest); 0.8828 at 528 (dtree); 0.1925 at 486 (dtree).
-262 programs stopped before they could be scored. The commonest causes:
+263 programs stopped before they could be scored. The commonest causes:
 - 34 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
 - 19 times: W[np.arange(d), X.T] with X of shape (n, d): the two index arrays do not broadcast. Write W[np.arange(d)[:, None], X.T], which has shape (d, n, ...): the d inputs are axis 0, so sum over axis 0
 - 18 times: ValueError: matmul: Input operand N has a mismatch in its core dimension N, with gufunc signature... (for example: T_list.append((E.astype(np.float32) @ W).astype(np.float32)))

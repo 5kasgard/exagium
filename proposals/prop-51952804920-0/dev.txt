@@ -1,0 +1,9 @@
+FAILED: prop-51952804920-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 122, in <module>
+    main()
+  File "/w/train.py", line 111, in main
+    mo *= 0.9; mo += 0.1 * gr
+               ^^^^^^^^^^^^^^
+ValueError: non-broadcastable output operand with shape (16,) doesn't match the broadcast shape (64,16)
+
