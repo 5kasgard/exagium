@@ -84171,7 +84171,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84292,6 +84292,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item asks table() to take the rows produced by workflow_code_refs (a list, one per file), but the diff takes a dict keyed by filename and calls sorted() on it, which breaks if the real output is a list. It also hardcodes named_by_open_item and shape_twin to False, so verdict() runs on incomplete information and may return wrong keep/archive results for real workflows."
+     ],
+     "at": "2026-12-26T01:09:37Z",
+     "worker": "tier-claude-haiku-5-5-run51875374448",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #814 not merged: model verdict: reject; model: The item asks table() to take the rows produced by workflow_code_refs (a list, one per file), but the diff takes a dict keyed by filename and calls sorted() on it, which breaks if the real output is a list. It also hardcodes named_by_open_item and shape_twin to False, so verdict() runs on incomple",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
