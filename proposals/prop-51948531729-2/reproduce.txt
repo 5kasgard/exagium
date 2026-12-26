@@ -1,0 +1,12 @@
+FAILED: prop-51948531729-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 73, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 52, in features
+    r1 = xc - 2.0 * (CK[i_, k1][:, None] * np.cos((k1 + 1) * ang) + SK[i_, k1][:, None] * np.sin((k1 + 1) * ang))
+                                                  ~~~~~~~~~^~~~~
+ValueError: operands could not be broadcast together with shapes (4000,) (64,) 
+
