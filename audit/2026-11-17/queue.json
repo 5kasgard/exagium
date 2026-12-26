@@ -85394,7 +85394,7 @@
    "id": "K517",
    "title": "Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85459,6 +85459,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: run() still returns {\"missing\": True}, so on today's data rule() returns 'invalid', which fails the item's requirement to confirm run() returns holds or fails before landing."
+     ],
+     "at": "2026-12-26T06:19:56Z",
+     "worker": "tier-claude-haiku-5-5-run51908253632",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #823 not merged: model verdict: reject; model: run() still returns {\"missing\": True}, so on today's data rule() returns 'invalid', which fails the item's requirement to confirm run() returns holds or fails before landing.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {

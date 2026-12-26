@@ -182,10 +182,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (2)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
+| K517 | B3 |  | minor | high | fix | Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable | Implement rule(result): 'invalid' if result has 'missing'; 'holds' only if every count from counts() equals its pinned value (238, 141, 133, 42, 40, 38, 13, 6 high, 0 mixed, 0 links to missing ids, 73, 11, 8, 6, 1, 9, 10); otherwise 'fails' with a why that lists only the counts that differ. Set the module-level experiment name so it is runnable with 'experiment': 'register_queue_join'. Tests: rule returns 'invalid' for {"missing": true}; 'holds' for the pinned counts; 'fails' with the differing name listed when one count is changed by 1. Confirm that run() on today's data returns holds or fails, not invalid, before landing. | queue Q103; worker/split.py |
 | K518 | B3 |  | minor | medium | fix | Q93: grep workflow references in .toml files and the fabric/act/discord.js dispatch lists too | In experiments/workflow_code_refs.py, widen the reference scan from *.py to also cover *.toml files and the dispatch lists in fabric/act/discord.js (any file that names a workflow file, e.g. a .github/workflows/<name>.yml or a bare <name>.yml string). Keep the refs list per workflow, keep PLAN, run() and rule() intact, and keep the file under 80 changed lines. In experiments/test_experiments.py, add a test that writes a temporary tree holding one .toml line and one discord.js dispatch line naming a workflow, runs the scan, and checks that each of those files appears in that workflow's refs list. | queue Q93; worker/split.py |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
@@ -294,11 +295,10 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K514 | B3 |  | minor | medium | test | Run experiment outside_calibrate (Q105) | Runs experiments/outside_calibrate.py once K513 lands; its own rule decides. (blocked by K513) | queue K513; experiments/README.md |
 | Q09 | B4 |  | minor | medium | infra | Stale branches still hold privileged, push-triggered workflows | Ruled by data 2026-11-18 (owner: decisions follow the data; checked by a separate agent). With Q28 step 1: disable the privileged push-triggered workflows on stale branches first. (blocked by Q28) | A-security m4; C-structure F4 |
 
-## Review by the next tier (a worker result to confirm: no change, or a PR) (2)
+## Review by the next tier (a worker result to confirm: no change, or a PR) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| K517 | B3 |  | minor | high | fix | Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable | Implement rule(result): 'invalid' if result has 'missing'; 'holds' only if every count from counts() equals its pinned value (238, 141, 133, 42, 40, 38, 13, 6 high, 0 mixed, 0 links to missing ids, 73, 11, 8, 6, 1, 9, 10); otherwise 'fails' with a why that lists only the counts that differ. Set the module-level experiment name so it is runnable with 'experiment': 'register_queue_join'. Tests: rule returns 'invalid' for {"missing": true}; 'holds' for the pinned counts; 'fails' with the differing name listed when one count is changed by 1. Confirm that run() on today's data returns holds or fails, not invalid, before landing. | queue Q103; worker/split.py |
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 
 ## Escalated (a check failed; the next tier takes it) (9)
