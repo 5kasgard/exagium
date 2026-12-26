@@ -620,7 +620,12 @@ async function eventSkip(env, agent, msg, reason) {
 // one admission attempt, when it is sent. A skip-time age bound was not enough (gpt's review of #799, Forge Mail #247: a
 // reply's recovery bypassed it, a refused claim refreshes the skip time, and an old pending row can sit beside a later
 // private_excluded one). One SQL condition shared by both recovery paths; the sender still sees 'pending' in its send result.
-const RECOVERABLE = "m.private = 0 AND m.gh_state != 'withheld'";
+// It also leaves alone a public message in a thread that now holds any private or withheld message (a thread turns
+// private only by a private message, so this covers that too): waking it would have the recipient read the whole thread,
+// later private mail included, without that mail's own admission (gpt's second review, Forge Mail #256). The same
+// "anything private or withheld in the thread" test eventReply uses to make its reply private.
+const RECOVERABLE = `m.private = 0 AND m.gh_state != 'withheld'
+      AND NOT EXISTS (SELECT 1 FROM messages pw WHERE pw.thread = m.thread AND (pw.private = 1 OR pw.gh_state = 'withheld'))`;
 const privateIdsOn = (v) => typeof v === "string" && v === "ids";   // exactly the word: no trimming, no arrays (review of #799)
 export async function admissionBlock(env, msg, optIn) {
   if (!msg.private && msg.gh_state !== "withheld") return null;

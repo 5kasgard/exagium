@@ -20,6 +20,7 @@ mutants={
  "private-wrong-optin": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = await admissionBlock(env, msg, env.EVENTS_PRIVATE);'),
  "cron-recovers-private": ('AND ${RECOVERABLE}) AND NOT EXISTS','AND 1) AND NOT EXISTS'),
  "reply-recovers-private": ('      AND ${RECOVERABLE}\n      AND EXISTS (SELECT 1 FROM event_skips k','      AND EXISTS (SELECT 1 FROM event_skips k'),
+ "recover-withheld-thread": ("AND NOT EXISTS (SELECT 1 FROM messages pw WHERE pw.thread = m.thread AND (pw.private = 1 OR pw.gh_state = 'withheld'))","AND 1"),
  "private-token-check": ('|| (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','|| false) return "withheld_content";'),
  # Not listed, because they are equivalent once RECOVERABLE excludes withheld mail (every private message is withheld,
  # and only private messages get private_excluded): dropping "m.private = 0" from RECOVERABLE, and adding

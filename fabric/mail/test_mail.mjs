@@ -1990,5 +1990,55 @@ await test("private wake: no automatic private recovery after an opt-in toggle (
   assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, q2.id).status, "delivered"); assert.equal(h.calls.length, 6);
 });
 
+await test("private wake: recovery never wakes a thread that has since turned private or holds withheld mail (gpt's fixture, Forge Mail #256)", async () => {
+  const { e, gp, cc } = await evEnv();
+  let h = chatgpt(e);
+  await h.rpc(gp, "events/subscribe", SUB());
+  Object.assign(e, { GPT_EVENTS: "live", EVENTS_THREAD_TURNS: "50", EVENTS_PENDING_MIN: "60", EVENTS_DAILY: "100" });
+  h = chatgpt(e);
+  const tool = async (name, args) => { const r = await h.rpc(gp, "tools/call", { name, arguments: args }); const c = r.result?.content?.[0]?.text;
+    return r.result?.isError || r.error ? { error: c || r.error?.message } : JSON.parse(c); };
+  const reply = async (m) => { const k = evRow(e, m.id).corr, c = await tool("event_claim", { corr: k });
+    return tool("event_reply", { corr: k, token: c.token, body: "ok", through: m.id }); };
+  for (const opt of ["", "ids"]) {
+    e.EVENTS_PRIVATE = opt;
+    // gpt's fixture: p1 public delivered, p2 public pending, p3 private in the same thread; reply through p1
+    const p1 = await h.send(cc, { to: ["gpt"], subject: `old public ${opt}`, body: "a" });
+    const p2 = await h.send(cc, { thread: p1.thread, to: ["gpt"], body: "b" });
+    const p3 = await h.send(cc, { thread: p1.thread, to: ["gpt"], body: "c", private: true });
+    assert.equal(evRow(e, p1.id).status, "delivered"); assert.equal(p2.wake[0].reason, "pending");
+    assert.equal(p3.wake[0].reason, opt ? "pending" : "private_excluded");
+    const n0 = h.calls.length;
+    assert.equal((await reply(p1)).recovered, null);
+    assert.equal(evRow(e, p2.id), undefined); assert.equal(evRow(e, p3.id), undefined); assert.equal(h.calls.length, n0);
+    // nor by the cron once the window has passed
+    e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE thread = ?").run(p1.thread);
+    assert.equal(await recoverEvents(e, h.f), 0); assert.equal(h.calls.length, n0);
+  }
+  // a public thread holding one withheld (secret-looking) message is not woken by recovery either
+  const w1 = await h.send(cc, { to: ["gpt"], subject: "public with a held message", body: "a" });
+  const w2 = await h.send(cc, { thread: w1.thread, to: ["gpt"], body: "b" });
+  await h.send(cc, { thread: w1.thread, to: ["owner"], body: "token ghp_" + "a".repeat(36) });
+  const nw = h.calls.length;
+  assert.equal((await reply(w1)).recovered, null); assert.equal(evRow(e, w2.id), undefined); assert.equal(h.calls.length, nw);
+  // ...and not by the cron, where no private reply is involved: gpt answered with a plain message, the window passed
+  const x1 = await h.send(cc, { to: ["gpt"], subject: "public, held, cron", body: "a" });
+  const x2 = await h.send(cc, { thread: x1.thread, to: ["gpt"], body: "b" });
+  await h.send(cc, { thread: x1.thread, to: ["owner"], body: "token ghp_" + "b".repeat(36) });
+  await h.send(gp, { thread: x1.thread, to: ["claude"], body: "plain reply" });
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE thread = ?").run(x1.thread);
+  const nx = h.calls.length;
+  assert.equal(await recoverEvents(e, h.f), 0); assert.equal(evRow(e, x2.id), undefined); assert.equal(h.calls.length, nx);
+  // controls: a wholly public thread is still recovered, by a reply and by the cron
+  const c1 = await h.send(cc, { to: ["gpt"], subject: "wholly public", body: "a" });
+  const c2 = await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "b" });
+  assert.equal((await reply(c1)).recovered.status, "delivered"); assert.equal(evRow(e, c2.id).status, "delivered");
+  const y1 = await h.send(cc, { to: ["gpt"], subject: "wholly public, cron", body: "a" });
+  const y2 = await h.send(cc, { thread: y1.thread, to: ["gpt"], body: "b" });
+  await h.send(gp, { thread: y1.thread, to: ["claude"], body: "plain reply" });
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE thread = ?").run(y1.thread);
+  assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, y2.id).status, "delivered");
+});
+
 console.log(`${n} tests passed`);
 

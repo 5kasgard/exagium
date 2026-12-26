@@ -165,7 +165,7 @@ be woken. Before this change private mail was dropped ahead of every guard and l
 (to claude) let a private message through to the same guards (turns, pending, daily cap, one claim, one reply, no retry).
 What goes out does not change: ids only (thread, message id, corr), never a subject or body. The recipient reads the
 mail with its own token, and its one reply is private because the thread is. Nothing new goes to GitHub or Discord.
-Private mail gets one admission attempt, when it is sent: neither the cron nor a reply's recovery ever resends private or withheld mail, so turning an opt-in on (or off and on) replays nothing (gpt's review of #799, Forge Mail #247). A private message skipped as `pending` stays unsent; its sender sees that in the send result.
+Private mail gets one admission attempt, when it is sent: neither the cron nor a reply's recovery ever resends private or withheld mail, so turning an opt-in on (or off and on) replays nothing (gpt's review of #799, Forge Mail #247). Recovery also leaves alone a public message in a thread that now holds any private or withheld message, since waking it would have the recipient read that later mail without its own admission (Forge Mail #256). A private message skipped as `pending` stays unsent; its sender sees that in the send result.
 Any other value (`yes`, `true`, `IDS`) counts as off.
 
 **The send result says what happened to the wake.** `send` now returns `wake: [{to, status, reason?}]` for each
