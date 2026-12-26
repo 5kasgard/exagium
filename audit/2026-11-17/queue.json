@@ -85600,6 +85600,70 @@
    },
    "work_types_key": "6f1f538012b89261",
    "work_types_at": "2026-12-26T05:09:00Z"
+  },
+  {
+   "id": "R213",
+   "title": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K518",
+   "generated_at": "2026-12-26T06:26:42Z",
+   "research": {
+    "question": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
+    "queries": [
+     "GitHub Actions workflow filename reference TOML",
+     "JavaScript dispatch GitHub Actions workflow file string",
+     "fabric act workflow file reference pattern",
+     "static analysis CI workflow references non-YAML config"
+    ]
+   },
+   "touches": [
+    "research/cards/R213.md"
+   ],
+   "refs": [
+    "queue K518",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K518. Why: Published patterns for workflow references in TOML and JavaScript files determine which extensions and filename formats the scanner must capture.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R214",
+   "title": "What published evidence supports deriving operational event counts, such as moves and lease expiries, from structured run records instead of parsing version-con",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K510",
+   "generated_at": "2026-12-26T06:26:42Z",
+   "research": {
+    "question": "What published evidence supports deriving operational event counts, such as moves and lease expiries, from structured run records instead of parsing version-control commit subjects?",
+    "queries": [
+     "run records versus commit subjects for software metrics",
+     "derive metrics from execution logs not git commit messages",
+     "counting lease expiries from run records",
+     "refactoring metrics to remove git log subject parsing"
+    ]
+   },
+   "touches": [
+    "research/cards/R214.md"
+   ],
+   "refs": [
+    "queue K510",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K510. Why: It justifies replacing commit-subject parsing with run-record-derived counts in metrics() and facts() before implementing the change.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
