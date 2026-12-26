@@ -84653,7 +84653,7 @@
    "id": "K509",
    "title": "Digest: add a helper that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-25T19:54:14Z",
@@ -84815,6 +84815,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T07:03:06Z",
+     "worker": "drain-script-run51912362094",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #825 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff adds a second `class Digest` directly after an existing test method that is probably already inside a `Digest` class, which would shadow that class and silently drop its ",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -85873,7 +85881,7 @@
    "id": "R214",
    "title": "What published evidence supports deriving operational event counts, such as moves and lease expiries, from structured run records instead of parsing version-con",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K510",
    "generated_at": "2026-12-26T06:26:42Z",
@@ -85908,6 +85916,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T07:03:06Z",
+     "worker": "drain-script-run51912362094",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.477; controls 0.989/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
