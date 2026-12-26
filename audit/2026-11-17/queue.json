@@ -86671,6 +86671,72 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R216",
+   "title": "How can a Python program using only the standard library start a child in its own process group, measure wall time plus wait4 user/sys CPU and max RSS, kill the",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K520",
+   "generated_at": "2026-12-26T08:56:27Z",
+   "research": {
+    "question": "How can a Python program using only the standard library start a child in its own process group, measure wall time plus wait4 user/sys CPU and max RSS, kill the group on timeout, and report unmeasured values as null with reasons instead of zero?",
+    "queries": [
+     "Python subprocess os.wait4 rusage maxrss example",
+     "Python kill process group on timeout subprocess Popen",
+     "resource.getrusage ru_maxrss units Linux macOS",
+     "Python measure child wall time CPU time standard library only",
+     "Stack Overflow os.wait4 process group rusage timeout"
+    ]
+   },
+   "touches": [
+    "research/cards/R216.md"
+   ],
+   "refs": [
+    "queue K520",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K520. Why: It establishes the stdlib APIs, timeout-kill behavior, rusage fields, and null-with-reason reporting needed to implement run_outside.py within the 80-line stdlib-only contract.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R217",
+   "title": "What wall-clock overhead and measurement spread does a minimal local process-spawning wrapper add to no-op and short CPU-bound child executions, and what tolera",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K521",
+   "generated_at": "2026-12-26T08:56:27Z",
+   "research": {
+    "question": "What wall-clock overhead and measurement spread does a minimal local process-spawning wrapper add to no-op and short CPU-bound child executions, and what tolerance bounds are used for calibration pass/fail criteria?",
+    "queries": [
+     "subprocess wrapper overhead no-op child process wall clock",
+     "Python subprocess run overhead standard deviation calibration",
+     "short CPU burn child process wall time variability",
+     "process spawning wrapper benchmark local machine overhead",
+     "calibration tolerance overhead threshold repeated process measurements"
+    ]
+   },
+   "touches": [
+    "research/cards/R217.md"
+   ],
+   "refs": [
+    "queue K521",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K521. Why: Published measurements of wrapper overhead and spread justify the 0.05 s overhead cap and SD-based spread summary in the PLAN and rule.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
