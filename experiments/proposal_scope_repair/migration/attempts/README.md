@@ -145,3 +145,13 @@ The full `attempt-audit.json` input here is the generated audit including
 the uncompressed row map (not the smaller checked-in aggregate; reconstruct
 it with audit_attempts.py). The challenger first reproduces the registered
 scenario exactly and then changes only its reference list.
+
+Independent mechanism-reference review: re-decoded the four dev vectors,
+recomputed means/SE and N/0 Ir deltas, reconstructed exact current scope,
+and reproduced all 50,000 draws using actual histories. Stronger result:
+all 395 also have a measured search reference with **mean >= proposal mean
+and Ir/item <= proposal Ir/item**, without the SE allowance. The local
+challenger was extended and rerun to record this direct weak Pareto
+coverage count (same 395/395). The existing cross-task trial rule remains
+unchanged and future allocation must account for task value, transfer and
+exploration rather than simply favouring the next arm.

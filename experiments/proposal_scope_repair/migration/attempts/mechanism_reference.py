@@ -42,6 +42,7 @@ try:challenged=arms.decide(data,0,"history-audit",a.repo)
 finally:arms.refs=baseline_refs
 scored=[dict(r,_c=r["ir_per_item"]) for r in data if r.get("task")=="anomaly" and r.get("valid") and r.get("mean") is not None and r.get("ir_per_item") and judge.record_scope(r)==want]
 covered=[r for r in scored if any(arms._covered(r,b) for b in extra)]
+strict_covered=[r for r in scored if any(b["mean"]>=r["mean"] and b["_c"]<=r["_c"] for b in extra)]
 uncovered=[dict(name=r["name"],mean=r["mean"],se=r["se"],ir_per_item=r["_c"]) for r in scored if not any(arms._covered(r,b) for b in extra)]
 def choices(d):
  w=d["window"]; candidates=[{"pool":"task","model":t} for t,s in d["arms"].items() if s["active"]]
@@ -49,9 +50,9 @@ def choices(d):
  rng=random.Random("exagium-scope-sensitivity-20261227")
  c=C.Counter(arms.selector.order("propose",candidates,outcomes,rng,window=w)[0]["model"] for _ in range(50000)) if candidates else C.Counter()
  return dict(c)
-out={"source_artifact":str(f.relative_to(a.repo)),"source_sha256":R.sha(raw),"references":extra,"current_valid_anomaly_measured":len(scored),"covered_by_search_under_existing_rule":len(covered),"uncovered":uncovered,"registered_reference_scenario":base,"hypothetical_cross_mechanism_reference_scenario":challenged,"registered_draws":choices(base),"hypothetical_draws":choices(challenged),"note":"Read-only hindsight reference sensitivity. Four same-cohort measured search programs are not admitted by the existing registered cross-task rule. No claim of cross-task generalization or causal comparison."}
+out={"source_artifact":str(f.relative_to(a.repo)),"source_sha256":R.sha(raw),"references":extra,"current_valid_anomaly_measured":len(scored),"covered_by_search_under_existing_rule":len(covered),"covered_by_search_without_se_allowance":len(strict_covered),"uncovered":uncovered,"registered_reference_scenario":base,"hypothetical_cross_mechanism_reference_scenario":challenged,"registered_draws":choices(base),"hypothetical_draws":choices(challenged),"note":"Read-only hindsight reference sensitivity. Four same-cohort measured search programs are not admitted by the existing registered cross-task rule. No claim of cross-task generalization or causal comparison."}
 a.out.write_text(json.dumps(out,indent=2,sort_keys=True)+"\n")
-print("current valid anomaly scored",len(scored),"covered",len(covered),"uncovered",len(uncovered))
+print("current valid anomaly scored",len(scored),"covered",len(covered),"strict covered",len(strict_covered),"uncovered",len(uncovered))
 print("uncovered",uncovered[:12])
 print("base",base["window"],base["arms"]["anomaly"],out["registered_draws"])
 print("challenged",challenged["window"],challenged["arms"]["anomaly"],out["hypothetical_draws"])
