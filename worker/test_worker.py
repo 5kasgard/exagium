@@ -4111,6 +4111,19 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class MovesFromRuns(unittest.TestCase):
+    """K534: count moves and lease expiries from run records, only at or after `since`."""
+
+    def test_one_move_one_expiry_before_window_ignored(self):
+        since = "2026-12-24T10:00:00Z"
+        runs = [
+            ("K1", {"at": "2026-12-24T11:00:00Z", "result": "pr"}),
+            ("K2", {"at": "2026-12-24T12:00:00Z", "lost_lease": True}),
+            ("K3", {"at": "2026-12-24T09:00:00Z", "result": "pr"}),
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, since), (1, 1))
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)

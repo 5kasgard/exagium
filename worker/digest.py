@@ -190,6 +190,18 @@ def metrics(queue_wt, since, q):
             "- spot-check acceptance (Claude or the owner): recorded per item when checked; not measured by script"]
 
 
+def moves_from_runs(runs, since):
+    """(moves, lease expiries) counted from run records in the window: the same shape facts() uses, (id, run) pairs.
+    A move is a record with a result; a lease expiry is a record with lost_lease (the '(lease lost)' marker)."""
+    moves = expiry = 0
+    for _, r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        moves += bool(r.get("result"))
+        expiry += bool(r.get("lost_lease"))
+    return moves, expiry
+
+
 LANDED = {"merged", "confirm", "solved", "decide_done"}
 PAID_POOLS = ("openrouter_paid", "anthropic")
 
