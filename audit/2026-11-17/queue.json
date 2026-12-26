@@ -87479,7 +87479,7 @@
    "id": "K528",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py as literal call-site entries",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87581,16 +87581,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51940470067",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51940470067",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51940470067",
+     "at": "2026-12-26T11:33:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "78ba59bc555999bb",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51940470067",
-   "claimed_at": "2026-12-26T11:22:27Z",
-   "lease_until": "2026-12-26T13:22:27Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "K529",
