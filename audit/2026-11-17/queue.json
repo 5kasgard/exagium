@@ -84837,7 +84837,7 @@
    "id": "R212",
    "title": "How much wall-clock overhead and timing variance does a thin process-execution wrapper introduce when measuring sub-second CPU burns in Python child processes, ",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K513",
    "generated_at": "2026-12-26T01:48:53Z",
@@ -84864,7 +84864,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T01:48:55Z",
+     "worker": "generator-run51879244374",
+     "result": "decision model p=0.389; controls 0.971/0.004",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
