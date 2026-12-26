@@ -2447,15 +2447,15 @@ class ProposerHistorySize(unittest.TestCase):
             with open(os.path.join(d, "proposals", "lost.jsonl"), "w") as f:
                 f.write(json.dumps({"run": "1", "n": 3, "policy": P.POLICY}) + "\n" + json.dumps({"run": "2", "n": 3, "policy": "old"}) + "\n")
             git("add", "-A"); git("commit", "-qm", "x")
-            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []), \
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []), \
                     unittest.mock.patch.object(P, "reservations", lambda ref: {}):
                 self.assertEqual(P.run(ref="proposals")["lost_batches"], [3, 1])
-            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []):
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []):
                 self.assertIn("ledger not readable", P.rule(P.run(ref="proposals", ledger="no-such-branch"))["why"])   # no denominator: invalid
             with open(os.path.join(d, "proposals", "lost.jsonl"), "a") as f:
                 f.write("{not json\n")
             git("add", "-A"); git("commit", "-qm", "y")
-            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref: []), \
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []), \
                     unittest.mock.patch.object(P, "reservations", lambda ref: {}):
                 self.assertIn("lost.jsonl unreadable", P.rule(P.run(ref="proposals"))["why"])   # unreadable is not zero
         self.assertIn("3200 slots recorded, 6 unknown",
@@ -2495,7 +2495,7 @@ class ProposerHistorySize(unittest.TestCase):
             for i in range(3200):
                 a = ("history", "control")[i % 2]
                 ok = (i // 2) % 100 < (hist_hits if a == "history" else 50)
-                out.append(dict(A, name=f"prop-{1000 + 2 * (i // 3)}-{i % 3}", arm=a, task="adult", extracted=True, extract="extracted", valid=ok,
+                out.append(dict(assignment={"policy": P.POLICY, "arm": a}, name=f"prop-{1000 + 2 * (i // 3)}-{i % 3}", arm=a, task="adult", extracted=True, extract="extracted", valid=ok,
                                 **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})))
             return out
         full = {str(1000 + 2 * b): 3 for b in range(1066)}; full["3132"] = 2   # what the ledger reserved (the last batch holds 2)
@@ -2515,10 +2515,11 @@ class ProposerHistorySize(unittest.TestCase):
         # a batch is set aside as another rule's only with a folder for every reserved slot and no assignment in any of them
         between = {str(1001 + 2 * b): 3 for b in range(40)}
         self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}))["why"])   # no folders: unknown
-        self.assertEqual(P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: 3 for k in between}))["verdict"], "holds")
-        self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: 2 for k in between}))["why"])   # a folder short: not set aside
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: {0, 1, 2} for k in between}))["verdict"], "holds")
+        self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: {0, 1} for k in between}))["why"])   # a result short: not set aside
+        self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: {0, 1, 5} for k in between}))["why"])   # slot 2 not among them
         mine = [dict(name=f"prop-{k}-0", assignment={"policy": None, "unreadable": True}) for k in between]   # this trial's code wrote them
-        self.assertIn("120 unknown", P.rule(P.run(rs(90) + mine, reserved_in={**full, **between}, other_in={k: 3 for k in between}))["why"])
+        self.assertIn("120 unknown", P.rule(P.run(rs(90) + mine, reserved_in={**full, **between}, other_in={k: {0, 1, 2} for k in between}))["why"])
 
     def test_gpts_counterexamples_of_2026_12_25(self):
         """GPT review #255, both exactly as given: an unknown slot is not bounded by assumption, and a batch is not set aside
@@ -2526,15 +2527,43 @@ class ProposerHistorySize(unittest.TestCase):
         import proposer_history as P
         def one(a, ok, k):
             return {"name": f"prop-{k}-0", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
-                    "assignment": {"policy": P.POLICY}, **({"mean": P.BEST["adult"], "over_floor": P.BEST["adult"] - 0.5} if ok else {})}
+                    "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": P.BEST["adult"] - 0.5} if ok else {})}
         rs = [one("history", k < 64, k) for k in range(1600)] + [one("control", k < 1, 10000 + k) for k in range(1600)]
         v = P.rule(P.run(rs, lost_in=(64, 22)))   # it said holds +0.039 with a "worst case" of +0.019; all 64 in control gives +0.001
         self.assertEqual(v["verdict"], "invalid", v["why"])
         self.assertEqual(P.rule(P.run(rs))["verdict"], "holds")
-        recs = [{"name": "prop-20-0", "assignment": {"policy": P.POLICY}}, {"name": "prop-22-0", "assignment": {"policy": P.POLICY}}]
+        recs = [{"name": "prop-20-0", "arm": "history", "assignment": {"policy": P.POLICY, "arm": "history"}},
+                {"name": "prop-22-0", "arm": "control", "assignment": {"policy": P.POLICY, "arm": "control"}}]
         out = {"adult": {"history": {"gains": [0.0], "runs": ["20"]}, "control": {"gains": [0.0], "runs": ["22"]}}}
-        cv = P.coverage(recs, out, {"20": 1, "21": 99, "22": 1}, [0, 0], {"20": 1, "21": 1, "22": 1})
+        cv = P.coverage(recs, out, {"20": 1, "21": 99, "22": 1}, [0, 0], {"20": {0}, "21": {0}, "22": {0}})
         self.assertEqual((cv["recorded"], cv["unknown"], cv["reserved"]), (2, 99, 101))   # it said 2, 0, 2: 21 was set aside unseen
+
+    def test_gpts_counterexamples_of_2026_12_26(self):
+        """GPT review #268: folders are no proof of a batch outside the trial, and a record that does not agree with its own
+        assignment, or with the manifest kept for its batch, proves nothing."""
+        import unittest.mock
+        import proposer_history as P
+        def one(a, k, run, **kw):
+            ok = a == "history"
+            return dict({"name": f"prop-{run}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                         "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}, **kw)
+        rs = [one("history", k, 20) for k in range(30)] + [one("control", k, 22) for k in range(30)]
+        res = {"20": 30, "21": 3, "22": 30}
+        with unittest.mock.patch.object(P, "NEED", 30), unittest.mock.patch.object(P, "SCORED", 30), unittest.mock.patch.object(P, "PER_TASK", 1):
+            v = P.rule(P.run(rs, reserved_in=res, other_in={}))   # run 21: folders, no readable result (it said holds, 60/0/60)
+            self.assertIn("60 slots recorded, 3 unknown of 63 reserved", v["why"])
+            self.assertEqual(P.rule(P.run(rs, reserved_in=res, other_in={"21": {0, 1, 2}}))["verdict"], "holds")   # results of no trial
+            odd = {"name": "prop-21-0", "task": "adult", "assignment": {"policy": P.POLICY, "arm": "history"}}   # no arm of its own
+            self.assertIn("60 slots recorded, 3 unknown", P.rule(P.run(rs + [odd], reserved_in=res, other_in={}))["why"])   # it said 61/0
+            # the manifest kept for a batch decides its slots: a record for another task, arm or slot than it fixed is unknown
+            man = {"20": {k: ("adult", "history") for k in range(30)}, "22": {k: ("adult", "control") for k in range(30)}}
+            self.assertEqual(P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["verdict"], "holds")
+            man["20"][7] = ("text", "history")
+            self.assertIn("59 slots recorded, 1 unknown", P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["why"])
+            man["20"][7] = ("adult", "control")
+            self.assertIn("59 slots recorded, 1 unknown", P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["why"])
+            # a slot the ledger never reserved
+            self.assertIn("disagree", P.rule(P.run(rs + [one("history", 30, 20)], reserved_in={"20": 30, "22": 30}))["why"])
 
     def test_what_each_arm_spent_is_said(self):
         import proposer_history as P
@@ -2737,8 +2766,19 @@ class ProposerHistory(unittest.TestCase):
                 with open(os.path.join(d, "proposals", f"prop-1-{k}", "result.json"), "w") as f:
                     json.dump(dict({"name": f"prop-1-{k}", "task": "adult"}, **({"arm": arm} if arm else {})), f, indent=1)
             git("add", "-A"); git("commit", "-qm", "x")
+            os.makedirs(os.path.join(d, "proposals", "prop-2-0"))
+            open(os.path.join(d, "proposals", "prop-2-0", "result.json"), "w").write("{cut")   # not readable: no proof of anything
+            os.makedirs(os.path.join(d, "proposals", "manifests"))
+            open(os.path.join(d, "proposals", "manifests", "1.jsonl"), "w").write(json.dumps({"k": 0, "task": "adult", "arm": "history"}) + "\n")
+            git("add", "-A"); git("commit", "-qm", "y")
             with unittest.mock.patch.object(P, "ROOT", d):
-                self.assertEqual([r["arm"] for r in P.records("proposals")], ["history", "control"])
+                plain = {}
+                self.assertEqual([r["arm"] for r in P.records("proposals", plain)], ["history", "control"])
+                self.assertEqual(plain, {"1": {2, 3}})   # results with no assignment, read as first committed
+                self.assertEqual(P.manifests("proposals"), {"1": {0: ("adult", "history")}})
+                open(os.path.join(d, "proposals", "manifests", "2.jsonl"), "w").write("{cut\n")
+                git("add", "-A"); git("commit", "-qm", "z")
+                self.assertRaises(RuntimeError, P.manifests, "proposals")   # unreadable is not absent
                 self.assertIn("not readable", P.rule(P.run())["why"])   # no such ref: said, not a crash
 
 

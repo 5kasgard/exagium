@@ -41,11 +41,13 @@ def git(*a, data=None):
     return subprocess.run(["git", "-C", ROOT, *a], input=data, capture_output=True, check=True).stdout
 
 
-def records(ref="origin/proposals"):
+def records(ref="origin/proposals", plain=None):
     """Every result.json on the branch that names an arm of this test, as it was first committed: the record job adds it
     once, and a rescore that rewrites it later cannot change a cohort already counted (GPT review of #699, 2026-12-23).
     Fails closed (RuntimeError) where "first committed" cannot be known: a shallow clone, whose oldest commit seems to add
-    every file, or a result.json whose adding commit the log does not show (a merge) or whose content is missing."""
+    every file, or a result.json whose adding commit the log does not show (a merge) or whose content is missing.
+    plain, if given, collects run -> slots whose first result reads as a result with no assignment: written by code without
+    this trial, the only proof that a reserved batch was not the trial's (GPT review #268)."""
     if git("rev-parse", "--is-shallow-repository").decode().strip() == "true":
         raise RuntimeError("shallow clone: the first version of each result is not known (fetch the full proposals history)")
     log, first, commit, order, seq = git("log", "--reverse", "--no-renames", "--diff-filter=A", "--format=@%H", "--name-only", ref, "--", "proposals/").decode(), {}, None, {}, -1
@@ -59,7 +61,7 @@ def records(ref="origin/proposals"):
     if lost:
         raise RuntimeError(f"{len(lost)} results with no commit that adds them, e.g. {lost[0]}")
     names = sorted(first)
-    at = iter(order[n] for n in names)
+    at = iter((n, order[n]) for n in names)
     raw, out, i = git("cat-file", "--batch", data="".join(f"{first[n]}:{n}\n" for n in names).encode()), [], 0
     while i < len(raw):
         nl = raw.index(b"\n", i)
@@ -67,9 +69,17 @@ def records(ref="origin/proposals"):
         if head[-1] == b"missing":
             raise RuntimeError(f"missing object: {head[0].decode(errors='replace')}")
         size = int(head[2])
-        body, i, k = raw[nl + 1:nl + 1 + size], nl + 2 + size, next(at)
+        body, i, (name, k) = raw[nl + 1:nl + 1 + size], nl + 2 + size, next(at)
         if re.search(rb'"arm":\s*"(history|control)"', body) or b'"assignment"' in body:   # a baseline slot of a trial batch counts as recorded
             out.append(dict(json.loads(body), _recorded=k))   # the order it reached the branch: a late result joins at the end
+        elif plain is not None:
+            m = re.match(r"proposals/prop-(\d+)-(\d+)/result\.json$", name)
+            try:
+                ok = m and isinstance(json.loads(body), dict)
+            except ValueError:
+                ok = False
+            if ok:
+                plain.setdefault(m.group(1), set()).add(int(m.group(2)))
     return out
 
 
@@ -79,13 +89,14 @@ def gain(r):
     return r["over_floor"] / (BEST[r["task"]] - (r["mean"] - r["over_floor"]))
 
 
-def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None, other_in=None):
-    read = rs is None   # from the branch: its lost.jsonl and the ledger's reservations too
+def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None, other_in=None, manifests_in=None):
+    read = rs is None   # from the branch: its lost.jsonl, manifests and the ledger's reservations too
     try:
-        rs = records(ref) if read else rs
+        other = {} if read else {str(k): set(v) for k, v in (other_in or {}).items()}   # run -> slots with a result of no trial
+        rs = records(ref, other) if read else rs
         res = reservations(ledger) if read else reserved_in
         lb = lost(ref) if read else list(lost_in)
-        other = recorded_runs(ref) if read else dict(other_in or {})   # every batch on the branch, with its folders
+        man = manifests(ref) if read else (manifests_in or {})
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch or ledger not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
@@ -118,46 +129,83 @@ def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-r
         a["crashed"] += bool(r.get("extracted")) and not r.get("valid") and r.get("mean") is None
         a["new_best"] += bool(r.get("valid")) and r.get("task") in BEST and r["mean"] > BEST[r["task"]]
         a["repaired"] += bool(r.get("fixes"))
-    return {"tasks": out, "cost": cost, "lost_batches": lb, "coverage": coverage(rs, out, res, lb, other)}
+    return {"tasks": out, "cost": cost, "lost_batches": lb, "coverage": coverage(rs, out, res, lb, other, man)}
 
 
-def recorded_runs(ref="origin/proposals"):
-    """run id -> folders on the branch (prop-<run>-<k>), for every batch."""
+def manifests(ref="origin/proposals"):
+    """run -> {slot: (task, arm)} from the manifests the record job keeps (proposals/manifests/<run>.jsonl, written once from
+    what propose.py --assign-only fixed before the first call). A line that cannot be read raises: an unreadable manifest is
+    not an absent one."""
     out = {}
-    for n in git("ls-tree", "--name-only", ref, "proposals/").decode().split():
-        m = re.match(r"proposals/prop-(\d+)-\d+$", n)
-        if m:
-            out[m.group(1)] = out.get(m.group(1), 0) + 1
+    for n in git("ls-tree", "--name-only", ref, "proposals/manifests/").decode().split():
+        m = re.match(r"proposals/manifests/(\d+)\.jsonl$", n)
+        if not m:
+            continue
+        try:
+            rows = [json.loads(x) for x in git("show", f"{ref}:{n}").decode().splitlines() if x.strip()]
+            out[m.group(1)] = {int(r["k"]): (r["task"], r["arm"]) for r in rows}
+        except (ValueError, KeyError, TypeError) as e:
+            raise RuntimeError(f"{n} unreadable ({e}): the slots it assigned are not known")
     return out
 
 
-def coverage(rs, out, res, lb, other=None):
+def slot(r):
+    """The proposal's place in its batch (prop-<run>-<k>), or None."""
+    m = re.match(r"prop-(.+)-(\d+)$", r.get("name") or "")
+    return int(m.group(2)) if m else None
+
+
+def counts(r, man):
+    """Whether a record of this policy proves its slot: its own arm agrees with the arm it was assigned (a baseline slot has
+    none of its own), and, where the batch's manifest was kept, slot, task and arm are the ones the manifest fixed. A record
+    that does not is unknown, not counted (GPT review #268)."""
+    a, top = r.get("assignment") or {}, r.get("arm")
+    if a.get("arm") in ("history", "control", "packet"):
+        ok = top == a["arm"]
+    else:
+        ok = a.get("arm") == "baseline" and top is None
+    m = man.get(str(batch(r)))
+    if ok and m is not None:
+        ok = m.get(slot(r)) == (r.get("task"), a.get("arm"))
+    return ok
+
+
+def coverage(rs, out, res, lb, other=None, man=None):
     """{recorded, unknown, reserved, disagree} slots over the batches from the cohort's first to its last. With the ledger
-    (res: run -> slots reserved), a reserved slot with no record of this policy is unknown, whatever the proposals branch says
-    about it. A batch is set aside as another rule's (a dispatch from another branch) only with proof for every reserved slot:
-    as many folders on the branch (other: run -> folders) as slots reserved, and none of them carrying an assignment, which
-    this trial's code writes for every slot; anything less leaves its slots unknown (GPT review #255). A batch of this policy
-    the ledger has no reservation for, or more recorded slots than reserved, is a disagreement: the denominator is then not
-    known (a ledger rebuilt, compacted or reworded). Without the ledger (a synthetic test), lost.jsonl's slots are unknown."""
+    (res: run -> slots reserved), a reserved slot is recorded only by a first-committed result of this policy for that very
+    slot (0..n-1) that agrees with its assignment and the batch's manifest (counts()); every other reserved slot is unknown.
+    A batch is set aside as another rule's (a dispatch from another branch) only if every slot it reserved has a readable
+    first result with no assignment (other: run -> slots; this trial's code writes one for every slot), and none of its
+    results carries one (GPT reviews #255, #268). A batch of this policy the ledger reserved no or fewer slots for is a
+    disagreement: the denominator is then not known (a ledger rebuilt, compacted or reworded). Without the ledger (a
+    synthetic test), lost.jsonl's slots are unknown."""
+    man = man or {}
     runs = [int(b) for x in out.values() for a in x.values() for b in a["runs"] if str(b).isdigit()]
     if res is None or not runs:
         n = sum(len(a["gains"]) for x in out.values() for a in x.values())
         return {"recorded": n, "unknown": int(lb[0]), "reserved": None}
     lo, hi = min(runs), max(runs)
-    got, assigned = {}, set()
+    res = {int(k): v for k, v in res.items() if str(k).isdigit()}
+    good, assigned, disagree = {}, set(), set()
     for r in rs:
-        b = batch(r)
-        if str(b).isdigit() and "assignment" in r:
-            assigned.add(int(b))   # an assignment of any rule, or one that could not be read: not provably another trial's
-        if (r.get("assignment") or {}).get("policy") == POLICY and str(b).isdigit() and lo <= int(b) <= hi:
-            got[int(b)] = got.get(int(b), 0) + 1
-    folders = {int(k): v for k, v in (other or {}).items() if str(k).isdigit()}
-    skip = {k for k, v in res.items() if str(k).isdigit() and int(k) not in got and int(k) not in assigned and folders.get(int(k), 0) >= v}
-    skip = {int(k) for k in skip}
-    want = {int(k): v for k, v in res.items() if lo <= int(k) <= hi and int(k) not in skip}
-    unknown = sum(max(0, v - got.get(k, 0)) for k, v in want.items())
-    disagree = sorted(k for k, v in got.items() if v > want.get(k, 0))
-    return {"recorded": sum(got.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values()), "disagree": disagree}
+        b, k = batch(r), slot(r)
+        if not str(b).isdigit():
+            continue
+        b = int(b)
+        if "assignment" in r:
+            assigned.add(b)   # an assignment of any rule, or one that could not be read: not provably another trial's
+        if (r.get("assignment") or {}).get("policy") != POLICY or not lo <= b <= hi:
+            continue
+        if k is None or k >= res.get(b, 0):
+            disagree.add(b)   # a slot the ledger never reserved
+        elif counts(r, man):
+            good.setdefault(b, set()).add(k)
+    plain = {int(k): set(v) for k, v in (other or {}).items() if str(k).isdigit()}
+    skip = {b for b, n in res.items() if b not in good and b not in assigned and set(range(n)) <= plain.get(b, set())}
+    want = {b: n for b, n in res.items() if lo <= b <= hi and b not in skip}
+    unknown = sum(n - len(good.get(b, ())) for b, n in want.items())
+    return {"recorded": sum(len(v) for v in good.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values()),
+            "disagree": sorted(disagree)}
 
 
 def reservations(ref="origin/worker-runs"):
