@@ -269,6 +269,9 @@ class Outage(unittest.TestCase):
             item = {"id": "K1", "runs": []}
             got = [self.release(item, "outage", others(*around))[1] for _ in range(Q.MAX_OUTAGES)]
             self.assertEqual(got, ["outage"] * (Q.MAX_OUTAGES - 1) + [want], around)
+        item, answered = {"id": "K1", "runs": []}, others(*["pr"] * 9)
+        with mock.patch.object(Q, "job_type", lambda x: "code" if x["id"] == "K1" else "research"):   # the readers answer, the coders are away
+            self.assertEqual({self.release(item, "outage", answered)[1] for _ in range(2 * Q.MAX_OUTAGES)}, {"outage"})
 
     def test_items_take_turns_in_an_outage(self):
         import queue_ops as Q

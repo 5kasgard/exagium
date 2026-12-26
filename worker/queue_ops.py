@@ -207,7 +207,7 @@ def own_fault(q, i):
             break
     away = answered = 0
     for x in q["items"]:
-        for r in x.get("runs", []) if x is not i else []:
+        for r in x.get("runs", []) if x is not i and job_type(x) == job_type(i) else []:   # code, doc and research ask different providers
             if str(r.get("worker") or "").startswith("worker-") and str(r.get("at") or "") >= since:
                 away += r.get("outcome") == "outage"
                 answered += r.get("outcome") in ("merged", "unchanged", "pr", "pr_not_created", "guard_blocked", "no_claims", "failed")
