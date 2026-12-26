@@ -1333,8 +1333,11 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   const ns = await h.send(cc, { to: ["gpt"], subject: "ns", body: "x" });
   e.DB.raw.prepare("UPDATE event_deliveries SET status = 'not_sent' WHERE message_id = ?").run(ns.id);
   assert.match((await answer({ corr: corrOf(ns), body: "x" })).error, /no delivered event/);
-  // turn guard: only the owner restarts a thread
+  // turn guard: the run since the round's start (owner message or terminal reply, ROUND_START) is capped; the owner restarts it
   e.EVENTS_THREAD_TURNS = "4";
+  const sinceRound = () => { const rows = thread(c1.thread).reverse(); let k = 0;
+    for (const m of rows) { const r = e.DB.raw.prepare("SELECT sender, reply_to_corr FROM messages WHERE id = ?").get(m.id); if (r.sender === "owner" || r.reply_to_corr) break; k++; } return k; };
+  while (sinceRound() < 3) await h.send(cc, { thread: c1.thread, to: ["owner"], body: "aside" });
   const n0 = h.calls.length;
   await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "more" });
   assert.equal(h.calls.length, n0); assert.equal(skips().at(-1), "thread_turns");
@@ -2038,6 +2041,194 @@ await test("private wake: recovery never wakes a thread that has since turned pr
   await h.send(gp, { thread: y1.thread, to: ["claude"], body: "plain reply" });
   e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE thread = ?").run(y1.thread);
   assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, y2.id).status, "delivered");
+});
+
+// ---------- the thread-turn count restarts after each answered round (owner 2026-12-26: "Reset each round") ----------
+await test("turns: a terminal reply ends a round, so an answered review thread keeps waking; unanswered runs still stop", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100" });
+  // five answered rounds in one thread: 10 agent messages, far past 3, every one delivered
+  const first = await send(cc, "gpt"); let last = first;
+  for (let i = 0; i < 5; i++) {
+    if (i) last = await send(cc, "gpt", { thread: first.thread });
+    assert.equal(evRow(e, last.id)?.status, "delivered", `round ${i}`);
+    const k = evRow(e, last.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    assert.ok((await tool(gp, "event_reply", { corr: k, token: c.token, body: "done", through: last.id })).reply_id);
+  }
+  assert.equal(h.calls.length, 5);
+  // an unanswered run still stops at the limit: two asides plus the trigger reach 3
+  await send(cc, "owner", { thread: first.thread }); await send(cc, "owner", { thread: first.thread });
+  const stuck = await send(cc, "gpt", { thread: first.thread });
+  assert.deepEqual(stuck.wake, [{ to: "gpt", status: "not_admitted", reason: "thread_turns" }]); assert.equal(h.calls.length, 5);
+  // the same rule holds for the wake to claude: answered rounds reset it, an unanswered run does not
+  const g1 = await send(gp, "claude"); let gl = g1;
+  for (let i = 0; i < 4; i++) {
+    if (i) gl = await send(gp, "claude", { thread: g1.thread });
+    assert.equal(row(gl.id)?.status, "accepted", `reverse round ${i}`);
+    const k = row(gl.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+    assert.ok((await tool(cc, "wake_reply", { corr: k, token: c.token, body: "done", through: gl.id })).reply_id);
+  }
+  assert.equal(w.fires.length, 4);
+  await send(gp, "owner", { thread: g1.thread }); await send(gp, "owner", { thread: g1.thread });
+  assert.deepEqual((await send(gp, "claude", { thread: g1.thread })).wake, [{ to: "claude", status: "not_admitted", reason: "thread_turns" }]);
+  // a send cannot fake a terminal reply: reply_to_corr from the api is ignored, so it does not reset the count
+  const fake = await send(cc, "gpt", { thread: first.thread, reply_to_corr: "e1-000000000000" });
+  assert.equal(e.DB.raw.prepare("SELECT reply_to_corr FROM messages WHERE id = ?").get(fake.id).reply_to_corr, null);
+  assert.equal(fake.wake[0].reason, "thread_turns");
+});
+
+await test("turns: two agents ping-ponging (reply, then a new message each wake) halt at the daily caps", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "8", EVENTS_DAILY: "5", WAKE_DAILY: "6", EVENTS_PRIVATE: "ids", WAKE_PRIVATE: "ids" });
+  let m = await send(cc, "gpt", { private: true }), dir = "gpt", steps = 0, stop = null;
+  const thread = m.thread;
+  while (steps++ < 60) {
+    const wk = m.wake && m.wake[0];
+    if (!wk || !["delivered", "accepted"].includes(wk.status)) { stop = wk; break; }
+    if (dir === "gpt") {                                   // gpt woken: one terminal reply, then a new message to claude
+      const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+      await tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through: m.id });
+      m = await send(gp, "claude", { thread }); dir = "claude";
+    } else {                                               // claude woken: the same back
+      const k = row(m.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+      await tool(cc, "wake_reply", { corr: k, token: c.token, body: "ok", through: m.id });
+      m = await send(cc, "gpt", { thread }); dir = "gpt";
+    }
+  }
+  // the loop stops on a cap, not on the step guard: 5 events to gpt, 5 fires to claude, the 6th event refused
+  assert.ok(steps < 60, "loop did not halt");
+  assert.deepEqual(stop, { to: "gpt", status: "not_admitted", reason: "daily_cap" });
+  assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 5);
+  // and it stays stopped: nothing more is admitted in the window, from either side
+  const again = await send(gp, "claude", { thread });
+  assert.equal(w.fires.length, 6);                                        // claude's cap is 6, so one more fire...
+  const k = row(again.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+  await tool(cc, "wake_reply", { corr: k, token: c.token, body: "ok", through: again.id });
+  assert.equal((await send(gp, "claude", { thread })).wake[0].reason, "daily_cap");   // ...then none
+  assert.equal((await send(cc, "gpt", { thread })).wake[0].reason, "daily_cap");
+  assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 6);
+  // the caps are global: a fresh thread gets nothing either, in both directions, until the window frees a slot
+  assert.equal((await send(cc, "gpt", { private: true })).wake[0].reason, "daily_cap");
+  assert.equal((await send(gp, "claude", { private: true })).wake[0].reason, "daily_cap");
+  assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 6);
+});
+
+await test("turns: only a reply covering the latest peer message ends a round; partial, late and refused cases (gpt's review, Forge Mail #282)", async () => {
+  const { e, gp, cc, h, w, row, send, tool, owner } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100", EVENTS_PRIVATE: "ids", WAKE_PRIVATE: "ids" });
+  const reply = async (m, through) => { const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    return tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through }); };
+  // gpt's example: peer 1, 2, 3 (delivered, pending, turn-refused); reply through 1 only; a new send must not count 1
+  const p1 = await send(cc, "gpt", { private: true }), t = p1.thread;
+  const p2 = await send(cc, "gpt", { thread: t }), p3 = await send(cc, "gpt", { thread: t });
+  assert.equal(p2.wake[0].reason, "pending"); assert.equal(p3.wake[0].reason, "thread_turns");
+  assert.ok((await reply(p1, p1.id)).reply_id);                                   // an honest partial reply is accepted
+  const p5 = await send(cc, "gpt", { thread: t });
+  assert.deepEqual(p5.wake, [{ to: "gpt", status: "not_admitted", reason: "thread_turns" }]);   // 2 and 3 are still unanswered
+  assert.equal(evRow(e, p3.id), undefined); assert.equal(await recoverEvents(e, h.f), 0);       // a turn refusal is never retried
+  // the same thread with a reply covering the latest peer message does reset: next send counts 1
+  const q1 = await send(cc, "gpt", { private: true }), u = q1.thread;
+  await send(cc, "gpt", { thread: u }); const q3 = await send(cc, "gpt", { thread: u });
+  assert.ok((await reply(q1, q3.id)).reply_id);
+  const q5 = await send(cc, "gpt", { thread: u });
+  assert.equal(q5.wake[0].status, "delivered");
+  // a message that arrives after the reply belongs to the next round: a late peer message is counted, not covered
+  const v1 = await send(cc, "gpt", { private: true }), v = v1.thread;
+  const vr = await reply(v1, v1.id);
+  const v2 = await send(cc, "gpt", { thread: v }); const v3 = await send(cc, "gpt", { thread: v }); const v4 = await send(cc, "gpt", { thread: v });
+  assert.ok(v2.id > vr.reply_id); assert.equal(v2.wake[0].status, "delivered");
+  assert.equal(v3.wake[0].reason, "pending"); assert.equal(v4.wake[0].reason, "thread_turns");
+  // a reply from an older window that covers only its own trigger leaves the newer mail counted (stale reply)
+  const s1 = await send(cc, "gpt", { private: true }), st = s1.thread;
+  const s2 = await send(cc, "gpt", { thread: st });                                // pending behind s1
+  assert.ok((await reply(s1, s1.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: st })).wake[0].reason, "thread_turns");   // s1, s2, reply, this: s2 uncovered
+  // owner mail and the replier's own messages are not peer messages: they never block a reset, even when they are
+  // addressed to the replier and sit between the trigger and the reply (otherwise the round would start at the owner
+  // message, and the gpt note and the reply would count: 3 of 3)
+  const o1 = await send(cc, "gpt", { private: true }), ot = o1.thread;
+  owner(ot);
+  e.DB.raw.prepare("INSERT INTO messages (thread,sender,recipients,body,created,private) VALUES (?, 'gpt', '[\"gpt\",\"claude\"]', 'note to self', ?, 1)").run(ot, new Date().toISOString());
+  assert.ok((await reply(o1, o1.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: ot })).wake[0].status, "delivered");
+  // mail to 'all' is addressed to the replier too: a reply that stops short of it is partial; one through it resets
+  const a1 = await send(cc, "gpt", { private: true }), at = a1.thread;
+  await send(cc, "all", { thread: at });
+  assert.ok((await reply(a1, a1.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: at })).wake[0].reason, "thread_turns");      // a1, all, reply, this
+  const b1 = await send(cc, "gpt", { private: true }), bt = b1.thread, ball = await send(cc, "all", { thread: bt });
+  assert.ok((await reply(b1, ball.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: bt })).wake[0].status, "delivered");
+  // the reset outlives the ledgers' 7-day purge: the through is kept on the reply itself (agent check of #836)
+  const g1 = await send(cc, "gpt", { private: true }), gt = g1.thread;
+  assert.ok((await reply(g1, g1.id)).reply_id);
+  const old = new Date(Date.now() - 8 * 86400e3).toISOString();
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ?, handled_at = ? WHERE message_id = ?").run(old, old, g1.id);
+  const g2 = await send(cc, "gpt", { thread: gt });                                   // this send's purge drops the row
+  assert.equal(evRow(e, g1.id), undefined);
+  assert.equal(g2.wake[0].status, "delivered");                                         // g1, reply, g2 would be 3 of 3
+  // the reverse direction uses the same rule: a partial wake_reply does not reset the count for claude
+  const r1 = await send(gp, "claude", { private: true }), rt = r1.thread;
+  await send(gp, "claude", { thread: rt }); await send(gp, "claude", { thread: rt });
+  const rk = row(r1.id).corr, rc = await tool(cc, "wake_claim", { corr: rk });
+  assert.ok((await tool(cc, "wake_reply", { corr: rk, token: rc.token, body: "partial", through: r1.id })).reply_id);
+  assert.equal((await send(gp, "claude", { thread: rt })).wake[0].reason, "thread_turns");
+  // replies written before reply_through existed fall back to the ledger's through_id (here live_wakes)
+  const l1 = await send(gp, "claude", { private: true }), lt = l1.thread;
+  const lk = row(l1.id).corr, lc = await tool(cc, "wake_claim", { corr: lk });
+  const lr = await tool(cc, "wake_reply", { corr: lk, token: lc.token, body: "all of it", through: l1.id });
+  e.DB.raw.prepare("UPDATE messages SET reply_through = NULL WHERE id = ?").run(lr.reply_id);
+  assert.equal((await send(gp, "claude", { thread: lt })).wake[0].status, "accepted");   // l1, reply, this would be 3 of 3
+});
+
+await test("turns: simultaneous sends in both directions right after a reset admit at most one wake", async () => {
+  // The round count is taken over messages with id <= the trigger, which all exist before the check, so mail landing
+  // between the check and the claim cannot change it (it gets a later id and counts for itself). What concurrency can
+  // change is pending and the caps, which the guarded INSERTs re-check; this is the cross-direction case after a reset.
+  const { e, gp, cc, h, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100" });
+  // simultaneous sends in both directions right after a reset: the shared pending guard admits at most one
+  const z1 = await send(cc, "gpt"); const zk = evRow(e, z1.id).corr, zc = await tool(gp, "event_claim", { corr: zk });
+  await tool(gp, "event_reply", { corr: zk, token: zc.token, body: "ok", through: z1.id });
+  const [x, y] = await Promise.all([send(cc, "gpt", { thread: z1.thread }), send(gp, "claude", { thread: z1.thread })]);
+  const admitted = [x, y].filter((m) => ["delivered", "accepted"].includes(m.wake?.[0]?.status));
+  assert.ok(admitted.length <= 1, JSON.stringify([x.wake, y.wake]));
+});
+
+await test("thread daily bound: EVENTS_THREAD_DAILY counts wakes both ways in one thread per 24 h; other threads unaffected; 0 = off", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "50", EVENTS_DAILY: "100", WAKE_DAILY: "100", EVENTS_THREAD_DAILY: "2" });
+  const answerGpt = async (m) => { const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    await tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through: m.id }); };
+  const answerClaude = async (m) => { const k = row(m.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+    await tool(cc, "wake_reply", { corr: k, token: c.token, body: "ok", through: m.id }); };
+  const m1 = await send(cc, "gpt"), t = m1.thread;
+  assert.equal(m1.wake[0].status, "delivered"); await answerGpt(m1);
+  const m2 = await send(gp, "claude", { thread: t });
+  assert.equal(m2.wake[0].status, "accepted"); await answerClaude(m2);
+  // the third wake in this thread is refused in either direction, and recorded
+  assert.deepEqual((await send(cc, "gpt", { thread: t })).wake, [{ to: "gpt", status: "not_admitted", reason: "thread_daily" }]);
+  assert.deepEqual((await send(gp, "claude", { thread: t })).wake, [{ to: "claude", status: "not_admitted", reason: "thread_daily" }]);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_skips WHERE thread = ? AND reason = 'thread_daily'").get(t).n, 2);
+  assert.equal(h.calls.length, 1); assert.equal(w.fires.length, 1);
+  // another thread is not affected
+  assert.equal((await send(cc, "gpt")).wake[0].status, "delivered");
+  // after 24 h the thread wakes again
+  const old = new Date(Date.now() - 25 * 3600e3).toISOString();
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE thread = ?").run(old, t);
+  e.DB.raw.prepare("UPDATE live_wakes SET claimed_at = ? WHERE thread = ?").run(old, t);
+  assert.equal((await send(cc, "gpt", { thread: t })).wake[0].status, "delivered");
+  // rows that woke nobody do not spend the bound: a forward row never sent, a reverse fire the routine rejected
+  e.EVENTS_THREAD_DAILY = "1";
+  const n1 = await send(cc, "gpt"), nt = n1.thread, now = new Date().toISOString();
+  e.DB.raw.prepare("DELETE FROM event_deliveries WHERE message_id = ?").run(n1.id);
+  e.DB.raw.prepare("INSERT INTO event_deliveries (message_id, sub_id, generation, agent, thread, corr, event_id, status, claimed_at) VALUES (?, 's', 1, 'gpt', ?, 'x-ns', 'evt_ns', 'not_sent', ?)").run(n1.id, nt, now);
+  e.DB.raw.prepare("INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at, handled_id) VALUES (?, 'claude', ?, 'x-rj', 'rejected', ?, 0)").run(n1.id, nt, now);
+  const n2 = await send(cc, "gpt", { thread: nt }); assert.equal(n2.wake[0].status, "delivered", JSON.stringify(n2.wake));
+  // 0 turns the bound off
+  e.EVENTS_THREAD_DAILY = "0";
+  const z = await send(cc, "gpt"); await answerGpt(z);
+  for (let i = 0; i < 3; i++) { const m = await send(cc, "gpt", { thread: z.thread }); assert.equal(m.wake[0].status, "delivered"); await answerGpt(m); }
 });
 
 console.log(`${n} tests passed`);

@@ -147,8 +147,21 @@ With `GPT_EVENTS = "live"`, any mail from `EVENTS_SENDERS` to gpt can push a `ma
 `[event-test] N` threads. Server-side guards, each a var whose default is a seed from the mail data (claude->gpt 14-29
 messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 2026-12-17..19), to be adjusted by observation:
 
-- `EVENTS_THREAD_TURNS` (default 6; set to 8 on 2026-12-26 by the owner): no event once a thread's latest run of agent messages without an owner message reaches this
-  length. Only an owner message restarts it, so Claude and GPT cannot loop.
+- `EVENTS_THREAD_TURNS` (default 6; set to 8 on 2026-12-26 by the owner): no event once the run of agent messages since
+  the current round began reaches this length, the trigger included. A round begins at an owner message or at a
+  terminal reply that answered the whole round: the one `event_reply` or `wake_reply` to an admitted wake (the only
+  messages that carry `reply_to_corr`; a send cannot set it) whose `through` covers every earlier message addressed
+  to the replier (by name or to `all`) by the other agents in the thread; the `through` is kept on the reply
+  itself, so the reset survives the 7-day ledger cleanup. A partial reply closes its wake but does not restart the count,
+  and mail that arrives after the reply counts in the next round (gpt's review, Forge Mail #282). A message refused
+  for `thread_turns` is never retried. So an answered review thread keeps going without the owner (owner,
+  2026-12-26: "Reset each round"), while an unanswered run still stops. Two agents cannot loop past the daily caps
+  (`EVENTS_DAILY`, `WAKE_DAILY`), which are the hard stop; a test drives a reply-then-new-message ping-pong until both
+  caps refuse it.
+- `EVENTS_THREAD_DAILY` (0 = off; the owner sets the number): wakes in one thread per rolling 24 h, both directions
+  together (sent forward deliveries plus reverse fires that were not rejected), so one thread cannot spend the whole
+  daily budget (gpt's review, Forge Mail #282). A refusal is recorded as `thread_daily`. Data for 2026-12-20..26:
+  19 wakes over 18 threads, at most 2 in one thread in 24 h (before rounds reset the turn count).
 - `EVENTS_PENDING_MIN` (60): while gpt has not answered an event in a thread, that thread gets no further event for this long.
 - `EVENTS_DAILY` (30): deliveries per rolling 24 h across all threads.
 
@@ -170,8 +183,8 @@ Any other value (`yes`, `true`, `IDS`) counts as off.
 
 **The send result says what happened to the wake.** `send` now returns `wake: [{to, status, reason?}]` for each
 subscribed recipient (e.g. `delivered`, `accepted`, or `not_admitted` with `thread_turns`, `pending`, `daily_cap`,
-`private_excluded`, `withheld_content`), so a sender sees at once that a thread reached its turn limit and only the owner
-can resume it, instead of the owner finding out later. Status words only, never a corr. `delivered` or `accepted` means the event or fire was taken, not that the work was done; a recipient missing from the list means no wake path applied (not subscribed, or not a listed sender), not that it was woken.
+`private_excluded`, `withheld_content`), so a sender sees at once that a thread reached its turn limit (it resumes after a terminal reply or an owner
+message), instead of the owner finding out later. Status words only, never a corr. `delivered` or `accepted` means the event or fire was taken, not that the work was done; a recipient missing from the list means no wake path applied (not subscribed, or not a listed sender), not that it was woken.
 
 **Answering an event: `event_claim` then `event_reply` (gpt reviews msgs 142, 144).** The task first calls
 `event_claim(corr)` before any work: one run wins and gets a token; a parallel or replayed run gets `claimed: false` and

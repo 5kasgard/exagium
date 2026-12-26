@@ -6,9 +6,31 @@ from pathlib import Path
 import tempfile, subprocess, concurrent.futures, shutil
 root=Path(__file__).resolve().parent; base=(root/'worker.js').read_text()
 mutants={
- "marker": ('NOW(), hold ? "withheld" : "pending", replyToCorr).first();','NOW(), hold ? "withheld" : "pending", null).first();'),
+ "marker": ('hold ? "withheld" : "pending", replyToCorr, replyToCorr ? replyThrough','hold ? "withheld" : "pending", null, replyToCorr ? replyThrough'),
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
- "turn": ("sender = 'owner'), 0)) < ?6","sender = 'owner'), 0)) >= 0 AND ?6 >= 0"),
+ "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
+ # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
+ "thread-wakes-counts-not-sent": ("AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s} AND tw.status != 'not_sent')", "AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s})"),
+ "thread-wakes-counts-rejected": ("tl.claimed_at > ${s} AND tl.status != 'rejected'))`;", 'tl.claimed_at > ${s}))`;'),
+ # the forward guarded INSERT's thread-daily clause is not listed: sequentially the pre-check refuses first (as the turn clause)
+ "fwd-thread-daily-precheck": ('    else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, dayAgo).first()).n >= threadDaily) reason = "thread_daily";\n', ''),
+ "rev-thread-daily-guard": ('AND (?10 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?10)', 'AND (1 OR ${THREAD_WAKES("?3", "?7")} < ?10)'),
+ "rev-thread-daily-label": ('bind(msg.thread, since).first()).n >= threadDaily) reason = "thread_daily";', 'bind(msg.thread, since).first()).n >= threadDaily) reason = "claim_refused";'),
+ "thread-wakes-one-way": ('+ (SELECT COUNT(*) FROM live_wakes tl WHERE', '+ 0 * (SELECT COUNT(*) FROM live_wakes tl WHERE'),
+ "thread-daily-ignored": ('const threadDailyVar = (env) => intVar(env.EVENTS_THREAD_DAILY, 0, 0, 1000);', 'const threadDailyVar = (env) => 0;'),
+ "round-purge-loses-through": ('AND rp.id > COALESCE(messages.reply_through, (SELECT', 'AND rp.id > COALESCE(NULL, (SELECT'),
+ "round-ignores-all": ("WHERE value = messages.sender OR value = 'all')", 'WHERE value = messages.sender)'),
+ "through-rejects-all": ('includes(me) || JSON.parse(t.recipients).includes("all")) || t.reply_to_corr', 'includes(me)) || t.reply_to_corr'),
+ "reply-through-not-stored": ('replyToCorr ? replyThrough : null).first();', 'null).first();'),
+ "round-owner-only": ("const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS", "const ROUND_START = `(sender = 'owner' OR (0 AND NOT EXISTS"),
+ "round-any-reply": ("const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS", "const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL OR NOT EXISTS"),
+ "round-through-ignored": ('AND rp.id > COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),', 'AND rp.id > messages.id + 0 * COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),'),
+ "round-reverse-through-ignored": ('(SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;', '(SELECT NULL FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;'),
+ "round-owner-blocks": ("AND rp.sender != 'owner' AND rp.sender != messages.sender", 'AND rp.sender != messages.sender'),
+ "round-own-blocks": ("AND rp.sender != 'owner' AND rp.sender != messages.sender", "AND rp.sender != 'owner'"),
+ "fwd-precheck-owner-only": ('AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;\n  const out = [];', "AND id <= ?2 AND sender = 'owner'), 0)`).bind(msg.thread, msg.id).first()).n;\n  const out = [];"),
+ # Not listed: the same count inside deliverLive's guarded INSERT only matters under a concurrent send (the JS check
+ # runs first), so a sequential test cannot tell it apart; the round rule there is covered through ROUND_START above.
  "reverse-daily": ("(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8","(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) >= 0 AND ?8 >= 0"),
  "off": ('if (!wakeLiveOn(env) || !wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))','if (!wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))'),
  "private-admission": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = null;'),

@@ -171,6 +171,8 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS live_wakes_claimed ON live_wakes(claimed_at)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS live_wakes_thread ON live_wakes(thread, claimed_at)").run();
   try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_to_corr TEXT").run(); } catch { /* already there */ }
+  // the through of a terminal reply, kept on the reply itself so the round rule outlives the ledgers' 7-day purge
+  try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_through INTEGER").run(); } catch { /* already there */ }
   await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS messages_reply_corr ON messages(reply_to_corr) WHERE reply_to_corr IS NOT NULL").run();
   schemaDone.add(env.DB);
 }
@@ -438,7 +440,7 @@ async function notify(env, msg, fetchImpl = fetch, subject = "") {
   await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl, env, "phone");
 }
 
-export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl, replyToCorr = null) {
+export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl, replyToCorr = null, replyThrough = null) {
   const recips = [...new Set((Array.isArray(to) ? to : [to]).map((x) => String(x || "").trim()).filter(Boolean))];
   if (!recips.length) throw new Error("to: at least one name, or 'all'");
   if (recips.length > 20) throw new Error("at most 20 recipients (or 'all')");
@@ -464,8 +466,8 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   const isPriv = !!priv || !!th.private;
   if (priv && !th.private) await env.DB.prepare("UPDATE threads SET private = 1 WHERE id = ?").bind(tid).run();
   const hold = isPriv || withheld(body) || withheld(th.subject) || (await holdsToken(env, body)) || (await holdsToken(env, th.subject));
-  const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state, reply_to_corr) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
-    .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending", replyToCorr).first();
+  const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state, reply_to_corr, reply_through) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
+    .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending", replyToCorr, replyToCorr ? replyThrough : null).first();
   const msg = parse(r);
   // both wake paths run before the Discord feed, so a slow or failing webhook cannot delay or stop them (gpt review of #619)
   // the sender learns at once whether a recipient was woken and, if not, why (gpt, Forge Mail #238: expose a stop rule
@@ -485,7 +487,7 @@ const TOOLS = {
   agents: { description: "Everyone who can send or receive mail, with when each was last seen.", schema: { type: "object", properties: {} },
     run: async (env) => (await env.DB.prepare("SELECT name, last_seen, revoked FROM agents ORDER BY name").all()).results },
   send: {
-    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: only the owner can resume that thread).",
+    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: the thread resumes after an owner message, or a terminal reply whose 'through' covers every message the other agents sent it in the round).",
     schema: { type: "object", required: ["to", "body"], properties: {
       to: { type: "array", items: { type: "string" } }, subject: { type: "string" }, body: { type: "string" },
       thread: { type: "string" }, importance: { type: "string", enum: ["normal", "high"] }, private: { type: "boolean" } } },
@@ -590,12 +592,42 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // under server-side guards. Every number is a var; the defaults are seeds from the mail data (claude->gpt 14-29/day over
 // 4-6 threads; threads avg 9.3, max 55), to be adjusted by observation:
 // - EVENTS_DAILY: deliveries per rolling 24 h, all threads (default 30, just above the busiest day).
-// - EVENTS_THREAD_TURNS: no event once a thread's latest run of agent messages without an owner message reaches this
-//   length, the trigger included (default 6). Only the owner restarts it, so two agents cannot loop.
+// - EVENTS_THREAD_TURNS: no event once the run of agent messages since the current round began (ROUND_START) reaches this
+//   length, the trigger included (default 6). An owner message, or a terminal reply that answered the whole round,
+//   restarts it (ROUND_START, below).
 // - EVENTS_PENDING_MIN: a thread with a delivery gpt has not yet answered (no later gpt message) gets no further event
 //   for this many minutes (default 60).
 // Every refusal is recorded in event_skips (reason only; at most 200 rows / 7 days). Remove EVENTS_SENDERS, or set
 // GPT_EVENTS back to "test", to stop.
+// The thread-turn count starts again at a round's end (owner 2026-12-26 08:14Z: "Reset each round"). A round ends at an
+// owner message, as before, or at a terminal reply that answered the whole round: the one event_reply or wake_reply to
+// an admitted wake (the only messages that carry reply_to_corr; post() sets it only through those tools, a send cannot)
+// whose 'through' covers every earlier non-terminal message addressed to the replier (by name or to 'all') by anyone
+// but the owner and the replier in this thread. The through is stored on the reply row (reply_through), so a round
+// still counts as answered after the ledgers' 7-day purge; replies sent before that column existed fall back to the
+// ledger row's through_id. A partial reply (through older than the latest such message) closes its wake but does not reset the count,
+// so unanswered mail is never counted as answered (gpt's review of #836, Forge Mail #282). It is judged on the
+// messages that existed before the reply; anything later belongs to the next round. If no through is found at all,
+// every earlier peer message counts as uncovered, so the count does not reset.
+// Loop protection: a terminal reply never triggers a wake for itself (deliverLive and liveWake ignore reply_to_corr); an
+// event_reply may let one earlier held message through by recovery, which passes the same guards. Every wake, direct or
+// recovered, counts against EVENTS_DAILY / WAKE_DAILY (rolling 24 h, all threads); the pending rule allows one open wake
+// per thread for its window. The caps are the hard stop.
+// Unqualified "messages" below is the outer row in each query that uses this fragment.
+const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages rp
+      WHERE rp.thread = messages.thread AND rp.id < messages.id AND rp.reply_to_corr IS NULL
+        AND rp.sender != 'owner' AND rp.sender != messages.sender
+        AND EXISTS (SELECT 1 FROM json_each(rp.recipients) WHERE value = messages.sender OR value = 'all')
+        AND rp.id > COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
+                             (SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;
+// Per-thread wake bound (gpt's review of #836, Forge Mail #282): wakes in one thread per rolling 24 h, both directions
+// together, so one thread cannot spend the whole global budget. EVENTS_THREAD_DAILY, 0 or unset = off; the number is
+// the owner's. A wake is a forward delivery that was sent (status != 'not_sent') or a reverse fire that was not
+// rejected; [event-test] threads are the test harness's and are left out. t and s are the SQL for the thread and since.
+const THREAD_WAKES = (t, s) => `((SELECT COUNT(*) FROM event_deliveries tw JOIN threads tt ON tt.id = tw.thread WHERE tw.thread = ${t}
+      AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s} AND tw.status != 'not_sent')
+    + (SELECT COUNT(*) FROM live_wakes tl WHERE tl.thread = ${t} AND tl.claimed_at > ${s} AND tl.status != 'rejected'))`;
+const threadDailyVar = (env) => intVar(env.EVENTS_THREAD_DAILY, 0, 0, 1000);
 const liveOn = (env) => env.GPT_EVENTS === "live";
 const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
 const SKIP_KEEP = 200;
@@ -954,14 +986,14 @@ async function eventReply(env, me, { corr, token, body, through, private: priv =
   if (!src || !JSON.parse(src.recipients).includes(me) || (reverse && src.sender !== "gpt")) throw new Error("source message not eligible");
   if (typeof body !== "string" || !body.trim() || body.length + String(corr).length + 3 > MAX_BODY) throw new Error("invalid reply body");
   const t = Number.isInteger(through) ? await env.DB.prepare("SELECT id, recipients, reply_to_corr FROM messages WHERE id = ? AND thread = ? AND sender = ? AND id >= ?").bind(through, d.thread, src.sender, d.message_id).first() : null;
-  if (!t || !JSON.parse(t.recipients).includes(me) || t.reply_to_corr) throw new Error("through must be the id of the latest message from the sender in this thread that you read and answered (at or after the trigger)");
+  if (!t || !(JSON.parse(t.recipients).includes(me) || JSON.parse(t.recipients).includes("all")) || t.reply_to_corr) throw new Error("through must be the id of the latest message from the sender in this thread that you read and answered (at or after the trigger)");
   const anyPriv = await env.DB.prepare("SELECT 1 FROM messages WHERE thread = ? AND (private = 1 OR gh_state = 'withheld') UNION SELECT 1 FROM threads WHERE id = ? AND private = 1").bind(d.thread, d.thread).first();
   // the token is spent by the same statement that marks the reply as in flight, so a replayed call cannot send twice
   const go = await env.DB.prepare(`UPDATE ${table} SET claim_token = NULL, through_id = ? WHERE corr = ? AND agent = ? AND handled_id = -1 AND claim_token = ? RETURNING message_id`).bind(through, String(corr), me, String(token)).first();
   if (!go) return { already_handled: true, reply_id: null, detail: "another call is sending" };
   let r;
   // The marker is internal (not accepted by send) and unique in the database. An uncertain write never re-arms a wake.
-  try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${body}`, private: !!priv || !!anyPriv }, fetchImpl, String(corr)); }
+  try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${body}`, private: !!priv || !!anyPriv }, fetchImpl, String(corr), through); }
   catch (e) {
     if (!reverse) await env.DB.prepare("UPDATE event_deliveries SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run();
     // reverse (review of #675, nit 3; GPT's refinement, Forge Mail #164): one guarded UPDATE releases the claim only
@@ -994,10 +1026,11 @@ async function deliverLive(env, msg, fetchImpl) {
   await env.DB.prepare(`DELETE FROM event_deliveries WHERE claimed_at < ? AND thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')`)
     .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
+  const threadDaily = threadDailyVar(env);
   const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
-  // the latest run of agent messages since the owner last wrote in this thread, the trigger included
-  const recent = (await env.DB.prepare("SELECT sender FROM messages WHERE thread = ? AND id <= ? ORDER BY id DESC LIMIT ?").bind(msg.thread, msg.id, turns + 1).all()).results;
-  let run = 0; for (const r of recent) { if (r.sender === "owner") break; run++; }
+  // the run of messages since the round began (ROUND_START), the trigger included: the same count as the guarded INSERT
+  const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
+      COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;
   const out = [];
   for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
     // privacy first, before any cap is read: see admissionBlock
@@ -1005,6 +1038,7 @@ async function deliverLive(env, msg, fetchImpl) {
     if (reason) { /* excluded: recorded below like any refusal */ }
     else if (run >= turns) reason = "thread_turns";
     else if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE claimed_at > ? AND status != 'not_sent'").bind(dayAgo).first()).n >= daily) reason = "daily_cap";
+    else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, dayAgo).first()).n >= threadDaily) reason = "thread_daily";
     else if (await env.DB.prepare(`SELECT 1 FROM event_deliveries d WHERE d.agent = ? AND d.thread = ? AND d.claimed_at > ? AND d.status != 'not_sent'
         AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(agent, msg.thread, pendSince).first()) reason = "pending";
     else if (await env.DB.prepare("SELECT 1 FROM live_wakes WHERE thread = ? AND claimed_at > ? AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)").bind(msg.thread, pendSince).first()) reason = "pending";
@@ -1024,10 +1058,11 @@ async function deliverLive(env, msg, fetchImpl) {
             AND (d.handled_id IS NULL OR d.handled_id < 0))
           AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9 AND w.status != 'rejected'
             AND (w.handled_id IS NULL OR w.handled_id < 0))
-          AND (SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id > COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND sender = 'owner'), 0)) < ?10
+          AND (SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id > COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?10
+          AND (?11 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?11)
         LIMIT 1
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
-      .bind(msg.id, agent, msg.thread, corr, eventId, now, dayAgo, daily, pendSince, turns).first();
+      .bind(msg.id, agent, msg.thread, corr, eventId, now, dayAgo, daily, pendSince, turns, threadDaily).first();
     // no live subscription, or a concurrent send took the last slot or the thread between the checks and the claim
     if (!claim) { await eventSkip(env, agent, msg, "claim_refused"); out.push({ agent, status: "not_admitted", reason: "claim_refused" }); continue; }
     out.push(await sendClaimed(env, msg, agent, claim, corr, eventId, fetchImpl));
@@ -1066,8 +1101,8 @@ const CACHE = { ttlMs: 300000, cacheScope: "private" };
 // own stricter rules, which come first. Whether a client shows this text at all is part of the test, not assumed.
 export const CONVENTIONS = "Conventions (trial): 1) One decision, question or work item per thread, with a subject that " +
   "names it (e.g. 'Decide: ...', 'Review: PR #N'); link the earlier thread, queue item or PR in the first line. A new " +
-  "topic gets a new thread. Never open a new thread only because a thread reached its turn limit: that limit is the " +
-  "owner's circuit breaker, so stop, say what is blocked, and let the owner resume it. 2) Send a request to the agent " +
+  "topic gets a new thread. Never open a new thread only because a thread reached its turn limit: that limit is a " +
+  "circuit breaker: stop and say what is blocked; an answered round or the owner resumes it. 2) Send a request to the agent " +
   "best placed to act on it. No gratuitous FYIs to another agent: send changed evidence or dependencies it needs, or " +
   "updates it asked for, never status alone (mail can wake it and spend its budget). Status goes into " +
   "the owner's existing digest or ledger, not mail; mail the owner only for a decision, a blocker or a real deadline. " +
@@ -1240,18 +1275,20 @@ async function liveWake(env, msg, subject, fetchImpl) {
   }
   const daily = intVar(env.WAKE_DAILY, 2, 0, 1000); // seed guess, mail #156: scarce Claude subscription allowance
   const turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
+  const threadDaily = threadDailyVar(env);
   const now = NOW(), since = new Date(Date.now() - 86400e3).toISOString(), pending = new Date(Date.now() - pendMin * 60e3).toISOString();
   const corr = `w${msg.id}-${hex(6)}`;
   // Atomic cross-direction guard. Legacy test rows are not live pending work. Count the triggering agent message.
   const guards = `(SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id >
-       COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND sender = 'owner'), 0)) < ?6
+       COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?6
     AND (SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8
+    AND (?10 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?10)
     AND NOT EXISTS (SELECT 1 FROM live_wakes WHERE thread = ?3 AND claimed_at > ?9 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0))
     AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3
        AND t.subject NOT LIKE '[event-test] %' AND d.claimed_at > ?9 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))`;
   const got = await env.DB.prepare(`INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at)
      SELECT ?1, ?2, ?3, ?4, 'claimed', ?5 WHERE ${guards}
-     ON CONFLICT DO NOTHING RETURNING corr`).bind(msg.id, agent, msg.thread, corr, now, turns, since, daily, pending).first();
+     ON CONFLICT DO NOTHING RETURNING corr`).bind(msg.id, agent, msg.thread, corr, now, turns, since, daily, pending, threadDaily).first();
   if (!got) {
     if (await env.DB.prepare("SELECT 1 FROM live_wakes WHERE message_id = ? AND agent = ?").bind(msg.id, agent).first()) return { status: "duplicate" };
     const cap = (await env.DB.prepare("SELECT COUNT(*) AS n FROM live_wakes WHERE claimed_at > ?").bind(since).first()).n >= daily;
@@ -1260,8 +1297,9 @@ async function liveWake(env, msg, subject, fetchImpl) {
     let reason = cap ? "daily_cap" : "claim_refused";
     if (!cap) {
       const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
-          COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND sender = 'owner'), 0)`).bind(msg.thread, msg.id).first()).n;
+          COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;
       if (run >= turns) reason = "thread_turns";
+      else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, since).first()).n >= threadDaily) reason = "thread_daily";
       else if (await env.DB.prepare(`SELECT 1 FROM live_wakes WHERE thread = ?1 AND claimed_at > ?2 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)
           UNION ALL SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?1 AND t.subject NOT LIKE '[event-test] %'
             AND d.claimed_at > ?2 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(msg.thread, pending).first()) reason = "pending";
