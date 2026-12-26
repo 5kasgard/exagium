@@ -2359,7 +2359,8 @@ class TestSkippedBySource(unittest.TestCase):
                 "a/recipes_scored.json": '[{"loads": [0], "steps": [], "score": 0.9}]',
                 "a/q55-scored.json": '{"weights": {}, "metrics": {"accuracy": 0.9}}',
                 "a/recipes_valued.json": '[{"loads": [0], "steps": [[0.93]]}]',   # a value of the wrong kind: debt
-                "a/q55-valued.json": '{"weights": {"label-linear/Zen": "0.97"}}'}.items():   # not a hash: debt
+                "a/q55-valued.json": '{"weights": {"label-linear/Zen": "0.97"}}',   # not a hash: debt
+                "a/q55-short.json": '{"weights": {"label-linear/Zen": "ab"}}'}.items():   # too short for a hash
             (root / "runner/results" / name).parent.mkdir(parents=True, exist_ok=True)
             (root / "runner/results" / name).write_text(body)
         with closing(sqlite3.connect(":memory:")) as db:
@@ -2374,7 +2375,7 @@ class TestSkippedBySource(unittest.TestCase):
                 *(("runner/results/a/" + n, "no per-candidate results") for n in (
                     "bad.json", "ci/jail-adult.json", "reproduce-text.json", "q55-local.json", "recipes_card.json",
                     "reproduce-scored.json", "reproduce-y/s.json", "jail-scored.json", "recipes_scored.json",
-                    "q55-scored.json", "recipes_valued.json", "q55-valued.json")),
+                    "q55-scored.json", "recipes_valued.json", "q55-valued.json", "q55-short.json")),
                 ("proposals:p10/result.json", "no per-item scores"),    # nothing left to rerun it from
                 ("proposals:p11/result.json", "no per-item scores"),    # a task but no reply
                 ("proposals:p12/result.json", "proposal not scored")])  # a reply but no task
@@ -2389,21 +2390,21 @@ class TestSkippedBySource(unittest.TestCase):
             odd = m.report(m.load_builder(), db, files, root)
             db.execute("insert into skipped values ('router-runs', 'router-runs ref not found')")
             missing = m.report(m.load_builder(), db, files, root)
-        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 8, "integrity": 2, "not_a_result": 4,
+        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 9, "integrity": 2, "not_a_result": 4,
                                         "no_inputs": 3, "missing": 0})
-        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 8})
+        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 9})
         self.assertEqual(r["recoverable_by_source"], {"proposals (no per-item scores)": 2, "proposals (proposal not scored)": 1})
         self.assertEqual(r["outcomes"], {"valid": 1, "not valid": 3, "no reply": 1, "unreadable": 1})
         self.assertEqual(r["not_valid"], {"measured below the floor": 1, "unknown cause": 1, "failed with a recorded cause": 1})
-        self.assertEqual(r["total_skipped"], 20)
+        self.assertEqual(r["total_skipped"], 21)
         cov = {k: {"files": 2, "read": 1, "unread": 1} for k in m.REFS}
         r["coverage"] = odd["coverage"] = missing["coverage"] = cov
         v = m.rule(r)
         self.assertEqual(v["verdict"], "holds")
         for part in ("largest presumed-recoverable source proposals (no per-item scores): 2 of 3",
                      "1 measured below the floor, 1 unknown cause, 1 failed with a recorded cause",
-                     "8 files in a shape the builder does not read (an adapter, not a rerun), 3 without rerun inputs, "
-                     "2 damaged or mislabelled, 4 not results (20 skipped)",
+                     "9 files in a shape the builder does not read (an adapter, not a rerun), 3 without rerun inputs, "
+                     "2 damaged or mislabelled, 4 not results (21 skipped)",
                      "did not read: proposals 1 of 2, router_runs 1 of 2, worker_runs 1 of 2;", "not completeness"):
             self.assertIn(part, v["why"])
         self.assertNotIn("pilot 1 of 2", v["why"])   # a workspace, reported as such, not as unread evidence
@@ -2547,6 +2548,24 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertEqual((again["total_skipped"], again["by_kind"]), (r["total_skipped"], r["by_kind"]))
             self.assertEqual(git("worktree", "list", "--porcelain").count("worktree "), 1)   # its checkout is removed
             (p / "runner/results/a/ignored.json").unlink()
+            # the builder's code is imported from this checkout: an ignored .py in a build input could shadow it
+            with open(p / ".git/info/exclude", "a") as f:
+                f.write("router/slots/\n")
+            (p / "router/slots").mkdir(parents=True)
+            (p / "router/slots/__init__.py").write_text("")
+            self.assertIn("could shadow", m.run(p)["error"])
+            __import__("shutil").rmtree(p / "router")
+            # a build that raises still removes its checkout
+            from unittest import mock
+            real = m.load_builder
+
+            def raising():
+                b = real()
+                b.build = mock.Mock(side_effect=RuntimeError("build failed"))
+                return b
+            with mock.patch.object(m, "load_builder", raising):
+                self.assertIn("build failed", m.run(p)["error"])
+            self.assertEqual(git("worktree", "list", "--porcelain").count("worktree "), 1)
             self.assertEqual(git("status", "--porcelain"), "")
             # a tracked change outside the build inputs (this experiment file in a --draft run) does not block it;
             # one inside them does

@@ -258,6 +258,11 @@ def run(repo=ROOT):
             raise ValueError("tracked build inputs have uncommitted changes")
         if git(repo, "status", "--porcelain", "--untracked-files=normal", "--", *BUILD_INPUTS):
             raise ValueError("checkout has untracked build inputs")
+        # The data is read from a pristine checkout of HEAD (below), but the builder's code (store/build.py, judge,
+        # worker and router modules) is imported from this one: an ignored .py there could shadow a tracked module
+        ignored = git(repo, "ls-files", "--others", "--ignored", "--exclude-standard", "--", *BUILD_INPUTS).splitlines()
+        if any(n.endswith(".py") for n in ignored):
+            raise ValueError("ignored Python files in the build inputs could shadow the builder's code")
         for key, source in REFS.items():
             refs[key] = resolve(repo, *source)
         sources = [refs[k] for k in REFS]
@@ -279,7 +284,7 @@ def run(repo=ROOT):
             # The builder globs the filesystem (runner/results, cards, ledger ...), so an ignored file would change the
             # count at the same HEAD and refs: build from a pristine checkout of HEAD instead (GPT, Forge Mail #257).
             tree = str(Path(tmp) / "head")
-            git(repo, "worktree", "add", "-q", "--detach", tree, refs["head"])
+            git(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "-q", "--detach", tree, refs["head"])
             try:
                 with closing(builder.build(tree, str(Path(tmp) / "forge.db"), refs["proposals"],
                                            refs["router_runs"], refs["worker_runs"], refs["pilot"])) as db:
