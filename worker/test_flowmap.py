@@ -144,7 +144,7 @@ class TestFlowmap(unittest.TestCase):
         s = flowmap.summary(q, [{"run": "worker-1"}, {"run": "worker-2"}, {"run": "worker-2", "x": 1}])
         self.assertEqual((s["joined_calls"], s["calls_per_finished_item"]), (3, 1.0))
 
-    def test_buckets_reconcile_to_unique_calls(self):
+    def test_buckets_reconcile_to_ledger_rows(self):
         q = {"items": [{"id": "A", "status": "done", "runs": [{"outcome": "merged", "worker": "worker-1"}]},
                        {"id": "B", "status": "open", "runs": [{"outcome": "failed", "worker": "generator-run7"}]},
                        {"id": "C", "status": "open", "runs": [{"outcome": "accept", "worker": "generator-run7"}]}]}
