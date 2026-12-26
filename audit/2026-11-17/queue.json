@@ -85913,17 +85913,17 @@
    "id": "R213",
    "title": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K518",
    "generated_at": "2026-12-26T06:26:42Z",
    "research": {
-    "question": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
+    "question": "Which empirical studies of GitHub Actions usage report workflow filenames referenced in non-YAML files such as scripts, Makefiles, or config files?",
     "queries": [
-     "GitHub Actions workflow filename reference TOML",
-     "JavaScript dispatch GitHub Actions workflow file string",
-     "fabric act workflow file reference pattern",
-     "static analysis CI workflow references non-YAML config"
+     "GitHub Actions workflow empirical study mining repositories",
+     "GitHub Actions ecosystem large-scale analysis workflows",
+     "CI configuration references mining software repositories",
+     "GitHub Actions workflow dependencies study"
     ]
    },
    "touches": [
@@ -85997,13 +85997,32 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T08:17:49Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources were an unrelated AGENTS.md census and a random repository, so the question needs narrowing to what mining studies of CI configurations could plausibly report.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.998
    },
    "work_types_key": "da4c9725911e7680",
-   "work_types_at": "2026-12-26T06:27:12Z"
+   "work_types_at": "2026-12-26T06:27:12Z",
+   "research_history": [
+    {
+     "question": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
+     "queries": [
+      "GitHub Actions workflow filename reference TOML",
+      "JavaScript dispatch GitHub Actions workflow file string",
+      "fabric act workflow file reference pattern",
+      "static analysis CI workflow references non-YAML config"
+     ]
+    }
+   ]
   },
   {
    "id": "R214",
