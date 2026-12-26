@@ -87930,7 +87930,7 @@
    "id": "R219",
    "title": "What published criteria determine whether a CI/CD workflow row should be kept, archived, or failed based on deploy-file presence, code references, and open-item",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K524",
    "generated_at": "2026-12-26T10:43:24Z",
@@ -87965,6 +87965,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T13:06:48Z",
+     "worker": "drain-script-run51951765736",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.060; controls 0.974/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
