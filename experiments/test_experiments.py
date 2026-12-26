@@ -2425,6 +2425,19 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class TestRegisterQueueJoinRule(unittest.TestCase):
+    def test_rule_verdicts(self):
+        import register_queue_join as R
+        self.assertEqual(R.META["experiment"], "register_queue_join")
+        self.assertEqual(R.rule({"missing": True})["verdict"], "invalid")
+        self.assertEqual(R.rule({"counts": dict(R.PINNED)})["verdict"], "holds")
+        off = dict(R.PINNED, notes_differ=R.PINNED["notes_differ"] + 1)
+        got = R.rule({"counts": off})
+        self.assertEqual(got["verdict"], "fails")
+        self.assertIn("notes_differ", got["why"])
+        self.assertNotIn("links_no_note", got["why"])
+
+
 class TestWorkflowVerdict(unittest.TestCase):
     def test_file_has_plan_run_rule(self):
         import run_one as R
