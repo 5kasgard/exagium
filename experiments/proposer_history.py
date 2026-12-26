@@ -71,7 +71,7 @@ def records(ref="origin/proposals", plain=None):
         size = int(head[2])
         body, i, (name, k) = raw[nl + 1:nl + 1 + size], nl + 2 + size, next(at)
         if re.search(rb'"arm":\s*"(history|control)"', body) or b'"assignment"' in body:   # a baseline slot of a trial batch counts as recorded
-            out.append(dict(json.loads(body), _recorded=k))   # the order it reached the branch: a late result joins at the end
+            out.append(dict(json.loads(body), _recorded=k, _path=name))   # the order it reached the branch: a late result joins at the end
         elif plain is not None:
             m = re.match(r"proposals/prop-(\d+)-(\d+)/result\.json$", name)
             try:
@@ -144,6 +144,8 @@ def manifests(ref="origin/proposals"):
         try:
             rows = [json.loads(x) for x in git("show", f"{ref}:{n}").decode().splitlines() if x.strip()]
             out[m.group(1)] = {int(r["k"]): (r["task"], r["arm"]) for r in rows}
+            if len(out[m.group(1)]) != len(rows):
+                raise ValueError("a slot listed twice")
         except (ValueError, KeyError, TypeError) as e:
             raise RuntimeError(f"{n} unreadable ({e}): the slots it assigned are not known")
     return out
@@ -186,9 +188,16 @@ def coverage(rs, out, res, lb, other=None, man=None):
         return {"recorded": n, "unknown": int(lb[0]), "reserved": None}
     lo, hi = min(runs), max(runs)
     res = {int(k): v for k, v in res.items() if str(k).isdigit()}
-    good, assigned, disagree = {}, set(), set()
+    good, assigned, disagree, seen = {}, set(), set(), set()
     for r in rs:
         b, k = batch(r), slot(r)
+        if (r.get("assignment") or {}).get("policy") == POLICY:
+            # one record a slot, named for its own folder: a duplicate, a renamed copy or a name with no batch number is
+            # no record of a slot the ledger knows (separate agent's check of b0a9d0590)
+            path = r.get("_path")
+            if not str(b).isdigit() or k is None or (b, k) in seen or (path and path != f"proposals/{r.get('name')}/result.json"):
+                disagree.add(str(r.get("name")))
+            seen.add((b, k))
         if not str(b).isdigit():
             continue
         b = int(b)
@@ -197,7 +206,7 @@ def coverage(rs, out, res, lb, other=None, man=None):
         if (r.get("assignment") or {}).get("policy") != POLICY or not lo <= b <= hi:
             continue
         if k is None or k >= res.get(b, 0):
-            disagree.add(b)   # a slot the ledger never reserved
+            disagree.add(str(b))   # a slot the ledger never reserved
         elif counts(r, man):
             good.setdefault(b, set()).add(k)
     plain = {int(k): set(v) for k, v in (other or {}).items() if str(k).isdigit()}
@@ -205,7 +214,7 @@ def coverage(rs, out, res, lb, other=None, man=None):
     want = {b: n for b, n in res.items() if lo <= b <= hi and b not in skip}
     unknown = sum(n - len(good.get(b, ())) for b, n in want.items())
     return {"recorded": sum(len(v) for v in good.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values()),
-            "disagree": sorted(disagree)}
+            "disagree": sorted(disagree, key=str)}
 
 
 def reservations(ref="origin/worker-runs"):
@@ -268,8 +277,8 @@ def rule(r):
     slots = (f"{cv['recorded']} slots recorded, {cv['unknown']} unknown"
              + (f" of {cv['reserved']} reserved" if cv.get("reserved") is not None else ""))
     if cv.get("disagree"):
-        return {"verdict": "invalid", "why": f"the ledger and the proposals branch disagree: {len(cv['disagree'])} batches recorded under "
-                f"this policy have no or fewer reserved slots (e.g. {cv['disagree'][0]}), so the unknown slots cannot be counted"}
+        return {"verdict": "invalid", "why": f"the ledger and the proposals branch disagree: {len(cv['disagree'])} trial records name a "
+                f"slot the ledger did not reserve, or repeat, misname or lack a slot (e.g. {cv['disagree'][0]}), so the unknown slots cannot be counted"}
     if cv["unknown"]:
         return {"verdict": "invalid", "why": f"slots without a record: {slots}; an unknown slot's arm and outcome cannot be bounded"}
     d, var, dc, psi = 0.0, 0.0, 0.0, {}
