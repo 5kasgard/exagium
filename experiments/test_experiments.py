@@ -2794,5 +2794,21 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class OutsideCalibrate(unittest.TestCase):
+    """K521: the calibration experiment keeps the contract and its rule speaks the runner's words."""
+
+    def test_rule_on_hand_built_result(self):
+        m, _ = run_one.load("outside_calibrate")
+        self.assertIsInstance(m.PLAN, str)
+        self.assertTrue(callable(m.run) and callable(m.rule))
+        ok = {"readings": {"noop": [0.01] * 20, "burn_own": [0.3] * 20, "burn_parent": [0.3] * 20},
+              "overhead": 0.01, "spread": 0.001}
+        self.assertEqual(m.rule(ok)["verdict"], "holds")
+        hot = json.loads(json.dumps(ok))
+        hot["overhead"] = 0.9
+        self.assertEqual(m.rule(hot)["verdict"], "fails")
+        self.assertEqual(m.rule({"readings": None})["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
