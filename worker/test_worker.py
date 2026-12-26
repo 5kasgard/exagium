@@ -581,6 +581,40 @@ class RefusalReasons(unittest.TestCase):
                 self.assertEqual((it["status"], it["next"], it["runs"][-1]["why"]), (want, "Do it.", [long[:500]]))
                 self.assertTrue(C.refusal(it["runs"][-1]).startswith("the PR was refused: It guesses the schema. xxx"))
 
+    def test_a_refused_change_is_asked_about_once_more_and_nothing_follows_from_it(self):
+        import tier as TI
+        from unittest import mock
+        items = [{"id": f"X{n}", "title": "t", "next": "Do it.", "status": "review", "code": {"files": ["experiments/x1.py"], "test": "experiments/test_experiments.py"},
+                  "runs": [{"outcome": "pr", "where": f"https://github.com/o/r/pull/{n}"}]} for n in range(1, 6)]
+        files = [{"filename": "experiments/x1.py", "additions": 2, "deletions": 0, "patch": "+a", "status": "modified"}]
+
+        def go(replies):
+            asked, closed, moved, replies = [], [], [], iter(replies)
+
+            def ask(p):
+                asked.append(p)
+                r = next(replies)
+                if isinstance(r, Exception):
+                    raise r
+                return json.dumps({"verdict": r, "reason": f"because {r}"}) if r else ""
+            gh = mock.Mock(return_value=mock.Mock(returncode=0, stdout="", stderr=""))
+            with mock.patch.object(TI, "CODE_CONTROLS", []), mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value={"items": items}), \
+                    mock.patch.object(TI, "pr_files", return_value=files), mock.patch.object(TI, "queue_still_authorises_pr", return_value=True), \
+                    mock.patch.object(TI, "pr_snapshot", return_value={"state": "open", "draft": False, "head_sha": "abc"}), mock.patch.object(TI.subprocess, "run", gh), \
+                    mock.patch.object(TI.Q, "move", side_effect=lambda wt, who, i, o, note, **k: moved.append((i, o)) or 0), \
+                    mock.patch.object(TI, "_close_and_retry", side_effect=lambda wt, item, n, why, note: closed.append((item["id"], why, note)) or 0):
+                TI.drain_code("wt", ask, {"code_controls": [], "code_prs": []})
+            return asked, closed, moved, [c for c in gh.call_args_list if "/merge" in str(c)]
+        asked, closed, moved, merges = go(["reject", "approve", "reject", None, "reject", OSError("down"), "reject", "reject"])
+        self.assertEqual(len(asked), 5 + TI.SECOND_LOOKS)          # five refusals, three of them asked twice, with the very same text
+        self.assertEqual((asked[0], asked[2], asked[4]), (asked[1], asked[3], asked[5]))
+        self.assertEqual(([c[0] for c in closed], moved, merges), ([f"X{n}" for n in range(1, 6)], [], []))   # a second "approve" merges nothing
+        self.assertTrue(all(why == ["model verdict: reject: because reject"] for _, why, _ in closed))         # and the coder does not read it
+        ends = ["; asked again (shadow): approve: because approve", "; asked again (shadow): no answer", "; asked again (shadow): no answer (OSError)"]
+        self.assertEqual([note.split("; asked again")[1:] for _, _, note in closed], [[e[len("; asked again"):]] for e in ends] + [[], []])
+        asked, closed, moved, merges = go(["approve"] * 5)
+        self.assertEqual((len(asked), closed, len(moved), len(merges)), (5, [], 5, 5))                       # an approval is not asked about again
+
     def test_the_splitter_sees_why_a_sub_item_failed(self):
         import split as S
         kid = {"id": "K238", "status": "done", "title": "Clear the skipped count", "runs": [
