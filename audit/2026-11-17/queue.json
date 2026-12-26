@@ -86208,7 +86208,7 @@
    "id": "R215",
    "title": "How do verified loaders use Git blob identifiers at a pinned commit to confirm the integrity of append-only register and queue files before parsing them?",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K515",
    "generated_at": "2026-12-26T08:18:54Z",
@@ -86234,7 +86234,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T08:30:56Z",
+     "worker": "generator-run51921706241",
+     "result": "decision model p=0.476; controls 0.969/0.003",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K519",
