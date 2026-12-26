@@ -1,0 +1,9 @@
+FAILED: prop-51955779697-2 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    Eu = ((vals[:, None] - mu[None, :]) / sc[None, :]).astype(np.float64)       # 256 x d
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (256,64) (1,24) 
+
