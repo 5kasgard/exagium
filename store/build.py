@@ -246,6 +246,13 @@ def _number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
+def _software(rj):
+    """The software versions a replay reported of itself, if they read as a dict; anything else is left out."""
+    r = rj.get("replay_reported")
+    sw = r.get("software") if isinstance(r, dict) else None
+    return sw if isinstance(sw, dict) else None
+
+
 def read_peritem(p, task):
     """(scores, None) from a proposal's peritem.json for its dev split of task, or (None, why not). A damaged or
     inconsistent file, or one that names another task or split, is not read as scores (2026-12-23 review of ace311c: it
@@ -361,7 +368,7 @@ def ingest_proposals(db, repo, ref):
             else:
                 db.execute("insert into recovery values (?,?,?,?,?,?)",
                            ("part:" + name, rj.get("original_run"), rj.get("replay_commit"), rj.get("status"),
-                            json.dumps((rj.get("replay_reported") or {}).get("software"), sort_keys=True), f"{ref}:proposals/{name}/recovery.json"))
+                            json.dumps(_software(rj), sort_keys=True), f"{ref}:proposals/{name}/recovery.json"))
         if bad:   # present but not usable as this proposal's dev scores: debt with its reason, never guessed at
             db.execute("insert into skipped values (?,?)", (f"{ref}:proposals/{name}/peritem.json", bad))
         if result != "valid":

@@ -359,6 +359,11 @@ class Recovered(unittest.TestCase):
         cls.db.close()
         cls.tmp.cleanup()
 
+    def test_software_only_when_it_reads_as_a_dict(self):
+        self.assertEqual([build._software(r) for r in ({"replay_reported": 7}, {"replay_reported": {"software": "x"}},
+                                                         {}, {"replay_reported": {"software": {"gcc": "13"}}})],
+                         [None, None, None, {"gcc": "13"}])
+
     def test_only_a_verified_recovery_of_these_bytes_is_admitted(self):
         items = dict(self.db.execute("select part, count(*) from item group by part").fetchall())
         self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2})
@@ -397,6 +402,7 @@ Made by the queue worker (P7 in P8). **Not yet judged by Claude.**
 
 Sources read: 9 (paper 9). Claims dropped by the script check: 3; by the second model: 1.
 """
+
 
 
 class Ingest(unittest.TestCase):

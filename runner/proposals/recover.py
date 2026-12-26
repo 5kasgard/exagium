@@ -100,6 +100,31 @@ def _peritem_mean(p):
     return sum(scores) / len(scores) if scores else None
 
 
+SOFTWARE = ("os", "gcc", "bwrap", "valgrind", "python", "numpy", "replay_wall_s", "replay_cpu_s")
+
+
+def _reported(path):
+    """What the replay says of itself (untrusted): only the known software fields, each a short string, a number or
+    None; anything else is dropped. Never raises."""
+    try:
+        m = load(path)
+        sw = m.get("software") if isinstance(m, dict) else None
+        if not isinstance(sw, dict):
+            return None
+        out = {}
+        for k in SOFTWARE:
+            v = sw.get(k)
+            if isinstance(v, str):
+                out[k] = v[:200]
+            elif isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) < 1e12:
+                out[k] = v
+            else:
+                out[k] = None
+        return {"software": out}
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
 def card_pin(task):
     """The dev.key digest main's task card pins (tasks/<task>/card.json), or None: the trusted anchor for the key."""
     try:
@@ -123,10 +148,7 @@ def verify(orig, replay, name, meta, key=None, pin=None):
     rec = {"name": name, "status": "failed", "reason": "",
            **{k: meta.get(k) for k in ("original_run", "replies_run_head", "replay_commit", "replay_run", "recover_commit")}}
     try:
-        try:
-            rec["replay_reported"] = load(os.path.join(replay, "meta.json"))
-        except (OSError, ValueError):
-            rec["replay_reported"] = None
+        rec["replay_reported"] = _reported(os.path.join(replay, "meta.json"))
         o = load(os.path.join(orig, "result.json"))
         task = o.get("task")
         rec["task"] = task
@@ -141,8 +163,9 @@ def verify(orig, replay, name, meta, key=None, pin=None):
             rec["reason"] = "the replay left no dev.json"; return rec, None
         dj = load(dev_path)
         rec["split"] = dj.get("split")
-        rec["dataset"] = {d["name"]: d["sha256"] for d in dj.get("digests") or []
-                          if str(d.get("name", "")).startswith(f"built/{task}/")}
+        named = [d.get("sha256") for d in dj.get("digests") or []
+                 if isinstance(d, dict) and d.get("name") == f"built/{task}/dev.key"]
+        rec["dataset"] = {f"built/{task}/dev.key": named[0] if len(named) == 1 and _hex64(named[0]) else None}
         c = (dj.get("candidates") or {}).get(name)
         if not isinstance(c, dict) or not isinstance(c.get("items"), list) or not c["items"]:
             rec["reason"] = "the replay produced no per-item scores"; return rec, None
@@ -220,9 +243,11 @@ def verify(orig, replay, name, meta, key=None, pin=None):
         rec["status"] = "verified"
         rec["reason"] = f"{len(od)} counter records, every round's outputs equal; {N} scores checked against the pinned dev.key"
         return rec, pbytes
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        rec["status"], rec["reason"] = "failed", f"{type(exc).__name__}: {exc}"[:300]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+        rec["status"], rec["reason"] = "failed", f"{type(exc).__name__}: {exc}"
         return rec, None
+    finally:
+        rec["reason"] = str(rec["reason"])[:300]
 
 
 def plan(proposals, task, cap):

@@ -241,9 +241,11 @@ jobs:
                   print(f"- {r.get('name')}: {r.get('status')}: {r.get('reason')}")
           for n in lost:
               print(f"- {n}: failed: no replay came back (the job failed or timed out)")
-          sw = [((r.get("replay_reported") or {}).get("software") or {}) for r in recs]   # as the replays report it
+          rep = [r.get("replay_reported") for r in recs]   # as the replays report it: untrusted, so type-checked
+          sw = [x.get("software") if isinstance(x, dict) and isinstance(x.get("software"), dict) else {} for x in rep]
           cpu = [x["replay_cpu_s"] for x in sw if isinstance(x.get("replay_cpu_s"), (int, float))]
           wall = [x["replay_wall_s"] for x in sw if isinstance(x.get("replay_wall_s"), (int, float))]
+          recs = [r for r in recs if isinstance(r, dict)]
           if wall:
               print(f"replay cost: wall {sum(wall)} s in all (median {sorted(wall)[len(wall) // 2]} s), CPU {round(sum(cpu), 1)} s in all")
           PY

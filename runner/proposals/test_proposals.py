@@ -984,7 +984,18 @@ class Recover(unittest.TestCase):
         rec3, pb3 = self.pair("noisy", dev=noisy, meta={"original_run": "999", "software": {"os": "forged"}})
         self.assertEqual((rec3["status"], pb3), ("verified", pb))
         self.assertEqual((p["run_id"], p["mean"], p["se"], p["ir_per_item"]), ("1", 0.5, 0.1, 9.0))
-        self.assertEqual((rec3["original_run"], rec3["replay_reported"]["original_run"]), ("1", "999"))
+        self.assertEqual((rec3["original_run"], rec3["replay_reported"]["software"]["os"]), ("1", "forged"))
+        # what the replay says of itself is kept only as known, bounded software fields, and never breaks verify
+        for meta, kept in ((7, None), ({"software": "x"}, None), ({"software": {"gcc": "g" * 999, "evil": 1}}, "g" * 200)):
+            r4, b4 = self.pair("meta" + str(len(str(meta))), meta=meta)
+            self.assertEqual(b4, pb)
+            self.assertEqual(kept, r4["replay_reported"] and r4["replay_reported"]["software"]["gcc"])
+            self.assertNotIn("evil", json.dumps(r4))
+        deep = self.dev(); deep["digests"] = deep["digests"] + [{"name": "built/optdigits/train.in", "sha256": {"x": 1}}]
+        r5, b5 = self.pair("deep", dev=deep, meta=None)
+        open(os.path.join(self.tmp, "deep", "replay", "meta.json"), "w").write("[" * 100000 + "]" * 100000)
+        r5, b5 = self.pair("deep", dev=deep)
+        self.assertEqual((r5["status"], b5, r5["dataset"]), ("verified", pb, {"built/optdigits/dev.key": self.h(self.stream(self.KEYS))}))
         # a peritem.json the replay left must say the same scores and outputs (its own run id may differ)
         own = json.loads(pb); own["run_id"] = "replay"
         rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())
