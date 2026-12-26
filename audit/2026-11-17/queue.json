@@ -85617,7 +85617,7 @@
    "id": "K518",
    "title": "Q93: grep workflow references in .toml files and the fabric/act/discord.js dispatch lists too",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85682,6 +85682,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The scan change narrows discord.js matching from any discord.js in the tree to only fabric/act/discord.js, which drops existing coverage the item did not ask to remove, so it changes more than the requested addition."
+     ],
+     "at": "2026-12-26T06:50:30Z",
+     "worker": "tier-claude-haiku-5-5-run51911449072",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #824 not merged: model verdict: reject; model: The scan change narrows discord.js matching from any discord.js in the tree to only fabric/act/discord.js, which drops existing coverage the item did not ask to remove, so it changes more than the requested addition.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
