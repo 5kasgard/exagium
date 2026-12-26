@@ -86688,7 +86688,7 @@
    "id": "K521",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86837,6 +86837,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T12:08:07Z",
+     "worker": "tier-claude-haiku-5-5-run51945375033",
+     "result": "tier: failed after its retry, parked for a smaller split; last: dry run of experiments/outside_calibrate.py: run() failed: RuntimeError: run_outside.run_outside missing; its public callables: ['measure', 'rule', 'run'] rc 1: RuntimeError: run_outside.run_outside missing; its public callables: ['measure', 'rule', 'run']",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
