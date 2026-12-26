@@ -86542,7 +86542,7 @@
    "id": "K520",
    "title": "Outside wrapper as a standalone CLI in experiments/run_outside.py (self-contained, no import of other modules)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86622,6 +86622,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51935612021",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51935612021",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_measure: KeyError: 'user_s'"
+     ],
+     "worker": "worker-51935612021",
+     "at": "2026-12-26T10:49:15Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -86629,10 +86645,7 @@
     "build": 0.214
    },
    "work_types_key": "68402d63d65c5f8c",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51935612021",
-   "claimed_at": "2026-12-26T10:40:56Z",
-   "lease_until": "2026-12-26T12:40:56Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "K521",
