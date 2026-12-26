@@ -65,19 +65,19 @@ second model's included. Reported beside the verdict, never deciding it: gain pe
 seconds per arm (failed repair reruns included), slots lost before their call, and which model gave the reply against which was
 tried last. No result is dropped or chosen by model.
 
-**Amendment 2026-12-25, later still, before the first toss (GPT's review #248): the denominator is what the ledger reserved.**
-A slot that never reaches the proposals branch is not in the cohort, so a cohort could look complete while many assigned slots
-are unknown (GPT: 1,600 recorded per arm with twice as many unknown still said holds). The slots the ledger reserved
+**Amendment 2026-12-25, later still, and 2026-12-26, before the first toss (GPT's reviews #248 and #255): the denominator is
+what the ledger reserved, and no reserved slot may be unknown.** A slot that never reaches the proposals branch is not in the
+cohort, so a cohort could look complete while assigned slots are unknown. The slots the ledger reserved
 (`ledger: propose-<run> reserves nvidia:N,...` on `worker-runs`, which the record job cannot rewrite) for every batch from the
-cohort's first to its last are the denominator; a reserved slot with no record under this policy is unknown, and so is every
-slot of `lost.jsonl` (an unreadable line there makes the count unknown, so the trial invalid, not zero). The ledger not being
-readable makes it invalid too. Invalid under 98% of those slots recorded: of 1,103 batches and 3,309 slots reserved 2026-12-15..25,
-all were recorded. "Holds" also needs the worst case for the unknown slots (half in each arm, history's at 0, control's at the
-best gain recorded, on the pooled means of the compared tasks: an approximation of the task-weighted difference) to clear 2
-standard errors. A batch recorded under this policy with no or fewer reserved slots in the ledger (a ledger rebuilt, compacted
-or reworded) makes the trial invalid, since the unknown slots cannot then be counted; a batch whose records all carry another
-policy (a dispatch from another branch) is not this trial's. The record job rebuilds lost slots from whichever copy of the manifest arrived,
-and its step is tested end to end against a local origin for every way the artifacts can arrive.
+cohort's first to its last are the denominator. A reserved slot with no record under this policy is unknown, and so is every
+slot of `lost.jsonl`. One unknown slot makes the trial invalid: its arm, task and outcome are not known, and no assumed split
+or gain cap bounds them (GPT #255 showed a "worst case" with half in each arm was not one). Of 1,103 batches and 3,309 slots
+reserved 2026-12-15..25, all were recorded. Also invalid: the ledger not readable; an unreadable line in `lost.jsonl`; a batch
+recorded under this policy that the ledger reserved no or fewer slots for (a ledger rebuilt, compacted or reworded). A
+reserved batch is set aside as another rule's (a dispatch from another branch) only with a folder for every slot it reserved
+and no assignment in any of them, since this trial's code writes one for every slot; a folder short, or an assignment of any
+rule, even unreadable, leaves its slots unknown. The record job rebuilds lost slots from whichever copy of the manifest
+arrived, and its step is tested end to end against a local origin for every way the artifacts can arrive.
 
 ## Measures, fixed now
 Over the first 20 proposals:
