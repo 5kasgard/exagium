@@ -141,6 +141,8 @@ def manifests(ref="origin/proposals"):
         m = re.match(r"proposals/manifests/([0-9]+)\.jsonl$", n)
         if not m:
             continue
+        if not num(m.group(1)):
+            raise RuntimeError(f"{n}: not a batch number the workflow writes, so its slots cannot be matched")
         try:
             rows = [json.loads(x) for x in git("show", f"{ref}:{n}").decode().splitlines() if x.strip()]
             out[m.group(1)] = {int(r["k"]): (r["task"], r["arm"]) for r in rows}
@@ -183,7 +185,7 @@ def coverage(rs, out, res, lb, other=None, man=None):
     slot (0..n-1) that agrees with its assignment and the batch's manifest (counts()); every other reserved slot is unknown.
     A batch is set aside as another rule's (a dispatch from another branch) only if every slot it reserved has a readable
     first result with no assignment (other: run -> slots; this trial's code writes one for every slot), and none of its
-    results carries one (GPT reviews #255, #268). A batch of this policy the ledger reserved no or fewer slots for is a
+    results carries one, and no manifest was kept for it (GPT reviews #255, #268, #279). A batch of this policy the ledger reserved no or fewer slots for is a
     disagreement: the denominator is then not known (a ledger rebuilt, compacted or reworded). Without the ledger (a
     synthetic test), lost.jsonl's slots are unknown."""
     man = man or {}
@@ -215,7 +217,9 @@ def coverage(rs, out, res, lb, other=None, man=None):
         elif counts(r, man):
             good.setdefault(b, set()).add(k)
     plain = {int(k): set(v) for k, v in (other or {}).items() if num(k)}
-    skip = {b for b, n in res.items() if b not in good and b not in assigned and set(range(n)) <= plain.get(b, set())}
+    kept = {int(k) for k in man if re.fullmatch(r"[0-9]+", str(k))}   # a saved manifest proves the batch was assigned (GPT #279)
+    skip = {b for b, n in res.items()
+            if b not in good and b not in assigned and b not in kept and set(range(n)) <= plain.get(b, set())}
     want = {b: n for b, n in res.items() if lo <= b <= hi and b not in skip}
     unknown = sum(n - len(good.get(b, ())) for b, n in want.items())
     return {"recorded": sum(len(v) for v in good.values()), "unknown": max(unknown, int(lb[0])), "reserved": sum(want.values()),

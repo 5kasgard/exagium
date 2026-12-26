@@ -80,7 +80,8 @@ reserved slot counts as recorded only by a readable first-committed result for t
 with its assignment and, where the batch's manifest was kept, whose slot, task and arm are the ones the manifest fixed (GPT
 #268); anything else is unknown, and a trial record that repeats a slot, is named for another folder, or names a batch
 or slot the ledger did not reserve makes the trial invalid. A reserved batch is set aside as another rule's (a dispatch from another branch) only if every
-slot it reserved has a readable first result with no assignment, since this trial's code writes one for every slot; a folder
+slot it reserved has a readable first result with no assignment, since this trial's code writes one for every slot, and
+no manifest was kept for it (a kept manifest proves the batch was assigned, GPT #279); a folder
 alone, a result short, or an assignment of any rule, even unreadable, leaves its slots unknown. An unreadable manifest makes
 the trial invalid. The record job rebuilds lost slots from whichever copy of the manifest
 arrived, and its step is tested end to end against a local origin for every way the artifacts can arrive. While the cohort fills,
