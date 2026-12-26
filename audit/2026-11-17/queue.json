@@ -87515,6 +87515,70 @@
    },
    "work_types_key": "11052fc05350f4fd",
    "work_types_at": "2026-12-26T09:40:51Z"
+  },
+  {
+   "id": "R218",
+   "title": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K528",
+   "generated_at": "2026-12-26T10:43:24Z",
+   "research": {
+    "question": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic derivation?",
+    "queries": [
+     "Python explicit call site registry literal mapping unit test",
+     "site:stackoverflow.com Python callsite mapping test pattern",
+     "github worker callsites.py literal entries propose worker",
+     "Python hardcoded call site names engines.call slots.call anthropic_call testing"
+    ]
+   },
+   "touches": [
+    "research/cards/R218.md"
+   ],
+   "refs": [
+    "queue K528",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K528. Why: It confirms whether call-site entries should be kept as static data with test assertions, directly guiding the literal entries and validation logic in worker/callsites.py and worker/test_worker.py.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R219",
+   "title": "What published criteria determine whether a CI/CD workflow row should be kept, archived, or failed based on deploy-file presence, code references, and open-item",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K524",
+   "generated_at": "2026-12-26T10:43:24Z",
+   "research": {
+    "question": "What published criteria determine whether a CI/CD workflow row should be kept, archived, or failed based on deploy-file presence, code references, and open-item status?",
+    "queries": [
+     "workflow verdict keep archive fail CI/CD decision rule",
+     "deploy.yml idle row reference open item classification",
+     "CI pipeline artifact retention rule deploy path code reference",
+     "automated experiment verdict holds fails invalid workflow evaluation"
+    ]
+   },
+   "touches": [
+    "research/cards/R219.md"
+   ],
+   "refs": [
+    "queue K524",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K524. Why: Published decision criteria for classifying workflow rows will guide replacing the stub rule() with a defensible, literature-informed implementation.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
