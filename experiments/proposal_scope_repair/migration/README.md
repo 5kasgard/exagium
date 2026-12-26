@@ -102,8 +102,9 @@ such a stale-source race. Do not change the archived proposals branch.
 Independent review: separate implementation re-decoded all 2,066 accepted
 vectors, repeated the key, SE, paired cost, source tree and evidence hashes;
 no duplicate actual score-run/slot, invalid cost or score-run mismatch.
-1,838 of today's 1,841 scored rows are archive-valid, three fail the
-historical validity flag. Eight actual-row controls passed: unchanged old
+1,838 of the 2,066 reconstructed rows are archive-valid: 1,649 current
+and 189 older. The remaining 192 current and 36 older are scored but fail
+the historical validity flag. These are distinct from the three exclusions. Eight actual-row controls passed: unchanged old
 and current counters; rejected flipped score bit, self-digested wrong counter
 output, mismatched zero-run weights, summary/item cost changed together,
 counter outside run interval, missing confinement, and wrong dev key.
