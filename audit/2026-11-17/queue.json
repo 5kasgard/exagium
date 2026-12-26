@@ -84830,7 +84830,7 @@
    "id": "K510",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-25T19:54:14Z",
@@ -84957,6 +84957,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff does not match the item: moves_from_runs takes (q, since) instead of (runs, since), the new test is in a new class DigestRunCounts rather than Digest, facts() is not shown being rewired, and the unrequested removal of the releases count and the relabeled output line change behavior beyond the ask."
+     ],
+     "at": "2026-12-26T08:17:59Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier (claude-haiku-5-5): PR #826 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff does not match the item: moves_from_runs takes (q, since) instead of (runs, since), the new test is in a new class DigestRunCounts rather than Digest, facts() is not shown being rewired, and the unrequested removal of the releases count and the relabeled output line change behavior beyond the ask.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
