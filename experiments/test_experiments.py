@@ -2441,6 +2441,20 @@ class TestWorkflowVerdict(unittest.TestCase):
         self.assertEqual(W.triggers(sample), ["push", "schedule", "workflow_dispatch"])
         self.assertEqual(W.triggers("name: y\non: [push]\njobs: {}\n"), ["push"])
 
+    def test_table_verdicts(self):
+        import datetime as dt
+        import workflow_verdict as W
+        now = dt.datetime(2026, 1, 10, 12, 0, tzinfo=dt.timezone.utc)
+        rows = [{"file": "old.yml", "refs": [], "triggers": ["schedule"]},
+                {"file": "a-deploy.yml", "refs": [], "triggers": ["push"]},
+                {"file": "live.yml", "refs": [], "triggers": ["push"]}]
+        runs = {"old.yml": ["2025-12-01T00:00:00Z"],
+                "a-deploy.yml": ["2026-01-09T12:00:00Z"],
+                "live.yml": ["2026-01-09T12:00:00Z"]}
+        got = W.table(rows, runs, now)
+        self.assertEqual(len(got), len(rows))
+        self.assertEqual([g["verdict"] for g in got], ["archive", "keep", "keep"])
+
     def test_last_run_days(self):
         import datetime as dt
         import workflow_verdict as W

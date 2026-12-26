@@ -49,6 +49,21 @@ def verdict(row):
     return "keep"
 
 
+def table(refs_rows, runs_by_file, now, named=(), twins=()):
+    """One row per workflow file: triggers, days since its last run, refs count, and verdict(row).
+    refs_rows: a list of {"file", "refs", "triggers"}; runs_by_file: {file: [created_at ISO strings]}.
+    named and twins are the files that have an open item naming them or a shape twin (none by default)."""
+    out = []
+    for r in refs_rows:
+        f = r["file"]
+        days = last_run_days({"workflow_runs": [{"created_at": t} for t in runs_by_file.get(f, [])]}, now)
+        row = {"name": f, "idle_days": 10**9 if days is None else days, "refs": r["refs"],
+               "named_by_open_item": f in named, "shape_twin": f in twins}
+        out.append({"file": f, "triggers": r.get("triggers", []), "last_run_days": days,
+                    "refs": len(r["refs"]), "verdict": verdict(row)})
+    return out
+
+
 def run():
     return {"verdicts": {r["name"]: verdict(r) for r in ROWS},
             "triggers": {r["name"]: triggers(r.get("text", "")) for r in ROWS}}
