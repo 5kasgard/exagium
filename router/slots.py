@@ -211,6 +211,8 @@ def run(slot, prompt, ask, parse, override=None, registry=None, outcomes=None, r
                 last = ask(pool, model, prompt)
             except Exception as e:   # GLM review F036: a missing key or unknown pool aborted the whole chain; it is a failure like any other
                 last = {"ok": False, "status": None, "text": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+            if isinstance(last, dict) and last.get("skipped"):   # the caller sent nothing (e.g. its time budget is spent):
+                break   # not a try, and no failure for the registry, the selector or the breaker (GPT review of #816)
             got = parse(last.get("text")) if last.get("ok") else None
             ok = got is not None
             if isinstance(last, dict):

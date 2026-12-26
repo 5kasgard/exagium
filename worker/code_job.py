@@ -98,7 +98,7 @@ SAYS_NOTHING = ("no edits", "no edit proposed", "tests did not run")
 # For the records before that, and for the tier's: what a run can end on that says nothing about the change. A busy provider only
 # where the entry begins with it: GPT's review of 2026-12-23 had "The code must handle HTTP 429 from the provider" dropped.
 NOT_THE_CHANGE = re.compile(r"no usable reply|gave no verdict|could not judge it|^(?:quota: )?[\w ]{0,30}call failed|^(?:\w+: )?(?:HTTP(?: Error)?|status) 429\b|"
-                            r"controls wrong|tests did not run|^failed: no draft|"
+                            r"controls wrong|tests did not run|^failed: no draft|draft time budget spent|"
                             r"before a note was written|the check or apply step exited|conflicts with today's main|^lease (lost|expired)|^no edits$")
 A_MODEL_REFUSED = re.compile(r"(?:reviewer|model verdict): reject\b")   # its words are about the change, whatever they mention
 
@@ -442,7 +442,8 @@ ASKS_TEST = re.compile(r"(?<!not )\badd(?:s|ing)? (?:to \S*test_\w+\.py:? )?(?:f
 # the second arm) and the reviewer chain up to 3 times, so calls cut at 600 s each could outlast the job, and a cancelled job
 # uploads no draft. Each call gets at most what is left of this budget; with less than CALL_MIN_S left no call is sent, since a
 # streamed GLM call takes a median 194 s and a cut call counts against its model. 2,100 s leaves room for a stream's last silent
-# gap (NIM drops one at about 300 s), the checkout and the upload.
+# gap (NIM drops one at about 300 s), the checkout and the upload. It is a soft budget: a call already sent is bounded only by
+# its socket timeout, so a stream that goes quiet near the end can still run past it (GPT review of #816).
 DRAFT_BUDGET_S, CALL_MIN_S = 2100, 240
 
 
@@ -462,7 +463,7 @@ def draft(out, clock=time.monotonic):
         left = DRAFT_BUDGET_S - (clock() - began)
         if left < CALL_MIN_S:   # not sent, so not a call: the chain moves on, and the draft is written with what came
             spent.append(1)
-            return {"ok": False, "status": None, "text": None, "error": "draft time budget spent"}
+            return {"ok": False, "status": None, "text": None, "error": "draft time budget spent", "skipped": True}
         engines.TIMEOUT = min(600, int(left))
         if SHOW_FACTS:
             prompt = judged(prompt, next((([OPEN + x for x in v[1]] or [CHECKED]) + v[0] for k, v in looked.items() if k and k in prompt), None))
@@ -474,7 +475,8 @@ def draft(out, clock=time.monotonic):
         proposal, d, tries = slots.run("coder", b["prompt"], ask, parse_reply)
         fail = []
         if proposal is None:
-            fail.append(("quota: " if all(t["status"] == 429 for t in tries) else "") + "coder gave no usable reply")
+            fail.append(("quota: " if tries and all(t["status"] == 429 for t in tries) else "")
+                        + ("draft time budget spent before the coder answered" if not tries and spent else "coder gave no usable reply"))
             proposal = {"edits": []}
         def checked(prop):
             e, w = check_edits(b["files"], prop.get("edits"))

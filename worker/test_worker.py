@@ -3239,6 +3239,7 @@ class ReviewRepair(unittest.TestCase):
         self.assertEqual(timeouts, [600])
         self.assertIsNone(d["review"])
         self.assertTrue(d["budget_spent"])
+        self.assertEqual(d["coder_tries"][0]["parse_ok"], True)   # the one call that was sent; the skipped ones are not tries
 
     def test_a_call_gets_at_most_what_is_left_of_the_budget(self):
         import code_job as C, slots, engines
