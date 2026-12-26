@@ -89126,7 +89126,7 @@
    "id": "K541",
    "title": "Put Kimi K3.1 Pro first and Step 5 second in the coder chain in router/slots.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89173,16 +89173,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51985339288",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51985339288",
+     "edits": 0,
+     "kind": "outage",
+     "why": [
+      "outage: coder gave no usable reply"
+     ],
+     "worker": "worker-51985339288",
+     "at": "2026-12-26T18:01:39Z",
+     "lost_lease": false,
+     "outcome": "outage",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "853541a808510367",
-   "work_types_at": "2026-12-26T17:46:27Z",
-   "claimed_by": "worker-51985339288",
-   "claimed_at": "2026-12-26T17:54:36Z",
-   "lease_until": "2026-12-26T19:54:36Z"
+   "work_types_at": "2026-12-26T17:46:27Z"
   }
  ],
  "batches": [
