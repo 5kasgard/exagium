@@ -333,7 +333,7 @@ class Recovered(unittest.TestCase):
                "mean": 0.5, "se": 0.1}
         pi = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})   # 1,0
         good = hashlib.sha256(pi.encode()).hexdigest()
-        rec = {"status": "verified", "original_run": "46531420485", "replay_commit": "87af666", "software": {"gcc": "13"},
+        rec = {"name": None, "status": "verified", "original_run": "46531420485", "replay_commit": "87af666", "software": {"gcc": "13"},
                "peritem": {"sha256": good}}
         for k, (result, recovery) in enumerate([
                 (res, rec),                                                   # 0: verified, admitted
@@ -341,9 +341,13 @@ class Recovered(unittest.TestCase):
                 (res, dict(rec, peritem={"sha256": "0" * 64})),               # 2: names other bytes
                 (dict(res, mean=0.9), rec),                                   # 3: averages to another mean
                 (res, "{not json"),                                           # 4: damaged recovery record
-                (res, None)]):                                                # 5: scored with K125, no recovery
+                (res, None),                                                  # 5: scored with K125, no recovery
+                (res, dict(rec, peritem="x")),                                # 6: malformed: not a crash
+                (res, dict(rec, name="prop-7-0"))]):                          # 7: another proposal's record
             write(r, f"proposals/prop-7-{k}/result.json", result)
             write(r, f"proposals/prop-7-{k}/peritem.json", pi)
+            if isinstance(recovery, dict) and recovery.get("name", 0) is None:
+                recovery = dict(recovery, name=f"prop-7-{k}")
             if recovery is not None:
                 write(r, f"proposals/prop-7-{k}/recovery.json", recovery)
         git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
@@ -360,11 +364,11 @@ class Recovered(unittest.TestCase):
         self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2})
         skipped = dict(self.db.execute("select path, reason from skipped").fetchall())
         self.assertEqual({k.split(":", 1)[1]: v for k, v in skipped.items()}, {
-            f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4)})
+            f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4, 6, 7)})
         self.assertEqual(self.db.execute("select part, original_run, replay_commit, status, software from recovery").fetchall(),
                          [("part:prop-7-0", "46531420485", "87af666", "verified", '{"gcc": "13"}')])
         # the measure itself is the original record's, recovered or not
-        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (6,))
+        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (8,))
 
 
 def plan(seq, text="", **kw):

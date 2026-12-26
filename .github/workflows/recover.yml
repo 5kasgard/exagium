@@ -4,7 +4,9 @@
 # counter record the original run kept comes back with equal per-round outputs and input digests; a proposal without
 # such records is listed as unverifiable and never replayed; nothing on the proposals branch is ever overwritten.
 # plan (no secrets, read-only) -> replay (no secrets; the proposal's generated code runs only in the jail, as in
-# propose.yml's score job) -> record (no secrets; writes the proposals branch only when write=true).
+# propose.yml's score job; keeps whatever came out, failures too) -> record (no secrets; verifies every replay again
+# with main's recover.py, where no generated code ran, reports every planned proposal, and only when write=true writes
+# the verified ones and appends every outcome to proposals/recovery-log.jsonl).
 name: recover
 on:
   workflow_dispatch:
@@ -68,11 +70,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "matrix=$(cat "$RUNNER_TEMP/matrix.json")" >> "$GITHUB_OUTPUT"
           echo "n=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["include"]))' "$RUNNER_TEMP/matrix.json")" >> "$GITHUB_OUTPUT"
+          mkdir -p plan && cp "$RUNNER_TEMP/plan.json" plan/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: recover-plan
+          path: plan/
   replay:
     needs: plan
     if: ${{ needs.plan.outputs.n != '0' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120   # as propose.yml's score job
     permissions:
       contents: read
     strategy:
@@ -107,47 +114,64 @@ jobs:
       - name: replay the score job at the original commit, in the jail
         run: |
           PY="$RUNNER_TEMP/venv/bin/python"; O="$GITHUB_WORKSPACE/out/$NAME"
+          cpu() { cat /sys/fs/cgroup/cpu.stat 2>/dev/null | awk '$1=="usage_usec"{print $2}'; }   # this runner's whole cgroup
+          echo "$(cpu) $(date +%s)" > "$O/start"
           task=$(cat "$O/task")
           case "$task" in optdigits|text|adult) ;; *) echo "bad task"; exit 1 ;; esac
           cd orig
           st=$(python3 -I runner/proposals/extract.py "$O/reply.md" "runner/candidates/$NAME" | tail -1) || true
           echo "$NAME ($task) at $HEAD: $st"
           if [ "$st" = extracted ]; then
-            "$PY" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$task"
+            "$PY" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$task" || echo "dataset build failed"
             refs=""; [ -f runner/proposals/arms.py ] && refs=$(python3 -I runner/proposals/arms.py refs-cands "$task")
-            start=$(date +%s)
             "$PY" runner/run.py reproduce --data "$RUNNER_TEMP/built" --task "$task" --cand "$NAME" \
               --out "$O/reproduce.json" > "$O/reproduce.txt" 2>&1 || true
             # shellcheck disable=SC2086  # refs is a space-separated list of candidate names
             "$PY" runner/run.py evaluate --data "$RUNNER_TEMP/built" --task "$task" --cand majority label-linear $refs "$NAME" \
               --split dev --rounds 3 --out "$O/dev.json" --records "$O/records" > "$O/dev.txt" 2>&1 || true
-            echo "$(( $(date +%s) - start ))" > "$O/replay_seconds"
           fi
           python3 -I runner/proposals/judge.py one "$NAME" "$st" "$O/reproduce.json" "$O/dev.json" "$O/result.json" "$task" || true
           python3 -I "$GITHUB_WORKSPACE/main/runner/proposals/peritem.py" "$O/dev.json" "$NAME" "$O/peritem.json" || true
-      - name: compare with the original run
+          echo "$(cpu) $(date +%s)" > "$O/end"
+      - name: keep the replay and its provenance, whatever happened
+        if: ${{ !cancelled() }}
         run: |
-          O="$GITHUB_WORKSPACE/out/$NAME"
-          python3 -I - "$O/meta.json" "$RUNNER_TEMP/venv/bin/python" <<'PY'
+          O="$GITHUB_WORKSPACE/out/$NAME"; mkdir -p "$O" "replay/$NAME"
+          python3 -I - "$O" "$RUNNER_TEMP/venv/bin/python" <<'PY'
           import json, os, platform, subprocess, sys
+          o, py = sys.argv[1], sys.argv[2]
           def v(*cmd):
-              r = subprocess.run(cmd, capture_output=True, text=True)
-              return (r.stdout or r.stderr).strip().splitlines()[0] if r.returncode == 0 else None
-          sec = os.path.join(os.path.dirname(sys.argv[1]), "replay_seconds")
-          json.dump({"original_run": os.environ["ORIGINAL_RUN"], "original_head": os.environ["HEAD"],
+              try:
+                  r = subprocess.run(cmd, capture_output=True, text=True)
+              except OSError:
+                  return None
+              return (r.stdout or r.stderr).strip().splitlines()[0] if r.returncode == 0 and (r.stdout or r.stderr).strip() else None
+          def mark(f):
+              try:
+                  c, t = open(os.path.join(o, f)).read().split()
+                  return int(c) if c.isdigit() else None, int(t)
+              except (OSError, ValueError):
+                  return None, None
+          (c0, t0), (c1, t1) = mark("start"), mark("end")
+          json.dump({"original_run": os.environ["ORIGINAL_RUN"], "replies_run_head": os.environ["HEAD"],
                      "replay_commit": os.environ["HEAD"], "replay_run": os.environ["GITHUB_RUN_ID"],
+                     "recover_commit": os.environ["GITHUB_SHA"],
                      "software": {"os": platform.platform(), "gcc": v("gcc", "--version"), "bwrap": v("bwrap", "--version"),
-                                  "python": v(sys.argv[2], "--version"),
-                                  "numpy": v(sys.argv[2], "-c", "import numpy; print(numpy.__version__)"),
-                                  "replay_wall_s": int(open(sec).read()) if os.path.exists(sec) else None}},
-                    open(sys.argv[1], "w"), indent=1)
+                                  "valgrind": v("valgrind", "--version"), "python": v(py, "--version"),
+                                  "numpy": v(py, "-c", "import numpy; print(numpy.__version__)"),
+                                  "replay_wall_s": t1 - t0 if t0 and t1 else None,
+                                  "replay_cpu_s": round((c1 - c0) / 1e6, 1) if c0 is not None and c1 is not None else None}},
+                    open(os.path.join(o, "meta.json"), "w"), indent=1)
           PY
-          python3 -I main/runner/proposals/recover.py verify "$RUNNER_TEMP/p" "$NAME" "$O" "$O/meta.json" "$GITHUB_WORKSPACE/staged"
+          for f in meta.json result.json dev.json peritem.json reproduce.txt dev.txt; do
+            [ -f "$O/$f" ] && [ "$(stat -c %s "$O/$f")" -le 20000000 ] && cp "$O/$f" "replay/$NAME/" || true
+          done
+          [ -d "$O/records" ] && cp -r "$O/records" "replay/$NAME/" || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}
         with:
-          name: recovered-${{ matrix.name }}
-          path: staged/
+          name: replay-${{ matrix.name }}
+          path: replay/
   record:
     needs: [plan, replay]
     if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.n != '0' }}
@@ -160,34 +184,53 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         continue-on-error: true
         with:
-          pattern: recovered-*
+          pattern: replay-*
           merge-multiple: true
-          path: staged
-      - name: report, then write only verified recoveries, never over anything
+          path: replays
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: recover-plan
+          path: plan
+      - name: verify every replay again here (no generated code ran in this job), report, then write only verified ones
         env:
           WRITE_IN: ${{ github.event.inputs.write }}
         run: |
-          python3 -I - staged <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/v" FETCH_HEAD
+          mkdir -p staged
+          for d in replays/*/; do
+            [ -d "$d" ] || continue
+            name=$(basename "$d")
+            case "$name" in prop-[0-9]*-[0-9]*) ;; *) echo "skipping $name"; continue ;; esac
+            meta="$d/meta.json"; [ -f "$meta" ] || { echo '{}' > "$RUNNER_TEMP/empty.json"; meta="$RUNNER_TEMP/empty.json"; }
+            python3 -I runner/proposals/recover.py verify "$RUNNER_TEMP/v" "$name" "$d" "$meta" staged || true
+          done
+          python3 -I - staged plan/plan.json <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import collections, glob, json, os, sys
           recs = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(sys.argv[1], "*", "recovery.json")))]
+          plan = json.load(open(sys.argv[2]))
+          came = {r.get("name") for r in recs}
+          lost = [n for n in plan["replay"] if n not in came]
           c = collections.Counter(r.get("status") for r in recs)
-          print(f"replayed {len(recs)}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
+          print(f"planned {len(plan['replay'])}, came back {len(recs)}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items()))
+                + f"; no replay came back for {len(lost)}; {len(plan['unverifiable'])} without original records (not replayed)")
           for r in recs:
               if r.get("status") != "verified":
                   print(f"- {r.get('name')}: {r.get('status')}: {r.get('reason')}")
+          for n in lost:
+              print(f"- {n}: failed: no replay came back (the job failed or timed out)")
+          cpu = [r["software"]["replay_cpu_s"] for r in recs if (r.get("software") or {}).get("replay_cpu_s") is not None]
+          wall = [r["software"]["replay_wall_s"] for r in recs if (r.get("software") or {}).get("replay_wall_s") is not None]
+          if wall:
+              print(f"replay cost: wall {sum(wall)} s in all (median {sorted(wall)[len(wall) // 2]} s), CPU {round(sum(cpu), 1)} s in all")
           PY
           [ "$WRITE_IN" = true ] || { echo "write=false: nothing written"; exit 0; }
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
           for t in 1 2 3; do
             git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/p$t" FETCH_HEAD
             P="$RUNNER_TEMP/p$t"
-            python3 -I runner/proposals/recover.py write "$P" staged | tee "$RUNNER_TEMP/write.txt"
-            if git -C "$P" status --porcelain | grep -q .; then
-              git -C "$P" add -A && git -C "$P" commit -qm "proposals: recovered per-item scores (recover run $GITHUB_RUN_ID)" \
-                && git -C "$P" push -q origin HEAD:proposals && { cat "$RUNNER_TEMP/write.txt" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
-              echo "push failed, retrying"; sleep 5
-            else
-              echo "nothing new to write"; exit 0
-            fi
+            python3 -I runner/proposals/recover.py write "$P" staged plan/plan.json "$GITHUB_RUN_ID" | tee "$RUNNER_TEMP/write.txt"
+            git -C "$P" add -A && git -C "$P" commit -qm "proposals: recovered per-item scores (recover run $GITHUB_RUN_ID)" \
+              && git -C "$P" push -q origin HEAD:proposals && { cat "$RUNNER_TEMP/write.txt" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            echo "push failed, retrying"; sleep 5
           done
           echo "::error::proposals push failed 3 times"; exit 1

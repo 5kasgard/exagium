@@ -354,7 +354,8 @@ def ingest_proposals(db, repo, ref):
         items, bad = read_peritem(peritem.get(name), r.get("task"))
         if name in recovery and not bad:
             rj = recovery[name]
-            if not (rj.get("status") == "verified" and (rj.get("peritem") or {}).get("sha256") == peritem_sha.get(name)
+            rp = rj.get("peritem") if isinstance(rj.get("peritem"), dict) else {}
+            if not (rj.get("status") == "verified" and rj.get("name") == name and rp.get("sha256") == peritem_sha.get(name)
                     and items and isinstance(r.get("mean"), (int, float)) and abs(sum(items) / len(items) - r["mean"]) < 1e-12):
                 items, bad = None, "recovered per-item scores not verified"
             else:

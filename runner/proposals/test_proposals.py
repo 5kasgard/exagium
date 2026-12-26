@@ -899,13 +899,19 @@ class NoReply(unittest.TestCase):
 
 
 class Recover(unittest.TestCase):
-    """P44 recovery (recover.py): a replay counts only when every original counter record's per-round outputs and
-    input digests come back equal (GPT, Forge Mail #270; the 2026-12-26 pilot)."""
+    """P44 recovery (recover.py): a replay counts only when the proposal's own record and every other original
+    counter record come back with equal per-round outputs and input digests (GPT, Forge Mail #270; the 2026-12-26
+    pilot), and never on the mean alone."""
 
     @staticmethod
-    def rec(outs, weights="aa", inp="bb", infer="cc"):
-        return {"reps": [{"stdout_sha256": o} for o in outs],
-                "inputs": {"weights.bin": {"sha256": weights}, "in.rec": {"sha256": inp}, "infer": {"sha256": infer}}}
+    def h(x):
+        import hashlib
+        return hashlib.sha256(x.encode()).hexdigest()
+
+    def rec(self, outs, weights="w", inp="i", infer="c"):
+        return {"reps": [{"stdout_sha256": self.h(o) if o is not None else None} for o in outs],
+                "inputs": {"weights.bin": {"sha256": self.h(weights)}, "in.rec": {"sha256": self.h(inp)},
+                           "infer": {"sha256": self.h(infer)}}}
 
     def folder(self, root, result, records=None, peritem=None, dev=True):
         os.makedirs(os.path.join(root, "records"), exist_ok=True)
@@ -919,13 +925,17 @@ class Recover(unittest.TestCase):
                       open(os.path.join(root, "dev.json"), "w"))
         return root
 
+    def own(self, name="prop-1-0", outs=("o1", "o2", "o3"), **kw):
+        return {f"{name}-n2-aaaa.json": self.rec(list(outs), **kw), f"{name}-n0-cccc.json": self.rec(["z"] * 3),
+                "majority-n2-bbbb.json": self.rec(["m1"] * 3)}
+
     def setUp(self):
         import recover
         self.r = recover
         self.tmp = tempfile.mkdtemp()
         self.res = {"task": "optdigits", "valid": True, "mean": 0.5, "se": 0.1, "ir_per_item": 9.0}
         self.pi = {"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="}   # items 1,0: mean 0.5
-        self.recs = {"prop-1-0-n2-aaaa.json": self.rec(["o1", "o2", "o3"]), "majority-n2-bbbb.json": self.rec(["m1"] * 3)}
+        self.recs = self.own()
 
     def tearDown(self):
         import shutil
@@ -940,8 +950,7 @@ class Recover(unittest.TestCase):
         return self.r.verify(o, n, "prop-1-0", {"original_run": "1", "replay_commit": "c"})
 
     def test_verified_only_when_every_round_comes_back(self):
-        rec, pb = self.pair("ok", replay_recs={"prop-1-0-n2-ffff.json": self.rec(["o1", "o2", "o3"], infer="other"),
-                                               "majority-n2-eeee.json": self.rec(["m1"] * 3)})
+        rec, pb = self.pair("ok", replay_recs=self.own(infer="another compiler"))
         self.assertEqual(rec["status"], "verified", rec)   # the infer binary's own hash may differ
         self.assertEqual(rec["peritem"]["n"], 2)
         self.assertEqual(rec["peritem"]["mean"], 0.5)
@@ -949,59 +958,83 @@ class Recover(unittest.TestCase):
         self.assertEqual(json.loads(pb), self.pi)
 
     def test_anything_short_of_that_is_not_written(self):
-        cases = {
-            "one round's outputs differ": dict(replay_recs={"prop-1-0-n2-f.json": self.rec(["o1", "XX", "o3"]),
-                                                             "majority-n2-e.json": self.rec(["m1"] * 3)}),
-            "weights differ": dict(replay_recs={"prop-1-0-n2-f.json": self.rec(["o1", "o2", "o3"], weights="zz"),
-                                                "majority-n2-e.json": self.rec(["m1"] * 3)}),
-            "a record is missing": dict(replay_recs={"prop-1-0-n2-f.json": self.rec(["o1", "o2", "o3"])}),
+        base = {k: v for k, v in self.recs.items() if not k.startswith("prop-")}
+        mismatch = {
+            "one round's outputs differ": dict(replay_recs=self.own(outs=("o1", "XX", "o3"))),
+            "weights differ": dict(replay_recs=self.own(weights="zz")),
+            "a record is missing": dict(replay_recs={k: v for k, v in self.recs.items() if k.startswith("prop-")}),
             "summary differs": dict(replay_res=dict(self.res, se=0.2)),
             "scores average elsewhere": dict(pi=dict(self.pi, score_bits="Aw==")),   # items 1,1: mean 1.0
             "another split": dict(pi=dict(self.pi, split="test")),
+            "another task": dict(pi=dict(self.pi, task="text")),
+            # review of bb25af7: these were "verified"
+            "no rounds at all": dict(orig_recs=dict(self.recs, **{"prop-1-0-n2-aaaa.json": {"reps": [], "inputs": {}}}),
+                                     replay_recs=dict(self.recs, **{"prop-1-0-n2-ffff.json": {"reps": [], "inputs": {}}})),
+            "rounds without hashes": dict(orig_recs=self.own(outs=(None, None, None)),
+                                          replay_recs=self.own(outs=(None, None, None))),
+            "two records of one size": dict(replay_recs=dict(self.recs, **{"prop-1-0-n2-dddd.json": self.rec(["q"] * 3)})),
         }
-        for why, kw in cases.items():
+        for why, kw in mismatch.items():
             rec, pb = self.pair(why.replace(" ", "_").replace("'", ""), **kw)
             self.assertEqual((rec["status"], pb), ("mismatch", None), why)
-        rec, pb = self.pair("norecords", orig_recs={})
-        self.assertEqual((rec["status"], pb), ("unverified", None))   # same mean, nothing to check it against
+        unverified = {
+            "no records": dict(orig_recs={}),
+            "baselines only": dict(orig_recs=base, replay_recs=dict(base, **{"prop-1-0-n2-f.json": self.rec(["x"] * 3)})),
+            "only the empty-input record": dict(orig_recs={k: v for k, v in self.recs.items() if "-n2-" not in k or "majority" in k}),
+        }
+        for why, kw in unverified.items():
+            rec, pb = self.pair(why.replace(" ", "_"), **kw)
+            self.assertEqual((rec["status"], pb), ("unverified", None), why)
         rec, pb = self.pair("noperitem", pi=None)
         self.assertEqual((rec["status"], pb), ("failed", None))
 
     def test_plan_spreads_the_cap_and_lists_the_unverifiable_apart(self):
         root = os.path.join(self.tmp, "branch")
         for i in range(10):
-            d = self.folder(os.path.join(root, "proposals", f"prop-{100 + i}-0"), self.res,
-                            self.recs if i != 3 else {}, dev=False)
+            name = f"prop-{100 + i}-0"
+            d = self.folder(os.path.join(root, "proposals", name), self.res, self.own(name) if i != 3 else {}, dev=False)
             for f in ("reply.md", "task"):
                 open(os.path.join(d, f), "w").write("x")
         json.dump(self.pi, open(os.path.join(root, "proposals", "prop-105-0", "peritem.json"), "w"))   # has them
         os.remove(os.path.join(root, "proposals", "prop-106-0", "reply.md"))                          # can't rerun
         json.dump(dict(self.res, task="text"), open(os.path.join(root, "proposals", "prop-107-0", "result.json"), "w"))
+        json.dump(dict(self.res, valid=False), open(os.path.join(root, "proposals", "prop-104-0", "result.json"), "w"))
         p = self.r.plan(root, "optdigits", 3)
         self.assertEqual(p["unverifiable"], ["prop-103-0"])
-        self.assertEqual(p["replay"], ["prop-100-0", "prop-102-0", "prop-108-0"])   # 6 candidates, every 2nd
-        self.assertEqual(len(self.r.plan(root, "optdigits", 0)["replay"]), 6)
+        self.assertEqual(p["replay"], ["prop-100-0", "prop-101-0", "prop-108-0"])   # 5 candidates: 0, 1.67, 3.33
+        self.assertEqual(self.r.plan(root, "optdigits", 0)["replay"],
+                         ["prop-100-0", "prop-101-0", "prop-102-0", "prop-108-0", "prop-109-0"])
 
-    def test_write_adds_beside_the_original_and_never_overwrites(self):
+    def test_write_adds_beside_the_original_never_overwrites_and_logs_every_outcome(self):
         root = os.path.join(self.tmp, "branch")
-        for i in range(3):
+        for i in range(4):
             self.folder(os.path.join(root, "proposals", f"prop-{i}-0"), self.res, self.recs, dev=False)
         json.dump(dict(self.pi, score_bits="Ag=="), open(os.path.join(root, "proposals", "prop-1-0", "peritem.json"), "w"))
         staged = os.path.join(self.tmp, "staged")
-        for i, status in ((0, "verified"), (1, "verified"), (2, "unverified"), (9, "verified")):
+        pb = json.dumps(self.pi).encode()
+        for i, status in ((0, "verified"), (1, "verified"), (2, "unverified"), (3, "verified"), (9, "verified")):
             d = os.path.join(staged, f"prop-{i}-0"); os.makedirs(d)
-            pb = json.dumps(self.pi).encode()
-            open(os.path.join(d, "peritem.json"), "wb").write(pb)
-            json.dump({"status": status, "peritem": {"sha256": self.r.sha(pb)}}, open(os.path.join(d, "recovery.json"), "w"))
+            open(os.path.join(d, "peritem.json"), "wb").write(pb if i != 3 else pb + b" ")   # 3: tampered after verify
+            json.dump({"status": status, "reason": "r", "peritem": {"sha256": self.r.sha(pb)}},
+                      open(os.path.join(d, "recovery.json"), "w"))
+        plan = os.path.join(self.tmp, "plan.json")
+        json.dump({"replay": ["prop-0-0", "prop-1-0", "prop-2-0", "prop-3-0", "prop-9-0", "prop-8-0"],
+                   "unverifiable": ["prop-7-0"]}, open(plan, "w"))
         before = open(os.path.join(root, "proposals", "prop-1-0", "peritem.json")).read()
-        counts, conflicts = self.r.write(root, staged)
-        self.assertEqual(counts, {"written": 1, "already": 0, "conflict": 2, "not verified": 1})
+        counts, conflicts = self.r.write(root, staged, plan, "42")
+        self.assertEqual(counts, {"written": 1, "already": 0, "conflict": 2, "not verified": 2})
         self.assertEqual(open(os.path.join(root, "proposals", "prop-1-0", "peritem.json")).read(), before)
         self.assertTrue(os.path.exists(os.path.join(root, "proposals", "prop-0-0", "recovery.json")))
-        self.assertFalse(os.path.exists(os.path.join(root, "proposals", "prop-2-0", "peritem.json")))
+        for i in (2, 3):
+            self.assertFalse(os.path.exists(os.path.join(root, "proposals", f"prop-{i}-0", "peritem.json")))
         self.assertEqual(json.load(open(os.path.join(root, "proposals", "prop-0-0", "result.json"))), self.res)
-        self.assertEqual(self.r.write(root, staged)[0]["already"], 1)   # a second run changes nothing
-
+        log = [json.loads(x) for x in open(os.path.join(root, "proposals", "recovery-log.jsonl"))]
+        self.assertEqual({e["name"]: e["status"] for e in log}, {
+            "prop-0-0": "verified", "prop-1-0": "verified", "prop-2-0": "unverified", "prop-3-0": "failed",
+            "prop-9-0": "verified", "prop-8-0": "failed", "prop-7-0": "unverifiable"})
+        self.assertEqual({e["run"] for e in log}, {"42"})
+        self.assertEqual(self.r.write(root, staged)[0]["already"], 1)   # a second run changes nothing it wrote
+        self.assertEqual(self.r.write(root, os.path.join(self.tmp, "none"))[0]["written"], 0)   # no replays came back
 
 if __name__ == "__main__":
     unittest.main()

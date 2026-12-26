@@ -3,15 +3,20 @@ their original propose run and accepting the replay only when its outputs are th
 
     python3 -I recover.py plan PROPOSALS_DIR TASK MAX OUT_JSON      which proposals to try, stratified, capped
     python3 -I recover.py verify PROPOSALS_DIR NAME REPLAY_DIR META_JSON OUT_DIR   compare one replay with its original
-    python3 -I recover.py write PROPOSALS_DIR STAGED_DIR             add verified files beside the originals
+    python3 -I recover.py write PROPOSALS_DIR STAGED_DIR [PLAN_JSON RUN]   add verified files beside the originals,
+                                                                     and log every outcome
 
 PROPOSALS_DIR is a checkout of the proposals branch (its proposals/ folder). REPLAY_DIR is one proposal's folder as the
 score job of .github/workflows/propose.yml leaves it, run at the original commit (result.json, dev.json, records/).
-META_JSON gives the replay's provenance (original run and head, replay commit, software versions).
+META_JSON gives the replay's provenance: the run that made the replies, that run's head (the original scoring commit,
+unless the proposal was rescored later from another commit: then the replay mismatches rather than falsely verifies),
+the commit of this script, software versions and the job's CPU and wall time.
 
 Acceptance (GPT, Forge Mail #270; pilot 2026-12-26, 17 of 20 optdigits): never the mean alone (two pilot proposals
-share a mean of 0.9529 and differ on 52 items). A replay is "verified" only when, for every counter record the original
-run kept, the replay has the same record with equal per-round output hashes (reps[].stdout_sha256) and equal input and
+share a mean of 0.9529 and differ on 52 items). A replay is "verified" only when the original run kept the proposal's
+own record on the scored items (<name>-n<N>, N = the per-item count), no folder holds two records of one candidate and
+size, every record has at least one round with an output hash and its input digests, and, for every counter record the
+original run kept, the replay has the same record with equal per-round output hashes (reps[].stdout_sha256) and equal input and
 weights digests, and its valid, mean, se and ir_per_item are equal. The compiled infer binary's hash is not compared:
 it depends on the compiler build, while its outputs do not. A proposal with no original records cannot be verified and
 is never written ("unverified"); a mismatch is recorded with its reason and nothing is written for it either.
@@ -52,13 +57,24 @@ def record_digests(r):
 
 
 def records_in(folder):
+    """-> ({key: digests}, [keys seen twice]). Two files with one key (two runs' records in one folder) are reported,
+    never silently merged: either could be the one that matched."""
     d = os.path.join(folder, "records")
-    out = {}
+    out, dup = {}, []
     if os.path.isdir(d):
         for f in sorted(os.listdir(d)):
             if f.endswith(".json"):
-                out[_record_key(f)] = record_digests(load(os.path.join(d, f)))
-    return out
+                k = _record_key(f)
+                if k in out:
+                    dup.append(k)
+                out[k] = record_digests(load(os.path.join(d, f)))
+    return out, dup
+
+
+def _complete(dg):
+    """A record that can vouch for a run: at least one round, every round with an output hash, and its inputs."""
+    return (bool(dg["outputs"]) and all(isinstance(h, str) and len(h) == 64 for h in dg["outputs"])
+            and bool(dg["inputs"]) and all(isinstance(h, str) and len(h) == 64 for h in dg["inputs"].values()))
 
 
 def _peritem_mean(p):
@@ -71,7 +87,7 @@ def _peritem_mean(p):
 def verify(orig, replay, name, meta):
     """-> (recovery record, peritem bytes or None). orig and replay are folders; nothing is written here."""
     rec = {"name": name, "status": "failed", "reason": "", **{k: meta.get(k) for k in (
-        "original_run", "original_head", "replay_commit", "replay_run", "software")}}
+        "original_run", "replies_run_head", "replay_commit", "replay_run", "recover_commit", "software")}}
     try:
         o = load(os.path.join(orig, "result.json"))
         rec["task"] = o.get("task")
@@ -100,16 +116,25 @@ def verify(orig, replay, name, meta):
             rec["status"], rec["reason"] = "mismatch", "valid, mean, se or ir_per_item differ"; return rec, None
         if rec["peritem"]["mean"] != o.get("mean"):
             rec["status"], rec["reason"] = "mismatch", "per-item scores do not average to the recorded mean"; return rec, None
-        od, nd = records_in(orig), records_in(replay)
+        (od, odup), (nd, ndup) = records_in(orig), records_in(replay)
         rec["rounds"] = {k: {"original": v, "replayed": nd.get(k)} for k, v in od.items()}
+        own = f"{name}-n{p.get('n')}"   # the proposal's own record on the scored items: the one that must come back
         if not od:
             rec["status"], rec["reason"] = "unverified", "the original run kept no counter records to compare"
             return rec, None
+        if own not in od or not isinstance(p.get("n"), int) or p["n"] <= 0:
+            rec["status"], rec["reason"] = "unverified", f"the original run kept no record of {own}"
+            return rec, None
+        if odup or ndup:
+            rec["status"], rec["reason"] = "mismatch", f"more than one record for {sorted(set(odup + ndup))}"
+            return rec, None
+        incomplete = [k for k in od if not _complete(od[k]) or (k in nd and not _complete(nd[k]))]
         missing = [k for k in od if k not in nd]
         differ = [k for k in od if k in nd and od[k] != nd[k]]
-        if missing or differ:
+        if incomplete or missing or differ:
             rec["status"] = "mismatch"
-            rec["reason"] = f"records missing from the replay {missing}, or with other outputs or inputs {differ}"
+            rec["reason"] = (f"records without every round's output hash or their inputs {incomplete}, missing from "
+                             f"the replay {missing}, or with other outputs or inputs {differ}")
             return rec, None
         rec["status"], rec["reason"] = "verified", f"{len(od)} counter records, every round's outputs equal"
         return rec, pbytes
@@ -136,7 +161,8 @@ def plan(proposals, task, cap):
             continue
         if not all(os.path.exists(os.path.join(d, f)) for f in ("reply.md", "task")):
             continue
-        (want if records_in(d) else unverifiable).append(name)
+        own = [k for k in records_in(d)[0] if k.startswith(name + "-n") and k != name + "-n0"]
+        (want if own else unverifiable).append(name)
     want.sort(key=lambda n: int(n.split("-")[1]))
     if cap and len(want) > cap:
         step = len(want) / cap
@@ -144,21 +170,26 @@ def plan(proposals, task, cap):
     return {"task": task, "cap": cap, "replay": want, "unverifiable": unverifiable}
 
 
-def write(proposals, staged):
-    """Copy each staged verified recovery beside its original, never over anything. -> counts by outcome."""
+def write(proposals, staged, plan_file=None, run=""):
+    """Copy each staged verified recovery beside its original, never over anything, and append every outcome
+    (verified or not, and the plan's unverifiable and unreplayed proposals) to proposals/recovery-log.jsonl.
+    -> (counts by outcome, conflicts)."""
     counts = {"written": 0, "already": 0, "conflict": 0, "not verified": 0}
-    conflicts = []
-    for name in sorted(os.listdir(staged)):
+    conflicts, log = [], []
+    names = sorted(os.listdir(staged)) if os.path.isdir(staged) else []
+    for name in names:
         s = os.path.join(staged, name)
         rp = os.path.join(s, "recovery.json")
         if not os.path.exists(rp):
             continue
         rec = load(rp)
+        log.append({"name": name, "status": rec.get("status"), "reason": rec.get("reason")})
         if rec.get("status") != "verified" or not os.path.exists(os.path.join(s, "peritem.json")):
             counts["not verified"] += 1; continue
         pbytes = open(os.path.join(s, "peritem.json"), "rb").read()
         if sha(pbytes) != (rec.get("peritem") or {}).get("sha256"):
-            counts["not verified"] += 1; continue
+            counts["not verified"] += 1; log[-1].update(status="failed", reason="staged bytes are not the verified ones")
+            continue
         d = os.path.join(proposals, "proposals", name)
         if not os.path.isdir(d):
             counts["conflict"] += 1; conflicts.append(f"{name}: no such proposal"); continue
@@ -174,6 +205,17 @@ def write(proposals, staged):
         with open(os.path.join(d, "recovery.json"), "w") as f:
             json.dump(rec, f, indent=1, sort_keys=True)
         counts["written"] += 1
+    if plan_file:
+        plan = load(plan_file)
+        seen = {e["name"] for e in log}
+        log += [{"name": n, "status": "failed", "reason": "no replay came back (the job failed or timed out)"}
+                for n in plan.get("replay", []) if n not in seen]
+        log += [{"name": n, "status": "unverifiable", "reason": "the original run kept no record to compare"}
+                for n in plan.get("unverifiable", [])]
+    if log:
+        with open(os.path.join(proposals, "proposals", "recovery-log.jsonl"), "a") as f:
+            for e in log:
+                f.write(json.dumps(dict(e, run=run), sort_keys=True) + "\n")
     return counts, conflicts
 
 
@@ -194,8 +236,8 @@ def main(argv):
             open(os.path.join(d, "peritem.json"), "wb").write(pbytes)
         print(f"{name}: {rec['status']}: {rec['reason']}")
         return 0
-    if cmd == "write" and len(argv) == 4:
-        counts, conflicts = write(argv[2], argv[3])
+    if cmd == "write" and len(argv) in (4, 6):
+        counts, conflicts = write(argv[2], argv[3], *(argv[4:6] or [None, ""]))
         print(json.dumps(counts))
         for c in conflicts:
             print("conflict: " + c)
