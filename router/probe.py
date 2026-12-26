@@ -19,7 +19,7 @@ def main(out):
             recs.append({"engine": "env", "model": k, "ok": False, "error": "secret not set"})
     plan = []
     if have["OPENROUTER_API_KEY"]:
-        plan.append(("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
+        plan.append(("openrouter", "nvidia/nemotron-3.5-super-vl:free"))   # Ultra answers 404 since 2026-12-23; this one the worker and the proposer ask
     if have["CLOUDFLARE_API_TOKEN"] and have["CLOUDFLARE_ACCOUNT_ID"]:
         plan.append(("cloudflare", "@cf/meta/llama-4-scout-17b-16e-instruct"))
     if have["GEMINI_API_KEY"]:
@@ -50,7 +50,7 @@ def main(out):
     return verdict(recs)
 
 
-# The run fails only if an engine the project relies on fails (audit Q14, 2026-11-18): OpenRouter's Nemotron is
+# The run fails only if an engine the project relies on fails (audit Q14, 2026-11-18): OpenRouter's Nemotron was
 # the agent model (bench-3/4) and Cloudflare's Llama-4-Scout is a review engine. Each answered 11 of 11 probe
 # runs from 2026-11-11 to 11-13; every red run came from exploratory models (gemini-4-argon/carbon 0/9,
 # nvidia kimi-k2.6 0/6) or pools with no key. Everything else is still probed and logged, marked optional.

@@ -17,7 +17,7 @@ def rec(engine, model, exact=None, ok=True, **kw):
     return r
 
 
-OR = ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free")
+OR = ("openrouter", "nvidia/nemotron-3.5-super-vl:free")
 CF = ("cloudflare", "@cf/meta/llama-4-scout-17b-16e-instruct")
 
 
