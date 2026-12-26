@@ -86542,7 +86542,7 @@
    "id": "K520",
    "title": "Outside wrapper as a standalone CLI in experiments/run_outside.py (self-contained, no import of other modules)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86590,11 +86590,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51928848208",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51928848208",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: run_outside.py lacks a run() function and does not handle child start failures as required by the tests"
+     ],
+     "worker": "worker-51928848208",
+     "at": "2026-12-26T09:55:57Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
-   "claimed_by": "worker-51928848208",
-   "claimed_at": "2026-12-26T09:37:38Z",
-   "lease_until": "2026-12-26T11:37:38Z",
    "work_types": {
     "code_change": 0.955,
     "build": 0.214
