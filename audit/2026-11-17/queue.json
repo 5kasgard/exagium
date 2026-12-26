@@ -87421,7 +87421,7 @@
    "id": "K528",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py as literal call-site entries",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87491,13 +87491,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T11:02:19Z",
+     "worker": "worker-51938254152",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "78ba59bc555999bb",
-   "work_types_at": "2026-12-26T09:40:51Z"
+   "work_types_at": "2026-12-26T09:40:51Z",
+   "claimed_by": "worker-51938254152",
+   "claimed_at": "2026-12-26T11:02:19Z",
+   "lease_until": "2026-12-26T13:02:19Z"
   },
   {
    "id": "K529",
