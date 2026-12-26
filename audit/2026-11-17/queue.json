@@ -83997,7 +83997,7 @@
    "id": "K506",
    "title": "Pure README proposer-row replacer in worker/doc_job.py, with a failing-then-passing test",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84163,11 +84163,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/822",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51896485509",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51896485509",
+     "at": "2026-12-26T04:33:02Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51896485509",
-   "claimed_at": "2026-12-26T04:26:43Z",
-   "lease_until": "2026-12-26T06:26:43Z"
+   ]
   },
   {
    "id": "K507",
