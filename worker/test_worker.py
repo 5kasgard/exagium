@@ -2078,6 +2078,18 @@ class DigestBudgetWindow(unittest.TestCase):
                 D.facts(d, d, runs, out, 48)
             text = open(os.path.join(out, "facts.md")).read()
             self.assertIn("2026-11-20 pool", text)
+            self.assertIn("never answered\n- not measured: no call ledger", text)
+
+    def test_a_model_that_never_answers_is_named_on_the_first_day(self):
+        """2026-12-23: NVIDIA dropped a model that was coder, reader and checker; it was asked 400 times before anyone saw it."""
+        import digest as D
+        call = lambda m, s, t="2026-12-24T01:00:00Z", **k: json.dumps({"t": t, "engine": "nvidia", "model": m, "status": s, **k})
+        rows = [call("gone", 404, slot="coder")] * 4 + [call("gone", None, run="propose-7")] + [call("slow", 504)] * 9 + [call("slow", 200)] \
+            + [call("rare", 404)] * (D.SILENT_MIN - 1) + [call("old", 404, "2026-12-22T01:00:00Z")] * 9 + ["", "not json", "[]"]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "calls.jsonl"); open(p, "w").write("\n".join(rows))
+            self.assertEqual(D.silent_models(p, "2026-12-23T12:00:00Z"), ["- nvidia gone: 5 calls, no reply (404: 4, None: 1); asked by coder, propose"])
+            self.assertEqual(D.silent_models(p + "x", "2026-12-23"), ["- not measured: no call ledger"])
 
 
 
