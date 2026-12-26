@@ -85717,7 +85717,7 @@
    "id": "K516",
    "title": "Q103 step 3: pure Scope A and Scope B counts over the loaded data, reported by run()",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85861,6 +85861,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T09:37:21Z",
+     "worker": "tier-claude-haiku-5-5-run51929080375",
+     "result": "tier: failed after its retry, parked for a smaller split; last: the change is 103 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
