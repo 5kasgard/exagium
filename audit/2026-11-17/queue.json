@@ -86977,7 +86977,7 @@
    "id": "K524",
    "title": "Q93: rule() in the verdict experiment checks the known deploy and idle-row verdicts",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -87091,6 +87091,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T13:53:06Z",
+     "worker": "drain-script-run51956996644",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #846 not merged: model verdict: reject; model: rule() does not check verdict(row) as the item requires: it reads a precomputed 'verdicts' dict from run() and compares against its own logic, which returns 'merge' (not an allowed verdict word) for shape_twin rows and would expect 'archive' for deploy rows that ar",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -87105,7 +87113,7 @@
    "id": "K525",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -87136,6 +87144,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T13:53:06Z",
+     "worker": "drain-script-run51956996644",
+     "result": "closed by rule: waited on K524 (directly or through a sibling), a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
