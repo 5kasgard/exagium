@@ -82770,7 +82770,7 @@
    "id": "K501",
    "title": "Compare outside records with the #726 self-report on the same runs, with observer effect",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-25T05:20:09Z",
@@ -82981,6 +82981,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T01:39:11Z",
+     "worker": "drain-script-run51878566064",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -83146,7 +83154,7 @@
    "id": "K502",
    "title": "Add the propose and worker keyed jobs to the call-site list, under their real call names",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-25T05:30:51Z",
@@ -83361,6 +83369,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T01:39:11Z",
+     "worker": "drain-script-run51878566064",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
