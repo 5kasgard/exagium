@@ -87961,7 +87961,7 @@
    "id": "K531",
    "title": "Outside wrapper: run_outside(name, out_dir) runs experiments/run_one.py as a child and returns the record",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -87990,7 +87990,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T12:39:31Z",
+     "worker": "generator-run51948677476",
+     "result": "decision model p=0.936; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K532",
