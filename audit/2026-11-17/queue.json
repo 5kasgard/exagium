@@ -87121,7 +87121,7 @@
    "id": "K528",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py as literal call-site entries",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87150,7 +87150,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T09:40:38Z",
+     "worker": "generator-run51929235212",
+     "result": "decision model p=0.785; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K529",
