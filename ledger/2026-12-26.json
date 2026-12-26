@@ -144,7 +144,8 @@
    "worker-51925842193": "9377c2851fd62b620cfe3372b3ccd5b176a8dca79ad8d244849c1916b70ed0a6",
    "worker-51925903059": "62185afb7ff9d880bdb9b7b1d3176f73dc9efde6cc000ca9b30b05d72dfb7df4",
    "worker-51927534205": "b7253a6e4b2bc132235dfd50d3c41fad32e9e3bfef1d2dd2eb8a4f9fe7c9f7d4",
-   "worker-51927871305": "9573adb6f92c9ad65bbc868f93db5bbef71244e3ec563c94e23cc98f08682e43"
+   "worker-51927871305": "9573adb6f92c9ad65bbc868f93db5bbef71244e3ec563c94e23cc98f08682e43",
+   "worker-51927873272": "1ddccc4f979f4abfbaa3e86fa7827b2242de8613cb2072728c8f86f0448c5625"
   }
  },
  "anthropic": {
@@ -168,12 +169,8 @@
   "calls": 91,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51927873272": 3
-  },
-  "pending_usd": {
-   "worker-51927873272": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 363,
   "runs": [
    "split-51868126929",
@@ -274,16 +271,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 18,
+    "calls": 19,
     "neurons": 0.0
    }
   },
-  "calls": 18,
+  "calls": 19,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51927873272": 1
-  },
+  "pending_calls": {},
   "reserved": 35,
   "runs": [
    "worker-51875518607",
@@ -322,7 +317,7 @@
    "worker-51927534205",
    "worker-51927873272"
   ],
-  "tokens": 39336
+  "tokens": 40516
  },
  "nvidia": {
   "by_dept": {
@@ -331,16 +326,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 53,
+    "calls": 54,
     "neurons": 0.0
    }
   },
-  "calls": 152,
+  "calls": 153,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-51927406882": 3,
-   "worker-51927873272": 2
+   "propose-51927406882": 3
   },
   "reserved": 153,
   "runs": [
@@ -560,12 +554,8 @@
   "calls": 28,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51927873272": 3
-  },
-  "pending_usd": {
-   "worker-51927873272": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 120,
   "runs": [
    "worker-51875518607",
