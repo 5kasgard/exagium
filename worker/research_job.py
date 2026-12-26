@@ -595,10 +595,11 @@ def _read(out, d, q, calls, ask):
         for c0 in range(0, len(kept) if majority else 0, CHUNK):
             part = kept[c0:c0 + CHUNK]
             lines = "\n".join(f"{i}. [{c['source']}] GRADE: {c.get('evidence')} CLAIM: {c['claim']} QUOTE: \"{c['quote']}\"" for i, c in enumerate(part))
-            votes, first = [], None
+            votes, first, asked = [], None, []
             for _ in range(CHECK_CALLS):
                 n1 = len(calls)
                 c2 = ask(*CHECKER, CHECK_PROMPT.format(question=q, claims=lines))
+                asked.append({"status": 200 if c2["ok"] else c2.get("status")})
                 one = parse_json(c2["text"]) if c2["ok"] else None
                 ok2 = isinstance(one, dict) and isinstance(one.get("keep"), list)
                 if isinstance(c2, dict):
@@ -616,7 +617,7 @@ def _read(out, d, q, calls, ask):
                     notes.append(("checker call failed: " + str(c2["error"])[:120]) if not c2["ok"] else "checker reply was not JSON")
             votes_all.append([sorted(v) for v in votes])
             if len(votes) < 2:
-                model_fail.append(f"checker: {len(votes)} usable replies of {CHECK_CALLS} for claims {c0}-{c0 + len(part) - 1}")
+                model_fail.append(slots.no_answer(asked) + f"checker: {len(votes)} usable replies of {CHECK_CALLS} for claims {c0}-{c0 + len(part) - 1}")
                 continue
             for i in range(len(part)):
                 if sum(i in v for v in votes) * 2 > len(votes):

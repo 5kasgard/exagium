@@ -241,10 +241,10 @@ class Outage(unittest.TestCase):
         for why, want in ((["outage: a"], "outage"), (["quota: a", "outage: b"], "outage"), (["quota: a"], "quota"), (["outage: a", "b"], "failed_call"), ([], "failed_call")):
             self.assertEqual(T.call_failure(why), want, why)
 
-    def release(self, item, outcome):
+    def release(self, item, outcome, others=()):
         import queue_ops as Q
         item.update(status="in progress", claimed_by="worker-1")
-        with mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", lambda wt: {"items": [item]}), mock.patch.object(Q, "save"), \
+        with mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", lambda wt: {"items": [item, *others]}), mock.patch.object(Q, "save"), \
                 mock.patch.object(Q, "commit_push", return_value=True), mock.patch("builtins.print"):
             Q.release("wt", "worker-1", "K1", outcome, "/nonexistent")
         return item["status"], item["runs"][-1]["outcome"]
@@ -252,14 +252,23 @@ class Outage(unittest.TestCase):
     def test_the_item_waits_and_nothing_is_held_against_it(self):
         import queue_ops as Q
         self.assertEqual(T.classify({"result": "outage"}, True, "none"), "outage")
+        others = lambda *o: [{"id": "K9", "runs": [{"outcome": x, "worker": "worker-2", "at": "2999-01-01T00:00:00Z"} for x in o]}]
         item = {"id": "K1", "runs": []}
-        for n in range(1, Q.MAX_OUTAGES):
-            self.assertEqual(self.release(item, "outage"), ("open", "outage"), n)
+        for n in range(1, 5 * Q.MAX_OUTAGES):   # days of it, alone or with everybody else away too: never a failure
+            around = others(*["outage"] * n, "pr", "failed")
+            self.assertEqual(self.release(item, "outage", around if n % 2 else ()), ("open", "outage"), n)
             self.assertEqual((Q.failures(item), Q.outages(item)), (0, n))
-        self.assertEqual(self.release(item, "outage"), ("open", "failed"))       # its own prompt may be the cause: it climbs, late
-        self.assertEqual(Q.failures(item), 1)
-        self.assertEqual(self.release(item, "outage")[0], "open")
+        self.assertEqual(self.release(item, "failed"), ("open", "failed"))
+        self.assertEqual(self.release(item, "outage"), ("open", "outage"))
         self.assertEqual(self.release(item, "failed"), ("escalated", "failed"))    # an outage between two real failures hides neither
+
+    def test_an_item_no_provider_finishes_climbs_all_the_same(self):
+        import queue_ops as Q
+        others = lambda *o: [{"id": "K9", "runs": [{"outcome": x, "worker": "worker-2", "at": "2999-01-01T00:00:00Z"} for x in o]}]
+        for around, want in ((["pr"] * 3, "failed"), (["pr"] * 2, "outage"), (["pr"] * 5 + ["outage"] * 2, "outage"), (["failed"] * 6 + ["outage"] * 2, "failed"), (["claim"] * 9, "outage")):
+            item = {"id": "K1", "runs": []}
+            got = [self.release(item, "outage", others(*around))[1] for _ in range(Q.MAX_OUTAGES)]
+            self.assertEqual(got, ["outage"] * (Q.MAX_OUTAGES - 1) + [want], around)
 
     def test_items_take_turns_in_an_outage(self):
         import queue_ops as Q
@@ -268,21 +277,44 @@ class Outage(unittest.TestCase):
         with mock.patch.object(Q, "job_type", lambda i: "code"), mock.patch.object(Q, "covered", lambda i: True):
             self.assertEqual([i["id"] for i in Q.ready(q, None)], ["K3", "K4", "K2", "K1"])
 
-    def test_the_jobs_report_it(self):
-        import code_job as C, doc_job as D, research_job as R, tempfile
-        for job, extra in ((C, {"test": "t"}), (D, {}), (R, None)):
-            src = open(job.__file__).read()
-            self.assertIn("slots.no_answer(", src); self.assertIn("T.call_failure(", src); self.assertNotIn('"failed_call" if', src)
-        import slots
-        for status, want in ((404, "outage"), (429, "quota"), (200, "failed_call")):
-            with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as repo, mock.patch("builtins.print"), \
-                    mock.patch.object(slots, "chain", lambda *a, **k: [("p", "m"), ("q", "n")]), mock.patch.object(slots, "load_outcomes", lambda *a, **k: None), \
-                    mock.patch.object(slots, "call", lambda e, p, m, x: {"ok": status == 200, "status": status, "text": "no edits here", "error": "x"}):
-                open(os.path.join(repo, "a.py"), "w").write("x = 1\n")
-                item = {"id": "K1", "title": "t", "next": "n", "touches": ["a.py"], "code": {"files": ["a.py"], "test": "t"}}
-                json.dump({"files": {"a.py": "x = 1\n"}, "test": "t", "prompt": "P", "item": item}, open(os.path.join(out, "bundle.json"), "w"))
-                C.draft(out); C.apply(repo, out)
-                self.assertEqual(json.load(open(os.path.join(out, "result.json")))["result"], want, status)
+    def job(self, module, bundle, files, status):
+        """What draft() or read() and then apply() end on when every provider gives this status."""
+        import slots, tempfile
+        with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as repo, mock.patch("builtins.print"), \
+                mock.patch.object(slots, "chain", lambda *a, **k: [("p", "m"), ("q", "n")]), mock.patch.object(slots, "load_outcomes", lambda *a, **k: None), \
+                mock.patch.object(slots, "call", lambda e, p, m, x: {"ok": status == 200, "status": status, "text": "nothing usable", "error": "x"}):
+            for p, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(repo, p)) or repo, exist_ok=True)
+                open(os.path.join(repo, p), "w").write(text)
+            json.dump(bundle, open(os.path.join(out, "bundle.json"), "w"))
+            module.draft(out); module.apply(repo, out)
+            return json.load(open(os.path.join(out, "result.json")))["result"]
+
+    def test_the_code_and_doc_jobs_report_it(self):
+        import code_job as C, doc_job as D
+        code = {"files": {"a.py": "x = 1\n"}, "test": "t", "prompt": "P",
+                "item": {"id": "K1", "title": "t", "next": "n", "touches": ["a.py"], "code": {"files": ["a.py"], "test": "t"}}}
+        doc = {"files": {"a.md": "one\n"}, "prompt": "P", "item": {"id": "E1", "title": "t", "next": "n", "touches": ["a.md"], "targets": [{"path": "a.md", "lines": [1, 1]}]}}
+        for status, want in ((404, "outage"), (504, "outage"), (None, "outage"), (429, "quota"), (200, "failed_call"), (413, "failed_call")):
+            self.assertEqual(self.job(C, code, {"a.py": "x = 1\n"}, status), want, status)
+            self.assertEqual(self.job(D, doc, {"a.md": "one\n"}, status), want, status)
+
+    def test_the_research_job_reports_it_from_the_reader_and_the_checker(self):
+        import research_job as R, tempfile
+        quote = "a forty percent drop in errors when the model was retrained"
+        src = [{"sid": "s1", "kind": "paper", "via": "x", "title": "t", "year": 2025, "abstract": f"We measured {quote} on fresh data each week."}]
+        claims = json.dumps({"claims": [{"source": "s1", "claim": "Retraining weekly cut errors.", "evidence": "reported", "quote": quote}], "open_questions": []})
+        for reader, checker, want in ((404, 200, "outage"), (429, 200, "quota"), (200, 404, "outage"), (200, 429, "quota"), (200, "junk", "failed_call")):
+            said = []
+
+            def ask(engine, model, prompt):
+                said.append(model)
+                s = reader if "GRADE:" not in prompt else checker
+                return {"ok": s in (200, "junk"), "status": 200 if s == "junk" else s, "text": "?" if s == "junk" else claims, "error": "x"}
+            with tempfile.TemporaryDirectory() as out, mock.patch("builtins.print"), mock.patch.dict(os.environ):
+                os.environ.pop("OPENROUTER_API_KEY", None)
+                R._read(out, {"item": {"research": {"question": "q"}}, "sources": src}, "q", [], ask)
+                self.assertEqual(T.call_failure(json.load(open(os.path.join(out, "read.json")))["model_fail"]), want, (reader, checker))
 
 
 if __name__ == "__main__":
