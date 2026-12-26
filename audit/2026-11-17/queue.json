@@ -88128,7 +88128,7 @@
    "id": "K532",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured through measure(), with overhead and spread",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88177,6 +88177,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51951104292",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51951104292",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 82 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-51951104292",
+     "at": "2026-12-26T13:11:34Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -88184,10 +88200,7 @@
     "code_change": 0.412
    },
    "work_types_key": "9ba17b120224e96a",
-   "work_types_at": "2026-12-26T12:39:50Z",
-   "claimed_by": "worker-51951104292",
-   "claimed_at": "2026-12-26T13:00:11Z",
-   "lease_until": "2026-12-26T15:00:11Z"
+   "work_types_at": "2026-12-26T12:39:50Z"
   },
   {
    "id": "K533",
