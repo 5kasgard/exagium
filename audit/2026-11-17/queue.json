@@ -84016,7 +84016,7 @@
    "id": "K506",
    "title": "Pure README proposer-row replacer in worker/doc_job.py, with a failing-then-passing test",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84200,6 +84200,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says to read the row format and return keys from worker/proposer_board.py rather than guess them, but the diff hand-builds the row and uses unverified keys (c['proposals'], c['valid'], c['beat_label_linear']) and an assumed PB.board(designs) signature, and nothing in the diff shows proposer_board.py was consulted."
+     ],
+     "at": "2026-12-26T06:19:50Z",
+     "worker": "tier-claude-haiku-5-5-run51908253632",
+     "result": "tier (claude-haiku-5-5): PR #822 not merged: files a person merges, or not the item's own: worker/doc_job.py, worker/test_worker.py; model verdict: reject; model: The item says to read the row format and return keys from worker/proposer_board.py rather than guess them, but the diff hand-builds the row and uses unverified keys (c['proposals'], c['valid'], c['beat_label_linear']) and an assumed PB.board(designs) signature, and nothing in the diff shows proposer_board.py was consulted.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
