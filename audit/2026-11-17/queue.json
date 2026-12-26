@@ -86304,7 +86304,7 @@
    "id": "K519",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py using only engines.call, slots.call and anthropic_call",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86373,6 +86373,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff hard-codes the propose and worker call sites (runner/proposals/propose.py using engines.call, worker/tier.py using anthropic_call) without any sign that the source was read to confirm them, and the test's use of os, _REPO_ROOT and the callsites import is unverified, so the change cannot be confirmed to match the item."
+     ],
+     "at": "2026-12-26T09:06:31Z",
+     "worker": "tier-claude-haiku-5-5-run51925730660",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #838 not merged: files a person merges, or not the item's own: worker/callsites.py, worker/test_worker.py; model verdict: reject; model: The diff hard-codes the propose and worker call sites (runner/proposals/propose.py using engines.call, worker/tier.py using anthropic_call) without any sign that the source was read to confirm them, and the t",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ]
   },
