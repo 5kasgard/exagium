@@ -88666,7 +88666,7 @@
    "id": "R220",
    "title": "Are structured CI/CD workflow run records a more reliable source than commit-message subjects for operational facts such as move counts, lease expirations, and ",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K535",
    "generated_at": "2026-12-26T13:07:21Z",
@@ -88702,6 +88702,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T14:33:15Z",
+     "worker": "drain-script-run51961567497",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.303; controls 0.980/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
