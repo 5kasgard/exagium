@@ -30,11 +30,9 @@ SCORED = 600      # amendment 2026-12-23 (GPT review), before the first toss: a 
 NEED = 1600
 SCORED = 640
 POLICY = "history-trial 2026-12-25"   # runner/proposals/propose.py writes it into each slot's assignment; others are not counted
-# amendment 2026-12-25, later (GPT review #248), before the first toss: the slots the ledger reserved for the cohort's batches are
-# the denominator. A reserved slot with no record is unknown. Invalid under 98% of reserved slots recorded (1,103 batches,
-# 3,309 slots reserved 2026-12-15..25: all recorded); and "holds" needs the worst case for the unknown ones (history 0, control
-# the best gain seen) to clear 2 standard errors too
-COMPLETE = 0.98
+# amendments 2026-12-25/26 (GPT reviews #248, #255), before the first toss: the slots the ledger reserved for the cohort's
+# batches are the denominator, and one reserved slot without a record of this policy makes the trial invalid: its arm, task and
+# outcome are not known, so no bound on it is assumed (1,103 batches, 3,309 slots reserved 2026-12-15..25: all recorded)
 PER_TASK = 30     # a task is compared only with this many proposals in each arm
 SUPPORT = 0.9     # and the compared tasks must hold this share of the cohort, or the result is invalid
 
@@ -70,7 +68,7 @@ def records(ref="origin/proposals"):
             raise RuntimeError(f"missing object: {head[0].decode(errors='replace')}")
         size = int(head[2])
         body, i, k = raw[nl + 1:nl + 1 + size], nl + 2 + size, next(at)
-        if re.search(rb'"arm":\s*"(history|control)"', body) or (POLICY and POLICY.encode() in body):   # a baseline slot of a trial batch counts as recorded
+        if re.search(rb'"arm":\s*"(history|control)"', body) or b'"assignment"' in body:   # a baseline slot of a trial batch counts as recorded
             out.append(dict(json.loads(body), _recorded=k))   # the order it reached the branch: a late result joins at the end
     return out
 
@@ -81,13 +79,13 @@ def gain(r):
     return r["over_floor"] / (BEST[r["task"]] - (r["mean"] - r["over_floor"]))
 
 
-def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None, other_in=()):
+def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-runs", reserved_in=None, other_in=None):
     read = rs is None   # from the branch: its lost.jsonl and the ledger's reservations too
     try:
         rs = records(ref) if read else rs
         res = reservations(ledger) if read else reserved_in
         lb = lost(ref) if read else list(lost_in)
-        other = recorded_runs(ref) if read else set(other_in)   # every batch on the branch; those with a slot of POLICY are removed below
+        other = recorded_runs(ref) if read else dict(other_in or {})   # every batch on the branch, with its folders
     except subprocess.CalledProcessError as e:
         return {"error": f"proposals branch or ledger not readable: {e.stderr.decode(errors='replace')[-200:]}"}
     except RuntimeError as e:
@@ -124,29 +122,38 @@ def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-r
 
 
 def recorded_runs(ref="origin/proposals"):
-    """Run ids of every batch with a folder on the branch (prop-<run>-<k>)."""
-    names = git("ls-tree", "--name-only", ref, "proposals/").decode().split()
-    return {m.group(1) for m in (re.match(r"proposals/prop-(\d+)-\d+$", n) for n in names) if m}
+    """run id -> folders on the branch (prop-<run>-<k>), for every batch."""
+    out = {}
+    for n in git("ls-tree", "--name-only", ref, "proposals/").decode().split():
+        m = re.match(r"proposals/prop-(\d+)-\d+$", n)
+        if m:
+            out[m.group(1)] = out.get(m.group(1), 0) + 1
+    return out
 
 
-def coverage(rs, out, res, lb, other=()):
+def coverage(rs, out, res, lb, other=None):
     """{recorded, unknown, reserved, disagree} slots over the batches from the cohort's first to its last. With the ledger
     (res: run -> slots reserved), a reserved slot with no record of this policy is unknown, whatever the proposals branch says
-    about it; a batch recorded under another policy (other: run ids, a dispatch from another branch) is not this trial's. A
-    batch of this policy the ledger has no reservation for, or more recorded slots than reserved, is a disagreement: the
-    denominator is then not known (a ledger rebuilt, compacted or reworded). Without the ledger (a synthetic test), the slots
-    of lost.jsonl are the unknown ones."""
+    about it. A batch is set aside as another rule's (a dispatch from another branch) only with proof for every reserved slot:
+    as many folders on the branch (other: run -> folders) as slots reserved, and none of them carrying an assignment, which
+    this trial's code writes for every slot; anything less leaves its slots unknown (GPT review #255). A batch of this policy
+    the ledger has no reservation for, or more recorded slots than reserved, is a disagreement: the denominator is then not
+    known (a ledger rebuilt, compacted or reworded). Without the ledger (a synthetic test), lost.jsonl's slots are unknown."""
     runs = [int(b) for x in out.values() for a in x.values() for b in a["runs"] if str(b).isdigit()]
     if res is None or not runs:
         n = sum(len(a["gains"]) for x in out.values() for a in x.values())
         return {"recorded": n, "unknown": int(lb[0]), "reserved": None}
     lo, hi = min(runs), max(runs)
-    got = {}
+    got, assigned = {}, set()
     for r in rs:
         b = batch(r)
+        if str(b).isdigit() and "assignment" in r:
+            assigned.add(int(b))   # an assignment of any rule, or one that could not be read: not provably another trial's
         if (r.get("assignment") or {}).get("policy") == POLICY and str(b).isdigit() and lo <= int(b) <= hi:
             got[int(b)] = got.get(int(b), 0) + 1
-    skip = {int(x) for x in other if str(x).isdigit()} - set(got)
+    folders = {int(k): v for k, v in (other or {}).items() if str(k).isdigit()}
+    skip = {k for k, v in res.items() if str(k).isdigit() and int(k) not in got and int(k) not in assigned and folders.get(int(k), 0) >= v}
+    skip = {int(k) for k in skip}
     want = {int(k): v for k, v in res.items() if lo <= int(k) <= hi and int(k) not in skip}
     unknown = sum(max(0, v - got.get(k, 0)) for k, v in want.items())
     disagree = sorted(k for k, v in got.items() if v > want.get(k, 0))
@@ -210,14 +217,13 @@ def rule(r):
     if inside < SUPPORT * total:
         return {"verdict": "invalid", "why": f"too little common support: {support} (needs {SUPPORT:.0%})"}
     cv = r.get("coverage") or {"recorded": total, "unknown": 0}
-    known = cv["recorded"] / max(cv["recorded"] + cv["unknown"], 1)
     slots = (f"{cv['recorded']} slots recorded, {cv['unknown']} unknown"
              + (f" of {cv['reserved']} reserved" if cv.get("reserved") is not None else ""))
     if cv.get("disagree"):
         return {"verdict": "invalid", "why": f"the ledger and the proposals branch disagree: {len(cv['disagree'])} batches recorded under "
                 f"this policy have no or fewer reserved slots (e.g. {cv['disagree'][0]}), so the unknown slots cannot be counted"}
-    if known < COMPLETE:
-        return {"verdict": "invalid", "why": f"too many slots without a record: {slots} ({known:.1%}; needs {COMPLETE:.0%})"}
+    if cv["unknown"]:
+        return {"verdict": "invalid", "why": f"slots without a record: {slots}; an unknown slot's arm and outcome cannot be bounded"}
     d, var, dc, psi = 0.0, 0.0, 0.0, {}
     for t_, x in both.items():
         w = sum(len(x[a]["gains"]) for a in arms) / inside
@@ -251,12 +257,5 @@ def rule(r):
     lb = r.get("lost_batches") or [0, 0]
     if lb[1]:
         why += f"; {lb[0]} slots in {lb[1]} batches lost with no record (both arms; not in the cohort)"
-    # the worst case for the unknown slots: half in each arm, history's at 0 and control's at the best gain recorded
-    u, top = cv["unknown"] / 2, max([g for x in both.values() for a in arms for g in x[a]["gains"]] + [0.0])
-    sums = {a: sum(sum(x[a]["gains"]) for x in both.values()) for a in arms}
-    cnt = {a: sum(len(x[a]["gains"]) for x in both.values()) for a in arms}
-    shift = (sums["history"] / cnt["history"] - sums["history"] / (cnt["history"] + u)) + \
-            ((sums["control"] + u * top) / (cnt["control"] + u) - sums["control"] / cnt["control"])
-    worst = d - shift
-    why += f"; {slots}; worst case for the unknown {worst:+.3f}"
-    return {"verdict": "holds" if d > 0 and d >= 2 * se and worst >= 2 * se else "fails", "why": why}
+    why += f"; {slots}"
+    return {"verdict": "holds" if d > 0 and d >= 2 * se else "fails", "why": why}

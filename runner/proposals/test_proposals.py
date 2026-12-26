@@ -781,6 +781,16 @@ class SecondModel(unittest.TestCase):
                 v = judge.one("prop-9-2", "not scored", os.path.join(rep, "2", "reproduce.json"), "x", P.TASKS[2])
                 self.assertEqual((v["extract"], v["assignment"]["arm"], v["not_scored_why"][:17]), ("not scored", "baseline", "no reply recorded"))
 
+    def test_an_unreadable_assignment_is_kept_as_such(self):
+        """An assignment.json that is there but cannot be read is never read as a slot of no trial (GPT review #255)."""
+        import judge
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "assignment.json"), "w").write("{cut")
+            v = judge.one("prop-1-0", "not scored", os.path.join(d, "reproduce.json"), "x", "adult")
+            self.assertEqual(v["assignment"], {"arm": None, "history_sha256": None, "policy": None, "unreadable": True})
+            os.remove(os.path.join(d, "assignment.json"))
+            self.assertNotIn("assignment", judge.one("prop-1-0", "not scored", os.path.join(d, "reproduce.json"), "x", "adult"))
+
     def test_the_assignment_is_uploaded_before_any_call(self):
         w = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".github", "workflows", "propose.yml")).read()
         a, up, call = w.index("--assign-only"), w.index("name: assignment"), w.index('propose.py "${args[@]}"')

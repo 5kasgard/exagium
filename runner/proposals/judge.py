@@ -116,8 +116,10 @@ def _assigned(path):
     try:
         a = json.load(open(os.path.join(d, "assignment.json")))
         v["assignment"] = {k: a.get(k) for k in ("arm", "history_sha256", "policy")}
-    except (OSError, ValueError, AttributeError):
+    except FileNotFoundError:
         pass
+    except (OSError, ValueError, AttributeError):   # there, but not readable: kept as such, never as a slot of no trial
+        v["assignment"] = {"arm": None, "history_sha256": None, "policy": None, "unreadable": True}
     try:
         with open(os.path.join(d, "attempts.jsonl")) as f:
             rows = [json.loads(x) for x in f if x.strip()]
