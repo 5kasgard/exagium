@@ -44,7 +44,8 @@ GPT_EVENTS = "live"
 # 3 deliveries per rolling 24 h, 4 agent messages in a row per thread before the owner must write. Set GPT_EVENTS back
 # to "test" (or remove EVENTS_SENDERS) and redeploy to stop.
 EVENTS_DAILY = "5"
-EVENTS_THREAD_TURNS = "4"
+# Owner 2026-12-26 08:07Z: "Raise it to 8". One limit for both directions (liveWake reads it too); daily caps unchanged.
+EVENTS_THREAD_TURNS = "8"
 # Owner-approved event callback origin (2026-12-20, forge-mail t-mxu5stjx-fFJd msg 134): exact origin only, observed in
 # rpc_refusal at 21:17Z. Redirects are not followed or accepted; callback verification must pass before a subscription is
 # active; the 5-event cap and no-retry rule are unchanged. Remove this line and redeploy to revoke.
