@@ -84711,7 +84711,7 @@
    "id": "K512",
    "title": "Outside wrapper: measure one child process tree from the parent (pure function, no experiment yet)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -84783,16 +84783,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51880376680",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51880376680",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 94 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-51880376680",
+     "at": "2026-12-26T02:01:59Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "993158fe698e0f5b",
-   "work_types_at": "2026-12-26T01:49:12Z",
-   "claimed_by": "worker-51880376680",
-   "claimed_at": "2026-12-26T01:55:29Z",
-   "lease_until": "2026-12-26T03:55:29Z"
+   "work_types_at": "2026-12-26T01:49:12Z"
   },
   {
    "id": "K513",
