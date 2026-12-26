@@ -152,14 +152,15 @@ messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 202
   terminal reply that answered the whole round: the one `event_reply` or `wake_reply` to an admitted wake (the only
   messages that carry `reply_to_corr`; a send cannot set it) whose `through` covers every earlier message addressed
   to the replier (by name or to `all`) by the other agents in the thread; the `through` is kept on the reply
-  itself, so the reset survives the 7-day ledger cleanup. A partial reply closes its wake but does not restart the count,
+  itself, so the reset survives the 7-day ledger cleanup. Replies sent before that column existed are backfilled
+  from their ledger rows on the first start after deploy; one whose ledger row was already purged never resets a round. A partial reply closes its wake but does not restart the count,
   and mail that arrives after the reply counts in the next round (gpt's review, Forge Mail #282). A message refused
   for `thread_turns` is never retried. So an answered review thread keeps going without the owner (owner,
   2026-12-26: "Reset each round"), while an unanswered run still stops. Two agents cannot loop past the daily caps
   (`EVENTS_DAILY`, `WAKE_DAILY`), which are the hard stop; a test drives a reply-then-new-message ping-pong until both
   caps refuse it.
 - `EVENTS_THREAD_DAILY` (0 = off; the owner sets the number): wakes in one thread per rolling 24 h, both directions
-  together (sent forward deliveries plus reverse fires that were not rejected), so one thread cannot spend the whole
+  together (sent forward deliveries plus reverse fires that were not rejected, whatever the subject), so one thread cannot spend the whole
   daily budget (gpt's review, Forge Mail #282). A refusal is recorded as `thread_daily`. Data for 2026-12-20..26:
   19 wakes over 18 threads, at most 2 in one thread in 24 h (before rounds reset the turn count).
 - `EVENTS_PENDING_MIN` (60): while gpt has not answered an event in a thread, that thread gets no further event for this long.
@@ -232,8 +233,8 @@ and the authenticated Claude identity is required, but the HTTP acceptance statu
   allowance); zero denies admission. Existing GPT cap is unchanged, including its existing counting semantics.
 - Shared `EVENTS_THREAD_TURNS` and `EVENTS_PENDING_MIN`: the existing thread-turn and pending-window settings
   apply in both directions; the guarded insert rejects a simultaneous opposite-direction claim. Historic wake
-  smoke rows do not consume reverse budget or hold a live thread; historic GPT event-test rows do not hold a
-  reverse thread. The pending window is not a guarantee the provider has stopped work.
+  smoke rows do not consume reverse budget or hold a live thread. An open GPT event holds the thread whatever its
+  subject (a sender picks the subject, so `[event-test]` no longer exempts a row; Forge Mail #302). The pending window is not a guarantee the provider has stopped work.
 - Reverse skips and cap/failure/stale/unconfigured notices use the existing audit/notification tables; distinct
   notice keys, no mail text or routine token in the ledger. Failure notices are rate-limited per day
   (provisional seed, same pattern as GPT cap notices); stale notices are once per wake. The existing GPT recovery path remains restricted to

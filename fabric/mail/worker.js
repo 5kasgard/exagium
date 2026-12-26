@@ -173,6 +173,12 @@ async function ensureSchema(env) {
   try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_to_corr TEXT").run(); } catch { /* already there */ }
   // the through of a terminal reply, kept on the reply itself so the round rule outlives the ledgers' 7-day purge
   try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_through INTEGER").run(); } catch { /* already there */ }
+  // backfill replies sent before the column existed from their ledger rows, before any purge can delete them (gpt's
+  // review of #836, Forge Mail #302). A reply whose ledger row is already gone stays NULL and never resets a round.
+  await env.DB.prepare(`UPDATE messages SET reply_through = COALESCE(
+      (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
+      (SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr))
+    WHERE reply_to_corr IS NOT NULL AND reply_through IS NULL`).run();
   await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS messages_reply_corr ON messages(reply_to_corr) WHERE reply_to_corr IS NOT NULL").run();
   schemaDone.add(env.DB);
 }
@@ -623,9 +629,10 @@ const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXI
 // Per-thread wake bound (gpt's review of #836, Forge Mail #282): wakes in one thread per rolling 24 h, both directions
 // together, so one thread cannot spend the whole global budget. EVENTS_THREAD_DAILY, 0 or unset = off; the number is
 // the owner's. A wake is a forward delivery that was sent (status != 'not_sent') or a reverse fire that was not
-// rejected; [event-test] threads are the test harness's and are left out. t and s are the SQL for the thread and since.
-const THREAD_WAKES = (t, s) => `((SELECT COUNT(*) FROM event_deliveries tw JOIN threads tt ON tt.id = tw.thread WHERE tw.thread = ${t}
-      AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s} AND tw.status != 'not_sent')
+// rejected. Every row counts whatever the thread's subject: a sender chooses the subject, so a subject cannot exempt
+// a row (gpt's review of #836, Forge Mail #302). t and s are the SQL for the thread and since.
+const THREAD_WAKES = (t, s) => `((SELECT COUNT(*) FROM event_deliveries tw WHERE tw.thread = ${t}
+      AND tw.claimed_at > ${s} AND tw.status != 'not_sent')
     + (SELECT COUNT(*) FROM live_wakes tl WHERE tl.thread = ${t} AND tl.claimed_at > ${s} AND tl.status != 'rejected'))`;
 const threadDailyVar = (env) => intVar(env.EVENTS_THREAD_DAILY, 0, 0, 1000);
 const liveOn = (env) => env.GPT_EVENTS === "live";
@@ -1022,8 +1029,9 @@ async function deliverLive(env, msg, fetchImpl) {
   if (!liveOn(env) || !eventsOn(env) || msg.reply_to_corr || !list(env.EVENTS_SENDERS).includes(msg.sender)) return [];
   await ensureSchema(env);
   // live rows are needed for at most 24 h (cap, pending); keep 7 days for audit, then drop them so the table stays small.
-  // [event-test] rows are the test harness's permanent evidence and are kept (security review of this change)
-  await env.DB.prepare(`DELETE FROM event_deliveries WHERE claimed_at < ? AND thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')`)
+  // [event-test] rows are the test harness's permanent evidence and are kept (security review of this change); only the
+  // exact harness subjects (TEST_SUBJECT), so another '[event-test] ...' subject cannot keep live rows forever
+  await env.DB.prepare(`DELETE FROM event_deliveries WHERE claimed_at < ? AND thread NOT IN (SELECT id FROM threads WHERE subject IN ('[event-test] 1', '[event-test] 2', '[event-test] 3', '[event-test] 4', '[event-test] 5'))`)
     .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
   const threadDaily = threadDailyVar(env);
@@ -1278,14 +1286,15 @@ async function liveWake(env, msg, subject, fetchImpl) {
   const threadDaily = threadDailyVar(env);
   const now = NOW(), since = new Date(Date.now() - 86400e3).toISOString(), pending = new Date(Date.now() - pendMin * 60e3).toISOString();
   const corr = `w${msg.id}-${hex(6)}`;
-  // Atomic cross-direction guard. Legacy test rows are not live pending work. Count the triggering agent message.
+  // Atomic cross-direction guard. Count the triggering agent message. An open forward delivery holds the thread whatever
+  // its subject: a sender chooses the subject (gpt's review of #836, Forge Mail #302; it used to exempt '[event-test] %').
   const guards = `(SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id >
        COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?6
     AND (SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8
     AND (?10 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?10)
     AND NOT EXISTS (SELECT 1 FROM live_wakes WHERE thread = ?3 AND claimed_at > ?9 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0))
-    AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3
-       AND t.subject NOT LIKE '[event-test] %' AND d.claimed_at > ?9 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))`;
+    AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = ?3
+       AND d.claimed_at > ?9 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))`;
   const got = await env.DB.prepare(`INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at)
      SELECT ?1, ?2, ?3, ?4, 'claimed', ?5 WHERE ${guards}
      ON CONFLICT DO NOTHING RETURNING corr`).bind(msg.id, agent, msg.thread, corr, now, turns, since, daily, pending, threadDaily).first();
@@ -1301,7 +1310,7 @@ async function liveWake(env, msg, subject, fetchImpl) {
       if (run >= turns) reason = "thread_turns";
       else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, since).first()).n >= threadDaily) reason = "thread_daily";
       else if (await env.DB.prepare(`SELECT 1 FROM live_wakes WHERE thread = ?1 AND claimed_at > ?2 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)
-          UNION ALL SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?1 AND t.subject NOT LIKE '[event-test] %'
+          UNION ALL SELECT 1 FROM event_deliveries d WHERE d.thread = ?1
             AND d.claimed_at > ?2 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(msg.thread, pending).first()) reason = "pending";
     }
     await eventSkip(env, agent, msg, reason);

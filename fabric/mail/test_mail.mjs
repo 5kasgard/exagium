@@ -2231,5 +2231,39 @@ await test("thread daily bound: EVENTS_THREAD_DAILY counts wakes both ways in on
   for (let i = 0; i < 3; i++) { const m = await send(cc, "gpt", { thread: z.thread }); assert.equal(m.wake[0].status, "delivered"); await answerGpt(m); }
 });
 
+await test("a subject cannot exempt a live wake from the thread bound or the pending rule; legacy replies are backfilled (gpt's review, Forge Mail #302)", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "50", EVENTS_DAILY: "100", WAKE_DAILY: "100", EVENTS_THREAD_DAILY: "1" });
+  const answerGpt = async (m, through = m.id) => { const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    return tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through }); };
+  // gpt's reproduction: live mode, bound 1, a caller-chosen '[event-test] ...' subject; the second send is refused
+  for (const subject of ["[event-test] not-a-test", "[event-test] 1"]) {
+    const calls = h.calls.length;
+    const m1 = await send(cc, "gpt", { subject }); assert.equal(m1.wake[0].status, "delivered", subject);
+    await answerGpt(m1);
+    assert.deepEqual((await send(cc, "gpt", { thread: m1.thread })).wake, [{ to: "gpt", status: "not_admitted", reason: "thread_daily" }], subject);
+    assert.equal(h.calls.length, calls + 1, subject);
+  }
+  // an open forward event holds the thread against a reverse wake whatever the subject
+  e.EVENTS_THREAD_DAILY = "0";
+  const o1 = await send(cc, "gpt", { subject: "[event-test] not-a-test" }); assert.equal(o1.wake[0].status, "delivered");
+  assert.deepEqual((await send(gp, "claude", { thread: o1.thread })).wake, [{ to: "claude", status: "not_admitted", reason: "pending" }]);
+  assert.equal(w.fires.length, 0);
+  // the purge keeps only the exact harness subjects: an aged live row on another '[event-test] ...' subject is dropped
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE message_id = ?").run(new Date(Date.now() - 8 * 86400e3).toISOString(), o1.id);
+  await send(cc, "gpt");
+  assert.equal(evRow(e, o1.id), undefined);
+  // a reply sent before reply_through existed is backfilled from its ledger row on the next start, before the purge
+  e.EVENTS_THREAD_TURNS = "3";
+  const g1 = await send(cc, "gpt"), g = g1.thread, gr = await answerGpt(g1);
+  e.DB.raw.prepare("UPDATE messages SET reply_through = NULL WHERE id = ?").run(gr.reply_id);
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ?, handled_at = ? WHERE message_id = ?").run(new Date(Date.now() - 8 * 86400e3).toISOString(), new Date(Date.now() - 8 * 86400e3).toISOString(), g1.id);
+  e.DB = { ...e.DB };                                                                  // a new isolate: ensureSchema runs again
+  const g2 = await send(cc, "gpt", { thread: g });                                    // backfill, then this send's purge
+  assert.equal(evRow(e, g1.id), undefined);
+  assert.equal(e.DB.raw.prepare("SELECT reply_through FROM messages WHERE id = ?").get(gr.reply_id).reply_through, g1.id);
+  assert.equal(g2.wake[0].status, "delivered");                                        // g1, reply, g2 would be 3 of 3
+});
+
 console.log(`${n} tests passed`);
 

@@ -10,7 +10,12 @@ mutants={
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
  "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
  # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
- "thread-wakes-counts-not-sent": ("AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s} AND tw.status != 'not_sent')", "AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s})"),
+ "thread-wakes-subject-exempt": ('WHERE tw.thread = ${t}\n      AND tw.claimed_at', "WHERE tw.thread = ${t} AND tw.thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')\n      AND tw.claimed_at"),
+ "rev-pending-subject-exempt": ('AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = ?3\n', "AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = ?3 AND d.thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')\n"),
+ "rev-pending-label-subject-exempt": ('UNION ALL SELECT 1 FROM event_deliveries d WHERE d.thread = ?1\n', "UNION ALL SELECT 1 FROM event_deliveries d WHERE d.thread = ?1 AND d.thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')\n"),
+ "purge-keeps-any-test-subject": ("WHERE subject IN ('[event-test] 1', '[event-test] 2', '[event-test] 3', '[event-test] 4', '[event-test] 5'))`)", "WHERE subject LIKE '[event-test] %')`)"),
+ "no-backfill": ('    WHERE reply_to_corr IS NOT NULL AND reply_through IS NULL`).run();', '    WHERE 0`).run();'),
+ "thread-wakes-counts-not-sent": ("      AND tw.claimed_at > ${s} AND tw.status != 'not_sent')", '      AND tw.claimed_at > ${s})'),
  "thread-wakes-counts-rejected": ("tl.claimed_at > ${s} AND tl.status != 'rejected'))`;", 'tl.claimed_at > ${s}))`;'),
  # the forward guarded INSERT's thread-daily clause is not listed: sequentially the pre-check refuses first (as the turn clause)
  "fwd-thread-daily-precheck": ('    else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, dayAgo).first()).n >= threadDaily) reason = "thread_daily";\n', ''),
@@ -51,7 +56,7 @@ mutants={
  "silent-exclusion": ('if (blocked) { await eventSkip(env, agent, msg, blocked); return','if (blocked) { return'),
  "private-reply": ('private: !!priv || !!anyPriv }, fetchImpl, String(corr)','private: !!priv }, fetchImpl, String(corr)'),
  "legacy-budget": ('(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8','(SELECT COUNT(*) FROM wakes WHERE claimed_at > ?7) < ?8'),
- "gpt-pending-blocks-wake": ("AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3","AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE 0 AND d.thread = ?3"),
+ "gpt-pending-blocks-wake": ("AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE d.thread = ?3\n","AND NOT EXISTS (SELECT 1 FROM event_deliveries d WHERE 0 AND d.thread = ?3\n"),
  "turn-label": ('      if (run >= turns) reason = "thread_turns";','      if (false) reason = "thread_turns";'),
  "pending-label": ('.bind(msg.thread, pending).first()) reason = "pending";','.bind(msg.thread, pending).first()) reason = "claim_refused";'),
  "purge": ('DELETE FROM live_wakes WHERE claimed_at < ?','DELETE FROM live_wakes WHERE 0 AND claimed_at < ?'),
