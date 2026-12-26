@@ -51,7 +51,8 @@ INTEGRITY = {     # present but damaged or mislabelled: to repair or explain, ne
     "verdict names no ingested plan", "research card has no header", "research card id differs from file name",
     "malformed author card", "author card id differs from file name", "malformed contribution log",
     "contribution log id differs from file name", "contribution log has unknown attribution_source",
-    "contribution log names unknown author", "malformed lineage record", "malformed composition record"}
+    "contribution log names unknown author", "malformed lineage record", "malformed composition record",
+    "recovered per-item scores not verified"}
 UNREAD_FORMAT = {  # runner/results files without the shape ingest_results reads: debt unless NON_RESULTS names them
     "no per-candidate results"}
 # runner/results files that hold no score, recognised by file name AND an exact structural schema (taken from every

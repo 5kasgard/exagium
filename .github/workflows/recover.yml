@@ -1,0 +1,193 @@
+# Queue P44: recover per-item scores for proposals scored before K125, by replaying each one's scoring at the commit of
+# its original propose run, with no model calls. Started by hand only, capped per run, and by default it writes nothing:
+# it reports what a replay recovers (write=false). Rules in runner/proposals/recover.py: a replay counts only when every
+# counter record the original run kept comes back with equal per-round outputs and input digests; a proposal without
+# such records is listed as unverifiable and never replayed; nothing on the proposals branch is ever overwritten.
+# plan (no secrets, read-only) -> replay (no secrets; the proposal's generated code runs only in the jail, as in
+# propose.yml's score job) -> record (no secrets; writes the proposals branch only when write=true).
+name: recover
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "optdigits, text or adult"
+        default: "optdigits"
+      max:
+        description: "proposals to replay in this run (1-100), spread evenly over time"
+        default: "20"
+      write:
+        description: "true = add verified per-item scores and recovery.json to the proposals branch; false = report only"
+        default: "false"
+permissions: {}
+concurrency:
+  group: recover   # one at a time: each run's write must see the last one's
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read   # each proposal's original propose run, for its commit
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      n: ${{ steps.plan.outputs.n }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: which proposals, at which commits
+        id: plan
+        env:
+          TASK_IN: ${{ github.event.inputs.task }}
+          MAX_IN: ${{ github.event.inputs.max }}
+          WRITE_IN: ${{ github.event.inputs.write }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TASK_IN" in optdigits|text|adult) ;; *) echo "task must be optdigits, text or adult"; exit 1 ;; esac
+          case "$MAX_IN" in [1-9]|[1-9][0-9]|100) ;; *) echo "max must be 1-100"; exit 1 ;; esac
+          case "$WRITE_IN" in true|false) ;; *) echo "write must be true or false"; exit 1 ;; esac
+          git fetch -q --depth=1 origin proposals && git worktree add -q --detach "$RUNNER_TEMP/p" FETCH_HEAD
+          python3 -I runner/proposals/recover.py plan "$RUNNER_TEMP/p" "$TASK_IN" "$MAX_IN" "$RUNNER_TEMP/plan.json"
+          python3 -I - "$RUNNER_TEMP/plan.json" "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/matrix.json" <<'PY'
+          import json, subprocess, sys
+          plan, repo = json.load(open(sys.argv[1])), sys.argv[2]
+          rows = []
+          for name in plan["replay"]:
+              run = name.split("-")[1]
+              r = subprocess.run(["gh", "api", f"repos/{repo}/actions/runs/{run}", "--jq", ".head_sha"],
+                                 capture_output=True, text=True)
+              head = r.stdout.strip()
+              if r.returncode or len(head) != 40:   # no commit to replay at: left out, said so below
+                  print(f"{name}: run {run} has no readable head_sha", file=sys.stderr); continue
+              rows.append({"name": name, "run": run, "head": head})
+          print(json.dumps({"include": rows}))
+          PY
+          {
+            echo "plan: $(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(len(p["replay"]), "to replay,", len(p["unverifiable"]), "without original records (never replayed)")' "$RUNNER_TEMP/plan.json")"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "matrix=$(cat "$RUNNER_TEMP/matrix.json")" >> "$GITHUB_OUTPUT"
+          echo "n=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["include"]))' "$RUNNER_TEMP/matrix.json")" >> "$GITHUB_OUTPUT"
+  replay:
+    needs: plan
+    if: ${{ needs.plan.outputs.n != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      NAME: ${{ matrix.name }}
+      HEAD: ${{ matrix.head }}
+      ORIGINAL_RUN: ${{ matrix.run }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+          path: main
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.head }}
+          path: orig
+      - name: tools, as in propose.yml's score job
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y -qq valgrind bubblewrap
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q numpy==2.5.3
+      - name: the proposal's saved reply and record
+        run: |
+          case "$NAME" in prop-[0-9]*-[0-9]*) ;; *) echo "bad proposal name"; exit 1 ;; esac
+          git -C main fetch -q --depth=1 origin proposals && git -C main worktree add -q --detach "$RUNNER_TEMP/p" FETCH_HEAD
+          mkdir -p "out/$NAME"
+          cp "$RUNNER_TEMP/p/proposals/$NAME/reply.md" "$RUNNER_TEMP/p/proposals/$NAME/task" "out/$NAME/"
+      - name: replay the score job at the original commit, in the jail
+        run: |
+          PY="$RUNNER_TEMP/venv/bin/python"; O="$GITHUB_WORKSPACE/out/$NAME"
+          task=$(cat "$O/task")
+          case "$task" in optdigits|text|adult) ;; *) echo "bad task"; exit 1 ;; esac
+          cd orig
+          st=$(python3 -I runner/proposals/extract.py "$O/reply.md" "runner/candidates/$NAME" | tail -1) || true
+          echo "$NAME ($task) at $HEAD: $st"
+          if [ "$st" = extracted ]; then
+            "$PY" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$task"
+            refs=""; [ -f runner/proposals/arms.py ] && refs=$(python3 -I runner/proposals/arms.py refs-cands "$task")
+            start=$(date +%s)
+            "$PY" runner/run.py reproduce --data "$RUNNER_TEMP/built" --task "$task" --cand "$NAME" \
+              --out "$O/reproduce.json" > "$O/reproduce.txt" 2>&1 || true
+            # shellcheck disable=SC2086  # refs is a space-separated list of candidate names
+            "$PY" runner/run.py evaluate --data "$RUNNER_TEMP/built" --task "$task" --cand majority label-linear $refs "$NAME" \
+              --split dev --rounds 3 --out "$O/dev.json" --records "$O/records" > "$O/dev.txt" 2>&1 || true
+            echo "$(( $(date +%s) - start ))" > "$O/replay_seconds"
+          fi
+          python3 -I runner/proposals/judge.py one "$NAME" "$st" "$O/reproduce.json" "$O/dev.json" "$O/result.json" "$task" || true
+          python3 -I "$GITHUB_WORKSPACE/main/runner/proposals/peritem.py" "$O/dev.json" "$NAME" "$O/peritem.json" || true
+      - name: compare with the original run
+        run: |
+          O="$GITHUB_WORKSPACE/out/$NAME"
+          python3 -I - "$O/meta.json" "$RUNNER_TEMP/venv/bin/python" <<'PY'
+          import json, os, platform, subprocess, sys
+          def v(*cmd):
+              r = subprocess.run(cmd, capture_output=True, text=True)
+              return (r.stdout or r.stderr).strip().splitlines()[0] if r.returncode == 0 else None
+          sec = os.path.join(os.path.dirname(sys.argv[1]), "replay_seconds")
+          json.dump({"original_run": os.environ["ORIGINAL_RUN"], "original_head": os.environ["HEAD"],
+                     "replay_commit": os.environ["HEAD"], "replay_run": os.environ["GITHUB_RUN_ID"],
+                     "software": {"os": platform.platform(), "gcc": v("gcc", "--version"), "bwrap": v("bwrap", "--version"),
+                                  "python": v(sys.argv[2], "--version"),
+                                  "numpy": v(sys.argv[2], "-c", "import numpy; print(numpy.__version__)"),
+                                  "replay_wall_s": int(open(sec).read()) if os.path.exists(sec) else None}},
+                    open(sys.argv[1], "w"), indent=1)
+          PY
+          python3 -I main/runner/proposals/recover.py verify "$RUNNER_TEMP/p" "$NAME" "$O" "$O/meta.json" "$GITHUB_WORKSPACE/staged"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: recovered-${{ matrix.name }}
+          path: staged/
+  record:
+    needs: [plan, replay]
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.n != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write   # the proposals branch, only when write=true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0  # zizmor: ignore[artipacked] this job pushes the proposals branch with the checkout token and uploads no artifact
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        continue-on-error: true
+        with:
+          pattern: recovered-*
+          merge-multiple: true
+          path: staged
+      - name: report, then write only verified recoveries, never over anything
+        env:
+          WRITE_IN: ${{ github.event.inputs.write }}
+        run: |
+          python3 -I - staged <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import collections, glob, json, os, sys
+          recs = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(sys.argv[1], "*", "recovery.json")))]
+          c = collections.Counter(r.get("status") for r in recs)
+          print(f"replayed {len(recs)}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
+          for r in recs:
+              if r.get("status") != "verified":
+                  print(f"- {r.get('name')}: {r.get('status')}: {r.get('reason')}")
+          PY
+          [ "$WRITE_IN" = true ] || { echo "write=false: nothing written"; exit 0; }
+          git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
+          for t in 1 2 3; do
+            git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/p$t" FETCH_HEAD
+            P="$RUNNER_TEMP/p$t"
+            python3 -I runner/proposals/recover.py write "$P" staged | tee "$RUNNER_TEMP/write.txt"
+            if git -C "$P" status --porcelain | grep -q .; then
+              git -C "$P" add -A && git -C "$P" commit -qm "proposals: recovered per-item scores (recover run $GITHUB_RUN_ID)" \
+                && git -C "$P" push -q origin HEAD:proposals && { cat "$RUNNER_TEMP/write.txt" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+              echo "push failed, retrying"; sleep 5
+            else
+              echo "nothing new to write"; exit 0
+            fi
+          done
+          echo "::error::proposals push failed 3 times"; exit 1

@@ -42,6 +42,7 @@ import base64
 from collections import defaultdict
 import datetime as dt
 import glob
+import hashlib
 import importlib.util
 import json
 import math
@@ -87,6 +88,7 @@ create table contributions(id text primary key, started_at text, finished_at tex
 create table experiments(name text, run_id text, verdict text, why text, started text, finished text,
                          file_commit text, content_sha256 text, file text, primary key (name, run_id));
 create table edges(src text, rel text, dst text, source text, recorded_at text);
+create table recovery(part text primary key, original_run text, replay_commit text, status text, software text, file text);
 create table actor_measure(actor text not null, slot text not null, pool text not null, model text not null,
   window text not null, calls int not null, ok_calls int not null, verified_passes int not null,
   pass_rate real, usd_total real not null, usd_per_pass real, tokens_total int not null,
@@ -287,13 +289,24 @@ def ingest_proposals(db, repo, ref):
     blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, results))
     per = [n for n in names if n.endswith("/peritem.json")]   # K125: kept by propose.yml from 2026-12-02 on
     per_blobs = git(repo, "cat-file", "--batch", data=input_lines(ref, per)) if per else b""
-    peritem = {}
+    peritem, peritem_sha = {}, {}
     for path, body in zip(per, split_raw(per_blobs)):
         try:
             pj = json.loads(body)
         except ValueError:
             pj = {}
         peritem[path.split("/")[1]] = pj if pj is not None else {}   # damaged: read_peritem says so, not "no per-item scores"
+        peritem_sha[path.split("/")[1]] = hashlib.sha256(body).hexdigest()
+    # P44: per-item scores recovered by a replay (runner/proposals/recover.py) carry a recovery.json; they count only
+    # when it says verified and names these very bytes, and their mean is the recorded one
+    rv = [n for n in names if n.endswith("/recovery.json")]
+    recovery = {}
+    for path, body in zip(rv, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rv)) if rv else b"")):
+        try:
+            rj = json.loads(body)
+        except ValueError:
+            rj = None
+        recovery[path.split("/")[1]] = rj if isinstance(rj, dict) else {}
     recs, unreadable = {}, {}
     for path, body in zip(results, split_raw(blobs)):
         r, why = read_record(body)
@@ -339,6 +352,15 @@ def ingest_proposals(db, repo, ref):
             db.execute("insert into skipped values (?,?)", (path, "proposal not scored")); continue
         scored_rs.append({**r, "name": r.get("name") or name})
         items, bad = read_peritem(peritem.get(name), r.get("task"))
+        if name in recovery and not bad:
+            rj = recovery[name]
+            if not (rj.get("status") == "verified" and (rj.get("peritem") or {}).get("sha256") == peritem_sha.get(name)
+                    and items and isinstance(r.get("mean"), (int, float)) and abs(sum(items) / len(items) - r["mean"]) < 1e-12):
+                items, bad = None, "recovered per-item scores not verified"
+            else:
+                db.execute("insert into recovery values (?,?,?,?,?,?)",
+                           ("part:" + name, rj.get("original_run"), rj.get("replay_commit"), rj.get("status"),
+                            json.dumps(rj.get("software"), sort_keys=True), f"{ref}:proposals/{name}/recovery.json"))
         if bad:   # present but not usable as this proposal's dev scores: debt with its reason, never guessed at
             db.execute("insert into skipped values (?,?)", (f"{ref}:proposals/{name}/peritem.json", bad))
         if result != "valid":
@@ -1035,7 +1057,7 @@ if __name__ == "__main__":
     db = build(a.repo, a.out, a.proposals_ref, a.router_runs_ref, a.worker_runs_ref, a.pilot_ref)
     for t in ("node", "edge", "measure", "item", "outcome", "ineligible_item", "skipped", "ledger_entries", "forecasts",
               "research_cards", "author_cards", "contributions", "experiments",
-              "actor_measure", "loop_health", "edges"):
+              "actor_measure", "loop_health", "edges", "recovery"):
         print(t, db.execute(f"select count(*) from {t}").fetchone()[0])
     for line in skipped_report(db):
         print(line)
