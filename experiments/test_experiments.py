@@ -39,6 +39,17 @@ class Contract(unittest.TestCase):
                         if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
                             self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
 
+    def test_workflow_verdict_run_and_rule(self):
+        m, _ = run_one.load("workflow_verdict")
+        r = m.run()
+        self.assertEqual(m.rule(r)["verdict"], "holds", m.rule(r)["why"])
+        # a deploy row with no refs is kept (not archived: idle under 14 days)
+        self.assertEqual(m.verdict({"name": "b-deploy.yml", "idle_days": 1, "refs": [],
+                                    "named_by_open_item": False, "shape_twin": False}), "keep")
+        # one with a code ref and a recent run is kept too
+        self.assertEqual(m.verdict({"name": "c-deploy.yml", "idle_days": 1, "refs": ["x.py"],
+                                    "named_by_open_item": False, "shape_twin": False}), "keep")
+
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
         records = []

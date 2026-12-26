@@ -55,4 +55,15 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    """Holds when each deploy row is merged (its only deploy path), each idle, unreferenced,
+    unnamed row is archived, and every other row is kept; else the first mismatch."""
+    v = result.get("verdicts") if isinstance(result, dict) else None
+    if not isinstance(v, dict):
+        return {"verdict": "invalid", "why": f"no verdicts dict in run() output: {result!r}"}
+    for r in ROWS:
+        want = "merge" if r["shape_twin"] else (
+            "archive" if r["idle_days"] >= 14 and not r["refs"] and not r["named_by_open_item"] else "keep")
+        got = v.get(r["name"])
+        if got != want:
+            return {"verdict": "fails", "why": f"{r['name']}: verdict {got!r}, expected {want!r}"}
+    return {"verdict": "holds", "why": f"{len(ROWS)} rows: deploys merge, idle unreferenced rows archive, rest keep"}
