@@ -61,9 +61,21 @@ SLOTS = {
 # per-slot estimate here (Gemini review F012: a reader-only table here looked like coverage it was not)
 
 
+# Settings per free NIM model, as the proposer already asks GLM-5.3 Flash (runner/proposals/propose.py SECOND_ARGS):
+# streamed, so NVIDIA's endpoint does not cut a silent request (engines._stream_h), and at low reasoning effort, since at full
+# effort it uses up its tokens before answering code jobs. Measured on worker-runs ledger/calls.jsonl: as coder, asked plainly
+# at full effort after #813 (12-25 17:40Z to 21:30Z), GLM gave a usable reply on 2 of 18 calls: 10 ended 504 at 302 s, and of
+# the 8 answered, 4 used all 16,000 tokens and 2 more did not parse. Asked by the proposer streamed at low effort on 12-25, it
+# answered 217 of 232 calls (median 194 s, longest 391 s); 11 still ended 504 at about 302 s, so low effort likely does more
+# of the work than the stream. A streamed NIM reply carries no usage and an empty one counts as not ok. Nemotron 3 Ultra
+# keeps the plain call (404 since 12-23).
+NIM_ARGS = {"z-ai/glm-5.3-flash": {"stream": True, "effort": "low"}}
+
+
 def call(engines, pool, model, prompt):
     """One call to a filler, whatever its pool; paid OpenRouter calls are allowed for this call only and recorded as
-    their own pool. Reasoning models on NIM get 16,000 tokens (4,000 left Nemotron no answer, release test R1)."""
+    their own pool. Reasoning models on NIM get 16,000 tokens (4,000 left Nemotron no answer, release test R1), and the
+    settings in NIM_ARGS."""
     if pool == "openrouter_paid":   # permission passed per call, not through os.environ (Gemini review F011)
         # low reasoning effort and room to answer: on code jobs both paid models spent all 8,000 tokens reasoning (2026-11-20)
         return dict(engines.call("openrouter", model, prompt, max_tokens=12000, allow_paid=True, reasoning={"effort": "low"}),
@@ -72,7 +84,7 @@ def call(engines, pool, model, prompt):
         return engines.anthropic_call(model, prompt, max_tokens=12000)
     if pool in ("cloudflare", "openrouter"):
         return engines.call(pool, model, prompt, max_tokens=8000 if pool == "openrouter" else 6000)
-    return engines.compat_call(pool, model, prompt, max_tokens=16000)
+    return engines.compat_call(pool, model, prompt, max_tokens=16000, **(NIM_ARGS.get(model, {}) if pool == "nvidia" else {}))
 
 
 def _json_safe_outcomes(outcomes):
@@ -178,6 +190,19 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
         return fillers
     # Stable sort by calibration score descending; "pool:model" is the actor, slot is the family
     return sorted(fillers, key=lambda fm: calibration.get((f"{fm[0]}:{fm[1]}", slot), 0.0), reverse=True)
+
+
+REQUEST_AT_FAULT = (400, 413, 422)   # the provider answered and refused this very request (too long, malformed)
+
+
+def no_answer(tries):
+    """What a run() without a usable reply says about the providers, as the prefix of the reason: "quota: " when every filler's
+    allowance is spent, "outage: " when no filler answered at all, "" when one did (its reply was not usable, or it refused
+    this request). 2026-12-22 to 26: 117 of 228 code attempts met only 404, 403 and 504, and each counted as a failed job."""
+    s = [t.get("status") for t in tries]
+    if all(x == 429 for x in s):
+        return "quota: "
+    return "" if any(x == 200 or x in REQUEST_AT_FAULT for x in s) else "outage: "
 
 
 def run(slot, prompt, ask, parse, override=None, registry=None, outcomes=None, rng=None, weights=None, decay=None):

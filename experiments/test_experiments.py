@@ -2425,6 +2425,409 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class ProposerHistorySize(unittest.TestCase):
+    def test_the_size_of_2026_12_25(self):
+        """GPT review #237: sized from per-proposal coverage measured since the second model (PLAN.md), before the first toss."""
+        import proposer_history as P
+        self.assertEqual((P.NEED, P.SCORED, P.PER_TASK, P.SUPPORT), (1600, 640, 30, 0.9))
+        self.assertIn("first 1,600 proposals", P.PLAN)
+        self.assertIn("under 640 scored", P.PLAN)
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "runner", "proposals"))
+        import propose
+        self.assertEqual(P.POLICY, propose.POLICY)   # the rule the slots were assigned under is the one that counts them
+        A = {"assignment": {"policy": P.POLICY}}
+        ok = [dict(A, name=f"prop-{k}-0", arm=a, task="adult", extract="not scored") for a in ("history", "control") for k in range(1600)]
+        self.assertIn("0 history and 0 control proposals scored of 1600 each", P.rule(P.run(ok))["why"])
+        other = [dict(r, assignment={"policy": "x"}) for r in ok]
+        self.assertIn("0 history and 0 control proposals assigned", P.rule(P.run(other))["why"])
+        import subprocess, unittest.mock
+        with tempfile.TemporaryDirectory() as d:   # read from the branch: only this trial's batches
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals"); os.makedirs(os.path.join(d, "proposals"))
+            with open(os.path.join(d, "proposals", "lost.jsonl"), "w") as f:
+                f.write(json.dumps({"run": "1", "n": 3, "policy": P.POLICY}) + "\n" + json.dumps({"run": "2", "n": 3, "policy": "old"}) + "\n")
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []), \
+                    unittest.mock.patch.object(P, "reservations", lambda ref: {}):
+                self.assertEqual(P.run(ref="proposals")["lost_batches"], [3, 1])
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []):
+                self.assertIn("ledger not readable", P.rule(P.run(ref="proposals", ledger="no-such-branch"))["why"])   # no denominator: invalid
+            with open(os.path.join(d, "proposals", "lost.jsonl"), "a") as f:
+                f.write("{not json\n")
+            git("add", "-A"); git("commit", "-qm", "y")
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []), \
+                    unittest.mock.patch.object(P, "reservations", lambda ref: {}):
+                self.assertIn("lost.jsonl unreadable", P.rule(P.run(ref="proposals"))["why"])   # unreadable is not zero
+        self.assertIn("3200 slots recorded, 6 unknown",
+                      P.rule(P.run([dict(r, extract="extracted", valid=True, mean=0.9, over_floor=0.1) for r in ok], lost_in=[6, 2]))["why"])
+
+    def test_batches_are_the_units_when_their_proposals_move_together(self):
+        """Proposals of one batch share an outage and a model (gain correlation 0.19 within a batch, 2026-12-25). Where whole
+        batches fall to one arm and their slots move together, counting proposals as independent overstates the evidence."""
+        import unittest.mock
+        import proposer_history as P
+        def rs(hit_batches):   # batches of 4, all of one arm; a batch's slots share their outcome
+            out = []
+            for a, hits in (("history", hit_batches), ("control", 200)):
+                for b in range(400):
+                    for k in range(4):
+                        ok = b < hits
+                        out.append({"assignment": {"policy": P.POLICY}, "name": f"prop-{a[0]}{b}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted",
+                                    "valid": ok, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})})
+            return out
+        v = P.rule(P.run(rs(220)))   # +0.05: 2.8 independent SEs, 1.4 batch SEs
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("independent 0.018, by batch 0.035 (800 batches)", v["why"])
+        self.assertEqual(P.rule(P.run(rs(240)))["verdict"], "holds")   # +0.10: 2.8 batch SEs
+        # arms mixed in each batch, a shared batch effect: the batch SE is the smaller, so the independent one decides
+        mixed = [{"assignment": {"policy": P.POLICY}, "name": f"prop-{b}-{k}", "arm": ("history", "control")[k % 2], "task": "adult", "extracted": True, "extract": "extracted",
+                  "valid": b % 2 == 0 or (k % 2 == 0 and b % 10 == 1), **({"mean": P.BEST["adult"], "over_floor": 0.1})} for b in range(800) for k in range(4)]
+        v = P.rule(P.run(mixed))
+        self.assertIn("gain per assigned proposal +0.100 (SE 0.018)", v["why"])
+
+    def test_reserved_slots_without_a_record_are_unknown(self):
+        """GPT reviews #248 and #255: the ledger's reservations are the denominator, and one reserved slot without a record of this
+        policy makes the trial invalid (its arm, task and outcome are unknown, so no bound is assumed)."""
+        import proposer_history as P
+        A = {"assignment": {"policy": P.POLICY}}
+        def rs(hist_hits):   # 3 slots a batch, both arms in each batch; control valid in half, history in hist_hits of 100
+            out = []
+            for i in range(3200):
+                a = ("history", "control")[i % 2]
+                ok = (i // 2) % 100 < (hist_hits if a == "history" else 50)
+                out.append(dict(assignment={"policy": P.POLICY, "arm": a}, name=f"prop-{1000 + 2 * (i // 3)}-{i % 3}", arm=a, task="adult", extracted=True, extract="extracted", valid=ok,
+                                **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})))
+            return out
+        full = {str(1000 + 2 * b): 3 for b in range(1066)}; full["3132"] = 2   # what the ledger reserved (the last batch holds 2)
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in=full))["verdict"], "holds")
+        v = P.rule(P.run(rs(90), lost_in=(6400, 2134)))   # GPT #248: 3,200 recorded, 6,400 known to be lost
+        self.assertEqual(v["verdict"], "invalid")
+        self.assertIn("slots without a record: 3200 slots recorded, 6400 unknown", v["why"])
+        gone = dict(full); gone.update({str(9000 + b): 3 for b in range(30)})   # 30 batches reserved after the cohort's last: outside
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in=gone))["verdict"], "holds")
+        one = dict(full); one["1000"] = 4   # a single reserved slot with no record
+        self.assertIn("3200 slots recorded, 1 unknown of 3201 reserved", P.rule(P.run(rs(90), reserved_in=one))["why"])
+        # a ledger with no reservation for batches of this trial (rebuilt, compacted, reworded) cannot bound the unknown: invalid
+        for res in ({}, {k: v for k, v in full.items() if int(k) % 4}, {k: 2 for k in full}):
+            v = P.rule(P.run(rs(90), reserved_in=res))
+            self.assertEqual(v["verdict"], "invalid", v["why"])
+            self.assertIn("the ledger and the proposals branch disagree", v["why"])
+        # a batch is set aside as another rule's only with a folder for every reserved slot and no assignment in any of them
+        between = {str(1001 + 2 * b): 3 for b in range(40)}
+        self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}))["why"])   # no folders: unknown
+        self.assertEqual(P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: {0, 1, 2} for k in between}))["verdict"], "holds")
+        self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: {0, 1} for k in between}))["why"])   # a result short: not set aside
+        self.assertIn("120 unknown", P.rule(P.run(rs(90), reserved_in={**full, **between}, other_in={k: {0, 1, 5} for k in between}))["why"])   # slot 2 not among them
+        mine = [dict(name=f"prop-{k}-0", assignment={"policy": None, "unreadable": True}) for k in between]   # this trial's code wrote them
+        self.assertIn("120 unknown", P.rule(P.run(rs(90) + mine, reserved_in={**full, **between}, other_in={k: {0, 1, 2} for k in between}))["why"])
+
+    def test_gpts_counterexamples_of_2026_12_25(self):
+        """GPT review #255, both exactly as given: an unknown slot is not bounded by assumption, and a batch is not set aside
+        as another rule's without proof for each of its slots."""
+        import proposer_history as P
+        def one(a, ok, k):
+            return {"name": f"prop-{k}-0", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": P.BEST["adult"] - 0.5} if ok else {})}
+        rs = [one("history", k < 64, k) for k in range(1600)] + [one("control", k < 1, 10000 + k) for k in range(1600)]
+        v = P.rule(P.run(rs, lost_in=(64, 22)))   # it said holds +0.039 with a "worst case" of +0.019; all 64 in control gives +0.001
+        self.assertEqual(v["verdict"], "invalid", v["why"])
+        self.assertEqual(P.rule(P.run(rs))["verdict"], "holds")
+        recs = [{"name": "prop-20-0", "arm": "history", "assignment": {"policy": P.POLICY, "arm": "history"}},
+                {"name": "prop-22-0", "arm": "control", "assignment": {"policy": P.POLICY, "arm": "control"}}]
+        out = {"adult": {"history": {"gains": [0.0], "runs": ["20"]}, "control": {"gains": [0.0], "runs": ["22"]}}}
+        cv = P.coverage(recs, out, {"20": 1, "21": 99, "22": 1}, [0, 0], {"20": {0}, "21": {0}, "22": {0}})
+        self.assertEqual((cv["recorded"], cv["unknown"], cv["reserved"]), (2, 99, 101))   # it said 2, 0, 2: 21 was set aside unseen
+
+    def test_gpts_counterexamples_of_2026_12_26(self):
+        """GPT review #268: folders are no proof of a batch outside the trial, and a record that does not agree with its own
+        assignment, or with the manifest kept for its batch, proves nothing."""
+        import unittest.mock
+        import proposer_history as P
+        def one(a, k, run, **kw):
+            ok = a == "history"
+            return dict({"name": f"prop-{run}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                         "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}, **kw)
+        rs = [one("history", k, 20) for k in range(30)] + [one("control", k, 22) for k in range(30)]
+        res = {"20": 30, "21": 3, "22": 30}
+        with unittest.mock.patch.object(P, "NEED", 30), unittest.mock.patch.object(P, "SCORED", 30), unittest.mock.patch.object(P, "PER_TASK", 1):
+            v = P.rule(P.run(rs, reserved_in=res, other_in={}))   # run 21: folders, no readable result (it said holds, 60/0/60)
+            self.assertIn("60 slots recorded, 3 unknown of 63 reserved", v["why"])
+            self.assertEqual(P.rule(P.run(rs, reserved_in=res, other_in={"21": {0, 1, 2}}))["verdict"], "holds")   # results of no trial
+            odd = {"name": "prop-21-0", "task": "adult", "assignment": {"policy": P.POLICY, "arm": "history"}}   # no arm of its own
+            self.assertIn("60 slots recorded, 3 unknown", P.rule(P.run(rs + [odd], reserved_in=res, other_in={}))["why"])   # it said 61/0
+            # the manifest kept for a batch decides its slots: a record for another task, arm or slot than it fixed is unknown
+            man = {"20": {k: ("adult", "history") for k in range(30)}, "22": {k: ("adult", "control") for k in range(30)}}
+            self.assertEqual(P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["verdict"], "holds")
+            man["20"][7] = ("text", "history")
+            self.assertIn("59 slots recorded, 1 unknown", P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["why"])
+            man["20"][7] = ("adult", "control")
+            self.assertIn("59 slots recorded, 1 unknown", P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["why"])
+            # a slot the ledger never reserved
+            self.assertIn("disagree", P.rule(P.run(rs + [one("history", 30, 20)], reserved_in={"20": 30, "22": 30}))["why"])
+            # one record a slot, named for its own folder, under a numbered batch (separate agent's check of b0a9d0590)
+            for extra in (one("history", 3, 20), one("history", 0, "abc"), one("history", 0, "12-3"), one("history", 5, "020"), one("history", 0, "\u00b2"), one("history", 5, 20, _path="proposals/prop-20-6/result.json")):
+                v = P.rule(P.run(rs + [extra], reserved_in=res, other_in={"21": {0, 1, 2}}))
+                self.assertEqual(v["verdict"], "invalid", (extra["name"], v["why"]))
+                self.assertIn("disagree", v["why"])
+            self.assertEqual(P.rule(P.run([dict(r, _path=f"proposals/{r['name']}/result.json") for r in rs], reserved_in=res,
+                                          other_in={"21": {0, 1, 2}}))["verdict"], "holds")
+
+    def test_gpts_counterexample_of_2026_12_26_a_kept_manifest(self):
+        """GPT review #279: a batch whose manifest was kept was assigned, so readable results that lack an assignment do not
+        set it aside as another rule's."""
+        import unittest.mock
+        import proposer_history as P
+        def one(a, k, run):
+            ok = a == "history"
+            return {"name": f"prop-{run}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}
+        rs = [one("history", k, 20) for k in range(30)] + [one("control", k, 22) for k in range(30)]
+        res = {"20": 30, "21": 3, "22": 30}
+        old = {"21": {0, 1, 2}}   # prop-21-{0..2}: readable, no assignment, no arm
+        with unittest.mock.patch.object(P, "NEED", 30), unittest.mock.patch.object(P, "SCORED", 30), unittest.mock.patch.object(P, "PER_TASK", 1):
+            self.assertEqual(P.rule(P.run(rs, reserved_in=res, other_in=old, manifests_in={}))["verdict"], "holds")
+            man = {"21": {k: ("adult", "history") for k in range(3)}}
+            v = P.rule(P.run(rs, reserved_in=res, other_in=old, manifests_in=man))   # it said holds, 60/0/60
+            self.assertEqual(v["verdict"], "invalid")
+            self.assertIn("60 slots recorded, 3 unknown of 63 reserved", v["why"])
+
+    def test_what_each_arm_spent_is_said(self):
+        import proposer_history as P
+        def one(a, k, ok, calls):
+            return {"assignment": {"policy": P.POLICY}, "name": f"prop-{k}-0", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    "model": "g", "n_attempts": len(calls), "repair_cost": {"cpu_s": 2},
+                    "attempts": [{"model": m, "status": s, "latency_s": 10} for m, s in calls],
+                    **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}
+        rs = ([one("history", k, k % 2 == 0, [("n", 503), ("g", 200)]) for k in range(1600)]
+              + [one("control", k, k % 2 == 0, [("g", 200)]) for k in range(1600)])
+        v = P.rule(P.run(rs))
+        self.assertIn("gain per model call 0.250 against 0.500; calls 3200 against 1600, model seconds 32000 against 16000", v["why"])
+        self.assertIn("repair CPU seconds 3200 against 3200; lost before asked 0 against 0; answered by g 1600 against g 1600; tried last g 1600 against g 1600", v["why"])
+
+
+class ProposerHistory(unittest.TestCase):
+    def setUp(self):   # the mechanism, at the size it was first registered with (the size itself: ProposerHistorySize)
+        import unittest.mock
+        import proposer_history as P
+        for name, v in (("NEED", 800), ("SCORED", 600), ("POLICY", None)):   # fixtures written before slots carried a policy
+            p = unittest.mock.patch.object(P, name, v)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_the_comparison_is_the_registered_one(self):
+        import proposer_history as P
+        self.assertEqual(P.gain({"valid": False, "mean": 0.9}), 0.0)
+        self.assertAlmostEqual(P.gain({"valid": True, "task": "adult", "mean": 0.8680, "over_floor": 0.1}), 1.0)
+        # fixed before the first toss (runner/proposals/PLAN.md, 2026-12-22): a change here is another test
+        self.assertEqual((P.NEED, P.BEST), (800, {"adult": 0.8680, "text": 0.4998, "optdigits": 0.9906, "anomaly": 0.9770}))
+        def one(arm, ok, t, k=0):
+            return {"name": f"prop-{k}-0", "arm": arm, "task": t, "extracted": True, "extract": "extracted", "valid": ok, **({"mean": P.BEST[t] - 0.05, "over_floor": 0.05} if ok else {})}
+        def rs(good, n=800, first=0):   # the control arm gains 0.5 in half of its proposals, the history arm in `good` of 10
+            return [one(a, k % 10 < (good if a == "history" else 5), "adult" if k % 20 < 10 else "text", first + k) for a in ("history", "control") for k in range(n)]
+        self.assertEqual(P.rule(P.run(rs(7)))["verdict"], "holds")
+        self.assertEqual(P.rule(P.run(rs(5)))["verdict"], "fails")
+        self.assertEqual(P.rule(P.run(rs(3)))["verdict"], "fails")
+        self.assertEqual(P.rule(P.run(rs(9, 799)))["verdict"], "invalid")
+        self.assertEqual(P.rule(P.run([r for r in rs(9, 2000) if r["arm"] == "history"] + [r for r in rs(9, 799) if r["arm"] == "control"]))["verdict"], "invalid")   # both arms
+        # a later look sees the same proposals: the first 800 of each arm by run number, whatever came after
+        first = P.rule(P.run(rs(5)))
+        self.assertEqual(P.rule(P.run(rs(10, 3000, first=800) + rs(5))), first)
+        self.assertEqual(P.rule(P.run([dict(r, name="prop-1000-0") for r in rs(10)] + [dict(r, name=f"prop-{999 - i % 800}-0") for i, r in enumerate(rs(5))])), first)   # by number, not as text
+        # 2 standard errors of 0.025: 38 more hits of 800 (each a gain of 1) are 0.0475
+        def flat(extra):
+            return [dict(one(a, k < 400 + (extra if a == "history" else 0), "adult", k), over_floor=0.1, mean=P.BEST["adult"]) for a in ("history", "control") for k in range(800)]
+        self.assertEqual([P.rule(P.run(flat(x)))["verdict"] for x in (26, 38, 42)], ["fails", "fails", "holds"])
+        self.assertIn("gain per assigned proposal +0.075 (SE 0.025)", P.rule(P.run(flat(60)))["why"])
+        # tasks count by their share: a gain on 40 proposals of one task does not outweigh a loss on 760 of the other
+        def two(small, big):
+            return [one(a, k % 10 < (5 if a == "control" else small if k < 40 else big), "text" if k < 40 else "adult", k) for a in ("history", "control") for k in range(800)]
+        self.assertEqual(P.rule(P.run(two(10, 4)))["verdict"], "fails")
+        self.assertIn("gain per assigned proposal -0.0", P.rule(P.run(two(10, 4)))["why"])
+        self.assertEqual(P.rule(P.run([dict(r, extract="not scored") for r in rs(9)]))["verdict"], "invalid")   # no reply: assigned, not scored
+        self.assertIn("valid 0.70 against 0.50", P.rule(P.run(rs(7)))["why"])
+
+    def test_the_amendments_of_2026_12_23(self):
+        """GPT's review of #699 (PR comment 02:03Z and Forge Mail 215), each fixture as GPT gave it, before the first toss."""
+        import proposer_history as P
+        self.assertEqual((P.SCORED, P.PER_TASK, P.SUPPORT), (600, 30, 0.9))
+        def one(arm, ok, t, k, **kw):
+            return dict({"name": f"prop-{k}-0", "arm": arm, "task": t, "extracted": True, "extract": "extracted", "valid": ok,
+                         **({"mean": P.BEST[t] - 0.05, "over_floor": 0.05} if ok else {})}, **kw)
+        # no task in both arms: said, not a ZeroDivisionError
+        disjoint = [one("history", False, "adult", k) for k in range(800)] + [one("control", False, "text", k) for k in range(800)]
+        v = P.rule(P.run(disjoint))
+        self.assertEqual(v["verdict"], "invalid")
+        self.assertIn("too little common support", v["why"])
+        # one overlapping task with 2 per arm is not a comparison of 1,600 (it said holds +1.000, SE 0.000)
+        thin = ([one("history", False, "adult", k) for k in range(798)] + [one("history", True, "text", 900 + k) for k in range(2)]
+                + [one("control", False, "optdigits", k) for k in range(798)] + [one("control", False, "text", 900 + k) for k in range(2)])
+        self.assertEqual(P.rule(P.run(thin))["verdict"], "invalid")
+        # the same gain in every record: no math domain error from rounding
+        const = [dict(one(a, True, "adult", k), over_floor=0.123, mean=P.BEST["adult"] - 0.2) for a in ("history", "control") for k in range(800)]
+        v = P.rule(P.run(const))
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("+0.000 (SE 0.000)", v["why"])
+        # unanswered proposals count against their arm: history gains 0.5 on the 650 it scored, control the same 0.5 on all
+        # 800 when half of them gain. Among scored ones history looks better; per assigned proposal it is not
+        miss = ([one("history", k < 650, "adult", k, **({} if k < 650 else {"extract": "not scored", "extracted": False})) for k in range(800)]
+                + [one("control", k % 10 < 5, "adult", k) for k in range(800)])
+        v = P.rule(P.run(miss))
+        self.assertEqual(v["verdict"], "holds")   # 650 of 800 against 400 of 800: a real gain per call
+        miss = ([one("history", k < 400, "adult", k, **({} if k < 650 else {"extract": "not scored", "extracted": False})) for k in range(800)]
+                + [one("control", k % 10 < 5, "adult", k) for k in range(800)])
+        v = P.rule(P.run(miss))
+        self.assertEqual(v["verdict"], "fails")   # equal per call, though 400 of 650 scored looks better than 400 of 800
+        self.assertIn("scored 650 and 800", v["why"])
+        self.assertIn("gain among scored only +0.", v["why"])
+        # a cohort mostly lost to an outage decides nothing
+        lost = [one(a, True, "adult", k, **({} if k < 599 else {"extract": "not scored", "extracted": False})) for a in ("history", "control") for k in range(800)]
+        self.assertIn("needs 600", P.rule(P.run(lost))["why"])
+        # repaired outcomes (known_fix.py, #700) are counted per arm, beside the verdict
+        rep = [one(a, True, "adult", k, **({"fixes": 1, "after_repair": True} if a == "history" and k < 7 else {})) for a in ("history", "control") for k in range(800)]
+        self.assertIn("repaired by rule 7 against 0", P.rule(P.run(rep))["why"])
+
+    def test_gpts_counterexamples_of_2026_12_23(self):
+        """The two counterexamples GPT reproduced on e3568a3c (owner's relay, 2026-12-23 19:00Z), as known-answer tests."""
+        import proposer_history as P
+        def one(arm, ok, k, lost=False):
+            if lost:
+                return {"name": f"prop-{k}-0", "arm": arm, "task": "adult", "extracted": False, "extract": "not scored", "valid": False}
+            return {"name": f"prop-{k}-0", "arm": arm, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    **({"mean": P.BEST["adult"] - 0.05, "over_floor": 0.05} if ok else {})}
+        # 1. History improves answered proposals (57% valid against 50%) but nearly doubles unanswered calls (190 against
+        # 100 of 800). Per attempted call it is no better (348 against 350 valid), so it must not hold. Both measures shown.
+        rs = ([one("history", k % 100 < 57, k, lost=k % 800 >= 610) for k in range(1200)]
+              + [one("control", k % 100 < 50, k, lost=k % 800 >= 700) for k in range(1200)])
+        v = P.rule(P.run(rs))
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("scored 610 and 700 of 800", v["why"])        # the lost-call cost, kept apart
+        self.assertIn("gain among scored only +0.", v["why"])        # the answered improvement, kept apart
+
+    def test_a_pending_result_scored_later_does_not_change_the_cohort(self):
+        """2. A proposal first recorded as not scored and scored by a later rescore keeps its first outcome."""
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            path = os.path.join(d, "proposals", "prop-1-0")
+            os.makedirs(path)
+            with open(os.path.join(path, "result.json"), "w") as f:
+                json.dump({"name": "prop-1-0", "task": "adult", "arm": "control", "extract": "not scored", "valid": False}, f)
+            git("add", "-A"); git("commit", "-qm", "pending")
+            with open(os.path.join(path, "result.json"), "w") as f:
+                json.dump({"name": "prop-1-0", "task": "adult", "arm": "control", "extract": "extracted", "valid": True, "mean": 0.9, "over_floor": 0.1}, f)
+            git("add", "-A"); git("commit", "-qm", "rescored later")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual([r["extract"] for r in P.records("proposals")], ["not scored"])
+
+    def test_a_result_recorded_late_joins_at_the_end(self):
+        """Separate agent's check of b2cd35205: an earlier run's results committed after later runs' moved them into the cohort."""
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            def write(run, arm, valid):
+                path = os.path.join(d, "proposals", f"prop-{run}-0")
+                os.makedirs(path)
+                with open(os.path.join(path, "result.json"), "w") as f:
+                    json.dump({"name": f"prop-{run}-0", "task": "adult", "arm": arm, "extract": "extracted", "valid": valid, **({"mean": 0.85, "over_floor": 0.05} if valid else {})}, f)
+            for run in range(2, 4):
+                write(run, "history", True)
+            git("add", "-A"); git("commit", "-qm", "runs 2 and 3")
+            write(1, "history", False)
+            git("add", "-A"); git("commit", "-qm", "run 1, its record push redone later")
+            with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "NEED", 2):
+                self.assertEqual([r["name"] for r in P.records("proposals") if r["_recorded"] == 0], ["prop-2-0", "prop-3-0"])
+                t = P.run(P.records("proposals"))["tasks"]["adult"]["history"]
+                self.assertEqual((len(t["gains"]), t["valid"]), (2, 2))   # runs 2 and 3; run 1 came too late to count
+
+    def test_a_rescore_does_not_change_the_cohort(self):
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            def write(k, valid):
+                os.makedirs(os.path.join(d, "proposals", f"prop-1-{k}"), exist_ok=True)
+                with open(os.path.join(d, "proposals", f"prop-1-{k}", "result.json"), "w") as f:
+                    json.dump({"name": f"prop-1-{k}", "task": "adult", "arm": "history", "valid": valid}, f)
+            write(0, False); git("add", "-A"); git("commit", "-qm", "first")
+            write(0, True); write(1, True); git("add", "-A"); git("commit", "-qm", "rescore, and a new one")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual(sorted((r["name"], r["valid"]) for r in P.records("proposals")), [("prop-1-0", False), ("prop-1-1", True)])
+                # a shallow clone cannot say which version came first: refused, not read as the newest
+                with tempfile.TemporaryDirectory() as sh:
+                    subprocess.run(["git", "clone", "-q", "--depth", "1", "-b", "proposals", "file://" + d, sh], check=True, capture_output=True)
+                    with unittest.mock.patch.object(P, "ROOT", sh):
+                        self.assertRaises(RuntimeError, P.records, "origin/proposals")
+                        self.assertIn("shallow clone", P.rule(P.run())["why"])
+            # a result added only in a merge commit has no commit that adds it in the log: refused, not dropped
+            git("checkout", "-q", "-b", "side"); write(4, True); git("add", "-A"); git("commit", "-qm", "side")
+            git("checkout", "-q", "proposals"); git("merge", "-q", "--no-ff", "-m", "merge", "side")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertEqual(len(P.records("proposals")), 3)   # git log shows a no-ff merge's branch commit: found
+                git("checkout", "-q", "-b", "squashy", "proposals~1"); write(5, True)
+                git("add", "-A"); git("commit", "-qm", "five")
+                git("checkout", "-q", "proposals"); git("merge", "-q", "--no-ff", "--no-commit", "squashy")
+                os.makedirs(os.path.join(d, "proposals", "prop-1-6"))
+                with open(os.path.join(d, "proposals", "prop-1-6", "result.json"), "w") as f:
+                    f.write("{}")
+                git("add", "-A"); git("commit", "-qm", "evil merge")
+                self.assertRaises(RuntimeError, P.records, "proposals")   # prop-1-6 exists only in the merge commit
+
+    def test_it_reads_both_arms_from_the_branch(self):
+        import subprocess
+        import unittest.mock
+        import proposer_history as P
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals")
+            for k, arm in enumerate(("history", "control", "packet", None)):
+                os.makedirs(os.path.join(d, "proposals", f"prop-1-{k}"))
+                with open(os.path.join(d, "proposals", f"prop-1-{k}", "result.json"), "w") as f:
+                    json.dump(dict({"name": f"prop-1-{k}", "task": "adult"}, **({"arm": arm} if arm else {})), f, indent=1)
+            git("add", "-A"); git("commit", "-qm", "x")
+            os.makedirs(os.path.join(d, "proposals", "prop-2-0"))
+            open(os.path.join(d, "proposals", "prop-2-0", "result.json"), "w").write("{cut")   # not readable: no proof of anything
+            os.makedirs(os.path.join(d, "proposals", "manifests"))
+            open(os.path.join(d, "proposals", "manifests", "1.jsonl"), "w").write(json.dumps({"k": 0, "task": "adult", "arm": "history"}) + "\n")
+            git("add", "-A"); git("commit", "-qm", "y")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                plain = {}
+                self.assertEqual([r["arm"] for r in P.records("proposals", plain)], ["history", "control"])
+                self.assertEqual(plain, {"1": {2, 3}})   # results with no assignment, read as first committed
+                self.assertEqual(P.manifests("proposals"), {"1": {0: ("adult", "history")}})
+                open(os.path.join(d, "proposals", "manifests", "2.jsonl"), "w").write("{cut\n")
+                git("add", "-A"); git("commit", "-qm", "z")
+                self.assertRaises(RuntimeError, P.manifests, "proposals")   # unreadable is not absent
+                open(os.path.join(d, "proposals", "manifests", "2.jsonl"), "w").write((json.dumps({"k": 0, "task": "adult", "arm": "history"}) + "\n") * 2)
+                git("add", "-A"); git("commit", "-qm", "w")
+                self.assertRaises(RuntimeError, P.manifests, "proposals")   # a slot listed twice
+                self.assertIn("not readable", P.rule(P.run())["why"])   # no such ref: said, not a crash
+
+
+class TestRunOutside(unittest.TestCase):
+    def test_measure(self):
+        import run_outside as O
+        ok = O.measure(["python3", "-c", "pass"], 10)
+        self.assertEqual(ok["exit_code"], 0)
+        for k in ("wall_s", "user_s", "sys_s"):
+            self.assertIsNotNone(ok[k], k)
+        t = O.measure(["python3", "-c", "import time; time.sleep(5)"], 0.5)
+        self.assertTrue(t["killed"])
+        self.assertEqual(t["reason"], "timeout")
+        self.assertIsNotNone(t["kill_s"])
+        self.assertIsNotNone(t["wall_s"])
+        s = O.measure(["python3", "-c", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"], 10)
+        self.assertEqual(s["signal"], 15)
+        self.assertIsNone(s["exit_code"])
+
+
 class TestWorkflowVerdict(unittest.TestCase):
     def test_file_has_plan_run_rule(self):
         import run_one as R

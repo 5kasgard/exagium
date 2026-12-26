@@ -29,7 +29,7 @@ STATES = ("open", "in progress", "review", "escalated", "done", "waiting on the 
 MAX_FAILURES = 2   # same as queue_ops before this module (review M4): a second failure in a row climbs a tier
 
 # (from, outcome) -> to. Outcomes by actor:
-#   worker run:      merged, unchanged, pr, pr_not_created, guard_blocked, no_claims, failed, budget, lease_expired
+#   worker run:      merged, unchanged, pr, pr_not_created, guard_blocked, no_claims, failed, budget, lease_expired, outage
 #   claim:           claim
 #   review tier:     confirm (no change was right, or the PR is good and merged), redo (back to the free workers with a
 #                    note), escalate (beyond this tier)
@@ -38,7 +38,7 @@ MAX_FAILURES = 2   # same as queue_ops before this module (review M4): a second 
 #   experiment job:  dispatch (open -> scheduled), verdict (-> done), invalid (-> escalated), lost (-> open, counted as a failure)
 WORKER = {"merged": "done", "unchanged": "review", "pr": "review", "pr_not_created": "review",
           "guard_blocked": "escalated", "no_claims": "escalated", "failed": "open", "budget": "open", "lease_expired": "open",
-          "retry": "open"}
+          "retry": "open", "outage": "open"}
 TABLE = {("open", "claim"): "in progress"}
 TABLE.update({("in progress", o): s for o, s in WORKER.items()})
 TABLE.update({("review", "confirm"): "done", ("review", "redo"): "open", ("review", "escalate"): "waiting on the owner",
@@ -60,6 +60,12 @@ for s in STATES:   # the owner may settle any item, from any state; nothing else
                   (s, "decide_blocked"): "blocked", (s, "decide_scheduled"): "scheduled", (s, "decide_owner"): "waiting on the owner"})
 
 
+def call_failure(why):
+    """The result of a job whose model calls gave nothing, from its reasons (router/slots.no_answer): quota, outage or failed_call. Pure."""
+    kinds = {str(w).split(": ")[0] if str(w).startswith(("quota: ", "outage: ")) else "" for w in why}
+    return "failed_call" if "" in kinds or not kinds else "quota" if kinds == {"quota"} else "outage"
+
+
 def classify(result, staged_empty, landed):
     """A worker run's outcome from the structured fields of its result.json (never from free text the model can steer;
     review of Q60, 3), whether anything was staged, and how it landed (merged | pr | pr_not_created | none). Pure."""
@@ -68,8 +74,10 @@ def classify(result, staged_empty, landed):
     r = result.get("result", "")
     if r == "quota":
         return "budget"          # a provider's allowance is spent (HTTP 429): wait for the reset, not a failure (2026-11-20)
+    if r == "outage":
+        return "outage"          # no provider answered: nothing was learned about the item, so it is no failure of the item (2026-12-26)
     if r == "failed_call":
-        return "failed"          # a model call failed: infrastructure, counts toward escalation like any failure
+        return "failed"          # a model answered and the reply could not be used: counts toward escalation like any failure
     if r == "stale":
         return "retry"           # the target changed under the run: redo, not a failure
     if not staged_empty or r == "merge":

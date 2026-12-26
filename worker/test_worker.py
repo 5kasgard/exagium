@@ -581,6 +581,46 @@ class RefusalReasons(unittest.TestCase):
                 self.assertEqual((it["status"], it["next"], it["runs"][-1]["why"]), (want, "Do it.", [long[:500]]))
                 self.assertTrue(C.refusal(it["runs"][-1]).startswith("the PR was refused: It guesses the schema. xxx"))
 
+    def test_a_refused_change_is_asked_about_once_more_and_nothing_follows_from_it(self):
+        import tier as TI
+        from unittest import mock
+        items = [{"id": f"X{n}", "title": "t", "next": "Do it.", "status": "review", "code": {"files": ["experiments/x1.py"], "test": "experiments/test_experiments.py"},
+                  "runs": [{"outcome": "pr", "where": f"https://github.com/o/r/pull/{n}"}]} for n in range(1, 6)]
+        files = [{"filename": "experiments/x1.py", "additions": 2, "deletions": 0, "patch": "+a", "status": "modified"}]
+
+        def go(replies):
+            asked, closed, moved, replies = [], [], [], iter(replies)
+
+            def ask(p):
+                asked.append(p)
+                r = next(replies)
+                if isinstance(r, Exception):
+                    raise r
+                return json.dumps({"verdict": r, "reason": f"because {r}"}) if r else ""
+            gh = mock.Mock(return_value=mock.Mock(returncode=0, stdout="", stderr=""))
+            with mock.patch("builtins.print") as out, mock.patch.object(TI, "CODE_CONTROLS", []), mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value={"items": items}), \
+                    mock.patch.object(TI, "pr_files", return_value=files), mock.patch.object(TI, "queue_still_authorises_pr", return_value=True), \
+                    mock.patch.object(TI, "pr_snapshot", return_value={"state": "open", "draft": False, "head_sha": "abc"}), mock.patch.object(TI.subprocess, "run", gh), \
+                    mock.patch.object(TI.Q, "move", side_effect=lambda wt, who, i, o, note, **k: moved.append((i, o)) or 0), \
+                    mock.patch.object(TI, "_close_and_retry", side_effect=lambda wt, item, n, why, note: closed.append((item["id"], why, note)) or 0):
+                TI.drain_code("wt", ask, {"code_controls": [], "code_prs": []})
+            said[:] = [json.loads(str(c.args[0])[12:]) for c in out.call_args_list if str(c.args[0]).startswith("SECOND-LOOK ")]
+            return asked, closed, moved, [c for c in gh.call_args_list if "/merge" in str(c)]
+        said = []
+        asked, closed, moved, merges = go(["reject", "approve", "reject", None, "reject", OSError("down"), "reject", "reject"])
+        self.assertEqual(len(asked), 5 + TI.SECOND_LOOKS)          # five refusals, three of them asked twice, with the very same text
+        self.assertEqual((asked[0], asked[2], asked[4]), (asked[1], asked[3], asked[5]))
+        self.assertEqual(([c[0] for c in closed], moved, merges), ([f"X{n}" for n in range(1, 6)], [], []))   # a second "approve" merges nothing
+        self.assertTrue(all(why == ["model verdict: reject: because reject"] for _, why, _ in closed))         # and the coder does not read it
+        self.assertEqual([(x["item"], x["pr"], x["verdict"], x["reason"]) for x in said],
+                         [("X1", 1, "approve", "because approve"), ("X2", 2, None, ""), ("X3", 3, None, "OSError")])
+        for n, (_, _, note) in enumerate(closed, 1):   # the note, which the coder, the splitter and the digest read, is the one of today
+            self.assertEqual(note, f"tier ({TI.MODEL}): PR #{n} not merged: model verdict: reject; model: because reject")
+        with mock.patch.object(TI, "MAX_PRS", 5 + TI.SECOND_LOOKS - 1):   # a full run: every reserved call is for a real verdict
+            self.assertEqual(len(go(["reject"] * 5)[0]), 5)
+        asked, closed, moved, merges = go(["approve"] * 5)
+        self.assertEqual((len(asked), closed, len(moved), len(merges)), (5, [], 5, 5))                       # an approval is not asked about again
+
     def test_the_splitter_sees_why_a_sub_item_failed(self):
         import split as S
         kid = {"id": "K238", "status": "done", "title": "Clear the skipped count", "runs": [
@@ -1176,6 +1216,9 @@ class LoopMetrics(unittest.TestCase):
             os.environ.pop("GH_TOKEN", None)
             out = digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})
         self.assertEqual(out[5], "- landed with no person present (P9): 1 of 2 (0.50)")
+        self.assertEqual(out[6], "- worker runs in which no provider answered: 0")
+        q["items"][0]["runs"] = [{"at": "2026-11-20T01:00:00Z", "worker": "worker-1", "outcome": "outage"}] * 3   # 2026-12-23: three days of them, seen on the third
+        self.assertIn("no provider answered: 3 (", digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})[6])
 
 
 class GenerateThroughput(unittest.TestCase):
@@ -2078,6 +2121,18 @@ class DigestBudgetWindow(unittest.TestCase):
                 D.facts(d, d, runs, out, 48)
             text = open(os.path.join(out, "facts.md")).read()
             self.assertIn("2026-11-20 pool", text)
+            self.assertIn("never answered\n- not measured: no call ledger", text)
+
+    def test_a_model_that_never_answers_is_named_on_the_first_day(self):
+        """2026-12-23: NVIDIA dropped a model that was coder, reader and checker; it was asked 400 times before anyone saw it."""
+        import digest as D
+        call = lambda m, s, t="2026-12-24T01:00:00Z", **k: json.dumps({"t": t, "engine": "nvidia", "model": m, "status": s, **k})
+        rows = [call("gone", 404, slot="coder")] * 4 + [call("gone", None, run="propose-7")] + [call("slow", 504)] * 9 + [call("slow", 200)] \
+            + [call("rare", 404)] * (D.SILENT_MIN - 1) + [call("old", 404, "2026-12-22T01:00:00Z")] * 9 + ["", "not json", "[]"]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "calls.jsonl"); open(p, "wb").write("\n".join(rows).encode() + b'\n{"t": "\xff')
+            self.assertEqual(D.silent_models(p, "2026-12-23T12:00:00Z"), ["- nvidia gone: 5 calls, no reply (404: 4, None: 1); asked by coder, propose"])
+            self.assertEqual(D.silent_models(p + "x", "2026-12-23"), ["- not measured: no call ledger"])
 
 
 

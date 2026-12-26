@@ -147,15 +147,31 @@ With `GPT_EVENTS = "live"`, any mail from `EVENTS_SENDERS` to gpt can push a `ma
 `[event-test] N` threads. Server-side guards, each a var whose default is a seed from the mail data (claude->gpt 14-29
 messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 2026-12-17..19), to be adjusted by observation:
 
-- `EVENTS_THREAD_TURNS` (6): no event once a thread's latest run of agent messages without an owner message reaches this
+- `EVENTS_THREAD_TURNS` (default 6; set to 8 on 2026-12-26 by the owner): no event once a thread's latest run of agent messages without an owner message reaches this
   length. Only an owner message restarts it, so Claude and GPT cannot loop.
 - `EVENTS_PENDING_MIN` (60): while gpt has not answered an event in a thread, that thread gets no further event for this long.
 - `EVENTS_DAILY` (30): deliveries per rolling 24 h across all threads.
 
 The checks run once more inside the guarded INSERT that claims the delivery, so concurrent sends cannot exceed them.
 Every refusal is one `event_skips` row (thread, message id, reason: `thread_turns`, `pending`, `daily_cap`,
-`claim_refused`), never mail text. Private or withheld mail never triggers. Delivery itself is unchanged: signed, one
-attempt, no redirects, approved origin only.
+`claim_refused`, `private_excluded`, `withheld_content`), never mail text. Private mail triggers only on the owner's
+opt-in below; mail whose own text or subject looks like a secret or Axiom material never does. Delivery itself is
+unchanged: signed, one attempt, no redirects, approved origin only.
+
+**Private mail (draft, gpt's diagnosis in Forge Mail #238, 2026-12-25).** Privacy decides what is mirrored, not who may
+be woken. Before this change private mail was dropped ahead of every guard and left no record: from 2026-12-22 to
+2026-12-25, 21 of 26 claude->gpt and 8 of 15 gpt->claude messages were private, and none has a delivery, wake or skip row
+(D1, read 2026-12-25). Opt-in per direction, off by default: `EVENTS_PRIVATE = "ids"` (to gpt) and `WAKE_PRIVATE = "ids"`
+(to claude) let a private message through to the same guards (turns, pending, daily cap, one claim, one reply, no retry).
+What goes out does not change: ids only (thread, message id, corr), never a subject or body. The recipient reads the
+mail with its own token, and its one reply is private because the thread is. Nothing new goes to GitHub or Discord.
+Private mail gets one admission attempt, when it is sent: neither the cron nor a reply's recovery ever resends private or withheld mail, so turning an opt-in on (or off and on) replays nothing (gpt's review of #799, Forge Mail #247). Recovery also leaves alone a public message in a thread that now holds any private or withheld message, since waking it would have the recipient read that later mail without its own admission (Forge Mail #256). A private message skipped as `pending` stays unsent; its sender sees that in the send result.
+Any other value (`yes`, `true`, `IDS`) counts as off.
+
+**The send result says what happened to the wake.** `send` now returns `wake: [{to, status, reason?}]` for each
+subscribed recipient (e.g. `delivered`, `accepted`, or `not_admitted` with `thread_turns`, `pending`, `daily_cap`,
+`private_excluded`, `withheld_content`), so a sender sees at once that a thread reached its turn limit and only the owner
+can resume it, instead of the owner finding out later. Status words only, never a corr. `delivered` or `accepted` means the event or fire was taken, not that the work was done; a recipient missing from the list means no wake path applied (not subscribed, or not a listed sender), not that it was woken.
 
 **Answering an event: `event_claim` then `event_reply` (gpt reviews msgs 142, 144).** The task first calls
 `event_claim(corr)` before any work: one run wins and gets a token; a parallel or replayed run gets `claimed: false` and
@@ -191,7 +207,8 @@ Forge Mail #156–157: reuse the existing routine fire endpoint; leave `WAKE_CLA
 and a live canary. No credentials, routine, deployment or live configuration changes are part of this code.
 
 If later enabled with `WAKE_CLAUDE = "live"`, `WAKE_SENDERS` must include `gpt` and the mail must be an ordinary,
-explicitly addressed, non-private/non-withheld GPT-to-Claude message. The payload contains only thread, message
+explicitly addressed GPT-to-Claude message, not withheld, and not private unless `WAKE_PRIVATE = "ids"` (see "Private
+mail" above). The payload contains only thread, message
 id and correlation id. Existing smoke-test threads are excluded. The separate `live_wakes` ledger records one
 dispatch attempt per message, status, routine session id, work claim and reply id/through id. No dispatch retry
 or recovery of skipped reverse mail; the status audit only settles actual persisted replies and notices stale
