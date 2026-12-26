@@ -1,5 +1,5 @@
 """Q100: does the code reviewer stop refusing changes on grounds a script has settled, once the prompt gives it what the script
-found (worker/code_job.judged)? Each frozen case once with today's prompt and once with the facts above the diff, same model as
+found (judged)? Each frozen case once with today's prompt and once with the facts above the diff, same model as
 in production. PLAN.md holds the rule, fixed before the first call; decide() applies it.
 Usage (decisions-probe.yml checker=review:q100-facts): python3 -I router/review/q100-facts/probe.py OUT_DIR
 The loop is K191's: free Groq calls, at most MAX_CALLS a dispatch, minute limits waited out, resumed from rows.jsonl here."""
@@ -10,11 +10,23 @@ K = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(K)
 C = K.code_job
 ARMS = ("current", "facts")
+# FACTS, CHECKED and judged() stood in worker/code_job.py until the answers said does_not_help (RESULT.md); kept here, word for word, so the prompts can be rebuilt
+FACTS = """ESTABLISHED BY SCRIPT, from the repository (not claims of the author, and no sign that the change is right):
+{lines}
+
+DIFF:
+"""
+CHECKED = ("the changed Python files parse, and a look-up of the names, imports and calls they add found no missing one; the tests run after "
+           "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
+
+
+def judged(prompt, facts):
+    return prompt.replace("DIFF:\n", FACTS.format(lines="\n".join(f"- {x}" for x in facts)), 1) if facts else prompt
 
 
 def prompt(c, arm):
     p = C.REVIEW.format(id=c["id"], title=c["title"], next=c["next"], diff=c["diff"])
-    return C.judged(p, [C.CHECKED] + c["facts"]) if arm == "facts" else p
+    return judged(p, [CHECKED] + c["facts"]) if arm == "facts" else p
 
 
 def decide(rows, cases):

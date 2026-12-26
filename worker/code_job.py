@@ -338,27 +338,7 @@ def look(files, new, item):
         return change_facts.look(os.path.dirname(HERE), files, new, item)
     except Exception as e:
         print(f"change_facts failed: {type(e).__name__}: {e}", file=sys.stderr)
-        return [], None   # None: nothing was looked up, so a judge is told nothing
-
-
-FACTS = """ESTABLISHED BY SCRIPT, from the repository (not claims of the author, and no sign that the change is right):
-{lines}
-
-DIFF:
-"""
-# what holds for every draft without a finding that reaches the reviewer. "Found none", not "there are none": look() is silent where
-# the text does not settle it (GPT's review, 2026-12-23)
-CHECKED = ("the changed Python files parse, and a look-up of the names, imports and calls they add found no missing one; the tests run after "
-           "this review, and a change that fails them does not land, so a guess that a test or an import will fail is no reason to reject")
-OPEN = "a look-up suggests, and the tests after this review will show whether it is so: "   # before each finding the repair left
-SHOW_FACTS = False   # whether the live reviewer reads them: on if router/review/q100-facts says adopt (its PLAN.md), not before
-
-
-def judged(prompt, facts):
-    """The prompt of a model that judges a diff, with looked-up facts above the diff. Q100, 2026-12-22: 27 of 166 refusals named
-    a missing name, an import that cannot work or a test that will fail, and the same run's tests passed; 20 of them are
-    answered by a line look() gives (audit/notes/2026-12-11/failure-classes.md, pilot branch)."""
-    return prompt.replace("DIFF:\n", FACTS.format(lines="\n".join(f"- {x}" for x in facts)), 1) if facts else prompt
+        return [], None   # None: nothing was looked up, which is not the same as nothing found
 
 
 # The tier merges no PR over 80 changed lines (worker/tier.py MERGE_MAX_LINES, sourced there; test_worker checks the two
@@ -443,15 +423,13 @@ def draft(out):
     engines.TIMEOUT = 600
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
-    looked, first, seen = {}, [], {}   # the diff a reviewer is shown -> (facts, findings) of look() on that very draft; how many findings the first had
+    first, seen = [], {}   # how many findings the first draft had; a draft -> (facts, findings) of look() on it
     # A finding goes to the coder once and refuses nothing by itself (change_facts.py says why); a script check still does.
     key = lambda n: tuple(sorted(n.items()))   # by its text: a diff of the largest test file takes seconds
     about = lambda n: seen.get(key(n), (None, None)) if n else (None, None)   # None: not looked up
     said = lambda n: about(n)[1] or []
 
     def ask(pool, model, prompt):
-        if SHOW_FACTS:
-            prompt = judged(prompt, next((([OPEN + x for x in v[1]] or [CHECKED]) + v[0] for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)
         calls.append(r)
         return r
@@ -475,7 +453,7 @@ def draft(out):
             found, known = look(b["files"], n, item) if n else ([], [])
             first.append(len(found))
             if known is not None and n:
-                looked[D.diff(b["files"], n)[:20000]] = seen[key(n)] = known, found
+                seen[key(n)] = known, found
             return e, w, n, w + [
                 f"{p}: a block ended before its >>>>>>> REPLACE line (or its text holds a line starting '<<<<<<< SEARCH'), "
                 f"so it was not used; send every block whole" for p in prop.get("cut") or []] + static_problems(b["files"], n) + (
