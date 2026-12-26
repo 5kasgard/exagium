@@ -85272,7 +85272,7 @@
    "id": "K516",
    "title": "Q103 step 3: pure Scope A and Scope B counts over the loaded data, reported by run()",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85342,6 +85342,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51905990318",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51905990318",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51905990318",
+     "at": "2026-12-26T06:09:17Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -85349,10 +85366,7 @@
     "analysis": 0.618
    },
    "work_types_key": "84e3ee391a9c9fe3",
-   "work_types_at": "2026-12-26T05:09:00Z",
-   "claimed_by": "worker-51905990318",
-   "claimed_at": "2026-12-26T05:58:24Z",
-   "lease_until": "2026-12-26T07:58:24Z"
+   "work_types_at": "2026-12-26T05:09:00Z"
   },
   {
    "id": "K517",
