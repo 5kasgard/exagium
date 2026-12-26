@@ -1,0 +1,26 @@
+{
+ "name": "prop-52024981582-2",
+ "task": "anomaly",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "not scored",
+ "reproduced": true,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "0a8e874ea5c00d86b8729fc618d7fb911e6b4015daca25c6028fca8a1bd586a0",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 76.24,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "not_scored_why": "dev.json missing"
+}

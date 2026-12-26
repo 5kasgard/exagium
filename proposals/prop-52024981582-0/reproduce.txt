@@ -1,0 +1,9 @@
+FAILED: prop-52024981582-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 78, in main
+    logits[:, c] = bias[c] + U[:, c, codes].sum(1) + P[c][PI].sum(1)
+                                                     ~~~~^^^^
+IndexError: index 132 is out of bounds for axis 0 with size 91
+
