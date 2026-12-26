@@ -38,6 +38,19 @@ class DigestOwnerShare(unittest.TestCase):
         self.assertEqual(digest.owner_share(q, "2026-12-12T10:00:00Z"), (1, 1))
 
 
+class Digest(unittest.TestCase):
+    """ITEM K509: moves and lease expiries counted from run records in the window."""
+
+    def test_one_move_and_one_expiry_in_window_pre_since_excluded(self):
+        since = "2026-12-12T10:00:00Z"
+        runs = [
+            {"at": "2026-12-12T11:00:00Z", "outcome": "pr", "worker": "worker-1"},
+            {"at": "2026-12-12T11:30:00Z", "outcome": "lease_expired"},
+            {"at": "2026-12-12T09:00:00Z", "outcome": "pr", "worker": "worker-1"},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, since), (1, 1))
+
+
 class ShadowLateness(unittest.TestCase):
     """K226: pure lateness of a started run against its due time."""
 

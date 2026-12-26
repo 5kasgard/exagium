@@ -126,6 +126,21 @@ def owner_share(q, since):
     return owner, total
 
 
+def moves_from_runs(runs, since):
+    """(moves, lease expiries) counted from run records at or after `since`: a lease expiry is a run with outcome
+    'lease_expired'; a move is any other run that is not a claim (the rule loop_metrics uses for actions)."""
+    moves = expiries = 0
+    for r in runs:
+        if r.get("at", "") < since:
+            continue
+        o = r.get("outcome")
+        if o == "lease_expired":
+            expiries += 1
+        elif o != "claim":
+            moves += 1
+    return moves, expiries
+
+
 def metrics(queue_wt, since, q):
     """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
     releases, expired leases; and from the items' run notes: results by kind and job type."""
