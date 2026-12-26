@@ -39,6 +39,17 @@ class Contract(unittest.TestCase):
                         if isinstance(k, ast.Constant) and k.value == "verdict" and isinstance(v, ast.Constant):
                             self.assertIn(v.value, run_one.VERDICTS, f"{n}:{v.lineno}")
 
+    def test_source_domain_credibility_stub(self):
+        import source_domain_credibility
+        self.assertIsInstance(source_domain_credibility.PLAN, str)
+        self.assertTrue(source_domain_credibility.PLAN)
+        r = source_domain_credibility.run()
+        self.assertIsInstance(r, dict)
+        v = source_domain_credibility.rule(r)
+        self.assertIsInstance(v, dict)
+        self.assertEqual(v["verdict"], "invalid")
+        self.assertTrue(v["why"])
+
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
         records = []
