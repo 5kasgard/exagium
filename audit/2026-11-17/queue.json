@@ -88343,6 +88343,39 @@
    },
    "work_types_key": "4b33b9aa45dcc5ce",
    "work_types_at": "2026-12-26T12:39:50Z"
+  },
+  {
+   "id": "R220",
+   "title": "Are structured CI/CD workflow run records a more reliable source than commit-message subjects for operational facts such as move counts, lease expirations, and ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K535",
+   "generated_at": "2026-12-26T13:07:21Z",
+   "research": {
+    "question": "Are structured CI/CD workflow run records a more reliable source than commit-message subjects for operational facts such as move counts, lease expirations, and escalation history?",
+    "queries": [
+     "run records vs commit message subject parsing operational metrics",
+     "CI/CD workflow run data reliability compared to commit messages",
+     "extracting moves and lease expirations from pipeline run records",
+     "commit subject line unreliability for operational state tracking",
+     "GitHub Actions run records factual metrics extraction"
+    ]
+   },
+   "touches": [
+    "research/cards/R220.md"
+   ],
+   "refs": [
+    "queue K535",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K535. Why: It determines whether removing the commit-subject regex in favor of moves_from_runs is supported by evidence on run-record reliability.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
