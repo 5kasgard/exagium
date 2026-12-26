@@ -86,6 +86,20 @@ def facts(main_wt, queue_wt, runs_wt, out, hours=24):
     return 0
 
 
+def moves_from_runs(runs, since):
+    """(moves, lease_expiries) counted from run records whose 'at' is at or after `since`. A record with lost_lease set is
+    a lease expiry; any other record whose outcome is not 'claim' is a move. Pure: no file or git reads."""
+    moves = expiries = 0
+    for r in runs:
+        if str(r.get("at") or "") < since:
+            continue
+        if r.get("lost_lease"):
+            expiries += 1
+        elif r.get("outcome") not in (None, "claim"):
+            moves += 1
+    return moves, expiries
+
+
 def owner_merges(q):
     """The owner's one daily list (S1-F017, 2026-12-12): approved, tested PRs on paths only a person may merge, each with
     the evidence the tier recorded. Items waiting on the owner whose last move is keyed-merge or guard-merge. Also a PR the
