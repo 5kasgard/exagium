@@ -3228,7 +3228,7 @@ class ReviewRepair(unittest.TestCase):
         now, sent, timeouts = [0.0], [], []
         def fake(eng, pool, model, prompt):
             sent.append((pool, model)); timeouts.append(engines.TIMEOUT)
-            now[0] += C.DRAFT_BUDGET_S - 30   # this call used all but 30 s of the budget
+            now[0] += C.DRAFT_BUDGET_S - C.CALL_MIN_S + 1   # this call left less than CALL_MIN_S of the budget
             return {"ok": True, "status": 200, "text": self._block("pkg/m.py", "X = 1", "X = 3"), "pool": pool, "model": model}
         with tempfile.TemporaryDirectory() as out:
             self._bundle(out, "K3")
@@ -3238,19 +3238,20 @@ class ReviewRepair(unittest.TestCase):
         self.assertEqual(len(sent), 1)          # the test file is missing, so without the budget a repair call would follow
         self.assertEqual(timeouts, [600])
         self.assertIsNone(d["review"])
+        self.assertTrue(d["budget_spent"])
 
     def test_a_call_gets_at_most_what_is_left_of_the_budget(self):
         import code_job as C, slots, engines
         from unittest import mock
-        times, timeouts = iter([0.0]), []   # the draft starts at 0; every later reading is 200 s before the budget ends
+        times, timeouts = iter([0.0]), []   # the draft starts at 0; every later reading is 300 s before the budget ends
         def fake(eng, pool, model, prompt):
             timeouts.append(engines.TIMEOUT)
             return {"ok": False, "status": 504, "text": None}
         with tempfile.TemporaryDirectory() as out:
             self._bundle(out, "K3")
             with mock.patch.object(slots, "call", fake):
-                C.draft(out, clock=lambda: next(times, C.DRAFT_BUDGET_S - 200.0))
-        self.assertTrue(timeouts and all(t == 200 for t in timeouts), timeouts)
+                C.draft(out, clock=lambda: next(times, C.DRAFT_BUDGET_S - 300.0))
+        self.assertTrue(timeouts and all(t == 300 for t in timeouts), timeouts)
 
     def test_approved_draft_gets_no_repair_round(self):
         ok = self._block("pkg/m.py", "X = 1", "X = 2") + self._block("pkg/test_m.py", "import unittest", "import unittest\n# t")

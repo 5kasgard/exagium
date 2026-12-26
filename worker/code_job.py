@@ -440,14 +440,16 @@ ASKS_TEST = re.compile(r"(?<!not )\badd(?:s|ing)? (?:to \S*test_\w+\.py:? )?(?:f
 
 # The draft job has 45 minutes (worker.yml). One draft can ask the coder up to 5 times (draft, repair, review repair, its repair,
 # the second arm) and the reviewer chain up to 3 times, so calls cut at 600 s each could outlast the job, and a cancelled job
-# uploads no draft. Each call gets at most what is left of this budget; once under a minute is left, no call is sent.
-DRAFT_BUDGET_S = 2400
+# uploads no draft. Each call gets at most what is left of this budget; with less than CALL_MIN_S left no call is sent, since a
+# streamed GLM call takes a median 194 s and a cut call counts against its model. 2,100 s leaves room for a stream's last silent
+# gap (NIM drops one at about 300 s), the checkout and the upload.
+DRAFT_BUDGET_S, CALL_MIN_S = 2100, 240
 
 
 def draft(out, clock=time.monotonic):
     import engines, slots
     engines.TIMEOUT = 600
-    began = clock()
+    began, spent = clock(), []
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
     looked, first, seen = {}, [], {}   # the diff a reviewer is shown -> (facts, findings) of look() on that very draft; how many findings the first had
@@ -458,7 +460,8 @@ def draft(out, clock=time.monotonic):
 
     def ask(pool, model, prompt):
         left = DRAFT_BUDGET_S - (clock() - began)
-        if left < 60:   # not sent, so not a call: the chain moves on, and the draft is written with what came
+        if left < CALL_MIN_S:   # not sent, so not a call: the chain moves on, and the draft is written with what came
+            spent.append(1)
             return {"ok": False, "status": None, "text": None, "error": "draft time budget spent"}
         engines.TIMEOUT = min(600, int(left))
         if SHOW_FACTS:
@@ -574,11 +577,12 @@ def draft(out, clock=time.monotonic):
         json.dump({"proposal": proposal, "review": review, "pre_check": why, "model_fail": fail, "coder_tries": tries,
                    "static": problems, "repair": repaired, "review_repair": review_repair, "arm": arm(item["id"]), "alt": alt,
                    "facts": known, "looked": [first[0], None if left is None else len(left)] if first[0] else None, "found": left,
-                   "refused_edits": refused},
+                   "refused_edits": refused, "budget_spent": bool(spent)},
                   open(os.path.join(out, "draft.json"), "w"), indent=1)
         print(f"coder edits={len(edits)} refused={len(why)} review={(review or {}).get('verdict')}")
         return 0
     finally:
+        engines.TIMEOUT = 600
         D.write_calls(out, calls)
 
 
