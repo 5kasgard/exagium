@@ -85520,7 +85520,7 @@
    "id": "K515",
    "title": "Q103 step 2: git-verified loader for the register and the queue, returning only the parsed data",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85607,6 +85607,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T08:18:33Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_pinned_commit_loads: AssertionError: Items in the first set but not the second:",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
