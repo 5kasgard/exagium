@@ -14,9 +14,32 @@ PLAN = ("Measure, read-only, over audit/findings/register.jsonl and audit/2026-1
         "otherwise fails, listing the counts that differ.")
 
 
+import os
+import subprocess
+
+import graph_truth
+
+COMMIT = "aeb7af1049e80e0502136eda77f78de36c7c1782"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BLOBS = {"audit/findings/register.jsonl": "6efb1bdf5a90", "audit/2026-11-17/queue.json": "6bc7dedbee90"}
+
+
+def blob_ok(path, prefix):
+    out = subprocess.run(["git", "rev-parse", f"{COMMIT}:{path}"], capture_output=True, text=True,
+                         cwd=ROOT, check=True).stdout.strip()
+    return out.startswith(prefix)
+
+
 def run():
-    # The measure is not written yet: the runner gets no counts to judge.
-    return {"missing": True}
+    # Read both files at the pinned commit; any read failure or blob mismatch means the measure is missing.
+    try:
+        q, reg, sha = graph_truth.load(COMMIT)
+        ok = all(blob_ok(p, prefix) for p, prefix in BLOBS.items())
+    except subprocess.CalledProcessError:
+        return {"missing": True}
+    if not ok:
+        return {"missing": True}
+    return {"missing": False, "commit": sha, "rows": reg, "queue": q}
 
 
 def rule(r):
