@@ -86250,7 +86250,7 @@
    "id": "K519",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py using only engines.call, slots.call and anthropic_call",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86280,7 +86280,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T08:31:04Z",
+     "worker": "generator-run51921706241",
+     "result": "decision model p=0.755; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K520",
