@@ -87834,7 +87834,7 @@
    "id": "R218",
    "title": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K528",
    "generated_at": "2026-12-26T10:43:24Z",
@@ -87926,6 +87926,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T13:32:14Z",
+     "worker": "worker-51954756233",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -87943,7 +87951,10 @@
       "Python hardcoded call site names engines.call slots.call anthropic_call testing"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51954756233",
+   "claimed_at": "2026-12-26T13:32:14Z",
+   "lease_until": "2026-12-26T15:32:14Z"
   },
   {
    "id": "R219",
