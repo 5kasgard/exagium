@@ -1,0 +1,73 @@
+{
+  "source_commit": "4cee43d41d5934576843598887b9edd2e82d5c83",
+  "numpy": "2.3.5",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "source_sha256": {
+    "baseline": "b02282d10c0d4e56df82463c206ad5e0d21fb9f6ae579e49460c1755a5c2af9d",
+    "indexed": "c5ca62bde13faba2bdf01e6339ee7286750dd2b31d2f2a55d68095fcdac812fb"
+  },
+  "weights_sha256": "2895ea15c7c875aa0be2d83d9d1d26d18d58ecc147ac16531ecf84d8e96c2233",
+  "regions": {
+    "train": {
+      "input_sha256": "f701b15e650d97337f4ec04f32c6b4987ad49c73392fe3d18862d5a61d8eb357",
+      "n": 100,
+      "solved": 100,
+      "output_sha256": "0ca3bdb4cd0115ed003d4973dd90836b9d12065669272237f425a1da0a902209",
+      "trajectory_hashes_sha256": "7aeab501ea25ce427367b78f3bc87ecf7fe63f62f6774950073ca7f912070cb5",
+      "visits": {
+        "baseline": 30518460,
+        "indexed": 662192
+      },
+      "flips": 19489
+    },
+    "dev": {
+      "input_sha256": "646c4fbce215b008593b8286ed709605aa0faa8463bee94f0bf99416b5450904",
+      "n": 200,
+      "solved": 200,
+      "output_sha256": "e9640cc434d6b132f95c351c208de7fb0fa587f90e9a149849339be0f4ded608",
+      "trajectory_hashes_sha256": "4a26e389bdedb56cba34ca4865e4a2a76576d9ae65af37275c58d1ab6fff7960",
+      "visits": {
+        "baseline": 56347830,
+        "indexed": 1215766
+      },
+      "flips": 35774,
+      "seconds": {
+        "baseline": [
+          0.053276364999874204,
+          0.059178330000122514,
+          0.04943717200012543,
+          0.058918448999975226,
+          0.06896741699983977,
+          0.05567027000006419,
+          0.09112125800038484
+        ],
+        "indexed": [
+          0.01154475499970431,
+          0.01449160300035146,
+          0.011597927999901003,
+          0.011729178000223328,
+          0.014116587999978947,
+          0.01581394899994848,
+          0.013199867999901471
+        ]
+      },
+      "median_seconds": {
+        "baseline": 0.058918448999975226,
+        "indexed": 0.013199867999901471
+      }
+    },
+    "edge": {
+      "input_sha256": "c3af8d31588c1e7fdf142835c5f8a3d60d10df1b80673db659075513636b901d",
+      "n": 204,
+      "solved": 142,
+      "output_sha256": "0c28bca1a56d8ffa9fcd8268c43a254b92b88049873939b2c9e4fba998b1f791",
+      "trajectory_hashes_sha256": "5534ac8a9f9ed45b62cc2c2cc49c3f93792259a92104e65822eb5a56aaaa112d",
+      "visits": {
+        "baseline": 31563759,
+        "indexed": 6954583
+      },
+      "flips": 65129
+    }
+  },
+  "n_zero_and_malformed_rejections": "pass (both binaries, 5 cases each)"
+}
