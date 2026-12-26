@@ -75,3 +75,64 @@ comparisons). Timings are short-process descriptive local observations,
 not calibrated hardware cost. No formal test split generated or scored,
 no training on development data, no paid API calls, no queue mutation,
 card/workflow changes, merge or deployment.
+
+## Archive replay: feedback consequences, not a guarded score
+
+On proposals commit `f36ce9b4abd70b47ad1dc98ead4a10c3d14b00f6`, the read-only
+`replay_archive.py` uses the unmodified source's actual `arms.decide`,
+`arms.refs`, `judge.with_reply` and `judge.fronts` (source #845
+`457527c421fe045b45ad4edd1919f0cca423c047`; both arms.py and judge.py
+were byte-identical to main when checked). Reproduce with:
+
+```sh
+curl -fL https://codeload.github.com/5kasgard/exagium/tar.gz/f36ce9b4abd70b47ad1dc98ead4a10c3d14b00f6 -o /tmp/proposals.tar.gz
+python experiments/label_tree_candidate/replay_archive.py /tmp/proposals.tar.gz /tmp/archive_replay.json
+```
+
+9,254 records, of which 3,031 are not scored (2,804 no reply).
+The anomaly task's historic reference has two incompatible dev signatures:
+linear .924 (225 scored records, 189 valid) and .929 (466 scored records,
+395 valid). The current reference is .929 (P5f, see confirm/decide.py).
+`arms.refs` takes the earliest measured family values where no table exists,
+therefore the raw replay uses the obsolete .924 reference. A cutoff by run
+number is not sufficient: the two signatures overlap in run order. The
+read-only proxy drops 225 known mismatches, retains 406 anomaly attempts
+whose reference score cannot be recovered (none valid), and separately
+shows a sensitivity excluding those unknown attempts. Score agreement
+does not prove dataset identity; a durable fix needs the exact train/dev
+card digests on each result, and partitioning of reference and proposal
+histories by them. Do not rewrite or discard the original archive.
+
+| Task | Actual history rewards | Compatible-score proxy rewards | Tree scenario rewards | Active after tree scenario |
+|---|---:|---:|---:|---|
+| adult | 10 | 10 | 3 | no |
+| anomaly | 13 | 10 | 10 | yes |
+| optdigits | 26 | 26 | 17 | yes |
+| text | 14 | 14 | 5 | no |
+
+Window 864 in the actual and proxy replay; 722 if the tree is included as
+a reference. Text and adult have no hit in the scenario's last window.
+These outcomes are identical at .8x, 1x and 1.2x the local marginal
+instruction counts (illustrative sensitivity, not a cross-host calibration).
+Excluding the 406 unknown-signature scored anomaly attempts also gives
+window 722 and the same two retirements at all three costs (anomaly has
+10 rather than 5 last-window hits). An independent reviewer separately
+parsed the pinned archive and hand-replayed the reward rule, reproducing
+all counts, window/retirement outcomes, and the whole-run coverage below.
+The existing 69 proposal tests passed locally.
+The tree is not dominated by any of the currently selected measured family
+references at local costs, but it has not been admitted or scored by the
+guarded runner. The whole-run judge, a different metric from the marginal
+reward in arms.py, gives 18 confirmed board points under the proxy;
+6 would be covered by the hypothetical tree at direct whole-run counts
+(adult 3, optdigits 2, text 1, anomaly 0). This is not a formal change to
+the board or evidence that any prior proposal has actually become obsolete.
+
+The exact unmodified runner jail probe was attempted on the local host.
+Bubblewrap failed creating its network-isolated loopback socket
+(NETLINK_ROUTE, operation not permitted); the confine fallback reported
+Landlock ABI -1 (requires 4+). No guard was bypassed, no formal test split
+was generated or scored. The primary remaining acceptance step is the
+guarded dev reproduction and meter on a supported host. Changes to task
+cards and the active reference policy remain outstanding. No queue changes,
+merge, deployment or paid API calls.
