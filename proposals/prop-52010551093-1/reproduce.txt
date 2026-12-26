@@ -1,0 +1,9 @@
+FAILED: prop-52010551093-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 123, in <module>
+    main()
+  File "/w/train.py", line 109, in main
+    pairs = [(j, j) for j in range(d)] + [(int(ju[64 + p]), int(ku[64 + p])) for p in keep]
+                                               ~~^^^^^^^^
+IndexError: index 2082 is out of bounds for axis 0 with size 2080
+
