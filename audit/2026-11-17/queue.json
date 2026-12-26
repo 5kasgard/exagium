@@ -88640,6 +88640,107 @@
      "to": "parked"
     }
    ]
+  },
+  {
+   "id": "K536",
+   "title": "Implement the source-domain credibility rule: AUC of domain ratio vs source kind, with the 0.05 pass rule",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P26a",
+   "generated_at": "2026-12-26T13:53:37Z",
+   "code": {
+    "files": [
+     "experiments/source_domain_credibility.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "worker/source_ledger.py",
+     "experiments/skipped_by_source.py"
+    ],
+    "new": [],
+    "lane": "auto"
+   },
+   "touches": [
+    "experiments/source_domain_credibility.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/source_domain_credibility.py (keep PLAN and run() as they are), add pure helpers and make rule(result) do the measurement. Input: a list of records {date, domain, kind, kept, offered} from runs before and after a cut date. Fit on records before the cut: for each domain, record(...) and score(...) from worker/source_ledger.py give the smoothed kept/offered ratio, and the kind rate uses the same smoothing per kind. Predict on records after the cut: a claim's score is its domain's ratio, and the baseline is its kind's rate. Compute AUC by pairwise comparison (kept claims vs not kept), with no new dependencies. rule(result) returns exactly {\"verdict\": \"holds\"|\"fails\"|\"invalid\", \"why\": \"...\"}: \"invalid\" when there are no records or either side has no kept and no not-kept claim after the cut; \"holds\" when domain AUC minus kind AUC is at least 0.05; otherwise \"fails\". Keep the file under 80 lines. Add tests to experiments/test_experiments.py: empty input gives invalid; a synthetic set where domain separates kept claims and kind does not gives holds; a set where the domain carries no signal gives fails; run() still returns a JSON-able dict with no network access. Do not set \"experiment\" yet: run() cannot read research artifacts from the run job, so no verdict on real data is possible today.",
+   "refs": [
+    "queue P26a",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K537",
+   "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for the known deploy and idle rows",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-26T13:53:37Z",
+   "code": {
+    "files": [
+     "experiments/workflow_verdict.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/workflow_code_refs.py",
+     "experiments/run_one.py"
+    ],
+    "new": [],
+    "lane": "auto",
+    "experiment": "workflow_verdict"
+   },
+   "touches": [
+    "experiments/workflow_verdict.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "In experiments/workflow_verdict.py, change rule(result) so that it does not compare against its own separate logic and does not trust result['verdicts'] alone. For every row that run() returns, rule() calls the existing verdict(row) and checks it against the known answers: each of the 7 *-deploy.yml rows must come out 'keep' (never 'archive'), and the idle rows anchor-test, record-e2e, bench, bench2, bench3, bench4, bench5 and transfer must be 'archive' only when they have no code reference and no open or parked item naming them; bench3-6 must not be 'archive' because parked Q91 names them. Return {'verdict': 'holds', 'why': ...} only when every check passes, 'fails' with the first mismatching row otherwise, and 'invalid' when run() returns no rows. Use only the allowed words keep, merge and archive for verdict(row). Do not change verdict(). In experiments/test_experiments.py, add a test that calls rule() on a hand-made result where one deploy row is set to 'archive' and expects 'fails'. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q93",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K538",
+   "title": "Run experiment workflow_verdict (Q93)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q93",
+   "generated_at": "2026-12-26T13:53:37Z",
+   "experiment": {
+    "name": "workflow_verdict"
+   },
+   "touches": [
+    "router-runs:experiments/workflow_verdict/"
+   ],
+   "next": "Runs experiments/workflow_verdict.py once K537 lands; its own rule decides.",
+   "refs": [
+    "queue K537",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K537"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
