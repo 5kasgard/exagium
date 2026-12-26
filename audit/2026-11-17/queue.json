@@ -88874,6 +88874,39 @@
    },
    "work_types_key": "e85d692ca661312c",
    "work_types_at": "2026-12-26T13:53:51Z"
+  },
+  {
+   "id": "R221",
+   "title": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside t",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K537",
+   "generated_at": "2026-12-26T14:33:38Z",
+   "research": {
+    "question": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside the validator?",
+    "queries": [
+     "test oracle independent validation rule-based software verdict ground truth",
+     "separating execution and validation in software experiment frameworks",
+     "avoiding circular logic in self-checking verdict validators",
+     "ground truth labeled rows deploy idle archive keep software experiment",
+     "metamorphic testing independent oracle classifier output validation"
+    ]
+   },
+   "touches": [
+    "research/cards/R221.md"
+   ],
+   "refs": [
+    "queue K537",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K537. Why: It identifies published ways to separate verdict computation from validation so rule() can call verdict() and compare against known deploy/idle answers without reimplementing logic or trusting result[",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
