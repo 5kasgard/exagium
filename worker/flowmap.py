@@ -4,9 +4,18 @@ import json, re, sys
 
 FAILS = frozenset({"failed", "redo", "resplit", "reject"})
 SKIP_OUTCOMES = frozenset({"claim"})
-NO_CALLS = ("drain-script", "pr-sync", "experiment-dispatch")   # record events, make no model calls: never a call's owner
-ACCT = ("ledger_rows", "duplicate_rows", "attributed", "shared", "unmatched", "usage_unknown",
-        "shared_tokens_known", "unmatched_tokens_known")
+# A call's run id is only the Actions run; one run holds several subjobs (gen, split, classify; GPT #299). So a call goes
+# to an item only when its ledger prefix and the item's event in that run name the same kind of writer. Events from
+# generator-run are written for gen AND split (split uses generate.move_all): the item's lineage tells which.
+WRITERS = {"worker": lambda a, i: a == "worker", "tier": lambda a, i: a == "tier",
+           "gen": lambda a, i: a == "generator" and bool(i.get("generated_from")),
+           "split": lambda a, i: a == "split" or (a == "generator" and bool(i.get("split_from")))}
+ATTRIBUTION = "partial: a call counts for an item only when its ledger prefix and the item's event in that run agree"
+ACCT = ("ledger_rows", "duplicate_rows", "attributed", "shared", "unmatched", "usage_unknown", "shared_tokens_known",
+        "unmatched_tokens_known", "unmatched_no_run_id", "unmatched_no_event_in_run", "unmatched_no_item_writer",
+        "unmatched_writer_disagrees")
+def actor(worker):   # the kind of writer an event names
+    return next((k for k in ("worker", "tier", "generator", "split") if str(worker or "").startswith(k + "-")), None)
 def event_run_id(worker):
     m = re.search(r"run(\d+)$", str(worker or "")) or re.search(r"[a-zA-Z]-(\d+)$", str(worker or ""))
     return m.group(1) if m else None
@@ -26,27 +35,31 @@ def known_tokens(row):
 def call_tokens(row):   # old callers (provenance, audits) expect an int
     return known_tokens(row) or 0
 def build(queue, calls):
-    """A run id that more than one item names (a tier or generator run) is shared: its calls go to a shared bucket, never
-    to each item (GPT #291: two items on one run counted its 2 calls twice). ledger_rows = attributed + shared + unmatched."""
-    transitions, loops, per_item, owners = Counter(), [], {}, defaultdict(set)
+    """A call whose writer fits several items' events in its run is shared, never put on each (GPT #291); one that fits
+    none is unmatched, with the reason. ledger_rows = attributed + shared + unmatched (see ATTRIBUTION)."""
+    transitions, loops, per_item, events = Counter(), [], {}, defaultdict(list)
     items = (queue or {}).get("items") or []
     for item in items:
         for r in item.get("runs") or []:
-            if not str(r.get("worker")).startswith(NO_CALLS):
-                owners[event_run_id(r.get("worker"))].add(item["id"])
+            if event_run_id(r.get("worker")):
+                events[event_run_id(r.get("worker"))].append((actor(r.get("worker")), item))
     by_item, acct = defaultdict(list), Counter(dict.fromkeys(ACCT, 0))
+    acct["ledger_rows"] = len(calls or [])
     acct["duplicate_rows"] = len(calls or []) - len({json.dumps(c, sort_keys=True) for c in calls or []})   # kept, counted
     for row in calls or []:
-        rid = call_run_id(row.get("run"))
-        who = owners.get(rid, ()) if rid else ()
-        acct["ledger_rows"] += 1
+        rid, kind = call_run_id(row.get("run")), str(row.get("run") or "").split("-", 1)[0]
+        fits = WRITERS.get(kind)
+        who = {i["id"] for a, i in events.get(rid, ()) if fits and fits(a, i)}
         acct["usage_unknown"] += known_tokens(row) is None
         if len(who) == 1:
             acct["attributed"] += 1
             by_item[next(iter(who))].append(row)
-        else:
-            acct["shared" if who else "unmatched"] += 1
-            acct["shared_tokens_known" if who else "unmatched_tokens_known"] += known_tokens(row) or 0
+            continue
+        acct["shared" if who else "unmatched"] += 1
+        acct["shared_tokens_known" if who else "unmatched_tokens_known"] += known_tokens(row) or 0
+        if not who:
+            acct["unmatched_" + ("no_run_id" if not rid else "no_item_writer" if not fits else
+                                 "no_event_in_run" if rid not in events else "writer_disagrees")] += 1
     for item in items:
         iid, runs = item["id"], item.get("runs") or []
         outs = [r.get("outcome") for r in runs if r.get("outcome") and r.get("outcome") not in SKIP_OUTCOMES]
@@ -73,12 +86,10 @@ def summary(queue, calls):
             "finished_items": finished, "drained_items": drained, "raw_done_items": len(done_items),
             "joined_calls": joined, "calls_per_finished_item": round(on_fin / finished, 2) if finished else None,
             "ledger_rows": acct["ledger_rows"], "shared_calls": acct["shared"], "unmatched_calls": acct["unmatched"],
-            "usage_unknown_calls": acct["usage_unknown"]}
+            "usage_unknown_calls": acct["usage_unknown"], "attribution": ATTRIBUTION}
 def _row(line):
-    try:
-        return json.loads(line) if line.strip() else None
-    except ValueError:
-        return None
+    try: return json.loads(line) if line.strip() else None   # noqa: E701
+    except ValueError: return None   # noqa: E701
 def main(queue_path, calls_path):
     with open(queue_path, encoding="utf-8") as fq, open(calls_path, encoding="utf-8") as fc:
         q, calls = json.load(fq), [c for c in map(_row, fc) if c is not None]

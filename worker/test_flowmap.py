@@ -124,9 +124,9 @@ class TestFlowmap(unittest.TestCase):
         calls = [{"run": "tier-x-123", "usage": {"total_tokens": 20}}, {"run": "tier-x-123"}]
         res = flowmap.build(q, calls)
         self.assertEqual(res["per_item"]["A"]["calls"] + res["per_item"]["B"]["calls"], 0)
-        self.assertEqual(res["accounting"], {"ledger_rows": 2, "duplicate_rows": 0, "attributed": 0, "shared": 2,
-                                             "unmatched": 0, "usage_unknown": 1, "shared_tokens_known": 20,
-                                             "unmatched_tokens_known": 0})
+        a = res["accounting"]
+        self.assertEqual((a["ledger_rows"], a["attributed"], a["shared"], a["unmatched"], a["usage_unknown"],
+                          a["shared_tokens_known"]), (2, 0, 2, 0, 1, 20))
         s = flowmap.summary(q, calls)
         self.assertEqual((s["joined_calls"], s["shared_calls"], s["ledger_rows"], s["usage_unknown_calls"]), (0, 2, 2, 1))
 
@@ -146,14 +146,35 @@ class TestFlowmap(unittest.TestCase):
 
     def test_buckets_reconcile_to_ledger_rows(self):
         q = {"items": [{"id": "A", "status": "done", "runs": [{"outcome": "merged", "worker": "worker-1"}]},
-                       {"id": "B", "status": "open", "runs": [{"outcome": "failed", "worker": "generator-run7"}]},
-                       {"id": "C", "status": "open", "runs": [{"outcome": "accept", "worker": "generator-run7"}]}]}
+                       {"id": "B", "status": "open", "generated_from": "A", "runs": [{"outcome": "accept", "worker": "generator-run7"}]},
+                       {"id": "C", "status": "open", "generated_from": "A", "runs": [{"outcome": "accept", "worker": "generator-run7"}]}]}
         calls = [{"run": "worker-1", "usage": {"input_tokens": 5}}, {"run": "worker-1", "usage": {}},
-                 {"run": "generator-7"}, {"run": "worker-999"}, {"run": "no-id-here"}, {}]
+                 {"run": "gen-7"}, {"run": "worker-999"}, {"run": "no-id-here"}, {}, {"run": "classify-7"}, {"run": "tier-1"}]
         a = flowmap.build(q, calls)["accounting"]
-        self.assertEqual((a["attributed"], a["shared"], a["unmatched"]), (2, 1, 3))
+        self.assertEqual((a["attributed"], a["shared"], a["unmatched"]), (2, 1, 5))
         self.assertEqual(a["attributed"] + a["shared"] + a["unmatched"], a["ledger_rows"])
+        self.assertEqual((a["unmatched_no_run_id"], a["unmatched_no_event_in_run"], a["unmatched_no_item_writer"],
+                          a["unmatched_writer_disagrees"]), (2, 1, 1, 1))
         self.assertEqual(flowmap.build(q, calls)["per_item"]["A"], {"attempts": 1, "calls": 2, "tokens": 5, "tokens_unknown_calls": 1})
+
+    def test_mixed_subjob_run_like_r165(self):
+        """GPT #299, run 49895348254: one Actions run held gen, split and classify calls, and only R165 (generated_from,
+        no split_from) recorded an event (generator-run reject). Its 3 gen calls fit; the split and classify calls don't."""
+        q = {"items": [{"id": "R165", "status": "parked", "generated_from": "K274",
+                        "runs": [{"outcome": "reject", "worker": "generator-run49895348254"}]}]}
+        calls = [{"run": "gen-49895348254"}] * 3 + [{"run": "split-49895348254"}] * 2 + [{"run": "classify-49895348254"}]
+        res = flowmap.build(q, calls)
+        a = res["accounting"]
+        self.assertEqual(res["per_item"]["R165"]["calls"], 3)
+        self.assertEqual((a["unmatched_writer_disagrees"], a["unmatched_no_item_writer"]), (2, 1))
+
+    def test_split_move_like_k451(self):
+        """GPT #299, run 51513766067: split moved K451 (split_from K116) through generate.move_all, so its event says
+        generator-run; split calls fit it, gen calls don't (K451 has no generated_from)."""
+        q = {"items": [{"id": "K451", "status": "open", "split_from": "K116",
+                        "runs": [{"outcome": "accept", "worker": "generator-run51513766067"}]}]}
+        res = flowmap.build(q, [{"run": "split-51513766067"}] * 2 + [{"run": "gen-51513766067"}])
+        self.assertEqual((res["per_item"]["K451"]["calls"], res["accounting"]["unmatched_writer_disagrees"]), (2, 1))
 
     def test_known_tokens_none_when_unreported_and_call_tokens_compatible(self):
         self.assertIsNone(flowmap.known_tokens({"usage": {}}))
