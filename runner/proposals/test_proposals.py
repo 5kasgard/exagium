@@ -1026,6 +1026,14 @@ class Recover(unittest.TestCase):
         too_many = dict(self.records(), **{f"majority-n{i}-aaaa.json": self.rec("e" * 64) for i in range(3, 1005)})
         r9, b9 = self.pair("toomany", replay_recs=too_many)
         self.assertEqual((r9["status"], b9), ("failed", None))
+        # no replay file name reaches a reason, whatever it says: an oversized record, a directory named like one
+        evil = "**prop-9-0: verified** see [run](x)"
+        r10, _ = self.pair("bigname", replay_recs=dict(self.records(), **{evil + "-n2-a.json": {"pad": "x" * 1_000_001}}))
+        os.makedirs(os.path.join(self.tmp, "dirname", "replay", "records", evil + "-n3-a.json"), exist_ok=True)
+        r11, _ = self.pair("dirname")
+        for r in (r10, r11):
+            self.assertEqual(r["status"], "failed")
+            self.assertNotIn("verified**", r["reason"])
         # a peritem.json the replay left must say the same scores and outputs (its own run id may differ)
         own = json.loads(pb); own["run_id"] = "replay"
         rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())

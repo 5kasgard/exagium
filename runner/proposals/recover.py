@@ -42,7 +42,7 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-MAX_BYTES = 100_000_000   # no file a replay leaves is read past this (the replay job keeps its named files under 20 MB)
+MAX_BYTES = 20_000_000   # no file a replay leaves is read past this (the replay job keeps its named files under it)
 MAX_RECORDS = 1000        # counter records in one folder (a real run keeps 6 or so)
 
 
@@ -50,7 +50,7 @@ def load(p, limit=MAX_BYTES):
     with open(p, "rb") as f:
         b = f.read(limit + 1)
     if len(b) > limit:
-        raise ValueError(f"{os.path.basename(p)} is over {limit} bytes")
+        raise ValueError(f"a file is over {limit} bytes")   # no file name: a replay's names never reach a reason
     return json.loads(b)
 
 
@@ -77,11 +77,10 @@ def records_in(folder):
         if len(names) > MAX_RECORDS:
             raise ValueError(f"{len(names)} counter records, over {MAX_RECORDS}")
         for f in names:
-            if f.endswith(".json"):
-                k = _record_key(f)
-                if k in out:
-                    dup.append(k)
-                out[k] = record_digests(load(os.path.join(d, f), 1_000_000))
+            k = _record_key(f)
+            if k in out:
+                dup.append(k)
+            out[k] = record_digests(load(os.path.join(d, f), 1_000_000))
     return out, dup
 
 
@@ -210,8 +209,9 @@ def verify(orig, replay, name, meta, key=None, pin=None):
             rec["status"], rec["reason"] = "unverified", f"the original run kept no record of {own}"
             return rec, None
         if odup or ndup:
-            rec["status"], rec["reason"] = "mismatch", (f"more than one record for {sorted(set(odup))} in the original, "
-                                                        f"{len(ndup)} repeated in the replay")   # replay names stay out
+            rec["status"] = "mismatch"   # replay names stay out of the reason
+            rec["reason"] = "; ".join(x for x in (odup and f"more than one record for {sorted(set(odup))} in the original",
+                                                  ndup and f"{len(ndup)} records repeated in the replay") if x)
             return rec, None
         incomplete = [k for k in od if not _complete(od[k]) or (k in nd and not _complete(nd[k]))]
         missing = [k for k in od if k not in nd]
@@ -269,7 +269,8 @@ def verify(orig, replay, name, meta, key=None, pin=None):
         rec["reason"] = f"{len(od)} counter records, every round's outputs equal; {N} scores checked against the pinned dev.key"
         return rec, pbytes
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
-        rec["status"], rec["reason"] = "failed", f"{type(exc).__name__}: {exc}"
+        # the type only: an exception's message can carry a replay's file names or text
+        rec["status"], rec["reason"] = "failed", f"a file could not be read or checked ({type(exc).__name__})"
         return rec, None
     finally:
         rec["reason"] = str(rec["reason"])[:300]
