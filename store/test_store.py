@@ -353,12 +353,17 @@ class Recovered(unittest.TestCase):
                 (res, dict(rec, name="prop-7-0")),                            # 7: another proposal's record
                 (res, rec),                                                   # 8: rescored after the check, same mean
                 (res, rec),                                                   # 9: a counter record changed after it
-                (res, rec)]):                                                 # 10: with records, unchanged: admitted
+                (res, rec),                                                   # 10: with records, unchanged: admitted
+                (res, rec),                                                   # 11: odd record names: read whole, admitted
+                (res, None)]):                                                # 12: a spaced name, no recovery: no crash
             d = os.path.join(r, "proposals", f"prop-7-{k}")
             write(r, f"proposals/prop-7-{k}/result.json", result)
             write(r, f"proposals/prop-7-{k}/peritem.json", pi)
             if k in (9, 10):
                 write(r, f"proposals/prop-7-{k}/records/prop-7-{k}-n2-aaaa.json", counter)
+            if k in (11, 12):   # agent check of 04cf140: a space, a quote or a non-ASCII letter crashed the build
+                for odd in ("a b.json", 'q"uote.json', "\u00e9.json"):
+                    write(r, f"proposals/prop-7-{k}/records/{odd}", counter)
             if isinstance(recovery, dict) and recovery.get("name", 0) is None:
                 recovery = dict(recovery, name=f"prop-7-{k}")
             if isinstance(recovery, dict):
@@ -385,14 +390,15 @@ class Recovered(unittest.TestCase):
 
     def test_only_a_verified_recovery_of_these_bytes_is_admitted(self):
         items = dict(self.db.execute("select part, count(*) from item group by part").fetchall())
-        self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2, "part:prop-7-10": 2})
+        self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2, "part:prop-7-10": 2, "part:prop-7-11": 2,
+                                 "part:prop-7-12": 2})
         skipped = dict(self.db.execute("select path, reason from skipped").fetchall())
         self.assertEqual({k.split(":", 1)[1]: v for k, v in skipped.items()}, {
             f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4, 6, 7, 8, 9)})
         self.assertEqual(self.db.execute("select part, original_run, replay_commit, status, software from recovery order by part").fetchall(),
-                         [(f"part:prop-7-{k}", "46531420485", "87af666", "verified", '{"gcc": "13"}') for k in (0, 10)])
+                         [(f"part:prop-7-{k}", "46531420485", "87af666", "verified", '{"gcc": "13"}') for k in (0, 10, 11)])
         # the measure itself is the original record's, recovered or not
-        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (11,))
+        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (13,))
 
 
 def plan(seq, text="", **kw):

@@ -85,17 +85,27 @@ def records_in(folder):
 
 
 def original_files(orig):
-    """The exact files the check read from the original: sha256 of result.json and of every file under records/.
-    recovery.json carries them, and the write (on a fresh checkout) and the store (at admission) recompute them: an
-    original rescored or changed after the check never gets the old replay's scores (GPT #298)."""
-    out = {"result.json": sha(open(os.path.join(orig, "result.json"), "rb").read()), "records": {}}
+    """The exact files the check read from the original: sha256 of result.json and of every file under records/
+    (by its path below records/, as store/build.py names it). recovery.json carries them, and the write (on a fresh
+    checkout) and the store (at admission) recompute them: an original rescored or changed after the check never gets
+    the old replay's scores (GPT #298). Reads are bounded; a link is refused."""
+    def one(p, limit):
+        if os.path.islink(p):
+            raise ValueError("a link in the original")
+        with open(p, "rb") as f:
+            b = f.read(limit + 1)
+        if len(b) > limit:
+            raise ValueError(f"a file is over {limit} bytes")
+        return sha(b)
+    out = {"result.json": one(os.path.join(orig, "result.json"), MAX_BYTES), "records": {}}
     d = os.path.join(orig, "records")
     if os.path.isdir(d):
-        names = sorted(os.listdir(d))
-        if len(names) > MAX_RECORDS:
-            raise ValueError(f"{len(names)} counter records, over {MAX_RECORDS}")
-        for f in names:
-            out["records"][f] = sha(open(os.path.join(d, f), "rb").read())
+        for root, dirs, files in os.walk(d):
+            for f in files:
+                if len(out["records"]) >= MAX_RECORDS:
+                    raise ValueError(f"over {MAX_RECORDS} files in records/")
+                p = os.path.join(root, f)
+                out["records"][os.path.relpath(p, d).replace(os.sep, "/")] = one(p, 2_000_000)
     return out
 
 
@@ -346,7 +356,11 @@ def write(proposals, staged, plan_file=None, run=""):
             now = original_files(d)
         except (OSError, ValueError):
             now = None
-        if not rec.get("bound") or now != rec["bound"]:   # rescored or changed since the check: the replay is stale
+        if not isinstance(rec.get("bound"), dict):
+            counts["not verified"] += 1
+            log[-1].update(status="failed", reason="no record of the original files checked; nothing written")
+            continue
+        if now != rec["bound"]:   # rescored or changed since the check: the replay is stale
             counts["conflict"] += 1; conflicts.append(f"{name}: the original changed after the check")
             log[-1].update(status="stale", reason="the original changed after the check; nothing written")
             continue

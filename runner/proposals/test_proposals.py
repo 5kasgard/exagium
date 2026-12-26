@@ -1735,6 +1735,13 @@ class Recover(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(root, "proposals", f"prop-{i}-0", "peritem.json")))
         stale = [json.loads(x) for x in open(os.path.join(root, "proposals", "recovery-log.jsonl")) if '"run": "44"' in x]
         self.assertEqual(sorted(e["name"] for e in stale if e["status"] == "stale"), ["prop-4-0", "prop-5-0"])
+        # a recovery.json with no record of the original files it checked is never written
+        o = os.path.join(root, "proposals", "prop-6-0"); self.folder(o, self.res, self.records())
+        d = os.path.join(staged, "prop-6-0"); os.makedirs(d)
+        open(os.path.join(d, "peritem.json"), "wb").write(pb)
+        json.dump({"status": "verified", "peritem": {"sha256": self.r.sha(pb)}}, open(os.path.join(d, "recovery.json"), "w"))
+        self.assertEqual(self.r.write(root, staged, None, "45")[0]["written"], 0)
+        self.assertFalse(os.path.exists(os.path.join(o, "peritem.json")))
         # nothing replayed at all (every proposal unverifiable): the outcomes are still logged
         plan2 = os.path.join(self.tmp, "plan2.json")
         json.dump({"replay": [], "unverifiable": ["prop-6-0"]}, open(plan2, "w"))

@@ -103,7 +103,7 @@ create index actor_measure_slot on actor_measure(slot, window);
 
 def git(repo, *a, data=None):
     """Run git in REPO; DATA, if given, goes to stdin (cat-file --batch reads paths there)."""
-    return subprocess.run(["git", "-C", repo, *a], input=data and data.encode(), check=True,
+    return subprocess.run(["git", "-C", repo, *a], input=data and data.encode("utf-8", "surrogateescape"), check=True,
                           capture_output=True).stdout
 
 
@@ -285,7 +285,8 @@ def read_peritem(p, task):
 
 def ingest_proposals(db, repo, ref):
     try:
-        names = git(repo, "ls-tree", "-r", "--name-only", ref, "proposals/").decode().split()
+        # -z: a name with a space or an unusual letter is read whole, never split or quoted (agent check of 04cf140)
+        names = [n for n in git(repo, "ls-tree", "-r", "-z", "--name-only", ref, "proposals/").decode("utf-8", "surrogateescape").split("\0") if n]
     except subprocess.CalledProcessError:
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
     have = set(names)
@@ -317,12 +318,18 @@ def ingest_proposals(db, repo, ref):
         recovery[path.split("/")[1]] = rj if isinstance(rj, dict) else {}
     # the exact original files a recovery was checked against (GPT #298): result.json and every file under records/
     bound_now = {n: {"result.json": None, "records": {}} for n in recovery}
-    rpaths = [p for p in names if p.split("/")[1] in recovery and p.split("/")[2:3] == ["records"]]
+    rpaths = [p for p in names if len(p.split("/")) > 3 and p.split("/")[1] in recovery and p.split("/")[2] == "records"
+              and "\n" not in p]   # a name the batch can't ask for is left out: that binding then fails, closed
+    unaskable = {p.split("/")[1] for p in names if len(p.split("/")) > 3 and p.split("/")[1] in recovery
+                 and p.split("/")[2] == "records" and "\n" in p}
     for path, body in zip(rpaths, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rpaths)) if rpaths else b"")):
-        bound_now[path.split("/")[1]]["records"]["/".join(path.split("/")[3:])] = hashlib.sha256(body).hexdigest()
+        if bound_now[path.split("/")[1]] is not None:
+            bound_now[path.split("/")[1]]["records"]["/".join(path.split("/")[3:])] = hashlib.sha256(body).hexdigest()
+    for n in unaskable:
+        bound_now[n] = None
     recs, unreadable = {}, {}
     for path, body in zip(results, split_raw(blobs)):
-        if path.split("/")[1] in bound_now:
+        if bound_now.get(path.split("/")[1]) is not None:
             bound_now[path.split("/")[1]]["result.json"] = hashlib.sha256(body).hexdigest()
         r, why = read_record(body)
         if r is None:
