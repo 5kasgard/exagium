@@ -33,7 +33,7 @@ LINKS = ("blocked_by", "parent", "split_from", "generated_from", "informs")   # 
 # Which items serve an outside problem: a HYPOTHESIS from planned paths, not ground truth (GPT #291). Purpose can differ
 # from the paths (a runner fix may unblock an outside experiment), so the label is versioned, "mixed" and "unknown" are
 # kept, and a disagreement with the item's parent is reported. Prefixes: the Dec 12-26 overhead study's classify.py.
-OUTWARD = {"version": "touch-paths-v1 (overhead study 2026-12-26)",
+OUTWARD = {"version": "touch-paths-v2 (prefixes from the overhead study 2026-12-26; v2: a bare folder touch matches)",
            "outward": ("experiments/q54_", "transfer/", "experiments/minif2f", "runner/candidates/"),
            "research": ("research/cards/",)}
 ANNOTATE = frozenset({"note"})   # an outcome that records something and moves nothing
@@ -315,8 +315,9 @@ class Record:
 
     def graph(self):
         """One typed projection of the record for agents and the owner's view (P21; GPT #291). Each edge runs from the record
-        that states it ("A blocked_by B" is written on A) and keeps the raw text. A node is "present" (its record is here),
-        "absent" (named, no record) or, for a path, "unchecked": nothing here checks a path against any code commit."""
+        that states it ("A blocked_by B" is written on A) and keeps the raw text. An item or finding node is "present"; an id
+        named but in neither record is kind "ref", state "unresolved" (it could be either, or a typo); a path is "unchecked":
+        nothing here checks a path against any code commit."""
         nodes, edges = {}, []
 
         def node(kind, key, state):
@@ -325,9 +326,9 @@ class Record:
                 n["state"] = "present"
             return n["id"]
 
-        def ref(x):   # a named id: an item, else a finding, else an item with no record
-            return node("finding", x, "present") if x not in self.items and x in self.findings else \
-                node("item", x, "present" if x in self.items else "absent")
+        def ref(x):   # a named id: an item, else a finding, else unresolved (neither record has it)
+            return node("item", x, "present") if x in self.items else node("finding", x, "present") \
+                if x in self.findings else node("ref", x, "unresolved")
 
         for k, i in self.items.items():
             src = node("item", k, "present")
@@ -340,7 +341,7 @@ class Record:
             for t in i.get("touches") or []:
                 head = str(t).split(" (")[0]
                 e = {"source": src, "relation": "touches", "target": node("path", touch_key(t), "unchecked"), "raw": t}
-                if ":" in head:
+                if ":" in head and " " not in head.split(":", 1)[0].strip():
                     e["namespace"] = head.split(":", 1)[0].strip()   # e.g. router-runs: a branch, not main
                 edges.append(e)
         for k, f in self.findings.items():
@@ -358,12 +359,13 @@ class Record:
         g = g or self.graph()
         nid = nid if ":" in nid else ("item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings
                                       else "path:" + nid.rstrip("/"))
-        seen, frontier, keep = {nid}, {nid}, []
+        seen, frontier, keep, kept = {nid}, {nid}, [], set()
         for _ in range(hops):
             nxt = set()
-            for e in g["edges"]:
+            for k, e in enumerate(g["edges"]):
                 if e["source"] in frontier or e["target"] in frontier:
-                    if e not in keep:
+                    if k not in kept:
+                        kept.add(k)
                         keep.append(e)
                     nxt |= {e["source"], e["target"]} - seen
             seen |= nxt
@@ -377,7 +379,7 @@ class Record:
         if not f["found"]:
             return [f"{f['focus']}: not in the record"]
         st = {n["id"]: n["state"] if n["state"] != "present" else n.get("status") or "present" for n in f["nodes"]}
-        out = [f"{f['focus']} [{st.get(f['focus'])}]: {len(f['edges'])} links within {hops} hop(s)"]
+        out = [f"{f['focus']} [{st.get(f['focus'])}]: {len(f['edges']) + f['truncated']} links within {hops} hop(s)"]
         out += [f"{e['source']}[{st.get(e['source'])}] {e['relation']} {e['target']}[{st.get(e['target'])}]"
                 + (f" (ns {e['namespace']})" if e.get("namespace") else "") for e in f["edges"]]
         return out + ([f"... {f['truncated']} more links cut"] if f["truncated"] else [])
@@ -396,7 +398,7 @@ class Record:
             runs = i.get("runs") or []
             for k, r in enumerate(runs):
                 at = str(r.get("at") or "")
-                if (since and at < since) or (until and at >= until):
+                if (since or until) and not at or (since and at < since) or (until and at >= until):
                     continue
                 f, o, t = r.get("from"), r.get("outcome"), r.get("to")
                 if not (f and o and t):
@@ -414,12 +416,13 @@ class Record:
                     continue
                 n["no rule for (from, outcome)" if want is None else "rule gives another status"] += 1
                 cands.append(f"{i['id']} run {k + 1} {at[:16]}: {f} + {o} -> {t} (rules: {want or 'none'})")
-        out = [f"rules: transitions.TABLE#{rules} (current; may postdate older runs); window: {since or 'start'} to {until or 'now'}"]
+        out = [f"rules: current transitions.TABLE hash {rules} + next_status/queue_ops.failures as checked out (may postdate "
+               f"older runs); window (UTC, as recorded): {since or 'start'} to {until or 'now'}"]
         out += [f"{v} {k}" for k, v in sorted(n.items(), key=lambda kv: -kv[1])]
         return out + ([f"candidates to check ({len(cands)}):"] + cands[:show] + ([f"(+{len(cands) - show} more)"] if len(cands) > show else []) if cands else [])
 
     def outward_label(self, i):
-        keys = [touch_key(t) for t in i.get("touches") or []]
+        keys = [touch_key(t) + "/" for t in i.get("touches") or []]   # touch_key drops a folder's "/" (v1 missed "transfer/")
         ext = [k.startswith(OUTWARD["outward"]) for k in keys]
         rest = [k for k, e in zip(keys, ext) if not e and not k.startswith(OUTWARD["research"])]
         if not keys:
@@ -434,19 +437,22 @@ class Record:
             by_status[lab[k]][i["status"]] += 1
             for r in i.get("runs") or []:
                 at = str(r.get("at") or "")
-                if (since and at < since) or (until and at >= until) or r.get("outcome") in ("claim", *ANNOTATE):
+                if (since or until) and not at or (since and at < since) or (until and at >= until) \
+                        or r.get("outcome") in ("claim", *ANNOTATE):
                     continue
                 work[lab[k]] += 1
                 landed[lab[k]] += r.get("outcome") in ("merged", "solved", "verdict", "confirm")
                 closed[lab[k]] += r.get("outcome") == "decide_done"
-        odd = [(k, p) for k, i in self.items.items() for p in [next((i[x] for x in ("parent", "split_from", "generated_from")
-               if isinstance(i.get(x), str) and i[x] in self.items), None)] if p and "unknown" not in (lab[k], lab[p])
-               and lab[k] != lab[p] and {lab[k], lab[p]} & {"outward", "mixed"}]
+        odd = []
+        for k, i in self.items.items():
+            p = next((i[x] for x in ("parent", "split_from", "generated_from") if isinstance(i.get(x), str) and i[x] in self.items), None)
+            if p and "unknown" not in (lab[k], lab[p]) and lab[k] != lab[p] and {lab[k], lab[p]} & {"outward", "mixed"}:
+                odd.append((k, p))
         out = [f"rule: {OUTWARD['version']} (a hypothesis from planned paths; purpose can differ); window: {since or 'start'} to {until or 'now'}"]
         for l in ("outward", "mixed", "research", "inward", "unknown"):
             if by_status[l] or work[l]:
                 st = ", ".join(f"{v} {s}" for s, v in by_status[l].most_common(4))
-                out.append(f"{l}: items {sum(by_status[l].values())} all time ({st}); runs in window {work[l]}: landed {landed[l]} "
+                out.append(f"{l}: items {sum(by_status[l].values())} all time ({st}); events in window {work[l]} (claims and notes left out): landed {landed[l]} "
                            f"(merged/solved/verdict/confirm), closed by decision {closed[l]} (decide_done)")
         out.append(f"outward/mixed label differs from the parent's ({len(odd)}): " + (more([f"{k}={lab[k]} vs {p}={lab[p]}" for k, p in odd], show) or "none"))
         return out + ["outcomes, not verified results: check a sample by hand before relying on a share"]
@@ -487,8 +493,8 @@ def main(argv=None):
     ap.add_argument("--queue-file")
     ap.add_argument("--register", help="findings register.jsonl (default: next to the queue)")
     ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
-    ap.add_argument("--since", help="conform/outward: runs at or after this ISO time")
-    ap.add_argument("--until", help="conform/outward: runs before this ISO time")
+    ap.add_argument("--since", help="conform/outward: runs at or after this UTC time, as recorded (2026-12-19 or 2026-12-19T08:00:00Z)")
+    ap.add_argument("--until", help="conform/outward: runs before this UTC time, as recorded")
     ap.add_argument("--hops", type=int, default=1, help="focus: links out from the node")
     a = ap.parse_args(argv)
     need = {"item": 1, "why": 1, "file": 1, "finding": 1, "tree": 1, "path": 2,
