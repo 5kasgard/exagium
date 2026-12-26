@@ -74,9 +74,12 @@ slot of `lost.jsonl`. One unknown slot makes the trial invalid: its arm, task an
 or gain cap bounds them (GPT #255 showed a "worst case" with half in each arm was not one). Of 1,103 batches and 3,309 slots
 reserved 2026-12-15..25, all were recorded. Also invalid: the ledger not readable; an unreadable line in `lost.jsonl`; a batch
 recorded under this policy that the ledger reserved no or fewer slots for (a ledger rebuilt, compacted or reworded). A
-reserved batch is set aside as another rule's (a dispatch from another branch) only with a folder for every slot it reserved
-and no assignment in any of them, since this trial's code writes one for every slot; a folder short, or an assignment of any
-rule, even unreadable, leaves its slots unknown. The record job rebuilds lost slots from whichever copy of the manifest
+reserved slot counts as recorded only by a readable first-committed result for that very slot (0..n-1) whose own arm agrees
+with its assignment and, where the batch's manifest was kept, whose slot, task and arm are the ones the manifest fixed (GPT
+#268); anything else is unknown. A reserved batch is set aside as another rule's (a dispatch from another branch) only if every
+slot it reserved has a readable first result with no assignment, since this trial's code writes one for every slot; a folder
+alone, a result short, or an assignment of any rule, even unreadable, leaves its slots unknown. An unreadable manifest makes
+the trial invalid. The record job rebuilds lost slots from whichever copy of the manifest
 arrived, and its step is tested end to end against a local origin for every way the artifacts can arrive. While the cohort fills,
 the proposer runs only from main (the chain and keeper.yml dispatch `--ref main`): a batch dispatched by hand from another
 branch whose code writes another policy, or one cancelled before its record job, leaves its reserved slots unknown and makes the
