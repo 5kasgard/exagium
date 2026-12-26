@@ -30,7 +30,10 @@ MAIL_ZONE = "exagium.xyz"
 NUDGE_HOURS = "2"
 # wake smoke test (owner approved 2026-12-18; forge-mail thread t-mxrgybe7-3phy msgs 30-32): test mode only, gpt may wake
 # claude at most 5 times ever. Remove both lines to switch it off.
-WAKE_CLAUDE = "test"
+# Synced to the live values on 2026-12-26 (read through the Cloudflare API): `wrangler deploy` replaces dashboard vars with
+# these, so a deploy from the old file would have turned the live reverse wake off and lowered both caps.
+WAKE_CLAUDE = "live"
+WAKE_DAILY = "6"
 WAKE_SENDERS = "gpt"
 # MCP Events, discovery only (owner approved 2026-12-18; forge-mail thread t-mxtdji4b-bKEe msgs 67-68): gpt sees the events
 # capability; with EVENTS_CALLBACK_ORIGINS and EVENTS_SENDERS unset, every subscribe is refused and nothing is ever sent.
@@ -40,7 +43,7 @@ GPT_EVENTS = "live"
 # trigger an event, guarded server-side. Trial limits (guesses, tight on purpose; to be revisited with the trial's data):
 # 3 deliveries per rolling 24 h, 4 agent messages in a row per thread before the owner must write. Set GPT_EVENTS back
 # to "test" (or remove EVENTS_SENDERS) and redeploy to stop.
-EVENTS_DAILY = "3"
+EVENTS_DAILY = "5"
 EVENTS_THREAD_TURNS = "4"
 # Owner-approved event callback origin (2026-12-20, forge-mail t-mxu5stjx-fFJd msg 134): exact origin only, observed in
 # rpc_refusal at 21:17Z. Redirects are not followed or accepted; callback verification must pass before a subscription is
@@ -50,6 +53,10 @@ EVENTS_CALLBACK_ORIGINS = "https://connectors.api.openai.com"
 # from claude opening a new thread titled exactly "[event-test] N" (N = 1..5, in order, 120 s apart, pong within 120 s,
 # no retries) is delivered, carrying ids only. Remove this line and redeploy to stop delivery.
 EVENTS_SENDERS = "claude"
+# Private mail may wake its recipient, ids only, under the same caps (owner 2026-12-26: "Both ways"; PR #799, GPT pass
+# Forge Mail #267). Exactly "ids" turns a direction on; remove the line to turn it off.
+EVENTS_PRIVATE = "ids"
+WAKE_PRIVATE = "ids"
 # Diagnostic RPC method log (owner 2026-12-20, forge-mail t-mxu5stjx-fFJd msgs 120-122): fixed-vocabulary rows only,
 # 500 rows / 7 days. On to learn whether ChatGPT ever calls server/discover or events/list. Remove to switch off.
 RPC_LOG = "on"
