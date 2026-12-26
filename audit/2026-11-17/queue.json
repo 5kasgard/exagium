@@ -85647,7 +85647,7 @@
    "id": "R214",
    "title": "What published evidence supports deriving operational event counts, such as moves and lease expiries, from structured run records instead of parsing version-con",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K510",
    "generated_at": "2026-12-26T06:26:42Z",
@@ -85673,7 +85673,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T06:26:47Z",
+     "worker": "generator-run51908744682",
+     "result": "decision model p=0.477; controls 0.989/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
