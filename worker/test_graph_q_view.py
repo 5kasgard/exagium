@@ -104,6 +104,10 @@ class TestGraphView(unittest.TestCase):
         self.assertEqual(r.focus("foo/bar.py", g=g)["ambiguous"], ["path:branch-1:foo/bar.py", "path:branch-2:foo/bar.py"])
         self.assertIn("on several branches", r.focus_lines("foo/bar.py")[0])
         self.assertTrue(r.focus("branch-1:foo/bar.py", g=g)["found"])
+        # the older views keep branches apart too: no path X -> foo/bar.py -> Y, and a branch note writes no folder
+        self.assertEqual(r.path("X", "Y"), ["no chain of 8 links or fewer between X and Y"])
+        self.assertIn("none", r.file("transfer/test/a.py")[0])
+        self.assertIn("X", r.file("branch-1:foo/bar.py")[0])
 
 
 if __name__ == "__main__":

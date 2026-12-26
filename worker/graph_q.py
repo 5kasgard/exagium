@@ -55,6 +55,12 @@ def touch_parts(t):
     return ("path", ns, touch_key(t))
 
 
+def touch_node_key(t):
+    """The path key a touch writes, branch kept ("router-runs:experiments/x"), or None for a note (GPT #299)."""
+    part = touch_parts(t)
+    return None if part[0] == "note" else (f"{part[1]}:{part[2]}" if part[1] else part[2])
+
+
 def path_id(ns, key):
     return f"path:{ns}:{key}" if ns else f"path:{key}"
 
@@ -143,7 +149,8 @@ class Record:
         self.blocks = collections.defaultdict(list)     # blocker -> items waiting on it
         self.children = collections.defaultdict(list)
         self.informed_by = collections.defaultdict(list)
-        self.writers = collections.defaultdict(list)    # touched path -> items
+        self.writers = collections.defaultdict(list)    # touched path ("ns:path" on another branch) -> items
+        self.notes = collections.defaultdict(list)      # "branch: x" and other touch notes -> items
         self.carried = collections.defaultdict(list)    # finding id -> items
         for i in self.items.values():
             for b in i.get("blocked_by") or []:
@@ -153,8 +160,9 @@ class Record:
                     self.children[i[k]].append(i["id"])
             for b in i.get("informs") or []:   # P21 round 2: the table arm missed informs links (TIMING-RESULT-2.md)
                 self.informed_by[b].append(i["id"])
-            for t in i.get("touches") or []:
-                self.writers[touch_key(t)].append(i["id"])
+            for t in i.get("touches") or []:   # another branch's path is not main's, and a branch note is no path
+                k = touch_node_key(t)
+                (self.writers[k] if k else self.notes[touch_parts(t)[1]]).append(i["id"])
         for f in self.findings.values():
             for c in f.get("queue") or []:
                 self.carried[f["id"]].append(c.split(" ")[0])
@@ -229,6 +237,12 @@ class Record:
         w = live(i for k, ids in self.writers.items() if hit(k) for i in ids)
         up = [i for i in live(i for k, ids in self.writers.items() if k and p.startswith(k + "/") for i in ids) if i not in w]
         out.append(f"open items that write {p}: " + (more([self.tag(i) for i in w], 20) or "none"))
+        other = live(i for k, ids in self.writers.items() if ":" in k and hit(k.split(":", 1)[1]) for i in ids)
+        if other:   # the same path on another branch (GPT #299: kept apart, still shown)
+            out.append("open items that write it on another branch: " + more([self.tag(i) for i in other], 12))
+        noted = live(i for k, ids in self.notes.items() if p in k for i in ids)
+        if noted:
+            out.append("open items with a note naming it (a branch, not a path): " + more([self.tag(i) for i in noted], 12))
         if up:   # they name a folder that holds it: they may write it, they do not say so (review 2026-12-11)
             out.append("open items that write a folder holding it: " + more([self.tag(i) for i in up], 12))
         fs = [f for f in self.findings.values() if f.get("status") == "open" and hit(f.get("file", ""))]
@@ -280,7 +294,7 @@ class Record:
         ns = list(i.get("blocked_by") or []) + self.blocks.get(n, []) + self.children.get(n, [])
         ns += [i[k] for k in ("parent", "split_from", "generated_from") if isinstance(i.get(k), str) and i[k]]
         ns += list(i.get("informs") or []) + self.informed_by.get(n, [])
-        ns += ["file:" + touch_key(t) for t in i.get("touches") or []]
+        ns += ["file:" + k for k in filter(None, map(touch_node_key, i.get("touches") or []))]
         ns += ["finding:" + f for f, cs in self.carried.items() if n in cs]
         return ns
 
