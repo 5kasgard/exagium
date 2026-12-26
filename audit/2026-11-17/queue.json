@@ -89018,7 +89018,7 @@
    "id": "K540",
    "title": "Declare context limits for the Kimi K3.1 Pro and Step 5 NVIDIA lead ids in router/workers/cards.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89048,7 +89048,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T17:46:16Z",
+     "worker": "generator-run51984482977",
+     "result": "decision model p=0.884; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K541",
