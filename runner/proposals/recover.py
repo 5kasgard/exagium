@@ -99,6 +99,8 @@ def original_files(orig):
         return sha(b)
     out = {"result.json": one(os.path.join(orig, "result.json"), MAX_BYTES), "records": {}}
     d = os.path.join(orig, "records")
+    if os.path.islink(d):
+        raise ValueError("a link in the original")
     if os.path.isdir(d):
         for root, dirs, files in os.walk(d):
             if any(os.path.islink(os.path.join(root, x)) for x in dirs):

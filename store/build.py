@@ -246,6 +246,14 @@ def _number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
+def _plain(name):
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return "\n" not in name and "\r" not in name
+
+
 def _software(rj):
     """The software versions a replay reported of itself, if they read as a dict; anything else is left out."""
     r = rj.get("replay_reported")
@@ -287,6 +295,9 @@ def ingest_proposals(db, repo, ref):
     try:
         # -z: a name with a space or an unusual letter is read whole, never split or quoted (agent check of 04cf140)
         names = [n for n in git(repo, "ls-tree", "-r", "-z", "--name-only", ref, "proposals/").decode("utf-8", "surrogateescape").split("\0") if n]
+        # a proposal folder the workflow never makes (a newline or bytes that are not UTF-8 in its name) is left out, as
+        # before -z; its files could not be asked for by name or stored
+        names = [n for n in names if len(n.split("/")) < 2 or _plain(n.split("/")[1])]
     except subprocess.CalledProcessError:
         db.execute("insert into skipped values (?,?)", (ref, "proposals ref not found")); return
     have = set(names)
