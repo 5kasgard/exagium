@@ -33,7 +33,9 @@ tokens. One call that met the rate limit was asked again. Nothing was read befor
 | c: approved, tests passed, merged | 14 | 1 | 0 | 2 or fewer |
 
 Two of three conditions hold and b does not: with the facts the reviewer let six more drafts through whose tests had failed.
-So the text above the diff made it milder on good and bad drafts alike. What follows from the plan: `judged` and `SHOW_FACTS` leave
+So the text above the diff made it milder on good and bad drafts alike. That text is the looked-up lines and one general sentence,
+which says that a guess about a failing test is no reason to refuse; the test cannot say which of the two did it. Three of the six had
+no looked-up line and saw the sentence alone. What follows from the plan: `judged` and `SHOW_FACTS` leave
 `worker/code_job.py` (the wording is kept in `probe.py`). The live prompt never had the facts, so nothing changes for the worker.
 What the script finds still goes to the coder before any review.
 

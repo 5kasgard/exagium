@@ -338,7 +338,7 @@ def look(files, new, item):
         return change_facts.look(os.path.dirname(HERE), files, new, item)
     except Exception as e:
         print(f"change_facts failed: {type(e).__name__}: {e}", file=sys.stderr)
-        return [], None   # None: nothing was looked up, so a judge is told nothing
+        return [], None   # None: nothing was looked up, which is not the same as nothing found
 
 
 # The tier merges no PR over 80 changed lines (worker/tier.py MERGE_MAX_LINES, sourced there; test_worker checks the two

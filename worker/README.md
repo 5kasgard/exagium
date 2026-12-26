@@ -45,7 +45,8 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   and paths one step out of the repository; the coder gets them for its one repair. A finding that is left refuses nothing:
   reading cannot be certain, so the review and the tests decide, and the finding stays in the run's record. What the text does
   not settle is not reported. Lines for the reviewer (where a used name is defined, what a named module offers) are kept in
-  `draft.json` and not shown to it: in the test it then passed more code that failed its tests (`router/review/q100-facts/RESULT.md`).
+  `draft.json` and not shown to it: with them, and a sentence that a guessed test failure is no reason to refuse, it passed more
+  code that failed its tests (`router/review/q100-facts/RESULT.md`).
   When the same tests fail with
   the same errors without the change, the draft stays refused and the record says that it is not settled whose fault it was
   (`code_job.main_fails`).
