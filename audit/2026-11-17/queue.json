@@ -84983,7 +84983,7 @@
    "id": "K511",
    "title": "Add the propose keyed job's real call sites to the call-site list",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85111,6 +85111,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T08:30:49Z",
+     "worker": "drain-script-run51921706241",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -85266,7 +85274,7 @@
    "id": "K513",
    "title": "Calibration experiment: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85421,6 +85429,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T08:30:49Z",
+     "worker": "drain-script-run51921706241",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier: failed after its retry, parked for a smaller split; last: dry run of experiments/outside_calibrate.py: run() failed: FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/exagium/exagium/experiments/run_outside.py' rc 1: FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/exagium/exagium/",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -85434,7 +85450,7 @@
    "id": "K514",
    "title": "Run experiment outside_calibrate (Q105)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85465,6 +85481,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T08:30:49Z",
+     "worker": "drain-script-run51921706241",
+     "result": "closed by rule: waited on K513 (directly or through a sibling), a failed sub-item of Q105 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -85861,7 +85885,7 @@
    "id": "K518",
    "title": "Q93: grep workflow references in .toml files and the fabric/act/discord.js dispatch lists too",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85974,6 +85998,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T08:30:49Z",
+     "worker": "drain-script-run51921706241",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #835 not merged: model verdict: reject; model: The scan already covers *.toml and every discord.js file, so the added DISPATCH clause is redundant with no behavior change, and the new test was not shown to pass or to exercise that clause (e.g., whether patching WF affects the relative-path logic and whether ref",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
