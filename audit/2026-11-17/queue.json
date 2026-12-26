@@ -86619,7 +86619,7 @@
    "id": "K521",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86666,6 +86666,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51931216564",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51931216564",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "dry run of experiments/outside_calibrate.py: run() failed: AttributeError: module 'run_outside' has no attribute 'run_outside' rc 1: AttributeError: module 'run_outside' has no attribute 'run_outside'"
+     ],
+     "worker": "worker-51931216564",
+     "at": "2026-12-26T10:10:00Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -86674,10 +86690,7 @@
     "build": 0.219
    },
    "work_types_key": "a1f4bd38447f85ee",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51931216564",
-   "claimed_at": "2026-12-26T09:57:03Z",
-   "lease_until": "2026-12-26T11:57:03Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "K522",
