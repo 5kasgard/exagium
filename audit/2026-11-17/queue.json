@@ -85986,7 +85986,7 @@
    "id": "R213",
    "title": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K518",
    "generated_at": "2026-12-26T06:26:42Z",
@@ -86078,6 +86078,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T08:23:11Z",
+     "worker": "worker-51921195781",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -86095,7 +86103,10 @@
       "static analysis CI workflow references non-YAML config"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-51921195781",
+   "claimed_at": "2026-12-26T08:23:11Z",
+   "lease_until": "2026-12-26T10:23:11Z"
   },
   {
    "id": "R214",
