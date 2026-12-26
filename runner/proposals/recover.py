@@ -84,6 +84,21 @@ def records_in(folder):
     return out, dup
 
 
+def original_files(orig):
+    """The exact files the check read from the original: sha256 of result.json and of every file under records/.
+    recovery.json carries them, and the write (on a fresh checkout) and the store (at admission) recompute them: an
+    original rescored or changed after the check never gets the old replay's scores (GPT #298)."""
+    out = {"result.json": sha(open(os.path.join(orig, "result.json"), "rb").read()), "records": {}}
+    d = os.path.join(orig, "records")
+    if os.path.isdir(d):
+        names = sorted(os.listdir(d))
+        if len(names) > MAX_RECORDS:
+            raise ValueError(f"{len(names)} counter records, over {MAX_RECORDS}")
+        for f in names:
+            out["records"][f] = sha(open(os.path.join(d, f), "rb").read())
+    return out
+
+
 def _hex64(h):
     return isinstance(h, str) and len(h) == 64 and all(c in "0123456789abcdef" for c in h)
 
@@ -264,6 +279,7 @@ def verify(orig, replay, name, meta, key=None, pin=None):
                 rec["status"], rec["reason"] = "mismatch", "the replay's peritem.json says other scores or outputs"
                 return rec, None
         pbytes = json.dumps(pi, separators=(",", ":")).encode()
+        rec["bound"] = original_files(orig)
         rec["peritem"] = {"sha256": sha(pbytes), "n": N, "mean": sum(scores) / N, "task": task, "split": "dev"}
         rec["status"] = "verified"
         rec["reason"] = f"{len(od)} counter records, every round's outputs equal; {N} scores checked against the pinned dev.key"
@@ -326,6 +342,14 @@ def write(proposals, staged, plan_file=None, run=""):
         d = os.path.join(proposals, "proposals", name)
         if not os.path.isdir(d):
             counts["conflict"] += 1; conflicts.append(f"{name}: no such proposal"); continue
+        try:
+            now = original_files(d)
+        except (OSError, ValueError):
+            now = None
+        if not rec.get("bound") or now != rec["bound"]:   # rescored or changed since the check: the replay is stale
+            counts["conflict"] += 1; conflicts.append(f"{name}: the original changed after the check")
+            log[-1].update(status="stale", reason="the original changed after the check; nothing written")
+            continue
         have = os.path.join(d, "peritem.json")
         if os.path.exists(have):
             if sha(open(have, "rb").read()) == sha(pbytes):

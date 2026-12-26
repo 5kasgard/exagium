@@ -305,7 +305,8 @@ def ingest_proposals(db, repo, ref):
         peritem[path.split("/")[1]] = pj if pj is not None else {}   # damaged: read_peritem says so, not "no per-item scores"
         peritem_sha[path.split("/")[1]] = hashlib.sha256(body).hexdigest()
     # P44: per-item scores recovered by a replay (runner/proposals/recover.py) carry a recovery.json; they count only
-    # when it says verified and names these very bytes, and their mean is the recorded one
+    # when it says verified, names these very bytes and the original files it was checked against, and their mean is
+    # the recorded one
     rv = [n for n in names if n.endswith("/recovery.json")]
     recovery = {}
     for path, body in zip(rv, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rv)) if rv else b"")):
@@ -314,8 +315,15 @@ def ingest_proposals(db, repo, ref):
         except ValueError:
             rj = None
         recovery[path.split("/")[1]] = rj if isinstance(rj, dict) else {}
+    # the exact original files a recovery was checked against (GPT #298): result.json and every file under records/
+    bound_now = {n: {"result.json": None, "records": {}} for n in recovery}
+    rpaths = [p for p in names if p.split("/")[1] in recovery and p.split("/")[2:3] == ["records"]]
+    for path, body in zip(rpaths, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rpaths)) if rpaths else b"")):
+        bound_now[path.split("/")[1]]["records"]["/".join(path.split("/")[3:])] = hashlib.sha256(body).hexdigest()
     recs, unreadable = {}, {}
     for path, body in zip(results, split_raw(blobs)):
+        if path.split("/")[1] in bound_now:
+            bound_now[path.split("/")[1]]["result.json"] = hashlib.sha256(body).hexdigest()
         r, why = read_record(body)
         if r is None:
             unreadable[path.split("/")[1]] = why
@@ -363,6 +371,7 @@ def ingest_proposals(db, repo, ref):
             rj = recovery[name]
             rp = rj.get("peritem") if isinstance(rj.get("peritem"), dict) else {}
             if not (rj.get("status") == "verified" and rj.get("name") == name and rp.get("sha256") == peritem_sha.get(name)
+                    and rj.get("bound") == bound_now.get(name)   # checked against these very original files
                     and items and isinstance(r.get("mean"), (int, float)) and abs(sum(items) / len(items) - r["mean"]) < 1e-12):
                 items, bad = None, "recovered per-item scores not verified"
             else:

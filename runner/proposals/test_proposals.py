@@ -1537,6 +1537,8 @@ class Recover(unittest.TestCase):
     def test_verified_only_when_every_round_comes_back(self):
         rec, pb = self.pair("ok", replay_recs=self.records(infer="another compiler"))
         self.assertEqual(rec["status"], "verified", rec)   # the infer binary's own hash may differ
+        self.assertEqual(rec["bound"], self.r.original_files(os.path.join(self.tmp, "ok", "orig")))
+        self.assertEqual(sorted(rec["bound"]["records"]), sorted(self.records()))
         self.assertEqual((rec["peritem"]["n"], rec["peritem"]["mean"]), (2, 0.5))
         p = json.loads(pb)
         self.assertEqual((p["task"], p["split"], p["n"], p["score_bits"]), ("optdigits", "dev", 2, "AQ=="))
@@ -1656,6 +1658,13 @@ class Recover(unittest.TestCase):
         rec, pb = self.pair("nodev", dev=None)
         self.assertEqual((rec["status"], pb), ("failed", None))
 
+    def test_a_rescore_drops_old_per_item_scores(self):
+        """GPT #298: a rescore writes a new result.json; per-item scores beside the old one, recovered or its own, must
+        not stay beside the new one (when the rescore keeps none, the old ones would read as its)."""
+        y = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "propose.yml")).read()
+        loop = y[y.index('d="$P/proposals/prop-$SRC-$k"'):y.index("for f in task prompt.md reply.md")]
+        self.assertIn('"$d/peritem.json" "$d/recovery.json"', loop.splitlines()[0])
+
     def test_plan_spreads_the_cap_and_lists_the_unverifiable_apart(self):
         root = os.path.join(self.tmp, "branch")
         for i in range(10):
@@ -1684,7 +1693,9 @@ class Recover(unittest.TestCase):
         for i, status in ((0, "verified"), (1, "verified"), (2, "unverified"), (3, "verified"), (9, "verified")):
             d = os.path.join(staged, f"prop-{i}-0"); os.makedirs(d)
             open(os.path.join(d, "peritem.json"), "wb").write(pb if i != 3 else pb + b" ")   # 3: tampered after verify
-            json.dump({"status": status, "reason": "r", "peritem": {"sha256": self.r.sha(pb)}},
+            orig = os.path.join(root, "proposals", f"prop-{i}-0")
+            json.dump({"status": status, "reason": "r", "peritem": {"sha256": self.r.sha(pb)},
+                       "bound": self.r.original_files(orig) if os.path.isdir(orig) else None},
                       open(os.path.join(d, "recovery.json"), "w"))
         plan = os.path.join(self.tmp, "plan.json")
         json.dump({"replay": ["prop-0-0", "prop-1-0", "prop-2-0", "prop-3-0", "prop-9-0", "prop-8-0"],
@@ -1703,6 +1714,27 @@ class Recover(unittest.TestCase):
             "prop-9-0": "verified", "prop-8-0": "failed", "prop-7-0": "unverifiable"})
         self.assertEqual({e["run"] for e in log}, {"42"})
         self.assertEqual(self.r.write(root, staged)[0]["already"], 1)   # a second run changes nothing it wrote
+        # GPT #298: checked against one original, written to a fresh checkout where it was rescored (same mean, other
+        # outputs) or a counter record changed: nothing is written, and the log says the replay was stale
+        for i, change in ((4, "result"), (5, "record")):
+            o = os.path.join(root, "proposals", f"prop-{i}-0")
+            self.folder(o, self.res, self.records())
+            d = os.path.join(staged, f"prop-{i}-0"); os.makedirs(d)
+            open(os.path.join(d, "peritem.json"), "wb").write(pb)
+            json.dump({"status": "verified", "reason": "r", "peritem": {"sha256": self.r.sha(pb)},
+                       "bound": self.r.original_files(o)}, open(os.path.join(d, "recovery.json"), "w"))
+            if change == "result":
+                json.dump(dict(self.res, ir_per_item=111), open(os.path.join(o, "result.json"), "w"))
+            else:
+                json.dump(self.rec(self.h(self.stream([b"7", b"1"]))), open(os.path.join(o, "records", f"{self.NAME}-n2-aaaa.json"), "w"))
+        counts, conflicts = self.r.write(root, staged, None, "44")
+        self.assertEqual(counts["written"], 0)
+        self.assertEqual(sorted(c for c in conflicts if "changed" in c),
+                         ["prop-4-0: the original changed after the check", "prop-5-0: the original changed after the check"])
+        for i in (4, 5):
+            self.assertFalse(os.path.exists(os.path.join(root, "proposals", f"prop-{i}-0", "peritem.json")))
+        stale = [json.loads(x) for x in open(os.path.join(root, "proposals", "recovery-log.jsonl")) if '"run": "44"' in x]
+        self.assertEqual(sorted(e["name"] for e in stale if e["status"] == "stale"), ["prop-4-0", "prop-5-0"])
         # nothing replayed at all (every proposal unverifiable): the outcomes are still logged
         plan2 = os.path.join(self.tmp, "plan2.json")
         json.dump({"replay": [], "unverifiable": ["prop-6-0"]}, open(plan2, "w"))
