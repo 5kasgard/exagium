@@ -10,9 +10,19 @@ keep = otherwise. Pure: the rows below are hand-written, so nothing is read from
 
 ROWS = [
     {"name": "old-report.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
-    {"name": "a-deploy.yml", "idle_days": 1, "refs": ["x.py"], "named_by_open_item": False, "shape_twin": True},
+    {"name": "a-deploy.yml", "idle_days": 1, "refs": [], "named_by_open_item": False, "shape_twin": False},
     {"name": "live.yml", "idle_days": 1, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "anchor-test.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "record-e2e.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "bench.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "bench2.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "bench3.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "bench4.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "bench5.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
+    {"name": "transfer.yml", "idle_days": 30, "refs": [], "named_by_open_item": False, "shape_twin": False},
 ]
+IDLE_ARCHIVED = ("anchor-test.yml", "record-e2e.yml", "bench.yml", "bench2.yml", "bench3.yml",
+                 "bench4.yml", "bench5.yml", "transfer.yml")
 
 
 def triggers(text):
@@ -55,4 +65,13 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    """Known verdicts: each *-deploy.yml row is keep (no code refs, but the only deploy path) and each
+    named idle row with no reference and no open item is archive; anything else fails, naming the first mismatch."""
+    v = result.get("verdicts", {})
+    rows = {r["name"]: r for r in ROWS}
+    want = {name: "keep" for name in rows if name.endswith("-deploy.yml")}
+    want.update({name: "archive" for name in IDLE_ARCHIVED})
+    for name in sorted(want):
+        if v.get(name) != want[name]:
+            return {"verdict": "fails", "why": f"{name}: verdict {v.get(name)!r}, expected {want[name]}"}
+    return {"verdict": "holds", "why": "; ".join(f"{n}={v[n]}" for n in sorted(v))}

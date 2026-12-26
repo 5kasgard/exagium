@@ -2794,5 +2794,15 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class WorkflowVerdict(unittest.TestCase):
+    def test_rule_holds_and_deploy_rows_are_keep(self):
+        m, _ = run_one.load("workflow_verdict")
+        r = m.run()
+        self.assertEqual(m.rule(r)["verdict"], "holds", m.rule(r)["why"])
+        base = {"name": "x-deploy.yml", "idle_days": 1, "refs": [], "named_by_open_item": False, "shape_twin": False}
+        self.assertEqual(m.verdict(dict(base)), "keep")
+        self.assertEqual(m.verdict(dict(base, refs=["a.py"], idle_days=1)), "keep")
+
+
 if __name__ == "__main__":
     unittest.main()
