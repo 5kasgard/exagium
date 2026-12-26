@@ -86530,6 +86530,76 @@
     "K524"
    ],
    "batch": "B3"
+  },
+  {
+   "id": "K526",
+   "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test in class Digest",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-26T08:31:28Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add one pure function moves_from_runs(runs, since) that takes the already-loaded run records (a list of dicts in the format runner/records.py writes) and returns (moves, lease_expiries) counted only from records whose time is at or after `since`. Read the field names for the move and lease-expiry outcomes from runner/records.py; do not parse commit subjects. Do not change facts(), metrics() or the git call yet. In worker/test_worker.py add ONE test method inside the existing class Digest (no new class, no second test method for this) that builds two in-window records (one move, one lease expiry) and one record before `since`, calls moves_from_runs, and asserts exactly (1, 1). It must fail before the function exists and pass after.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K527",
+   "title": "Digest: facts() takes moves and lease expiries from run records, not the git log subject regex",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "G7",
+   "generated_at": "2026-12-26T08:31:28Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "runner/records.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py, in facts() (the code around the line `commits = git(main_wt, \"log\", f\"--since={since}\", \"--format=%h %s\")`), remove the commit-subject parsing that counts moves and lease expiries and use moves_from_runs over the run records for the window instead, keeping the output keys facts() already returns. Leave metrics() and every other count unchanged. In worker/test_worker.py, extend the single test from the previous step, inside class Digest, so it also checks that the facts() move and expiry counts equal the run-record counts when the commit subjects in the fixture would give different numbers (for example, a subject that looks like a move but has no run record). Do not add a second test method. The test must fail on the code before this change and pass after it.",
+   "refs": [
+    "queue G7",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
