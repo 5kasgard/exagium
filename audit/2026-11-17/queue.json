@@ -86232,7 +86232,7 @@
    "id": "R215",
    "title": "How do verified loaders use Git blob identifiers at a pinned commit to confirm the integrity of append-only register and queue files before parsing them?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K515",
    "generated_at": "2026-12-26T08:18:54Z",
@@ -86267,6 +86267,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T08:55:50Z",
+     "worker": "drain-script-run51924232268",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.476; controls 0.969/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -86452,7 +86460,7 @@
    "id": "K523",
    "title": "Digest: count moves and lease expiries from run records, not commit subjects (whole fix, one test)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86488,6 +86496,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T08:55:50Z",
+     "worker": "drain-script-run51924232268",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.449; controls 0.998/0.001",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
