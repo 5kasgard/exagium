@@ -1,0 +1,206 @@
+{
+  "candidate_fault_plus_all_measured": {
+    "counts": {
+      "adult": 199,
+      "anomaly": 48209,
+      "optdigits": 1532,
+      "text": 60
+    },
+    "draws": 50000,
+    "probability": {
+      "adult": 0.00398,
+      "anomaly": 0.96418,
+      "optdigits": 0.03064,
+      "text": 0.0012
+    },
+    "sufficient_statistics": {
+      "adult": {
+        "fails": 862,
+        "passes": 2
+      },
+      "anomaly": {
+        "fails": 730,
+        "passes": 10
+      },
+      "optdigits": {
+        "fails": 860,
+        "passes": 4
+      },
+      "text": {
+        "fails": 863,
+        "passes": 1
+      }
+    },
+    "window": 864
+  },
+  "scalar_plus_vector": {
+    "counts": {
+      "adult": 598,
+      "anomaly": 48997,
+      "optdigits": 197,
+      "text": 208
+    },
+    "draws": 50000,
+    "probability": {
+      "adult": 0.01196,
+      "anomaly": 0.97994,
+      "optdigits": 0.00394,
+      "text": 0.00416
+    },
+    "sufficient_statistics": {
+      "adult": {
+        "fails": 547,
+        "passes": 3
+      },
+      "anomaly": {
+        "fails": 456,
+        "passes": 10
+      },
+      "optdigits": {
+        "fails": 548,
+        "passes": 2
+      },
+      "text": {
+        "fails": 548,
+        "passes": 2
+      }
+    },
+    "window": 550
+  },
+  "source_only_sensitivity": {
+    "counts": {
+      "adult": 199,
+      "anomaly": 48209,
+      "optdigits": 1532,
+      "text": 60
+    },
+    "draws": 50000,
+    "probability": {
+      "adult": 0.00398,
+      "anomaly": 0.96418,
+      "optdigits": 0.03064,
+      "text": 0.0012
+    },
+    "sufficient_statistics": {
+      "adult": {
+        "fails": 862,
+        "passes": 2
+      },
+      "anomaly": {
+        "fails": 730,
+        "passes": 10
+      },
+      "optdigits": {
+        "fails": 860,
+        "passes": 4
+      },
+      "text": {
+        "fails": 863,
+        "passes": 1
+      }
+    },
+    "window": 864
+  },
+  "strict_no_candidate_excluded": {
+    "counts": {
+      "adult": 172,
+      "anomaly": 48394,
+      "optdigits": 1379,
+      "text": 55
+    },
+    "draws": 50000,
+    "probability": {
+      "adult": 0.00344,
+      "anomaly": 0.96788,
+      "optdigits": 0.02758,
+      "text": 0.0011
+    },
+    "sufficient_statistics": {
+      "adult": {
+        "fails": 862,
+        "passes": 2
+      },
+      "anomaly": {
+        "fails": 713,
+        "passes": 10
+      },
+      "optdigits": {
+        "fails": 860,
+        "passes": 4
+      },
+      "text": {
+        "fails": 863,
+        "passes": 1
+      }
+    },
+    "window": 864
+  },
+  "strict_process_only": {
+    "counts": {
+      "adult": 183,
+      "anomaly": 48324,
+      "optdigits": 1436,
+      "text": 57
+    },
+    "draws": 50000,
+    "probability": {
+      "adult": 0.00366,
+      "anomaly": 0.96648,
+      "optdigits": 0.02872,
+      "text": 0.00114
+    },
+    "sufficient_statistics": {
+      "adult": {
+        "fails": 850,
+        "passes": 2
+      },
+      "anomaly": {
+        "fails": 710,
+        "passes": 10
+      },
+      "optdigits": {
+        "fails": 848,
+        "passes": 4
+      },
+      "text": {
+        "fails": 851,
+        "passes": 1
+      }
+    },
+    "window": 852
+  },
+  "vector_only": {
+    "counts": {
+      "adult": 41323,
+      "anomaly": 5963,
+      "optdigits": 1508,
+      "text": 1206
+    },
+    "draws": 50000,
+    "probability": {
+      "adult": 0.82646,
+      "anomaly": 0.11926,
+      "optdigits": 0.03016,
+      "text": 0.02412
+    },
+    "sufficient_statistics": {
+      "adult": {
+        "fails": 365,
+        "passes": 9
+      },
+      "anomaly": {
+        "fails": 440,
+        "passes": 6
+      },
+      "optdigits": {
+        "fails": 442,
+        "passes": 4
+      },
+      "text": {
+        "fails": 317,
+        "passes": 2
+      }
+    },
+    "window": 446
+  }
+}

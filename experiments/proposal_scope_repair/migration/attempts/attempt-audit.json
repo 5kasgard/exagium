@@ -1,0 +1,525 @@
+{
+  "acknowledge": "Current historical allocator orders by proposal ID, not score time. Scenarios are counterfactual replays, not causal historical allocations.",
+  "actual_write_runs": 3119,
+  "archive_commit": "f36ce9b4abd70b47ad1dc98ead4a10c3d14b00f6",
+  "candidate_fault_plus_all_measured": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 2,
+        "last_hit": 1169,
+        "other_scope_excluded": 0,
+        "proposals": 1635,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 55
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 479,
+        "other_scope_excluded": 355,
+        "proposals": 740,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 2
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 22,
+        "hits_last_window": 4,
+        "last_hit": 1331,
+        "other_scope_excluded": 0,
+        "proposals": 1657,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 92
+      },
+      "text": {
+        "active": true,
+        "hits": 11,
+        "hits_last_window": 1,
+        "last_hit": 792,
+        "other_scope_excluded": 0,
+        "proposals": 1598,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 85
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "classes": {
+    "candidate_fault": 2288,
+    "generation_no_candidate": 36,
+    "not_scored": 227,
+    "provider_no_reply": 2804,
+    "scalar_counter": 1595,
+    "scalar_source_only": 202,
+    "unresolved": 36,
+    "vector": 2066
+  },
+  "exclusion_reasons": {
+    "item exists but vector evidence excluded": 2,
+    "no same-run candidate fault evidence": 18,
+    "prompt scope differs": 2,
+    "run not successful first-attempt main": 10,
+    "unknown task": 4
+  },
+  "generation_empty_finish_reasons": {
+    "length": 13,
+    "stop": 10,
+    "unknown": 13
+  },
+  "historical_eligible_current_or_old": 6219,
+  "inherited_policy_current_recovered": 5630,
+  "known_eligible_unknown_or_weak": 234,
+  "note": "Synthetic historical-summary replay, not live policy. No output vectors fabricated; provider no reply, infra/unknown failures excluded. Scalar counter records prove I/O digest and cost, not exact labels. Archived valid flags preserved.",
+  "older_scope_recovered": 355,
+  "row_parts": [
+    {
+      "path": "attempt-rows-01.json.gz",
+      "rows": 500,
+      "sha256": "5c8cab04de41747d6aa4e4365fc565d2cd9b7f258ca499f66e9d14e630bb2be0",
+      "uncompressed_sha256": "8792bf21d9fc9b432e6d6aef26574acb47dac5661007edcc078db6a0be065882"
+    },
+    {
+      "path": "attempt-rows-02.json.gz",
+      "rows": 500,
+      "sha256": "65041f9b9fa689298d4e12e971121a6901af43373bc3d5264cce0fa42c5b4fd3",
+      "uncompressed_sha256": "94cb82ae8cdef4f5836173563b2524ffe8aa2b2071739c9e1274d58a7f199a17"
+    },
+    {
+      "path": "attempt-rows-03.json.gz",
+      "rows": 500,
+      "sha256": "3d7c501ef57d4f76802cc3196e6c1e018c4b60adf959bc98beec22eefd4fd300",
+      "uncompressed_sha256": "2b7d67ec8c83b9caa357981f3b8d2a206c76d58757a00dba04eec8ee4f6f339b"
+    },
+    {
+      "path": "attempt-rows-04.json.gz",
+      "rows": 500,
+      "sha256": "61b114e5c4c83f3322818f89d474fa1019a8a63bea1bc13a9b637546072365ba",
+      "uncompressed_sha256": "c6d6ce906dc7438bd03f3a733ead491fbd105b160145f370739cd6a677995421"
+    },
+    {
+      "path": "attempt-rows-05.json.gz",
+      "rows": 500,
+      "sha256": "7046dcced0f9786c41e343d28f966279d19a9c54af91095d6a8c8b09ce60594b",
+      "uncompressed_sha256": "49761fea7a2ff02fc03dec41eaf036dd9e601fe6f8fed6622fd39467684b4644"
+    },
+    {
+      "path": "attempt-rows-06.json.gz",
+      "rows": 500,
+      "sha256": "4ca8ebb9df4c15ff0cd9a2139b2114bc10fa4575776692abf70ed52a7eb56491",
+      "uncompressed_sha256": "e20d0a3b7bccf17cea79e3269f7c67a9e3d500ab9b99d06fbf869886b888d065"
+    },
+    {
+      "path": "attempt-rows-07.json.gz",
+      "rows": 500,
+      "sha256": "87fcf9486d1550ce4357ee3ae3202829e73424cb1ab62e827dadb7caa93dff92",
+      "uncompressed_sha256": "b95a2b814b9070f231c2614455962ff2dc73f2ff23de191c3d689fb8f42e0c03"
+    },
+    {
+      "path": "attempt-rows-08.json.gz",
+      "rows": 500,
+      "sha256": "0e35124f3298047df148741520b33567d69340801338060d46e5d285192f5f35",
+      "uncompressed_sha256": "9ae81f7a3e248eb3175e00dfeb9e74c143598331ad5f80fc37d3666b08227734"
+    },
+    {
+      "path": "attempt-rows-09.json.gz",
+      "rows": 500,
+      "sha256": "3293bf4843f611e3990aa14a1a97a08968b693233a4b0c2c3c9ab7f23ac790c9",
+      "uncompressed_sha256": "78344d52f4629691fcd7cb2a56a467636f460f88697108d22bff2d6b042787ba"
+    },
+    {
+      "path": "attempt-rows-10.json.gz",
+      "rows": 500,
+      "sha256": "faff45c3556622e5170097d9c590b2468fdba2e11856e9226a5b672f48996a99",
+      "uncompressed_sha256": "136ffe786a00edc39522904e8130ff56a536fde55066f57d81c69b7fdc3e1d43"
+    },
+    {
+      "path": "attempt-rows-11.json.gz",
+      "rows": 500,
+      "sha256": "faa43db05ff4d099a372c5a0822d05e9a78f1c3ed585481d5cb72becfb2e927e",
+      "uncompressed_sha256": "27982805d5cc00ec32c5d661381dac14936ee84e95b9b450cc429c2755e86ba7"
+    },
+    {
+      "path": "attempt-rows-12.json.gz",
+      "rows": 500,
+      "sha256": "299786bfef5f36f9793130c22f8eb070deada8c234f8e4306087d7d0dc89674e",
+      "uncompressed_sha256": "75dae28f52d58a12d49eb55decfc930d25e575031eb682367f061e396da1c977"
+    },
+    {
+      "path": "attempt-rows-13.json.gz",
+      "rows": 187,
+      "sha256": "3d9336ff2094b7badfb8c98d162b9bf4d0ed2021254bbd938296444f222508c9",
+      "uncompressed_sha256": "f61650ca1794422f3d2c23164a8ff5452d1364a96550ac21ac90ba4706d9fc10"
+    }
+  ],
+  "scalar_plus_vector": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 3,
+        "last_hit": 546,
+        "other_scope_excluded": 0,
+        "proposals": 760,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 930
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 306,
+        "other_scope_excluded": 225,
+        "proposals": 466,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 406
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 22,
+        "hits_last_window": 2,
+        "last_hit": 1116,
+        "other_scope_excluded": 0,
+        "proposals": 1374,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 375
+      },
+      "text": {
+        "active": true,
+        "hits": 11,
+        "hits_last_window": 2,
+        "last_hit": 491,
+        "other_scope_excluded": 0,
+        "proposals": 836,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 847
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 550)",
+    "window": 550
+  },
+  "source_heads": 307,
+  "source_only_sensitivity": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 2,
+        "last_hit": 1218,
+        "other_scope_excluded": 0,
+        "proposals": 1684,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 6
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 479,
+        "other_scope_excluded": 355,
+        "proposals": 740,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 2
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 26,
+        "hits_last_window": 4,
+        "last_hit": 1414,
+        "other_scope_excluded": 0,
+        "proposals": 1740,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 9
+      },
+      "text": {
+        "active": true,
+        "hits": 14,
+        "hits_last_window": 1,
+        "last_hit": 862,
+        "other_scope_excluded": 0,
+        "proposals": 1668,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 15
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "source_writes": 9254,
+  "strict_current_recovered": 5594,
+  "strict_no_candidate_excluded": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 2,
+        "last_hit": 1168,
+        "other_scope_excluded": 0,
+        "proposals": 1632,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 55
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 475,
+        "other_scope_excluded": 355,
+        "proposals": 723,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 2
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 22,
+        "hits_last_window": 4,
+        "last_hit": 1328,
+        "other_scope_excluded": 0,
+        "proposals": 1650,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 92
+      },
+      "text": {
+        "active": true,
+        "hits": 11,
+        "hits_last_window": 1,
+        "last_hit": 790,
+        "other_scope_excluded": 0,
+        "proposals": 1589,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 85
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 864)",
+    "window": 864
+  },
+  "strict_process_only": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 2,
+        "last_hit": 1147,
+        "other_scope_excluded": 0,
+        "proposals": 1602,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 55
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 10,
+        "last_hit": 474,
+        "other_scope_excluded": 354,
+        "proposals": 720,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 2
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 22,
+        "hits_last_window": 4,
+        "last_hit": 1312,
+        "other_scope_excluded": 0,
+        "proposals": 1630,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 92
+      },
+      "text": {
+        "active": true,
+        "hits": 11,
+        "hits_last_window": 1,
+        "last_hit": 783,
+        "other_scope_excluded": 0,
+        "proposals": 1569,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 85
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 852)",
+    "window": 852
+  },
+  "strict_process_only_current_recovered": 5521,
+  "tasks": {
+    "": {
+      "not_scored": 2
+    },
+    "None": {
+      "unresolved": 4
+    },
+    "adult": {
+      "candidate_fault": 872,
+      "candidate_fault_current": 872,
+      "generation_no_candidate": 3,
+      "generation_no_candidate_current": 3,
+      "not_scored": 65,
+      "provider_no_reply": 637,
+      "scalar_counter": 386,
+      "scalar_counter_current": 386,
+      "scalar_source_only": 49,
+      "scalar_source_only_current": 49,
+      "unresolved": 6,
+      "vector": 374,
+      "vector_current": 374
+    },
+    "anomaly": {
+      "candidate_fault": 387,
+      "candidate_fault_current": 257,
+      "candidate_fault_older": 130,
+      "generation_no_candidate": 17,
+      "generation_no_candidate_current": 17,
+      "not_scored": 53,
+      "provider_no_reply": 1092,
+      "unresolved": 2,
+      "vector": 691,
+      "vector_current": 466,
+      "vector_older": 225
+    },
+    "optdigits": {
+      "candidate_fault": 276,
+      "candidate_fault_current": 276,
+      "generation_no_candidate": 7,
+      "generation_no_candidate_current": 7,
+      "not_scored": 52,
+      "provider_no_reply": 836,
+      "scalar_counter": 692,
+      "scalar_counter_current": 692,
+      "scalar_source_only": 83,
+      "scalar_source_only_current": 83,
+      "unresolved": 9,
+      "vector": 682,
+      "vector_current": 682
+    },
+    "text": {
+      "candidate_fault": 753,
+      "candidate_fault_current": 753,
+      "generation_no_candidate": 9,
+      "generation_no_candidate_current": 9,
+      "not_scored": 55,
+      "provider_no_reply": 239,
+      "scalar_counter": 517,
+      "scalar_counter_current": 517,
+      "scalar_source_only": 70,
+      "scalar_source_only_current": 70,
+      "unresolved": 15,
+      "vector": 319,
+      "vector_current": 319
+    }
+  },
+  "unique_source_blobs": 64,
+  "vector_only": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 9,
+        "last_hit": 191,
+        "other_scope_excluded": 0,
+        "proposals": 374,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 1316
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 6,
+        "last_hit": 306,
+        "other_scope_excluded": 225,
+        "proposals": 466,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 406
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 23,
+        "hits_last_window": 4,
+        "last_hit": 648,
+        "other_scope_excluded": 0,
+        "proposals": 682,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 1067
+      },
+      "text": {
+        "active": true,
+        "hits": 2,
+        "hits_last_window": 2,
+        "last_hit": 57,
+        "other_scope_excluded": 0,
+        "proposals": 319,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 1364
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "history-audit",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 446)",
+    "window": 446
+  }
+}
