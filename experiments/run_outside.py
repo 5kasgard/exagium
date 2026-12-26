@@ -1,5 +1,5 @@
 """Outside wrapper: measure one child process tree from the parent. measure(argv, timeout_s) is a pure function; no experiment yet."""
-import os, signal, subprocess, time
+import json, os, signal, subprocess, sys, time
 
 PLAN = "Measure one child process tree from outside: wall time, CPU, peak memory and exit or signal of argv, killed on timeout. Measurement only, no claim."
 FIELDS = ("wall_s", "user_s", "sys_s", "peak_rss_kb", "exit_code", "signal", "kill_s")
@@ -9,7 +9,8 @@ WAIT4 = getattr(os, "wait4", None)
 def _wait(pid, flags):
     """(pid, status, rusage or None) for the child; rusage only where os.wait4 exists."""
     if WAIT4 is not None:
-        return WAIT4(pid, flags)
+        done, status, ru = WAIT4(pid, flags)
+        return done, status, (ru if done else None)   # no child yet: no reading, not a zeroed one
     done, status = os.waitpid(pid, flags)
     return done, status, None
 
@@ -50,9 +51,25 @@ def measure(argv, timeout_s):
     return r
 
 
+def run_outside(name, out, timeout):
+    """Measure one run of experiments/run_one.py NAME OUT from outside; a child still running at timeout is killed with its group."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return measure(["python3", "-I", os.path.join(here, "run_one.py"), name, out], timeout)
+
+
 def run():
     return {"status": "not_run", "note": "measure() is a pure function; no experiment is run from here"}
 
 
 def rule(r):
     return {"verdict": "invalid", "why": "stub: no experiment yet (K512 builds the measurement only)"}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    r = run_outside(sys.argv[1], sys.argv[2], float(sys.argv[3]))
+    os.makedirs(sys.argv[2], exist_ok=True)
+    text = json.dumps(r, indent=1)
+    open(os.path.join(sys.argv[2], "outside.json"), "w").write(text)
+    print(text)

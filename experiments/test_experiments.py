@@ -6,6 +6,7 @@ sys.path.insert(0, HERE)
 import run_one  # noqa: E402
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
+import run_outside  # noqa: E402
 
 
 class Contract(unittest.TestCase):
@@ -2792,6 +2793,36 @@ class TestSkippedBySource(unittest.TestCase):
                 self.assertEqual(m.rule(m.run(p))["verdict"], "invalid")   # a builder that refuses: invalid, not a crash
             git("branch", "-D", "worker-runs")
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
+
+
+class OutsideWrapper(unittest.TestCase):
+    def test_exit_zero_child(self):
+        r = run_outside.measure([sys.executable, "-c", "pass"], 30)
+        self.assertIsNotNone(r["wall_s"])
+        self.assertEqual(r["exit_code"], 0)
+        self.assertIsNone(r["signal"])
+
+    def test_timeout_child_is_killed_with_reasons(self):
+        r = run_outside.measure([sys.executable, "-c", "import time; time.sleep(60)"], 0.5)
+        self.assertEqual(r["signal"], 9)
+        self.assertIsNone(r["exit_code"])
+        self.assertIn("exit_code", r["reasons"])
+        self.assertIsNotNone(r["kill_s"])
+        self.assertGreaterEqual(r["wall_s"], 0.5)
+        for k in run_outside.FIELDS:   # every null has its reason; no unmeasured reading is 0
+            self.assertTrue(r[k] is not None or k in r["reasons"], k)
+
+    def test_start_failure_is_null_with_reasons(self):
+        r = run_outside.measure(["/nonexistent/no-such-program"], 5)
+        for k in run_outside.FIELDS:
+            self.assertIsNone(r[k], k)
+            self.assertIn(k, r["reasons"])
+
+    def test_run_outside_bad_experiment_exits_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run_outside.run_outside("no_such_experiment_xyz", tmp, 30)
+        self.assertEqual(r["exit_code"], 1)
+        self.assertIsNotNone(r["wall_s"])
 
 
 if __name__ == "__main__":
