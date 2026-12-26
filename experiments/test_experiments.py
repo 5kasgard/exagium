@@ -2449,7 +2449,7 @@ class ProposerHistorySize(unittest.TestCase):
             git("add", "-A"); git("commit", "-qm", "x")
             with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []), \
                     unittest.mock.patch.object(P, "reservations", lambda ref: {}):
-                self.assertEqual(P.run(ref="proposals")["lost_batches"], [3, 1])
+                self.assertEqual(P.run(ref="proposals")["lost_batches"], [3, 1, ["1"]])
             with unittest.mock.patch.object(P, "ROOT", d), unittest.mock.patch.object(P, "records", lambda ref, plain=None: []):
                 self.assertIn("ledger not readable", P.rule(P.run(ref="proposals", ledger="no-such-branch"))["why"])   # no denominator: invalid
             with open(os.path.join(d, "proposals", "lost.jsonl"), "a") as f:
@@ -2590,6 +2590,33 @@ class ProposerHistorySize(unittest.TestCase):
             v = P.rule(P.run(rs, reserved_in=res, other_in=old, manifests_in=man))   # it said holds, 60/0/60
             self.assertEqual(v["verdict"], "invalid")
             self.assertIn("60 slots recorded, 3 unknown of 63 reserved", v["why"])
+
+    def test_a_lost_batch_line_proves_its_batch_was_assigned(self):
+        """Separate agent on 378241327: a lost.jsonl line under this policy, like a kept manifest, keeps its batch in the
+        denominator even if readable results with no assignment sit in its folders; a line whose run is no batch number is
+        unreadable."""
+        import unittest.mock
+        import proposer_history as P
+        def one(a, k, run):
+            ok = a == "history"
+            return {"name": f"prop-{run}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}
+        rs = [one("history", k, 20) for k in range(30)] + [one("control", k, 22) for k in range(30)]
+        res = {"20": 30, "21": 3, "22": 30}
+        old = {"21": {0, 1, 2}}
+        with unittest.mock.patch.object(P, "NEED", 30), unittest.mock.patch.object(P, "SCORED", 30), unittest.mock.patch.object(P, "PER_TASK", 1):
+            cv = P.run(rs, reserved_in=res, other_in=old, lost_in=(3, 1, ["21"]))["coverage"]
+            self.assertEqual((cv["recorded"], cv["unknown"], cv["reserved"]), (60, 3, 63))   # it said 60/3/60: the sum did not add up
+            self.assertEqual(P.rule(P.run(rs, reserved_in=res, other_in=old, lost_in=(3, 1, ["21"])))["verdict"], "invalid")
+        import json, os, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "proposals"); os.makedirs(os.path.join(d, "proposals"))
+            with open(os.path.join(d, "proposals", "lost.jsonl"), "w") as f:
+                f.write(json.dumps({"run": "021", "n": 3, "policy": P.POLICY}) + "\n")
+            git("add", "-A"); git("commit", "-qm", "x")
+            with unittest.mock.patch.object(P, "ROOT", d):
+                self.assertRaises(RuntimeError, P.lost, "proposals")
 
     def test_what_each_arm_spent_is_said(self):
         import proposer_history as P

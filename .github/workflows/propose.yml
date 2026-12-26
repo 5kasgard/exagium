@@ -65,7 +65,7 @@ jobs:
           case "$START_IN" in 0|1|2) ;; *) echo "start must be 0, 1 or 2"; exit 1 ;; esac
           case "$DRY" in 0|1) ;; *) echo "dry must be 0 or 1"; exit 1 ;; esac
           echo "ks=$(python3 -c "import json,sys;print(json.dumps(list(range(int(sys.argv[1])))))" "$N_IN")" >> "$GITHUB_OUTPUT"   # one score job per proposal
-          case "$RESCORE" in "") ;; *[!0-9]*) echo "rescore must be a run id"; exit 1 ;; *) { echo "n=$N_IN"; echo "start=$START_IN"; } >> "$GITHUB_OUTPUT"; echo "rescore: no calls reserved"; exit 0 ;; esac
+          case "$RESCORE" in "") ;; *[!0-9]*|0?*) echo "rescore must be a run id (digits, no leading zero)"; exit 1 ;; *) { echo "n=$N_IN"; echo "start=$START_IN"; } >> "$GITHUB_OUTPUT"; echo "rescore: no calls reserved"; exit 0 ;; esac
           if [ "$DRY" = 1 ]; then { echo "n=$N_IN"; echo "start=$START_IN"; } >> "$GITHUB_OUTPUT"; echo "dry run: no calls reserved"; exit 0; fi
           if [ -f worker/PAUSE ]; then echo "paused by worker/PAUSE"; exit 1; fi
           git config --global user.name exagium-worker; git config --global user.email worker@exagium.invalid
