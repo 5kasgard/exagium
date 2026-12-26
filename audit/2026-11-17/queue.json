@@ -84964,7 +84964,7 @@
    "id": "K511",
    "title": "Add the propose keyed job's real call sites to the call-site list",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85067,16 +85067,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51915154528",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51915154528",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51915154528",
+     "at": "2026-12-26T07:35:40Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "5fc78b14cdc45c96",
-   "work_types_at": "2026-12-26T01:49:12Z",
-   "claimed_by": "worker-51915154528",
-   "claimed_at": "2026-12-26T07:25:24Z",
-   "lease_until": "2026-12-26T09:25:24Z"
+   "work_types_at": "2026-12-26T01:49:12Z"
   },
   {
    "id": "K512",
