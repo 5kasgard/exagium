@@ -86945,7 +86945,7 @@
    "id": "K524",
    "title": "Q93: rule() in the verdict experiment checks the known deploy and idle-row verdicts",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -87011,6 +87011,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff alters existing data to fit the expected result (a-deploy.yml's refs and shape_twin are changed) and adds eight invented idle rows to ROWS, though the item says to read only data that exist today and change nothing else. It also assumes run() returns a 'verdicts' key that the diff never shows."
+     ],
+     "at": "2026-12-26T12:08:04Z",
+     "worker": "tier-claude-haiku-5-5-run51945375033",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #844 not merged: model verdict: reject; model: The diff alters existing data to fit the expected result (a-deploy.yml's refs and shape_twin are changed) and adds eight invented idle rows to ROWS, though the item says to read only data that exist today and change nothing else. It also assumes run() returns a 'verdicts' key that the diff never s",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
