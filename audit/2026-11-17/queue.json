@@ -86977,7 +86977,7 @@
    "id": "K524",
    "title": "Q93: rule() in the verdict experiment checks the known deploy and idle-row verdicts",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -87080,6 +87080,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: rule() does not check verdict(row) as the item requires: it reads a precomputed 'verdicts' dict from run() and compares against its own logic, which returns 'merge' (not an allowed verdict word) for shape_twin rows and would expect 'archive' for deploy rows that are idle with no refs, contrary to the item's 'keep' for every *-deploy.yml row."
+     ],
+     "at": "2026-12-26T13:32:17Z",
+     "worker": "tier-claude-haiku-5-5-run51954747484",
+     "result": "tier (claude-haiku-5-5): PR #846 not merged: model verdict: reject; model: rule() does not check verdict(row) as the item requires: it reads a precomputed 'verdicts' dict from run() and compares against its own logic, which returns 'merge' (not an allowed verdict word) for shape_twin rows and would expect 'archive' for deploy rows that are idle with no refs, contrary to the item's 'keep' for every *-deploy.yml row.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
