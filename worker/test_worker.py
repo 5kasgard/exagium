@@ -4056,6 +4056,29 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudeTokensPerFinding(unittest.TestCase):
+    """K504: pure Claude tokens per landed finding (digest.claude_tokens_per_finding). Row keys copied from
+    router/engines.py anthropic_call: 'engine', 'usage' with 'total_tokens'."""
+
+    def test_two_claude_rows_hand_computed(self):
+        rows = [
+            {"engine": "anthropic", "model": "claude-haiku-5-5", "ok": True, "status": 200,
+             "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150, "cost": 0.0001}},
+            {"engine": "anthropic", "model": "claude-haiku-5-5", "ok": True, "status": 200,
+             "usage": {"prompt_tokens": 200, "completion_tokens": 50, "total_tokens": 250, "cost": 0.0002}},
+            {"engine": "cerebras", "model": "m", "ok": True, "status": 200, "usage": {"total_tokens": 999}},
+        ]
+        out = digest.claude_tokens_per_finding(rows, 2)
+        self.assertEqual(out, {"tokens": 400, "landed": 2, "per_finding": 200.0})
+
+    def test_zero_landed_is_none(self):
+        rows = [{"engine": "anthropic", "model": "claude-haiku-5-5", "ok": True, "status": 200,
+                 "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150}}]
+        out = digest.claude_tokens_per_finding(rows, 0)
+        self.assertIsNone(out["per_finding"])
+        self.assertEqual(out["tokens"], 150)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
