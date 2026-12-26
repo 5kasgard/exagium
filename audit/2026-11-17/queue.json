@@ -86377,7 +86377,7 @@
    "id": "K519",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py using only engines.call, slots.call and anthropic_call",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86483,6 +86483,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff adds a KEYED mapping and a derived keyed() helper rather than adding the propose and worker entries as real call sites, and the test checks only the KEYED keys, not that each job actually appears among the entries, so the item's requirement that every named job appears is unverified and worker/tier.py is asserted without confirming it makes any tracked calls."
+     ],
+     "at": "2026-12-26T09:37:11Z",
+     "worker": "tier-claude-haiku-5-5-run51929080375",
+     "result": "tier (claude-haiku-5-5): PR #839 not merged: files a person merges, or not the item's own: worker/callsites.py, worker/test_worker.py; model verdict: reject; model: The diff adds a KEYED mapping and a derived keyed() helper rather than adding the propose and worker entries as real call sites, and the test checks only the KEYED keys, not that each job actually appears among the entries, so the item's requirement that every named job appears is unverified and worker/tier.py is asserted without confirming it makes any tracked calls.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
