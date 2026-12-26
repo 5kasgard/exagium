@@ -88796,7 +88796,7 @@
    "id": "K537",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for the known deploy and idle rows",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -88844,6 +88844,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51963345760",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51963345760",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: rule() allows deploy rows to be 'merge' instead of enforcing they must be 'keep', violating the specification"
+     ],
+     "worker": "worker-51963345760",
+     "at": "2026-12-26T15:04:57Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -88852,10 +88868,7 @@
     "experiment": 0.222
    },
    "work_types_key": "9d99991c3aaadd77",
-   "work_types_at": "2026-12-26T13:53:51Z",
-   "claimed_by": "worker-51963345760",
-   "claimed_at": "2026-12-26T14:47:47Z",
-   "lease_until": "2026-12-26T16:47:47Z"
+   "work_types_at": "2026-12-26T13:53:51Z"
   },
   {
    "id": "K538",
