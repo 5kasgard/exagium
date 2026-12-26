@@ -86460,7 +86460,7 @@
    "id": "K524",
    "title": "Q93: rule() in the verdict experiment checks the known deploy and idle-row verdicts",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86491,7 +86491,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T08:31:14Z",
+     "worker": "generator-run51921706241",
+     "result": "decision model p=0.694; controls 0.998/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K525",
