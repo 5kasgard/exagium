@@ -84812,7 +84812,7 @@
    "id": "K513",
    "title": "Calibration experiment: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -84885,6 +84885,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51883661403",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51883661403",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_rule_invalid_and_holds: AssertionError: 'invalid' != 'holds'"
+     ],
+     "worker": "worker-51883661403",
+     "at": "2026-12-26T02:34:48Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -84892,10 +84909,7 @@
     "experiment": 0.818
    },
    "work_types_key": "cb495b3e5b5a5188",
-   "work_types_at": "2026-12-26T01:49:12Z",
-   "claimed_by": "worker-51883661403",
-   "claimed_at": "2026-12-26T02:25:50Z",
-   "lease_until": "2026-12-26T04:25:50Z"
+   "work_types_at": "2026-12-26T01:49:12Z"
   },
   {
    "id": "K514",
