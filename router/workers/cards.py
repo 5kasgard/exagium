@@ -120,6 +120,14 @@ DECLARED_LIMITS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
         **_pool_base("nvidia"),
         "default_max_tokens": _lim(16000, "router/slots.py (slots.call: NIM reasoning models get max_tokens=16000)"),
     },
+    ("nvidia", "moonshotai/kimi-k3.1-pro"): {
+        **_pool_base("nvidia"),
+        "context_tokens": _lim(262144, "models.list record, worker run 48626064191 (K322 note)"),
+    },
+    ("nvidia", "stepfun-ai/step-5"): {
+        **_pool_base("nvidia"),
+        "context_tokens": _lim(262144, "models.list record, worker run 48626064191 (K322 note)"),
+    },
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"): {
         **_pool_base("openrouter"),
         "default_max_tokens": _lim(8000, "router/slots.py:53 (slots.call openrouter max_tokens=8000)"),

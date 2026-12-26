@@ -40,6 +40,15 @@ class TestDeclaredLimitsAudit(unittest.TestCase):
         self.assertIn("16000", nem["truncation_evidence"]["value"])
         self.assertIn("2026-11-19", nem["truncation_evidence"]["source"])
 
+    def test_new_nvidia_code_reviewer_ids_have_declared_limits(self):
+        # K540: a missing DECLARED_LIMITS entry must fail here, not the live call.
+        for model in ("moonshotai/kimi-k3.1-pro", "stepfun-ai/step-5"):
+            key = ("nvidia", model)
+            self.assertIn(key, DECLARED_LIMITS)
+            ctx = DECLARED_LIMITS[key]["context_tokens"]
+            self.assertIsNotNone(ctx["value"])
+            self.assertTrue(ctx["source"].strip())
+
     def test_caller_default_max_tokens_does_not_block_higher_calls(self):
         bundle = build_cards()
         haiku_card = next(
