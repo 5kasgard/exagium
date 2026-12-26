@@ -84653,7 +84653,7 @@
    "id": "K509",
    "title": "Digest: add a helper that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-25T19:54:14Z",
@@ -84762,11 +84762,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51908259437",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51908259437",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51908259437",
+     "at": "2026-12-26T06:30:40Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-51908259437",
-   "claimed_at": "2026-12-26T06:23:03Z",
-   "lease_until": "2026-12-26T08:23:03Z"
+   ]
   },
   {
    "id": "K510",
