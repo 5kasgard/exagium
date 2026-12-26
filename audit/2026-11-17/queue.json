@@ -88717,7 +88717,7 @@
    "id": "K536",
    "title": "Implement the source-domain credibility rule: AUC of domain ratio vs source kind, with the 0.05 pass rule",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -88764,6 +88764,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/858",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51959980825",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51959980825",
+     "at": "2026-12-26T14:46:35Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -88772,10 +88790,7 @@
     "analysis": 0.368
    },
    "work_types_key": "f21e8a56f4e34ece",
-   "work_types_at": "2026-12-26T13:53:51Z",
-   "claimed_by": "worker-51959980825",
-   "claimed_at": "2026-12-26T14:18:25Z",
-   "lease_until": "2026-12-26T16:18:25Z"
+   "work_types_at": "2026-12-26T13:53:51Z"
   },
   {
    "id": "K537",
