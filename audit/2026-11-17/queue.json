@@ -87765,7 +87765,7 @@
    "id": "K529",
    "title": "Experiment stub: source_domain_credibility (P26a), rule returns invalid until research data can be read",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87832,6 +87832,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-26T13:32:28Z",
+     "worker": "tier-claude-haiku-5-5-run51954747484",
+     "result": "tier (claude-haiku-5-5): PR #847 merged; model: The diff adds only the stub module and its test, matching the item's PLAN, run(), and rule() spec with no network, secrets, deletion, subprocess, eval, or experiment key, though I can't confirm the test run from the diff alone.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
