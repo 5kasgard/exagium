@@ -73,7 +73,7 @@ def records(ref="origin/proposals", plain=None):
         if re.search(rb'"arm":\s*"(history|control)"', body) or b'"assignment"' in body:   # a baseline slot of a trial batch counts as recorded
             out.append(dict(json.loads(body), _recorded=k, _path=name))   # the order it reached the branch: a late result joins at the end
         elif plain is not None:
-            m = re.match(r"proposals/prop-(\d+)-(\d+)/result\.json$", name)
+            m = re.match(r"proposals/prop-([0-9]+)-([0-9]+)/result\.json$", name)
             try:
                 ok = m and isinstance(json.loads(body), dict)
             except ValueError:
@@ -104,7 +104,7 @@ def run(rs=None, ref="origin/proposals", lost_in=(0, 0), ledger="origin/worker-r
     out, taken, cost = {}, {"history": 0, "control": 0}, {}
     # in the order the results reached the branch, then by run and proposal number (prop-<run>-<k>): a result recorded late
     # (a record push redone later) joins the cohort at the end and cannot displace one already counted
-    for r in sorted(rs, key=lambda r: [r.get("_recorded", 0)] + [int(x) for x in re.findall(r"\d+", r.get("name", ""))]):
+    for r in sorted(rs, key=lambda r: [r.get("_recorded", 0)] + [int(x) for x in re.findall(r"[0-9]+", r.get("name", ""))]):
         if r.get("arm") not in taken or taken[r["arm"]] >= NEED or (r.get("assignment") or {}).get("policy") != POLICY:
             continue   # a slot assigned under another rule (another branch's propose.py, an earlier test) is not this trial
         taken[r["arm"]] += 1   # assigned: counted whether or not it was answered or scored
@@ -138,7 +138,7 @@ def manifests(ref="origin/proposals"):
     not an absent one."""
     out = {}
     for n in git("ls-tree", "--name-only", ref, "proposals/manifests/").decode().split():
-        m = re.match(r"proposals/manifests/(\d+)\.jsonl$", n)
+        m = re.match(r"proposals/manifests/([0-9]+)\.jsonl$", n)
         if not m:
             continue
         try:
@@ -151,9 +151,14 @@ def manifests(ref="origin/proposals"):
     return out
 
 
+def num(x):
+    """A batch number as the workflow writes it: ASCII digits, no leading zero (str.isdigit() takes "²", int() then fails)."""
+    return re.fullmatch(r"0|[1-9][0-9]*", str(x)) is not None
+
+
 def slot(r):
     """The proposal's place in its batch (prop-<run>-<k>), or None."""
-    m = re.match(r"prop-(.+)-(\d+)$", r.get("name") or "")
+    m = re.match(r"prop-(.+)-([0-9]+)$", r.get("name") or "")
     return int(m.group(2)) if m else None
 
 
@@ -182,12 +187,12 @@ def coverage(rs, out, res, lb, other=None, man=None):
     disagreement: the denominator is then not known (a ledger rebuilt, compacted or reworded). Without the ledger (a
     synthetic test), lost.jsonl's slots are unknown."""
     man = man or {}
-    runs = [int(b) for x in out.values() for a in x.values() for b in a["runs"] if str(b).isdigit()]
+    runs = [int(b) for x in out.values() for a in x.values() for b in a["runs"] if num(b)]
     if res is None or not runs:
         n = sum(len(a["gains"]) for x in out.values() for a in x.values())
         return {"recorded": n, "unknown": int(lb[0]), "reserved": None}
     lo, hi = min(runs), max(runs)
-    res = {int(k): v for k, v in res.items() if str(k).isdigit()}
+    res = {int(k): v for k, v in res.items() if num(k)}
     good, assigned, disagree, seen = {}, set(), set(), set()
     for r in rs:
         b, k = batch(r), slot(r)
@@ -195,10 +200,10 @@ def coverage(rs, out, res, lb, other=None, man=None):
             # one record a slot, named for its own folder: a duplicate, a renamed copy or a name with no batch number is
             # no record of a slot the ledger knows (separate agent's check of b0a9d0590)
             path = r.get("_path")
-            if not str(b).isdigit() or k is None or (b, k) in seen or (path and path != f"proposals/{r.get('name')}/result.json"):
+            if not num(b) or k is None or (b, k) in seen or (path and path != f"proposals/{r.get('name')}/result.json"):
                 disagree.add(str(r.get("name")))
-            seen.add((b, k))
-        if not str(b).isdigit():
+            seen.add((b, k))   # num() takes only canonical numbers, so one batch has one spelling
+        if not num(b):
             continue
         b = int(b)
         if "assignment" in r:
@@ -209,7 +214,7 @@ def coverage(rs, out, res, lb, other=None, man=None):
             disagree.add(str(b))   # a slot the ledger never reserved
         elif counts(r, man):
             good.setdefault(b, set()).add(k)
-    plain = {int(k): set(v) for k, v in (other or {}).items() if str(k).isdigit()}
+    plain = {int(k): set(v) for k, v in (other or {}).items() if num(k)}
     skip = {b for b, n in res.items() if b not in good and b not in assigned and set(range(n)) <= plain.get(b, set())}
     want = {b: n for b, n in res.items() if lo <= b <= hi and b not in skip}
     unknown = sum(n - len(good.get(b, ())) for b, n in want.items())
@@ -222,8 +227,8 @@ def reservations(ref="origin/worker-runs"):
     own history, which the proposals branch cannot rewrite. Raises if the branch is not there: the denominator is not known."""
     out = {}
     for line in git("log", "--format=%s", ref).decode().splitlines():
-        m = re.match(r"ledger: propose-(\d+) reserves (\S+)", line)
-        n = re.search(r"(?:^|,)nvidia:(\d+)", m.group(2)) if m else None
+        m = re.match(r"ledger: propose-([0-9]+) reserves (\S+)", line)
+        n = re.search(r"(?:^|,)nvidia:([0-9]+)", m.group(2)) if m else None
         if n:
             out[m.group(1)] = max(out.get(m.group(1), 0), int(n.group(1)))
     return out
@@ -247,7 +252,7 @@ def lost(ref="origin/proposals"):
 def batch(r):
     """The batch a proposal ran in (prop-<run>-<k>): its slots share a time, an outage and a model order, so they are not
     independent (measured 2026-12-25: correlation 0.19 for the gain within a batch)."""
-    m = re.match(r"prop-(.+)-\d+$", r.get("name") or "")
+    m = re.match(r"prop-(.+)-[0-9]+$", r.get("name") or "")
     return m.group(1) if m else id(r)
 
 
