@@ -10,7 +10,9 @@ Amended 2026-12-25 after a separate agent's review on that day's refs: runner/re
 debt unless their path names a known non-result (about 20 of the 103 then called "not results" held scores or counts);
 presumed-recoverable proposals need their rerun inputs (reply.md and task) on the ref, else they are lost; the source
 refs must each be read, and a source the builder drops without a skipped row (unparseable pilot queue, worker modules
-that do not load) makes the result invalid; only build inputs need a clean checkout, so a --draft run can measure."""
+that do not load) makes the result invalid; only build inputs need a clean checkout, so a --draft run can measure.
+Amended 2026-12-26 after GPT's review (Forge Mail #257): the store is built from a pristine checkout of HEAD, so an
+ignored file cannot change the count, and non-results must match an exact structural schema, not only required keys."""
 import fnmatch
 import importlib.util
 import json
@@ -52,20 +54,48 @@ INTEGRITY = {     # present but damaged or mislabelled: to repair or explain, ne
     "contribution log names unknown author", "malformed lineage record", "malformed composition record"}
 UNREAD_FORMAT = {  # runner/results files without the shape ingest_results reads: debt unless NON_RESULTS names them
     "no per-candidate results"}
-# runner/results files that hold no score, recognised by file name AND shape, so a scored file never hides behind a
-# name: jail configs, reproduce checks (per candidate, were two runs byte-identical), per-CPU weight hashes, and the
+# runner/results files that hold no score, recognised by file name AND an exact structural schema (taken from every
+# such file on main on 2026-12-25): no key outside the schema, so a score, metric or nested result cannot hide behind a
+# name. jail configs, reproduce checks (per candidate, were two runs byte-identical), per-CPU weight hashes, and the
 # recipe inputs of a search. Anything else the builder cannot read counts as unread debt: on 2026-12-25 that was
 # exagium-count records, overlap-*.json, new_windows.json, chosen.json, frozen.json and the run/island/pick traces.
-def _is_dict_with(o, *keys):
-    return isinstance(o, dict) and all(k in o for k in keys)
+def _hex64(v):
+    return isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
+
+
+def _record(o, fields, required):
+    """o is a dict with every required key, no other key than fields, and each value passing its field's check."""
+    return (isinstance(o, dict) and set(required) <= set(o) <= set(fields)
+            and all(fields[k](v) for k, v in o.items()))
+
+
+def _is(*types):
+    return lambda v: type(v) in types
+
+
+_LIMITS = {k: _is(int) for k in ("as_bytes", "fsize", "nofile")}
+_JAIL = {"mode": _is(str), "limits": lambda v: _record(v, _LIMITS, _LIMITS), "seccomp_on_candidates": _is(bool),
+         "counter_filtered": _is(bool), "disable_userns": _is(bool, type(None)), "tmpfs_size": _is(int, type(None)),
+         "compile_jailed": _is(bool)}
+_REPRODUCE = {"candidate": _is(str), "task": _is(str), "identical": _is(bool),
+              "sha256": lambda v: isinstance(v, list) and all(map(_hex64, v)),
+              "jail": lambda v: type(v) is str or _record(v, _JAIL, ("mode", "limits"))}
+_Q55 = {**{k: _is(str) for k in ("blas", "cpu", "numpy", "python", "run_id", "task")},
+        "weights": lambda v: isinstance(v, dict) and all(type(k) is str and _hex64(x) for k, x in v.items())}
+_RECIPE = {"loads": lambda v: isinstance(v, list) and all(type(x) is int for x in v),
+           "steps": lambda v: isinstance(v, list) and all(
+               isinstance(st, list) and all(type(x) in (int, str) for x in st) for st in v)}
+
+
+def _records(fields, required):
+    return lambda o: isinstance(o, list) and bool(o) and all(_record(x, fields, required) for x in o)
 
 
 NON_RESULTS = {
-    "jail-*.json": lambda o: _is_dict_with(o, "mode", "limits"),
-    "reproduce-*.json": lambda o: isinstance(o, list) and bool(o) and all(
-        _is_dict_with(x, "candidate", "identical") and not ({"mean", "score", "accuracy"} & set(x)) for x in o),
-    "q55-*.json": lambda o: _is_dict_with(o, "weights") and not ({"mean", "score", "accuracy"} & set(o)),
-    "recipes_*.json": lambda o: isinstance(o, list) and bool(o) and all(_is_dict_with(x, "loads", "steps") for x in o),
+    "jail-*.json": lambda o: _record(o, _JAIL, ("mode", "limits")),
+    "reproduce-*.json": _records(_REPRODUCE, ("candidate", "identical")),
+    "q55-*.json": lambda o: _record(o, _Q55, ("weights",)),
+    "recipes_*.json": _records(_RECIPE, ("loads", "steps")),
 }
 
 
@@ -246,13 +276,20 @@ def run(repo=ROOT):
             raise ValueError("worker/flowmap.py or worker/provenance.py does not load: actor rows would drop silently")
         read = traced(builder)
         with tempfile.TemporaryDirectory(prefix="p44-store-") as tmp:
-            with closing(builder.build(str(repo), str(Path(tmp) / "forge.db"), refs["proposals"],
-                                       refs["router_runs"], refs["worker_runs"], refs["pilot"])) as db:
-                files = {f"{refs['proposals']}:{n}" for n in
-                         git(repo, "ls-tree", "-r", "--name-only", refs["proposals"], "proposals/").splitlines()}
-                result = report(builder, db, files, repo)
-                result["verdicts_read"] = sum(1 for x in read if x.startswith(refs["router_runs"] + ":")
-                                              and x.endswith("/verdict.json"))
+            # The builder globs the filesystem (runner/results, cards, ledger ...), so an ignored file would change the
+            # count at the same HEAD and refs: build from a pristine checkout of HEAD instead (GPT, Forge Mail #257).
+            tree = str(Path(tmp) / "head")
+            git(repo, "worktree", "add", "-q", "--detach", tree, refs["head"])
+            try:
+                with closing(builder.build(tree, str(Path(tmp) / "forge.db"), refs["proposals"],
+                                           refs["router_runs"], refs["worker_runs"], refs["pilot"])) as db:
+                    files = {f"{refs['proposals']}:{n}" for n in
+                             git(repo, "ls-tree", "-r", "--name-only", refs["proposals"], "proposals/").splitlines()}
+                    result = report(builder, db, files, tree)
+            finally:
+                git(repo, "worktree", "remove", "--force", tree)
+            result["verdicts_read"] = sum(1 for x in read if x.startswith(refs["router_runs"] + ":")
+                                          and x.endswith("/verdict.json"))
         # runner/results files the builder's *.json glob never sees: not counted in skipped at all
         other_files = git(repo, "ls-files", "--", "runner/results").splitlines()
         result["runner_results_not_json"] = sum(1 for n in other_files if not n.endswith(".json"))

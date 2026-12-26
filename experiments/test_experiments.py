@@ -2345,14 +2345,21 @@ class TestSkippedBySource(unittest.TestCase):
         m, _ = run_one.load("skipped_by_source")
         root = Path(tempfile.mkdtemp())
         self.addCleanup(__import__("shutil").rmtree, root)
-        for name, body in {   # runner/results files: excluded only by file name AND shape
+        LIM = '{"as_bytes": 1, "fsize": 1, "nofile": 1}'
+        for name, body in {   # runner/results files: excluded only by file name AND an exact schema
                 "a/bad.json": '{"accuracy": 0.9}',
-                "a/ci/jail-adult.json": '{"mode": "bwrap", "limits": {}}',
+                "a/ci/jail-adult.json": '{"mode": "bwrap", "limits": %s}' % LIM,
                 "a/reproduce-text.json": '[{"candidate": "majority", "identical": true}]',
-                "a/q55-local.json": '{"weights": {"x": "ab"}}',
+                "a/q55-local.json": '{"cpu": "x", "weights": {"label-linear/Zen": "%s"}}' % ("ab" * 32),
                 "a/recipes_card.json": '[{"loads": [0], "steps": []}]',
                 "a/reproduce-scored.json": '[{"candidate": "m", "identical": true, "accuracy": 0.8}]',   # scored: debt
-                "a/reproduce-y/s.json": '{"score": 0.7}'}.items():   # a folder named like a non-result: debt
+                "a/reproduce-y/s.json": '{"score": 0.7}',   # a folder named like a non-result: debt
+                # GPT's counterexamples (Forge Mail #257): a score beside the expected keys, or nested, is debt
+                "a/jail-scored.json": '{"mode": "bwrap", "limits": %s, "accuracy": 0.9}' % LIM,
+                "a/recipes_scored.json": '[{"loads": [0], "steps": [], "score": 0.9}]',
+                "a/q55-scored.json": '{"weights": {}, "metrics": {"accuracy": 0.9}}',
+                "a/recipes_valued.json": '[{"loads": [0], "steps": [[0.93]]}]',   # a value of the wrong kind: debt
+                "a/q55-valued.json": '{"weights": {"label-linear/Zen": "0.97"}}'}.items():   # not a hash: debt
             (root / "runner/results" / name).parent.mkdir(parents=True, exist_ok=True)
             (root / "runner/results" / name).write_text(body)
         with closing(sqlite3.connect(":memory:")) as db:
@@ -2366,7 +2373,8 @@ class TestSkippedBySource(unittest.TestCase):
                 ("proposals:p5/peritem.json", "per-item scores for another task or split"),
                 *(("runner/results/a/" + n, "no per-candidate results") for n in (
                     "bad.json", "ci/jail-adult.json", "reproduce-text.json", "q55-local.json", "recipes_card.json",
-                    "reproduce-scored.json", "reproduce-y/s.json")),
+                    "reproduce-scored.json", "reproduce-y/s.json", "jail-scored.json", "recipes_scored.json",
+                    "q55-scored.json", "recipes_valued.json", "q55-valued.json")),
                 ("proposals:p10/result.json", "no per-item scores"),    # nothing left to rerun it from
                 ("proposals:p11/result.json", "no per-item scores"),    # a task but no reply
                 ("proposals:p12/result.json", "proposal not scored")])  # a reply but no task
@@ -2381,21 +2389,21 @@ class TestSkippedBySource(unittest.TestCase):
             odd = m.report(m.load_builder(), db, files, root)
             db.execute("insert into skipped values ('router-runs', 'router-runs ref not found')")
             missing = m.report(m.load_builder(), db, files, root)
-        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 3, "integrity": 2, "not_a_result": 4,
+        self.assertEqual(r["by_kind"], {"recoverable": 3, "unread_format": 8, "integrity": 2, "not_a_result": 4,
                                         "no_inputs": 3, "missing": 0})
-        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 3})
+        self.assertEqual(r["unread_format_by_source"], {"runner/results/a": 8})
         self.assertEqual(r["recoverable_by_source"], {"proposals (no per-item scores)": 2, "proposals (proposal not scored)": 1})
         self.assertEqual(r["outcomes"], {"valid": 1, "not valid": 3, "no reply": 1, "unreadable": 1})
         self.assertEqual(r["not_valid"], {"measured below the floor": 1, "unknown cause": 1, "failed with a recorded cause": 1})
-        self.assertEqual(r["total_skipped"], 15)
+        self.assertEqual(r["total_skipped"], 20)
         cov = {k: {"files": 2, "read": 1, "unread": 1} for k in m.REFS}
         r["coverage"] = odd["coverage"] = missing["coverage"] = cov
         v = m.rule(r)
         self.assertEqual(v["verdict"], "holds")
         for part in ("largest presumed-recoverable source proposals (no per-item scores): 2 of 3",
                      "1 measured below the floor, 1 unknown cause, 1 failed with a recorded cause",
-                     "3 files in a shape the builder does not read (an adapter, not a rerun), 3 without rerun inputs, "
-                     "2 damaged or mislabelled, 4 not results (15 skipped)",
+                     "8 files in a shape the builder does not read (an adapter, not a rerun), 3 without rerun inputs, "
+                     "2 damaged or mislabelled, 4 not results (20 skipped)",
                      "did not read: proposals 1 of 2, router_runs 1 of 2, worker_runs 1 of 2;", "not completeness"):
             self.assertIn(part, v["why"])
         self.assertNotIn("pilot 1 of 2", v["why"])   # a workspace, reported as such, not as unread evidence
@@ -2466,7 +2474,8 @@ class TestSkippedBySource(unittest.TestCase):
         }
         put({"store/seeds.json": '{"problems":[]}', "runner/results/a/bad.json": "not JSON",
              "runner/results/a/scores.json": '{"accuracy": 0.9, "se": 0.01}',   # a result the builder cannot read
-             "runner/results/a/ci/jail-adult.json": '{"mode": "bwrap", "limits": {}}',   # a jail config: not a result
+             "runner/results/a/ci/jail-adult.json":   # a jail config: not a result
+                 '{"mode": "bwrap", "limits": {"as_bytes": 1, "fsize": 1, "nofile": 1}}',
              "runner/results/a/notes.md": "the builder's *.json glob never sees this"})
         if not distinct:   # the first fixture's shape: every source branch at one commit holding everything
             put({k: v for files in branches.values() for k, v in files.items()})
@@ -2528,6 +2537,16 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("pilot workspace: 2 of 2 files are not on main", why)
             self.assertIn("1 unknown cause", why)
             self.assertFalse((p / "store/forge.db").exists())
+            # GPT's reproduction (Forge Mail #257): an ignored file the builder's glob would see must not change the
+            # count at the same HEAD and refs
+            with open(p / ".git/info/exclude", "a") as f:
+                f.write("runner/results/a/ignored.json\n")
+            (p / "runner/results/a/ignored.json").write_text('{"accuracy": 0.97}')
+            self.assertEqual(git("status", "--porcelain"), "")
+            again = m.run(p)
+            self.assertEqual((again["total_skipped"], again["by_kind"]), (r["total_skipped"], r["by_kind"]))
+            self.assertEqual(git("worktree", "list", "--porcelain").count("worktree "), 1)   # its checkout is removed
+            (p / "runner/results/a/ignored.json").unlink()
             self.assertEqual(git("status", "--porcelain"), "")
             # a tracked change outside the build inputs (this experiment file in a --draft run) does not block it;
             # one inside them does
