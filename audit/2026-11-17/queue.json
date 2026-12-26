@@ -84276,7 +84276,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84434,6 +84434,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The table() signature adds unrequested named and twins parameters that feed verdict inputs, going beyond the specified table(refs_rows, runs_by_file, now) and the instruction to change nothing else."
+     ],
+     "at": "2026-12-26T04:16:20Z",
+     "worker": "tier-claude-haiku-5-5-run51895348864",
+     "result": "tier (claude-haiku-5-5): PR #819 not merged: model verdict: reject; model: The table() signature adds unrequested named and twins parameters that feed verdict inputs, going beyond the specified table(refs_rows, runs_by_file, now) and the instruction to change nothing else.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
