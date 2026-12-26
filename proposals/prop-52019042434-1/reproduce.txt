@@ -1,0 +1,9 @@
+FAILED: prop-52019042434-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 102, in <module>
+    main()
+  File "/w/train.py", line 85, in main
+    ss = scores[ts][order]
+         ~~~~~~~~~~^^^^^^^
+IndexError: invalid index to scalar variable.
+
