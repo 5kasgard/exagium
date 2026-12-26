@@ -17,6 +17,16 @@
 ## Done later the same day
 The owner said yes to replaying past code jobs through checks without a model: **too_blunt**, nothing goes live. Plan, scripts and result: `no-model-gate/`.
 
+## Evening of 26 December (owner: "continue on working with the strongest improvements")
+- **#837 (`1e83c26aa`): an outage is no failure of the job.** 117 of 228 code attempts since 22 December met no provider; each counted as a failure, 54 sent the
+  job a tier up, 14 jobs were closed never having had a model. Now the outcome is `outage`. The digest counts them ("no provider answered").
+- **#848 (`a515782e8`):** the digest names models asked at least five times that never answered; the router probe asks a model that exists.
+- **#850:** the tier asks once more about a refused change, as a shadow in its run log. Plan: `tier-context/PLAN-second-look.md`.
+- **Tier context test:** does_not_help (`tier-context/RESULT.md`).
+- **Not started, on purpose:** the live test "after one failed attempt, change something". To see 7% against 15% landed it needs about 235 retries an arm, some
+  weeks at today's flow, and the old retry numbers were mixed with outages. First see what the retries do now that outages are out of them.
+- **Open:** `research_job.CHECKER` is still the dead Nemotron 3 Ultra; it is asked only when the decision model fails (9 calls in three days). A new one needs a known-answer trial.
+
 ## Hypotheses for later
 - Run a draft's tests before the review: in Q100 the tests refuse all of group b without a model. Cost and jail safety are not checked.
 - `router/probe.py` requires OpenRouter's Nemotron 3 Ultra (404), so the router workflow has been red since 24 December.
