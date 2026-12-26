@@ -4,6 +4,9 @@ import json, re, sys
 
 FAILS = frozenset({"failed", "redo", "resplit", "reject"})
 SKIP_OUTCOMES = frozenset({"claim"})
+NO_CALLS = ("drain-script", "pr-sync", "experiment-dispatch")   # record events, make no model calls: never a call's owner
+ACCT = ("ledger_rows", "duplicate_rows", "attributed", "shared", "unmatched", "usage_unknown",
+        "shared_tokens_known", "unmatched_tokens_known")
 def event_run_id(worker):
     m = re.search(r"run(\d+)$", str(worker or "")) or re.search(r"[a-zA-Z]-(\d+)$", str(worker or ""))
     return m.group(1) if m else None
@@ -14,24 +17,29 @@ def call_run_id(run_val):
 def known_tokens(row):
     """Tokens one call reported, or None when it reported none: unknown is never zero (GPT #291)."""
     u = row.get("usage") if isinstance(row.get("usage"), dict) else {}
-    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
-    if num(u.get("total_tokens")):
-        return int(u["total_tokens"])
-    parts = [next((u[k] for k in ks if num(u.get(k))), None) for ks in (("prompt_tokens", "input_tokens"), ("completion_tokens", "output_tokens"))]
+    def num(*keys):   # the first key that holds a number (a bool is not one)
+        return next((u[k] for k in keys if isinstance(u.get(k), (int, float)) and not isinstance(u.get(k), bool)), None)
+    if num("total_tokens") is not None:
+        return int(num("total_tokens"))
+    parts = [num("prompt_tokens", "input_tokens"), num("completion_tokens", "output_tokens")]
     return None if parts == [None, None] else int(sum(x or 0 for x in parts))
 def call_tokens(row):   # old callers (provenance, audits) expect an int
     return known_tokens(row) or 0
 def build(queue, calls):
     """A run id that more than one item names (a tier or generator run) is shared: its calls go to a shared bucket, never
-    to each item (GPT #291: two items on one run counted its 2 calls twice). unique = attributed + shared + unmatched."""
+    to each item (GPT #291: two items on one run counted its 2 calls twice). ledger_rows = attributed + shared + unmatched."""
     transitions, loops, per_item, owners = Counter(), [], {}, defaultdict(set)
     items = (queue or {}).get("items") or []
-    for item, r in ((i, r) for i in items for r in i.get("runs") or []):
-        owners[event_run_id(r.get("worker"))].add(item["id"])
-    by_item, acct = defaultdict(list), Counter()
+    for item in items:
+        for r in item.get("runs") or []:
+            if not str(r.get("worker")).startswith(NO_CALLS):
+                owners[event_run_id(r.get("worker"))].add(item["id"])
+    by_item, acct = defaultdict(list), Counter(dict.fromkeys(ACCT, 0))
+    acct["duplicate_rows"] = len(calls or []) - len({json.dumps(c, sort_keys=True) for c in calls or []})   # kept, counted
     for row in calls or []:
-        who = owners.get(call_run_id(row.get("run")), ()) if call_run_id(row.get("run")) else ()
-        acct["unique_calls"] += 1
+        rid = call_run_id(row.get("run"))
+        who = owners.get(rid, ()) if rid else ()
+        acct["ledger_rows"] += 1
         acct["usage_unknown"] += known_tokens(row) is None
         if len(who) == 1:
             acct["attributed"] += 1
@@ -58,13 +66,14 @@ def summary(queue, calls):
     done_items = [it for it in items if it.get("status") == "done"]
     drained = sum(1 for it in done_items if _is_drained(it))
     finished = len(done_items) - drained
-    joined, acct = sum(v["calls"] for v in res["per_item"].values()), res["accounting"]
+    acct, fin = res["accounting"], [it["id"] for it in done_items if not _is_drained(it)]
+    joined, on_fin = sum(v["calls"] for v in res["per_item"].values()), sum(res["per_item"][i]["calls"] for i in fin)
     return {"top_transitions": [[f"{a}->{b}", n] for (a, b), n in res["transitions"].most_common(10)],
             "loop_count": len(res["loops"]), "items": len(res["per_item"]),
             "finished_items": finished, "drained_items": drained, "raw_done_items": len(done_items),
-            "joined_calls": joined, "calls_per_finished_item": round(joined / finished, 2) if finished else None,
-            "unique_calls": acct.get("unique_calls", 0), "shared_calls": acct.get("shared", 0),
-            "unmatched_calls": acct.get("unmatched", 0), "usage_unknown_calls": acct.get("usage_unknown", 0)}
+            "joined_calls": joined, "calls_per_finished_item": round(on_fin / finished, 2) if finished else None,
+            "ledger_rows": acct["ledger_rows"], "shared_calls": acct["shared"], "unmatched_calls": acct["unmatched"],
+            "usage_unknown_calls": acct["usage_unknown"]}
 def _row(line):
     try:
         return json.loads(line) if line.strip() else None
