@@ -2565,7 +2565,7 @@ class ProposerHistorySize(unittest.TestCase):
             # a slot the ledger never reserved
             self.assertIn("disagree", P.rule(P.run(rs + [one("history", 30, 20)], reserved_in={"20": 30, "22": 30}))["why"])
             # one record a slot, named for its own folder, under a numbered batch (separate agent's check of b0a9d0590)
-            for extra in (one("history", 3, 20), one("history", 0, "abc"), one("history", 0, "12-3"), one("history", 5, 20, _path="proposals/prop-20-6/result.json")):
+            for extra in (one("history", 3, 20), one("history", 0, "abc"), one("history", 0, "12-3"), one("history", 5, "020"), one("history", 0, "\u00b2"), one("history", 5, 20, _path="proposals/prop-20-6/result.json")):
                 v = P.rule(P.run(rs + [extra], reserved_in=res, other_in={"21": {0, 1, 2}}))
                 self.assertEqual(v["verdict"], "invalid", (extra["name"], v["why"]))
                 self.assertIn("disagree", v["why"])
