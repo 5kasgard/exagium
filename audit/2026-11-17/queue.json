@@ -83719,7 +83719,7 @@
    "id": "K505",
    "title": "Add a pure weekly no-human share trend helper to digest.py",
    "kind": "fix",
-   "status": "review",
+   "status": "waiting on the owner",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -83843,6 +83843,14 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "at": "2026-12-26T01:09:25Z",
+     "worker": "tier-claude-haiku-5-5-run51875374448",
+     "result": "owner-only: keyed-merge: tier (claude-haiku-5-5): PR #815 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model: The diff adds only the requested pure no_human_trend helper, which matches the spec's share and None-when-empty behavior, plus a three-week test with one empty week; it adds no network, secrets, deletion, subprocess, or eval, though the test's expected counts depend on NO_HUMAN membership that the diff does not show.",
+     "outcome": "escalate",
+     "from": "review",
+     "to": "waiting on the owner"
     }
    ]
   },
