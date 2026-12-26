@@ -14,10 +14,10 @@
 - **Unused code.** Of 62 functions that worker code PRs added and that are still on main, nothing but tests uses 25 (static count by name over 105
   such PRs in a shallow clone; some are first steps of longer items).
 
-## Open, waiting for the owner's answer (asked in chat 2026-12-25)
-Replay past code items through three checks without a model, rule fixed first: does the item name what will use the result; is it a question a query on
-the records answers; is it a known kind of fix. Count the model runs saved and the useful changes wrongly blocked.
+## Done later the same day
+The owner said yes to replaying past code jobs through checks without a model: **too_blunt**, nothing goes live. Plan, scripts and result: `no-model-gate/`.
 
 ## Hypotheses for later
 - Run a draft's tests before the review: in Q100 the tests refuse all of group b without a model. Cost and jail safety are not checked.
 - `router/probe.py` requires OpenRouter's Nemotron 3 Ultra (404), so the router workflow has been red since 24 December.
+- After one failed coding attempt, change something instead of asking again (`no-model-gate/RESULT.md`, last section). Needs its own rule and test.
