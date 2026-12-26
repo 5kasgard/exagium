@@ -88174,7 +88174,7 @@
    "id": "K531",
    "title": "Outside wrapper: run_outside(name, out_dir) runs experiments/run_one.py as a child and returns the record",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88257,16 +88257,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51954974942",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51954974942",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "experiments/test_experiments.py rc 1: test_unknown_name_exits_nonzero_and_readings_are_honest: AssertionError: None is not true : signal"
+     ],
+     "worker": "worker-51954974942",
+     "at": "2026-12-26T13:53:09Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.986
    },
    "work_types_key": "1146bd3543684340",
-   "work_types_at": "2026-12-26T12:39:50Z",
-   "claimed_by": "worker-51954974942",
-   "claimed_at": "2026-12-26T13:34:18Z",
-   "lease_until": "2026-12-26T15:34:18Z"
+   "work_types_at": "2026-12-26T12:39:50Z"
   },
   {
    "id": "K532",
