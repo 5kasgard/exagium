@@ -2425,6 +2425,23 @@ class TestJailAttackCurrent(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "invalid")
 
 
+class TestRunOutside(unittest.TestCase):
+    def test_measure(self):
+        import run_outside as O
+        ok = O.measure(["python3", "-c", "pass"], 10)
+        self.assertEqual(ok["exit_code"], 0)
+        for k in ("wall_s", "user_s", "sys_s"):
+            self.assertIsNotNone(ok[k], k)
+        t = O.measure(["python3", "-c", "import time; time.sleep(5)"], 0.5)
+        self.assertTrue(t["killed"])
+        self.assertEqual(t["reason"], "timeout")
+        self.assertIsNotNone(t["kill_s"])
+        self.assertIsNotNone(t["wall_s"])
+        s = O.measure(["python3", "-c", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"], 10)
+        self.assertEqual(s["signal"], 15)
+        self.assertIsNone(s["exit_code"])
+
+
 class TestWorkflowVerdict(unittest.TestCase):
     def test_file_has_plan_run_rule(self):
         import run_one as R
