@@ -84930,7 +84930,7 @@
    "id": "K511",
    "title": "Add the propose keyed job's real call sites to the call-site list",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -84993,6 +84993,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T06:50:33Z",
+     "worker": "tier-claude-haiku-5-5-run51911449072",
+     "result": "tier: one retry, told why: reviewer: reject: The change adds a call named \"engines.compat_call\" and adjusts the test to accept it, but the item explicitly requires only engines.call, slots.call, or anthropic_call entries",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
