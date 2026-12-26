@@ -24,6 +24,8 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "router"))
 import slots  # noqa: E402  fallback chains per step
+sys.path.insert(0, HERE)
+import transitions as T  # noqa: E402
 READER = ("cloudflare", "@cf/openai/gpt-oss-120b")
 if os.environ.get("READER_OVERRIDE"):   # arm tests only (P32): same weights on another pool, e.g. "nvidia,openai/gpt-oss-120b"
     READER = tuple(os.environ["READER_OVERRIDE"].split(",", 1))
@@ -563,8 +565,8 @@ def _read(out, d, q, calls, ask):
             c.setdefault("slot", "reader")
             c.setdefault("parse_ok", False)
     if reading is None:
-        quota = all(t["status"] == 429 for t in tries)   # every filler's allowance spent: a budget wait, not a failure
-        model_fail.append(("quota: " if quota else "") + ("reader call failed" if not (r or {}).get("ok") else "reader reply was not JSON"))
+        model_fail.append(slots.no_answer(tries) + (   # an allowance spent or a provider away: a wait, not a failure
+            "reader call failed" if not (r or {}).get("ok") else "reader reply was not JSON"))
         reading = {"claims": [], "open_questions": [], "error": model_fail[-1]}
     reading["reader_tries"] = tries
     reading["relevance"] = rel
@@ -648,8 +650,7 @@ def card(repo, out):
     if not re.fullmatch(r"[A-Za-z0-9._-]+", item["id"]) or rel not in item.get("touches", []):
         raise SystemExit(f"refused: item id {item['id']!r} or its touches don't allow {rel}")
     if rd.get("model_fail"):
-        quota = all(str(m).startswith("quota: ") for m in rd["model_fail"])
-        res = {"result": "quota" if quota else "failed_call", "why": rd["model_fail"], "claims": 0, "path": rel}
+        res = {"result": T.call_failure(rd["model_fail"]), "why": rd["model_fail"], "claims": 0, "path": rel}
         json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
         print(json.dumps(res)); return 0
     if os.path.exists(path):

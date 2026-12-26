@@ -227,5 +227,63 @@ class Quota(unittest.TestCase):
         self.assertEqual(T.next_status("in progress", "budget"), "open")
 
 
+
+class Outage(unittest.TestCase):
+    """2026-12-22 to 26: 117 of 228 code attempts met no provider that answered. Each was a failure of the item: 54 of them sent it a tier up,
+    where it was retried "with the reason" and then split into smaller items that met the same outage."""
+    gone = [{"status": 404}, {"status": 403}, {"status": 504}, {"status": None}]
+
+    def test_what_a_run_without_a_reply_says(self):
+        import slots
+        for tries, want in ((self.gone, "outage: "), ([{"status": 429}] * 2, "quota: "), ([{"status": 429}, {"status": 404}], "outage: "),
+                            (self.gone + [{"status": 200}], ""), (self.gone + [{"status": 400}], ""), (self.gone + [{"status": 413}], "")):
+            self.assertEqual(slots.no_answer(tries), want, tries)
+        for why, want in ((["outage: a"], "outage"), (["quota: a", "outage: b"], "outage"), (["quota: a"], "quota"), (["outage: a", "b"], "failed_call"), ([], "failed_call")):
+            self.assertEqual(T.call_failure(why), want, why)
+
+    def release(self, item, outcome):
+        import queue_ops as Q
+        item.update(status="in progress", claimed_by="worker-1")
+        with mock.patch.object(Q, "sync"), mock.patch.object(Q, "load", lambda wt: {"items": [item]}), mock.patch.object(Q, "save"), \
+                mock.patch.object(Q, "commit_push", return_value=True), mock.patch("builtins.print"):
+            Q.release("wt", "worker-1", "K1", outcome, "/nonexistent")
+        return item["status"], item["runs"][-1]["outcome"]
+
+    def test_the_item_waits_and_nothing_is_held_against_it(self):
+        import queue_ops as Q
+        self.assertEqual(T.classify({"result": "outage"}, True, "none"), "outage")
+        item = {"id": "K1", "runs": []}
+        for n in range(1, Q.MAX_OUTAGES):
+            self.assertEqual(self.release(item, "outage"), ("open", "outage"), n)
+            self.assertEqual((Q.failures(item), Q.outages(item)), (0, n))
+        self.assertEqual(self.release(item, "outage"), ("open", "failed"))       # its own prompt may be the cause: it climbs, late
+        self.assertEqual(Q.failures(item), 1)
+        self.assertEqual(self.release(item, "outage")[0], "open")
+        self.assertEqual(self.release(item, "failed"), ("escalated", "failed"))    # an outage between two real failures hides neither
+
+    def test_items_take_turns_in_an_outage(self):
+        import queue_ops as Q
+        item = lambda k, *o: {"id": k, "status": "open", "runs": [{"outcome": x} for x in o]}
+        q = {"items": [item("K1", "claim", "outage", "claim", "outage"), item("K2", "claim", "outage"), item("K3"), item("K4", "outage", "failed")]}
+        with mock.patch.object(Q, "job_type", lambda i: "code"), mock.patch.object(Q, "covered", lambda i: True):
+            self.assertEqual([i["id"] for i in Q.ready(q, None)], ["K3", "K4", "K2", "K1"])
+
+    def test_the_jobs_report_it(self):
+        import code_job as C, doc_job as D, research_job as R, tempfile
+        for job, extra in ((C, {"test": "t"}), (D, {}), (R, None)):
+            src = open(job.__file__).read()
+            self.assertIn("slots.no_answer(", src); self.assertIn("T.call_failure(", src); self.assertNotIn('"failed_call" if', src)
+        import slots
+        for status, want in ((404, "outage"), (429, "quota"), (200, "failed_call")):
+            with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as repo, mock.patch("builtins.print"), \
+                    mock.patch.object(slots, "chain", lambda *a, **k: [("p", "m"), ("q", "n")]), mock.patch.object(slots, "load_outcomes", lambda *a, **k: None), \
+                    mock.patch.object(slots, "call", lambda e, p, m, x: {"ok": status == 200, "status": status, "text": "no edits here", "error": "x"}):
+                open(os.path.join(repo, "a.py"), "w").write("x = 1\n")
+                item = {"id": "K1", "title": "t", "next": "n", "touches": ["a.py"], "code": {"files": ["a.py"], "test": "t"}}
+                json.dump({"files": {"a.py": "x = 1\n"}, "test": "t", "prompt": "P", "item": item}, open(os.path.join(out, "bundle.json"), "w"))
+                C.draft(out); C.apply(repo, out)
+                self.assertEqual(json.load(open(os.path.join(out, "result.json")))["result"], want, status)
+
+
 if __name__ == "__main__":
     unittest.main()

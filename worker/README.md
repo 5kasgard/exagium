@@ -50,6 +50,9 @@ writes the handoff. Claude designs and spot-checks; it is not in the loop.
   When the same tests fail with
   the same errors without the change, the draft stays refused and the record says that it is not settled whose fault it was
   (`code_job.main_fails`).
+- **An outage is not a failure:** when no provider answered (`slots.no_answer`), the run ends as `outage`: the item stays open, nothing
+  counts against it, and the items behind it get their turn first. After eight in a row (`queue_ops.MAX_OUTAGES`) it counts as one failure, since
+  its own prompt may then be the cause. The daily digest says how many runs met no provider.
 - **Jobs:** the key and the write token are never in one job: claim (write, no keys), prepare (read-only, no keys;
   the literature search parses untrusted API text here), draft (keys, read-only, runs nothing a model writes), land
   (write, no keys).
