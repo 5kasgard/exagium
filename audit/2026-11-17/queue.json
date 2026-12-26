@@ -87834,7 +87834,7 @@
    "id": "R218",
    "title": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K528",
    "generated_at": "2026-12-26T10:43:24Z",
@@ -87901,16 +87901,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51950786856",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51950786856",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 2: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51950786856",
+     "at": "2026-12-26T13:04:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "705aefe728124aa9",
-   "work_types_at": "2026-12-26T12:39:50Z",
-   "claimed_by": "worker-51950786856",
-   "claimed_at": "2026-12-26T12:59:13Z",
-   "lease_until": "2026-12-26T14:59:13Z"
+   "work_types_at": "2026-12-26T12:39:50Z"
   },
   {
    "id": "R219",
