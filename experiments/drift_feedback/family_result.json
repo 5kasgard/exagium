@@ -1,0 +1,476 @@
+{
+  "source": "P3/K89 online drift; train,dev pinned for seed 2026; five extra synthetic dev-only streams",
+  "baseline_c_agreement": true,
+  "seed_2026_pins_verified": true,
+  "calibration": {
+    "sgd": {
+      "name": "sgd",
+      "h": 0.4,
+      "accuracy": 0.9365,
+      "first200": 0.81,
+      "tail1000": 0.958,
+      "state_parameters": 17,
+      "python_ms": 12.870277
+    },
+    "alternate": {
+      "name": "pa",
+      "h": 1.0,
+      "accuracy": 0.944,
+      "first200": 0.8,
+      "tail1000": 0.964,
+      "state_parameters": 17,
+      "python_ms": 7.14222
+    },
+    "best_family": {
+      "sgd": {
+        "name": "sgd",
+        "h": 0.4,
+        "accuracy": 0.9365,
+        "first200": 0.81,
+        "tail1000": 0.958,
+        "state_parameters": 17,
+        "python_ms": 12.870277
+      },
+      "pa": {
+        "name": "pa",
+        "h": 1.0,
+        "accuracy": 0.944,
+        "first200": 0.8,
+        "tail1000": 0.964,
+        "state_parameters": 17,
+        "python_ms": 7.14222
+      },
+      "nlms": {
+        "name": "nlms",
+        "h": 0.1,
+        "accuracy": 0.9095,
+        "first200": 0.635,
+        "tail1000": 0.953,
+        "state_parameters": 17,
+        "python_ms": 8.350648
+      },
+      "correlation": {
+        "name": "correlation",
+        "h": 0.995,
+        "accuracy": 0.8775,
+        "first200": 0.575,
+        "tail1000": 0.932,
+        "state_parameters": 17,
+        "python_ms": 6.107659
+      },
+      "rls": {
+        "name": "rls",
+        "h": 0.99,
+        "accuracy": 0.905,
+        "first200": 0.725,
+        "tail1000": 0.94,
+        "state_parameters": 306,
+        "python_ms": 20.218983
+      }
+    },
+    "grid": [
+      {
+        "name": "sgd",
+        "h": 0.01,
+        "accuracy": 0.6785,
+        "first200": 0.445,
+        "tail1000": 0.812,
+        "state_parameters": 17,
+        "python_ms": 12.126246
+      },
+      {
+        "name": "sgd",
+        "h": 0.025,
+        "accuracy": 0.8365,
+        "first200": 0.47,
+        "tail1000": 0.967,
+        "state_parameters": 17,
+        "python_ms": 17.543373
+      },
+      {
+        "name": "sgd",
+        "h": 0.05,
+        "accuracy": 0.8975,
+        "first200": 0.53,
+        "tail1000": 0.971,
+        "state_parameters": 17,
+        "python_ms": 25.47366
+      },
+      {
+        "name": "sgd",
+        "h": 0.1,
+        "accuracy": 0.928,
+        "first200": 0.62,
+        "tail1000": 0.967,
+        "state_parameters": 17,
+        "python_ms": 26.731561
+      },
+      {
+        "name": "sgd",
+        "h": 0.2,
+        "accuracy": 0.9335,
+        "first200": 0.72,
+        "tail1000": 0.961,
+        "state_parameters": 17,
+        "python_ms": 12.846212
+      },
+      {
+        "name": "sgd",
+        "h": 0.4,
+        "accuracy": 0.9365,
+        "first200": 0.81,
+        "tail1000": 0.958,
+        "state_parameters": 17,
+        "python_ms": 12.870277
+      },
+      {
+        "name": "pa",
+        "h": 0.025,
+        "accuracy": 0.8545,
+        "first200": 0.49,
+        "tail1000": 0.97,
+        "state_parameters": 17,
+        "python_ms": 7.386411
+      },
+      {
+        "name": "pa",
+        "h": 0.05,
+        "accuracy": 0.9065,
+        "first200": 0.54,
+        "tail1000": 0.963,
+        "state_parameters": 17,
+        "python_ms": 7.176901
+      },
+      {
+        "name": "pa",
+        "h": 0.1,
+        "accuracy": 0.9215,
+        "first200": 0.61,
+        "tail1000": 0.961,
+        "state_parameters": 17,
+        "python_ms": 8.096663
+      },
+      {
+        "name": "pa",
+        "h": 0.2,
+        "accuracy": 0.933,
+        "first200": 0.715,
+        "tail1000": 0.961,
+        "state_parameters": 17,
+        "python_ms": 7.585696
+      },
+      {
+        "name": "pa",
+        "h": 1.0,
+        "accuracy": 0.944,
+        "first200": 0.8,
+        "tail1000": 0.964,
+        "state_parameters": 17,
+        "python_ms": 7.14222
+      },
+      {
+        "name": "nlms",
+        "h": 0.05,
+        "accuracy": 0.878,
+        "first200": 0.52,
+        "tail1000": 0.967,
+        "state_parameters": 17,
+        "python_ms": 8.524046
+      },
+      {
+        "name": "nlms",
+        "h": 0.1,
+        "accuracy": 0.9095,
+        "first200": 0.635,
+        "tail1000": 0.953,
+        "state_parameters": 17,
+        "python_ms": 8.350648
+      },
+      {
+        "name": "nlms",
+        "h": 0.2,
+        "accuracy": 0.908,
+        "first200": 0.74,
+        "tail1000": 0.937,
+        "state_parameters": 17,
+        "python_ms": 9.168238
+      },
+      {
+        "name": "nlms",
+        "h": 0.4,
+        "accuracy": 0.8775,
+        "first200": 0.775,
+        "tail1000": 0.899,
+        "state_parameters": 17,
+        "python_ms": 8.588731
+      },
+      {
+        "name": "nlms",
+        "h": 0.8,
+        "accuracy": 0.823,
+        "first200": 0.78,
+        "tail1000": 0.835,
+        "state_parameters": 17,
+        "python_ms": 8.659506
+      },
+      {
+        "name": "correlation",
+        "h": 0.95,
+        "accuracy": 0.7735,
+        "first200": 0.695,
+        "tail1000": 0.794,
+        "state_parameters": 17,
+        "python_ms": 6.254516
+      },
+      {
+        "name": "correlation",
+        "h": 0.98,
+        "accuracy": 0.8455,
+        "first200": 0.74,
+        "tail1000": 0.867,
+        "state_parameters": 17,
+        "python_ms": 6.29749
+      },
+      {
+        "name": "correlation",
+        "h": 0.99,
+        "accuracy": 0.868,
+        "first200": 0.7,
+        "tail1000": 0.902,
+        "state_parameters": 17,
+        "python_ms": 6.657163
+      },
+      {
+        "name": "correlation",
+        "h": 0.995,
+        "accuracy": 0.8775,
+        "first200": 0.575,
+        "tail1000": 0.932,
+        "state_parameters": 17,
+        "python_ms": 6.107659
+      },
+      {
+        "name": "correlation",
+        "h": 0.999,
+        "accuracy": 0.7625,
+        "first200": 0.475,
+        "tail1000": 0.893,
+        "state_parameters": 17,
+        "python_ms": 7.497787
+      },
+      {
+        "name": "rls",
+        "h": 0.95,
+        "accuracy": 0.8415,
+        "first200": 0.77,
+        "tail1000": 0.864,
+        "state_parameters": 306,
+        "python_ms": 21.499178
+      },
+      {
+        "name": "rls",
+        "h": 0.98,
+        "accuracy": 0.8815,
+        "first200": 0.78,
+        "tail1000": 0.906,
+        "state_parameters": 306,
+        "python_ms": 20.572005
+      },
+      {
+        "name": "rls",
+        "h": 0.99,
+        "accuracy": 0.905,
+        "first200": 0.725,
+        "tail1000": 0.94,
+        "state_parameters": 306,
+        "python_ms": 20.218983
+      },
+      {
+        "name": "rls",
+        "h": 0.995,
+        "accuracy": 0.9045,
+        "first200": 0.605,
+        "tail1000": 0.957,
+        "state_parameters": 306,
+        "python_ms": 24.247064
+      },
+      {
+        "name": "rls",
+        "h": 0.999,
+        "accuracy": 0.773,
+        "first200": 0.46,
+        "tail1000": 0.903,
+        "state_parameters": 306,
+        "python_ms": 22.627818
+      }
+    ]
+  },
+  "rows": [
+    {
+      "seed": 2026,
+      "fixed_sgd": {
+        "accuracy": 0.945,
+        "first200": 0.805,
+        "tail1000": 0.974,
+        "state_parameters": 17,
+        "python_ms": 13.439349
+      },
+      "tuned_sgd": {
+        "accuracy": 0.934,
+        "first200": 0.87,
+        "tail1000": 0.957,
+        "state_parameters": 17,
+        "python_ms": 12.994011
+      },
+      "selected_alternative": {
+        "accuracy": 0.9375,
+        "first200": 0.885,
+        "tail1000": 0.959,
+        "state_parameters": 17,
+        "python_ms": 7.421814
+      },
+      "gain": 0.0034999999999999476,
+      "wins": 36,
+      "losses": 29
+    },
+    {
+      "seed": 2027,
+      "fixed_sgd": {
+        "accuracy": 0.93,
+        "first200": 0.7,
+        "tail1000": 0.964,
+        "state_parameters": 17,
+        "python_ms": 15.184392
+      },
+      "tuned_sgd": {
+        "accuracy": 0.921,
+        "first200": 0.79,
+        "tail1000": 0.949,
+        "state_parameters": 17,
+        "python_ms": 12.517586
+      },
+      "selected_alternative": {
+        "accuracy": 0.9275,
+        "first200": 0.78,
+        "tail1000": 0.951,
+        "state_parameters": 17,
+        "python_ms": 8.143041
+      },
+      "gain": 0.00649999999999995,
+      "wins": 40,
+      "losses": 27
+    },
+    {
+      "seed": 2028,
+      "fixed_sgd": {
+        "accuracy": 0.954,
+        "first200": 0.825,
+        "tail1000": 0.972,
+        "state_parameters": 17,
+        "python_ms": 13.953491
+      },
+      "tuned_sgd": {
+        "accuracy": 0.936,
+        "first200": 0.855,
+        "tail1000": 0.954,
+        "state_parameters": 17,
+        "python_ms": 13.680095
+      },
+      "selected_alternative": {
+        "accuracy": 0.938,
+        "first200": 0.87,
+        "tail1000": 0.946,
+        "state_parameters": 17,
+        "python_ms": 7.835296
+      },
+      "gain": 0.0019999999999998908,
+      "wins": 37,
+      "losses": 33
+    },
+    {
+      "seed": 2029,
+      "fixed_sgd": {
+        "accuracy": 0.941,
+        "first200": 0.785,
+        "tail1000": 0.97,
+        "state_parameters": 17,
+        "python_ms": 13.378319
+      },
+      "tuned_sgd": {
+        "accuracy": 0.935,
+        "first200": 0.825,
+        "tail1000": 0.959,
+        "state_parameters": 17,
+        "python_ms": 13.14225
+      },
+      "selected_alternative": {
+        "accuracy": 0.9415,
+        "first200": 0.845,
+        "tail1000": 0.965,
+        "state_parameters": 17,
+        "python_ms": 7.88527
+      },
+      "gain": 0.00649999999999995,
+      "wins": 36,
+      "losses": 23
+    },
+    {
+      "seed": 2030,
+      "fixed_sgd": {
+        "accuracy": 0.9515,
+        "first200": 0.82,
+        "tail1000": 0.969,
+        "state_parameters": 17,
+        "python_ms": 12.73632
+      },
+      "tuned_sgd": {
+        "accuracy": 0.9285,
+        "first200": 0.875,
+        "tail1000": 0.944,
+        "state_parameters": 17,
+        "python_ms": 13.378509
+      },
+      "selected_alternative": {
+        "accuracy": 0.9355,
+        "first200": 0.87,
+        "tail1000": 0.954,
+        "state_parameters": 17,
+        "python_ms": 7.719444
+      },
+      "gain": 0.007000000000000006,
+      "wins": 44,
+      "losses": 30
+    },
+    {
+      "seed": 2031,
+      "fixed_sgd": {
+        "accuracy": 0.9475,
+        "first200": 0.775,
+        "tail1000": 0.974,
+        "state_parameters": 17,
+        "python_ms": 13.771592
+      },
+      "tuned_sgd": {
+        "accuracy": 0.9365,
+        "first200": 0.835,
+        "tail1000": 0.958,
+        "state_parameters": 17,
+        "python_ms": 12.72348
+      },
+      "selected_alternative": {
+        "accuracy": 0.9315,
+        "first200": 0.83,
+        "tail1000": 0.961,
+        "state_parameters": 17,
+        "python_ms": 7.055943
+      },
+      "gain": -0.0050000000000000044,
+      "wins": 22,
+      "losses": 32
+    }
+  ],
+  "mean_gain_vs_tuned_sgd": 0.0034166666666666234,
+  "strictly_better_streams": 5,
+  "decision_gate": false,
+  "scope": "synthetic linear abrupt drift, no hardware cost meter, no ledger test block generated/scored"
+}
