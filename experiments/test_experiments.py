@@ -2564,6 +2564,13 @@ class ProposerHistorySize(unittest.TestCase):
             self.assertIn("59 slots recorded, 1 unknown", P.rule(P.run(rs, reserved_in={"20": 30, "22": 30}, manifests_in=man))["why"])
             # a slot the ledger never reserved
             self.assertIn("disagree", P.rule(P.run(rs + [one("history", 30, 20)], reserved_in={"20": 30, "22": 30}))["why"])
+            # one record a slot, named for its own folder, under a numbered batch (separate agent's check of b0a9d0590)
+            for extra in (one("history", 3, 20), one("history", 0, "abc"), one("history", 0, "12-3"), one("history", 5, 20, _path="proposals/prop-20-6/result.json")):
+                v = P.rule(P.run(rs + [extra], reserved_in=res, other_in={"21": {0, 1, 2}}))
+                self.assertEqual(v["verdict"], "invalid", (extra["name"], v["why"]))
+                self.assertIn("disagree", v["why"])
+            self.assertEqual(P.rule(P.run([dict(r, _path=f"proposals/{r['name']}/result.json") for r in rs], reserved_in=res,
+                                          other_in={"21": {0, 1, 2}}))["verdict"], "holds")
 
     def test_what_each_arm_spent_is_said(self):
         import proposer_history as P
@@ -2779,6 +2786,9 @@ class ProposerHistory(unittest.TestCase):
                 open(os.path.join(d, "proposals", "manifests", "2.jsonl"), "w").write("{cut\n")
                 git("add", "-A"); git("commit", "-qm", "z")
                 self.assertRaises(RuntimeError, P.manifests, "proposals")   # unreadable is not absent
+                open(os.path.join(d, "proposals", "manifests", "2.jsonl"), "w").write((json.dumps({"k": 0, "task": "adult", "arm": "history"}) + "\n") * 2)
+                git("add", "-A"); git("commit", "-qm", "w")
+                self.assertRaises(RuntimeError, P.manifests, "proposals")   # a slot listed twice
                 self.assertIn("not readable", P.rule(P.run())["why"])   # no such ref: said, not a crash
 
 
