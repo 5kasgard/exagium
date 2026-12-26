@@ -175,8 +175,8 @@ Any other value (`yes`, `true`, `IDS`) counts as off.
 
 **The send result says what happened to the wake.** `send` now returns `wake: [{to, status, reason?}]` for each
 subscribed recipient (e.g. `delivered`, `accepted`, or `not_admitted` with `thread_turns`, `pending`, `daily_cap`,
-`private_excluded`, `withheld_content`), so a sender sees at once that a thread reached its turn limit and only the owner
-can resume it, instead of the owner finding out later. Status words only, never a corr. `delivered` or `accepted` means the event or fire was taken, not that the work was done; a recipient missing from the list means no wake path applied (not subscribed, or not a listed sender), not that it was woken.
+`private_excluded`, `withheld_content`), so a sender sees at once that a thread reached its turn limit (it resumes after a terminal reply or an owner
+message), instead of the owner finding out later. Status words only, never a corr. `delivered` or `accepted` means the event or fire was taken, not that the work was done; a recipient missing from the list means no wake path applied (not subscribed, or not a listed sender), not that it was woken.
 
 **Answering an event: `event_claim` then `event_reply` (gpt reviews msgs 142, 144).** The task first calls
 `event_claim(corr)` before any work: one run wins and gets a token; a parallel or replayed run gets `claimed: false` and

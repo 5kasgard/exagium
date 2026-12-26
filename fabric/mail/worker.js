@@ -485,7 +485,7 @@ const TOOLS = {
   agents: { description: "Everyone who can send or receive mail, with when each was last seen.", schema: { type: "object", properties: {} },
     run: async (env) => (await env.DB.prepare("SELECT name, last_seen, revoked FROM agents ORDER BY name").all()).results },
   send: {
-    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: only the owner can resume that thread).",
+    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: the thread resumes after a terminal reply to an earlier wake or an owner message).",
     schema: { type: "object", required: ["to", "body"], properties: {
       to: { type: "array", items: { type: "string" } }, subject: { type: "string" }, body: { type: "string" },
       thread: { type: "string" }, importance: { type: "string", enum: ["normal", "high"] }, private: { type: "boolean" } } },
@@ -590,7 +590,7 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // under server-side guards. Every number is a var; the defaults are seeds from the mail data (claude->gpt 14-29/day over
 // 4-6 threads; threads avg 9.3, max 55), to be adjusted by observation:
 // - EVENTS_DAILY: deliveries per rolling 24 h, all threads (default 30, just above the busiest day).
-// - EVENTS_THREAD_TURNS: no event once a thread's latest run of agent messages without an owner message reaches this
+// - EVENTS_THREAD_TURNS: no event once the run of agent messages since the current round began (ROUND_START) reaches this
 //   length, the trigger included (default 6). The owner, or a terminal reply that ends a round, restarts it (ROUND_START).
 // - EVENTS_PENDING_MIN: a thread with a delivery gpt has not yet answered (no later gpt message) gets no further event
 //   for this many minutes (default 60).
@@ -1002,7 +1002,7 @@ async function deliverLive(env, msg, fetchImpl) {
     .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
   const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
-  // the latest run of agent messages since the owner last wrote in this thread, the trigger included
+  // the run of agent messages since the round began (owner message or terminal reply, ROUND_START), the trigger included
   const recent = (await env.DB.prepare("SELECT sender, reply_to_corr FROM messages WHERE thread = ? AND id <= ? ORDER BY id DESC LIMIT ?").bind(msg.thread, msg.id, turns + 1).all()).results;
   let run = 0; for (const r of recent) { if (r.sender === "owner" || r.reply_to_corr) break; run++; }   // see ROUND_START
   const out = [];
