@@ -2455,6 +2455,25 @@ class ProposerHistorySize(unittest.TestCase):
             self.assertEqual(P.rule(P.run([dict(r, _path=f"proposals/{r['name']}/result.json") for r in rs], reserved_in=res,
                                           other_in={"21": {0, 1, 2}}))["verdict"], "holds")
 
+    def test_gpts_counterexample_of_2026_12_26_a_kept_manifest(self):
+        """GPT review #279: a batch whose manifest was kept was assigned, so readable results that lack an assignment do not
+        set it aside as another rule's."""
+        import unittest.mock
+        import proposer_history as P
+        def one(a, k, run):
+            ok = a == "history"
+            return {"name": f"prop-{run}-{k}", "arm": a, "task": "adult", "extracted": True, "extract": "extracted", "valid": ok,
+                    "assignment": {"policy": P.POLICY, "arm": a}, **({"mean": P.BEST["adult"], "over_floor": 0.1} if ok else {})}
+        rs = [one("history", k, 20) for k in range(30)] + [one("control", k, 22) for k in range(30)]
+        res = {"20": 30, "21": 3, "22": 30}
+        old = {"21": {0, 1, 2}}   # prop-21-{0..2}: readable, no assignment, no arm
+        with unittest.mock.patch.object(P, "NEED", 30), unittest.mock.patch.object(P, "SCORED", 30), unittest.mock.patch.object(P, "PER_TASK", 1):
+            self.assertEqual(P.rule(P.run(rs, reserved_in=res, other_in=old, manifests_in={}))["verdict"], "holds")
+            man = {"21": {k: ("adult", "history") for k in range(3)}}
+            v = P.rule(P.run(rs, reserved_in=res, other_in=old, manifests_in=man))   # it said holds, 60/0/60
+            self.assertEqual(v["verdict"], "invalid")
+            self.assertIn("60 slots recorded, 3 unknown of 63 reserved", v["why"])
+
     def test_what_each_arm_spent_is_said(self):
         import proposer_history as P
         def one(a, k, ok, calls):
