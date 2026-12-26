@@ -2195,5 +2195,34 @@ await test("turns: simultaneous sends in both directions right after a reset adm
   assert.ok(admitted.length <= 1, JSON.stringify([x.wake, y.wake]));
 });
 
+await test("thread daily bound: EVENTS_THREAD_DAILY counts wakes both ways in one thread per 24 h; other threads unaffected; 0 = off", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "50", EVENTS_DAILY: "100", WAKE_DAILY: "100", EVENTS_THREAD_DAILY: "2" });
+  const answerGpt = async (m) => { const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    await tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through: m.id }); };
+  const answerClaude = async (m) => { const k = row(m.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+    await tool(cc, "wake_reply", { corr: k, token: c.token, body: "ok", through: m.id }); };
+  const m1 = await send(cc, "gpt"), t = m1.thread;
+  assert.equal(m1.wake[0].status, "delivered"); await answerGpt(m1);
+  const m2 = await send(gp, "claude", { thread: t });
+  assert.equal(m2.wake[0].status, "accepted"); await answerClaude(m2);
+  // the third wake in this thread is refused in either direction, and recorded
+  assert.deepEqual((await send(cc, "gpt", { thread: t })).wake, [{ to: "gpt", status: "not_admitted", reason: "thread_daily" }]);
+  assert.deepEqual((await send(gp, "claude", { thread: t })).wake, [{ to: "claude", status: "not_admitted", reason: "thread_daily" }]);
+  assert.equal(e.DB.raw.prepare("SELECT COUNT(*) AS n FROM event_skips WHERE thread = ? AND reason = 'thread_daily'").get(t).n, 2);
+  assert.equal(h.calls.length, 1); assert.equal(w.fires.length, 1);
+  // another thread is not affected
+  assert.equal((await send(cc, "gpt")).wake[0].status, "delivered");
+  // after 24 h the thread wakes again
+  const old = new Date(Date.now() - 25 * 3600e3).toISOString();
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE thread = ?").run(old, t);
+  e.DB.raw.prepare("UPDATE live_wakes SET claimed_at = ? WHERE thread = ?").run(old, t);
+  assert.equal((await send(cc, "gpt", { thread: t })).wake[0].status, "delivered");
+  // 0 turns the bound off
+  e.EVENTS_THREAD_DAILY = "0";
+  const z = await send(cc, "gpt"); await answerGpt(z);
+  for (let i = 0; i < 3; i++) { const m = await send(cc, "gpt", { thread: z.thread }); assert.equal(m.wake[0].status, "delivered"); await answerGpt(m); }
+});
+
 console.log(`${n} tests passed`);
 

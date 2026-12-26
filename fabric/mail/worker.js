@@ -620,6 +620,14 @@ const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXI
         AND EXISTS (SELECT 1 FROM json_each(rp.recipients) WHERE value = messages.sender OR value = 'all')
         AND rp.id > COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
                              (SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;
+// Per-thread wake bound (gpt's review of #836, Forge Mail #282): wakes in one thread per rolling 24 h, both directions
+// together, so one thread cannot spend the whole global budget. EVENTS_THREAD_DAILY, 0 or unset = off; the number is
+// the owner's. A wake is a forward delivery that was sent (status != 'not_sent') or a reverse fire that was not
+// rejected; [event-test] threads are the test harness's and are left out. t and s are the SQL for the thread and since.
+const THREAD_WAKES = (t, s) => `((SELECT COUNT(*) FROM event_deliveries tw JOIN threads tt ON tt.id = tw.thread WHERE tw.thread = ${t}
+      AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s} AND tw.status != 'not_sent')
+    + (SELECT COUNT(*) FROM live_wakes tl WHERE tl.thread = ${t} AND tl.claimed_at > ${s} AND tl.status != 'rejected'))`;
+const threadDailyVar = (env) => intVar(env.EVENTS_THREAD_DAILY, 0, 0, 1000);
 const liveOn = (env) => env.GPT_EVENTS === "live";
 const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
 const SKIP_KEEP = 200;
@@ -1018,6 +1026,7 @@ async function deliverLive(env, msg, fetchImpl) {
   await env.DB.prepare(`DELETE FROM event_deliveries WHERE claimed_at < ? AND thread NOT IN (SELECT id FROM threads WHERE subject LIKE '[event-test] %')`)
     .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
+  const threadDaily = threadDailyVar(env);
   const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
   // the run of messages since the round began (ROUND_START), the trigger included: the same count as the guarded INSERT
   const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
@@ -1029,6 +1038,7 @@ async function deliverLive(env, msg, fetchImpl) {
     if (reason) { /* excluded: recorded below like any refusal */ }
     else if (run >= turns) reason = "thread_turns";
     else if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM event_deliveries WHERE claimed_at > ? AND status != 'not_sent'").bind(dayAgo).first()).n >= daily) reason = "daily_cap";
+    else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, dayAgo).first()).n >= threadDaily) reason = "thread_daily";
     else if (await env.DB.prepare(`SELECT 1 FROM event_deliveries d WHERE d.agent = ? AND d.thread = ? AND d.claimed_at > ? AND d.status != 'not_sent'
         AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(agent, msg.thread, pendSince).first()) reason = "pending";
     else if (await env.DB.prepare("SELECT 1 FROM live_wakes WHERE thread = ? AND claimed_at > ? AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)").bind(msg.thread, pendSince).first()) reason = "pending";
@@ -1049,9 +1059,10 @@ async function deliverLive(env, msg, fetchImpl) {
           AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9 AND w.status != 'rejected'
             AND (w.handled_id IS NULL OR w.handled_id < 0))
           AND (SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id > COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?10
+          AND (?11 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?11)
         LIMIT 1
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
-      .bind(msg.id, agent, msg.thread, corr, eventId, now, dayAgo, daily, pendSince, turns).first();
+      .bind(msg.id, agent, msg.thread, corr, eventId, now, dayAgo, daily, pendSince, turns, threadDaily).first();
     // no live subscription, or a concurrent send took the last slot or the thread between the checks and the claim
     if (!claim) { await eventSkip(env, agent, msg, "claim_refused"); out.push({ agent, status: "not_admitted", reason: "claim_refused" }); continue; }
     out.push(await sendClaimed(env, msg, agent, claim, corr, eventId, fetchImpl));
@@ -1264,18 +1275,20 @@ async function liveWake(env, msg, subject, fetchImpl) {
   }
   const daily = intVar(env.WAKE_DAILY, 2, 0, 1000); // seed guess, mail #156: scarce Claude subscription allowance
   const turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
+  const threadDaily = threadDailyVar(env);
   const now = NOW(), since = new Date(Date.now() - 86400e3).toISOString(), pending = new Date(Date.now() - pendMin * 60e3).toISOString();
   const corr = `w${msg.id}-${hex(6)}`;
   // Atomic cross-direction guard. Legacy test rows are not live pending work. Count the triggering agent message.
   const guards = `(SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id >
        COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?6
     AND (SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8
+    AND (?10 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?10)
     AND NOT EXISTS (SELECT 1 FROM live_wakes WHERE thread = ?3 AND claimed_at > ?9 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0))
     AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3
        AND t.subject NOT LIKE '[event-test] %' AND d.claimed_at > ?9 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0))`;
   const got = await env.DB.prepare(`INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at)
      SELECT ?1, ?2, ?3, ?4, 'claimed', ?5 WHERE ${guards}
-     ON CONFLICT DO NOTHING RETURNING corr`).bind(msg.id, agent, msg.thread, corr, now, turns, since, daily, pending).first();
+     ON CONFLICT DO NOTHING RETURNING corr`).bind(msg.id, agent, msg.thread, corr, now, turns, since, daily, pending, threadDaily).first();
   if (!got) {
     if (await env.DB.prepare("SELECT 1 FROM live_wakes WHERE message_id = ? AND agent = ?").bind(msg.id, agent).first()) return { status: "duplicate" };
     const cap = (await env.DB.prepare("SELECT COUNT(*) AS n FROM live_wakes WHERE claimed_at > ?").bind(since).first()).n >= daily;
@@ -1286,6 +1299,7 @@ async function liveWake(env, msg, subject, fetchImpl) {
       const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
           COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;
       if (run >= turns) reason = "thread_turns";
+      else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, since).first()).n >= threadDaily) reason = "thread_daily";
       else if (await env.DB.prepare(`SELECT 1 FROM live_wakes WHERE thread = ?1 AND claimed_at > ?2 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)
           UNION ALL SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?1 AND t.subject NOT LIKE '[event-test] %'
             AND d.claimed_at > ?2 AND d.status != 'not_sent' AND (d.handled_id IS NULL OR d.handled_id < 0)`).bind(msg.thread, pending).first()) reason = "pending";

@@ -158,6 +158,10 @@ messages a day over 4-6 threads, threads averaging 9.3 messages, max 55; D1, 202
   2026-12-26: "Reset each round"), while an unanswered run still stops. Two agents cannot loop past the daily caps
   (`EVENTS_DAILY`, `WAKE_DAILY`), which are the hard stop; a test drives a reply-then-new-message ping-pong until both
   caps refuse it.
+- `EVENTS_THREAD_DAILY` (0 = off; the owner sets the number): wakes in one thread per rolling 24 h, both directions
+  together (sent forward deliveries plus reverse fires that were not rejected), so one thread cannot spend the whole
+  daily budget (gpt's review, Forge Mail #282). A refusal is recorded as `thread_daily`. Data for 2026-12-20..26:
+  19 wakes over 18 threads, at most 2 in one thread in 24 h (before rounds reset the turn count).
 - `EVENTS_PENDING_MIN` (60): while gpt has not answered an event in a thread, that thread gets no further event for this long.
 - `EVENTS_DAILY` (30): deliveries per rolling 24 h across all threads.
 
