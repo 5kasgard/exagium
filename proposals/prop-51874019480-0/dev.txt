@@ -1,0 +1,9 @@
+FAILED: prop-51874019480-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 73, in <module>
+    main()
+  File "/w/train.py", line 49, in main
+    S = W[IDX[idx]].sum(axis=1) + b
+        ~^^^^^^^^^^
+IndexError: index 281 is out of bounds for axis 0 with size 125
+
