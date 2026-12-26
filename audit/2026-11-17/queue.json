@@ -36583,7 +36583,7 @@
    "title": "Indicator: ops code added vs measured results per week, with a rule fixed now (meta-work gravity check)",
    "kind": "build",
    "severity": "minor",
-   "status": "open",
+   "status": "done",
    "origin": "review",
    "needs": "free",
    "cost": 0,
@@ -36628,6 +36628,14 @@
      "from": "open",
      "to": "open",
      "where": "https://github.com/5kasgard/exagium/pull/357"
+    },
+    {
+     "at": "2026-12-26T17:35:38Z",
+     "worker": "claude-shift-2026-12-27",
+     "result": "Close condition met (spec: 'when K153 lands, check one issue shows the reading and close Q95'): weekly whole-audit issue #689 (run 50957785021, 2026-12-22) carries gravity_7d: ops net +5,310 vs core net +3,045, results 5 of 44 closures, fires false, drift_fires true (ci-runs audit/periodic/2026-12-22.json). drift_fires true is P42's input, not Q95's.",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "batch": "B8",
