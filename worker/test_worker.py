@@ -612,6 +612,15 @@ class RefusalReasons(unittest.TestCase):
         self.assertTrue(all(why == ["model verdict: reject: because reject"] for _, why, _ in closed))         # and the coder does not read it
         ends = ["; asked again (shadow): approve: because approve", "; asked again (shadow): no answer", "; asked again (shadow): no answer (OSError)"]
         self.assertEqual([note.split("; asked again")[1:] for _, _, note in closed], [[e[len("; asked again"):]] for e in ends] + [[], []])
+        import code_job as C
+        for (_, why, note), end in zip(closed, ends):
+            for kept in ([], why):   # neither from the note alone nor beside the reasons kept in the run log
+                run = {"worker": "tier-1", "outcome": "redo", "result": note, "why": kept}
+                self.assertIn(TI.SHADOW, note)
+                self.assertEqual(C.refusal(run), C.refusal(dict(run, result=note.split(TI.SHADOW)[0])))
+                self.assertNotIn("asked again", C.refusal(run) or "")
+        with mock.patch.object(TI, "MAX_PRS", 5 + TI.SECOND_LOOKS - 1):   # a full run: every reserved call is for a real verdict
+            self.assertEqual(len(go(["reject"] * 5)[0]), 5)
         asked, closed, moved, merges = go(["approve"] * 5)
         self.assertEqual((len(asked), closed, len(moved), len(merges)), (5, [], 5, 5))                       # an approval is not asked about again
 

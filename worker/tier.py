@@ -423,7 +423,8 @@ def merge_decision(item, files, verdict):
     return not why, why
 
 
-SECOND_LOOKS = 3   # a run, so that the calls stay inside what tier.yml reserves: it holds 12 PRs, and a run judges 1 to 3
+SECOND_LOOKS = 3   # a run, and only in one that leaves them room under MAX_PRS, the number of verdicts tier.yml reserves calls for
+SHADOW = "; asked again (shadow): "   # code_job.refusal cuts the note here: the coder never reads the second answer
 
 
 def second_look(ctx, ask):
@@ -434,8 +435,8 @@ def second_look(ctx, ask):
     try:
         verdict, reason = code_verdict(ctx, ask)
     except Exception as e:   # a shadow must not cost the run its verdict
-        return f"; asked again (shadow): no answer ({type(e).__name__})"
-    return f"; asked again (shadow): {verdict or 'no answer'}" + (f": {N.clean(reason, 160)}" if reason else "")
+        return f"{SHADOW}no answer ({type(e).__name__})"
+    return f"{SHADOW}{verdict or 'no answer'}" + (f": {N.clean(reason, 160)}" if reason else "")
 
 
 def drain_code(wt, ask, record):
@@ -446,8 +447,9 @@ def drain_code(wt, ask, record):
         return
     Q.sync(wt)
     q = Q.load(wt)
-    looks = 0
-    for item, n in code_prs(q):
+    prs = code_prs(q)
+    looks = 0 if len(prs) + SECOND_LOOKS <= MAX_PRS else SECOND_LOOKS   # no room: every reserved call is for a real verdict
+    for item, n in prs:
         before = pr_snapshot(n)
         if not before or before["state"] != "open" or before["draft"]:
             record["code_prs"].append({"id": item["id"], "pr": n, "merged": False,
