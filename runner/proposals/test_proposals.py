@@ -1014,10 +1014,18 @@ class Recover(unittest.TestCase):
         got = json.load(open(os.path.join(out, self.NAME, "recovery.json")))
         self.assertEqual(got["status"], "mismatch")
         self.assertFalse(os.path.exists(os.path.join(out, self.NAME, "peritem.json")))
+        # a replay peritem.json that cannot be read as scores is a mismatch, never an escaped error
+        short = json.loads(pb); short["score_bits"] = ""
+        r8, b8 = self.pair("short", peritem=json.dumps(short).encode())
+        self.assertEqual((r8["status"], b8), ("mismatch", None))
         # reasons are bounded, however much the replay gives them to say
         many = dict(self.records(), **{f"{self.NAME}-n2-{i:04x}.json": self.rec("e" * 64) for i in range(300)})
         r7, _ = self.pair("many", replay_recs=many)
         self.assertEqual((r7["status"], len(r7["reason"]) <= 300), ("mismatch", True))
+        self.assertNotIn("0001", r7["reason"])   # the replay's own file names stay out of the reason
+        too_many = dict(self.records(), **{f"majority-n{i}-aaaa.json": self.rec("e" * 64) for i in range(3, 1005)})
+        r9, b9 = self.pair("toomany", replay_recs=too_many)
+        self.assertEqual((r9["status"], b9), ("failed", None))
         # a peritem.json the replay left must say the same scores and outputs (its own run id may differ)
         own = json.loads(pb); own["run_id"] = "replay"
         rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())

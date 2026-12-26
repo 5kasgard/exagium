@@ -42,9 +42,16 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def load(p):
+MAX_BYTES = 100_000_000   # no file a replay leaves is read past this (the replay job keeps its named files under 20 MB)
+MAX_RECORDS = 1000        # counter records in one folder (a real run keeps 6 or so)
+
+
+def load(p, limit=MAX_BYTES):
     with open(p, "rb") as f:
-        return json.loads(f.read())
+        b = f.read(limit + 1)
+    if len(b) > limit:
+        raise ValueError(f"{os.path.basename(p)} is over {limit} bytes")
+    return json.loads(b)
 
 
 def _record_key(filename):
@@ -66,12 +73,15 @@ def records_in(folder):
     d = os.path.join(folder, "records")
     out, dup = {}, []
     if os.path.isdir(d):
-        for f in sorted(os.listdir(d)):
+        names = sorted(f for f in os.listdir(d) if f.endswith(".json"))
+        if len(names) > MAX_RECORDS:
+            raise ValueError(f"{len(names)} counter records, over {MAX_RECORDS}")
+        for f in names:
             if f.endswith(".json"):
                 k = _record_key(f)
                 if k in out:
                     dup.append(k)
-                out[k] = record_digests(load(os.path.join(d, f)))
+                out[k] = record_digests(load(os.path.join(d, f), 1_000_000))
     return out, dup
 
 
@@ -200,7 +210,8 @@ def verify(orig, replay, name, meta, key=None, pin=None):
             rec["status"], rec["reason"] = "unverified", f"the original run kept no record of {own}"
             return rec, None
         if odup or ndup:
-            rec["status"], rec["reason"] = "mismatch", f"more than one record for {sorted(set(odup + ndup))}"
+            rec["status"], rec["reason"] = "mismatch", (f"more than one record for {sorted(set(odup))} in the original, "
+                                                        f"{len(ndup)} repeated in the replay")   # replay names stay out
             return rec, None
         incomplete = [k for k in od if not _complete(od[k]) or (k in nd and not _complete(nd[k]))]
         missing = [k for k in od if k not in nd]
@@ -247,7 +258,7 @@ def verify(orig, replay, name, meta, key=None, pin=None):
                 lp = load(left)
                 same = (lp.get("task"), lp.get("split"), lp.get("n")) == (task, "dev", N) and \
                     [list(x) if x is not None else None for x in _here("peritem").unpack(lp)] == [scores, recs]
-            except (ValueError, KeyError, TypeError, AttributeError):
+            except Exception:   # untrusted: anything it cannot be read as (a short score_bits raises IndexError)
                 same = False
             if not same:
                 rec["status"], rec["reason"] = "mismatch", "the replay's peritem.json says other scores or outputs"
@@ -354,7 +365,10 @@ def main(argv):
             pin = card_pin(load(os.path.join(orig, "result.json")).get("task") or "")
         except (OSError, ValueError, AttributeError):
             pin = None
-        rec, pbytes = verify(orig, replay, name, load(meta), argv[7] if len(argv) == 8 else None, pin)
+        try:
+            rec, pbytes = verify(orig, replay, name, load(meta), argv[7] if len(argv) == 8 else None, pin)
+        except Exception as exc:   # whatever was missed still leaves a whole record, never "no replay came back"
+            rec, pbytes = {"name": name, "status": "failed", "reason": f"verify crashed: {type(exc).__name__}"}, None
         try:
             text = json.dumps(rec, indent=1, sort_keys=True)
         except (RecursionError, ValueError, TypeError) as exc:   # never a half-written record
