@@ -85372,7 +85372,7 @@
    "id": "K517",
    "title": "Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85419,6 +85419,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/823",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51907274664",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51907274664",
+     "at": "2026-12-26T06:18:32Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -85427,10 +85445,7 @@
     "analysis": 0.526
    },
    "work_types_key": "e37b949f2d002733",
-   "work_types_at": "2026-12-26T05:09:00Z",
-   "claimed_by": "worker-51907274664",
-   "claimed_at": "2026-12-26T06:10:13Z",
-   "lease_until": "2026-12-26T08:10:13Z"
+   "work_types_at": "2026-12-26T05:09:00Z"
   },
   {
    "id": "K518",
