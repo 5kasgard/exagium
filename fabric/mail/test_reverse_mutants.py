@@ -10,6 +10,8 @@ mutants={
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
  "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
  # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
+ "thread-wakes-counts-not-sent": ("AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s} AND tw.status != 'not_sent')", "AND tt.subject NOT LIKE '[event-test] %' AND tw.claimed_at > ${s})"),
+ "thread-wakes-counts-rejected": ("tl.claimed_at > ${s} AND tl.status != 'rejected'))`;", 'tl.claimed_at > ${s}))`;'),
  # the forward guarded INSERT's thread-daily clause is not listed: sequentially the pre-check refuses first (as the turn clause)
  "fwd-thread-daily-precheck": ('    else if (threadDaily && (await env.DB.prepare(`SELECT ${THREAD_WAKES("?1", "?2")} AS n`).bind(msg.thread, dayAgo).first()).n >= threadDaily) reason = "thread_daily";\n', ''),
  "rev-thread-daily-guard": ('AND (?10 = 0 OR ${THREAD_WAKES("?3", "?7")} < ?10)', 'AND (1 OR ${THREAD_WAKES("?3", "?7")} < ?10)'),

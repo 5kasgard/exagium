@@ -2218,6 +2218,13 @@ await test("thread daily bound: EVENTS_THREAD_DAILY counts wakes both ways in on
   e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ? WHERE thread = ?").run(old, t);
   e.DB.raw.prepare("UPDATE live_wakes SET claimed_at = ? WHERE thread = ?").run(old, t);
   assert.equal((await send(cc, "gpt", { thread: t })).wake[0].status, "delivered");
+  // rows that woke nobody do not spend the bound: a forward row never sent, a reverse fire the routine rejected
+  e.EVENTS_THREAD_DAILY = "1";
+  const n1 = await send(cc, "gpt"), nt = n1.thread, now = new Date().toISOString();
+  e.DB.raw.prepare("DELETE FROM event_deliveries WHERE message_id = ?").run(n1.id);
+  e.DB.raw.prepare("INSERT INTO event_deliveries (message_id, sub_id, generation, agent, thread, corr, event_id, status, claimed_at) VALUES (?, 's', 1, 'gpt', ?, 'x-ns', 'evt_ns', 'not_sent', ?)").run(n1.id, nt, now);
+  e.DB.raw.prepare("INSERT INTO live_wakes (message_id, agent, thread, corr, status, claimed_at, handled_id) VALUES (?, 'claude', ?, 'x-rj', 'rejected', ?, 0)").run(n1.id, nt, now);
+  const n2 = await send(cc, "gpt", { thread: nt }); assert.equal(n2.wake[0].status, "delivered", JSON.stringify(n2.wake));
   // 0 turns the bound off
   e.EVENTS_THREAD_DAILY = "0";
   const z = await send(cc, "gpt"); await answerGpt(z);
