@@ -33,7 +33,7 @@ def _sources():
     for dp, dns, fns in os.walk(ROOT):
         dns[:] = [d for d in dns if d != ".git" and os.path.relpath(os.path.join(dp, d), ROOT) != wf_rel]
         for f in fns:
-            if f.endswith((".py", ".toml")) or f == "discord.js":
+            if f.endswith((".py", ".toml")) or os.path.relpath(os.path.join(dp, f), ROOT) == os.path.join("fabric", "act", "discord.js"):
                 yield os.path.join(dp, f)
 
 

@@ -2274,6 +2274,24 @@ class TestWorkflowCodeRefs(unittest.TestCase):
         self.assertEqual(W.rule(one)["verdict"], "holds")
         self.assertEqual(W.rule({"workflows": {}, "count": 0})["verdict"], "invalid")
 
+    def test_scan_reads_toml_and_discord_js(self):
+        import unittest.mock
+        import workflow_code_refs as W
+        with tempfile.TemporaryDirectory() as d:
+            wf = os.path.join(d, ".github", "workflows")
+            os.makedirs(wf)
+            with open(os.path.join(wf, "build-x.yml"), "w") as fh:
+                fh.write("on:\n  push:\n")
+            with open(os.path.join(d, "config.toml"), "w") as fh:
+                fh.write('workflow = "build-x.yml"\n')
+            os.makedirs(os.path.join(d, "fabric", "act"))
+            with open(os.path.join(d, "fabric", "act", "discord.js"), "w") as fh:
+                fh.write('dispatch("build-x.yml");\n')
+            with unittest.mock.patch.object(W, "ROOT", d), unittest.mock.patch.object(W, "WF", wf):
+                refs = W.run()["workflows"]["build-x.yml"]["refs"]
+        self.assertIn("config.toml", refs)
+        self.assertIn(os.path.join("fabric", "act", "discord.js"), refs)
+
 
 class TestP20eLanes(unittest.TestCase):
     def test_rule(self):
