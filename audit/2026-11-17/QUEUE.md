@@ -174,9 +174,11 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (0)
+## Can run now (1)
 
-No open item has a job a worker can claim.
+| id | batch | unlocks | severity | value | kind | title | next | refs |
+|---|---|---|---|---|---|---|---|---|
+| R218 | B3 |  | minor | high | test | What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic | Worker job (research): literature card for K528. Why: It confirms whether call-site entries should be kept as static data with test assertions, directly guiding the literal entries and validation logic in worker/callsites.py and worker/test_worker.py. | queue K528; queue P27 (generator) |
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (78)
 
@@ -306,11 +308,10 @@ No open item has a job a worker can claim.
 | P16 | B9 |  | none | high | build | Consume external outputs: published results as baselines, open-weight models as parts or tasks, published methods as patterns, all behind our checkers and meters | OWNER-ONLY: owner-hold (owner, 2026-11-19: do not start until they say). Owner, 2026-11-19: add to the queue only; the owner is working out how to frame part of this request, so do not start until they say. Scope as discussed: closed systems (AlphaEvolve) enter as published results a candidate must beat on our checker; open weights (AlphaFold2, open models) as parts or task domains; open re-implementations of evolve loops as the proposer pattern. Do not rebuild what others do better; adapt their outputs. The sandbox stays a safety boundary for generated code: hardened, never subverted. | chat 2026-11-19 (ten-ability map plus abilities 11 and 12); project doc claude/forge-next-item-2026-11-18.md |
 | Q29 | B4 |  | minor | medium | decision | Storage branches hold 94% of unique bytes (63 MB gzipped cachegrind) and are cited as evidence but unprotected and unanchored | OWNER-ONLY: repo-settings (2026-11-25): the bot token gets 403 on branch protection; only this click is the owner's. Write test done 2026-11-19: PUT branches/{main,router-runs,ci-runs}/protection returns 403 'write access to this API path is not permitted through this proxy', so the session can't set it. Owner: Settings > Branches (or Rules), for main, router-runs and ci-runs, block force pushes and deletions; no required reviews or checks (writers push directly; none force-pushes: checked by grep 2026-11-19). | C F14; S2 partly right (93.7%) |
 
-## Proposed by the generator (a gate with known-answer controls decides; P27) (2)
+## Proposed by the generator (a gate with known-answer controls decides; P27) (1)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
-| R218 | B3 |  | minor | high | test | What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic | Worker job (research): literature card for K528. Why: It confirms whether call-site entries should be kept as static data with test assertions, directly guiding the literal entries and validation logic in worker/callsites.py and worker/test_worker.py. | queue K528; queue P27 (generator) |
 | R219 | B3 |  | minor | medium | test | What published criteria determine whether a CI/CD workflow row should be kept, archived, or failed based on deploy-file presence, code references, and open-item | Worker job (research): literature card for K524. Why: Published decision criteria for classifying workflow rows will guide replacing the stub rule() with a defensible, literature-informed implementation. | queue K524; queue P27 (generator) |
 
 ## Parked (77)
