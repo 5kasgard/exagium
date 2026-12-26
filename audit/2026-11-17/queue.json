@@ -85013,7 +85013,7 @@
    "id": "K512",
    "title": "Outside wrapper: measure one child process tree from the parent (pure function, no experiment yet)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85102,6 +85102,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T06:50:35Z",
+     "worker": "tier-claude-haiku-5-5-run51911449072",
+     "result": "tier: one retry, told why: the change is 94 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
