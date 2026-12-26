@@ -1,0 +1,7 @@
+# Representation selection probe (P21/P24/P11)
+
+Status: predeclared author-run experiment, not a decision on Exagium's database stack. Owner wants multiple computational representations to compete by evidence. Reuse the source queue and test actual workloads before introducing new infrastructure.
+
+The exact workload and decision rule are fixed in `representation_probe.mjs` PLAN before running. Compare three minimal in-memory projections (rows, columns, columns plus exact-ID/reverse-dependency indexes). Independent oracle is direct scans of source records within the experiment; another agent must review both code and interpretation. Report equality on all observed item IDs plus an absent control, status counts, reverse prerequisite and named transitive-dependency questions, logical operation counts and UTF-8 serialization size. Do not infer measured runtime, database-engine performance, physical columnar compression or full-system topology. Source IDs/revision and actual results must be recorded separately. A null or failure is retained.
+
+No arbitrary user query, runtime work dispatch, new dependency, database deployment or paid compute. Future actual SQLite vs columnar database trials require same workload and source, measured build/update/latency/I/O/memory/coverage and independent correctness. The existing store and graph engine remain canonical. This is not an experiment-dispatcher job; run as a bounded deterministic observation via an approved host reading its own Git refs, or in the connected tool harness. 

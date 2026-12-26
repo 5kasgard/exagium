@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-17-chatgpt-representation-probe",
+  "started_at": "2026-12-16T23:20:50.552Z",
+  "finished_at": "2026-12-16T23:20:50.552Z",
+  "harness": "ChatGPT",
+  "context_segment": "source-local-representation-probe",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Ran predeclared row/column/indexed queue projection experiment on live pinned GitHub source in code-mode. Direct-source oracle agreement and operation/serialized size counts in fabric/mcp/representation_probe_result.json. Not a physical database benchmark. Author-run, separate review pending. No paid inference, deployment or queue edits. Timestamps mark record assembly.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "pr:584",
+        "item:P11",
+        "item:P21",
+        "item:P24"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/mcp/representation_probe.mjs",
+    "fabric/mcp/representation_probe_result.json",
+    "authors/log/2026-12-17-chatgpt-representation-probe.json"
+  ]
+}
