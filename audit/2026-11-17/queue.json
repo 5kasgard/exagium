@@ -85172,7 +85172,7 @@
    "id": "K515",
    "title": "Q103 step 2: git-verified loader for the register and the queue, returning only the parsed data",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85201,7 +85201,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T05:08:42Z",
+     "worker": "generator-run51900706437",
+     "result": "decision model p=0.759; controls 0.994/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K516",
