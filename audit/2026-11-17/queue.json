@@ -86282,7 +86282,7 @@
    "id": "K519",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py using only engines.call, slots.call and anthropic_call",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86329,11 +86329,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/838",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51924230110",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "looked": [
+      2,
+      0
+     ],
+     "worker": "worker-51924230110",
+     "at": "2026-12-26T09:04:57Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-51924230110",
-   "claimed_at": "2026-12-26T08:51:46Z",
-   "lease_until": "2026-12-26T10:51:46Z"
+   ]
   },
   {
    "id": "K520",
