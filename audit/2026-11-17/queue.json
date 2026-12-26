@@ -86619,7 +86619,7 @@
    "id": "K521",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86708,6 +86708,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The _wall helper guesses run_outside entry points and silently falls back to a direct subprocess.run on any exception, so the measurements may bypass run_outside entirely, which the item forbids and the rule cannot detect."
+     ],
+     "at": "2026-12-26T10:37:26Z",
+     "worker": "tier-claude-haiku-5-5-run51935605752",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #842 not merged: model verdict: reject; model: The _wall helper guesses run_outside entry points and silently falls back to a direct subprocess.run on any exception, so the measurements may bypass run_outside entirely, which the item forbids and the rule cannot detect.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
