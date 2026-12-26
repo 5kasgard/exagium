@@ -86688,7 +86688,7 @@
    "id": "K521",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86812,6 +86812,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T11:34:53Z",
+     "worker": "worker-51941779488",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -86820,7 +86828,10 @@
     "build": 0.219
    },
    "work_types_key": "a1f4bd38447f85ee",
-   "work_types_at": "2026-12-26T09:40:51Z"
+   "work_types_at": "2026-12-26T09:40:51Z",
+   "claimed_by": "worker-51941779488",
+   "claimed_at": "2026-12-26T11:34:53Z",
+   "lease_until": "2026-12-26T13:34:53Z"
   },
   {
    "id": "K522",
