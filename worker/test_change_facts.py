@@ -333,10 +333,10 @@ class FactsAgainstARun(unittest.TestCase):
 
 
 class FactsInTheCoderJob(unittest.TestCase):
-    """draft() with the models stubbed: problems go to the coder once more; facts, when shown, go above the diff they belong to."""
+    """draft() with the models stubbed: problems go to the coder once more; facts go on record, not to the reviewer (Q100)."""
     FILES = {"worker/x.py": "x = 1\n", "worker/test_worker.py": "# t\n"}
 
-    def draft(self, replies, found, verdicts=("approve",), item=None, test="worker/test_worker.py", show=True):
+    def draft(self, replies, found, verdicts=("approve",), item=None, test="worker/test_worker.py"):
         import code_job as C, slots
         replies, verdicts, asked = iter(replies), iter(verdicts), []
 
@@ -349,7 +349,6 @@ class FactsInTheCoderJob(unittest.TestCase):
                       open(os.path.join(d, "bundle.json"), "w"))
             with mock.patch.object(slots, "chain", lambda slot, *a, **k: [("coder" if slot == "coder" else "judge", "m")]), \
                     mock.patch.object(slots, "call", call), mock.patch.object(C, "arm", lambda i: "one"), mock.patch.object(F, "look", found), \
-                    mock.patch.object(C, "SHOW_FACTS", show), \
                     mock.patch.object(slots, "load_outcomes", lambda *a, **k: None):
                 C.draft(d)
             return json.load(open(os.path.join(d, "draft.json"))), asked
@@ -365,8 +364,7 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertEqual([p for p, _ in asked], ["coder", "coder", "judge"])
         self.assertIn("worker/y.py defines no 'z'", asked[1][1])
         self.assertIn("x = 'good'", r["proposal"]["edits"][0]["new"])
-        self.assertIn("- worker/y.py:3 def z()\n", asked[2][1])
-        self.assertLess(asked[2][1].index("ESTABLISHED BY SCRIPT"), asked[2][1].index("DIFF:\n---"))
+        self.assertNotIn("worker/y.py:3 def z()", asked[2][1])
         self.assertEqual((r["facts"], r["looked"]), (["worker/y.py:3 def z()"], [1, 0]))
 
     def test_a_finding_that_stays_refuses_nothing(self):
@@ -379,7 +377,7 @@ class FactsInTheCoderJob(unittest.TestCase):
         self.assertIn(C.LOOKED + "\nworker/x.py:1: worker/y.py defines no 'z'", asked[1][1])
         self.assertIn("x = 'bad'", r["proposal"]["edits"][0]["new"])        # the repair was no better: the first draft stays
         self.assertEqual((r["looked"], r["found"], r["static"], r["refused_edits"]), ([1, 1], ["worker/x.py:1: worker/y.py defines no 'z'"], [], None))
-        self.assertIn(C.OPEN + "worker/x.py:1: worker/y.py defines no 'z'", asked[2][1]); self.assertNotIn(C.CHECKED, asked[2][1])   # with SHOW_FACTS on: as a doubt, not a fact
+        self.assertNotIn("defines no 'z'", asked[2][1])
         # a script check still refuses, also beside a finding, and what was refused stays on record
         test_only = "<<<<<<< SEARCH worker/test_worker.py\n# t\n=======\n# t2\n>>>>>>> REPLACE\nNOTE: n"
         r, asked = self.draft([test_only, test_only], lambda *a: (["f"], []))
@@ -431,21 +429,13 @@ class FactsInTheCoderJob(unittest.TestCase):
                 res = json.load(open(os.path.join(out, "result.json")))
             self.assertEqual((res["result"], res["why"][1:], res["looked"]), ("pr", want, [2, 1]))
 
-    def test_each_review_gets_the_facts_of_its_own_draft(self):
-        """After a refusal the coder repairs the draft: the second review must not read what was found on the first."""
+    def test_the_record_holds_the_facts_of_the_last_draft_and_no_review_reads_them(self):
+        """Q100's test: with the facts the reviewer passed more drafts that failed their tests (router/review/q100-facts/RESULT.md)."""
         found = lambda root, files, new, item: ([], [f"seen {new['worker/x.py'].strip()}"])
         r, asked = self.draft([self.reply("first"), self.reply("second")], found, verdicts=("reject", "approve"))
-        judged = [q for p, q in asked if p == "judge"]
-        self.assertEqual([re.findall(r"- (seen .*)", q) for q in judged], [["seen x = 'first'"], ["seen x = 'second'"]])
         self.assertEqual((r["facts"], r["looked"]), (["seen x = 'second'"], None))
-        self.assertFalse(any("ESTABLISHED" in q for p, q in asked if p == "coder"))
-
-    def test_until_the_test_says_adopt_the_reviewer_reads_what_it_always_read(self):
-        import code_job as C
-        self.assertIs(C.SHOW_FACTS, False)
-        r, asked = self.draft([self.reply("good")], lambda *a: ([], ["worker/y.py:3 def z()"]), show=False)
-        self.assertNotIn("ESTABLISHED", asked[-1][1])
-        self.assertEqual(r["facts"], ["worker/y.py:3 def z()"])   # kept on record all the same
+        self.assertEqual([p for p, _ in asked], ["coder", "judge", "coder", "judge"])
+        self.assertFalse(any("ESTABLISHED" in q or "seen x" in q for _, q in asked))
 
     def test_an_experiment_whose_item_asks_for_a_test(self):
         """K354, K366: "add a test in experiments/test_experiments.py", and the draft had none; the refusal ended the attempt."""

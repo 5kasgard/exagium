@@ -22,9 +22,23 @@ PR and not in its result.
   scores each verdict against a reading of the change by someone other than the author, on cases not used here.
 - Asked again with today's text, Haiku approved 7 of the 15 it had refused. Single verdicts of this judge are noisy.
 
-## The reviewer
-79 of the plan's 108 free calls are in (`rows.jsonl`): 40 from run 51475484810 (2026-12-24 00:42Z, 89,024 tokens) and 39 from run
-51694200283 (2026-12-25 00:29Z, 93,309 tokens). One more call met the provider's rate limit (status 429) and is asked again.
-`probe.decide` gives no verdict before all are in, and nothing is read from the part. The last dispatch of `decisions-probe.yml`
-(`checker=review:q100-facts`, 29 calls) follows a day later, beside the worker, after these rows are on main. Until `probe.decide` says adopt,
-`code_job.SHOW_FACTS` is off and the live prompt is unchanged. The tier gets no facts whatever this test says.
+## The reviewer (2026-12-26): does_not_help, so the facts stay out of its prompt
+All 108 answers are in (`rows.jsonl`): runs 51475484810 (12-24), 51694200283 (12-25) and 51871757722 (12-26), 250,051 free Groq
+tokens. One call that met the rate limit was asked again. Nothing was read before the last one was in. `probe.decide`:
+
+| Group | Cases | Refused with today's prompt | Refused with the facts | The rule asked for |
+|---|---|---|---|---|
+| a: wrongly refused, tests passed | 26 | 13 | 6 | 6 or fewer |
+| b: refused, tests failed | 14 | 14 | 8 | 11 or more |
+| c: approved, tests passed, merged | 14 | 1 | 0 | 2 or fewer |
+
+Two of three conditions hold and b does not: with the facts the reviewer let six more drafts through whose tests had failed.
+So the text above the diff made it milder on good and bad drafts alike. What follows from the plan: `judged` and `SHOW_FACTS` leave
+`worker/code_job.py` (the wording is kept in `probe.py`). The live prompt never had the facts, so nothing changes for the worker.
+What the script finds still goes to the coder before any review.
+
+**Seen after the fact, so a hypothesis and not a result:**
+- Asked again with today's prompt, the reviewer approved 13 of the 26 it had refused. Single verdicts of this judge are noisy too.
+- The tests refuse all of b without a model, but they run after the review. If they ran first, the reviewer would only be asked
+  about drafts that pass, and a guess that a test will fail could be answered by the test. Not tested here: what the order costs
+  in runs, and whether unreviewed code may run there at all.
