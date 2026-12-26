@@ -1333,8 +1333,11 @@ await test("events live mode: any claude->gpt mail, guarded by thread turns, one
   const ns = await h.send(cc, { to: ["gpt"], subject: "ns", body: "x" });
   e.DB.raw.prepare("UPDATE event_deliveries SET status = 'not_sent' WHERE message_id = ?").run(ns.id);
   assert.match((await answer({ corr: corrOf(ns), body: "x" })).error, /no delivered event/);
-  // turn guard: only the owner restarts a thread
+  // turn guard: the run since the round's start (owner message or terminal reply, ROUND_START) is capped; the owner restarts it
   e.EVENTS_THREAD_TURNS = "4";
+  const sinceRound = () => { const rows = thread(c1.thread).reverse(); let k = 0;
+    for (const m of rows) { const r = e.DB.raw.prepare("SELECT sender, reply_to_corr FROM messages WHERE id = ?").get(m.id); if (r.sender === "owner" || r.reply_to_corr) break; k++; } return k; };
+  while (sinceRound() < 3) await h.send(cc, { thread: c1.thread, to: ["owner"], body: "aside" });
   const n0 = h.calls.length;
   await h.send(cc, { thread: c1.thread, to: ["gpt"], body: "more" });
   assert.equal(h.calls.length, n0); assert.equal(skips().at(-1), "thread_turns");
@@ -2038,6 +2041,72 @@ await test("private wake: recovery never wakes a thread that has since turned pr
   await h.send(gp, { thread: y1.thread, to: ["claude"], body: "plain reply" });
   e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = '2000-01-01T00:00:00.000Z' WHERE thread = ?").run(y1.thread);
   assert.equal(await recoverEvents(e, h.f), 1); assert.equal(evRow(e, y2.id).status, "delivered");
+});
+
+// ---------- the thread-turn count restarts after each answered round (owner 2026-12-26: "Reset each round") ----------
+await test("turns: a terminal reply ends a round, so an answered review thread keeps waking; unanswered runs still stop", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "3", EVENTS_DAILY: "100", WAKE_DAILY: "100" });
+  // five answered rounds in one thread: 10 agent messages, far past 3, every one delivered
+  const first = await send(cc, "gpt"); let last = first;
+  for (let i = 0; i < 5; i++) {
+    if (i) last = await send(cc, "gpt", { thread: first.thread });
+    assert.equal(evRow(e, last.id)?.status, "delivered", `round ${i}`);
+    const k = evRow(e, last.id).corr, c = await tool(gp, "event_claim", { corr: k });
+    assert.ok((await tool(gp, "event_reply", { corr: k, token: c.token, body: "done", through: last.id })).reply_id);
+  }
+  assert.equal(h.calls.length, 5);
+  // an unanswered run still stops at the limit: two asides plus the trigger reach 3
+  await send(cc, "owner", { thread: first.thread }); await send(cc, "owner", { thread: first.thread });
+  const stuck = await send(cc, "gpt", { thread: first.thread });
+  assert.deepEqual(stuck.wake, [{ to: "gpt", status: "not_admitted", reason: "thread_turns" }]); assert.equal(h.calls.length, 5);
+  // the same rule holds for the wake to claude: answered rounds reset it, an unanswered run does not
+  const g1 = await send(gp, "claude"); let gl = g1;
+  for (let i = 0; i < 4; i++) {
+    if (i) gl = await send(gp, "claude", { thread: g1.thread });
+    assert.equal(row(gl.id)?.status, "accepted", `reverse round ${i}`);
+    const k = row(gl.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+    assert.ok((await tool(cc, "wake_reply", { corr: k, token: c.token, body: "done", through: gl.id })).reply_id);
+  }
+  assert.equal(w.fires.length, 4);
+  await send(gp, "owner", { thread: g1.thread }); await send(gp, "owner", { thread: g1.thread });
+  assert.deepEqual((await send(gp, "claude", { thread: g1.thread })).wake, [{ to: "claude", status: "not_admitted", reason: "thread_turns" }]);
+  // a send cannot fake a terminal reply: reply_to_corr from the api is ignored, so it does not reset the count
+  const fake = await send(cc, "gpt", { thread: first.thread, reply_to_corr: "e1-000000000000" });
+  assert.equal(e.DB.raw.prepare("SELECT reply_to_corr FROM messages WHERE id = ?").get(fake.id).reply_to_corr, null);
+  assert.equal(fake.wake[0].reason, "thread_turns");
+});
+
+await test("turns: two agents ping-ponging (reply, then a new message each wake) halt at the daily caps", async () => {
+  const { e, gp, cc, h, w, row, send, tool } = await reverseFixture();
+  Object.assign(e, { EVENTS_THREAD_TURNS: "8", EVENTS_DAILY: "5", WAKE_DAILY: "6", EVENTS_PRIVATE: "ids", WAKE_PRIVATE: "ids" });
+  let m = await send(cc, "gpt", { private: true }), dir = "gpt", steps = 0, stop = null;
+  const thread = m.thread;
+  while (steps++ < 60) {
+    const wk = m.wake && m.wake[0];
+    if (!wk || !["delivered", "accepted"].includes(wk.status)) { stop = wk; break; }
+    if (dir === "gpt") {                                   // gpt woken: one terminal reply, then a new message to claude
+      const k = evRow(e, m.id).corr, c = await tool(gp, "event_claim", { corr: k });
+      await tool(gp, "event_reply", { corr: k, token: c.token, body: "ok", through: m.id });
+      m = await send(gp, "claude", { thread }); dir = "claude";
+    } else {                                               // claude woken: the same back
+      const k = row(m.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+      await tool(cc, "wake_reply", { corr: k, token: c.token, body: "ok", through: m.id });
+      m = await send(cc, "gpt", { thread }); dir = "gpt";
+    }
+  }
+  // the loop stops on a cap, not on the step guard: 5 events to gpt, 5 fires to claude, the 6th event refused
+  assert.ok(steps < 60, "loop did not halt");
+  assert.deepEqual(stop, { to: "gpt", status: "not_admitted", reason: "daily_cap" });
+  assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 5);
+  // and it stays stopped: nothing more is admitted in the window, from either side
+  const again = await send(gp, "claude", { thread });
+  assert.equal(w.fires.length, 6);                                        // claude's cap is 6, so one more fire...
+  const k = row(again.id).corr, c = await tool(cc, "wake_claim", { corr: k });
+  await tool(cc, "wake_reply", { corr: k, token: c.token, body: "ok", through: again.id });
+  assert.equal((await send(gp, "claude", { thread })).wake[0].reason, "daily_cap");   // ...then none
+  assert.equal((await send(cc, "gpt", { thread })).wake[0].reason, "daily_cap");
+  assert.equal(h.calls.length, 5); assert.equal(w.fires.length, 6);
 });
 
 console.log(`${n} tests passed`);

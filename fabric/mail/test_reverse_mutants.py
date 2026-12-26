@@ -8,7 +8,13 @@ root=Path(__file__).resolve().parent; base=(root/'worker.js').read_text()
 mutants={
  "marker": ('NOW(), hold ? "withheld" : "pending", replyToCorr).first();','NOW(), hold ? "withheld" : "pending", null).first();'),
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
- "turn": ("sender = 'owner'), 0)) < ?6","sender = 'owner'), 0)) >= 0 AND ?6 >= 0"),
+ "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
+ # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
+ "round-owner-only": ('''const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL)";''', '''const ROUND_START = "(sender = 'owner')";'''),
+ "round-any-message": ('''const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL)";''', '''const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL OR sender != 'owner')";'''),
+ "round-js-owner-only": ('if (r.sender === "owner" || r.reply_to_corr) break;','if (r.sender === "owner") break;'),
+ # Not listed: the same count inside deliverLive's guarded INSERT only matters under a concurrent send (the JS check
+ # runs first), so a sequential test cannot tell it apart; the round rule there is covered through ROUND_START above.
  "reverse-daily": ("(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8","(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) >= 0 AND ?8 >= 0"),
  "off": ('if (!wakeLiveOn(env) || !wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))','if (!wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))'),
  "private-admission": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = null;'),

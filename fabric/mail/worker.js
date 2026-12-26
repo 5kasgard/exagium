@@ -591,11 +591,18 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // 4-6 threads; threads avg 9.3, max 55), to be adjusted by observation:
 // - EVENTS_DAILY: deliveries per rolling 24 h, all threads (default 30, just above the busiest day).
 // - EVENTS_THREAD_TURNS: no event once a thread's latest run of agent messages without an owner message reaches this
-//   length, the trigger included (default 6). Only the owner restarts it, so two agents cannot loop.
+//   length, the trigger included (default 6). The owner, or a terminal reply that ends a round, restarts it (ROUND_START).
 // - EVENTS_PENDING_MIN: a thread with a delivery gpt has not yet answered (no later gpt message) gets no further event
 //   for this many minutes (default 60).
 // Every refusal is recorded in event_skips (reason only; at most 200 rows / 7 days). Remove EVENTS_SENDERS, or set
 // GPT_EVENTS back to "test", to stop.
+// The thread-turn count starts again at a round's end (owner 2026-12-26 08:14Z: "Reset each round"). A round ends at an
+// owner message, as before, or at a terminal reply: the one event_reply or wake_reply to an admitted wake, the only
+// messages that carry reply_to_corr (post() sets it only through those tools; a send cannot). Long review threads then
+// carry on without the owner, EVENTS_THREAD_TURNS agent messages per round. Two agents cannot loop past the daily caps:
+// a terminal reply never wakes anyone, every other wake counts against EVENTS_DAILY / WAKE_DAILY (both rolling 24 h),
+// and the pending rule allows one open wake per thread. The caps are the hard stop.
+const ROUND_START = "(sender = 'owner' OR reply_to_corr IS NOT NULL)";
 const liveOn = (env) => env.GPT_EVENTS === "live";
 const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
 const SKIP_KEEP = 200;
@@ -996,8 +1003,8 @@ async function deliverLive(env, msg, fetchImpl) {
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
   const now = NOW(), dayAgo = new Date(Date.now() - 86400e3).toISOString(), pendSince = new Date(Date.now() - pendMin * 60e3).toISOString();
   // the latest run of agent messages since the owner last wrote in this thread, the trigger included
-  const recent = (await env.DB.prepare("SELECT sender FROM messages WHERE thread = ? AND id <= ? ORDER BY id DESC LIMIT ?").bind(msg.thread, msg.id, turns + 1).all()).results;
-  let run = 0; for (const r of recent) { if (r.sender === "owner") break; run++; }
+  const recent = (await env.DB.prepare("SELECT sender, reply_to_corr FROM messages WHERE thread = ? AND id <= ? ORDER BY id DESC LIMIT ?").bind(msg.thread, msg.id, turns + 1).all()).results;
+  let run = 0; for (const r of recent) { if (r.sender === "owner" || r.reply_to_corr) break; run++; }   // see ROUND_START
   const out = [];
   for (const agent of EVENTS_AGENTS.filter((a) => a !== msg.sender && msg.recipients.includes(a))) {
     // privacy first, before any cap is read: see admissionBlock
@@ -1024,7 +1031,7 @@ async function deliverLive(env, msg, fetchImpl) {
             AND (d.handled_id IS NULL OR d.handled_id < 0))
           AND NOT EXISTS (SELECT 1 FROM live_wakes w WHERE w.thread = ?3 AND w.claimed_at > ?9 AND w.status != 'rejected'
             AND (w.handled_id IS NULL OR w.handled_id < 0))
-          AND (SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id > COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND sender = 'owner'), 0)) < ?10
+          AND (SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id > COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?10
         LIMIT 1
         ON CONFLICT DO NOTHING RETURNING sub_id, generation`)
       .bind(msg.id, agent, msg.thread, corr, eventId, now, dayAgo, daily, pendSince, turns).first();
@@ -1244,7 +1251,7 @@ async function liveWake(env, msg, subject, fetchImpl) {
   const corr = `w${msg.id}-${hex(6)}`;
   // Atomic cross-direction guard. Legacy test rows are not live pending work. Count the triggering agent message.
   const guards = `(SELECT COUNT(*) FROM messages WHERE thread = ?3 AND id <= ?1 AND id >
-       COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND sender = 'owner'), 0)) < ?6
+       COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?3 AND id <= ?1 AND ${ROUND_START}), 0)) < ?6
     AND (SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8
     AND NOT EXISTS (SELECT 1 FROM live_wakes WHERE thread = ?3 AND claimed_at > ?9 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0))
     AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3
@@ -1260,7 +1267,7 @@ async function liveWake(env, msg, subject, fetchImpl) {
     let reason = cap ? "daily_cap" : "claim_refused";
     if (!cap) {
       const run = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM messages WHERE thread = ?1 AND id <= ?2 AND id >
-          COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND sender = 'owner'), 0)`).bind(msg.thread, msg.id).first()).n;
+          COALESCE((SELECT MAX(id) FROM messages WHERE thread = ?1 AND id <= ?2 AND ${ROUND_START}), 0)`).bind(msg.thread, msg.id).first()).n;
       if (run >= turns) reason = "thread_turns";
       else if (await env.DB.prepare(`SELECT 1 FROM live_wakes WHERE thread = ?1 AND claimed_at > ?2 AND status != 'rejected' AND (handled_id IS NULL OR handled_id < 0)
           UNION ALL SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?1 AND t.subject NOT LIKE '[event-test] %'
