@@ -86719,7 +86719,7 @@
    "id": "R217",
    "title": "What wall-clock overhead and measurement spread does a minimal local process-spawning wrapper add to no-op and short CPU-bound child executions, and what tolera",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K521",
    "generated_at": "2026-12-26T08:56:27Z",
@@ -86746,7 +86746,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T08:56:31Z",
+     "worker": "generator-run51924232268",
+     "result": "decision model p=0.445; controls 0.987/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   }
  ],
  "batches": [
