@@ -116,6 +116,10 @@ DECLARED_LIMITS: dict[tuple[str, str], dict[str, dict[str, Any]]] = {
             "router/engines.py:175 & router/review/p5-20261119/prompt.md:312 (P5, 2026-11-19); router/slots.py:47 (R1)",
         ),
     },
+    ("nvidia", "z-ai/glm-5.3-flash"): {
+        **_pool_base("nvidia"),
+        "default_max_tokens": _lim(16000, "router/slots.py (slots.call: NIM reasoning models get max_tokens=16000)"),
+    },
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"): {
         **_pool_base("openrouter"),
         "default_max_tokens": _lim(8000, "router/slots.py:53 (slots.call openrouter max_tokens=8000)"),

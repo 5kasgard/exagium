@@ -3863,6 +3863,32 @@ class ProposerBoard(unittest.TestCase):
         self.assertEqual(result["beat_label_linear"], 2)
 
 
+class ProposerRowSync(unittest.TestCase):
+    """K486: pure sync of the README proposer row from the rendered line."""
+
+    def test_stale_row_replaced_other_lines_unchanged(self):
+        readme = "\n".join([
+            "# Title",
+            "",
+            "| Proposer | Count |",
+            "|---|---|",
+            "| [`runner/proposals/`](runner/proposals/) | 104 proposals |",
+            "| other | 3 |",
+        ])
+        row = "| [`runner/proposals/`](runner/proposals/) | 120 proposals |"
+        out = PB.sync_proposer_row(readme, row)
+        expected = readme.split("\n")
+        expected[4] = row
+        self.assertEqual(out.split("\n"), expected)
+        self.assertIn(row, out.split("\n"))
+        self.assertNotIn("104 proposals", out)
+
+    def test_readme_without_row_raises(self):
+        readme = "# Title\n\n| other | 3 |\n"
+        with self.assertRaises(ValueError):
+            PB.sync_proposer_row(readme, "| [`runner/proposals/`](runner/proposals/) | 120 proposals |")
+
+
 class ShadowMetShare(unittest.TestCase):
     """K316: pure share of slots started within tolerance."""
 
@@ -4013,6 +4039,21 @@ class ReaderBakeZeroBaseline(unittest.TestCase):
             summary = json.load(open(os.path.join(out, "summary.json")))
         self.assertEqual(summary["readers"]["base,m0"]["decider_kept"], 0)
         self.assertFalse(summary["readers"]["alt,m1"]["qualifies"])
+
+
+class CostPerAccepted(unittest.TestCase):
+    """K490: pure cost per accepted item per pool (digest.cost_per_accepted)."""
+
+    def test_two_pools_one_with_no_accepted(self):
+        rows = [
+            {"pool": "a", "usd": 1.0, "accepted": True},
+            {"pool": "a", "usd": 0.5, "accepted": False},
+            {"pool": "b", "usd": 2.0, "accepted": False},
+        ]
+        self.assertEqual(digest.cost_per_accepted(rows), {
+            "a": {"usd": 1.5, "accepted": 1, "per_accepted": 1.5},
+            "b": {"usd": 2.0, "accepted": 0, "per_accepted": None},
+        })
 
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

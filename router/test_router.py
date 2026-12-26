@@ -794,8 +794,8 @@ class SlotsCircuitBreaker(unittest.TestCase):
             for seed in range(200):
                 c = slots.chain("coder", outcomes=self.OUT, rng=random.Random(seed))
                 live = [f for f in c if f[0] != "openrouter_paid"]
-                self.assertEqual(len(c), 4)
-                if c[:2] != live:   # a dead pool ahead of a live one: only on a probe
+                self.assertEqual(len(c), 5)   # NIM GLM-5.3 Flash joined the coder chain (2026-12-26)
+                if c[:len(live)] != live:   # a dead pool ahead of a live one: only on a probe
                     probes += 1
             self.assertLess(probes, 60)   # each of 2 dead pools is probed about 1 time in 10
 

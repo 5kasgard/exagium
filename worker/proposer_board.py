@@ -13,6 +13,19 @@ def design_key(train_bytes: bytes, infer_bytes: bytes) -> str:
     return h.hexdigest()
 
 
+def sync_proposer_row(readme_text: str, row: str) -> str:
+    """Replace the README line that starts with the proposer row; all other lines stay byte-identical.
+
+    Raises ValueError when no such line exists.
+    """
+    lines = readme_text.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("| [`runner/proposals/`]"):
+            lines[i] = row
+            return "\n".join(lines)
+    raise ValueError("README has no line starting with '| [`runner/proposals/`]'")
+
+
 def board(designs: list[dict]) -> dict:
     """Deduplicate designs by design_key and return counts.
 
