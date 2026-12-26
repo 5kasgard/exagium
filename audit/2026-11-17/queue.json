@@ -87102,7 +87102,7 @@
    "id": "R216",
    "title": "How can a Python program using only the standard library start a child in its own process group, measure wall time plus wait4 user/sys CPU and max RSS, kill the",
    "kind": "test",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K520",
    "generated_at": "2026-12-26T08:56:27Z",
@@ -87245,6 +87245,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T10:37:16Z",
+     "worker": "tier-claude-haiku-5-5-run51935605752",
+     "result": "tier: not answered, and not a null result: no source was read, also after a narrower question; last: relevance filter failed: batch 4 of 4: HTTP 429 HTTP Error 429: Too Many Requests",
+     "outcome": "park",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
