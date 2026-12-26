@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-17-chatgpt-runtime-record-query",
+  "started_at": "2026-12-16T23:13:17.027Z",
+  "finished_at": "2026-12-16T23:13:17.027Z",
+  "harness": "ChatGPT",
+  "context_segment": "authenticated-runtime-read",
+  "via_account": "owner-github-connector",
+  "attribution_source": "unexposed-harness",
+  "summary": "Proposed compact authenticated D1 runtime record queries, high-water event pagination and bounded summary/detail. 46 mock assertions passed after fixing a fixture cursor bug; actual D1 SQL, Node CI and independent review pending. No deploy, new permissions, paid compute, queue moves or merge. Timestamps mark record assembly, start not captured.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "item:P11",
+        "item:P36",
+        "item:P40"
+      ]
+    }
+  ],
+  "files": [
+    "fabric/act/worker.js",
+    "fabric/act/test_act.mjs",
+    "fabric/act/record_query.mjs",
+    "fabric/act/test_record_query.mjs",
+    "fabric/act/RECORD_QUERY.md",
+    "authors/log/2026-12-17-chatgpt-runtime-record-query.json"
+  ]
+}
