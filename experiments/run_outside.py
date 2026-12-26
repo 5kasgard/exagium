@@ -1,5 +1,5 @@
-"""Outside wrapper: measure one child process tree from the parent. measure(argv, timeout_s) is a pure function; no experiment yet."""
-import os, signal, subprocess, time
+"""Outside wrapper: measure one child process tree from the parent. run_outside(name, out_dir) runs experiments/run_one.py."""
+import os, signal, subprocess, sys, time
 
 PLAN = "Measure one child process tree from outside: wall time, CPU, peak memory and exit or signal of argv, killed on timeout. Measurement only, no claim."
 FIELDS = ("wall_s", "user_s", "sys_s", "peak_rss_kb", "exit_code", "signal", "kill_s")
@@ -47,6 +47,17 @@ def measure(argv, timeout_s):
         r["reasons"].update(user_s="no wait4", sys_s="no wait4", peak_rss_kb="no wait4")
     else:
         r.update(user_s=round(ru.ru_utime, 6), sys_s=round(ru.ru_stime, 6), peak_rss_kb=ru.ru_maxrss)
+    return r
+
+
+def run_outside(name, out_dir, timeout_s=600):
+    """Run experiments/run_one.py as a child from an absolute argv (repo root from __file__, so cwd does not matter) and return its measurement record with 'name' and 'exit'."""
+    argv = [sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_one.py"), name, out_dir]
+    r = measure(argv, timeout_s)
+    r["name"] = name
+    r["exit"] = r["exit_code"]
+    if r["exit"] is None:
+        r["exit_reason"] = f"killed by signal {r['signal']}"
     return r
 
 

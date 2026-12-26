@@ -8,6 +8,20 @@ import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 
 
+class Outside(unittest.TestCase):
+    def test_run_outside_nonexistent_experiment(self):
+        import run_outside
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run_outside.run_outside("no_such_experiment", tmp)
+        self.assertIsInstance(r, dict)
+        self.assertIsInstance(r["exit"], int)
+        self.assertNotEqual(r["exit"], 0)
+        self.assertIsInstance(r["wall_s"], (int, float))
+        for k, v in r.items():
+            if v is None and k in ("wall_s", "user_s", "sys_s", "peak_rss_kb", "exit_code"):
+                self.assertTrue(r["reasons"].get(k), k)
+
+
 class Contract(unittest.TestCase):
     def test_every_experiment_has_plan_run_rule(self):
         for p in glob.glob(os.path.join(HERE, "*.py")):
