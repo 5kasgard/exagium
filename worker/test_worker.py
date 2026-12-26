@@ -4064,3 +4064,25 @@ from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
 
+
+class CallSiteJobs(unittest.TestCase):
+    """K519: the propose and worker keyed jobs are listed in the callsites table, each
+    entry naming one of the three allowed calls in a file that exists in the repo."""
+
+    def test_keyed_jobs_present_with_real_entries(self):
+        import callsites
+        jobs = callsites.KEYED_JOBS
+        self.assertIn("propose", jobs)
+        self.assertIn("worker", jobs)
+        for job, entries in jobs.items():
+            self.assertTrue(entries, f"no call sites listed for keyed job {job}")
+            for e in entries:
+                self.assertIn(e["call"], ("engines.call", "slots.call", "anthropic_call"), e)
+                self.assertTrue(os.path.isfile(os.path.join(_REPO_ROOT, e["file"])), e)
+
+    def test_worker_entries_agree_with_the_scan(self):
+        import callsites
+        scanned = {r["file"] for r in callsites.sites(_REPO_ROOT)}
+        for e in callsites.KEYED_JOBS["worker"]:
+            self.assertIn(e["file"], scanned, e)
+

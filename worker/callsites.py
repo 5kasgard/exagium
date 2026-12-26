@@ -3,6 +3,15 @@ import json, os, sys
 
 PATTERNS = ("engines.call(", "slots.call(", "anthropic_call(")
 
+# K519: the queue's keyed jobs and their real model call sites. Every entry names one
+# of the three allowed calls only, exactly as that call appears in the file: the propose
+# job asks its model through the engines module's call (runner/proposals/propose.py),
+# and the worker job's judgement calls go through anthropic_call (worker/tier.py).
+KEYED_JOBS = {
+    "propose": ({"file": "runner/proposals/propose.py", "call": "engines.call"},),
+    "worker": ({"file": "worker/tier.py", "call": "anthropic_call"},),
+}
+
 
 def _skip(rel):
     parts = rel.replace(os.sep, "/").split("/")
