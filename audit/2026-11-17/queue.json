@@ -87026,7 +87026,7 @@
    "id": "R216",
    "title": "How can a Python program using only the standard library start a child in its own process group, measure wall time plus wait4 user/sys CPU and max RSS, kill the",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K520",
    "generated_at": "2026-12-26T08:56:27Z",
@@ -87152,16 +87152,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51930633593",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51930633593",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 4 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51930633593",
+     "at": "2026-12-26T09:55:54Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "e87922540f5d9e65",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51930633593",
-   "claimed_at": "2026-12-26T09:51:34Z",
-   "lease_until": "2026-12-26T11:51:34Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "R217",
