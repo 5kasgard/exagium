@@ -1,5 +1,5 @@
-# What earlier proposals for this task found (1144 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 307 answers after it did better.
+# What earlier proposals for this task found (1146 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 309 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - cnn: 227, 43%, 0.9630
 - conv: 177, 48%, 0.9645
@@ -11,7 +11,7 @@ Families tried most (answers, share that ran and beat the floor, best accuracy):
 - anomfeat: 19, 68%, 0.9780
 188 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9860 at 493588 (feat-mlp); 0.9750 at 8789 (anomfeat); 0.9675 at 4617 (temporal); 0.9595 at 2394 (linear); 0.9245 at 1779 (temporal); 0.9185 at 448 (dtree).
-396 programs stopped before they could be scored. The commonest causes:
+397 programs stopped before they could be scored. The commonest causes:
 - 71 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
 - 40 times: IndexError: boolean index did not match indexed array along axis N; size of axis is N but size of... (for example: grad_h[h == 0] = 0 # ReLU mask)
 - 27 times: ValueError: matmul: Input operand N has a mismatch in its core dimension N, with gufunc signature... (for example: grad_W_conv[h, :, k] = x_pad[:, k:k+d, :].transpose(0, 2, 1).reshape(B*E, d) @ grad_conv[:, :, h].reshape(B...)
