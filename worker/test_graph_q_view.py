@@ -44,7 +44,8 @@ class TestGraphView(unittest.TestCase):
         self.assertEqual(self.nodes["ref:F9"]["state"], "unresolved")   # not typed as an item it may not be
         self.assertIn(("item:E", "generated_from", "item:B"), e)
         free = [x for x in self.g["edges"] if x["raw"] == "branch settings: protect main"][0]
-        self.assertNotIn("namespace", free)   # free text before a colon is not a branch
+        self.assertNotIn("namespace", free)   # free text before a colon is not a branch, and not a path either
+        self.assertEqual(free["target"], "ref:branch settings: protect main")
 
     def test_focus_bounded_and_honest(self):
         f = self.r.focus("B")
@@ -54,6 +55,8 @@ class TestGraphView(unittest.TestCase):
         self.assertEqual(self.r.focus("B", limit=2)["truncated"], 2)
         self.assertGreater(len(self.r.focus("B", hops=2)["edges"]), 4)
         self.assertFalse(self.r.focus("NOPE")["found"])
+        self.assertTrue(self.r.focus("GONE")["found"])   # an unresolved ref is still a node to focus on
+        self.assertEqual(self.r.focus("router-runs:experiments/q54_cp/")["focus"], "path:experiments/q54_cp")
         self.assertEqual(self.r.focus_lines("NOPE"), ["path:NOPE: not in the record"])
         self.assertTrue(self.r.focus_lines("A")[0].startswith("item:A [open]: 6 links"))
 

@@ -339,10 +339,15 @@ class Record:
                     if isinstance(x, str) and x:
                         edges.append({"source": src, "relation": rel, "target": ref(x), "raw": x})
             for t in i.get("touches") or []:
-                head = str(t).split(" (")[0]
-                e = {"source": src, "relation": "touches", "target": node("path", touch_key(t), "unchecked"), "raw": t}
-                if ":" in head and " " not in head.split(":", 1)[0].strip():
-                    e["namespace"] = head.split(":", 1)[0].strip()   # e.g. router-runs: a branch, not main
+                head, key = str(t).split(" (")[0], touch_key(t)
+                ns = head.split(":", 1)[0].strip() if ":" in head else None
+                if ns and (" " in ns or not any(c in head.split(":", 1)[1] for c in "/.")):   # "branch: q2-main", "branch settings: main":
+                    edges.append({"source": src, "relation": "touches", "raw": t,   # a note, not a path; keep it raw
+                                  "target": node("ref", head.strip(), "unresolved")})
+                    continue
+                e = {"source": src, "relation": "touches", "target": node("path", key, "unchecked"), "raw": t}
+                if ns:
+                    e["namespace"] = ns   # e.g. router-runs: a branch, not main
                 edges.append(e)
         for k, f in self.findings.items():
             src = node("finding", k, "present")
@@ -357,8 +362,9 @@ class Record:
     def focus(self, nid, hops=1, limit=40, g=None):
         """The edges within `hops` of one node, both directions, at most `limit` (a cut is said, not silent)."""
         g = g or self.graph()
-        nid = nid if ":" in nid else ("item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings
-                                      else "path:" + nid.rstrip("/"))
+        ids = {n["id"] for n in g["nodes"]}
+        nid = nid if nid in ids else "item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings \
+            else "ref:" + nid if "ref:" + nid in ids else "path:" + touch_key(nid)
         seen, frontier, keep, kept = {nid}, {nid}, [], set()
         for _ in range(hops):
             nxt = set()
