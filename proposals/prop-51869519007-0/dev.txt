@@ -1,0 +1,29 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51869519007-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'features':
+/w/infer.c:57:21: warning: implicit declaration of function 'tot_before' [-Wimplicit-function-declaration]
+   57 |         double lm = tot_before(sp, v) / sp; /* placeholder, replaced below */
+      |                     ^~~~~~~~~~
+/w/infer.c:64:57: error: 'pfx' undeclared (first use in this function)
+   64 |     for (int sp = 1; sp <= d; sp++) { run += v[sp - 1]; pfx[sp] = run; }
+      |                                                         ^~~
+/w/infer.c:64:57: note: each undeclared identifier is reported only once for each function it appears in
+/w/infer.c: At top level:
+/w/infer.c:87:15: error: conflicting types for 'tot_before'; have 'double(int,  const double *)'
+   87 | static double tot_before(int sp, const double *v) { (void)sp; (void)v; return 0; }
+      |               ^~~~~~~~~~
+/w/infer.c:57:21: note: previous implicit declaration of 'tot_before' with type 'int()'
+   57 |         double lm = tot_before(sp, v) / sp; /* placeholder, replaced below */
+      |                     ^~~~~~~~~~
+/w/infer.c: In function 'main':
+/w/infer.c:112:33: warning: implicit declaration of function 'exp' [-Wimplicit-function-declaration]
+  112 |         double p = 1.0 / (1.0 + exp(-s));
+      |                                 ^~~
+/w/infer.c:7:1: note: include '<math.h>' or provide a declaration of 'exp'
+    6 | #include <string.h>
+  +++ |+#include <math.h>
+    7 | 
+/w/infer.c:112:33: warning: incompatible implicit declaration of built-in function 'exp' [-Wbuiltin-declaration-mismatch]
+  112 |         double p = 1.0 / (1.0 + exp(-s));
+      |                                 ^~~
+/w/infer.c:112:33: note: include '<math.h>' or provide a declaration of 'exp'
+
