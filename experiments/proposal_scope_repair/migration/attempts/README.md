@@ -107,3 +107,41 @@ reply/log/counter hashes, no raw outputs or provider reasoning. Recheck exact
 live row hashes in any future migration before admitting results. No
 production policy change; the prior registered history-trial boundary
 still governs when to activate.
+
+## Cross-mechanism reference challenger — measured decision effect
+
+Read-only sensitivity with the four development-scored programs from
+`runner/results/2026-12-24-no-model-search/dev.json` as additional anomaly
+references. Their exact four train/dev digests, checker and parser are
+current compatible. The original preregistered trial used 8,000 training-
+side search programs; no language model ran during search, but the feature
+grammar was written by a model once. No test split touched in that trial or
+here. The four search references are not admitted under the currently
+registered cross-task adoption rule, which stays unchanged.
+
+Of **395 archive-valid current-cohort anomaly measured proposals**, all
+395 are covered by at least one of the four searched programs under the
+existing `arms._covered` rule (reference accuracy >= proposal accuracy
+minus proposal SE and reference marginal Ir/item <= proposal marginal
+Ir/item). This is tolerance-based coverage, not strict Pareto dominance
+or a new paired significance claim. Zero uncovered in the observed cohort.
+740 compatible attempted outcomes under inherited policy, ten conditional
+historical reward hits with only label-family references, zero if the four
+searched programs are included in this hindsight reference set. The 864
+window stays unchanged and anomaly remains active (740 < 864). Actual
+selector, same 50,000 draws/seed: anomaly 48,209 -> 1,236 (96.418% -> 2.472%);
+digits 1,532 -> 35,315; adult 199 -> 9,792; text 60 -> 3,657.
+No execution or new score. This exposes a missing cross-mechanism
+reference connection; it does not settle the three-task search experiment,
+retire anomaly, or justify immediate policy activation.
+
+```sh
+PYTHONPATH=.. python mechanism_reference.py /tmp/proposals.tar.gz \
+  /tmp/attempt-audit.json /tmp/attempt_trees.json /tmp/source-blobs \
+  /path/to/scoped-repo /tmp/mechanism-reference.json
+```
+
+The full `attempt-audit.json` input here is the generated audit including
+the uncompressed row map (not the smaller checked-in aggregate; reconstruct
+it with audit_attempts.py). The challenger first reproduces the registered
+scenario exactly and then changes only its reference list.
