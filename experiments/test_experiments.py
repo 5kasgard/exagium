@@ -3191,5 +3191,22 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class OutsideCalibrate(unittest.TestCase):
+    def test_rule_all_nulls_is_invalid(self):
+        import outside_calibrate as m
+        self.assertTrue(m.PLAN)
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"kinds": {}, "records": []})["verdict"], "invalid")
+        self.assertEqual(m.rule({"kinds": {"noop": {"n": 0}}, "records": []})["verdict"], "invalid")
+
+    def test_run_completes_and_holds(self):
+        import json, outside_calibrate as m
+        r = m.run()
+        text = json.dumps(r)   # JSON-able; no secrets in it
+        self.assertNotIn("api_key", text)
+        self.assertEqual(len(r["records"]), 60)   # 3 kinds x 20 runs, no paid or GPU calls
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+
+
 if __name__ == "__main__":
     unittest.main()
