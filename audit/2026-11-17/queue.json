@@ -85825,7 +85825,7 @@
    "id": "K517",
    "title": "Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85925,6 +85925,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T09:06:37Z",
+     "worker": "tier-claude-haiku-5-5-run51925730660",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() still returns missing, so it will produce an 'invalid' verdict instead of holds or fails as required",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
