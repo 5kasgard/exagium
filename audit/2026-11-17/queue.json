@@ -85799,7 +85799,7 @@
    "id": "K518",
    "title": "Q93: grep workflow references in .toml files and the fabric/act/discord.js dispatch lists too",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85883,16 +85883,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/835",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51919417710",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51919417710",
+     "at": "2026-12-26T08:16:22Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "6f1f538012b89261",
-   "work_types_at": "2026-12-26T05:09:00Z",
-   "claimed_by": "worker-51919417710",
-   "claimed_at": "2026-12-26T08:06:40Z",
-   "lease_until": "2026-12-26T10:06:40Z"
+   "work_types_at": "2026-12-26T05:09:00Z"
   },
   {
    "id": "R213",
