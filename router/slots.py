@@ -63,10 +63,12 @@ SLOTS = {
 
 # Settings per free NIM model, as the proposer already asks GLM-5.3 Flash (runner/proposals/propose.py SECOND_ARGS):
 # streamed, so NVIDIA's endpoint does not cut a silent request (engines._stream_h), and at low reasoning effort, since at full
-# effort it uses up its tokens before answering code jobs. Measured 2026-12-25 on worker-runs ledger/calls.jsonl: as coder,
-# asked plainly at full effort, GLM gave a usable reply on 2 of 18 calls after #813 (17:40Z to 21:30Z): 10 ended 504 at
-# 302 s, 5 of the 8 answered used all 16,000 tokens; asked by the proposer streamed at low effort it answered 219 of 232
-# calls that day, up to 334 s long. Nemotron 3 Ultra keeps the plain call (404 since 12-23).
+# effort it uses up its tokens before answering code jobs. Measured on worker-runs ledger/calls.jsonl: as coder, asked plainly
+# at full effort after #813 (12-25 17:40Z to 21:30Z), GLM gave a usable reply on 2 of 18 calls: 10 ended 504 at 302 s, and of
+# the 8 answered, 4 used all 16,000 tokens and 2 more did not parse. Asked by the proposer streamed at low effort on 12-25, it
+# answered 217 of 232 calls (median 194 s, longest 391 s); 11 still ended 504 at about 302 s, so low effort likely does more
+# of the work than the stream. A streamed NIM reply carries no usage and an empty one counts as not ok. Nemotron 3 Ultra
+# keeps the plain call (404 since 12-23).
 NIM_ARGS = {"z-ai/glm-5.3-flash": {"stream": True, "effort": "low"}}
 
 

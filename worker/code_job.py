@@ -438,9 +438,16 @@ ASKS_TEST = re.compile(r"(?<!not )\badd(?:s|ing)? (?:to \S*test_\w+\.py:? )?(?:f
                        r"|\btests? in \S*test_\w+\.py|\bin \S*test_\w+\.py,? (?:first )?add\b|(?<!not )\badd to \S*test_\w+\.py|\b(?:item|change),? with a test\b", re.I)
 
 
-def draft(out):
+# The draft job has 45 minutes (worker.yml). One draft can ask the coder up to 5 times (draft, repair, review repair, its repair,
+# the second arm) and the reviewer chain up to 3 times, so calls cut at 600 s each could outlast the job, and a cancelled job
+# uploads no draft. Each call gets at most what is left of this budget; once under a minute is left, no call is sent.
+DRAFT_BUDGET_S = 2400
+
+
+def draft(out, clock=time.monotonic):
     import engines, slots
     engines.TIMEOUT = 600
+    began = clock()
     b = json.load(open(os.path.join(out, "bundle.json")))
     item, calls = b["item"], []
     looked, first, seen = {}, [], {}   # the diff a reviewer is shown -> (facts, findings) of look() on that very draft; how many findings the first had
@@ -450,6 +457,10 @@ def draft(out):
     said = lambda n: about(n)[1] or []
 
     def ask(pool, model, prompt):
+        left = DRAFT_BUDGET_S - (clock() - began)
+        if left < 60:   # not sent, so not a call: the chain moves on, and the draft is written with what came
+            return {"ok": False, "status": None, "text": None, "error": "draft time budget spent"}
+        engines.TIMEOUT = min(600, int(left))
         if SHOW_FACTS:
             prompt = judged(prompt, next((([OPEN + x for x in v[1]] or [CHECKED]) + v[0] for k, v in looked.items() if k and k in prompt), None))
         r = slots.call(engines, pool, model, prompt)

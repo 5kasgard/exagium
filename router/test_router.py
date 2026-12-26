@@ -778,7 +778,7 @@ class SlotsPaidReservation(unittest.TestCase):
 
 class SlotsNimArgs(unittest.TestCase):
     """2026-12-26: the coder asked NIM GLM-5.3 Flash plainly at full effort and got a usable reply on 2 of 18 calls (504 at
-    302 s, or all 16,000 tokens spent reasoning); the proposer asks it streamed at low effort and got 219 of 232."""
+    302 s, or all 16,000 tokens spent reasoning); the proposer asks it streamed at low effort and got 217 of 232."""
 
     def test_glm_on_nim_is_streamed_at_low_effort(self):
         import slots
@@ -800,7 +800,10 @@ class SlotsNimArgs(unittest.TestCase):
         def fake(req):
             sent["body"] = json.loads(req.data)
             return 200, {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}, {}
-        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k"}), mock.patch.object(engines, "_stream_h", fake):
+        def offline(req):
+            raise AssertionError("a plain request was sent")
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "k"}), mock.patch.object(engines, "_stream_h", fake), \
+                mock.patch.object(engines, "_send_h", offline):
             r = slots.call(engines, "nvidia", "z-ai/glm-5.3-flash", "p")
         self.assertTrue(r["ok"])
         self.assertTrue(sent["body"]["stream"])
