@@ -85552,7 +85552,7 @@
    "id": "K515",
    "title": "Q103 step 2: git-verified loader for the register and the queue, returning only the parsed data",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85704,6 +85704,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T09:39:24Z",
+     "worker": "drain-script-run51929235212",
+     "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: experiments/test_experiments.py rc 1: test_pinned_commit_loads: KeyError: 'register'",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -85717,7 +85725,7 @@
    "id": "K516",
    "title": "Q103 step 3: pure Scope A and Scope B counts over the loaded data, reported by run()",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85869,6 +85877,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T09:39:24Z",
+     "worker": "drain-script-run51929235212",
+     "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: the change is 103 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -85882,7 +85898,7 @@
    "id": "K517",
    "title": "Q103 step 4: rule() compares the counts with the pinned values and the experiment becomes runnable",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85990,6 +86006,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T09:39:24Z",
+     "worker": "drain-script-run51929235212",
+     "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: run() still returns missing, so it will produce an 'invalid' verdict instead of holds or fails as required",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -86385,7 +86409,7 @@
    "id": "K519",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py using only engines.call, slots.call and anthropic_call",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86502,6 +86526,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T09:39:24Z",
+     "worker": "drain-script-run51929235212",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier (claude-haiku-5-5): PR #839 not merged: files a person merges, or not the item's own: worker/callsites.py, worker/test_worker.py; model verdict: reject; model: The diff adds a KEYED mapping and a derived keyed() helper rather than adding the propose and worker entries as real call sites, and the test checks only the KEYED keys, not t",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -87037,7 +87069,7 @@
    "id": "R217",
    "title": "What wall-clock overhead and measurement spread does a minimal local process-spawning wrapper add to no-op and short CPU-bound child executions, and what tolera",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K521",
    "generated_at": "2026-12-26T08:56:27Z",
@@ -87073,6 +87105,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T09:39:24Z",
+     "worker": "drain-script-run51929235212",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.445; controls 0.987/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
