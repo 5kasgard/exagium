@@ -828,7 +828,8 @@ class ActorsAndLoops(unittest.TestCase):
 
                 lps = {lp["loop"]: lp for lp in query.loops(db)}
                 self.assertIn("loop:proposer", lps)
-                self.assertEqual(lps["loop:proposer"]["status"], "KEEP")
+                self.assertEqual(lps["loop:proposer"]["status"], "UNVERIFIED")
+                self.assertEqual(lps["loop:proposer:historical_board"]["status"], "KEEP")
                 self.assertIn("loop:worker", lps)
                 self.assertEqual(lps["loop:worker"]["status"], "degraded")
                 self.assertEqual(lps["loop:worker"]["detail"]["failed_to_failed_all"], 1)
@@ -895,6 +896,58 @@ class ActorsAndLoops(unittest.TestCase):
                 self.assertEqual((lp["detail"]["finished_items"], lp["detail"]["drained_items"]), (1, 1))
             finally:
                 db.close()
+
+
+class ScopedScores(unittest.TestCase):
+    def setUp(self):
+        self.judge = build._load_judge()
+        self.scope = {"task": "t", "data": {f: "a"*64 for f in self.judge.SCOPE_FILES},
+                      "checker_sha256": "b"*64, "records_sha256": "f"*64}
+        self.old_scope = dict(self.scope, data=dict(self.scope["data"], **{"dev.in": "c"*64}))
+
+    def test_peritem_requires_both_exact_score_provenances(self):
+        r = {"name": "prop-1-0", "task": "t", "score_scope": self.scope,
+             "score_card_sha256": "d"*64, "score_run_id": "7", "score_n": 1,
+             "score_vector_sha256": self.judge.score_fingerprint([1])}
+        p = {"candidate": r["name"], "task": "t", "split": "dev", "run_id": "7", "score_run_id": "7",
+             "score_card_sha256": "d"*64, "score_scope": self.scope, "n": 1, "scores": [1],
+             "score_n": 1, "score_vector_sha256": self.judge.score_fingerprint([1])}
+        self.assertEqual(build.read_peritem(p, "t", r, self.judge), ([1], None))
+        for bad in (dict(p, score_scope=self.old_scope), dict(p, candidate="other"),
+                    dict(p, run_id="8"), dict(p, score_scope=None), dict(p, scores=[0])):
+            self.assertEqual(build.read_peritem(bad, "t", r, self.judge)[0], None)
+
+    def test_packed_guarded_scores_are_ingested_only_with_matching_count_mean(self):
+        r = {"task": "t", "split": "dev", "n": 4}
+        c = {"score_bits": "BQ==", "mean": .5}
+        self.assertEqual(build.result_items(c, r, {"score_scope": self.scope}, self.judge),
+                         [{"score": 1}, {"score": 0}, {"score": 1}, {"score": 0}])
+        self.assertEqual(build.result_items(dict(c, mean=.75), r, {"score_scope": self.scope}, self.judge), [])
+        self.assertEqual(build.result_items(c, r, {}, self.judge), [])
+
+    def test_scoped_wins_excludes_foreign_parts_even_in_same_run(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript(build.SCHEMA)
+        def add(run, part, scope, scores, src):
+            prov = {"score_scope": scope}
+            db.execute("insert into measure values (?,?,?,?,?,?,?,?,?,?,?)",
+                       (run, part, "task:t", "dev", len(scores), sum(scores)/len(scores), .1, 10, None, "pure", src))
+            db.executemany("insert into item values (?,?,?,?,?,?)",
+                           [(run, part, "task:t", "dev", i, value) for i, value in enumerate(scores)])
+            build.record_score_scope(db, run, part, "task:t", "dev", prov, self.judge, src)
+        add("7", "part:a", self.scope, [1,0], "a")
+        add("7", "part:b", self.old_scope, [0,1], "b")
+        add("8", "part:c", self.old_scope, [1,1], "c")
+        add("9", "part:d", None, [1,1], "d")
+        sid = self.judge.scope_id(self.scope)
+        w = query.wins(db, scope_id=sid)["task:t dev"]
+        self.assertEqual((w["run"], w["oracle"], [p["part"] for p in w["parts"]]), ("7", .5, ["part:a"]))
+        self.assertEqual(query.wins(db)["task:t dev"]["run"], "9")  # historical view remains
+        # A contradictory source cannot certify the original part.
+        build.record_score_scope(db, "7", "part:a", "task:t", "dev",
+                                 {"score_scope": self.scope}, self.judge, "collision")
+        self.assertEqual(query.wins(db, scope_id=sid), {})
 
 
 if __name__ == "__main__":

@@ -11,6 +11,124 @@ import glob, hashlib, json, math, os, re, sys
 BAR = {"text": ("label-kn", "an interpolated modified Kneser-Ney character n-gram (Chen & Goodman 1998); dev 0.5157")}
 
 
+# The runner has already verified the actual files against these digests.
+# Retain only train/dev and the label checker, not the sealed test digests.
+SCOPE_FILES = ("train.in", "train.key", "dev.in", "dev.key")
+RECORD_PARSER = "runner/records.py"
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+TASK_NAME = re.compile(r"[a-zA-Z0-9_-]+\Z")
+LABEL_CHECKER = "runner/checkers/label.py"
+# Run 44486290814 head 8f46c378151ce1317e52261cd02efc00834f3aac:
+# the old exact records.py is a byte-for-byte prefix of the current file;
+# only clustered_se (not used by the label checker) was appended. Retain
+# raw digests in score_scope, normalise only this audited equivalent pair.
+PARSER_EQUIV_CHECKER = "93de3ccb66421cf7cf3d8dd20acb0013daf4ee94ad5f7678d0a8a9ef5d908c2f"
+PARSER_EQUIV = {
+    "a8f6886b193e673aa035de6496b222a7f8717dd0fdc12c35ede563abbdf68089":
+        "c998fc703cbcb1c84311a0a32777fe45df5cf4bb3d39e427a3e883ac9ce92f44"}
+
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def scope_id(scope):
+    """Stable train/dev + label-checker identity. None means unverified, never a wildcard."""
+    if not isinstance(scope, dict) or set(scope) != {"task", "data", "checker_sha256", "records_sha256"}:
+        return None
+    task, data, checker = scope["task"], scope["data"], scope["checker_sha256"]
+    if not isinstance(task, str) or not TASK_NAME.fullmatch(task) or not isinstance(data, dict) or set(data) != set(SCOPE_FILES):
+        return None
+    if not all(isinstance(h, str) and SHA256.fullmatch(h) for h in (*data.values(), checker, scope["records_sha256"])):
+        return None
+    comparison = dict(scope)
+    if checker == PARSER_EQUIV_CHECKER:
+        comparison["records_sha256"] = PARSER_EQUIV.get(scope["records_sha256"], scope["records_sha256"])
+    return hashlib.sha256(json.dumps(comparison, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def dev_provenance(dev):
+    """Read exact observed-dataset provenance from runner/run.py evaluate's own JSON.
+    Missing, duplicate or malformed required digests cannot certify a score.
+    No inference from the proposal name, record count, rounded accuracy, prompt or current card.
+    """
+    if not isinstance(dev, dict) or dev.get("split") != "dev":
+        return {}
+    task = dev.get("task")
+    if not isinstance(task, str) or not TASK_NAME.fullmatch(task):
+        return {}
+    paths = {f"built/{task}/{f}": f for f in SCOPE_FILES}
+    required = {*paths, LABEL_CHECKER, RECORD_PARSER, f"tasks/{task}/card.json"}
+    digests = dev.get("digests")
+    if not isinstance(digests, list):
+        return {}
+    got = {}
+    for entry in digests:
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
+            return {}
+        name = entry["name"]
+        if name not in required:
+            continue
+        h = entry.get("sha256")
+        if name in got or not isinstance(h, str) or not SHA256.fullmatch(h):
+            return {}
+        got[name] = h
+    if set(got) != required:
+        return {}
+    scope = {"task": task, "data": {f: got[path] for path, f in paths.items()}, "checker_sha256": got[LABEL_CHECKER], "records_sha256": got[RECORD_PARSER]}
+    return {"score_scope": scope, "score_card_sha256": got[f"tasks/{task}/card.json"],
+            "score_run_id": dev.get("run_id")}
+
+
+def card_scope(task, root=CODE_ROOT):
+    """Intended current scope, not evidence that a particular result was evaluated on it."""
+    if not isinstance(task, str) or not TASK_NAME.fullmatch(task):
+        return None
+    try:
+        with open(os.path.join(root, "tasks", task, "card.json")) as f:
+            c = json.load(f)
+        if c.get("task") != task or c.get("checker") != "label":
+            return None
+        with open(os.path.join(root, LABEL_CHECKER), "rb") as f:
+            checker = hashlib.sha256(f.read()).hexdigest()
+        with open(os.path.join(root, RECORD_PARSER), "rb") as f:
+            parser = hashlib.sha256(f.read()).hexdigest()
+        scope = {"task": task, "data": {k: c["data"][k] for k in SCOPE_FILES},
+                 "checker_sha256": checker, "records_sha256": parser}
+        return scope if scope_id(scope) else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def record_scope(r, attempts=False):
+    """A measured row uses only the runner's score scope. A pre-score candidate failure
+    can use a separately recorded intended attempt scope, for allocation only."""
+    if r.get("score_scope_error") or r.get("judge_error"):
+        return None
+    scope = r.get("score_scope")
+    if scope is None and attempts and r.get("mean") is None and not r.get("valid") and not r.get("score_scope_error") and not r.get("judge_error"):
+        scope = r.get("attempt_scope")
+    if not isinstance(scope, dict) or scope.get("task") != r.get("task"):
+        return None
+    return scope_id(scope)
+
+
+def score_fingerprint(scores):
+    """Content fingerprint of the exact ordered score vector. Normalise 0/1
+    through float so bit-packed and JSON-list scores have the same identity."""
+    if not isinstance(scores, list) or not all(isinstance(x, (int, float)) and not isinstance(x, bool)
+            and math.isfinite(x) and 0 <= x <= 1 for x in scores):
+        return None
+    return hashlib.sha256(json.dumps([float(x) for x in scores], separators=(",", ":")).encode()).hexdigest()
+
+
+def score_vector(candidate):
+    items = candidate.get("items")
+    if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
+        return {}
+    scores = [x.get("score") for x in items]
+    digest = score_fingerprint(scores)
+    return {"score_vector_sha256": digest, "score_n": len(scores)} if digest is not None else {}
+
+
 def paired(a, b):
     """mean and SE of the per-item difference a - b; the two must cover the same items (review 44486820706, 2)."""
     if len(a) != len(b) or not a:
@@ -191,6 +309,9 @@ def own_fault(log_path, name):
 def one(name, extract_status, rep_path, dev_path, task=""):
     v = {"name": name, "task": task, **_wrote(rep_path), "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
+    attempted = card_scope(task)
+    if attempted:
+        v["attempt_scope"] = attempted
     try:   # what the prompt showed (propose.py --history): kept in the record, or the two arms could not be compared
         shown = open(os.path.join(os.path.dirname(rep_path), "shown")).read().strip()
     except OSError:
@@ -234,9 +355,26 @@ def one(name, extract_status, rep_path, dev_path, task=""):
         v["not_scored_why"] = "dev.json missing"
         return v
     dev = json.load(open(dev_path))
+    v.update(dev_provenance(dev))
+    if not v.get("score_scope"):
+        v["score_scope_error"] = "missing or invalid guarded dev digests"
+    elif attempted and v["score_scope"] != attempted:
+        v["score_scope_error"] = "scored dev scope differs from score checkout"
+    if attempted and v.get("score_scope_error"):
+        v.update(extract="not scored", not_scored_why=v["score_scope_error"])
+        return v
     c = dev["candidates"].get(name)
     if not c or "items" not in c:
+        v["score_scope_error"] = "named candidate has no item scores"
+        if attempted:
+            v.update(extract="not scored", not_scored_why=v["score_scope_error"])
         return v
+    v.update(score_vector(c))
+    if not v.get("score_vector_sha256"):
+        v["score_scope_error"] = "candidate has no valid score vector"
+        if attempted:
+            v.update(extract="not scored", not_scored_why=v["score_scope_error"])
+            return v
     floor = dev["candidates"][dev["floor"]["baseline"]]
     lin = dev["candidates"].get("label-linear")
     try:
@@ -272,8 +410,12 @@ COST = "ir_per_item_with_startup"   # whole-run Ir/item ranks the front (decided
 # The marginal count stays on the board, unranked.
 
 
+def _same_scope(a, b):
+    return (a["_scope"] if "_scope" in a else record_scope(a)) == (b["_scope"] if "_scope" in b else record_scope(b))
+
+
 def _beaten(p, b, key):
-    return b is not p and b["task"] == p["task"] and b["mean"] >= p["mean"] - p["se"] and b[key] < p[key]
+    return b is not p and b["task"] == p["task"] and _same_scope(p, b) and b["mean"] >= p["mean"] - p["se"] and b[key] < p[key]
 
 
 def repaired(d):
@@ -304,12 +446,13 @@ def fronts(rs):
       front: has the whole-run count and nothing beats it;
       provisional: has it, and only lower-bound results beat it (a rescore of those decides);
       rescore: has no whole-run count and nothing beats it at that floor."""
-    v = [dict(r) for r in rs if r.get("valid") and r.get("ir_per_item") and "mean" in r]
+    v = [dict(r, _scope=record_scope(r)) for r in rs if r.get("valid") and r.get("ir_per_item") and "mean" in r]
     low = {}
     for r in v:
         if r.get(COST):
-            low[r["task"]] = min(low.get(r["task"], float("inf")), r[COST] - r["ir_per_item"])
-    v = [dict(r, _c=r[COST] if r.get(COST) else r["ir_per_item"] + max(0.0, low.get(r["task"], 0.0))) for r in v]
+            key = (r["task"], r["_scope"])
+            low[key] = min(low.get(key, float("inf")), r[COST] - r["ir_per_item"])
+    v = [dict(r, _c=r[COST] if r.get(COST) else r["ir_per_item"] + max(0.0, low.get((r["task"], r["_scope"]), 0.0))) for r in v]
     top = {p["name"] for p in v if not any(_beaten(p, b, "_c") for b in v)}
     front = {p["name"] for p in v if p["name"] in top and p.get(COST)}
     rescore = {p["name"] for p in v if p["name"] in top and not p.get(COST)}
@@ -392,7 +535,11 @@ def board(d):
              f"{calls / k if k else float('inf'):.1f}. On the accuracy-cost front of their task: {len(fr)} "
              f"(no other valid proposal at least as accurate within 1 SE and cheaper in whole-run Ir/item, startup "
              f"included; the marginal Ir/item is shown, not ranked).", "",
-             f"Distinct designs: {distinct} (of {k} valid).", ""]
+             f"Distinct designs: {distinct} (of {k} valid).", "",
+             f"Scope: {sum(record_scope(r) is not None for r in rs)} verified measured rows; " 
+             f"{sum(record_scope(r) is None for r in rs)} unverified historical/failed attempts. " 
+             "Front comparisons separate verified data/checker cohorts; unverified legacy front points are historical proxies, " 
+             "not verified comparable evidence.", ""]
     fixed = [r for r in rs if r.get("fixes")]
     if fixed:
         lines += [f"Repaired by rule before scoring (runner/proposals/known_fix.py; the program is reply.md with fixes.json applied): "

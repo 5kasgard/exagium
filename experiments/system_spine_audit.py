@@ -114,7 +114,8 @@ def run():
             db.close()
 
     lp_map = {lp["loop"]: lp for lp in loops_rows}
-    proposer_det = (lp_map.get("loop:proposer") or {}).get("detail") or {}
+    # S1-01 tests the historical board rule, not current scoped allocation.
+    proposer_det = (lp_map.get("loop:proposer:historical_board") or lp_map.get("loop:proposer") or {}).get("detail") or {}
     worker_lp = lp_map.get("loop:worker") or {}
     planted = spine.planted_contradiction_check()
 
@@ -195,11 +196,13 @@ def rule(r):
     if not (ch.get("event_spine") or {}).get("ok"):
         failures.append("event_spine not ok")
 
-    p_verdict = ((st.get("loops") or {}).get("loop:proposer") or {}).get("status")
+    loop_status = st.get("loops") or {}
+    p_verdict = (loop_status.get("loop:proposer:historical_board") or loop_status.get("loop:proposer") or {}).get("status")
+    allocation = (loop_status.get("loop:proposer") or {}).get("status")
     w_status = ((st.get("loops") or {}).get("loop:worker") or {}).get("status")
     tp_cnt = (ch.get("touch_piles") or {}).get("pile_count")
     summary = (f"contradictions={sp.get('contradictions_total')} touch_piles={tp_cnt} "
-               f"proposer={p_verdict} worker={w_status}")
+               f"historical_proposer={p_verdict} allocation={allocation} worker={w_status}")
     if failures:
         return {"verdict": "fails", "why": f"{'; '.join(failures)} ({summary})"}
     return {"verdict": "holds", "why": f"all connective-tissue gates passed; {summary}"}

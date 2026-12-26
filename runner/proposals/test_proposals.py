@@ -996,7 +996,9 @@ class History(unittest.TestCase):
     def record(self, d, k, name, task="adult", log=None, **r):
         p = os.path.join(d, f"prop-{k}-0")
         os.makedirs(p)
-        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False}, **r), open(os.path.join(p, "result.json"), "w"))
+        scope = judge.card_scope(task)
+        json.dump(dict({"name": f"prop-{k}-0", "task": task, "extracted": True, "extract": "extracted", "valid": False,
+                        "score_scope": scope}, **r), open(os.path.join(p, "result.json"), "w"))
         open(os.path.join(p, "reply.md"), "w").write(self.reply(name))
         if log:
             open(os.path.join(p, "reproduce.txt"), "w").write(log)
@@ -1077,6 +1079,10 @@ class History(unittest.TestCase):
         import propose
         with tempfile.TemporaryDirectory() as d:
             open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n")
+            self.assertEqual(propose.history(d, "adult", "propose-1", 0), ("baseline", ""))
+            self.assertIsNone(propose.snapshot(d, "adult"))
+            open(os.path.join(d, "HISTORY-adult.md"), "w").write("# What earlier proposals for this task found (5)\n" +
+                "Scoring scope: " + judge.scope_id(judge.card_scope("adult")) + "\n")
             arms_ = [propose.history(d, "adult", f"propose-{r}", k)[0] for r in range(400) for k in range(3)]
             self.assertEqual(set(arms_), {"history", "control"})
             self.assertAlmostEqual(arms_.count("history") / 1200, 0.5, delta=0.05)
@@ -1185,10 +1191,9 @@ class TestStagedAdaptiveAndStoreContext(unittest.TestCase):
                 "teacher": "part:label-kn", "student": "part:label-kn-lut",
                 "rel": "distilled_into", "recorded_at": "2026-12-15T01:20:00Z",
             }))
-            open(os.path.join(root, "runner", "results", "r1", "dev-text.json"), "w").write(json.dumps({
-                "task": "text", "split": "dev", "run_id": 100,
-                "candidates": {"label-kn": {"mean": 0.5, "se": 0.01, "ir_per_item": 80000, "items": [{"score": 1}, {"score": 0}]}},
-            }))
+            scope = fixture_scope(root, "text", Arms.LABEL)
+            data = scoped_dev(scope, n=2, candidates={"label-kn": {"mean": 0.5, "se": 0.01, "ir_per_item": 80000, "items": [{"score": 1}, {"score": 0}]}})
+            open(os.path.join(root, "runner", "results", "r1", "dev-text.json"), "w").write(json.dumps(data))
             db = SB.build(root, os.path.join(root, "store", "forge.db"), ref="nonexistent")
             db.close()
             old = propose.ROOT
@@ -1240,24 +1245,49 @@ class TestRollingGovernor(unittest.TestCase):
         self.assertLess(md.index("Rolling (last 1000 proposals):"), md.index("First 20:"))
 
 
+def fixture_scope(root, task, card):
+    """A synthetic task with explicit train/dev and checker identity."""
+    os.makedirs(os.path.join(root, "tasks", task), exist_ok=True)
+    os.makedirs(os.path.join(root, "runner", "checkers"), exist_ok=True)
+    with open(os.path.join(root, "runner", "checkers", "label.py"), "w") as f:
+        f.write("fixture label checker")
+    with open(os.path.join(root, "runner", "records.py"), "w") as f:
+        f.write("fixture record parser")
+    data = {f: judge.hashlib.sha256((task + ":" + f).encode()).hexdigest() for f in judge.SCOPE_FILES}
+    with open(os.path.join(root, "tasks", task, "card.json"), "w") as f:
+        json.dump(dict(card, task=task, data=data), f)
+    return judge.card_scope(task, root)
+
+
+def scoped_dev(scope, **extra):
+    task = scope["task"]
+    digests = [{"name": f"built/{task}/{f}", "sha256": h} for f, h in scope["data"].items()]
+    digests += [{"name": judge.LABEL_CHECKER, "sha256": scope["checker_sha256"]},
+                {"name": judge.RECORD_PARSER, "sha256": scope["records_sha256"]},
+                {"name": f"tasks/{task}/card.json", "sha256": "d" * 64},
+                {"name": f"built/{task}/test.key", "sha256": "e" * 64}]
+    return dict(task=task, split="dev", run_id="123", digests=digests, **extra)
+
+
 class Arms(unittest.TestCase):
     """2026-12-17: the proposer chooses its next task from its own results (arms.py) instead of a fixed rotation."""
 
     def setUp(self):
         import arms
         self.arms = arms
+        self.root = judge.CODE_ROOT
 
     def fake_root(self, d, cards):
+        self.root = d
         for name, card in cards.items():
-            os.makedirs(os.path.join(d, "tasks", name))
-            json.dump(dict(card, task=name), open(os.path.join(d, "tasks", name, "card.json"), "w"))
+            fixture_scope(d, name, card)
         return d
 
     LABEL = {"checker": "label", "output": {"max_len": 1}, "classes": 2, "input": {}}
 
     def prop(self, run, task, mean, ir, valid=True, se=0.005):
         return {"name": f"prop-{run}-0", "task": task, "valid": valid, "mean": mean, "se": se, "ir_per_item": ir,
-                "extract": "extracted"}
+                "extract": "extracted", "score_scope": judge.card_scope(task, self.root)}
 
     def test_arms_are_found_from_the_cards(self):
         found = self.arms.tasks()
@@ -1345,7 +1375,7 @@ class Arms(unittest.TestCase):
 
     def test_reference_families_fit_the_task_card(self):
         cands = self.arms.refs_cands("anomaly")
-        self.assertIn("label-mlp2l", cands)
+        self.assertNotIn("label-mlp2l", cands)  # already measured on current anomaly dev
         self.assertNotIn("label-kn", cands)    # reads class_chars, which only text has (KeyError on anomaly)
         self.assertEqual(self.arms.refs_cands("optdigits"), [])     # committed table: nothing extra to score
         self.assertEqual(self.arms.refs_cands("text"), ["label-kn"])   # the bar only
@@ -1354,6 +1384,112 @@ class Arms(unittest.TestCase):
 DEGRADED = ("(no reply: status 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id 'x': "
             "DEGRADED function cannot be invoked\"})")
 NO_BLOCKS = "not extracted: missing block(s): hypothesis, python, c"
+
+
+class ScoreScope(unittest.TestCase):
+    def test_measured_digest_passes_through_summary_and_peritem(self):
+        import peritem
+        with tempfile.TemporaryDirectory() as d:
+            scope = fixture_scope(d, "t", Arms.LABEL)
+            rep, path = Judge().write(d, [1]*90+[0]*10, [0]*100, [1]*50+[0]*50)
+            old = json.load(open(path))
+            dev = scoped_dev(scope, candidates=old["candidates"], floor=old["floor"])
+            json.dump(dev, open(path, "w"))
+            r = judge.one("p", "extracted", rep, path, "t")
+            p = peritem.extract(dev, "p")
+            self.assertTrue(r["valid"])
+            self.assertEqual(r["score_scope"], scope)
+            self.assertEqual(p["score_scope"], scope)
+            self.assertEqual(r["score_run_id"], "123")
+            self.assertEqual(r["score_vector_sha256"], p["score_vector_sha256"])
+            self.assertEqual(r["score_n"], 100)
+            self.assertEqual(p["score_card_sha256"], r["score_card_sha256"])
+            self.assertNotIn("test.key", r["score_scope"]["data"])
+            self.assertNotIn("e"*64, json.dumps(p["score_scope"]))
+
+    def test_missing_duplicate_or_forged_digest_is_not_proof(self):
+        with tempfile.TemporaryDirectory() as d:
+            scope = fixture_scope(d, "t", Arms.LABEL)
+            dev = scoped_dev(scope)
+            self.assertEqual(judge.dev_provenance(dev)["score_scope"], scope)
+            for bad in (dict(dev, split="test"), dict(dev, digests=dev["digests"][1:]),
+                        dict(dev, digests=dev["digests"] + [dev["digests"][0]]),
+                        dict(dev, digests=[dict(dev["digests"][0], sha256="not a digest")]+dev["digests"][1:])):
+                self.assertEqual(judge.dev_provenance(bad), {})
+            self.assertIsNone(judge.record_scope({"task": "other", "score_scope": scope}))
+            self.assertIsNone(judge.record_scope({"task": "t", "valid": True, "mean": .5, "attempt_scope": scope}, attempts=True))
+
+    def test_foreign_and_legacy_cannot_reward_or_retire_current_scope(self):
+        import arms
+        with tempfile.TemporaryDirectory() as d:
+            scope = fixture_scope(d, "t", Arms.LABEL)
+            stale = dict(scope, data=dict(scope["data"], **{"dev.in": "a"*64}))
+            ref = {"fam": {"mean": .9, "se": .01, "ir_per_item": 1000}}
+            def row(i, s, mean=.8):
+                return {"name": f"prop-{i}-0", "task": "t", "valid": True, "mean": mean,
+                        "se": .01, "ir_per_item": 2000, "extract": "extracted", "refs": ref, "score_scope": s}
+            rs = [row(i, stale, .99) for i in range(1, 210)] + [row(210, None), row(211, scope, .95)]
+            dec = arms.decide(rs, 3, "seed", d)
+            a = dec["arms"]["t"]
+            self.assertEqual((a["proposals"], a["hits"], a["other_scope_excluded"], a["unverified_excluded"]),
+                             (1, 1, 209, 1))
+            self.assertTrue(a["active"])
+            self.assertEqual(arms.refs("t", d, rs)[0]["source"], "prop-211-0")
+            # A failed but real answer carries the intended attempt scope;
+            # an unverified old measured score cannot use that fallback.
+            bad = {"name": "prop-212-0", "task": "t", "valid": False, "extract": "missing", "attempt_scope": scope}
+            borrowed = dict(row(213, None), attempt_scope=scope)
+            self.assertEqual(arms.histories(rs+[bad, borrowed], ["t"], d)[0]["t"], [1, 0])
+
+    def test_parser_equivalence_is_narrow_and_raw_identity_remains(self):
+        with tempfile.TemporaryDirectory() as d:
+            scope = fixture_scope(d, "t", Arms.LABEL)
+            old, new = next(iter(judge.PARSER_EQUIV.items()))
+            scope = dict(scope, checker_sha256=judge.PARSER_EQUIV_CHECKER)
+            a, b = dict(scope, records_sha256=old), dict(scope, records_sha256=new)
+            self.assertNotEqual(a, b)
+            self.assertEqual(judge.scope_id(a), judge.scope_id(b))
+            self.assertNotEqual(judge.scope_id(dict(a, checker_sha256="a"*64)), judge.scope_id(dict(b, checker_sha256="a"*64)))
+            self.assertNotEqual(judge.scope_id(a), judge.scope_id(dict(scope, records_sha256="1"*64)))
+
+    def test_invalid_guarded_provenance_is_not_an_attempt_miss(self):
+        import unittest.mock
+        with tempfile.TemporaryDirectory() as d:
+            scope = fixture_scope(d, "t", Arms.LABEL)
+            rep, path = Judge().write(d, [1]*100, [0]*100, [1]*50+[0]*50)
+            with unittest.mock.patch.object(judge, "card_scope", return_value=scope):
+                r = judge.one("p", "extracted", rep, path, "t")
+            self.assertEqual(r["extract"], "not scored")
+            self.assertIsNone(judge.record_scope(r, attempts=True))
+
+    def test_whole_run_front_is_partitioned_including_startup_floor(self):
+        with tempfile.TemporaryDirectory() as d:
+            scope = fixture_scope(d, "t", Arms.LABEL)
+            stale = dict(scope, data=dict(scope["data"], **{"dev.key": "a"*64}))
+            def row(name, s, mean, ir, whole):
+                return {"name": name, "task": "t", "valid": True, "mean": mean, "se": .01,
+                        "ir_per_item": ir, judge.COST: whole, "score_scope": s}
+            rs = [row("new", scope, .8, 20, 30), row("old", stale, .99, 1, 2),
+                  row("legacy", None, .99, 1, 2), row("worse-new", scope, .7, 40, 50)]
+            self.assertEqual(judge.front(rs), {"new", "old", "legacy"})
+
+    def test_committed_text_table_must_match_its_json_scope(self):
+        import arms
+        with tempfile.TemporaryDirectory() as d:
+            root = d
+            scope = fixture_scope(root, "t", Arms.LABEL)
+            folder = os.path.join(root, "runner/results/r1")
+            os.makedirs(folder)
+            path = os.path.join(folder, "dev-t.txt")
+            open(path, "w").write("  fam 0.9000 ± 0.0100  Ir/item  1000.0\n")
+            data = scoped_dev(scope, candidates={"fam": {"mean": .9, "se": .01, "ir_per_item": 1000}})
+            self.assertEqual(arms.refs("t", root), [])
+            json.dump(data, open(path[:-4]+".json", "w"))
+            self.assertEqual(arms.refs("t", root)[0]["name"], "fam")
+            # changing only dev inputs invalidates the table, even with same scores.
+            card = os.path.join(root, "tasks/t/card.json")
+            c = json.load(open(card)); c["data"]["dev.in"] = "a"*64; json.dump(c, open(card, "w"))
+            self.assertEqual(arms.refs("t", root), [])
 
 
 class NoReply(unittest.TestCase):
@@ -1432,19 +1568,18 @@ class NoReply(unittest.TestCase):
     def test_an_outage_retires_no_arm_and_does_not_chain_at_once(self):
         import arms
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "tasks", "a"))
-            json.dump(dict(Arms.LABEL, task="a"), open(os.path.join(d, "tasks", "a", "card.json"), "w"))
+            scope = fixture_scope(d, "a", Arms.LABEL)
             refs = {"fam": {"mean": 0.90, "se": 0.005, "ir_per_item": 1000}}
             hit = {"name": "prop-1-0", "task": "a", "valid": True, "mean": 0.95, "se": 0.005, "ir_per_item": 900,
-                   "extract": "extracted", "refs": refs}
+                   "extract": "extracted", "refs": refs, "score_scope": scope}
             dead = [self.outage_record(run, k) for run in range(2, 102) for k in range(3)]   # 300: over the window of 200
-            as_counted = [dict(r, extract=NO_BLOCKS, not_scored_why=None) for r in dead]
+            as_counted = [dict(r, extract=NO_BLOCKS, not_scored_why=None, attempt_scope=scope) for r in dead]
             self.assertEqual(arms.decide([hit] + as_counted, 3, "s", d)["verdict"], "STOP")   # what 12-21 did
             dec = arms.decide([hit] + dead, 3, "s", d)
             self.assertEqual((dec["verdict"], dec["wait_minutes"], dec["no_reply"]), ("WAIT", arms.WAIT_MAX, 300))
             self.assertEqual((dec["arms"]["a"]["proposals"], dec["arms"]["a"]["active"]), (1, True))
             self.assertIn("300 proposals got no model reply (last: status 400: x): next batch in 300 min", dec["why"])
-            back = {"name": "prop-200-0", "task": "a", "valid": False, "extract": NO_BLOCKS}   # an answer, if a poor one
+            back = {"name": "prop-200-0", "task": "a", "valid": False, "extract": NO_BLOCKS, "attempt_scope": scope}   # an answer, if a poor one
             dec = arms.decide([hit] + dead + [back], 3, "s", d)
             self.assertEqual((dec["verdict"], dec["wait_minutes"], dec["tasks"]), ("CONTINUE", 0, ["a"] * 3))
             # a retired arm is still retired by real answers, whatever the provider does afterwards

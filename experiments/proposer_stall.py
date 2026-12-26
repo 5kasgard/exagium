@@ -46,7 +46,8 @@ def read(paths, ref):
 
 def records(ref="origin/proposals"):
     """(answered, all, by_task) in run order: {valid, hit, repeat, bar} per proposal whose scoring did not fail; by_task: of the
-    answered ones, how many were new front entries at the moment they were scored (arms.py's count), per PER proposals."""
+    answered ones, how many were new front entries in the verified current cohort (arms.py), per PER verified attempts.
+    Unscoped historical rows are retained in the other historical diagnostics, not invented as misses here."""
     sys.path.insert(0, os.path.join(ROOT, "runner", "proposals"))
     import arms, extract, judge
     names = [p for p in git("ls-tree", "--name-only", ref, "proposals/").decode().split() if re.fullmatch(r"proposals/prop-\d+-\d+", p)]
@@ -107,5 +108,5 @@ def rule(r):
     raw = [k for k, v in explain(r["counted_as_recorded"]["before"], r["counted_as_recorded"]["last"])[0].items() if v]
     return {"verdict": "holds" if len(names) == 1 else "fails",
             "why": f"{' and '.join(names) or 'none of the four'}: {words}. With {r['unanswered']:,} unanswered calls counted as proposals: "
-                   f"{' and '.join(raw) or 'none'}. New front entries when scored, per {PER} answers: "
-                   + "; ".join(f"{t} {'/'.join(map(str, h))}" for t, h in sorted(r["new_front_entries"].items()))}
+                   f"{' and '.join(raw) or 'none'}. Verified current-cohort front entries, per {PER} verified attempts (legacy unverified omitted): "
+                   + "; ".join(f"{t} {'/'.join(map(str, h)) or 'no verified attempts'}" for t, h in sorted(r["new_front_entries"].items()))}
