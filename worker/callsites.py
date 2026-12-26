@@ -31,6 +31,23 @@ def sites(root):
     return sorted(out, key=lambda r: (r["file"], r["line"], r["call"]))
 
 
+KEYED = {  # K519: the queue's keyed model-call jobs, and the file in which each one makes its
+    # model calls (read in the source, not guessed). An entry appears below only when
+    # sites() finds one of the three tracked call names in that file, so no call name is
+    # invented here: a job whose file calls something else simply has no entries yet.
+    "propose": "runner/proposals/propose.py",
+    "worker": "worker/tier.py",
+}
+
+
+def keyed(root):
+    """The keyed jobs' entries (K519): the tracked call sites sites() finds in each keyed job's file."""
+    by_file = {}
+    for r in sites(root):
+        by_file.setdefault(r["file"], []).append(r)
+    return [dict(job=job, **r) for job, f in sorted(KEYED.items()) for r in by_file.get(f, [])]
+
+
 def counts(records):
     c = {}
     for r in records:

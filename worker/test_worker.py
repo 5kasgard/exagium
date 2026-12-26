@@ -4056,6 +4056,22 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class CallSiteJobs(unittest.TestCase):
+    """K519: the propose and worker keyed jobs are registered in worker/callsites.py, and every
+    entry the list produces uses only the tracked call names and points at a real file."""
+
+    def test_keyed_jobs_registered_and_entries_valid(self):
+        import callsites
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.assertEqual({"propose", "worker"}, set(callsites.KEYED))
+        for job, f in callsites.KEYED.items():
+            self.assertTrue(os.path.isfile(os.path.join(root, f)), f"{job}: {f}")
+        for r in callsites.keyed(root):
+            self.assertIn(r["job"], callsites.KEYED)
+            self.assertIn(r["call"], ("engines.call", "slots.call", "anthropic_call"))
+            self.assertTrue(os.path.isfile(os.path.join(root, r["file"])), r)
+
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
