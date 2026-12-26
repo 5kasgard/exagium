@@ -84188,7 +84188,7 @@
    "id": "K507",
    "title": "Doc job regenerates the README proposer row from the leaderboard on each run",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84372,16 +84372,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51899541207",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51899541207",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-51899541207",
+     "at": "2026-12-26T05:06:04Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "ec8714b564693a21",
-   "work_types_at": "2026-12-25T15:41:25Z",
-   "claimed_by": "worker-51899541207",
-   "claimed_at": "2026-12-26T04:56:12Z",
-   "lease_until": "2026-12-26T06:56:12Z"
+   "work_types_at": "2026-12-25T15:41:25Z"
   },
   {
    "id": "K508",
