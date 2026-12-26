@@ -3,14 +3,14 @@ import argparse
 p=argparse.ArgumentParser()
 for arg in ("archive","keys","report","trees","objects","git"):
  p.add_argument(arg,type=pathlib.Path)
-a=p.parse_args()
-archive=a.archive; keydir=a.keys
-expected=json.loads(a.report.read_text()); chosen=expected["reconstructed"]
+args=p.parse_args()
+archive=args.archive; keydir=args.keys
+expected=json.loads(args.report.read_text()); chosen=expected["reconstructed"]
 data=collections.defaultdict(dict); sha=lambda b:hashlib.sha256(b).hexdigest()
 assert sha(archive.read_bytes())==expected["archive_sha256"]
-trees=json.loads(a.trees.read_text())
+trees=json.loads(args.trees.read_text())
 for head, tree in trees.items():
- actual=subprocess.check_output(['git','-C',str(a.git),'ls-tree',head,'--',*tree], text=True)
+ actual=subprocess.check_output(['git','-C',str(args.git),'ls-tree',head,'--',*tree], text=True)
  got={line.split('\t')[1]:line.split()[2] for line in actual.splitlines()}
  assert got==tree,(head, got,tree)
 with tarfile.open(archive,'r|gz') as tf:
@@ -30,7 +30,7 @@ def decode(b):
 acc=collections.Counter(); used=collections.Counter(); invalid=[]; costs=collections.Counter(); bools=collections.Counter(); refs=collections.Counter()
 for name,row in chosen.items():
  s=json.loads(data[name]['result.json']); item=json.loads(data[name]['peritem.json']); n=item['n']; task=item['task']; assert all(t==sha(data[name][f]) for t,f in [(row['summary_sha256'],'result.json'),(row['peritem_sha256'],'peritem.json')])
- tree=trees[row['head']]; c=json.loads((a.objects/tree[f'tasks/{task}/card.json']).read_bytes()); assert sha((a.objects/tree[f'tasks/{task}/card.json']).read_bytes())==row['card_sha256']
+ tree=trees[row['head']]; c=json.loads((args.objects/tree[f'tasks/{task}/card.json']).read_bytes()); assert sha((args.objects/tree[f'tasks/{task}/card.json']).read_bytes())==row['card_sha256']
  kbytes=(keydir/task/'dev.key').read_bytes(); assert sha(kbytes)==c['data']['dev.key']; keys=decode(kbytes)
  if 'outputs' in item:
   b=base64.b64decode(item['outputs']); w=item['output_width']; out=[b[j:j+w] for j in range(0,len(b),w)]
