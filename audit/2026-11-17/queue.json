@@ -70183,7 +70183,7 @@
   {
    "id": "K407",
    "severity": "minor",
-   "status": "open",
+   "status": "done",
    "needs": "free",
    "cost": 0,
    "value": "high",
@@ -70192,7 +70192,16 @@
    ],
    "origin": "follow-up",
    "filed_at": "2026-12-23T00:48:07Z",
-   "runs": [],
+   "runs": [
+    {
+     "at": "2026-12-26T00:55:09Z",
+     "worker": "chat-claude-opus-5-6-2026-12-26",
+     "result": "does_not_help by PLAN.md's rule, all 108 answers in (runs 51475484810, 51694200283, 51871757722): refusals a 13->6 of 26, b 14->8 of 14 (rule: at least 11), c 1->0 of 14. PR #818 merged as a622e94f0: judged and SHOW_FACTS left code_job.py",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
+    }
+   ],
    "title": "Free test: does the code reviewer judge better when shown what a script looked up (router/review/q100-facts)",
    "kind": "test",
    "split_from": "P38",
