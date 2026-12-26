@@ -84653,7 +84653,7 @@
    "id": "K509",
    "title": "Digest: add a helper that reads moves and lease expiries from run records",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-25T19:54:14Z",
@@ -84778,8 +84778,19 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T06:36:18Z",
+     "worker": "worker-51910019379",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-51910019379",
+   "claimed_at": "2026-12-26T06:36:18Z",
+   "lease_until": "2026-12-26T08:36:18Z"
   },
   {
    "id": "K510",
