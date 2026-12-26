@@ -85122,7 +85122,7 @@
    "id": "K513",
    "title": "Calibration experiment: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85212,6 +85212,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T06:50:37Z",
+     "worker": "tier-claude-haiku-5-5-run51911449072",
+     "result": "tier: one retry, told why: experiments/test_experiments.py rc 1: test_rule_invalid_and_holds: AssertionError: 'invalid' != 'holds'",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
