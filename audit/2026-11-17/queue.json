@@ -87853,7 +87853,7 @@
    "id": "R218",
    "title": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K528",
    "generated_at": "2026-12-26T10:43:24Z",
@@ -87953,6 +87953,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51954756233",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51954756233",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 3: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-51954756233",
+     "at": "2026-12-26T13:37:39Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -87970,10 +87986,7 @@
       "Python hardcoded call site names engines.call slots.call anthropic_call testing"
      ]
     }
-   ],
-   "claimed_by": "worker-51954756233",
-   "claimed_at": "2026-12-26T13:32:14Z",
-   "lease_until": "2026-12-26T15:32:14Z"
+   ]
   },
   {
    "id": "R219",
