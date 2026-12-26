@@ -83435,7 +83435,7 @@
    "id": "K503",
    "title": "Q103 step 2: git-verified loading of the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T08:38:10Z",
@@ -83649,6 +83649,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The run() return value adds an unrequested \"commit\" key beyond the parsed rows and queue the item specifies, and the item asks for exactly those, so the change does more than asked and the rule says to reject when in doubt."
+     ],
+     "at": "2026-12-26T04:16:11Z",
+     "worker": "tier-claude-haiku-5-5-run51895348864",
+     "result": "tier (claude-haiku-5-5): PR #820 not merged: model verdict: reject; model: The run() return value adds an unrequested \"commit\" key beyond the parsed rows and queue the item specifies, and the item asks for exactly those, so the change does more than asked and the rule says to reject when in doubt.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ]
   },
