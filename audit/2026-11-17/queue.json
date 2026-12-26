@@ -86873,7 +86873,7 @@
    "id": "R216",
    "title": "How can a Python program using only the standard library start a child in its own process group, measure wall time plus wait4 user/sys CPU and max RSS, kill the",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K520",
    "generated_at": "2026-12-26T08:56:27Z",
@@ -86959,6 +86959,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T09:37:01Z",
+     "worker": "tier-claude-haiku-5-5-run51929080375",
+     "result": "tier: the job failed, not the question: the same question once more; last: checker: 0 usable replies of 3 for claims 0-2; checker: 0 usable replies of 3 for claims 3-4",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ]
   },
