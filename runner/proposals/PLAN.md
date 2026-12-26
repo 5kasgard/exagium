@@ -79,7 +79,10 @@ recorded under this policy that the ledger reserved no or fewer slots for (a led
 reserved batch is set aside as another rule's (a dispatch from another branch) only with a folder for every slot it reserved
 and no assignment in any of them, since this trial's code writes one for every slot; a folder short, or an assignment of any
 rule, even unreadable, leaves its slots unknown. The record job rebuilds lost slots from whichever copy of the manifest
-arrived, and its step is tested end to end against a local origin for every way the artifacts can arrive.
+arrived, and its step is tested end to end against a local origin for every way the artifacts can arrive. While the cohort fills,
+the proposer runs only from main (the chain and keeper.yml dispatch `--ref main`): a batch dispatched by hand from another
+branch whose code writes another policy, or one cancelled before its record job, leaves its reserved slots unknown and makes the
+trial invalid.
 
 ## Measures, fixed now
 Over the first 20 proposals:
