@@ -125,6 +125,18 @@ def _reported(path):
         return None
 
 
+def _scalar(v):
+    """A replay-side value as kept in a record: a short string, a finite number, a bool or None; anything else (a list,
+    a dict, something too deep to write back) is a placeholder, so a record can always be written."""
+    if v is None or isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        return v[:200]
+    if isinstance(v, (int, float)) and v == v and abs(v) < 1e300:
+        return v
+    return f"<{type(v).__name__}>"
+
+
 def card_pin(task):
     """The dev.key digest main's task card pins (tasks/<task>/card.json), or None: the trusted anchor for the key."""
     try:
@@ -157,12 +169,12 @@ def verify(orig, replay, name, meta, key=None, pin=None):
             rec["reason"] = "the replay left no result.json"; return rec, None
         n = load(res)
         rec["original"] = {k: o.get(k) for k in SUMMARY}
-        rec["replayed"] = {k: n.get(k) for k in SUMMARY}
+        rec["replayed"] = {k: _scalar(n.get(k)) for k in SUMMARY}
         dev_path = os.path.join(replay, "dev.json")
         if not os.path.exists(dev_path):
             rec["reason"] = "the replay left no dev.json"; return rec, None
         dj = load(dev_path)
-        rec["split"] = dj.get("split")
+        rec["split"] = _scalar(dj.get("split"))
         named = [d.get("sha256") for d in dj.get("digests") or []
                  if isinstance(d, dict) and d.get("name") == f"built/{task}/dev.key"]
         rec["dataset"] = {f"built/{task}/dev.key": named[0] if len(named) == 1 and _hex64(named[0]) else None}
@@ -174,10 +186,12 @@ def verify(orig, replay, name, meta, key=None, pin=None):
             rec["status"], rec["reason"] = "mismatch", "per-item scores for another task or split"; return rec, None
         if dj.get("n") != N:
             rec["status"], rec["reason"] = "mismatch", "per-item scores of another size than the run"; return rec, None
-        if any(rec["original"][k] != rec["replayed"][k] for k in SUMMARY):
+        if any(type(rec["original"][k]) is not type(n.get(k)) or rec["original"][k] != n.get(k) for k in SUMMARY):
             rec["status"], rec["reason"] = "mismatch", "valid, mean, se or ir_per_item differ"; return rec, None
         (od, odup), (nd, ndup) = records_in(orig), records_in(replay)
-        rec["rounds"] = {k: {"original": v, "replayed": nd.get(k)} for k, v in od.items()}
+        # the replay's side only as far as it equals the original's: anything else is untrusted and stays out
+        rec["rounds"] = {k: {"original": v, "replayed": v if nd.get(k) == v else ("missing" if k not in nd else "differs")}
+                         for k, v in od.items()}
         own = f"{name}-n{N}"   # the proposal's own record on the scored items: the one that must come back
         if not od:
             rec["status"], rec["reason"] = "unverified", "the original run kept no counter records to compare"
@@ -341,11 +355,18 @@ def main(argv):
         except (OSError, ValueError, AttributeError):
             pin = None
         rec, pbytes = verify(orig, replay, name, load(meta), argv[7] if len(argv) == 8 else None, pin)
+        try:
+            text = json.dumps(rec, indent=1, sort_keys=True)
+        except (RecursionError, ValueError, TypeError) as exc:   # never a half-written record
+            rec, pbytes = {"name": name, "status": "failed", "reason": f"record not writable: {type(exc).__name__}"}, None
+            text = json.dumps(rec, indent=1, sort_keys=True)
         d = os.path.join(out, name)
         os.makedirs(d, exist_ok=True)
-        json.dump(rec, open(os.path.join(d, "recovery.json"), "w"), indent=1, sort_keys=True)
         if pbytes is not None:
-            open(os.path.join(d, "peritem.json"), "wb").write(pbytes)
+            open(os.path.join(d, "peritem.json.tmp"), "wb").write(pbytes)
+            os.replace(os.path.join(d, "peritem.json.tmp"), os.path.join(d, "peritem.json"))
+        open(os.path.join(d, "recovery.json.tmp"), "w").write(text)
+        os.replace(os.path.join(d, "recovery.json.tmp"), os.path.join(d, "recovery.json"))
         print(f"{name}: {rec['status']}: {rec['reason']}")
         return 0
     if cmd == "write" and len(argv) in (4, 6):

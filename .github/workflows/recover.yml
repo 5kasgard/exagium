@@ -229,7 +229,14 @@ jobs:
           done
           python3 -I - staged plan/plan.json <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import collections, glob, json, os, sys
-          recs = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(sys.argv[1], "*", "recovery.json")))]
+          def read(p):
+              try:
+                  r = json.load(open(p))
+              except (OSError, ValueError, RecursionError):
+                  r = None
+              return r if isinstance(r, dict) else {"name": os.path.basename(os.path.dirname(p)), "status": "failed",
+                                                     "reason": "unreadable recovery.json"}
+          recs = [read(p) for p in sorted(glob.glob(os.path.join(sys.argv[1], "*", "recovery.json")))]
           plan = json.load(open(sys.argv[2]))
           came = {r.get("name") for r in recs}
           lost = [n for n in plan["replay"] if n not in came]
@@ -245,7 +252,6 @@ jobs:
           sw = [x.get("software") if isinstance(x, dict) and isinstance(x.get("software"), dict) else {} for x in rep]
           cpu = [x["replay_cpu_s"] for x in sw if isinstance(x.get("replay_cpu_s"), (int, float))]
           wall = [x["replay_wall_s"] for x in sw if isinstance(x.get("replay_wall_s"), (int, float))]
-          recs = [r for r in recs if isinstance(r, dict)]
           if wall:
               print(f"replay cost: wall {sum(wall)} s in all (median {sorted(wall)[len(wall) // 2]} s), CPU {round(sum(cpu), 1)} s in all")
           PY

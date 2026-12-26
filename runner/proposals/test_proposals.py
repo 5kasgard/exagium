@@ -996,6 +996,28 @@ class Recover(unittest.TestCase):
         open(os.path.join(self.tmp, "deep", "replay", "meta.json"), "w").write("[" * 100000 + "]" * 100000)
         r5, b5 = self.pair("deep", dev=deep)
         self.assertEqual((r5["status"], b5, r5["dataset"]), ("verified", pb, {"built/optdigits/dev.key": self.h(self.stream(self.KEYS))}))
+        # a value deep enough to load but not to write back, through the CLI: a whole, readable record, never verified
+        import subprocess
+        deep_se = dict(self.res); deep_se["se"] = 0
+        r6, _ = self.pair("deepse", replay_res=deep_se)
+        rp = os.path.join(self.tmp, "deepse", "replay", "result.json")
+        open(rp, "w").write(json.dumps(self.res)[:-1] + ', "se": ' + "[" * 990 + "]" * 990 + "}")
+        meta = os.path.join(self.tmp, "m.json"); json.dump({"original_run": "1"}, open(meta, "w"))
+        br = os.path.join(self.tmp, "br"); os.makedirs(os.path.join(br, "proposals"))
+        shutil_copy = __import__("shutil").copytree
+        shutil_copy(os.path.join(self.tmp, "deepse", "orig"), os.path.join(br, "proposals", self.NAME))
+        cli = os.path.join(os.path.dirname(os.path.abspath(self.r.__file__)), "recover.py")
+        out = os.path.join(self.tmp, "staged6")
+        p6 = subprocess.run([sys.executable, "-I", cli, "verify", br, self.NAME, os.path.dirname(rp), meta, out, self.key],
+                            capture_output=True, text=True)
+        self.assertEqual(p6.returncode, 0, p6.stderr)
+        got = json.load(open(os.path.join(out, self.NAME, "recovery.json")))
+        self.assertEqual(got["status"], "mismatch")
+        self.assertFalse(os.path.exists(os.path.join(out, self.NAME, "peritem.json")))
+        # reasons are bounded, however much the replay gives them to say
+        many = dict(self.records(), **{f"{self.NAME}-n2-{i:04x}.json": self.rec("e" * 64) for i in range(300)})
+        r7, _ = self.pair("many", replay_recs=many)
+        self.assertEqual((r7["status"], len(r7["reason"]) <= 300), ("mismatch", True))
         # a peritem.json the replay left must say the same scores and outputs (its own run id may differ)
         own = json.loads(pb); own["run_id"] = "replay"
         rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())
