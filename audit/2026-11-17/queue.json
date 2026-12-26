@@ -84956,7 +84956,7 @@
    "id": "K511",
    "title": "Add the propose keyed job's real call sites to the call-site list",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85027,13 +85027,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T06:58:45Z",
+     "worker": "worker-51912316699",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "5fc78b14cdc45c96",
-   "work_types_at": "2026-12-26T01:49:12Z"
+   "work_types_at": "2026-12-26T01:49:12Z",
+   "claimed_by": "worker-51912316699",
+   "claimed_at": "2026-12-26T06:58:45Z",
+   "lease_until": "2026-12-26T08:58:45Z"
   },
   {
    "id": "K512",
