@@ -1029,8 +1029,9 @@ async function deliverLive(env, msg, fetchImpl) {
   if (!liveOn(env) || !eventsOn(env) || msg.reply_to_corr || !list(env.EVENTS_SENDERS).includes(msg.sender)) return [];
   await ensureSchema(env);
   // live rows are needed for at most 24 h (cap, pending); keep 7 days for audit, then drop them so the table stays small.
-  // [event-test] rows are the test harness's permanent evidence and are kept (security review of this change); only the
-  // exact harness subjects (TEST_SUBJECT), so another '[event-test] ...' subject cannot keep live rows forever
+  // [event-test] rows are the test harness's permanent evidence and are kept (security review of this change): only the
+  // exact harness subjects (TEST_SUBJECT). A live thread a sender names exactly '[event-test] 1'..'5' is kept too; that
+  // is retention only (its rows still count for every guard), at most EVENTS_DAILY rows a day.
   await env.DB.prepare(`DELETE FROM event_deliveries WHERE claimed_at < ? AND thread NOT IN (SELECT id FROM threads WHERE subject IN ('[event-test] 1', '[event-test] 2', '[event-test] 3', '[event-test] 4', '[event-test] 5'))`)
     .bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const daily = intVar(env.EVENTS_DAILY, 30, 0, 1000), turns = intVar(env.EVENTS_THREAD_TURNS, 6, 1, 100), pendMin = intVar(env.EVENTS_PENDING_MIN, 60, 0, 1440);
