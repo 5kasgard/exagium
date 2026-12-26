@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exagium / System view</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#19232e;--line:#34485a;--ink:#e1eaf1;--muted:#a4b6c5;--accent:#62deca}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:24px} h1{font-size:28px;margin:0} h2{font-size:18px;margin:0 0 10px}
+header,.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 12px}
+button{cursor:pointer} button.active{color:var(--accent);border-color:var(--accent)} button:disabled{opacity:.5}
+#source,#coverage,#hint,.muted{color:var(--muted);overflow-wrap:anywhere} #error{color:#ffa89d}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin:10px 0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{border:1px solid var(--line);border-radius:8px;padding:7px 12px}.stat strong{font-size:20px;color:var(--accent);display:block}
+.wrap{overflow:auto} .graph{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:center}.branch{display:grid;gap:7px}
+.node{display:block;text-align:left;width:100%;overflow-wrap:anywhere}.node small{display:block;color:var(--muted)}.center{border:2px solid var(--accent)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;align-items:start}.lane{padding:10px;background:#121b24;border:1px solid var(--line);border-radius:8px}
+.lane .node{margin:6px 0}.scroll{max-height:540px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td{overflow-wrap:anywhere}
+.matrix td:not(:first-child){text-align:center}.matrix td.hot{background:#164b49;color:#e2fff8;font-weight:700}.matrix td.zero{color:#688296}
+@media(max-width:700px){main{padding:12px}.graph{grid-template-columns:1fr}.center{grid-row:1}table{min-width:560px}}
+</style>
+<main>
+<header><div><h1>System view</h1><div id="source">Not loaded</div></div><button id="refresh">Refresh from source</button></header>
+<div id="coverage"></div><div id="error" role="alert"></div>
+<div class="stats" id="stats"></div>
+<nav aria-label="Representation">
+<button data-view="graph" class="active">Relationships</button><button data-view="lanes">Work by status</button><button data-view="matrix">Transition matrix</button><button data-view="events">Event history</button>
+</nav>
+<div class="toolbar"><label>Focus / filter <input id="query" placeholder="Item ID, title, or file"></label><label>Relationship <select id="relation"><option value="">All</option></select></label></div>
+<div id="hint"></div><section id="view" aria-live="polite"></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const make=(tag, txt, cls)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x};
+let data=null, by=new Map(), view='graph', focus=null;
+function contains(n,q){return (n.key+' '+(n.title||'')).toLowerCase().includes(q)}
+function itemButton(n,label=''){const b=make('button',n.key,'node');b.append(make('small',[label,n.kind,n.status,n.present===false?'missing record':'',n.title].filter(Boolean).join(' · ')));b.onclick=()=>{focus=n.id;$('query').value='';switchView('graph')};return b}
+function switchView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('relation').disabled=v!=='graph';render()}
+function table(rows, heading, matrix=false){const table=make('table',undefined,matrix?'matrix':'');const head=make('tr');heading.forEach(h=>head.append(make('th',h)));table.append(head);for(const row of rows){const r=make('tr');row.forEach((val,i)=>{const cell=make('td',undefined,matrix&&i?(val?'hot':'zero'):'');if(val instanceof Node)cell.append(val);else cell.textContent=String(val??'not recorded');r.append(cell)});table.append(r)}const w=make('div',undefined,'wrap');w.append(table);return w}
+function render(){const out=$('view');out.replaceChildren();if(!data)return;const q=$('query').value.trim().toLowerCase();const items=data.nodes.filter(n=>n.kind==='item'&&n.present);const selected=new Set(items.filter(n=>contains(n,q)).map(n=>n.id));const events=data.events.filter(e=>selected.has(e.item));
+if(view==='graph'){
+$('hint').textContent='Recorded, directed links around a selected node. A touch refers to a planned path, not a proven write. Missing records are explicit.';
+const matches=data.nodes.filter(n=>contains(n,q));if(q){const result=make('div',undefined,'panel scroll');result.append(make('h2',matches.length+' matching nodes'));matches.forEach(n=>result.append(itemButton(n)));out.append(result);return}
+const n=by.get(focus)||items.find(n=>n.status==='open')||items[0];if(!n){out.append(make('p','No queue items recorded.'));return}
+focus=n.id;const graph=make('div',undefined,'panel graph');const left=make('div',undefined,'branch'),right=make('div',undefined,'branch'),center=make('div',undefined,'panel center');left.append(make('h2','Incoming edges →'));right.append(make('h2','→ Outgoing edges'));center.append(make('h2',n.key),make('p',n.title||n.kind),make('p',n.status||'Path reference','muted'));
+if(n.next)center.append(make('p','Next: '+n.next));if(n.present===false)center.append(make('p','Referenced but not present in the source.','muted'));
+const rel=$('relation').value;for(const e of data.edges){if(rel&&e.relation!==rel)continue;if(e.target===n.id)left.append(itemButton(by.get(e.source),e.relation+' →'));if(e.source===n.id)right.append(itemButton(by.get(e.target),'→ '+e.relation))}
+if(left.childNodes.length===1)left.append(make('p','No recorded incoming edges','muted'));if(right.childNodes.length===1)right.append(make('p','No recorded outgoing edges','muted'));graph.append(left,center,right);out.append(graph);
+}else if(view==='lanes'){
+$('hint').textContent='Current status from the queue, not scheduler eligibility. Select an item to see its dependencies.';
+const lanes=make('div',undefined,'lanes');for(const s of Object.keys(data.status_counts).sort()){const ns=items.filter(n=>n.status===s&&selected.has(n.id));const lane=make('div',undefined,'lane scroll');lane.append(make('h2',s+' · '+ns.length));ns.forEach(n=>lane.append(itemButton(n)));lanes.append(lane)}out.append(lanes)
+}else if(view==='matrix'){
+$('hint').textContent='Counts of recorded from → to transitions for matching items, across the full available history. Not transition probabilities or inferred flows.';
+const states=[...new Set(events.flatMap(e=>[e.from,e.to]).filter(Boolean))].sort();const counts=new Map();let missing=0;
+for(const e of events){if(!e.from||!e.to){missing++;continue}const k=JSON.stringify([e.from,e.to]);counts.set(k,(counts.get(k)||0)+1)}
+out.append(make('p',missing+' runs lack one or both transition endpoints. Excluded from matrix.','muted'));out.append(table(states.map(a=>[a,...states.map(b=>counts.get(JSON.stringify([a,b]))||0)]),['From / To',...states],true))
+}else{
+$('hint').textContent='Recorded run timestamps, newest first. Ordinal preserves source order within an item even if timestamps disagree.';
+const sorted=events.slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))||b.ordinal-a.ordinal);out.append(make('p',sorted.length+' recorded events; newest 200 shown. Filter to inspect an item.','muted'));
+out.append(table(sorted.slice(0,200).map(e=>[e.at,itemButton(by.get(e.item),'record #'+(e.ordinal+1)),e.actor,e.from,e.to,e.outcome,e.reason]),['Time (recorded)','Item','Actor','From','To','Outcome','Reason']))
+}}
+async function refresh(){const b=$('refresh');b.disabled=true;$('error').textContent='';$('source').textContent='Reading source…';try{const r=await fetch('/api/system',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||r.status);data=d;by=new Map(d.nodes.map(n=>[n.id,n]));
+$('source').textContent=d.source.mode+' · '+d.source.commit.slice(0,12)+' · commit '+d.source.commit_at+' · read '+d.source.read_at;
+$('coverage').textContent='Coverage: '+d.source.coverage.join(', ')+'. Not covered: '+d.source.not_covered.join(', ')+'.';
+$('stats').replaceChildren(...[[d.nodes.filter(n=>n.kind==='item'&&n.present).length,'items'],[d.edges.length,'typed edges'],[d.events.length,'recorded runs'],[d.nodes.filter(n=>n.present===false).length,'missing references']].map(([v,k])=>{const x=make('div',undefined,'stat');x.append(make('strong',v),make('span',k));return x}));
+const old=$('relation').value;$('relation').replaceChildren(new Option('All',''),...[...new Set(d.edges.map(e=>e.relation))].sort().map(k=>new Option(k,k)));$('relation').value=[...$('relation').options].some(o=>o.value===old)?old:'';
+render()}catch(e){data=null;by.clear();$('source').textContent='Source unavailable — no current view';$('coverage').textContent='';$('stats').replaceChildren();$('view').replaceChildren();$('error').textContent=String(e)}finally{b.disabled=false}}
+$('refresh').onclick=refresh;$('query').oninput=render;$('relation').onchange=render;document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));refresh();
+</script>
