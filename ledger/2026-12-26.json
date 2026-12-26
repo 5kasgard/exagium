@@ -24,7 +24,8 @@
    "split-51872219996": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "split-51873579621": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
    "split-51874903072": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-   "tier-51875374448": "630c336b06688883c0d7c4dbda697be330827776275c89147ffd1caa57509feb"
+   "tier-51875374448": "630c336b06688883c0d7c4dbda697be330827776275c89147ffd1caa57509feb",
+   "worker-51875518607": "1ebe792f6cc7b67bf7d0d6cc6fe9cb29411eb81ed1914c7c8b363e754a3feb2a"
   }
  },
  "anthropic": {
@@ -33,17 +34,20 @@
     "calls": 6,
     "neurons": 0.0,
     "usd": 0.001783
+   },
+   "worker": {
+    "calls": 1,
+    "neurons": 0.0,
+    "usd": 0.002376
    }
   },
-  "calls": 6,
+  "calls": 7,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51875518607": 3,
    "worker-51875961286": 3
   },
   "pending_usd": {
-   "worker-51875518607": 0.03,
    "worker-51875961286": 0.03
   },
   "reserved": 61,
@@ -58,8 +62,8 @@
    "worker-51875518607",
    "worker-51875961286"
   ],
-  "tokens": 6697,
-  "usd": 0.001783
+  "tokens": 17001,
+  "usd": 0.004159
  },
  "cloudflare": {
   "by_dept": {
@@ -75,11 +79,16 @@
   "tokens": 31309
  },
  "groq": {
-  "calls": 0,
+  "by_dept": {
+   "worker": {
+    "calls": 1,
+    "neurons": 0.0
+   }
+  },
+  "calls": 1,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51875518607": 1,
    "worker-51875961286": 1
   },
   "reserved": 2,
@@ -87,7 +96,7 @@
    "worker-51875518607",
    "worker-51875961286"
   ],
-  "tokens": 0
+  "tokens": 2043
  },
  "nvidia": {
   "by_dept": {
@@ -101,7 +110,6 @@
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-51876198520": 3,
-   "worker-51875518607": 2,
    "worker-51875961286": 2
   },
   "reserved": 16,
@@ -154,11 +162,9 @@
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51875518607": 3,
    "worker-51875961286": 3
   },
   "pending_usd": {
-   "worker-51875518607": 0.024,
    "worker-51875961286": 0.024
   },
   "reserved": 6,
