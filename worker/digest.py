@@ -95,7 +95,7 @@ def silent_models(path, since):
     dropped Nemotron 3 Ultra; 400 calls met a 404 in three days while it stood as a coder, a reader and a checker."""
     rows = {}
     try:
-        lines = open(path, encoding="utf-8").readlines()
+        lines = open(path, encoding="utf-8", errors="replace").readlines()   # one broken byte must not cost the whole digest
     except OSError:
         return ["- not measured: no call ledger"]
     for l in lines:
