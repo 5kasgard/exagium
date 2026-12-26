@@ -88967,6 +88967,114 @@
    },
    "work_types_key": "0cc3ec073025325e",
    "work_types_at": "2026-12-26T15:19:33Z"
+  },
+  {
+   "id": "K539",
+   "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P9",
+   "generated_at": "2026-12-26T17:46:12Z",
+   "code": {
+    "files": [
+     "worker/digest.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "router/engines.py",
+     "worker/source_ledger.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/digest.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/digest.py add claude_per_landed(rows): rows are plain dicts, and their keys are exactly the ones worker/source_ledger.py writes for a Claude call (read that file for the key names; the token fields are the ones router/engines.py claude_cost/anthropic_call return as usage: prompt and completion tokens). Return (total_tokens, landed_count, tokens_per_landed), with tokens_per_landed None when landed_count is 0. Do not use a pool or engine key unless source_ledger.py writes that key on these records. Add a class ClaudePerLanded in worker/test_worker.py with two tests: one with 2 Claude rows (one landed) and one free-pool row that must be ignored, expecting exact totals; one with no landed rows, expecting None. Run python3 -m unittest worker/test_worker.py and show the result.",
+   "refs": [
+    "queue P9",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K540",
+   "title": "Declare context limits for the Kimi K3.1 Pro and Step 5 NVIDIA lead ids in router/workers/cards.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-08",
+   "generated_at": "2026-12-26T17:46:12Z",
+   "code": {
+    "files": [
+     "router/workers/cards.py"
+    ],
+    "test": "router/workers/test_workers.py",
+    "context": [
+     "router/engines.py",
+     "router/slots.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/workers/cards.py",
+    "router/workers/test_workers.py"
+   ],
+   "next": "In router/workers/cards.py, add DECLARED_LIMITS entries for nvidia moonshotai/kimi-k3.1-pro and nvidia stepfun-ai/step-5, using the same fields and format as the neighbouring NVIDIA entries (copy the context-window value from the models.list record the K322 note cites, run 48626064191). Do not change the chains or any other entry. Test: in router/workers/test_workers.py, add a test that every model id in the coder and code_reviewer chains of router/slots.py has a DECLARED_LIMITS entry (or that the two new ids do), so a missing entry fails the test rather than the live call. Existing tests must still pass.",
+   "refs": [
+    "queue S1-08",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K541",
+   "title": "Put Kimi K3.1 Pro first and Step 5 second in the coder chain in router/slots.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "S1-08",
+   "generated_at": "2026-12-26T17:46:12Z",
+   "code": {
+    "files": [
+     "router/slots.py"
+    ],
+    "test": "router/test_router.py",
+    "context": [
+     "router/workers/cards.py",
+     "worker/tier.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "router/slots.py",
+    "router/test_router.py"
+   ],
+   "next": "In router/slots.py, change the coder chain so the order is nvidia moonshotai/kimi-k3.1-pro, then nvidia stepfun-ai/step-5, then the current coder fillers in their existing order. Leave the code_reviewer chain as K322 set it (Step 5, then Kimi, then the current models) and leave the Haiku entry where SlotsPaidReservation places it. Test: in router/test_router.py, add a test next to the CodeReviewerChain class that reads the coder chain from router/slots.py and asserts its first two fillers are Kimi K3.1 Pro and Step 5 in that order, with the rest of the chain unchanged. Run router/test_router.py and router/workers/test_workers.py; both must pass.",
+   "refs": [
+    "queue S1-08",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
