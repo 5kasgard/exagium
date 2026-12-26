@@ -1461,6 +1461,254 @@ class NoReply(unittest.TestCase):
         self.assertLess(arms.WAIT_MAX * 60, 20400)   # keeper.yml sleeps this long in one job
 
 
+class Recover(unittest.TestCase):
+    """P44 recovery (recover.py): a replay counts only when the proposal's own record and every other original
+    counter record come back with equal per-round outputs and named input digests, the scored output stream is the
+    one the original run hashed, and every score follows from its output and the dev key (GPT, Forge Mail #270 and
+    #283; the 2026-12-26 pilot). Never on the mean alone, and never on the replay's own peritem.json."""
+
+    NAME = "prop-1-0"
+
+    @staticmethod
+    def h(b):
+        import hashlib
+        return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+
+    @staticmethod
+    def stream(recs):
+        return b"".join(len(r).to_bytes(4, "little") + r for r in recs)
+
+    def rec(self, out_hash, weights="w", inp="i", infer="c", rounds=3):
+        return {"reps": [{"stdout_sha256": out_hash} for _ in range(rounds)],
+                "inputs": {"weights.bin": {"sha256": self.h(weights)}, "in.rec": {"sha256": self.h(inp)},
+                           "infer": {"sha256": self.h(infer)}}}
+
+    def records(self, outs=None, **kw):
+        outs = self.OUTS if outs is None else outs
+        return {f"{self.NAME}-n2-aaaa.json": self.rec(self.h(self.stream(outs)), **kw),
+                f"{self.NAME}-n0-cccc.json": self.rec(self.h(b""), inp="empty"),
+                "majority-n2-bbbb.json": self.rec(self.h(self.stream([b"0", b"0"])))}
+
+    def dev(self, outs=None, task="optdigits", split="dev", key=None):
+        import base64
+        outs = self.OUTS if outs is None else outs
+        keys = self.KEYS if key is None else key
+        items = [{"score": int(o == k)} for o, k in zip(outs, keys)]
+        mean = sum(i["score"] for i in items) / len(items)
+        return {"task": task, "split": split, "n": len(outs), "run_id": "",
+                "digests": [{"name": "built/optdigits/dev.key", "sha256": self.h(self.stream(self.KEYS))}],
+                "candidates": {self.NAME: {"items": items, "mean": mean, "se": 0.5,
+                                           "output_b64": base64.b64encode(self.stream(outs)).decode()}}}
+
+    def folder(self, root, result, records=None, dev=None, peritem=None):
+        os.makedirs(os.path.join(root, "records"), exist_ok=True)
+        json.dump(result, open(os.path.join(root, "result.json"), "w"))
+        for name, r in (records or {}).items():
+            json.dump(r, open(os.path.join(root, "records", name), "w"))
+        if dev is not None:
+            json.dump(dev, open(os.path.join(root, "dev.json"), "w"))
+        if peritem is not None:
+            open(os.path.join(root, "peritem.json"), "wb").write(peritem)
+        return root
+
+    def setUp(self):
+        import recover
+        self.r = recover
+        self.tmp = tempfile.mkdtemp()
+        self.OUTS, self.KEYS = [b"7", b"3"], [b"7", b"1"]   # right, wrong: mean 0.5
+        self.res = {"task": "optdigits", "valid": True, "mean": 0.5, "se": 0.1, "ir_per_item": 9.0}
+        self.key = os.path.join(self.tmp, "dev.key")
+        open(self.key, "wb").write(self.stream(self.KEYS))
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.tmp)
+
+    def pair(self, tag, orig_recs="same", replay_recs="same", replay_res=None, dev="same", peritem=None, key="same", pin="same", meta=None):
+        o = self.folder(os.path.join(self.tmp, tag, "orig"), self.res, self.records() if orig_recs == "same" else orig_recs)
+        n = self.folder(os.path.join(self.tmp, tag, "replay"), replay_res or self.res,
+                        self.records() if replay_recs == "same" else replay_recs,
+                        self.dev() if dev == "same" else dev, peritem)
+        if meta is not None:
+            json.dump(meta, open(os.path.join(n, "meta.json"), "w"))
+        return self.r.verify(o, n, self.NAME, {"original_run": "1"}, self.key if key == "same" else key,
+                             self.h(self.stream(self.KEYS)) if pin == "same" else pin)
+
+    def test_verified_only_when_every_round_comes_back(self):
+        rec, pb = self.pair("ok", replay_recs=self.records(infer="another compiler"))
+        self.assertEqual(rec["status"], "verified", rec)   # the infer binary's own hash may differ
+        self.assertEqual((rec["peritem"]["n"], rec["peritem"]["mean"]), (2, 0.5))
+        p = json.loads(pb)
+        self.assertEqual((p["task"], p["split"], p["n"], p["score_bits"]), ("optdigits", "dev", 2, "AQ=="))
+        # the stored bytes come from verified values only, whatever else the replay's dev.json says
+        noisy = self.dev()
+        noisy["run_id"] = "attacker-chosen"
+        noisy["candidates"][self.NAME].update(mean=0.99, se=12345.0, ir_per_item=-1)
+        rec3, pb3 = self.pair("noisy", dev=noisy, meta={"original_run": "999", "software": {"os": "forged"}})
+        self.assertEqual((rec3["status"], pb3), ("verified", pb))
+        self.assertEqual((p["run_id"], p["mean"], p["se"], p["ir_per_item"]), ("1", 0.5, 0.1, 9.0))
+        self.assertEqual((rec3["original_run"], rec3["replay_reported"]["software"]["os"]), ("1", "forged"))
+        # what the replay says of itself is kept only as known, bounded software fields, and never breaks verify
+        for meta, kept in ((7, None), ({"software": "x"}, None), ({"software": {"gcc": "g" * 999, "evil": 1}}, "g" * 200)):
+            r4, b4 = self.pair("meta" + str(len(str(meta))), meta=meta)
+            self.assertEqual(b4, pb)
+            self.assertEqual(kept, r4["replay_reported"] and r4["replay_reported"]["software"]["gcc"])
+            self.assertNotIn("evil", json.dumps(r4))
+        deep = self.dev(); deep["digests"] = deep["digests"] + [{"name": "built/optdigits/train.in", "sha256": {"x": 1}}]
+        r5, b5 = self.pair("deep", dev=deep, meta=None)
+        open(os.path.join(self.tmp, "deep", "replay", "meta.json"), "w").write("[" * 100000 + "]" * 100000)
+        r5, b5 = self.pair("deep", dev=deep)
+        self.assertEqual((r5["status"], b5, r5["dataset"]), ("verified", pb, {"built/optdigits/dev.key": self.h(self.stream(self.KEYS))}))
+        # a value deep enough to load but not to write back, through the CLI: a whole, readable record, never verified
+        import subprocess
+        deep_se = dict(self.res); deep_se["se"] = 0
+        r6, _ = self.pair("deepse", replay_res=deep_se)
+        rp = os.path.join(self.tmp, "deepse", "replay", "result.json")
+        open(rp, "w").write(json.dumps(self.res)[:-1] + ', "se": ' + "[" * 990 + "]" * 990 + "}")
+        meta = os.path.join(self.tmp, "m.json"); json.dump({"original_run": "1"}, open(meta, "w"))
+        br = os.path.join(self.tmp, "br"); os.makedirs(os.path.join(br, "proposals"))
+        shutil_copy = __import__("shutil").copytree
+        shutil_copy(os.path.join(self.tmp, "deepse", "orig"), os.path.join(br, "proposals", self.NAME))
+        cli = os.path.join(os.path.dirname(os.path.abspath(self.r.__file__)), "recover.py")
+        out = os.path.join(self.tmp, "staged6")
+        p6 = subprocess.run([sys.executable, "-I", cli, "verify", br, self.NAME, os.path.dirname(rp), meta, out, self.key],
+                            capture_output=True, text=True)
+        self.assertEqual(p6.returncode, 0, p6.stderr)
+        got = json.load(open(os.path.join(out, self.NAME, "recovery.json")))
+        self.assertEqual(got["status"], "mismatch")
+        self.assertFalse(os.path.exists(os.path.join(out, self.NAME, "peritem.json")))
+        # a replay peritem.json that cannot be read as scores is a mismatch, never an escaped error
+        short = json.loads(pb); short["score_bits"] = ""
+        r8, b8 = self.pair("short", peritem=json.dumps(short).encode())
+        self.assertEqual((r8["status"], b8), ("mismatch", None))
+        # reasons are bounded, however much the replay gives them to say
+        many = dict(self.records(), **{f"{self.NAME}-n2-{i:04x}.json": self.rec("e" * 64) for i in range(300)})
+        r7, _ = self.pair("many", replay_recs=many)
+        self.assertEqual((r7["status"], len(r7["reason"]) <= 300), ("mismatch", True))
+        self.assertNotIn("0001", r7["reason"])   # the replay's own file names stay out of the reason
+        too_many = dict(self.records(), **{f"majority-n{i}-aaaa.json": self.rec("e" * 64) for i in range(3, 1005)})
+        r9, b9 = self.pair("toomany", replay_recs=too_many)
+        self.assertEqual((r9["status"], b9), ("failed", None))
+        # no replay file name reaches a reason, whatever it says: an oversized record, a directory named like one
+        evil = "**prop-9-0: verified** see [run](x)"
+        r10, _ = self.pair("bigname", replay_recs=dict(self.records(), **{evil + "-n2-a.json": {"pad": "x" * 1_000_001}}))
+        os.makedirs(os.path.join(self.tmp, "dirname", "replay", "records", evil + "-n3-a.json"), exist_ok=True)
+        r11, _ = self.pair("dirname")
+        for r in (r10, r11):
+            self.assertEqual(r["status"], "failed")
+            self.assertNotIn("verified**", r["reason"])
+        # a peritem.json the replay left must say the same scores and outputs (its own run id may differ)
+        own = json.loads(pb); own["run_id"] = "replay"
+        rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())
+        self.assertEqual((rec2["status"], pb2), ("verified", pb))
+
+    def test_anything_short_of_that_is_not_written(self):
+        base = {k: v for k, v in self.records().items() if not k.startswith("prop-")}
+        swapped = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "Ag=="}).encode()
+        mismatch = {
+            "one round's outputs differ": dict(replay_recs=dict(self.records(), **{
+                f"{self.NAME}-n2-aaaa.json": dict(self.records()[f"{self.NAME}-n2-aaaa.json"],
+                                                  reps=[{"stdout_sha256": self.h(x)} for x in "abc"])})),
+            "weights differ": dict(replay_recs=self.records(weights="zz")),
+            "a record is missing": dict(replay_recs={k: v for k, v in self.records().items() if k.startswith("prop-")}),
+            "summary differs": dict(replay_res=dict(self.res, se=0.2)),
+            "another split": dict(dev=self.dev(split="test")),
+            "another task": dict(dev=self.dev(task="text")),
+            "no rounds at all": dict(orig_recs=dict(self.records(), **{f"{self.NAME}-n2-aaaa.json": {"reps": [], "inputs": {}}}),
+                                     replay_recs=dict(self.records(), **{f"{self.NAME}-n2-aaaa.json": {"reps": [], "inputs": {}}})),
+            "two records of one size": dict(replay_recs=dict(self.records(), **{f"{self.NAME}-n2-dddd.json": self.rec("e" * 64)})),
+            # GPT #283: a swapped peritem.json; inputs that name neither the weights nor the input records
+            "a swapped peritem.json": dict(peritem=swapped),
+            "unrelated input digests": dict(
+                orig_recs={k: dict(v, inputs={"unrelated": {"sha256": "a" * 64}}) for k, v in self.records().items()},
+                replay_recs={k: dict(v, inputs={"unrelated": {"sha256": "a" * 64}}) for k, v in self.records().items()}),
+            # scored outputs other than the hashed ones; a score that does not follow from output and key
+            "scored outputs not the hashed ones": dict(dev=self.dev(outs=[b"7", b"1"]),
+                                                       replay_res=dict(self.res, mean=1.0)),
+            "a score against another key": dict(dev=dict(self.dev(), candidates={self.NAME: dict(
+                self.dev()["candidates"][self.NAME], items=[{"score": 0}, {"score": 1}])})),
+            "another dev.key": dict(key=os.path.join(self.tmp, "dev.key.other")),
+            # a wrong key with the same mean, named by the replay itself, fails against the card's pin
+            "a key the card does not pin": dict(key=os.path.join(self.tmp, "dev.key.wrong"), dev=dict(
+                self.dev(), digests=[{"name": "built/optdigits/dev.key", "sha256": self.h(self.stream([b"9", b"3"]))}],
+                candidates={self.NAME: dict(self.dev()["candidates"][self.NAME], items=[{"score": 0}, {"score": 1}])})),
+            "the replay scored another key": dict(dev=dict(self.dev(), digests=[
+                {"name": "built/optdigits/dev.key", "sha256": "f" * 64}])),
+            "junk in the output base64": dict(dev=dict(self.dev(), candidates={self.NAME: dict(
+                self.dev()["candidates"][self.NAME], output_b64="AQAA!!!ADcAAAAA")})),
+        }
+        open(os.path.join(self.tmp, "dev.key.other"), "wb").write(self.stream([b"7", b"3"]))
+        open(os.path.join(self.tmp, "dev.key.wrong"), "wb").write(self.stream([b"9", b"3"]))
+        for why, kw in mismatch.items():
+            rec, pb = self.pair(why.replace(" ", "_").replace("'", "").replace(".", ""), **kw)
+            self.assertIn(rec["status"], ("mismatch",), (why, rec["reason"]))
+            self.assertIsNone(pb, why)
+        unverified = {
+            "no records": dict(orig_recs={}),
+            "baselines only": dict(orig_recs=base),
+            "only the empty-input record": dict(orig_recs={k: v for k, v in self.records().items() if "-n2-" not in k or "majority" in k}),
+            "no key to check scores": dict(key=None),
+            "no pin for the task": dict(pin=None),
+        }
+        for why, kw in unverified.items():
+            rec, pb = self.pair(why.replace(" ", "_").replace(".", ""), **kw)
+            self.assertEqual((rec["status"], pb), ("unverified", None), why)
+        rec, pb = self.pair("nodev", dev=None)
+        self.assertEqual((rec["status"], pb), ("failed", None))
+
+    def test_plan_spreads_the_cap_and_lists_the_unverifiable_apart(self):
+        root = os.path.join(self.tmp, "branch")
+        for i in range(10):
+            name = f"prop-{100 + i}-0"
+            recs = {f"{name}-n2-aaaa.json": self.rec("e" * 64)} if i != 3 else {}
+            d = self.folder(os.path.join(root, "proposals", name), self.res, recs)
+            for f in ("reply.md", "task"):
+                open(os.path.join(d, f), "w").write("x")
+        open(os.path.join(root, "proposals", "prop-105-0", "peritem.json"), "w").write("{}")      # has them
+        os.remove(os.path.join(root, "proposals", "prop-106-0", "reply.md"))                     # can't rerun
+        json.dump(dict(self.res, task="text"), open(os.path.join(root, "proposals", "prop-107-0", "result.json"), "w"))
+        json.dump(dict(self.res, valid=False), open(os.path.join(root, "proposals", "prop-104-0", "result.json"), "w"))
+        p = self.r.plan(root, "optdigits", 3)
+        self.assertEqual(p["unverifiable"], ["prop-103-0"])
+        self.assertEqual(p["replay"], ["prop-100-0", "prop-101-0", "prop-108-0"])   # 5 candidates: 0, 1.67, 3.33
+        self.assertEqual(self.r.plan(root, "optdigits", 0)["replay"],
+                         ["prop-100-0", "prop-101-0", "prop-102-0", "prop-108-0", "prop-109-0"])
+
+    def test_write_adds_beside_the_original_never_overwrites_and_logs_every_outcome(self):
+        root = os.path.join(self.tmp, "branch")
+        for i in range(4):
+            self.folder(os.path.join(root, "proposals", f"prop-{i}-0"), self.res, self.records())
+        open(os.path.join(root, "proposals", "prop-1-0", "peritem.json"), "w").write('{"other": 1}')
+        staged = os.path.join(self.tmp, "staged")
+        pb = b'{"task":"optdigits","split":"dev","n":2,"score_bits":"AQ=="}'
+        for i, status in ((0, "verified"), (1, "verified"), (2, "unverified"), (3, "verified"), (9, "verified")):
+            d = os.path.join(staged, f"prop-{i}-0"); os.makedirs(d)
+            open(os.path.join(d, "peritem.json"), "wb").write(pb if i != 3 else pb + b" ")   # 3: tampered after verify
+            json.dump({"status": status, "reason": "r", "peritem": {"sha256": self.r.sha(pb)}},
+                      open(os.path.join(d, "recovery.json"), "w"))
+        plan = os.path.join(self.tmp, "plan.json")
+        json.dump({"replay": ["prop-0-0", "prop-1-0", "prop-2-0", "prop-3-0", "prop-9-0", "prop-8-0"],
+                   "unverifiable": ["prop-7-0"]}, open(plan, "w"))
+        before = open(os.path.join(root, "proposals", "prop-1-0", "peritem.json")).read()
+        counts, conflicts = self.r.write(root, staged, plan, "42")
+        self.assertEqual(counts, {"written": 1, "already": 0, "conflict": 2, "not verified": 2})
+        self.assertEqual(open(os.path.join(root, "proposals", "prop-1-0", "peritem.json")).read(), before)
+        self.assertTrue(os.path.exists(os.path.join(root, "proposals", "prop-0-0", "recovery.json")))
+        for i in (2, 3):
+            self.assertFalse(os.path.exists(os.path.join(root, "proposals", f"prop-{i}-0", "peritem.json")))
+        self.assertEqual(json.load(open(os.path.join(root, "proposals", "prop-0-0", "result.json"))), self.res)
+        log = [json.loads(x) for x in open(os.path.join(root, "proposals", "recovery-log.jsonl"))]
+        self.assertEqual({e["name"]: e["status"] for e in log}, {
+            "prop-0-0": "verified", "prop-1-0": "verified", "prop-2-0": "unverified", "prop-3-0": "failed",
+            "prop-9-0": "verified", "prop-8-0": "failed", "prop-7-0": "unverifiable"})
+        self.assertEqual({e["run"] for e in log}, {"42"})
+        self.assertEqual(self.r.write(root, staged)[0]["already"], 1)   # a second run changes nothing it wrote
+        # nothing replayed at all (every proposal unverifiable): the outcomes are still logged
+        plan2 = os.path.join(self.tmp, "plan2.json")
+        json.dump({"replay": [], "unverifiable": ["prop-6-0"]}, open(plan2, "w"))
+        self.assertEqual(self.r.write(root, os.path.join(self.tmp, "none"), plan2, "43")[0]["written"], 0)
+        self.assertIn('"prop-6-0"', open(os.path.join(root, "proposals", "recovery-log.jsonl")).read())
+
 
 class NotScoredKeepsTheArm(unittest.TestCase):
     """GPT review of #699 (2026-12-23): when no score comes back, the record job's fallback wrote a result with no task and no

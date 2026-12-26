@@ -315,6 +315,67 @@ class Store(unittest.TestCase):
         self.assertEqual(counts[0], counts[1])
 
 
+class Recovered(unittest.TestCase):
+    """P44: per-item scores recovered by a replay (runner/proposals/recover.py) reach item only with a verified
+    recovery.json that names these very bytes and agrees with the recorded mean; anything else is debt with a reason."""
+
+    @classmethod
+    def setUpClass(cls):
+        import hashlib
+        cls.tmp = tempfile.TemporaryDirectory()
+        r = cls.root = cls.tmp.name
+        git(r, "init", "-q", "-b", "main")
+        git(r, "config", "user.email", "t@t"); git(r, "config", "user.name", "t")
+        write(r, "store/seeds.json", {"problems": []})
+        git(r, "add", "-A"); git(r, "commit", "-qm", "main")
+        git(r, "checkout", "-q", "--orphan", "proposals"); git(r, "rm", "-rqf", ".")
+        res = {"task": "optdigits", "extracted": True, "extract": "extracted", "reproduced": True, "valid": True,
+               "mean": 0.5, "se": 0.1}
+        pi = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})   # 1,0
+        good = hashlib.sha256(pi.encode()).hexdigest()
+        rec = {"name": None, "status": "verified", "original_run": "46531420485", "replay_commit": "87af666", "replay_reported": {"software": {"gcc": "13"}},
+               "peritem": {"sha256": good}}
+        for k, (result, recovery) in enumerate([
+                (res, rec),                                                   # 0: verified, admitted
+                (res, dict(rec, status="unverified")),                        # 1: no original records to compare
+                (res, dict(rec, peritem={"sha256": "0" * 64})),               # 2: names other bytes
+                (dict(res, mean=0.9), rec),                                   # 3: averages to another mean
+                (res, "{not json"),                                           # 4: damaged recovery record
+                (res, None),                                                  # 5: scored with K125, no recovery
+                (res, dict(rec, peritem="x")),                                # 6: malformed: not a crash
+                (res, dict(rec, name="prop-7-0"))]):                          # 7: another proposal's record
+            write(r, f"proposals/prop-7-{k}/result.json", result)
+            write(r, f"proposals/prop-7-{k}/peritem.json", pi)
+            if isinstance(recovery, dict) and recovery.get("name", 0) is None:
+                recovery = dict(recovery, name=f"prop-7-{k}")
+            if recovery is not None:
+                write(r, f"proposals/prop-7-{k}/recovery.json", recovery)
+        git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
+        git(r, "checkout", "-q", "main")
+        cls.db = build.build(r, os.path.join(r, "forge.db"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+        cls.tmp.cleanup()
+
+    def test_software_only_when_it_reads_as_a_dict(self):
+        self.assertEqual([build._software(r) for r in ({"replay_reported": 7}, {"replay_reported": {"software": "x"}},
+                                                         {}, {"replay_reported": {"software": {"gcc": "13"}}})],
+                         [None, None, None, {"gcc": "13"}])
+
+    def test_only_a_verified_recovery_of_these_bytes_is_admitted(self):
+        items = dict(self.db.execute("select part, count(*) from item group by part").fetchall())
+        self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2})
+        skipped = dict(self.db.execute("select path, reason from skipped").fetchall())
+        self.assertEqual({k.split(":", 1)[1]: v for k, v in skipped.items()}, {
+            f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4, 6, 7)})
+        self.assertEqual(self.db.execute("select part, original_run, replay_commit, status, software from recovery").fetchall(),
+                         [("part:prop-7-0", "46531420485", "87af666", "verified", '{"gcc": "13"}')])
+        # the measure itself is the original record's, recovered or not
+        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (8,))
+
+
 def plan(seq, text="", **kw):
     return {"seq": seq, "kind": "plan", "written_at": f"2026-12-0{seq}T00:00:00Z", "prev": None,
             "body": {"by": "p", "claim": "c", "verdict_due": "2026-12-20", "notes": text, **kw}}
@@ -341,6 +402,7 @@ Made by the queue worker (P7 in P8). **Not yet judged by Claude.**
 
 Sources read: 9 (paper 9). Claims dropped by the script check: 3; by the second model: 1.
 """
+
 
 
 class Ingest(unittest.TestCase):

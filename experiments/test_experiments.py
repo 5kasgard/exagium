@@ -2866,6 +2866,7 @@ class TestSkippedBySource(unittest.TestCase):
         written = set(re.findall(r'insert into skipped values \(\?,\?\)", \([^()]*?, "([^"]+)"\)', src))
         body = src[src.index("def read_peritem("):src.index("def ingest_proposals(")]
         written |= set(re.findall(r'return None, "([^"]+)"', body))   # read_peritem's reasons reach skipped via `bad`
+        written |= set(re.findall(r'items, bad = None, "([^"]+)"', src))   # and a recovery that does not check out
         self.assertGreaterEqual(len(written), 25)   # 28 on 2026-12-23
         writes = re.findall(r'insert into skipped values \(\?,\?\)", \([^()]*?, "[^"]+"\)', src)
         self.assertEqual(len(writes) + 1, src.count("into skipped"),   # + 1: read_peritem's reason, written as `bad`
