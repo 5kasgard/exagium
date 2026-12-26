@@ -1,0 +1,12 @@
+FAILED: prop-51910211781-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 104, in <module>
+    main()
+  File "/w/train.py", line 80, in main
+    Fm = feats(X)
+         ^^^^^^^^
+  File "/w/train.py", line 46, in feats
+    cnt = np.stack([cross[:, ids == k].sum(1) for k in range(4)], axis=1)
+                    ~~~~~^^^^^^^^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 62 but size of corresponding boolean axis is 63
+
