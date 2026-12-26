@@ -137,7 +137,7 @@ def ready(q, t):
         if any(_overlap(x, h) for x in i.get("touches", []) for h in held):
             continue
         out.append(i)
-    return out
+    return sorted(out, key=outages)   # stable: after an outage the next item gets its turn first
 
 
 def _overlap(a, b):
@@ -168,7 +168,7 @@ def failures(i):
         res = str(r.get("result", ""))
         # a dispatch only starts the experiment run: it is neither a success nor a failure, so it must not end the count
         # (audit 2026-11-21, A F4 / R2 F5: dispatch reset it, and a run that never gave a verdict looped forever)
-        if res.startswith("not started") or r.get("outcome") in ("budget", "retry", "dispatch", "late_result", "defer", "claim"):
+        if res.startswith("not started") or r.get("outcome") in ("budget", "retry", "dispatch", "late_result", "defer", "claim", "outage"):
             continue
         if r.get("result") == "lease expired":   # the run was killed before it released: a failure (review of Q60, 10)
             n += 1; continue
@@ -176,6 +176,42 @@ def failures(i):
             n += 1; continue
         break
     return n
+
+
+MAX_OUTAGES = 8     # runs in a row without an answer before the item itself is looked at, and
+OTHERS_ANSWERED = 3   # how many answered runs of other items there must be for each of theirs without one: both starting hypotheses
+
+
+def outages(i):
+    """Runs in a row, at the end of the item's history, in which no provider answered."""
+    n = 0
+    for r in reversed(i.get("runs", [])):
+        if r.get("outcome") == "outage":
+            n += 1
+        elif r.get("outcome") not in ("claim", "budget", "retry"):
+            break
+    return n
+
+
+def own_fault(q, i):
+    """True when this item's outages, the one now ending included, say something about the item: it met MAX_OUTAGES in a row while the
+    providers mostly answered other items, so its own prompt may be what none of them finishes. In a real outage the others
+    get no answer either, and nothing is held against anybody, however long it lasts (2026-12-22 to 26: four days)."""
+    if outages(i) + 1 < MAX_OUTAGES:
+        return False
+    since = ""
+    for r in reversed(i.get("runs", [])):
+        if r.get("outcome") == "outage":
+            since = str(r.get("at") or "")
+        elif r.get("outcome") not in ("claim", "budget", "retry"):
+            break
+    away = answered = 0
+    for x in q["items"]:
+        for r in x.get("runs", []) if x is not i and job_type(x) == job_type(i) else []:   # code, doc and research ask different providers
+            if str(r.get("worker") or "").startswith("worker-") and str(r.get("at") or "") >= since:
+                away += r.get("outcome") == "outage"
+                answered += r.get("outcome") in ("merged", "unchanged", "pr", "pr_not_created", "guard_blocked", "no_claims", "failed")
+    return answered >= OTHERS_ANSWERED * max(1, away)
 
 
 def commit_push(wt, msg):
@@ -267,6 +303,8 @@ def release(wt, worker, item_id, outcome, note_path):
         if i is None:
             raise RuntimeError(f"no item {item_id}")
         lost = i.get("claimed_by") != worker
+        if outcome == "outage" and own_fault(q, i):
+            outcome = "failed"
         i.setdefault("runs", []).append(dict(note, worker=worker, at=iso(now()), lost_lease=lost))
         i["runs"][-1]["outcome"] = outcome
         status = i["status"]
