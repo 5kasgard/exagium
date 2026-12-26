@@ -1,0 +1,26 @@
+{
+ "name": "prop-51976203626-2",
+ "task": "adult",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "7f6cb0a1181d04c0d339c5703b1118ba6dbd04cb0936a42c37e8fddfef1db1f0",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 352.09,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "failed_why": "FAILED: prop-51976203626-2 on adult: train.py exited 1:"
+}

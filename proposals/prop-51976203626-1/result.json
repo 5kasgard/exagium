@@ -1,0 +1,25 @@
+{
+ "name": "prop-51976203626-1",
+ "task": "adult",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": false,
+ "extract": "not extracted: missing block(s): hypothesis, python, c",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "7f6cb0a1181d04c0d339c5703b1118ba6dbd04cb0936a42c37e8fddfef1db1f0",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 244.15,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1
+}

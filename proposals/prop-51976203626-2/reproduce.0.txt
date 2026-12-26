@@ -1,0 +1,17 @@
+FAILED: prop-51976203626-2 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 207, in <module>
+    main()
+  File "/w/train.py", line 179, in main
+    trees = grow(B, y, F0, idx[tr], sizes, NTREES)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 121, in grow
+    tr = build_tree(B, g, h, rows, sizes)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 95, in build_tree
+    build(np.asarray(rows, dtype=np.int64), 0)
+  File "/w/train.py", line 77, in build
+    gl = np.cumsum(np.bincount(bj, weights=g, minlength=sj)[:sj])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: The weights and list don't have the same length.
+
