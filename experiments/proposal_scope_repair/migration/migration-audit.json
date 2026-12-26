@@ -1,0 +1,205 @@
+{
+  "archive_commit": "f36ce9b4abd70b47ad1dc98ead4a10c3d14b00f6",
+  "archive_sha256": "99bf828ceb02f07d001d8b0cb4846a650746faa576afa94b823aa158f6865e1b",
+  "current_count": 1841,
+  "measured_only_scenario": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 9,
+        "hits_last_window": 9,
+        "last_hit": 191,
+        "other_scope_excluded": 0,
+        "proposals": 374,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 1316
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 10,
+        "hits_last_window": 6,
+        "last_hit": 306,
+        "other_scope_excluded": 225,
+        "proposals": 466,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-mlp2l, label-wisard",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 406
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 23,
+        "hits_last_window": 4,
+        "last_hit": 648,
+        "other_scope_excluded": 0,
+        "proposals": 682,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 1067
+      },
+      "text": {
+        "active": true,
+        "hits": 2,
+        "hits_last_window": 2,
+        "last_hit": 57,
+        "other_scope_excluded": 0,
+        "proposals": 319,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 1364
+      }
+    },
+    "legacy_cold_start_arms": [],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "read-only",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 446)",
+    "window": 446
+  },
+  "note": "Source-run reconstruction bound to immutable archive, not raw historical evaluate digests. Re-scoring predictions against pinned dev labels only; no candidate execution, test scoring or production write. Measured-only scenario omits failed/unscored/no-peritem attempts, so is selectively censored and cannot be used to activate allocator.",
+  "peritem": 2069,
+  "reconstructed_count": 2066,
+  "records": 9254,
+  "rejected": {
+    "prop-47029524115-1": "summary/item identity",
+    "prop-47234240261-2": "score run not successful first-attempt main",
+    "prop-48664763469-1": "summary/item identity"
+  },
+  "row_parts": [
+    {
+      "path": "rows-01.json.gz",
+      "rows": 400,
+      "sha256": "8081b848c04412c64c364d8d19277ae6d33c9aa460b61ae6d5c32642af04e4d6",
+      "uncompressed_sha256": "a881676f629977647c89edd0476542b533af22aaeaa885c721fca55a832db13f"
+    },
+    {
+      "path": "rows-02.json.gz",
+      "rows": 400,
+      "sha256": "d1f0ea745f5f6d4c77b7580fb3c361c16cb794bd6dca5d0d5faa95a8512430c4",
+      "uncompressed_sha256": "d1a63957807cfd71e44f3009ca09705e2e76eb92a118efdcfbf9fae64552cbb4"
+    },
+    {
+      "path": "rows-03.json.gz",
+      "rows": 400,
+      "sha256": "8d41494017e3eb6bf48b28c6d6420838f4477fc3743f545f086761e6928ac2e7",
+      "uncompressed_sha256": "f01efd6321333c1fda96fd5e2dca9284b66db67f6399d4aa4ca7117e92dea76b"
+    },
+    {
+      "path": "rows-04.json.gz",
+      "rows": 400,
+      "sha256": "1dc09403d1c673b5a9e4ea3fbc5f750e1f984fd97610e3cd183f23c2ab6dd676",
+      "uncompressed_sha256": "0c9c1ebc93a648f6f8ffc1325c31a09332ad616fc3388a4dc4ec7b7dc89e3ed7"
+    },
+    {
+      "path": "rows-05.json.gz",
+      "rows": 400,
+      "sha256": "306140c6bfd57cab5619e51fb6524ed08c048b7ef844a8cdb6700309c80fa450",
+      "uncompressed_sha256": "5f6df84bc77678ae86cd82819cff6614e82e11daf6e7a66f0ee053481712edc8"
+    },
+    {
+      "path": "rows-06.json.gz",
+      "rows": 66,
+      "sha256": "a64a60656206655edb1c51c1c1f0ad09178748d4df6912b921b7f38c20d18016",
+      "uncompressed_sha256": "0f1fe3cc539da0176e1ebee073c4d299f30fdbb84e08061e41fd0b24aa08aab4"
+    }
+  ],
+  "run_metadata_found": 1190,
+  "scored": 3869,
+  "scoring_runs": 1190,
+  "source_blobs": 26,
+  "source_checkouts": 132,
+  "source_metadata_sha256": "91302f9939524a76fbc0286153bcbc73f3cd372840d05c55240430403859ec23",
+  "source_tree_sha256": "9888e79af75e7ac1fe64ec85d2d409716c02bf71c1a54a37a658a2dabf363895",
+  "strict_without_backfill": {
+    "arms": {
+      "adult": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "36df462e70be89b3ea8fc07001994de4acea3bae81ec2dbd2c4b7424a10dc1c9",
+        "unverified_excluded": 1690
+      },
+      "anomaly": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-linear, label-mlp2l",
+        "score_scope_id": "9c434574f404e2894715d2315a9a1a05a367c91312139d4e8b8884e404e3dc03",
+        "unverified_excluded": 1097
+      },
+      "optdigits": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "c09f6ac008186b5f402c77a4cb48606f5f2f9578bdf182f5c2dac16b4e7d91ec",
+        "unverified_excluded": 1749
+      },
+      "text": {
+        "active": true,
+        "hits": 0,
+        "hits_last_window": 0,
+        "last_hit": null,
+        "other_scope_excluded": 0,
+        "proposals": 0,
+        "reference": "families label-gbdt, label-kn, label-knn, label-linear, label-mlp16, label-wisard",
+        "score_scope_id": "3855a7cb0f179fbf09bbafe079b71444ae9a28a5aa7b24604ce0a100e5b0152c",
+        "unverified_excluded": 1683
+      }
+    },
+    "legacy_cold_start_arms": [
+      "adult",
+      "anomaly",
+      "optdigits",
+      "text"
+    ],
+    "no_reply": 2804,
+    "rule": "runner/proposals/arms.py (reward: extends the current verified data/checker cohort frontier when scored)",
+    "seed": "read-only",
+    "tasks": [],
+    "verdict": "CONTINUE",
+    "wait_minutes": 0,
+    "why": "4 of 4 arms active (window 200); unverified archive would cold-start: adult, anomaly, optdigits, text",
+    "window": 200
+  },
+  "tasks": {
+    "adult": {
+      "current": 374,
+      "peritem": 375,
+      "reconstructed": 374,
+      "rejected": 1,
+      "score run not successful first-attempt main": 1
+    },
+    "anomaly": {
+      "current": 466,
+      "other_scope": 225,
+      "peritem": 691,
+      "reconstructed": 691
+    },
+    "optdigits": {
+      "current": 682,
+      "peritem": 682,
+      "reconstructed": 682
+    },
+    "text": {
+      "current": 319,
+      "peritem": 321,
+      "reconstructed": 319,
+      "rejected": 2,
+      "summary/item identity": 2
+    }
+  }
+}
