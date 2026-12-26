@@ -86926,7 +86926,7 @@
    "id": "K526",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T08:31:28Z",
@@ -87027,6 +87027,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff guesses the record field names ('at', 'outcome', 'lost_lease') and the move classification (any outcome other than None or 'claim'), with no evidence it was checked against runner/records.py as the item requires, so the counting logic may not match what the runner writes."
+     ],
+     "at": "2026-12-26T10:37:34Z",
+     "worker": "tier-claude-haiku-5-5-run51935605752",
+     "result": "tier (claude-haiku-5-5): PR #841 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff guesses the record field names ('at', 'outcome', 'lost_lease') and the move classification (any outcome other than None or 'claim'), with no evidence it was checked against runner/records.py as the item requires, so the counting logic may not match what the runner writes.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
