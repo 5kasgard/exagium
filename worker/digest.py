@@ -318,6 +318,19 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_per_landed(rows):
+    """K539: (total_tokens, landed_count, tokens_per_landed) for plain rows of a Claude call. A row is a Claude
+    call when it carries the token fields anthropic_call returns as usage (prompt_tokens, completion_tokens);
+    rows without them (e.g. a free-pool call) are ignored. tokens_per_landed is None when nothing landed."""
+    total = landed = 0
+    for r in rows:
+        if "prompt_tokens" not in r or "completion_tokens" not in r:
+            continue
+        total += int(r["prompt_tokens"]) + int(r["completion_tokens"])
+        landed += 1 if r.get("landed") else 0
+    return total, landed, (total / landed if landed else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):

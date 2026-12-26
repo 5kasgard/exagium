@@ -4111,6 +4111,22 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudePerLanded(unittest.TestCase):
+    """K539: pure Claude-tokens-per-landed-finding helper (digest.claude_per_landed)."""
+
+    def test_two_claude_rows_one_landed_free_pool_ignored(self):
+        rows = [
+            {"prompt_tokens": 100, "completion_tokens": 20, "landed": True},
+            {"prompt_tokens": 30, "completion_tokens": 10, "landed": False},
+            {"engine": "cloudflare", "model": "m", "usage": {"total_tokens": 9999}},  # free pool: no Claude token fields
+        ]
+        self.assertEqual(digest.claude_per_landed(rows), (160, 1, 160.0))
+
+    def test_no_landed_rows_gives_none(self):
+        rows = [{"prompt_tokens": 5, "completion_tokens": 5, "landed": False}]
+        self.assertEqual(digest.claude_per_landed(rows), (10, 0, None))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 
