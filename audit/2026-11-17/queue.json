@@ -84975,7 +84975,7 @@
    "id": "K511",
    "title": "Add the propose keyed job's real call sites to the call-site list",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -85095,6 +85095,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T08:18:28Z",
+     "worker": "tier-claude-haiku-5-5-run51920592661",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
