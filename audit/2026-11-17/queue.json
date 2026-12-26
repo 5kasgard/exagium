@@ -86542,7 +86542,7 @@
    "id": "K520",
    "title": "Outside wrapper as a standalone CLI in experiments/run_outside.py (self-contained, no import of other modules)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86664,6 +86664,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The diff edits an existing file instead of creating experiments/run_outside.py, renames the required output fields (user_s, sys_s, peak_rss_kb, kill_s instead of user_cpu_s, sys_cpu_s, maxrss_kb, kill_cost_s), uses a 'reasons' dict instead of sibling reason keys, and changes the existing _wait behavior, which goes beyond the item."
+     ],
+     "at": "2026-12-26T11:18:41Z",
+     "worker": "tier-claude-haiku-5-5-run51940015806",
+     "result": "tier (claude-haiku-5-5): PR #843 not merged: model verdict: reject; model: The diff edits an existing file instead of creating experiments/run_outside.py, renames the required output fields (user_s, sys_s, peak_rss_kb, kill_s instead of user_cpu_s, sys_cpu_s, maxrss_kb, kill_cost_s), uses a 'reasons' dict instead of sibling reason keys, and changes the existing _wait behavior, which goes beyond the item.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
