@@ -86945,7 +86945,7 @@
    "id": "K524",
    "title": "Q93: rule() in the verdict experiment checks the known deploy and idle-row verdicts",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86993,6 +86993,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/844",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51943832031",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "one",
+     "chosen": "first",
+     "worker": "worker-51943832031",
+     "at": "2026-12-26T12:07:01Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -87001,10 +87019,7 @@
     "analysis": 0.275
    },
    "work_types_key": "a319eabe2d3581b1",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51943832031",
-   "claimed_at": "2026-12-26T11:54:04Z",
-   "lease_until": "2026-12-26T13:54:04Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "K525",
