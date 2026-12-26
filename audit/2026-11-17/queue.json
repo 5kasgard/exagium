@@ -86945,7 +86945,7 @@
    "id": "K526",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with one test in class Digest",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T08:31:28Z",
@@ -87057,6 +87057,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T10:42:52Z",
+     "worker": "drain-script-run51936104505",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #841 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff guesses the record field names ('at', 'outcome', 'lost_lease') and the move classification (any outcome other than None or 'claim'), with no evidence it was checked again",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
