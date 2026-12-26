@@ -1,0 +1,206 @@
+[
+  {
+    "id": "P3",
+    "baseline": [
+      {
+        "quote": "next: gate.yml task option for anomaly as an owner guard PR after K384 lands, with a no-cost dev-split dispatch first.",
+        "start": 189,
+        "end": 307,
+        "reason": "Gate sequence and no-cost development check; retain owner-only merge authority.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "Next after #709 merges: a pre-registered test-split plan for anomaly.",
+        "start": 4536,
+        "end": 4605,
+        "reason": "Concrete release dependency and next decision after the dev result, not just historic status.",
+        "confidence": "high"
+      }
+    ],
+    "note": "Child history mentions K384 but not PR #709 / preregistered test plan."
+  },
+  {
+    "id": "P21",
+    "baseline": [
+      {
+        "quote": "OWNER DECISION (2026-12-11): keep and use graph_q for accuracy, speed and as the base for the linked graph work; shift_brief.py already points every shift to it.",
+        "start": 279,
+        "end": 440,
+        "reason": "Do not discard graph_q despite its null token-cost result; preserve explicit owner decision.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "link kind 'informs' added (render.py checks it; it never blocks or counts as unlocking)",
+        "start": 6397,
+        "end": 6484,
+        "reason": "Nonblocking edge semantics constrain any further linked graph implementation; not a proposed performance win.",
+        "confidence": "high"
+      }
+    ],
+    "note": "Child history covers graph code and columns but does not give informs edge semantics. Historical annotation establishes a durable constraint unless superseded."
+  },
+  {
+    "id": "P28",
+    "baseline": [
+      {
+        "quote": "neither of bench-3's top two free models solves this set at these caps; next is an easier held-out sample, not a bigger budget.",
+        "start": 329,
+        "end": 456,
+        "reason": "Preserve the decision to change sample difficulty, not budget.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "never shown to P5, P29 or any proposer; same seal, cap and grader as bench-4.",
+        "start": 4607,
+        "end": 4684,
+        "reason": "Held-out contamination protection and comparability constraints on the next test.",
+        "confidence": "high"
+      }
+    ],
+    "note": "Child history does not reproduce secrecy/cap/grader constraint. Short span intentionally excludes source corpus selection, which was changed later."
+  },
+  {
+    "id": "P31",
+    "baseline": [
+      {
+        "quote": "it gets all 5 controls right and agrees on at least 27 of 30, in two separate runs; ties broken by cost per run, then latency.",
+        "start": 586,
+        "end": 712,
+        "reason": "Qualification bar and decision tie-break for graders.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "Principle kept from this: the model chooses only among the moves transitions.py allows; it never creates one.",
+        "start": 6149,
+        "end": 6258,
+        "reason": "Explicit state-transition safety boundary applies to new routing tests, independent of which test is next.",
+        "confidence": "high"
+      }
+    ],
+    "note": "The child history describes later work, not this transitions.py invariant."
+  },
+  {
+    "id": "P32",
+    "baseline": [
+      {
+        "quote": "One mechanism at a time, in this order; each that passes becomes a router capability with its known-answer test kept as a regression test.",
+        "start": 1170,
+        "end": 1308,
+        "reason": "Control the mechanism under test and retain passing known-answer regressions.",
+        "confidence": "high"
+      },
+      {
+        "quote": "schema output (3) waits; embeddings, logprobs and batch wait until a measured failure points at them.",
+        "start": 1784,
+        "end": 1885,
+        "reason": "Do not add mechanisms without evidence of relevant failures.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "Live on main: up to 40 claims judged in one request; the Nemotron shadow removed (it ran 6 NIM calls per card); NIM cap 400 -> 1,000 (owner).",
+        "start": 4659,
+        "end": 4800,
+        "reason": "Established adopted cap experiment defines actual pipeline baseline and prevents retesting the superseded six-claim cap as current state.",
+        "confidence": "high"
+      }
+    ],
+    "note": "Child history covers schema tests, not the adopted claim-cap experiment. The dated annotation describes an accepted change, not a mere intent; freshness beyond the pinned source is not asserted."
+  },
+  {
+    "id": "P34",
+    "baseline": [
+      {
+        "quote": "Decision still open by a hair; next cheapest test is one CUDA-graph batch (one variable).",
+        "start": 731,
+        "end": 820,
+        "reason": "Retain the single-variable cheapest next test instead of escalating cost.",
+        "confidence": "high"
+      },
+      {
+        "quote": "Next by data: score the 32 prover_batch outputs (run 48284906811) the same way, which gives the pass rate P34 needs on a real sample; the shim adds nothing measurable on this sample.",
+        "start": 1626,
+        "end": 1808,
+        "reason": "Use real-sample prover pass rate and do not assume shim value.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "a free model's proofs must check on a held-out set within the runner's caps -- a free-model prover candidate on dev, then minif2f_lean in runner.yml.",
+        "start": 7952,
+        "end": 8101,
+        "reason": "Required end-to-end held-out verification sequence before choosing a free prover.",
+        "confidence": "high"
+      }
+    ],
+    "note": "The capped prefix mentions checks but not this held-out verification criterion/sequence; child history does not reproduce it."
+  },
+  {
+    "id": "Q84",
+    "baseline": [
+      {
+        "quote": "each of those gets a known-answer eval for its kind before entering a chain; the not-set references are removed or kept behind an explicit 'key absent' skip with a reason",
+        "start": 1721,
+        "end": 1891,
+        "reason": "Evaluate providers before routing, and make absent credentials an explicit skip rather than silent failure.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "A key that loses its eval stays set but out of chains (deleting a secret is owner-only: delete).",
+        "start": 3425,
+        "end": 3521,
+        "reason": "If a provider fails its eval, remove it from chains but do not delete owner-controlled credentials.",
+        "confidence": "high"
+      }
+    ],
+    "note": "Child history K170 does not state the failed-eval/deletion boundary. No secret values are included."
+  },
+  {
+    "id": "P38",
+    "baseline": [
+      {
+        "quote": "So MERGE_MAX_LINES=80 is right and must not be raised: PR #467 cites its source (was unsourced).",
+        "start": 2678,
+        "end": 2774,
+        "reason": "Hard merge scope guard, not a tuning knob for improving throughput.",
+        "confidence": "high"
+      }
+    ],
+    "late": [
+      {
+        "quote": "164 of 210 retries were not told what was wrong (PR #695); 8 of 11 experiments the splitter cut gave no verdict (PR #698).",
+        "start": 9303,
+        "end": 9425,
+        "reason": "Quantifies two concrete failure modes relevant to next verification: failure-specific retry feedback and verdict-bearing experiment splits.",
+        "confidence": "high"
+      }
+    ],
+    "note": "Child history references the PRs and future review; it does not reproduce these diagnostic counts."
+  },
+  {
+    "id": "Q95",
+    "baseline": [
+      {
+        "quote": "Fires if ops_net > 0 and results == 0: the next 7 days take no new items touching ops paths except kind 'fix' follow-ups and P43 hypothesis tests (H1, H3-H6), and a P43 hypothesis is judged on net lines over its whole test window.",
+        "start": 1852,
+        "end": 2082,
+        "reason": "Retain the exact brake condition, exceptions, and whole-window evaluation.",
+        "confidence": "high"
+      }
+    ],
+    "late": null,
+    "note": "Tail mostly repeats the operative brake, already available in prefix. The grouping note with Q90/P10 may matter for shared file writes but no imminent overlapping write is specified; no defensible current nonduplicate late decision selected."
+  }
+]

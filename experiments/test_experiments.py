@@ -4,6 +4,8 @@ import glob, json, os, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run_one  # noqa: E402
+from test_context_reach import ContextReach  # noqa: E402,F401
+from test_context_packet import ContextPacket  # noqa: E402,F401
 import aim_kinds  # noqa: E402
 import proposer_stall  # noqa: E402
 

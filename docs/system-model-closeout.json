@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-22-chatgpt-p24-context-reach",
+  "started_at": "2026-12-22T20:54:20Z",
+  "finished_at": "2026-12-22T20:54:20Z",
+  "harness": "ChatGPT (OpenAI; GPT-6.2 family); capture timestamp, not session duration",
+  "session_ref": null,
+  "context_segment": "owner discussion on representation, context and local-to-global propagation; project-only paraphrase",
+  "via_account": null,
+  "attribution_source": "unexposed-harness",
+  "summary": "P24/P39/P20d/P44/P38 follow-up: persist owner direction as a partial system-model map, and measure direct context reach from pinned source. 87 open P/Q goals; 9 have date markers beyond the splitter next prefix, 18 beyond the research generator next prefix. Not outcome causality; independent reviewer reproduced counts. No change to workers, router, store, queue or live infrastructure.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "docs/system-model.md",
+        "experiments/context_reach.py",
+        "experiments/test_context_reach.py"
+      ]
+    }
+  ],
+  "commits": [],
+  "files": [
+    "docs/system-model.md",
+    "docs/system-model-closeout.json",
+    "experiments/context_reach.py",
+    "experiments/test_context_reach.py",
+    "experiments/test_experiments.py",
+    "README.md"
+  ],
+  "queue_moves": [],
+  "queue_notes": {
+    "P24": "2026-12-22 ChatGPT: partial map docs/system-model.md; context_reach diagnostic finds 9/87 open P/Q with date markers beyond splitter prefix. Full map and original independent duplicate-design test still open; test bounded evidence packet before architecture.",
+    "P39": "2026-12-22 ChatGPT: persistence is not context reach; docs/system-model.md and experiments/context_reach.py give a reproducible direct-prefix diagnostic. Keep provenance-labelled source and test actual consumers.",
+    "P20d": "2026-12-22 ChatGPT: docs/system-model.md proposes paired bounded-context evidence test; use actual existing context as baseline, same budget and independent known-answer gate.",
+    "P44": "2026-12-22 ChatGPT: docs/system-model.md links P24/P6 to retained negative evidence; don't treat no reply, corrupted data, unmeasured or below-bar as interchangeable; P44 recovery remains open."
+  },
+  "next_priorities": [
+    "Independently review/merge the P24 partial map and diagnostic; record an experiment run via the existing queue and dispatch flow, using the pinned source references.",
+    "After merge apply compact queue notes using worker/closeout.py in an authorized pilot worktree; no statuses change.",
+    "Do the held-constant-budget paired evidence-context comparison under P24/P20d/P38 rather than a new parent or untested universal data structure."
+  ],
+  "spend": "No paid API calls initiated by this work; no workflow dispatched; local deterministic measurements and one separate in-session reviewer. Chat subscription inference cost not metered."
+}

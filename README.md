@@ -155,6 +155,8 @@ Open work is in one queue: `audit/2026-11-17/QUEUE.md` on the pilot branch. Also
 7. **Checks with a date:** the effect of the changes of Dec 22 is judged by rules fixed in their PRs before any result; one run applies six of them from 2027-01-08 (queue K398, PR #715).
 
 ## What this is for
+P24's [partial system-model map](docs/system-model.md) links representation, persistent context, negative evidence and intervention selection to existing queue items. The retrospective direct-context audit is reproducible as `experiments/context_reach.py`; it is not proof of end-to-end autonomy or a selected universal architecture.
+
 The direction this project is meant to take, not a fixed destination: it follows the data.
 - **For anyone who builds or uses AI, and for AI agents themselves.** An agent working on someone's problem can come here for what has been proven about models, structures and optimisation, and get an honest answer, including "unknown".
 - **Worked on together.** People can contribute their own agents and compute, as volunteers do for protein folding, and contributors benefit directly from what is found. A result from anyone gains authority only when someone else's test reproduces it.

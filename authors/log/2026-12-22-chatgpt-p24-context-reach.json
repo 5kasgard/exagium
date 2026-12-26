@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-22-chatgpt-p24-context-reach",
+  "started_at": "2026-12-22T20:54:20Z",
+  "finished_at": "2026-12-22T20:54:20Z",
+  "harness": "ChatGPT (OpenAI; GPT-6.2 family); capture timestamp, not session duration",
+  "context_segment": "owner discussion on representation, context and local-to-global propagation; project-only paraphrase",
+  "attribution_source": "unexposed-harness",
+  "summary": "P24/P39/P20d/P44/P38 follow-up: persist owner direction as a partial system-model map, and measure direct context reach from pinned source. 87 open P/Q goals; 9 have date markers beyond the splitter next prefix, 18 beyond the research generator next prefix. Not outcome causality; independent reviewer reproduced counts. No change to workers, router, store, queue or live infrastructure.",
+  "participants": [
+    {
+      "author": "author:chatgpt-openai",
+      "role": "author",
+      "targets": [
+        "docs/system-model.md",
+        "experiments/context_reach.py",
+        "experiments/test_context_reach.py"
+      ]
+    }
+  ],
+  "commits": [],
+  "files": [
+    "docs/system-model.md",
+    "docs/system-model-closeout.json",
+    "experiments/context_reach.py",
+    "experiments/test_context_reach.py",
+    "experiments/test_experiments.py",
+    "README.md"
+  ]
+}
