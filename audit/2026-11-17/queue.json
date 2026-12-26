@@ -87834,17 +87834,17 @@
    "id": "R218",
    "title": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K528",
    "generated_at": "2026-12-26T10:43:24Z",
    "research": {
-    "question": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic derivation?",
+    "question": "What testing approaches check that a hardcoded Python registry dict matches an expected set of names?",
     "queries": [
-     "Python explicit call site registry literal mapping unit test",
-     "site:stackoverflow.com Python callsite mapping test pattern",
-     "github worker callsites.py literal entries propose worker",
-     "Python hardcoded call site names engines.call slots.call anthropic_call testing"
+     "Python test registry dict keys match expected list",
+     "Python plugin registry unit test explicit names",
+     "pytest assert registry contents hardcoded mapping",
+     "Python static registry versus dynamic discovery tradeoffs"
     ]
    },
    "touches": [
@@ -87918,13 +87918,32 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T13:32:03Z",
+     "worker": "tier-claude-haiku-5-5-run51954747484",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The job failed on an HTTP 429 rate limit before any source was read, and the original question had several parts that no single article would answer, so a narrower question should pass the relevance filter.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
     "literature": 0.995
    },
    "work_types_key": "705aefe728124aa9",
-   "work_types_at": "2026-12-26T12:39:50Z"
+   "work_types_at": "2026-12-26T12:39:50Z",
+   "research_history": [
+    {
+     "question": "What are established patterns for maintaining explicit, literal call-site registries in Python and asserting their static contents in unit tests without dynamic derivation?",
+     "queries": [
+      "Python explicit call site registry literal mapping unit test",
+      "site:stackoverflow.com Python callsite mapping test pattern",
+      "github worker callsites.py literal entries propose worker",
+      "Python hardcoded call site names engines.call slots.call anthropic_call testing"
+     ]
+    }
+   ]
   },
   {
    "id": "R219",
