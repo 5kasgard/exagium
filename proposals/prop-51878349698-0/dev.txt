@@ -1,0 +1,9 @@
+FAILED: prop-51878349698-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 73, in <module>
+    main()
+  File "/w/train.py", line 56, in main
+    G = (P - Y) / n  # n x C
+         ~~^~~
+ValueError: operands could not be broadcast together with shapes (4000,64,2) (4000,2) 
+

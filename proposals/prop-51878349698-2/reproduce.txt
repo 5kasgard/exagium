@@ -1,0 +1,12 @@
+FAILED: prop-51878349698-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 83, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    Z = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 39, in features
+    mag = np.abs(c[None] @ xc[:, None, :].transpose(0, 2, 1)[:, 0] * 0 + (xc[:, None, :] @ c.T)[:, 0, :]) ** 2 \
+                 ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 4000 is different from 8)
+
