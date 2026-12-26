@@ -1,0 +1,20 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-51903421356-0/infer.c does not compile in the jail:
+/w/infer.c: In function 'window_feats':
+/w/infer.c:114:44: warning: implicit declaration of function 'function_void_unused' [-Wimplicit-function-declaration]
+  114 |     F[0] = mu; F[1] = sd; F[2] = m2 > 0 ? (function_void_unused(), 0) : 0; /* placeholder replaced below */
+      |                                            ^~~~~~~~~~~~~~~~~~~~
+/w/infer.c:121:12: warning: implicit declaration of function 'sqrt' [-Wimplicit-function-declaration]
+  121 |     F[1] = sqrt(var);
+      |            ^~~~
+/w/infer.c:9:1: note: include '<math.h>' or provide a declaration of 'sqrt'
+    8 | #include <string.h>
+  +++ |+#include <math.h>
+    9 | 
+/w/infer.c:121:12: warning: incompatible implicit declaration of built-in function 'sqrt' [-Wbuiltin-declaration-mismatch]
+  121 |     F[1] = sqrt(var);
+      |            ^~~~
+/w/infer.c:121:12: note: include '<math.h>' or provide a declaration of 'sqrt'
+/usr/bin/ld: /tmp/cc3nmQ2A.o: in function `main':
+infer.c:(.text.startup+0xa61): undefined reference to `function_void_unused'
+collect2: error: ld returned 1 exit status
+
