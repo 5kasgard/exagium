@@ -11,6 +11,9 @@
                                                   a file hop links items that write the same path (co-writing, weak)
     python3 -I worker/graph_q.py orphans          open items whose blocker is done-and-gone, parked or missing
     python3 -I worker/graph_q.py owner            open items that need the owner or wait on the owner, with why
+    python3 -I worker/graph_q.py focus ID         typed links around a node (--hops N); Record.graph() is the whole projection
+    python3 -I worker/graph_q.py conform          recorded (from, outcome, to) against transitions.py (--since/--until ISO)
+    python3 -I worker/graph_q.py outward          items and runs by a versioned outward/inward HYPOTHESIS from planned paths
   options: --repo .  --queue-ref origin/pilot/lgn-20261115 | --queue-file PATH  --max-bytes 2048
 
 Zero model calls; the record is the only source (queue.json and audit/findings/register.jsonl on the queue branch, the
@@ -18,7 +21,7 @@ Python files of --repo for imports). Why: P21's timing test answered 5/5 system 
 against 3/5 in 18 from the table (audit/2026-11-17/web/TIMING-RESULT-2.md on the pilot branch); agents start from
 `shift_brief.py` and need the next step to be as small.
 """
-import argparse, ast, collections, json, os, subprocess, sys, warnings
+import argparse, ast, collections, hashlib, json, os, subprocess, sys, warnings
 
 QUEUE = "audit/2026-11-17/queue.json"
 REGISTER = "audit/findings/register.jsonl"
@@ -26,6 +29,14 @@ DEFAULT_MAX_BYTES = 2048   # same cap as shift_brief.py (2026-12-07 audit: ~500 
 STDLIB = set(getattr(sys, "stdlib_module_names", ()))
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
 LIVE = lambda s: s not in ("done", "parked")
+LINKS = ("blocked_by", "parent", "split_from", "generated_from", "informs")   # item -> item, as the item records them
+# Which items serve an outside problem: a HYPOTHESIS from planned paths, not ground truth (GPT #291). Purpose can differ
+# from the paths (a runner fix may unblock an outside experiment), so the label is versioned, "mixed" and "unknown" are
+# kept, and a disagreement with the item's parent is reported. Prefixes: the Dec 12-26 overhead study's classify.py.
+OUTWARD = {"version": "touch-paths-v1 (overhead study 2026-12-26)",
+           "outward": ("experiments/q54_", "transfer/", "experiments/minif2f", "runner/candidates/"),
+           "research": ("research/cards/",)}
+ANNOTATE = frozenset({"note"})   # an outcome that records something and moves nothing
 
 
 def touch_key(t):
@@ -302,6 +313,144 @@ class Record:
                 out.append(f"{self.tag(i['id'])} {why}: {i['title'][:90]}")
         return out or ["nothing open needs or waits on the owner"]
 
+    def graph(self):
+        """One typed projection of the record for agents and the owner's view (P21; GPT #291). Each edge runs from the record
+        that states it ("A blocked_by B" is written on A) and keeps the raw text. A node is "present" (its record is here),
+        "absent" (named, no record) or, for a path, "unchecked": nothing here checks a path against any code commit."""
+        nodes, edges = {}, []
+
+        def node(kind, key, state):
+            n = nodes.setdefault(f"{kind}:{key}", {"id": f"{kind}:{key}", "kind": kind, "key": key, "state": state})
+            if state == "present":
+                n["state"] = "present"
+            return n["id"]
+
+        def ref(x):   # a named id: an item, else a finding, else an item with no record
+            return node("finding", x, "present") if x not in self.items and x in self.findings else \
+                node("item", x, "present" if x in self.items else "absent")
+
+        for k, i in self.items.items():
+            src = node("item", k, "present")
+            nodes[src].update(status=i["status"], title=i.get("title", ""), work=i.get("kind"))
+            for rel in LINKS:
+                v = i.get(rel)
+                for x in ([v] if isinstance(v, str) else v if isinstance(v, list) else []):
+                    if isinstance(x, str) and x:
+                        edges.append({"source": src, "relation": rel, "target": ref(x), "raw": x})
+            for t in i.get("touches") or []:
+                head = str(t).split(" (")[0]
+                e = {"source": src, "relation": "touches", "target": node("path", touch_key(t), "unchecked"), "raw": t}
+                if ":" in head:
+                    e["namespace"] = head.split(":", 1)[0].strip()   # e.g. router-runs: a branch, not main
+                edges.append(e)
+        for k, f in self.findings.items():
+            src = node("finding", k, "present")
+            nodes[src].update(status=f.get("status"), title=f.get("claim", ""))
+            if f.get("file"):
+                edges.append({"source": src, "relation": "located_in", "target": node("path", f["file"], "unchecked"),
+                              "raw": f["file"]})
+            for c in f.get("queue") or []:
+                edges.append({"source": src, "relation": "carried_by", "target": ref(str(c).split(" ")[0]), "raw": c})
+        return {"nodes": sorted(nodes.values(), key=lambda n: n["id"]), "edges": edges}
+
+    def focus(self, nid, hops=1, limit=40, g=None):
+        """The edges within `hops` of one node, both directions, at most `limit` (a cut is said, not silent)."""
+        g = g or self.graph()
+        nid = nid if ":" in nid else ("item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings
+                                      else "path:" + nid.rstrip("/"))
+        seen, frontier, keep = {nid}, {nid}, []
+        for _ in range(hops):
+            nxt = set()
+            for e in g["edges"]:
+                if e["source"] in frontier or e["target"] in frontier:
+                    if e not in keep:
+                        keep.append(e)
+                    nxt |= {e["source"], e["target"]} - seen
+            seen |= nxt
+            frontier = nxt
+        by = {n["id"]: n for n in g["nodes"]}
+        return {"focus": nid, "found": nid in by, "edges": keep[:limit], "truncated": max(0, len(keep) - limit),
+                "nodes": [by[x] for x in sorted({e[k] for e in keep[:limit] for k in ("source", "target")} | {nid}) if x in by]}
+
+    def focus_lines(self, nid, hops=1):
+        f = self.focus(nid, hops, limit=60)
+        if not f["found"]:
+            return [f"{f['focus']}: not in the record"]
+        st = {n["id"]: n["state"] if n["state"] != "present" else n.get("status") or "present" for n in f["nodes"]}
+        out = [f"{f['focus']} [{st.get(f['focus'])}]: {len(f['edges'])} links within {hops} hop(s)"]
+        out += [f"{e['source']}[{st.get(e['source'])}] {e['relation']} {e['target']}[{st.get(e['target'])}]"
+                + (f" (ns {e['namespace']})" if e.get("namespace") else "") for e in f["edges"]]
+        return out + ([f"... {f['truncated']} more links cut"] if f["truncated"] else [])
+
+    def conform(self, since=None, until=None, show=8):
+        """Each recorded (from, outcome, to) checked against worker/transitions.py as it is NOW (GPT #291): the rules can
+        postdate a run, so a mismatch is a candidate to check against the rule's history, not a bug. Consecutive failures
+        are rebuilt from the item's earlier runs with queue_ops.failures, the same count the writer uses."""
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import queue_ops, transitions as T
+        rules = hashlib.sha256(json.dumps([sorted(map(list, T.TABLE.items())), T.MAX_FAILURES]).encode()).hexdigest()[:12]
+        n, cands = collections.Counter(), []
+        for i in self.items.values():
+            runs = i.get("runs") or []
+            for k, r in enumerate(runs):
+                at = str(r.get("at") or "")
+                if (since and at < since) or (until and at >= until):
+                    continue
+                f, o, t = r.get("from"), r.get("outcome"), r.get("to")
+                if not (f and o and t):
+                    n["incomplete (no from, outcome or to)"] += 1
+                    continue
+                if o in ANNOTATE:
+                    n["annotation (" + o + ")"] += 1
+                    continue
+                try:
+                    want = T.next_status(f, o, queue_ops.failures({"runs": runs[:k + 1]}))
+                except T.NotAllowed:
+                    want = None
+                if want == t:
+                    n["conforms, stays (" + o + ")" if f == t else "conforms, moves"] += 1
+                    continue
+                n["no rule for (from, outcome)" if want is None else "rule gives another status"] += 1
+                cands.append(f"{i['id']} run {k + 1} {at[:16]}: {f} + {o} -> {t} (rules: {want or 'none'})")
+        out = [f"rules: transitions.TABLE#{rules} (current; may postdate older runs); window: {since or 'start'} to {until or 'now'}"]
+        out += [f"{v} {k}" for k, v in sorted(n.items(), key=lambda kv: -kv[1])]
+        return out + ([f"candidates to check ({len(cands)}):"] + cands[:show] + ([f"(+{len(cands) - show} more)"] if len(cands) > show else []) if cands else [])
+
+    def outward_label(self, i):
+        keys = [touch_key(t) for t in i.get("touches") or []]
+        ext = [k.startswith(OUTWARD["outward"]) for k in keys]
+        rest = [k for k, e in zip(keys, ext) if not e and not k.startswith(OUTWARD["research"])]
+        if not keys:
+            return "unknown"
+        return "outward" if all(ext) else "mixed" if any(ext) else "inward" if rest else "research"
+
+    def outward(self, since=None, until=None, show=5):
+        lab = {k: self.outward_label(i) for k, i in self.items.items()}
+        by_status, work = collections.defaultdict(collections.Counter), collections.Counter()
+        landed, closed = collections.Counter(), collections.Counter()
+        for k, i in self.items.items():
+            by_status[lab[k]][i["status"]] += 1
+            for r in i.get("runs") or []:
+                at = str(r.get("at") or "")
+                if (since and at < since) or (until and at >= until) or r.get("outcome") in ("claim", *ANNOTATE):
+                    continue
+                work[lab[k]] += 1
+                landed[lab[k]] += r.get("outcome") in ("merged", "solved", "verdict", "confirm")
+                closed[lab[k]] += r.get("outcome") == "decide_done"
+        odd = [(k, p) for k, i in self.items.items() for p in [next((i[x] for x in ("parent", "split_from", "generated_from")
+               if isinstance(i.get(x), str) and i[x] in self.items), None)] if p and "unknown" not in (lab[k], lab[p])
+               and lab[k] != lab[p] and {lab[k], lab[p]} & {"outward", "mixed"}]
+        out = [f"rule: {OUTWARD['version']} (a hypothesis from planned paths; purpose can differ); window: {since or 'start'} to {until or 'now'}"]
+        for l in ("outward", "mixed", "research", "inward", "unknown"):
+            if by_status[l] or work[l]:
+                st = ", ".join(f"{v} {s}" for s, v in by_status[l].most_common(4))
+                out.append(f"{l}: items {sum(by_status[l].values())} all time ({st}); runs in window {work[l]}: landed {landed[l]} "
+                           f"(merged/solved/verdict/confirm), closed by decision {closed[l]} (decide_done)")
+        out.append(f"outward/mixed label differs from the parent's ({len(odd)}): " + (more([f"{k}={lab[k]} vs {p}={lab[p]}" for k, p in odd], show) or "none"))
+        return out + ["outcomes, not verified results: check a sample by hand before relying on a share"]
+
     def spine(self, repo=None):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         if root not in sys.path:
@@ -331,23 +480,27 @@ def cap(lines, n):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["item", "why", "file", "finding", "tree", "path", "orphans", "owner", "spine"])
+    ap.add_argument("cmd", choices=["item", "why", "file", "finding", "tree", "path", "orphans", "owner", "spine", "focus", "conform", "outward"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--queue-ref", default="origin/pilot/lgn-20261115")
     ap.add_argument("--queue-file")
     ap.add_argument("--register", help="findings register.jsonl (default: next to the queue)")
     ap.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    ap.add_argument("--since", help="conform/outward: runs at or after this ISO time")
+    ap.add_argument("--until", help="conform/outward: runs before this ISO time")
+    ap.add_argument("--hops", type=int, default=1, help="focus: links out from the node")
     a = ap.parse_args(argv)
     need = {"item": 1, "why": 1, "file": 1, "finding": 1, "tree": 1, "path": 2,
-            "orphans": 0, "owner": 0, "spine": 0}[a.cmd]
+            "orphans": 0, "owner": 0, "spine": 0, "focus": 1, "conform": 0, "outward": 0}[a.cmd]
     if len(a.args) != need:
         ap.error(f"{a.cmd} takes {need} argument(s)")
     q, findings = load(a.repo, a.queue_ref, a.queue_file, a.register)
     r = Record(q, findings, imports(a.repo) if a.cmd in ("file", "path") else None)
     fn = {"item": r.item, "why": r.why, "file": r.file, "finding": r.finding, "tree": r.tree, "path": r.path,
           "orphans": r.orphans, "owner": r.owner,
-          "spine": lambda: r.spine(repo=os.path.abspath(a.repo))}[a.cmd]
+          "spine": lambda: r.spine(repo=os.path.abspath(a.repo)), "focus": lambda x: r.focus_lines(x, a.hops),
+          "conform": lambda: r.conform(a.since, a.until), "outward": lambda: r.outward(a.since, a.until)}[a.cmd]
     print(cap(fn(*a.args), a.max_bytes))
 
 

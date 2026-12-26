@@ -4116,6 +4116,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 from worker.test_change_facts import FactNames, FactCalls, FactLook, FactsAgainstARun, FactsInTheCoderJob, MainFails, ReviewerProbe  # noqa: E402, F401
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
+from worker.test_graph_q_view import TestGraphView  # noqa: E402, F401   # GPT #291: graph_q projection, conformance, outward
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
 
