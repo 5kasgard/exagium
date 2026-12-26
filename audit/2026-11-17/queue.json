@@ -86925,7 +86925,7 @@
    "id": "R216",
    "title": "How can a Python program using only the standard library start a child in its own process group, measure wall time plus wait4 user/sys CPU and max RSS, kill the",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K520",
    "generated_at": "2026-12-26T08:56:27Z",
@@ -87019,8 +87019,19 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T09:38:23Z",
+     "worker": "worker-51928890071",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
-   ]
+   ],
+   "claimed_by": "worker-51928890071",
+   "claimed_at": "2026-12-26T09:38:23Z",
+   "lease_until": "2026-12-26T11:38:23Z"
   },
   {
    "id": "R217",
