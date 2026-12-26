@@ -86688,7 +86688,7 @@
    "id": "K521",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured outside, with wrapper overhead and spread",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86820,6 +86820,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51941779488",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51941779488",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "dry run of experiments/outside_calibrate.py: run() failed: RuntimeError: run_outside.run_outside missing; its public callables: ['measure', 'rule', 'run'] rc 1: RuntimeError: run_outside.run_outside missing; its public callables: ['measure', 'rule', 'run']"
+     ],
+     "worker": "worker-51941779488",
+     "at": "2026-12-26T11:52:44Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -86828,10 +86845,7 @@
     "build": 0.219
    },
    "work_types_key": "a1f4bd38447f85ee",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51941779488",
-   "claimed_at": "2026-12-26T11:34:53Z",
-   "lease_until": "2026-12-26T13:34:53Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "K522",
