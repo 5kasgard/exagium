@@ -89250,7 +89250,7 @@
    "id": "K542",
    "title": "Export the trial record as claims.json by discovering result files (no hard-coded dates, no subprocess)",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89298,6 +89298,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52012217075",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52012217075",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "store/test_store.py rc 1: test_export_claims: AttributeError: 'list' object has no attribute 'get'"
+     ],
+     "worker": "worker-52012217075",
+     "at": "2026-12-26T21:56:13Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -89306,10 +89322,7 @@
     "data": 0.692
    },
    "work_types_key": "2a82c0925edded15",
-   "work_types_at": "2026-12-26T21:36:30Z",
-   "claimed_by": "worker-52012217075",
-   "claimed_at": "2026-12-26T21:37:47Z",
-   "lease_until": "2026-12-26T23:37:47Z"
+   "work_types_at": "2026-12-26T21:36:30Z"
   },
   {
    "id": "K543",
