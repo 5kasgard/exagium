@@ -87714,7 +87714,7 @@
    "id": "K529",
    "title": "Experiment stub: source_domain_credibility (P26a), rule returns invalid until research data can be read",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87763,6 +87763,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/847",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51947132875",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-51947132875",
+     "at": "2026-12-26T12:36:28Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
@@ -87770,10 +87788,7 @@
     "analysis": 0.519
    },
    "work_types_key": "11052fc05350f4fd",
-   "work_types_at": "2026-12-26T09:40:51Z",
-   "claimed_by": "worker-51947132875",
-   "claimed_at": "2026-12-26T12:23:50Z",
-   "lease_until": "2026-12-26T14:23:50Z"
+   "work_types_at": "2026-12-26T09:40:51Z"
   },
   {
    "id": "R218",
