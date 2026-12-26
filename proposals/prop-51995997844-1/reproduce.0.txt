@@ -1,0 +1,12 @@
+FAILED: prop-51995997844-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 55, in main
+    F = np.stack([features(Xf[i]) for i in range(Xf.shape[0])])
+                  ^^^^^^^^^^^^^^^
+  File "/w/train.py", line 40, in features
+    float(np.sum(x[:32] * x[1:33] < 0)), float(np.sum(x[32:] * x[33:] < 0)),
+                                                      ~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (32,) (31,) 
+
