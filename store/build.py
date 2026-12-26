@@ -316,17 +316,29 @@ def ingest_proposals(db, repo, ref):
         except ValueError:
             rj = None
         recovery[path.split("/")[1]] = rj if isinstance(rj, dict) else {}
-    # the exact original files a recovery was checked against (GPT #298): result.json and every file under records/
+    # the exact original files a recovery was checked against (GPT #298): result.json and every file under records/,
+    # read by object id from a full listing, so no name is ever passed to git; anything under records/ that is not a
+    # plain file (a link, a submodule) leaves the binding unmatched, closed
     bound_now = {n: {"result.json": None, "records": {}} for n in recovery}
-    rpaths = [p for p in names if len(p.split("/")) > 3 and p.split("/")[1] in recovery and p.split("/")[2] == "records"
-              and "\n" not in p]   # a name the batch can't ask for is left out: that binding then fails, closed
-    unaskable = {p.split("/")[1] for p in names if len(p.split("/")) > 3 and p.split("/")[1] in recovery
-                 and p.split("/")[2] == "records" and "\n" in p}
-    for path, body in zip(rpaths, split_raw(git(repo, "cat-file", "--batch", data=input_lines(ref, rpaths)) if rpaths else b"")):
-        if bound_now[path.split("/")[1]] is not None:
-            bound_now[path.split("/")[1]]["records"]["/".join(path.split("/")[3:])] = hashlib.sha256(body).hexdigest()
-    for n in unaskable:
-        bound_now[n] = None
+    if recovery:
+        listing = git(repo, "ls-tree", "-r", "-z", ref, "proposals/").decode("utf-8", "surrogateescape").split("\0")
+        oids, paths_of = [], []
+        for entry in listing:
+            if "\t" not in entry:
+                continue
+            meta, path = entry.split("\t", 1)
+            parts = path.split("/")
+            if len(parts) < 4 or parts[2] != "records" or bound_now.get(parts[1]) is None:
+                continue
+            mode, kind, oid = meta.split()
+            if kind != "blob" or mode not in ("100644", "100755"):
+                bound_now[parts[1]] = None; continue
+            oids.append(oid); paths_of.append(path)
+        raw = git(repo, "cat-file", "--batch", data="".join(o + "\n" for o in oids)) if oids else b""
+        for path, body in zip(paths_of, split_raw(raw)):
+            parts = path.split("/")
+            if bound_now.get(parts[1]) is not None:
+                bound_now[parts[1]]["records"]["/".join(parts[3:])] = hashlib.sha256(body).hexdigest()
     recs, unreadable = {}, {}
     for path, body in zip(results, split_raw(blobs)):
         if bound_now.get(path.split("/")[1]) is not None:
@@ -378,7 +390,8 @@ def ingest_proposals(db, repo, ref):
             rj = recovery[name]
             rp = rj.get("peritem") if isinstance(rj.get("peritem"), dict) else {}
             if not (rj.get("status") == "verified" and rj.get("name") == name and rp.get("sha256") == peritem_sha.get(name)
-                    and rj.get("bound") == bound_now.get(name)   # checked against these very original files
+                    and isinstance(rj.get("bound"), dict) and bound_now.get(name) is not None
+                    and rj["bound"] == bound_now[name]   # checked against these very original files
                     and items and isinstance(r.get("mean"), (int, float)) and abs(sum(items) / len(items) - r["mean"]) < 1e-12):
                 items, bad = None, "recovered per-item scores not verified"
             else:

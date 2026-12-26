@@ -101,6 +101,8 @@ def original_files(orig):
     d = os.path.join(orig, "records")
     if os.path.isdir(d):
         for root, dirs, files in os.walk(d):
+            if any(os.path.islink(os.path.join(root, x)) for x in dirs):
+                raise ValueError("a link in the original")
             for f in files:
                 if len(out["records"]) >= MAX_RECORDS:
                     raise ValueError(f"over {MAX_RECORDS} files in records/")

@@ -355,7 +355,11 @@ class Recovered(unittest.TestCase):
                 (res, rec),                                                   # 9: a counter record changed after it
                 (res, rec),                                                   # 10: with records, unchanged: admitted
                 (res, rec),                                                   # 11: odd record names: read whole, admitted
-                (res, None)]):                                                # 12: a spaced name, no recovery: no crash
+                (res, None),                                                  # 12: a spaced name, no recovery: no crash
+                (res, rec),                                                   # 13: no bound, a newline in a name: refused
+                (res, rec),                                                   # 14: bound null, a newline in a name: refused
+                (res, rec),                                                   # 15: a name ending in CR: read whole, admitted
+                (res, rec)]):                                                 # 16: a submodule under records/: refused
             d = os.path.join(r, "proposals", f"prop-7-{k}")
             write(r, f"proposals/prop-7-{k}/result.json", result)
             write(r, f"proposals/prop-7-{k}/peritem.json", pi)
@@ -366,15 +370,27 @@ class Recovered(unittest.TestCase):
                     write(r, f"proposals/prop-7-{k}/records/{odd}", counter)
             if isinstance(recovery, dict) and recovery.get("name", 0) is None:
                 recovery = dict(recovery, name=f"prop-7-{k}")
+            if k in (13, 14):
+                write(r, f"proposals/prop-7-{k}/records/a\nb.json", counter)
+            if k == 15:
+                write(r, f"proposals/prop-7-{k}/records/x.json\r", counter)
             if isinstance(recovery, dict):
                 recovery = dict(recovery, bound=bound(d))
+                if k == 13:
+                    del recovery["bound"]
+                if k == 14:
+                    recovery["bound"] = None
             if recovery is not None:
                 write(r, f"proposals/prop-7-{k}/recovery.json", recovery)
             if k == 8:   # GPT #298: the original changes between the check and the store, keeping its mean
                 write(r, f"proposals/prop-7-{k}/result.json", dict(res, ir_per_item=111))
             if k == 9:
                 write(r, f"proposals/prop-7-{k}/records/prop-7-{k}-n2-aaaa.json", dict(counter, reps=[{"stdout_sha256": "b" * 64}]))
-        git(r, "add", "-A"); git(r, "commit", "-qm", "proposals")
+        git(r, "add", "-A")
+        # 16: a submodule (gitlink) beside the records the check bound: cat-file has no body for it
+        main_oid = subprocess.run(["git", "-C", r, "rev-parse", "main"], capture_output=True, text=True).stdout.strip()
+        git(r, "update-index", "--add", "--cacheinfo", f"160000,{main_oid},proposals/prop-7-16/records/sub")
+        git(r, "commit", "-qm", "proposals")
         git(r, "checkout", "-q", "main")
         cls.db = build.build(r, os.path.join(r, "forge.db"))
 
@@ -391,14 +407,14 @@ class Recovered(unittest.TestCase):
     def test_only_a_verified_recovery_of_these_bytes_is_admitted(self):
         items = dict(self.db.execute("select part, count(*) from item group by part").fetchall())
         self.assertEqual(items, {"part:prop-7-0": 2, "part:prop-7-5": 2, "part:prop-7-10": 2, "part:prop-7-11": 2,
-                                 "part:prop-7-12": 2})
+                                 "part:prop-7-12": 2, "part:prop-7-15": 2})
         skipped = dict(self.db.execute("select path, reason from skipped").fetchall())
         self.assertEqual({k.split(":", 1)[1]: v for k, v in skipped.items()}, {
-            f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4, 6, 7, 8, 9)})
+            f"proposals/prop-7-{k}/peritem.json": "recovered per-item scores not verified" for k in (1, 2, 3, 4, 6, 7, 8, 9, 13, 14, 16)})
         self.assertEqual(self.db.execute("select part, original_run, replay_commit, status, software from recovery order by part").fetchall(),
-                         [(f"part:prop-7-{k}", "46531420485", "87af666", "verified", '{"gcc": "13"}') for k in (0, 10, 11)])
+                         [(f"part:prop-7-{k}", "46531420485", "87af666", "verified", '{"gcc": "13"}') for k in (0, 10, 11, 15)])
         # the measure itself is the original record's, recovered or not
-        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (13,))
+        self.assertEqual(self.db.execute("select count(*) from measure where part like 'part:prop-7-%'").fetchone(), (17,))
 
 
 def plan(seq, text="", **kw):
