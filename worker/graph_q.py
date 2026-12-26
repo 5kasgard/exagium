@@ -33,7 +33,7 @@ LINKS = ("blocked_by", "parent", "split_from", "generated_from", "informs")   # 
 # Which items serve an outside problem: a HYPOTHESIS from planned paths, not ground truth (GPT #291). Purpose can differ
 # from the paths (a runner fix may unblock an outside experiment), so the label is versioned, "mixed" and "unknown" are
 # kept, and a disagreement with the item's parent is reported. Prefixes: the Dec 12-26 overhead study's classify.py.
-OUTWARD = {"version": "touch-paths-v2 (prefixes from the overhead study 2026-12-26; v2: a bare folder touch matches)",
+OUTWARD = {"version": "touch-paths-v3 (prefixes from the overhead study 2026-12-26; v2: a bare folder matches; v3: branch notes are not paths)",
            "outward": ("experiments/q54_", "transfer/", "experiments/minif2f", "runner/candidates/"),
            "research": ("research/cards/",)}
 ANNOTATE = frozenset({"note"})   # an outcome that records something and moves nothing
@@ -42,6 +42,24 @@ ANNOTATE = frozenset({"note"})   # an outcome that records something and moves n
 def touch_key(t):
     """A `touches` entry as a path: drop a "(note)" suffix and a "branch:" / "router-runs:" prefix (review 2026-12-11)."""
     return t.split(" (")[0].split(":", 1)[-1].strip().rstrip("/")
+
+
+def touch_parts(t):
+    """A touch as ("note", text) or ("path", namespace or None, path). A branch note is recognised first (GPT #299):
+    "branch: transfer/test" or "branch: v1.2" names a branch, not a planned path; so does any "x y: ..." free text."""
+    head = str(t).split(" (")[0].strip()
+    ns, sep, rest = head.partition(":")
+    ns = ns.strip() if sep else None
+    if ns and (ns.lower() == "branch" or " " in ns or not any(c in rest for c in "/.")):
+        return ("note", head)
+    return ("path", ns, touch_key(t))
+
+
+def path_id(ns, key):
+    return f"path:{ns}:{key}" if ns else f"path:{key}"
+
+
+WEAK = frozenset({"same_path_as"})   # links focus does not follow unless asked: the same path on another branch
 
 
 def more(xs, n):
@@ -339,15 +357,15 @@ class Record:
                     if isinstance(x, str) and x:
                         edges.append({"source": src, "relation": rel, "target": ref(x), "raw": x})
             for t in i.get("touches") or []:
-                head, key = str(t).split(" (")[0], touch_key(t)
-                ns = head.split(":", 1)[0].strip() if ":" in head else None
-                if ns and (" " in ns or not any(c in head.split(":", 1)[1] for c in "/.")):   # "branch: q2-main", "branch settings: main":
-                    edges.append({"source": src, "relation": "touches", "raw": t,   # a note, not a path; keep it raw
-                                  "target": node("ref", head.strip(), "unresolved")})
+                part = touch_parts(t)
+                if part[0] == "note":   # a note, not a path: keep it raw
+                    edges.append({"source": src, "relation": "touches", "raw": t, "target": node("ref", part[1], "unresolved")})
                     continue
-                e = {"source": src, "relation": "touches", "target": node("path", key, "unchecked"), "raw": t}
-                if ns:
-                    e["namespace"] = ns   # e.g. router-runs: a branch, not main
+                e = {"source": src, "relation": "touches", "raw": t, "target": path_id(part[1], part[2])}
+                node("path", (part[1] + ":" if part[1] else "") + part[2], "unchecked")
+                nodes[e["target"]].update(path=part[2], namespace=part[1])
+                if part[1]:
+                    e["namespace"] = part[1]   # e.g. router-runs: a branch, not main
                 edges.append(e)
         for k, f in self.findings.items():
             src = node("finding", k, "present")
@@ -355,16 +373,34 @@ class Record:
             if f.get("file"):
                 edges.append({"source": src, "relation": "located_in", "target": node("path", f["file"], "unchecked"),
                               "raw": f["file"]})
+                nodes[edges[-1]["target"]].setdefault("path", f["file"])
             for c in f.get("queue") or []:
                 edges.append({"source": src, "relation": "carried_by", "target": ref(str(c).split(" ")[0]), "raw": c})
+        same = collections.defaultdict(list)   # one path on several branches: separate nodes, joined by a weak link
+        for n in nodes.values():
+            if n["kind"] == "path":
+                same[n.get("path", n["key"])].append(n["id"])
+        for ids in same.values():
+            ids.sort()
+            edges += [{"source": x, "relation": "same_path_as", "target": ids[0], "raw": None, "weak": True} for x in ids[1:]]
         return {"nodes": sorted(nodes.values(), key=lambda n: n["id"]), "edges": edges}
 
-    def focus(self, nid, hops=1, limit=40, g=None):
-        """The edges within `hops` of one node, both directions, at most `limit` (a cut is said, not silent)."""
+    def focus(self, nid, hops=1, limit=40, g=None, weak=False):
+        """The edges within `hops` of one node, both directions, at most `limit` (a cut is said, not silent). Weak links
+        (the same path on another branch) are shown but not followed unless weak=True. A bare path that exists on
+        several branches is ambiguous, and says so."""
         g = g or self.graph()
         ids = {n["id"] for n in g["nodes"]}
-        nid = nid if nid in ids else "item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings \
-            else "ref:" + nid if "ref:" + nid in ids else "path:" + touch_key(nid)
+        if nid not in ids:
+            part = touch_parts(nid)
+            want = "item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings else \
+                "ref:" + nid if "ref:" + nid in ids else path_id(part[1], part[2]) if part[0] == "path" else "ref:" + part[1]
+            if want not in ids and want.startswith("path:") and not part[1]:
+                alts = sorted(n["id"] for n in g["nodes"] if n["kind"] == "path" and n.get("path") == part[2])
+                if len(alts) > 1:
+                    return {"focus": want, "found": False, "ambiguous": alts, "edges": [], "truncated": 0, "nodes": []}
+                want = alts[0] if alts else want
+            nid = want
         seen, frontier, keep, kept = {nid}, {nid}, [], set()
         for _ in range(hops):
             nxt = set()
@@ -373,7 +409,8 @@ class Record:
                     if k not in kept:
                         kept.add(k)
                         keep.append(e)
-                    nxt |= {e["source"], e["target"]} - seen
+                    if weak or e["relation"] not in WEAK:
+                        nxt |= {e["source"], e["target"]} - seen
             seen |= nxt
             frontier = nxt
         by = {n["id"]: n for n in g["nodes"]}
@@ -382,6 +419,8 @@ class Record:
 
     def focus_lines(self, nid, hops=1):
         f = self.focus(nid, hops, limit=60)
+        if f.get("ambiguous"):
+            return [f"{f['focus']}: on several branches; name one: " + ", ".join(f["ambiguous"])]
         if not f["found"]:
             return [f"{f['focus']}: not in the record"]
         st = {n["id"]: n["state"] if n["state"] != "present" else n.get("status") or "present" for n in f["nodes"]}
@@ -428,7 +467,8 @@ class Record:
         return out + ([f"candidates to check ({len(cands)}):"] + cands[:show] + ([f"(+{len(cands) - show} more)"] if len(cands) > show else []) if cands else [])
 
     def outward_label(self, i):
-        keys = [touch_key(t) + "/" for t in i.get("touches") or []]   # touch_key drops a folder's "/" (v1 missed "transfer/")
+        keys = [p[2] + "/" for p in map(touch_parts, i.get("touches") or []) if p[0] == "path"]   # notes are not paths (v3);
+        # touch_key drops a folder's "/", so it is put back (v1 missed "transfer/")
         ext = [k.startswith(OUTWARD["outward"]) for k in keys]
         rest = [k for k, e in zip(keys, ext) if not e and not k.startswith(OUTWARD["research"])]
         if not keys:

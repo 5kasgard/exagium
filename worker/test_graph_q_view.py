@@ -38,7 +38,7 @@ class TestGraphView(unittest.TestCase):
         self.assertEqual(self.nodes["ref:GONE"]["state"], "unresolved")
         self.assertEqual(self.nodes["item:B"]["state"], "present")   # named before its own record is read
         self.assertEqual(self.nodes["path:worker/x.py"]["state"], "unchecked")
-        t = e[("item:A", "touches", "path:experiments/q54_cp")]
+        t = e[("item:A", "touches", "path:router-runs:experiments/q54_cp")]   # the branch is part of the node's identity
         self.assertEqual((t["raw"], t["namespace"]), ("router-runs:experiments/q54_cp/", "router-runs"))
         self.assertEqual(e[("finding:F1", "carried_by", "item:A")]["raw"], "A details")
         self.assertEqual(self.nodes["ref:F9"]["state"], "unresolved")   # not typed as an item it may not be
@@ -56,7 +56,7 @@ class TestGraphView(unittest.TestCase):
         self.assertGreater(len(self.r.focus("B", hops=2)["edges"]), 4)
         self.assertFalse(self.r.focus("NOPE")["found"])
         self.assertTrue(self.r.focus("GONE")["found"])   # an unresolved ref is still a node to focus on
-        self.assertEqual(self.r.focus("router-runs:experiments/q54_cp/")["focus"], "path:experiments/q54_cp")
+        self.assertEqual(self.r.focus("router-runs:experiments/q54_cp/")["focus"], "path:router-runs:experiments/q54_cp")
         self.assertEqual(self.r.focus_lines("NOPE"), ["path:NOPE: not in the record"])
         self.assertTrue(self.r.focus_lines("A")[0].startswith("item:A [open]: 6 links"))
 
@@ -73,14 +73,37 @@ class TestGraphView(unittest.TestCase):
 
     def test_outward_labels_and_parent_disagreement(self):
         lab = {k: self.r.outward_label(i) for k, i in self.r.items.items()}
-        self.assertEqual(lab, {"A": "mixed", "B": "outward", "C": "research", "D": "unknown", "E": "inward", "G": "mixed"})
+        self.assertEqual(lab, {"A": "mixed", "B": "outward", "C": "research", "D": "unknown", "E": "inward", "G": "outward"})
         self.assertEqual(self.r.outward_label({"touches": ["transfer/"]}), "outward")   # v1 called a bare folder inward
         out = "\n".join(self.r.outward(since="2026-12-02"))
         self.assertIn(G.OUTWARD["version"], out)
         self.assertIn("A=mixed vs B=outward", out)
         self.assertIn("E=inward vs B=outward", out)
         self.assertIn("C=research vs B=outward", out)   # a card on an outside problem: the path rule cannot tell, so it is shown
-        self.assertIn("mixed: items 2 all time (2 open); events in window 3", out)
+        self.assertIn("mixed: items 1 all time (1 open); events in window 3", out)
+
+
+    def test_branch_notes_and_same_path_on_two_branches(self):
+        """GPT #299: branch notes must not become paths or outward work, and one path on two branches is two nodes
+        joined by a weak link that focus does not follow, so two items are not falsely two hops apart."""
+        q = {"items": [{"id": "N", "status": "open", "touches": ["branch: refs/heads/foo", "branch: v1.2", "branch: transfer/test"]},
+                       {"id": "X", "status": "open", "touches": ["branch-1:foo/bar.py"]},
+                       {"id": "Y", "status": "open", "touches": ["branch-2:foo/bar.py"]}]}
+        r = G.Record(q, [])
+        g = r.graph()
+        kinds = {n["id"]: n["kind"] for n in g["nodes"]}
+        self.assertEqual(sorted(k for k in kinds if k.startswith("ref:")),
+                         ["ref:branch: refs/heads/foo", "ref:branch: transfer/test", "ref:branch: v1.2"])
+        self.assertEqual(r.outward_label(q["items"][0]), "unknown")
+        self.assertIn("path:branch-1:foo/bar.py", kinds)
+        self.assertIn("path:branch-2:foo/bar.py", kinds)
+        weak = [e for e in g["edges"] if e["relation"] == "same_path_as"]
+        self.assertEqual(len(weak), 1)
+        self.assertNotIn("item:Y", {n["id"] for n in r.focus("X", hops=3, g=g)["nodes"]})
+        self.assertIn("item:Y", {n["id"] for n in r.focus("X", hops=3, g=g, weak=True)["nodes"]})
+        self.assertEqual(r.focus("foo/bar.py", g=g)["ambiguous"], ["path:branch-1:foo/bar.py", "path:branch-2:foo/bar.py"])
+        self.assertIn("on several branches", r.focus_lines("foo/bar.py")[0])
+        self.assertTrue(r.focus("branch-1:foo/bar.py", g=g)["found"])
 
 
 if __name__ == "__main__":
