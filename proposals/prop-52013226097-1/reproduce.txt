@@ -1,0 +1,12 @@
+FAILED: prop-52013226097-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 105, in <module>
+    main()
+  File "/w/train.py", line 78, in main
+    F = features(x)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 49, in features
+    ang = 2.0 * math.pi * np.arange(L) / np.array(PERIODS)
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (64,) (8,) 
+
