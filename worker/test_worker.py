@@ -3889,6 +3889,25 @@ class ProposerRowSync(unittest.TestCase):
             PB.sync_proposer_row(readme, "| [`runner/proposals/`](runner/proposals/) | 120 proposals |")
 
 
+class ProposerRowReplace(unittest.TestCase):
+    """K506: pure README proposer-row replacer in doc_job.py."""
+
+    def test_stale_row_replaced_with_board_row(self):
+        designs = [{"train": b"t%d" % i, "infer": b"i", "valid": i < 156, "beat_label_linear": i < 44} for i in range(245)]
+        c = PB.board(designs)
+        self.assertEqual((c["proposals"], c["valid"], c["beat_label_linear"]), (245, 156, 44))
+        row = (f"| [`runner/proposals/`](runner/proposals/) | {c['proposals']} proposals, {c['valid']} valid, "
+               f"{c['beat_label_linear']} beat label-linear |")
+        readme = "\n".join(["# Title", "", "| [`runner/proposals/`](runner/proposals/) | 104 proposals, 66 valid |",
+                            "| other | 3 |"])
+        out = D.replace_proposer_row(readme, row)
+        self.assertEqual(out.split("\n"), ["# Title", "", row, "| other | 3 |"])
+
+    def test_readme_without_row_unchanged(self):
+        readme = "# Title\n\n| other | 3 |\n"
+        self.assertEqual(D.replace_proposer_row(readme, "| [`runner/proposals/`] | x |"), readme)
+
+
 class ShadowMetShare(unittest.TestCase):
     """K316: pure share of slots started within tolerance."""
 

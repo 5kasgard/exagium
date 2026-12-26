@@ -84,6 +84,16 @@ def safe_new(old, new):
     return len(new) <= max(2 * len(old), len(old) + 300)
 
 
+def replace_proposer_row(readme_text, row):
+    """Replace the README line that starts with the proposer row by row; return the text unchanged if there is no such line."""
+    lines = readme_text.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("| [`runner/proposals/`]"):
+            lines[i] = row
+            return "\n".join(lines)
+    return readme_text
+
+
 def excerpts(repo, item):
     out = []
     for t in item["targets"]:
