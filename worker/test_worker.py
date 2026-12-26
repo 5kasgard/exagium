@@ -18,6 +18,28 @@ ITEM = {"id": "Q99", "title": "t", "next": "n", "targets": [{"path": "a.md", "li
 FILES = {"a.md": "one\ntwo\nthree\nfour"}
 
 
+class DigestRunCounts(unittest.TestCase):
+    """K510: facts() counts claims and lease expiries from run records, not commit subjects."""
+
+    def test_counts_from_run_records_with_no_commit_subjects(self):
+        now = dt.datetime(2026, 12, 20, 12, 0, tzinfo=dt.timezone.utc)
+        at = Q.iso(now - dt.timedelta(hours=1))
+        q = {"items": [{"id": "K1", "title": "t", "status": "in progress", "runs": [
+            {"outcome": "claim", "worker": "worker-1", "at": at},
+            {"outcome": "lease_expired", "worker": "worker-1", "at": at}]}]}
+        with tempfile.TemporaryDirectory() as out, \
+                unittest.mock.patch.object(digest.Q, "now", return_value=now), \
+                unittest.mock.patch.object(digest.Q, "load", return_value=q), \
+                unittest.mock.patch.object(digest, "queue_at", return_value=(q, "test")), \
+                unittest.mock.patch.object(digest, "git", return_value=""), \
+                unittest.mock.patch.object(digest, "owner_merges", return_value=[]), \
+                unittest.mock.patch.object(digest, "owner_share", return_value=(0, 0)), \
+                unittest.mock.patch.object(digest, "loop_metrics", return_value=[]):
+            digest.facts("main", "queue", "runs", out)
+            text = open(os.path.join(out, "facts.md")).read()
+        self.assertIn("- claims 1, double claims 0, lease expiries 1", text)
+
+
 class DigestOwnerShare(unittest.TestCase):
     """S1-03: the share of new code items that land on the owner's merge list."""
 

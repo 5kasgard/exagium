@@ -126,39 +126,35 @@ def owner_share(q, since):
     return owner, total
 
 
-def metrics(queue_wt, since, q):
-    """From the queue branch's own history: claims, double claims (an item claimed while another worker holds it),
-    releases, expired leases; and from the items' run notes: results by kind and job type."""
-    subj = git(queue_wt, "log", "--reverse", f"--since={since}", "--format=%s").splitlines()
-    holder, claims, double, releases, expired = {}, 0, [], 0, 0
-    for s_ in subj:
-        m = re.match(r"worker: (worker-\d+) claims (\S+)", s_)
-        if m:
+def moves_from_runs(q, since):
+    """K510: (claims, lease expiries, double claims) from the items' run records in the window, not from commit subjects.
+    A claim while another worker's claim on the item still stands is a double claim; an expired lease frees the item."""
+    holder, claims, expired, double = {}, 0, 0, []
+    recs = sorted(((r.get("at", ""), i["id"], r) for i in q["items"] for r in i.get("runs", []) if r.get("at", "") >= since),
+                  key=lambda x: x[0])
+    for _, iid, r in recs:
+        if r.get("outcome") == "claim":
             claims += 1
-            if holder.get(m.group(2)) not in (None, m.group(1)):
-                double.append(f"{m.group(2)} by {m.group(1)} while {holder[m.group(2)]} held it")
-            holder[m.group(2)] = m.group(1)
-            for x in re.findall(r"'([^']+)'", s_.split("(leases expired", 1)[1] if "(leases expired" in s_ else ""):
-                if x != m.group(2):
-                    holder.pop(x, None)   # review N7: a claim commit can also expire other leases
-            continue
-        m = re.match(r"worker: (worker-\d+) (releases|records \(lease lost\)) (\S+)", s_)
-        if m:
-            releases += 1
-            if holder.get(m.group(3)) == m.group(1):
-                holder.pop(m.group(3))
-            continue
-        if s_.startswith("worker: leases expired"):
+            w = r.get("worker")
+            if holder.get(iid) not in (None, w):
+                double.append(f"{iid} by {w} while {holder[iid]} held it")
+            holder[iid] = w
+        elif r.get("outcome") == "lease_expired":
             expired += 1
-            for x in re.findall(r"'([^']+)'", s_):   # an expired lease frees the item (review: no false double claims)
-                holder.pop(x, None)
+            holder.pop(iid, None)
+    return claims, expired, double
+
+
+def metrics(queue_wt, since, q):
+    """From the items' run records (K510: not commit subjects): claims, double claims, lease expiries; and results by kind."""
+    claims, expired, double = moves_from_runs(q, since)
     results = {}
     for i in q["items"]:
         for r in i.get("runs", []):
             if r.get("at", "") >= since and r.get("outcome") != "claim":   # claims are counted from commits above (P37b)
                 results[str(r.get("result"))] = results.get(str(r.get("result")), 0) + 1
-    return [f"- claims {claims}, releases {releases}, double claims {len(double)}{': ' + '; '.join(double) if double else ''}, "
-            f"lease-expiry commits {expired}",
+    return [f"- claims {claims}, double claims {len(double)}{': ' + '; '.join(double) if double else ''}, "
+            f"lease expiries {expired}",
             f"- results: {', '.join(f'{k} {v}' for k, v in sorted(results.items())) or 'none'}",
             "- spot-check acceptance (Claude or the owner): recorded per item when checked; not measured by script"]
 
