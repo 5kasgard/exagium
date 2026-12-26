@@ -83435,7 +83435,7 @@
    "id": "K503",
    "title": "Q103 step 2: git-verified loading of the register and the queue, with missing and blob-mismatch tests",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-25T08:38:10Z",
@@ -83660,6 +83660,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T05:07:56Z",
+     "worker": "drain-script-run51900706437",
+     "result": "closed by rule: failed sub-item of Q103 (parent live); last: tier (claude-haiku-5-5): PR #820 not merged: model verdict: reject; model: The run() return value adds an unrequested \"commit\" key beyond the parsed rows and queue the item specifies, and the item asks for exactly those, so the change does more than asked and the rule says to reject when in doubt.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -84401,7 +84409,7 @@
    "id": "K508",
    "title": "Q93: join workflow code refs and last-run age into one keep/merge/archive table row per workflow (pure, no network)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84570,6 +84578,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-26T05:07:56Z",
+     "worker": "drain-script-run51900706437",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #819 not merged: model verdict: reject; model: The table() signature adds unrequested named and twins parameters that feed verdict inputs, going beyond the specified table(refs_rows, runs_by_file, now) and the instruction to change nothing else.; parked for a smaller split",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
