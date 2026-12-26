@@ -88645,7 +88645,7 @@
    "id": "K536",
    "title": "Implement the source-domain credibility rule: AUC of domain ratio vs source kind, with the 0.05 pass rule",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -88675,7 +88675,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T13:53:39Z",
+     "worker": "generator-run51956996644",
+     "result": "decision model p=0.548; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K537",
