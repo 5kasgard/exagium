@@ -86542,7 +86542,7 @@
    "id": "K520",
    "title": "Outside wrapper as a standalone CLI in experiments/run_outside.py (self-contained, no import of other modules)",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T08:19:39Z",
@@ -86606,6 +86606,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T10:37:36Z",
+     "worker": "tier-claude-haiku-5-5-run51935605752",
+     "result": "tier: one retry, told why: reviewer: reject: run_outside.py lacks a run() function and does not handle child start failures as required by the tests",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
