@@ -84636,7 +84636,7 @@
    "id": "K511",
    "title": "Add the propose keyed job's real call sites to the call-site list",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -84683,11 +84683,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51878816149",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51878816149",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The change adds a call named \"engines.compat_call\" and adjusts the test to accept it, but the item explicitly requires only engines.call, slots.call, or anthropic_call entries"
+     ],
+     "worker": "worker-51878816149",
+     "at": "2026-12-26T01:54:23Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
-   "claimed_by": "worker-51878816149",
-   "claimed_at": "2026-12-26T01:41:03Z",
-   "lease_until": "2026-12-26T03:41:03Z",
    "work_types": {
     "code_change": 0.994
    },
