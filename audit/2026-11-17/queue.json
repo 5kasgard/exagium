@@ -89354,7 +89354,7 @@
    "id": "K543",
    "title": "Grep arm: print the repo hits for each of the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89424,6 +89424,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52021554615",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52021554615",
+     "edits": 0,
+     "kind": "no_edits",
+     "why": [
+      "the change is 82 changed lines; the merge gate takes at most 80: keep only what the item's next step needs (shorter code, fewer and smaller tests)"
+     ],
+     "worker": "worker-52021554615",
+     "at": "2026-12-26T23:05:31Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -89432,10 +89449,7 @@
     "data": 0.415
    },
    "work_types_key": "0f1db55a8ec683c3",
-   "work_types_at": "2026-12-26T21:36:30Z",
-   "claimed_by": "worker-52021554615",
-   "claimed_at": "2026-12-26T22:59:24Z",
-   "lease_until": "2026-12-27T00:59:24Z"
+   "work_types_at": "2026-12-26T21:36:30Z"
   }
  ],
  "batches": [
