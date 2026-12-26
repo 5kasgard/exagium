@@ -87069,7 +87069,7 @@
    "id": "K527",
    "title": "Digest: facts() takes moves and lease expiries from run records, not the git log subject regex",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T08:31:28Z",
@@ -87139,13 +87139,24 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-26T10:41:15Z",
+     "worker": "worker-51935746217",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
     "code_change": 0.993
    },
    "work_types_key": "79e372ebee232a4c",
-   "work_types_at": "2026-12-26T09:40:51Z"
+   "work_types_at": "2026-12-26T09:40:51Z",
+   "claimed_by": "worker-51935746217",
+   "claimed_at": "2026-12-26T10:41:15Z",
+   "lease_until": "2026-12-26T12:41:15Z"
   },
   {
    "id": "R216",
