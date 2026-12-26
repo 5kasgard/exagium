@@ -1,0 +1,9 @@
+FAILED: prop-51932237883-0 on adult: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 109, in <module>
+    main()
+  File "/w/train.py", line 101, in main
+    out += struct.pack("<BBiii", j, lf, l, r, lid) + mask.tobytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: required argument is not an integer
+
