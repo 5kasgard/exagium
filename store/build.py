@@ -361,7 +361,7 @@ def ingest_proposals(db, repo, ref):
             else:
                 db.execute("insert into recovery values (?,?,?,?,?,?)",
                            ("part:" + name, rj.get("original_run"), rj.get("replay_commit"), rj.get("status"),
-                            json.dumps(rj.get("software"), sort_keys=True), f"{ref}:proposals/{name}/recovery.json"))
+                            json.dumps((rj.get("replay_reported") or {}).get("software"), sort_keys=True), f"{ref}:proposals/{name}/recovery.json"))
         if bad:   # present but not usable as this proposal's dev scores: debt with its reason, never guessed at
             db.execute("insert into skipped values (?,?)", (f"{ref}:proposals/{name}/peritem.json", bad))
         if result != "valid":

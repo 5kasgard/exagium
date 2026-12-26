@@ -333,7 +333,7 @@ class Recovered(unittest.TestCase):
                "mean": 0.5, "se": 0.1}
         pi = json.dumps({"task": "optdigits", "split": "dev", "n": 2, "score_bits": "AQ=="})   # 1,0
         good = hashlib.sha256(pi.encode()).hexdigest()
-        rec = {"name": None, "status": "verified", "original_run": "46531420485", "replay_commit": "87af666", "software": {"gcc": "13"},
+        rec = {"name": None, "status": "verified", "original_run": "46531420485", "replay_commit": "87af666", "replay_reported": {"software": {"gcc": "13"}},
                "peritem": {"sha256": good}}
         for k, (result, recovery) in enumerate([
                 (res, rec),                                                   # 0: verified, admitted

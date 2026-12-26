@@ -961,12 +961,15 @@ class Recover(unittest.TestCase):
         import shutil
         shutil.rmtree(self.tmp)
 
-    def pair(self, tag, orig_recs="same", replay_recs="same", replay_res=None, dev="same", peritem=None, key="same"):
+    def pair(self, tag, orig_recs="same", replay_recs="same", replay_res=None, dev="same", peritem=None, key="same", pin="same", meta=None):
         o = self.folder(os.path.join(self.tmp, tag, "orig"), self.res, self.records() if orig_recs == "same" else orig_recs)
         n = self.folder(os.path.join(self.tmp, tag, "replay"), replay_res or self.res,
                         self.records() if replay_recs == "same" else replay_recs,
                         self.dev() if dev == "same" else dev, peritem)
-        return self.r.verify(o, n, self.NAME, {"original_run": "1"}, self.key if key == "same" else key)
+        if meta is not None:
+            json.dump(meta, open(os.path.join(n, "meta.json"), "w"))
+        return self.r.verify(o, n, self.NAME, {"original_run": "1"}, self.key if key == "same" else key,
+                             self.h(self.stream(self.KEYS)) if pin == "same" else pin)
 
     def test_verified_only_when_every_round_comes_back(self):
         rec, pb = self.pair("ok", replay_recs=self.records(infer="another compiler"))
@@ -974,7 +977,17 @@ class Recover(unittest.TestCase):
         self.assertEqual((rec["peritem"]["n"], rec["peritem"]["mean"]), (2, 0.5))
         p = json.loads(pb)
         self.assertEqual((p["task"], p["split"], p["n"], p["score_bits"]), ("optdigits", "dev", 2, "AQ=="))
-        rec2, pb2 = self.pair("ok2", peritem=pb)   # a peritem.json the replay left must be exactly this
+        # the stored bytes come from verified values only, whatever else the replay's dev.json says
+        noisy = self.dev()
+        noisy["run_id"] = "attacker-chosen"
+        noisy["candidates"][self.NAME].update(mean=0.99, se=12345.0, ir_per_item=-1)
+        rec3, pb3 = self.pair("noisy", dev=noisy, meta={"original_run": "999", "software": {"os": "forged"}})
+        self.assertEqual((rec3["status"], pb3), ("verified", pb))
+        self.assertEqual((p["run_id"], p["mean"], p["se"], p["ir_per_item"]), ("1", 0.5, 0.1, 9.0))
+        self.assertEqual((rec3["original_run"], rec3["replay_reported"]["original_run"]), ("1", "999"))
+        # a peritem.json the replay left must say the same scores and outputs (its own run id may differ)
+        own = json.loads(pb); own["run_id"] = "replay"
+        rec2, pb2 = self.pair("ok2", peritem=json.dumps(own).encode())
         self.assertEqual((rec2["status"], pb2), ("verified", pb))
 
     def test_anything_short_of_that_is_not_written(self):
@@ -1003,8 +1016,17 @@ class Recover(unittest.TestCase):
             "a score against another key": dict(dev=dict(self.dev(), candidates={self.NAME: dict(
                 self.dev()["candidates"][self.NAME], items=[{"score": 0}, {"score": 1}])})),
             "another dev.key": dict(key=os.path.join(self.tmp, "dev.key.other")),
+            # a wrong key with the same mean, named by the replay itself, fails against the card's pin
+            "a key the card does not pin": dict(key=os.path.join(self.tmp, "dev.key.wrong"), dev=dict(
+                self.dev(), digests=[{"name": "built/optdigits/dev.key", "sha256": self.h(self.stream([b"9", b"3"]))}],
+                candidates={self.NAME: dict(self.dev()["candidates"][self.NAME], items=[{"score": 0}, {"score": 1}])})),
+            "the replay scored another key": dict(dev=dict(self.dev(), digests=[
+                {"name": "built/optdigits/dev.key", "sha256": "f" * 64}])),
+            "junk in the output base64": dict(dev=dict(self.dev(), candidates={self.NAME: dict(
+                self.dev()["candidates"][self.NAME], output_b64="AQAA!!!ADcAAAAA")})),
         }
         open(os.path.join(self.tmp, "dev.key.other"), "wb").write(self.stream([b"7", b"3"]))
+        open(os.path.join(self.tmp, "dev.key.wrong"), "wb").write(self.stream([b"9", b"3"]))
         for why, kw in mismatch.items():
             rec, pb = self.pair(why.replace(" ", "_").replace("'", "").replace(".", ""), **kw)
             self.assertIn(rec["status"], ("mismatch",), (why, rec["reason"]))
@@ -1014,6 +1036,7 @@ class Recover(unittest.TestCase):
             "baselines only": dict(orig_recs=base),
             "only the empty-input record": dict(orig_recs={k: v for k, v in self.records().items() if "-n2-" not in k or "majority" in k}),
             "no key to check scores": dict(key=None),
+            "no pin for the task": dict(pin=None),
         }
         for why, kw in unverified.items():
             rec, pb = self.pair(why.replace(" ", "_").replace(".", ""), **kw)

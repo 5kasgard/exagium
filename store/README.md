@@ -34,9 +34,11 @@ records and the ledger are). Delete it and rebuild: nothing is lost.
   task. Per-item scores recovered later by a replay (P44, `runner/proposals/recover.py`, `.github/workflows/recover.yml`)
   carry a `recovery.json`. Verified means: the replay's output stream hashes to the original run's own counter record on
   every round, every other counter record and its weights and input digests come back equal, and every score follows
-  from its output and the dev key, which the record job builds itself; the scores are extracted there again from the
-  replay's `dev.json`, never taken from its `peritem.json`. They reach `item` only when it says verified, names the very bytes of that `peritem.json` and
-  they average to the recorded mean, and each admitted one gets a `recovery` row (original run, replay commit, software);
+  from its output and a dev key built in the record job whose sha256 is the one main's task card pins. The stored bytes
+  are built there from verified values only (computed scores, re-packed outputs, the original summary and run), never
+  taken from the replay. The original run and its commit come from the plan; software versions and timings are as the
+  replay reports them. They reach `item` only when it says verified, names the very bytes of that `peritem.json` and
+  they average to the recorded mean, and each admitted one gets a `recovery` row (original run, replay commit, software as the replay reports it);
   otherwise they are debt ("recovered per-item scores not verified"). A `result.json` that says valid but lacks its task, mean or se, or whose task or numbers have the wrong type, is
   unreadable. The store is built beside `store/forge.db` and
   moved into its place only when the build succeeds, so a build that stops leaves the previous store.

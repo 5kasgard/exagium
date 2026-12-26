@@ -175,7 +175,7 @@ jobs:
   record:
     needs: [plan, replay]
     # also when nothing was replayed (every proposal without original records): those outcomes are still logged
-    if: ${{ always() && needs.plan.result == 'success' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -186,33 +186,44 @@ jobs:
         continue-on-error: true
         with:
           pattern: replay-*
-          merge-multiple: true
-          path: replays
+          path: replays   # one folder per artifact: only replay-<name>/<name> is read, for planned names
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: recover-plan
           path: plan
-      - name: the task's dev key, built here by main's dataset builder (every score is checked against it)
+      - name: the task's dev key, built here by main's dataset builder (every score is checked against the card's pin)
+        continue-on-error: true   # without a key every replay stays unverified, and the outcomes are still logged
         env:
           TASK_IN: ${{ github.event.inputs.task }}
         run: |
           case "$TASK_IN" in optdigits|text|adult) ;; *) echo "bad task"; exit 1 ;; esac
-          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q numpy==2.5.3
-          "$RUNNER_TEMP/venv/bin/python" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$TASK_IN" \
-            || echo "::warning::dataset build failed: every replay will be unverified"
-      - name: verify every replay again here (no generated code ran in this job), report, then write only verified ones
+          printf 'numpy==2.5.3 --hash=sha256:b7e18c623bb5c95acb3b3328861272816ba199fb531921c5d6d0b675f1fde9e3\n' > "$RUNNER_TEMP/np.txt"
+          python3 -m venv "$RUNNER_TEMP/venv" \
+            && "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes --only-binary :all: -r "$RUNNER_TEMP/np.txt" \
+            && "$RUNNER_TEMP/venv/bin/python" -I tasks/build.py "$RUNNER_TEMP/built" --cache "$RUNNER_TEMP/dl" --only "$TASK_IN" \
+            || { rm -rf "$RUNNER_TEMP/built"; echo "::warning::dataset build failed: every replay will be unverified"; }
+      - name: verify every planned replay again here (no generated code ran in this job), report, then write only verified ones
         env:
           WRITE_IN: ${{ github.event.inputs.write }}
           TASK_IN: ${{ github.event.inputs.task }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
         run: |
           key="$RUNNER_TEMP/built/$TASK_IN/dev.key"; [ -f "$key" ] || key=""
           git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/v" FETCH_HEAD
-          mkdir -p staged
-          for d in replays/*/; do
-            [ -d "$d" ] || continue
-            name=$(basename "$d")
+          mkdir -p staged meta
+          # the record job's own provenance per planned name: the plan's original run and head, this run, main's commit
+          python3 -I - meta <<'PY'
+          import json, os, sys
+          for m in json.loads(os.environ["MATRIX"])["include"]:
+              json.dump({"original_run": str(m["run"]), "replies_run_head": m["head"], "replay_commit": m["head"],
+                         "replay_run": os.environ["GITHUB_RUN_ID"], "recover_commit": os.environ["GITHUB_SHA"]},
+                        open(os.path.join(sys.argv[1], m["name"] + ".json"), "w"))
+          PY
+          for meta in meta/*.json; do
+            [ -f "$meta" ] || continue
+            name=$(basename "$meta" .json)
             case "$name" in prop-[0-9]*-[0-9]*) ;; *) echo "skipping $name"; continue ;; esac
-            meta="$d/meta.json"; [ -f "$meta" ] || { echo '{}' > "$RUNNER_TEMP/empty.json"; meta="$RUNNER_TEMP/empty.json"; }
+            d="replays/replay-$name/$name"; [ -d "$d" ] || continue   # never came back: the summary and the log say so
             # shellcheck disable=SC2086  # key is one path or empty (then the replay stays unverified)
             python3 -I runner/proposals/recover.py verify "$RUNNER_TEMP/v" "$name" "$d" "$meta" staged $key || true
           done
@@ -230,8 +241,9 @@ jobs:
                   print(f"- {r.get('name')}: {r.get('status')}: {r.get('reason')}")
           for n in lost:
               print(f"- {n}: failed: no replay came back (the job failed or timed out)")
-          cpu = [r["software"]["replay_cpu_s"] for r in recs if (r.get("software") or {}).get("replay_cpu_s") is not None]
-          wall = [r["software"]["replay_wall_s"] for r in recs if (r.get("software") or {}).get("replay_wall_s") is not None]
+          sw = [((r.get("replay_reported") or {}).get("software") or {}) for r in recs]   # as the replays report it
+          cpu = [x["replay_cpu_s"] for x in sw if isinstance(x.get("replay_cpu_s"), (int, float))]
+          wall = [x["replay_wall_s"] for x in sw if isinstance(x.get("replay_wall_s"), (int, float))]
           if wall:
               print(f"replay cost: wall {sum(wall)} s in all (median {sorted(wall)[len(wall) // 2]} s), CPU {round(sum(cpu), 1)} s in all")
           PY
@@ -241,7 +253,9 @@ jobs:
             git fetch -q origin proposals && git worktree add -q --detach "$RUNNER_TEMP/p$t" FETCH_HEAD
             P="$RUNNER_TEMP/p$t"
             python3 -I runner/proposals/recover.py write "$P" staged plan/plan.json "$GITHUB_RUN_ID" | tee "$RUNNER_TEMP/write.txt"
-            git -C "$P" add -A && git -C "$P" commit -qm "proposals: recovered per-item scores (recover run $GITHUB_RUN_ID)" \
+            git -C "$P" add -A
+            git -C "$P" diff --cached --quiet && { echo "nothing new to write"; cat "$RUNNER_TEMP/write.txt" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            git -C "$P" commit -qm "proposals: recovered per-item scores (recover run $GITHUB_RUN_ID)" \
               && git -C "$P" push -q origin HEAD:proposals && { cat "$RUNNER_TEMP/write.txt" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
             echo "push failed, retrying"; sleep 5
           done
