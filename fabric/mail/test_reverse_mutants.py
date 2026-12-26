@@ -6,13 +6,17 @@ from pathlib import Path
 import tempfile, subprocess, concurrent.futures, shutil
 root=Path(__file__).resolve().parent; base=(root/'worker.js').read_text()
 mutants={
- "marker": ('NOW(), hold ? "withheld" : "pending", replyToCorr).first();','NOW(), hold ? "withheld" : "pending", null).first();'),
+ "marker": ('hold ? "withheld" : "pending", replyToCorr, replyToCorr ? replyThrough','hold ? "withheld" : "pending", null, replyToCorr ? replyThrough'),
  "claim-race": ('AND handled_id IS NULL RETURNING message_id','RETURNING message_id'),
  "turn": ("${ROUND_START}), 0)) < ?6","${ROUND_START}), 0)) >= 0 AND ?6 >= 0"),
  # the round reset (owner 2026-12-26): each mutant must be caught by test_mail.mjs
+ "round-purge-loses-through": ('AND rp.id > COALESCE(messages.reply_through, (SELECT', 'AND rp.id > COALESCE(NULL, (SELECT'),
+ "round-ignores-all": ("WHERE value = messages.sender OR value = 'all')", 'WHERE value = messages.sender)'),
+ "through-rejects-all": ('includes(me) || JSON.parse(t.recipients).includes("all")) || t.reply_to_corr', 'includes(me)) || t.reply_to_corr'),
+ "reply-through-not-stored": ('replyToCorr ? replyThrough : null).first();', 'null).first();'),
  "round-owner-only": ("const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS", "const ROUND_START = `(sender = 'owner' OR (0 AND NOT EXISTS"),
  "round-any-reply": ("const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS", "const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL OR NOT EXISTS"),
- "round-through-ignored": ('AND rp.id > COALESCE((SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),', 'AND rp.id > messages.id + 0 * COALESCE((SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),'),
+ "round-through-ignored": ('AND rp.id > COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),', 'AND rp.id > messages.id + 0 * COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),'),
  "round-reverse-through-ignored": ('(SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;', '(SELECT NULL FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;'),
  "round-owner-blocks": ("AND rp.sender != 'owner' AND rp.sender != messages.sender", 'AND rp.sender != messages.sender'),
  "round-own-blocks": ("AND rp.sender != 'owner' AND rp.sender != messages.sender", "AND rp.sender != 'owner'"),

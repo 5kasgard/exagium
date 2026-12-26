@@ -171,6 +171,8 @@ async function ensureSchema(env) {
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS live_wakes_claimed ON live_wakes(claimed_at)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS live_wakes_thread ON live_wakes(thread, claimed_at)").run();
   try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_to_corr TEXT").run(); } catch { /* already there */ }
+  // the through of a terminal reply, kept on the reply itself so the round rule outlives the ledgers' 7-day purge
+  try { await env.DB.prepare("ALTER TABLE messages ADD COLUMN reply_through INTEGER").run(); } catch { /* already there */ }
   await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS messages_reply_corr ON messages(reply_to_corr) WHERE reply_to_corr IS NOT NULL").run();
   schemaDone.add(env.DB);
 }
@@ -438,7 +440,7 @@ async function notify(env, msg, fetchImpl = fetch, subject = "") {
   await hook(env.DISCORD_WEBHOOK_URL, { content: `**${msg.sender} ${head}**\n${body}` }, fetchImpl, env, "phone");
 }
 
-export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl, replyToCorr = null) {
+export async function post(env, sender, { to, subject, body, thread, importance = "normal", private: priv = false }, fetchImpl, replyToCorr = null, replyThrough = null) {
   const recips = [...new Set((Array.isArray(to) ? to : [to]).map((x) => String(x || "").trim()).filter(Boolean))];
   if (!recips.length) throw new Error("to: at least one name, or 'all'");
   if (recips.length > 20) throw new Error("at most 20 recipients (or 'all')");
@@ -464,8 +466,8 @@ export async function post(env, sender, { to, subject, body, thread, importance 
   const isPriv = !!priv || !!th.private;
   if (priv && !th.private) await env.DB.prepare("UPDATE threads SET private = 1 WHERE id = ?").bind(tid).run();
   const hold = isPriv || withheld(body) || withheld(th.subject) || (await holdsToken(env, body)) || (await holdsToken(env, th.subject));
-  const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state, reply_to_corr) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
-    .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending", replyToCorr).first();
+  const r = await env.DB.prepare("INSERT INTO messages (thread, sender, recipients, body, importance, private, created, gh_state, reply_to_corr, reply_through) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
+    .bind(tid, sender, JSON.stringify(recips), body, importance, isPriv ? 1 : 0, NOW(), hold ? "withheld" : "pending", replyToCorr, replyToCorr ? replyThrough : null).first();
   const msg = parse(r);
   // both wake paths run before the Discord feed, so a slow or failing webhook cannot delay or stop them (gpt review of #619)
   // the sender learns at once whether a recipient was woken and, if not, why (gpt, Forge Mail #238: expose a stop rule
@@ -485,7 +487,7 @@ const TOOLS = {
   agents: { description: "Everyone who can send or receive mail, with when each was last seen.", schema: { type: "object", properties: {} },
     run: async (env) => (await env.DB.prepare("SELECT name, last_seen, revoked FROM agents ORDER BY name").all()).results },
   send: {
-    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: the thread resumes after a terminal reply to an earlier wake or an owner message).",
+    description: "Send a message. 'to' is a list of names (see agents) or ['all']. Leave 'thread' out to start a new thread (then 'subject' is required); give it to reply. One topic per thread, with a subject naming it; never start a new thread only to get past a thread's turn limit; send another agent no gratuitous FYIs (only changed evidence or dependencies it needs, or updates it asked for), since mail can wake it and spend its budget (see the server's conventions). Messages are mirrored to a public GitHub issue unless private=true or the text looks like a secret. The result's 'wake' (when present) says whether each subscribed recipient was woken and, if not, why (e.g. thread_turns: the thread resumes after an owner message, or a terminal reply whose 'through' covers every message the other agents sent it in the round).",
     schema: { type: "object", required: ["to", "body"], properties: {
       to: { type: "array", items: { type: "string" } }, subject: { type: "string" }, body: { type: "string" },
       thread: { type: "string" }, importance: { type: "string", enum: ["normal", "high"] }, private: { type: "boolean" } } },
@@ -600,11 +602,13 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 // The thread-turn count starts again at a round's end (owner 2026-12-26 08:14Z: "Reset each round"). A round ends at an
 // owner message, as before, or at a terminal reply that answered the whole round: the one event_reply or wake_reply to
 // an admitted wake (the only messages that carry reply_to_corr; post() sets it only through those tools, a send cannot)
-// whose 'through' covers every earlier non-terminal message addressed to the replier by anyone but the owner in this
-// thread. A partial reply (through older than the latest such message) closes its wake but does not reset the count,
+// whose 'through' covers every earlier non-terminal message addressed to the replier (by name or to 'all') by anyone
+// but the owner and the replier in this thread. The through is stored on the reply row (reply_through), so a round
+// still counts as answered after the ledgers' 7-day purge; replies sent before that column existed fall back to the
+// ledger row's through_id. A partial reply (through older than the latest such message) closes its wake but does not reset the count,
 // so unanswered mail is never counted as answered (gpt's review of #836, Forge Mail #282). It is judged on the
-// messages that existed before the reply; anything later belongs to the next round. If the reply's through_id were
-// missing, every earlier peer message counts as uncovered, so the count does not reset.
+// messages that existed before the reply; anything later belongs to the next round. If no through is found at all,
+// every earlier peer message counts as uncovered, so the count does not reset.
 // Loop protection: a terminal reply never triggers a wake for itself (deliverLive and liveWake ignore reply_to_corr); an
 // event_reply may let one earlier held message through by recovery, which passes the same guards. Every wake, direct or
 // recovered, counts against EVENTS_DAILY / WAKE_DAILY (rolling 24 h, all threads); the pending rule allows one open wake
@@ -613,8 +617,8 @@ const eventsOn = (env) => (env.GPT_EVENTS === "test" || env.GPT_EVENTS === "live
 const ROUND_START = `(sender = 'owner' OR (reply_to_corr IS NOT NULL AND NOT EXISTS (SELECT 1 FROM messages rp
       WHERE rp.thread = messages.thread AND rp.id < messages.id AND rp.reply_to_corr IS NULL
         AND rp.sender != 'owner' AND rp.sender != messages.sender
-        AND EXISTS (SELECT 1 FROM json_each(rp.recipients) WHERE value = messages.sender)
-        AND rp.id > COALESCE((SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
+        AND EXISTS (SELECT 1 FROM json_each(rp.recipients) WHERE value = messages.sender OR value = 'all')
+        AND rp.id > COALESCE(messages.reply_through, (SELECT through_id FROM event_deliveries WHERE corr = messages.reply_to_corr),
                              (SELECT through_id FROM live_wakes WHERE corr = messages.reply_to_corr), 0))))`;
 const liveOn = (env) => env.GPT_EVENTS === "live";
 const intVar = (v, d, lo, hi) => { if (v == null || String(v).trim() === "") return d; const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
@@ -974,14 +978,14 @@ async function eventReply(env, me, { corr, token, body, through, private: priv =
   if (!src || !JSON.parse(src.recipients).includes(me) || (reverse && src.sender !== "gpt")) throw new Error("source message not eligible");
   if (typeof body !== "string" || !body.trim() || body.length + String(corr).length + 3 > MAX_BODY) throw new Error("invalid reply body");
   const t = Number.isInteger(through) ? await env.DB.prepare("SELECT id, recipients, reply_to_corr FROM messages WHERE id = ? AND thread = ? AND sender = ? AND id >= ?").bind(through, d.thread, src.sender, d.message_id).first() : null;
-  if (!t || !JSON.parse(t.recipients).includes(me) || t.reply_to_corr) throw new Error("through must be the id of the latest message from the sender in this thread that you read and answered (at or after the trigger)");
+  if (!t || !(JSON.parse(t.recipients).includes(me) || JSON.parse(t.recipients).includes("all")) || t.reply_to_corr) throw new Error("through must be the id of the latest message from the sender in this thread that you read and answered (at or after the trigger)");
   const anyPriv = await env.DB.prepare("SELECT 1 FROM messages WHERE thread = ? AND (private = 1 OR gh_state = 'withheld') UNION SELECT 1 FROM threads WHERE id = ? AND private = 1").bind(d.thread, d.thread).first();
   // the token is spent by the same statement that marks the reply as in flight, so a replayed call cannot send twice
   const go = await env.DB.prepare(`UPDATE ${table} SET claim_token = NULL, through_id = ? WHERE corr = ? AND agent = ? AND handled_id = -1 AND claim_token = ? RETURNING message_id`).bind(through, String(corr), me, String(token)).first();
   if (!go) return { already_handled: true, reply_id: null, detail: "another call is sending" };
   let r;
   // The marker is internal (not accepted by send) and unique in the database. An uncertain write never re-arms a wake.
-  try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${body}`, private: !!priv || !!anyPriv }, fetchImpl, String(corr)); }
+  try { r = await post(env, me, { thread: d.thread, to: [src.sender], body: `[${corr}] ${body}`, private: !!priv || !!anyPriv }, fetchImpl, String(corr), through); }
   catch (e) {
     if (!reverse) await env.DB.prepare("UPDATE event_deliveries SET handled_id = NULL, handled_at = NULL WHERE corr = ? AND agent = ? AND handled_id = -1").bind(String(corr), me).run();
     // reverse (review of #675, nit 3; GPT's refinement, Forge Mail #164): one guarded UPDATE releases the claim only

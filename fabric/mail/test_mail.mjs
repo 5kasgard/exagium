@@ -2151,12 +2151,34 @@ await test("turns: only a reply covering the latest peer message ends a round; p
   e.DB.raw.prepare("INSERT INTO messages (thread,sender,recipients,body,created,private) VALUES (?, 'gpt', '[\"gpt\",\"claude\"]', 'note to self', ?, 1)").run(ot, new Date().toISOString());
   assert.ok((await reply(o1, o1.id)).reply_id);
   assert.equal((await send(cc, "gpt", { thread: ot })).wake[0].status, "delivered");
+  // mail to 'all' is addressed to the replier too: a reply that stops short of it is partial; one through it resets
+  const a1 = await send(cc, "gpt", { private: true }), at = a1.thread;
+  await send(cc, "all", { thread: at });
+  assert.ok((await reply(a1, a1.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: at })).wake[0].reason, "thread_turns");      // a1, all, reply, this
+  const b1 = await send(cc, "gpt", { private: true }), bt = b1.thread, ball = await send(cc, "all", { thread: bt });
+  assert.ok((await reply(b1, ball.id)).reply_id);
+  assert.equal((await send(cc, "gpt", { thread: bt })).wake[0].status, "delivered");
+  // the reset outlives the ledgers' 7-day purge: the through is kept on the reply itself (agent check of #836)
+  const g1 = await send(cc, "gpt", { private: true }), gt = g1.thread;
+  assert.ok((await reply(g1, g1.id)).reply_id);
+  const old = new Date(Date.now() - 8 * 86400e3).toISOString();
+  e.DB.raw.prepare("UPDATE event_deliveries SET claimed_at = ?, handled_at = ? WHERE message_id = ?").run(old, old, g1.id);
+  const g2 = await send(cc, "gpt", { thread: gt });                                   // this send's purge drops the row
+  assert.equal(evRow(e, g1.id), undefined);
+  assert.equal(g2.wake[0].status, "delivered");                                         // g1, reply, g2 would be 3 of 3
   // the reverse direction uses the same rule: a partial wake_reply does not reset the count for claude
   const r1 = await send(gp, "claude", { private: true }), rt = r1.thread;
   await send(gp, "claude", { thread: rt }); await send(gp, "claude", { thread: rt });
   const rk = row(r1.id).corr, rc = await tool(cc, "wake_claim", { corr: rk });
   assert.ok((await tool(cc, "wake_reply", { corr: rk, token: rc.token, body: "partial", through: r1.id })).reply_id);
   assert.equal((await send(gp, "claude", { thread: rt })).wake[0].reason, "thread_turns");
+  // replies written before reply_through existed fall back to the ledger's through_id (here live_wakes)
+  const l1 = await send(gp, "claude", { private: true }), lt = l1.thread;
+  const lk = row(l1.id).corr, lc = await tool(cc, "wake_claim", { corr: lk });
+  const lr = await tool(cc, "wake_reply", { corr: lk, token: lc.token, body: "all of it", through: l1.id });
+  e.DB.raw.prepare("UPDATE messages SET reply_through = NULL WHERE id = ?").run(lr.reply_id);
+  assert.equal((await send(gp, "claude", { thread: lt })).wake[0].status, "accepted");   // l1, reply, this would be 3 of 3
 });
 
 await test("turns: simultaneous sends in both directions right after a reset admit at most one wake", async () => {
