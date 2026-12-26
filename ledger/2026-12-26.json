@@ -164,7 +164,8 @@
    "worker-51930633593": "691bb076c5f374ff11c3b88f6cacc63551771c1714dfcf20e4e417ddfd4127b4",
    "worker-51931216564": "e80997ad9b382a2992ae7e1250c1fd2854334805d8c1f4d2edbecc67799dc51a",
    "worker-51931879819": "a157846c0dcafcb43e1146a8243d9aedb0917bf6b7a8966b9ee0934de8d5d0fd",
-   "worker-51934100683": "4527d01c009ce71fb9738762d1cf418f03ff01e367b8f4ca06cd4f9eb9b02f7d"
+   "worker-51934100683": "4527d01c009ce71fb9738762d1cf418f03ff01e367b8f4ca06cd4f9eb9b02f7d",
+   "worker-51935612021": "1aebcd54302bb99c3251acc61a99e406ae17ced2a093198e8f389b52cc8f3da9"
   }
  },
  "anthropic": {
@@ -188,12 +189,8 @@
   "calls": 109,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-51935612021": 3
-  },
-  "pending_usd": {
-   "worker-51935612021": 0.03
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 431,
   "runs": [
    "split-51868126929",
@@ -306,15 +303,14 @@
  "groq": {
   "by_dept": {
    "worker": {
-    "calls": 25,
+    "calls": 26,
     "neurons": 0.0
    }
   },
-  "calls": 25,
+  "calls": 26,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51935612021": 1,
    "worker-51935746217": 1
   },
   "reserved": 43,
@@ -363,7 +359,7 @@
    "worker-51935612021",
    "worker-51935746217"
   ],
-  "tokens": 56739
+  "tokens": 59976
  },
  "nvidia": {
   "by_dept": {
@@ -372,16 +368,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 69,
+    "calls": 70,
     "neurons": 0.0
    }
   },
-  "calls": 179,
+  "calls": 180,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
    "propose-51934813101": 3,
-   "worker-51935612021": 2,
    "worker-51935746217": 2
   },
   "reserved": 180,
@@ -619,19 +614,17 @@
  "openrouter_paid": {
   "by_dept": {
    "worker": {
-    "calls": 30,
+    "calls": 31,
     "neurons": 0.0
    }
   },
-  "calls": 30,
+  "calls": 31,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "worker-51935612021": 3,
    "worker-51935746217": 3
   },
   "pending_usd": {
-   "worker-51935612021": 0.024,
    "worker-51935746217": 0.024
   },
   "reserved": 150,
