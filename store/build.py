@@ -916,6 +916,8 @@ def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
         "unmatched_calls": fm["unmatched_calls"],
         "usage_unknown_calls": fm["usage_unknown_calls"],
         "attribution": fm["attribution"],   # the value is a lower bound on calls per finished item, not system efficiency
+        "unmatched_by_reason": fm["unmatched_by_reason"],
+        "duplicate_rows": fm["duplicate_rows"],
         "finished_items": fm["finished_items"],
         "drained_items": fm["drained_items"],
         "raw_done_items": fm["raw_done_items"],

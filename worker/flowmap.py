@@ -41,11 +41,10 @@ def build(queue, calls):
     items = (queue or {}).get("items") or []
     for item in items:
         for r in item.get("runs") or []:
-            if event_run_id(r.get("worker")):
+            if event_run_id(r.get("worker")) and not (actor(r.get("worker")) == "generator" and r.get("outcome") is None):   # attach_jobs
                 events[event_run_id(r.get("worker"))].append((actor(r.get("worker")), item))
     by_item, acct = defaultdict(list), Counter(dict.fromkeys(ACCT, 0))
-    acct["ledger_rows"] = len(calls or [])
-    acct["duplicate_rows"] = len(calls or []) - len({json.dumps(c, sort_keys=True) for c in calls or []})   # kept, counted
+    acct["ledger_rows"], acct["duplicate_rows"] = len(calls or []), len(calls or []) - len({json.dumps(c, sort_keys=True) for c in calls or []})
     for row in calls or []:
         rid, kind = call_run_id(row.get("run")), str(row.get("run") or "").split("-", 1)[0]
         fits = WRITERS.get(kind)
@@ -86,7 +85,8 @@ def summary(queue, calls):
             "finished_items": finished, "drained_items": drained, "raw_done_items": len(done_items),
             "joined_calls": joined, "calls_per_finished_item": round(on_fin / finished, 2) if finished else None,
             "ledger_rows": acct["ledger_rows"], "shared_calls": acct["shared"], "unmatched_calls": acct["unmatched"],
-            "usage_unknown_calls": acct["usage_unknown"], "attribution": ATTRIBUTION}
+            "usage_unknown_calls": acct["usage_unknown"], "attribution": ATTRIBUTION, "duplicate_rows": acct["duplicate_rows"],
+            "unmatched_by_reason": {k[10:]: acct[k] for k in ACCT if k.startswith("unmatched_") and "tokens" not in k}}
 def _row(line):
     try: return json.loads(line) if line.strip() else None   # noqa: E701
     except ValueError: return None   # noqa: E701

@@ -168,6 +168,12 @@ class TestFlowmap(unittest.TestCase):
         self.assertEqual(res["per_item"]["R165"]["calls"], 3)
         self.assertEqual((a["unmatched_writer_disagrees"], a["unmatched_no_item_writer"]), (2, 1))
 
+    def test_attach_jobs_event_owns_no_calls(self):
+        """generate.attach_jobs writes a generator-run event with no outcome on a source item; it ran no subjob there."""
+        q = {"items": [{"id": "L", "status": "open", "split_from": "P", "runs": [{"worker": "generator-run77", "from": "open", "to": "open"}]}]}
+        s = flowmap.summary(q, [{"run": "split-77"}])
+        self.assertEqual((s["joined_calls"], s["unmatched_by_reason"]["no_event_in_run"]), (0, 1))
+
     def test_split_move_like_k451(self):
         """GPT #299, run 51513766067: split moved K451 (split_from K116) through generate.move_all, so its event says
         generator-run; split calls fit it, gen calls don't (K451 has no generated_from)."""
