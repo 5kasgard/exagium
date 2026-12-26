@@ -259,11 +259,11 @@ def loop_metrics(q, since, ledgers):
             + f"; calls by pool: {', '.join(f'{k} {v}' for k, v in sorted(calls.items())) or 'none'}",
             f"- worker runs that found no ready item with budget left: " + (f"{idle[0]} of {idle[1]}" if idle else "not measured (no GH_TOKEN)"),
             "- landed with no person present (P9): " + (lambda n, t: f"{n} of {t} ({n / t:.2f})" if t else "none landed")(*no_human_count(landed_by)),
+            f"- worker runs in which no provider answered: {outcomes.get('outage', 0)}" + (" (the items wait, nothing is held against them; see router/slots.py for who is asked)" if outcomes.get("outage") else ""),
             f"- code retries after a refused attempt, 14 days: {n}" + (f", reached a PR {pr} ({pr / n:.2f}), refused for the same reason "
             f"again {same} ({same / n:.2f}); before retries were told the reason, 14 days to 2026-12-22: 205, 0.28, 0.19" if n else ""),
             f"  - of these, after a refusal that judged the change: {share(retry_yield(q, fortnight, True))} (before: 196, 0.29, 0.19); "
-            f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)",
-            f"- worker runs in which no provider answered: {outcomes.get('outage', 0)}" + (" (the items wait, nothing is held against them; see router/slots.py for who is asked)" if outcomes.get("outage") else "")]
+            f"after nothing but calls without an answer or runs that died: {share(retry_yield(q, fortnight, False))} (before: 9, 0.11, 0.00)"]
 
 
 def cost_per_accepted(rows):

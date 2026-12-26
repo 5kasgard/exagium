@@ -1176,9 +1176,9 @@ class LoopMetrics(unittest.TestCase):
             os.environ.pop("GH_TOKEN", None)
             out = digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})
         self.assertEqual(out[5], "- landed with no person present (P9): 1 of 2 (0.50)")
-        self.assertEqual(out[-1], "- worker runs in which no provider answered: 0")
+        self.assertEqual(out[6], "- worker runs in which no provider answered: 0")
         q["items"][0]["runs"] = [{"at": "2026-11-20T01:00:00Z", "worker": "worker-1", "outcome": "outage"}] * 3   # 2026-12-23: three days of them, seen on the third
-        self.assertIn("no provider answered: 3 (", digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})[-1])
+        self.assertIn("no provider answered: 3 (", digest.loop_metrics(q, "2026-11-20T00:00:00Z", {})[6])
 
 
 class GenerateThroughput(unittest.TestCase):
