@@ -87166,7 +87166,7 @@
    "id": "K529",
    "title": "Experiment stub: source_domain_credibility (P26a), rule returns invalid until research data can be read",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P26a",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87198,7 +87198,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T09:40:40Z",
+     "worker": "generator-run51929235212",
+     "result": "decision model p=0.840; controls 0.996/0.003",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   }
  ],
  "batches": [
