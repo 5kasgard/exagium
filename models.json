@@ -1,0 +1,1084 @@
+{
+ "generated_at": "2026-12-25T19:13:19Z",
+ "models_seen": 828,
+ "reached_by_our_keys": 198,
+ "fields_seen": [
+  "artificial_analysis_economics_index",
+  "artificial_analysis_engineering_index",
+  "artificial_analysis_finance_and_accounting_index",
+  "artificial_analysis_healthcare_and_medical_index",
+  "artificial_analysis_intelligence_index",
+  "artificial_analysis_legal_index",
+  "artificial_analysis_strategy_and_ops_index"
+ ],
+ "by_job": {
+  "overall intelligence": [
+   {
+    "name": "Claude Opus 5.6 (Max, Default Fallback)",
+    "score": 100,
+    "metrics": 1,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Claude Fable 5.2 (Max, Default Fallback)",
+    "score": 99,
+    "metrics": 1,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 16.0
+   },
+   {
+    "name": "GPT-6.3 Astra (Max)",
+    "score": 97,
+    "metrics": 1,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 16.0
+   },
+   {
+    "name": "Claude Sonnet 5.6 (Max, Default Fallback)",
+    "score": 95,
+    "metrics": 1,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Gemini 4 Neon (Xhigh)",
+    "score": 95,
+    "metrics": 1,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 6.0
+   },
+   {
+    "name": "Claude Opus 5.5 (Max, Default Fallback)",
+    "score": 86,
+    "metrics": 1,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Gemini 4 Carbon (High)",
+    "score": 86,
+    "metrics": 1,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Gemini Helium (Xhigh)",
+    "score": 86,
+    "metrics": 1,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "GPT-6.2 Sol (Max)",
+    "score": 83,
+    "metrics": 1,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+    "score": 78,
+    "metrics": 1,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Gemini 4 Hydrogen (Xhigh)",
+    "score": 76,
+    "metrics": 1,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "GPT-6.1 Terra (Max)",
+    "score": 68,
+    "metrics": 1,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 2.0
+   },
+   {
+    "name": "MiniMax-M4 (Max)",
+    "score": 62,
+    "metrics": 1,
+    "reach": "paid: fireworks-ai, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 1.375
+   },
+   {
+    "name": "Kimi K3.1 Pro (Max)",
+    "score": 62,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.914
+   },
+   {
+    "name": "Kimi K3.2 Flash (Max)",
+    "score": 62,
+    "metrics": 1,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.525
+   },
+   {
+    "name": "DeepSeek V4.1 Flash 1214 (Max)",
+    "score": 58,
+    "metrics": 1,
+    "reach": "paid: huggingface, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.098
+   },
+   {
+    "name": "Muse Wonder (Max)",
+    "score": 58,
+    "metrics": 1,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Qwen4 Max",
+    "score": 55,
+    "metrics": 1,
+    "reach": "paid: fireworks-ai, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 2.138
+   },
+   {
+    "name": "SubQ Savant 1.5",
+    "score": 53,
+    "metrics": 1,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.1
+   },
+   {
+    "name": "Step 5",
+    "score": 49,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.425
+   }
+  ],
+  "overall intelligence (free only)": [
+   {
+    "name": "Kimi K3.1 Pro (Max)",
+    "score": 62,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.914
+   },
+   {
+    "name": "Step 5",
+    "score": 49,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.425
+   },
+   {
+    "name": "Inkling 2 Small",
+    "score": 29,
+    "metrics": 1,
+    "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.237
+   },
+   {
+    "name": "GLM-5.3-Flash (Max)",
+    "score": 23,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.077
+   },
+   {
+    "name": "Qwen4 35B A3B (Xhigh)",
+    "score": 20,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.052
+   },
+   {
+    "name": "Inkling 2 Mini",
+    "score": 11,
+    "metrics": 1,
+    "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.043
+   },
+   {
+    "name": "Nemotron 3.5 Super VL",
+    "score": 5,
+    "metrics": 1,
+    "reach": "free: openrouter; paid: opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.23
+   }
+  ],
+  "engineering and coding": [
+   {
+    "name": "Claude Opus 5.6 (Max, Default Fallback)",
+    "score": 100,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Claude Fable 5.2 (Max, Default Fallback)",
+    "score": 99,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 16.0
+   },
+   {
+    "name": "GPT-6.3 Astra (Max)",
+    "score": 97,
+    "metrics": 2,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 16.0
+   },
+   {
+    "name": "Claude Sonnet 5.6 (Max, Default Fallback)",
+    "score": 94,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Gemini 4 Neon (Xhigh)",
+    "score": 94,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 6.0
+   },
+   {
+    "name": "Claude Opus 5.5 (Max, Default Fallback)",
+    "score": 87,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Gemini 4 Carbon (High)",
+    "score": 85,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Gemini Helium (Xhigh)",
+    "score": 85,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "GPT-6.2 Sol (Max)",
+    "score": 80,
+    "metrics": 2,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+    "score": 76,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Gemini 4 Hydrogen (Xhigh)",
+    "score": 76,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "GPT-6.1 Terra (Max)",
+    "score": 66,
+    "metrics": 2,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 2.0
+   },
+   {
+    "name": "Kimi K3.2 Flash (Max)",
+    "score": 62,
+    "metrics": 2,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.525
+   },
+   {
+    "name": "MiniMax-M4 (Max)",
+    "score": 61,
+    "metrics": 2,
+    "reach": "paid: fireworks-ai, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 1.375
+   },
+   {
+    "name": "Kimi K3.1 Pro (Max)",
+    "score": 61,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.914
+   },
+   {
+    "name": "Muse Wonder (Max)",
+    "score": 58,
+    "metrics": 2,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Qwen4 Max",
+    "score": 57,
+    "metrics": 2,
+    "reach": "paid: fireworks-ai, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 2.138
+   },
+   {
+    "name": "DeepSeek V4.1 Flash 1214 (Max)",
+    "score": 54,
+    "metrics": 2,
+    "reach": "paid: huggingface, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.098
+   },
+   {
+    "name": "Step 5",
+    "score": 50,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.425
+   },
+   {
+    "name": "GLM-5.4 (Max)",
+    "score": 50,
+    "metrics": 2,
+    "reach": "paid: huggingface, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 1.828
+   }
+  ],
+  "engineering and coding (free only)": [
+   {
+    "name": "Kimi K3.1 Pro (Max)",
+    "score": 61,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.914
+   },
+   {
+    "name": "Step 5",
+    "score": 50,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.425
+   },
+   {
+    "name": "Inkling 2 Small",
+    "score": 30,
+    "metrics": 2,
+    "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.237
+   },
+   {
+    "name": "GLM-5.3-Flash (Max)",
+    "score": 23,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.077
+   },
+   {
+    "name": "Qwen4 35B A3B (Xhigh)",
+    "score": 20,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.052
+   },
+   {
+    "name": "Inkling 2 Mini",
+    "score": 11,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.043
+   },
+   {
+    "name": "Nemotron 3.5 Super VL",
+    "score": 6,
+    "metrics": 2,
+    "reach": "free: openrouter; paid: opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.23
+   }
+  ],
+  "strategy and operations": [
+   {
+    "name": "Claude Opus 5.6 (Max, Default Fallback)",
+    "score": 100,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Claude Fable 5.2 (Max, Default Fallback)",
+    "score": 99,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 16.0
+   },
+   {
+    "name": "Claude Sonnet 5.6 (Max, Default Fallback)",
+    "score": 96,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Gemini 4 Neon (Xhigh)",
+    "score": 96,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 6.0
+   },
+   {
+    "name": "GPT-6.3 Astra (Max)",
+    "score": 94,
+    "metrics": 2,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 16.0
+   },
+   {
+    "name": "Gemini Helium (Xhigh)",
+    "score": 90,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "Gemini 4 Carbon (High)",
+    "score": 85,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "Claude Opus 5.5 (Max, Default Fallback)",
+    "score": 84,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   },
+   {
+    "name": "GPT-6.2 Sol (Max)",
+    "score": 80,
+    "metrics": 2,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Gemini 4 Hydrogen (Xhigh)",
+    "score": 80,
+    "metrics": 2,
+    "reach": "paid: google, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+    "score": 77,
+    "metrics": 2,
+    "reach": "paid: anthropic, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 4.0
+   },
+   {
+    "name": "Kimi K3.2 Flash (Max)",
+    "score": 70,
+    "metrics": 2,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.525
+   },
+   {
+    "name": "Kimi K3.1 Pro (Max)",
+    "score": 68,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.914
+   },
+   {
+    "name": "Qwen4 Max",
+    "score": 65,
+    "metrics": 2,
+    "reach": "paid: fireworks-ai, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 2.138
+   },
+   {
+    "name": "MiniMax-M4 (Max)",
+    "score": 63,
+    "metrics": 2,
+    "reach": "paid: fireworks-ai, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 1.375
+   },
+   {
+    "name": "DeepSeek V4.1 Flash 1214 (Max)",
+    "score": 60,
+    "metrics": 2,
+    "reach": "paid: huggingface, opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.098
+   },
+   {
+    "name": "GPT-6.1 Terra (Max)",
+    "score": 58,
+    "metrics": 2,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 2.0
+   },
+   {
+    "name": "Grok 4.7 (Xhigh)",
+    "score": 57,
+    "metrics": 2,
+    "reach": "paid: opencode, openrouter, xai",
+    "free": false,
+    "tools": true,
+    "price": 3.0
+   },
+   {
+    "name": "SubQ Savant 1.5",
+    "score": 57,
+    "metrics": 2,
+    "reach": "paid: opencode, openrouter",
+    "free": false,
+    "tools": true,
+    "price": 0.1
+   },
+   {
+    "name": "Muse Wonder (Max)",
+    "score": 53,
+    "metrics": 2,
+    "reach": "paid: openrouter",
+    "free": false,
+    "tools": true,
+    "price": 8.0
+   }
+  ],
+  "strategy and operations (free only)": [
+   {
+    "name": "Kimi K3.1 Pro (Max)",
+    "score": 68,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.914
+   },
+   {
+    "name": "Step 5",
+    "score": 52,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: openrouter",
+    "free": true,
+    "tools": true,
+    "price": 1.425
+   },
+   {
+    "name": "Inkling 2 Small",
+    "score": 28,
+    "metrics": 2,
+    "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.237
+   },
+   {
+    "name": "GLM-5.3-Flash (Max)",
+    "score": 25,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.077
+   },
+   {
+    "name": "Qwen4 35B A3B (Xhigh)",
+    "score": 21,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.052
+   },
+   {
+    "name": "Inkling 2 Mini",
+    "score": 12,
+    "metrics": 2,
+    "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.043
+   },
+   {
+    "name": "Nemotron 3.5 Super VL",
+    "score": 6,
+    "metrics": 2,
+    "reach": "free: openrouter; paid: opencode, openrouter",
+    "free": true,
+    "tools": true,
+    "price": 0.23
+   }
+  ]
+ },
+ "in_use": [
+  {
+   "pool": "anthropic",
+   "model": "claude-haiku-5-5",
+   "used_in": [
+    "coder",
+    "split",
+    "tier"
+   ],
+   "matched_name": "Claude Haiku 5.5 (Max)",
+   "score": 40,
+   "aa_index": 34,
+   "free": false,
+   "price": 0.2,
+   "better": [
+    {
+     "name": "Kimi K3.1 Pro (Max)",
+     "score": 62,
+     "free": true,
+     "price": 1.914,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "Step 5",
+     "score": 49,
+     "free": true,
+     "price": 1.425,
+     "reach": "free: nvidia; paid: openrouter"
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (Max)",
+     "score": 58,
+     "free": false,
+     "price": 0.098,
+     "reach": "paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "SubQ Savant 1.5",
+     "score": 53,
+     "free": false,
+     "price": 0.1,
+     "reach": "paid: opencode, openrouter"
+    },
+    {
+     "name": "Muse Ember 1.1 (Max)",
+     "score": 49,
+     "free": false,
+     "price": 0.14,
+     "reach": "paid: opencode, openrouter"
+    }
+   ]
+  },
+  {
+   "pool": "cloudflare",
+   "model": "@cf/openai/gpt-oss-120b",
+   "used_in": [
+    "code_reviewer",
+    "drafter",
+    "reader"
+   ],
+   "matched_name": null,
+   "score": null,
+   "aa_index": null,
+   "free": true,
+   "price": 0.0,
+   "better": []
+  },
+  {
+   "pool": "groq",
+   "model": "openai/gpt-oss-120b",
+   "used_in": [
+    "code_reviewer",
+    "drafter"
+   ],
+   "matched_name": null,
+   "score": null,
+   "aa_index": null,
+   "free": true,
+   "price": 0.0,
+   "better": []
+  },
+  {
+   "pool": "nvidia",
+   "model": "moonshotai/kimi-k3.1-pro",
+   "used_in": [
+    "code_reviewer"
+   ],
+   "matched_name": "Kimi K3.1 Pro (Max)",
+   "score": 62,
+   "aa_index": 43,
+   "free": true,
+   "price": 0.0,
+   "better": []
+  },
+  {
+   "pool": "nvidia",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "used_in": [
+    "coder",
+    "drafter",
+    "reader",
+    "reviewer"
+   ],
+   "matched_name": null,
+   "score": null,
+   "aa_index": null,
+   "free": true,
+   "price": 0.0,
+   "better": []
+  },
+  {
+   "pool": "nvidia",
+   "model": "stepfun-ai/step-5-preview",
+   "used_in": [
+    "code_reviewer"
+   ],
+   "matched_name": "Step 5",
+   "score": 49,
+   "aa_index": 37,
+   "free": true,
+   "price": 0.0,
+   "better": [
+    {
+     "name": "Kimi K3.1 Pro (Max)",
+     "score": 62,
+     "free": true,
+     "price": 1.914,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    }
+   ]
+  },
+  {
+   "pool": "nvidia",
+   "model": "z-ai/glm-5.3-flash",
+   "used_in": [
+    "coder"
+   ],
+   "matched_name": "GLM-5.3-Flash (Max)",
+   "score": 23,
+   "aa_index": 26,
+   "free": true,
+   "price": 0.0,
+   "better": [
+    {
+     "name": "Kimi K3.1 Pro (Max)",
+     "score": 62,
+     "free": true,
+     "price": 1.914,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "Step 5",
+     "score": 49,
+     "free": true,
+     "price": 1.425,
+     "reach": "free: nvidia; paid: openrouter"
+    },
+    {
+     "name": "Inkling 2 Small",
+     "score": 29,
+     "free": true,
+     "price": 0.237,
+     "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter"
+    }
+   ]
+  },
+  {
+   "pool": "openrouter",
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "used_in": [
+    "reviewer"
+   ],
+   "matched_name": "Nemotron 3.5 Super VL",
+   "score": 5,
+   "aa_index": 13,
+   "free": true,
+   "price": 0.0,
+   "better": [
+    {
+     "name": "Kimi K3.1 Pro (Max)",
+     "score": 62,
+     "free": true,
+     "price": 1.914,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "Step 5",
+     "score": 49,
+     "free": true,
+     "price": 1.425,
+     "reach": "free: nvidia; paid: openrouter"
+    },
+    {
+     "name": "Inkling 2 Small",
+     "score": 29,
+     "free": true,
+     "price": 0.237,
+     "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter"
+    },
+    {
+     "name": "GLM-5.3-Flash (Max)",
+     "score": 23,
+     "free": true,
+     "price": 0.077,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "Qwen4 35B A3B (Xhigh)",
+     "score": 20,
+     "free": true,
+     "price": 0.052,
+     "reach": "free: nvidia; paid: huggingface, openrouter"
+    },
+    {
+     "name": "Inkling 2 Mini",
+     "score": 11,
+     "free": true,
+     "price": 0.043,
+     "reach": "free: nvidia; paid: fireworks-ai, huggingface, openrouter"
+    }
+   ]
+  },
+  {
+   "pool": "openrouter_paid",
+   "model": "deepseek/deepseek-v4.1-flash-1017",
+   "used_in": [
+    "coder",
+    "reader",
+    "reviewer"
+   ],
+   "matched_name": "DeepSeek V4.1 Flash 1017 (Max)",
+   "score": 33,
+   "aa_index": 31,
+   "free": false,
+   "price": 0.105,
+   "better": [
+    {
+     "name": "Kimi K3.1 Pro (Max)",
+     "score": 62,
+     "free": true,
+     "price": 1.914,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "Step 5",
+     "score": 49,
+     "free": true,
+     "price": 1.425,
+     "reach": "free: nvidia; paid: openrouter"
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (Max)",
+     "score": 58,
+     "free": false,
+     "price": 0.098,
+     "reach": "paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "SubQ Savant 1.5",
+     "score": 53,
+     "free": false,
+     "price": 0.1,
+     "reach": "paid: opencode, openrouter"
+    }
+   ]
+  },
+  {
+   "pool": "openrouter_paid",
+   "model": "z-ai/glm-5.3-flash",
+   "used_in": [
+    "code_reviewer",
+    "coder",
+    "drafter",
+    "reader"
+   ],
+   "matched_name": "GLM-5.3-Flash (Max)",
+   "score": 23,
+   "aa_index": 26,
+   "free": false,
+   "price": 0.119,
+   "better": [
+    {
+     "name": "Kimi K3.1 Pro (Max)",
+     "score": 62,
+     "free": true,
+     "price": 1.914,
+     "reach": "free: nvidia; paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "Step 5",
+     "score": 49,
+     "free": true,
+     "price": 1.425,
+     "reach": "free: nvidia; paid: openrouter"
+    },
+    {
+     "name": "Inkling 2 Small",
+     "score": 29,
+     "free": true,
+     "price": 0.237,
+     "reach": "free: cerebras, nvidia; paid: fireworks-ai, huggingface, openrouter"
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1214 (Max)",
+     "score": 58,
+     "free": false,
+     "price": 0.098,
+     "reach": "paid: huggingface, opencode, openrouter"
+    },
+    {
+     "name": "SubQ Savant 1.5",
+     "score": 53,
+     "free": false,
+     "price": 0.1,
+     "reach": "paid: opencode, openrouter"
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1017 (Max)",
+     "score": 33,
+     "free": false,
+     "price": 0.101,
+     "reach": "paid: huggingface, openrouter"
+    }
+   ]
+  }
+ ],
+ "note": "Data: Artificial Analysis (artificialanalysis.ai), free API tier; reach and price: models.dev catalog. Score = mean percentile over the job's metrics the model has. 'free' = cost 0 in the catalog or a rate-limited free-tier provider (groq, cerebras, nvidia). Price = catalog $/M tokens, blended 3:1. Tool-use metrics (tau2, Terminal-Bench, AutomationBench) are not in AA's free API tier, so 'tool use and agents' stays empty until we have AA Pro or measure tool calling ourselves."
+}
