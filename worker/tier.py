@@ -424,19 +424,19 @@ def merge_decision(item, files, verdict):
 
 
 SECOND_LOOKS = 3   # a run, and only in one that leaves them room under MAX_PRS, the number of verdicts tier.yml reserves calls for
-SHADOW = "; asked again (shadow): "   # code_job.refusal cuts the note here: the coder never reads the second answer
 
 
-def second_look(ctx, ask):
-    """Shadow, decides nothing: a refused change is put to the same model once more, unchanged, and the answer goes into the event note.
+def second_look(ctx, ask, item_id, pr):
+    """Shadow, decides nothing: a refused change is put to the same model once more, unchanged. The answer goes to the run's log and nowhere
+    else: the event note is read by the coder's prompt, the splitter and the digest (two reviews of #850).
     2026-12-26: of 22 refusals read again in the repository by a separate model, 10 were of good changes; a second answer to
     the same text approved 6 of these and none of the 12 bad ones. The rule for acting on it, fixed before the first
     shadow answer: audit/notes/2026-12-26/tier-context/PLAN-second-look.md on the queue branch."""
     try:
         verdict, reason = code_verdict(ctx, ask)
     except Exception as e:   # a shadow must not cost the run its verdict
-        return f"{SHADOW}no answer ({type(e).__name__})"
-    return f"{SHADOW}{verdict or 'no answer'}" + (f": {N.clean(reason, 160)}" if reason else "")
+        verdict, reason = None, type(e).__name__
+    print("SECOND-LOOK " + json.dumps({"item": item_id, "pr": pr, "verdict": verdict, "reason": str(reason)[:300]}))
 
 
 def drain_code(wt, ask, record):
@@ -473,7 +473,9 @@ def drain_code(wt, ask, record):
             # audit 2026-11-21 (A F3, GLM F115): this closed good PRs and spent the redo
             record["code_prs"].append(_defer(wt, item, n, "no verdict from the reviewing model"))
             continue
-        again, looks = (second_look(ctx, ask), looks + 1) if verdict == "reject" and looks < SECOND_LOOKS else ("", looks)
+        if verdict == "reject" and looks < SECOND_LOOKS:
+            looks += 1
+            second_look(ctx, ask, item["id"], n)
         ok, why = merge_decision(item, files, verdict)
         # what goes back to the coder: `why` says "model verdict: reject"; the reason was only in the event note, cut short (73 of
         # 210 retries carried those three words and nothing else, 2026-12-22)
@@ -506,7 +508,7 @@ def drain_code(wt, ask, record):
                     continue
                 why.append("merge conflicts with today's main: " + (m.stderr or m.stdout)[-160:])
                 ok, conflict = False, True
-        note = f"tier ({MODEL}): PR #{n} " + ("merged" if ok else "not merged: " + "; ".join(why)) + f"; model: {reason}"[:400] + again
+        note = f"tier ({MODEL}): PR #{n} " + ("merged" if ok else "not merged: " + "; ".join(why)) + f"; model: {reason}"[:400]
         if conflict:   # approved, but another merged PR touched the same lines: redone on today's main, not escalated
             subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{REPO}/pulls/{n}", "-f", "state=closed"], capture_output=True, text=True)
         person = not ok and verdict == "approve" and (unseen or any("files a person merges" in w for w in why))

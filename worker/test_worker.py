@@ -598,27 +598,24 @@ class RefusalReasons(unittest.TestCase):
                     raise r
                 return json.dumps({"verdict": r, "reason": f"because {r}"}) if r else ""
             gh = mock.Mock(return_value=mock.Mock(returncode=0, stdout="", stderr=""))
-            with mock.patch.object(TI, "CODE_CONTROLS", []), mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value={"items": items}), \
+            with mock.patch("builtins.print") as out, mock.patch.object(TI, "CODE_CONTROLS", []), mock.patch.object(TI.Q, "sync"), mock.patch.object(TI.Q, "load", return_value={"items": items}), \
                     mock.patch.object(TI, "pr_files", return_value=files), mock.patch.object(TI, "queue_still_authorises_pr", return_value=True), \
                     mock.patch.object(TI, "pr_snapshot", return_value={"state": "open", "draft": False, "head_sha": "abc"}), mock.patch.object(TI.subprocess, "run", gh), \
                     mock.patch.object(TI.Q, "move", side_effect=lambda wt, who, i, o, note, **k: moved.append((i, o)) or 0), \
                     mock.patch.object(TI, "_close_and_retry", side_effect=lambda wt, item, n, why, note: closed.append((item["id"], why, note)) or 0):
                 TI.drain_code("wt", ask, {"code_controls": [], "code_prs": []})
+            said[:] = [json.loads(str(c.args[0])[12:]) for c in out.call_args_list if str(c.args[0]).startswith("SECOND-LOOK ")]
             return asked, closed, moved, [c for c in gh.call_args_list if "/merge" in str(c)]
+        said = []
         asked, closed, moved, merges = go(["reject", "approve", "reject", None, "reject", OSError("down"), "reject", "reject"])
         self.assertEqual(len(asked), 5 + TI.SECOND_LOOKS)          # five refusals, three of them asked twice, with the very same text
         self.assertEqual((asked[0], asked[2], asked[4]), (asked[1], asked[3], asked[5]))
         self.assertEqual(([c[0] for c in closed], moved, merges), ([f"X{n}" for n in range(1, 6)], [], []))   # a second "approve" merges nothing
         self.assertTrue(all(why == ["model verdict: reject: because reject"] for _, why, _ in closed))         # and the coder does not read it
-        ends = ["; asked again (shadow): approve: because approve", "; asked again (shadow): no answer", "; asked again (shadow): no answer (OSError)"]
-        self.assertEqual([note.split("; asked again")[1:] for _, _, note in closed], [[e[len("; asked again"):]] for e in ends] + [[], []])
-        import code_job as C
-        for (_, why, note), end in zip(closed, ends):
-            for kept in ([], why):   # neither from the note alone nor beside the reasons kept in the run log
-                run = {"worker": "tier-1", "outcome": "redo", "result": note, "why": kept}
-                self.assertIn(TI.SHADOW, note)
-                self.assertEqual(C.refusal(run), C.refusal(dict(run, result=note.split(TI.SHADOW)[0])))
-                self.assertNotIn("asked again", C.refusal(run) or "")
+        self.assertEqual([(x["item"], x["pr"], x["verdict"], x["reason"]) for x in said],
+                         [("X1", 1, "approve", "because approve"), ("X2", 2, None, ""), ("X3", 3, None, "OSError")])
+        for n, (_, _, note) in enumerate(closed, 1):   # the note, which the coder, the splitter and the digest read, is the one of today
+            self.assertEqual(note, f"tier ({TI.MODEL}): PR #{n} not merged: model verdict: reject; model: because reject")
         with mock.patch.object(TI, "MAX_PRS", 5 + TI.SECOND_LOOKS - 1):   # a full run: every reserved call is for a real verdict
             self.assertEqual(len(go(["reject"] * 5)[0]), 5)
         asked, closed, moved, merges = go(["approve"] * 5)

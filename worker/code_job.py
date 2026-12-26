@@ -123,8 +123,7 @@ def refusal(run):
             kept = [w for w in kept if about(w)]
         return "; ".join(kept) or None
     if who.startswith("tier-") and run.get("outcome") in ("redo", "resplit") and "not merged: " in res:
-        # the tier's second answer is a measurement and no reason (tier.SHADOW)
-        why, _, model = res.split("; asked again (shadow): ", 1)[0].split("not merged: ", 1)[1].partition("; model: ")
+        why, _, model = res.split("not merged: ", 1)[1].partition("; model: ")
         if "merge conflicts" in why:
             return None
         if not kept:   # the reviewer's sentence is a reason only if it rejected: an approval over the line limit praises the change
