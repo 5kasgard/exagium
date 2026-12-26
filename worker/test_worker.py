@@ -3021,6 +3021,49 @@ class GpuQualifiesRule(unittest.TestCase):
         self.assertFalse(DE.gpu_qualifies(30, 60, None)[0])
 
 
+class GpuDispatchReport(unittest.TestCase):
+    """K214: reporting scans all open items and leaves CPU dispatch unchanged."""
+
+    def test_gpu_preflight_is_advisory_and_read_only(self):
+        profile = dict(cpu_minutes=21, run_cap_minutes=60, numeric_share=0.70, source="fixture/run")
+        def item(k, p, blocked=()):
+            return dict(id=k, status="open", blocked_by=list(blocked),
+                        experiment=dict(name=k.lower(), profile=p))
+        q = {"items": [item("K1", dict(profile, cpu_minutes=19)), item("K2", profile),
+                       item("K3", profile, ["P1"]), item("K4", None),
+                       item("K5", dict(profile, numeric_share=float("nan"))),
+                       item("K6", dict(profile, source="")), {"id": "P1", "status": "open"}]}
+        with tempfile.TemporaryDirectory() as repo:
+            os.mkdir(os.path.join(repo, "experiments"))
+            for i in range(1, 7):
+                open(os.path.join(repo, "experiments", f"k{i}.py"), "w").close()
+            with unittest.mock.patch.object(DE.Q, "load", return_value=q), \
+                    unittest.mock.patch.object(DE.Q, "sync") as sync, \
+                    unittest.mock.patch.object(DE.Q, "move", return_value=0) as move, \
+                    unittest.mock.patch("builtins.print") as output:
+                start = unittest.mock.Mock(return_value=0)
+                DE.main("fixture", repo, report_only=True, start=start)
+                sync.assert_not_called(); move.assert_not_called(); start.assert_not_called()
+                messages = [call.args[0] for call in output.call_args_list]
+                self.assertTrue(messages)
+                self.assertIn("open=6 ready=5 missing_profile=1 invalid_profile=2 checked=3 triggered=2 ready_triggered=1",
+                              messages[-1])
+                self.assertTrue(any("GPU trigger K2 (ready)" in m and "kaggle_t4" in m for m in messages))
+                self.assertTrue(any("GPU trigger K3 (not ready)" in m for m in messages))
+                self.assertFalse(any("GPU trigger K1" in m for m in messages))
+                self.assertIn("GPU evidence missing: K4", messages)
+                self.assertIn("GPU evidence invalid: K5", messages)
+                self.assertIn("GPU evidence invalid: K6", messages)
+                output.reset_mock()
+                DE.main("fixture", repo, n=1, start=start)
+                sync.assert_called_once_with("fixture"); start.assert_called_once_with("k1", "K1")
+                self.assertEqual([call.args[2] for call in move.call_args_list], ["K1"])
+                start.reset_mock(); move.reset_mock()
+                DE.main("fixture", repo, n=2, start=start)
+                self.assertEqual([call.args for call in start.call_args_list], [("k1", "K1"), ("k2", "K2")])
+                self.assertTrue(any("GPU trigger K2 (ready)" in call.args[0] for call in output.call_args_list))
+
+
 class ChooseModel(unittest.TestCase):
     """K76: choose the judgement model from qualifying runs (cost, then latency)."""
 

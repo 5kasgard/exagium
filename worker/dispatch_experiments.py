@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Start the experiments that open queue items name (experiments/README.md), by script; no model.
-    python3 -I worker/dispatch_experiments.py QUEUE_WORKTREE REPO [MAX]
+    python3 -I worker/dispatch_experiments.py QUEUE_WORKTREE REPO [MAX|--gpu-report]
 An item carries {"experiment": {"name": NAME}}; when experiments/NAME.py exists on main and the item is open, it moves
 open -> scheduled (outcome dispatch) and experiment.yml starts with the item; that run's record job moves it on."""
-import json, os, re, subprocess, sys
+import json, math, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -78,9 +78,58 @@ def ready(q, repo):
     return out
 
 
-def main(wt, repo, n=3, start=None):
-    Q.sync(wt)
-    todo = ready(Q.load(wt), repo)[:n]
+def gpu_report(q, candidates):
+    """Q101/K214: inspect all open named experiments, not the first N ready jobs.
+    Optional experiment.profile carries cpu_minutes, run_cap_minutes (null allowed), numeric_share and source
+    (a declared measurement reference, not independently authenticated here). Report the trigger only, not
+    permission to route, port, spend or violate CPU-only/byte-exact constraints. No queue or provider writes."""
+    ids = {i for i, _ in candidates}
+    counts = dict(open=0, ready=len(ids), missing_profile=0, invalid_profile=0, checked=0,
+                  triggered=0, ready_triggered=0)
+
+    def number(value):
+        try:
+            return type(value) in (int, float) and math.isfinite(value) and value >= 0
+        except OverflowError:
+            return False
+
+    for i in q["items"]:
+        e = i.get("experiment") or {}
+        if i.get("status") != "open" or not e.get("name"):
+            continue
+        counts["open"] += 1
+        p = e.get("profile")
+        if p is None:
+            counts["missing_profile"] += 1
+            print(f"GPU evidence missing: {i['id']}")
+            continue
+        if (not isinstance(p, dict) or not isinstance(p.get("source"), str) or not p["source"].strip()
+                or not number(p.get("cpu_minutes")) or not number(p.get("numeric_share")) or p["numeric_share"] > 1
+                or "run_cap_minutes" not in p
+                or (p["run_cap_minutes"] is not None and not (number(p["run_cap_minutes"]) and p["run_cap_minutes"] > 0))):
+            counts["invalid_profile"] += 1
+            print(f"GPU evidence invalid: {i['id']}")
+            continue
+        counts["checked"] += 1
+        qualifies, why = gpu_qualifies(p["cpu_minutes"], p["run_cap_minutes"], p["numeric_share"])
+        if qualifies:
+            counts["triggered"] += 1
+            is_ready = i["id"] in ids
+            counts["ready_triggered"] += int(is_ready)
+            print(f"GPU trigger {i['id']} ({'ready' if is_ready else 'not ready'}): {why}; benchmark candidate {GPU_LADDER[0]}")
+    print("GPU preflight (report only): " + " ".join(f"{k}={v}" for k, v in counts.items()))
+    return counts
+
+
+def main(wt, repo, n=3, start=None, report_only=False):
+    if not report_only:
+        Q.sync(wt)
+    q = Q.load(wt)
+    candidates = ready(q, repo)
+    gpu_report(q, candidates)
+    if report_only:
+        return 0
+    todo = candidates[:n]
     start = start or (lambda name, item: subprocess.run(["gh", "workflow", "run", "experiment.yml", "-R", os.environ.get("GITHUB_REPOSITORY", ""),
                                                           "--ref", "main", "-f", f"name={name}", "-f", f"item={item}"]).returncode)
     started = []
@@ -97,4 +146,5 @@ def main(wt, repo, n=3, start=None):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    sys.exit(main(a[0], a[1], int(a[2]) if len(a) > 2 else 3))
+    sys.exit(main(a[0], a[1], report_only=True) if len(a) > 2 and a[2] == "--gpu-report"
+             else main(a[0], a[1], int(a[2]) if len(a) > 2 else 3))

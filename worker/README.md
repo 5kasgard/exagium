@@ -76,3 +76,14 @@ the `worker-runs` branch (`ledger/`, `digest/`).
 a failed push counted as done; unchecked model text could land on main; a failing item burnt budget hourly), all fixed;
 gpt-oss-120b (router-runs `reviews/44290632002`): 3 of 8 points held (neuron cap not projected, false double claims
 after a lease expiry, a lenient pointer check; the first two fixed), 5 rejected with reasons in the queue's P8 notes.
+
+**Compute preflight (Q101/K214, proposed):** `python3 -I worker/dispatch_experiments.py QUEUE_WORKTREE REPO --gpu-report`
+reads the local queue without synchronising or dispatching. Both normal and report-only mode report all open named
+experiments, even beyond the dispatch limit or when not ready. Optional `experiment.profile` has measured
+`cpu_minutes`, `run_cap_minutes` (null if none), `numeric_share` (fraction of CPU time batchable numerically),
+and `source` (measurement reference; not authenticated by this report). Missing or malformed profiles are explicitly
+reported, not treated as measured failures. The existing Q101 rule identifies candidates for a Kaggle T4 benchmark;
+it does not authorise a GPU job, a port, spending, or changing CPU-only/byte-exact requirements. CPU dispatch is unchanged.
+At pilot queue commit `436193ac1ea8d5d9660a77277144a97c91291873`, 55 experiment entries had no profiles;
+three were open (K71, K196, K261), none ready against main `802751fc3a43a4f7a56f4a7ecec34bf4e553cc61`.
+Profile production and GPU/CPU equivalence experiments remain open; no workload was sent to a provider.
