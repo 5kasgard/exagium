@@ -84832,6 +84832,39 @@
      "to": "open"
     }
    ]
+  },
+  {
+   "id": "R212",
+   "title": "How much wall-clock overhead and timing variance does a thin process-execution wrapper introduce when measuring sub-second CPU burns in Python child processes, ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K513",
+   "generated_at": "2026-12-26T01:48:53Z",
+   "research": {
+    "question": "How much wall-clock overhead and timing variance does a thin process-execution wrapper introduce when measuring sub-second CPU burns in Python child processes, and can child CPU time be confirmed within ±0.1 s of target across 20 repeated runs?",
+    "queries": [
+     "Python subprocess timing overhead perf_counter child process CPU time",
+     "resource.getrusage wait4 accuracy short-lived child process CPU burn",
+     "wrapper overhead measuring short processes wall clock spread variance",
+     "time.process_time vs time.perf_counter subprocess measurement error",
+     "site:stackoverflow.com Python measure subprocess execution time CPU seconds"
+    ]
+   },
+   "touches": [
+    "research/cards/R212.md"
+   ],
+   "refs": [
+    "queue K513",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K513. Why: It defines the tolerance, repetition count, null-handling, and wrapper-overhead calculation used in the PLAN and rule() for the calibration experiment.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
