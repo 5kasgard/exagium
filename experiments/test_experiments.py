@@ -2777,5 +2777,26 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class WorkflowCodeRefs(unittest.TestCase):
+    def test_toml_and_discord_js_dispatch_lines_are_refs(self):
+        import workflow_code_refs as w
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            wf = os.path.join(tmp, ".github", "workflows")
+            os.makedirs(wf)
+            with open(os.path.join(wf, "deploy-x.yml"), "w", encoding="utf-8") as fh:
+                fh.write("on: push\n")
+            os.makedirs(os.path.join(tmp, "fabric", "act"))
+            with open(os.path.join(tmp, "config.toml"), "w", encoding="utf-8") as fh:
+                fh.write('dispatch = "deploy-x.yml"\n')
+            with open(os.path.join(tmp, "fabric", "act", "discord.js"), "w", encoding="utf-8") as fh:
+                fh.write("const w = 'deploy-x.yml';\n")
+            with mock.patch.object(w, "ROOT", tmp), mock.patch.object(w, "WF", wf):
+                r = w.run()
+        refs = r["workflows"]["deploy-x.yml"]["refs"]
+        self.assertIn("config.toml", refs)
+        self.assertIn(os.path.join("fabric", "act", "discord.js"), refs)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ import os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WF = os.path.join(ROOT, ".github", "workflows")
+DISPATCH = os.path.join("fabric", "act", "discord.js")   # dispatch list: scanned explicitly, and any discord.js too
 
 PLAN = """For every .github/workflows/*.yml file, count references to its file name and stem in code and config outside
 .github/workflows (*.py, *.toml, discord.js; *.md skipped), and record its trigger keys (on:). No network, no secrets.
@@ -33,7 +34,7 @@ def _sources():
     for dp, dns, fns in os.walk(ROOT):
         dns[:] = [d for d in dns if d != ".git" and os.path.relpath(os.path.join(dp, d), ROOT) != wf_rel]
         for f in fns:
-            if f.endswith((".py", ".toml")) or f == "discord.js":
+            if f.endswith((".py", ".toml")) or f == "discord.js" or os.path.relpath(os.path.join(dp, f), ROOT) == DISPATCH:
                 yield os.path.join(dp, f)
 
 
