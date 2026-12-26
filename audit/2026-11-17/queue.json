@@ -86056,7 +86056,7 @@
    "id": "R213",
    "title": "What file types and string patterns do open-source projects use to reference GitHub Actions workflow filenames outside of *.yml workflow files?",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K518",
    "generated_at": "2026-12-26T06:26:42Z",
@@ -86173,6 +86173,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T09:06:21Z",
+     "worker": "tier-claude-haiku-5-5-run51925730660",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which empirical studies of GitHub Actions workflows analyze the run steps or script invocations that call shell scripts, Makefiles, or other non-YAML files?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
