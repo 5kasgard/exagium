@@ -87549,7 +87549,7 @@
    "id": "K528",
    "title": "Add the propose and worker keyed jobs to worker/callsites.py as literal call-site entries",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-26T09:40:36Z",
@@ -87668,6 +87668,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T12:08:09Z",
+     "worker": "tier-claude-haiku-5-5-run51945375033",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
