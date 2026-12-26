@@ -84682,7 +84682,7 @@
    "id": "K512",
    "title": "Outside wrapper: measure one child process tree from the parent (pure function, no experiment yet)",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T01:39:38Z",
@@ -84713,7 +84713,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T01:39:43Z",
+     "worker": "generator-run51878566064",
+     "result": "decision model p=0.972; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K513",
