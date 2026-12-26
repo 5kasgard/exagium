@@ -85217,7 +85217,7 @@
    "id": "K516",
    "title": "Q103 step 3: pure Scope A and Scope B counts over the loaded data, reported by run()",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q103",
    "generated_at": "2026-12-26T05:08:39Z",
@@ -85246,7 +85246,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-26T05:08:44Z",
+     "worker": "generator-run51900706437",
+     "result": "decision model p=0.970; controls 0.994/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K517",
