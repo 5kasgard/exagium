@@ -84136,7 +84136,7 @@
    "id": "K507",
    "title": "Doc job regenerates the README proposer row from the leaderboard on each run",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G21",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84280,6 +84280,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-26T04:16:28Z",
+     "worker": "tier-claude-haiku-5-5-run51895348864",
+     "result": "tier: one retry, told why: no accepted edit",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
