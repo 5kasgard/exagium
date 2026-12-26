@@ -83886,7 +83886,7 @@
    "id": "K505",
    "title": "Add a pure weekly no-human share trend helper to digest.py",
    "kind": "fix",
-   "status": "waiting on the owner",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-25T13:44:30Z",
@@ -84018,6 +84018,14 @@
      "outcome": "escalate",
      "from": "review",
      "to": "waiting on the owner"
+    },
+    {
+     "at": "2026-12-26T17:35:35Z",
+     "worker": "claude-shift-2026-12-27",
+     "result": "PR #815 merged (dc2e26b51) by the shift as maintainer: no_human_trend matches the spec (per-week no_human_count, share None on an empty week) and its 3-week test; unit success (run 51835407764); worker/digest.py and worker/test_worker.py are not guard paths (workflow_guard.needs_owner false); 377 worker tests pass on main+PR locally.",
+     "outcome": "decide_done",
+     "from": "waiting on the owner",
+     "to": "done"
     }
    ]
   },
