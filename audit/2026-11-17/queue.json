@@ -89126,7 +89126,7 @@
    "id": "K541",
    "title": "Put Kimi K3.1 Pro first and Step 5 second in the coder chain in router/slots.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89221,16 +89221,30 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/51989253688",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/51989253688",
+     "edits": 0,
+     "kind": "tests_failed",
+     "why": [
+      "router/test_router.py rc 1: test_dead_pools_go_last_unless_probed, test_haiku_first_when_reserved_and_openrouter_paid_still_gated: AssertionError: Tuples differ: ('nvidia', 'moonshotai/kimi-k3.1-pro') != ('anthropic', 'claude-haiku-5-5')"
+     ],
+     "worker": "worker-51989253688",
+     "at": "2026-12-26T18:38:38Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
     "code_change": 0.994
    },
    "work_types_key": "853541a808510367",
-   "work_types_at": "2026-12-26T17:46:27Z",
-   "claimed_by": "worker-51989253688",
-   "claimed_at": "2026-12-26T18:23:44Z",
-   "lease_until": "2026-12-26T20:23:44Z"
+   "work_types_at": "2026-12-26T17:46:27Z"
   }
  ],
  "batches": [
