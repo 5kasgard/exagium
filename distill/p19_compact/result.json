@@ -1,0 +1,683 @@
+{
+  "recorded_by": "GPT-6.2 / ChatGPT",
+  "kind": "measured",
+  "date": "2026-12-26",
+  "source_main": "6c7947dd6bb7932543d3085321c420e09d7e1aeb",
+  "source_blobs": {
+    "runner/candidates/label-kn-lut/train.py": "d3044b9b323c53e55531be926f1c730c96f55032",
+    "runner/candidates/label-kn-lut/infer.c": "f6704a47e6ce430b5ef5f5cfd02a1d3bb021d6c2",
+    "tasks/text/card.json": "28763bf017f856c33626c8713985c7f93bc13408"
+  },
+  "host": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor (virtual execution host)",
+    "arch": "x86_64",
+    "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+    "numpy": "2.3.5"
+  },
+  "initial_half_table": {
+    "entries": 28765,
+    "slots": 65536,
+    "half_load": 0.877838134765625,
+    "guard": 0.8,
+    "verdict": "not_applicable"
+  },
+  "repeat1": {
+    "source_baseline_sha256": "c30579864a17df12e94e41a5c2f670d0f033cd4d7d50e5a71676ef76dd5ce11d",
+    "input_pins_verified_in_prior_run": true,
+    "weights": {
+      "baseline": {
+        "bytes": 528667,
+        "sha256": "c30579864a17df12e94e41a5c2f670d0f033cd4d7d50e5a71676ef76dd5ce11d"
+      },
+      "index16": {
+        "bytes": 365579,
+        "sha256": "9edd6c45d551b4762523e987a87de1019ef53848230c2b418647bb6aa8066e19"
+      },
+      "bitmap_rank": {
+        "bytes": 246795,
+        "sha256": "0c7f44f4602bdd6728f487e845f8e426505454bdb8aeac84990514fbefffbe9e"
+      }
+    },
+    "measurements": {
+      "portable/index16": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.6915109132970282,
+        "baseline_ms_median": 16.709429,
+        "candidate_ms_median": 16.606462,
+        "paired_median_ratio": 0.8453576665050135,
+        "pairs_ms": [
+          [
+            16.709429,
+            15.179368
+          ],
+          [
+            17.538125,
+            18.416946
+          ],
+          [
+            26.759861,
+            18.141953
+          ],
+          [
+            27.512949,
+            20.810027
+          ],
+          [
+            13.63381,
+            14.942494
+          ],
+          [
+            13.296013,
+            16.606462
+          ],
+          [
+            26.366262,
+            19.061545
+          ],
+          [
+            30.191119,
+            30.020699
+          ],
+          [
+            24.505243,
+            17.819618
+          ],
+          [
+            20.463588,
+            17.299051
+          ],
+          [
+            15.215996,
+            9.480258
+          ],
+          [
+            13.676983,
+            8.333651
+          ],
+          [
+            14.150649,
+            10.625376
+          ],
+          [
+            9.957377,
+            9.414391
+          ],
+          [
+            10.097173,
+            9.737255
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": true
+      },
+      "portable/bitmap_rank": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.4668250524432204,
+        "baseline_ms_median": 8.648798,
+        "candidate_ms_median": 10.394142,
+        "paired_median_ratio": 1.2546120038045268,
+        "pairs_ms": [
+          [
+            8.142334,
+            10.394142
+          ],
+          [
+            8.648798,
+            15.700301
+          ],
+          [
+            7.920039,
+            9.936576
+          ],
+          [
+            9.003113,
+            9.264659
+          ],
+          [
+            8.74776,
+            10.065356
+          ],
+          [
+            12.740016,
+            9.111243
+          ],
+          [
+            8.313578,
+            15.111519
+          ],
+          [
+            7.972477,
+            11.201979
+          ],
+          [
+            8.111012,
+            9.921764
+          ],
+          [
+            10.775778,
+            11.946842
+          ],
+          [
+            17.364446,
+            14.094087
+          ],
+          [
+            9.487149,
+            12.328918
+          ],
+          [
+            7.851608,
+            10.009112
+          ],
+          [
+            7.018954,
+            9.952925
+          ],
+          [
+            12.436528,
+            11.090549
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": false
+      },
+      "native/index16": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.6915109132970282,
+        "baseline_ms_median": 8.864217,
+        "candidate_ms_median": 9.899631,
+        "paired_median_ratio": 1.1168082866202396,
+        "pairs_ms": [
+          [
+            10.690862,
+            18.833831
+          ],
+          [
+            8.017593,
+            9.578455
+          ],
+          [
+            8.630511,
+            9.3258
+          ],
+          [
+            8.985937,
+            8.89982
+          ],
+          [
+            7.771559,
+            10.485168
+          ],
+          [
+            9.453499,
+            9.570443
+          ],
+          [
+            10.805492,
+            10.452509
+          ],
+          [
+            9.274434,
+            8.98754
+          ],
+          [
+            15.144563,
+            9.41296
+          ],
+          [
+            8.734656,
+            10.522192
+          ],
+          [
+            9.576116,
+            8.770328
+          ],
+          [
+            7.415255,
+            10.161859
+          ],
+          [
+            7.007714,
+            9.942308
+          ],
+          [
+            7.925853,
+            11.366848
+          ],
+          [
+            8.864217,
+            9.899631
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": true
+      },
+      "native/bitmap_rank": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.4668250524432204,
+        "baseline_ms_median": 8.418844,
+        "candidate_ms_median": 9.733365,
+        "paired_median_ratio": 1.128018539880607,
+        "pairs_ms": [
+          [
+            8.273396,
+            8.607462
+          ],
+          [
+            7.339159,
+            8.658282
+          ],
+          [
+            8.685613,
+            9.918369
+          ],
+          [
+            10.108245,
+            9.812856
+          ],
+          [
+            8.696969,
+            9.733365
+          ],
+          [
+            7.95413,
+            9.148708
+          ],
+          [
+            7.707493,
+            8.694195
+          ],
+          [
+            10.267876,
+            8.513588
+          ],
+          [
+            7.816044,
+            12.011418
+          ],
+          [
+            16.42929,
+            18.615153
+          ],
+          [
+            7.789505,
+            8.201466
+          ],
+          [
+            11.558603,
+            10.108755
+          ],
+          [
+            9.237805,
+            9.232804
+          ],
+          [
+            8.275145,
+            10.385399
+          ],
+          [
+            8.418844,
+            12.143123
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": true
+      }
+    }
+  },
+  "repeat2": {
+    "source_baseline_sha256": "c30579864a17df12e94e41a5c2f670d0f033cd4d7d50e5a71676ef76dd5ce11d",
+    "input_pins_verified": true,
+    "half_table": {
+      "entries": 28765,
+      "slots": 65536,
+      "half_load": 0.877838134765625
+    },
+    "weights": {
+      "baseline": {
+        "bytes": 528667,
+        "sha256": "c30579864a17df12e94e41a5c2f670d0f033cd4d7d50e5a71676ef76dd5ce11d"
+      },
+      "index16": {
+        "bytes": 365579,
+        "sha256": "9edd6c45d551b4762523e987a87de1019ef53848230c2b418647bb6aa8066e19"
+      },
+      "bitmap_rank": {
+        "bytes": 246795,
+        "sha256": "0c7f44f4602bdd6728f487e845f8e426505454bdb8aeac84990514fbefffbe9e"
+      }
+    },
+    "measurements": {
+      "portable/index16": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.6915109132970282,
+        "baseline_ms_median": 8.637765,
+        "candidate_ms_median": 8.699396,
+        "paired_median_ratio": 1.0023852631790655,
+        "pairs_ms": [
+          [
+            10.429408,
+            8.395599
+          ],
+          [
+            9.148676,
+            9.170498
+          ],
+          [
+            7.300409,
+            9.955562
+          ],
+          [
+            9.325817,
+            8.432633
+          ],
+          [
+            7.529156,
+            8.699396
+          ],
+          [
+            10.497202,
+            9.248542
+          ],
+          [
+            8.828316,
+            7.861905
+          ],
+          [
+            7.40941,
+            8.452853
+          ],
+          [
+            8.323343,
+            8.208785
+          ],
+          [
+            10.540081,
+            9.176903
+          ],
+          [
+            8.637765,
+            9.154564
+          ],
+          [
+            9.155726,
+            8.633869
+          ],
+          [
+            8.116409,
+            9.779158
+          ],
+          [
+            7.47098,
+            8.15764
+          ],
+          [
+            7.208635,
+            8.777251
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": true
+      },
+      "portable/bitmap_rank": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.4668250524432204,
+        "baseline_ms_median": 9.363322,
+        "candidate_ms_median": 10.788526,
+        "paired_median_ratio": 1.1797530578559101,
+        "pairs_ms": [
+          [
+            9.363322,
+            11.525264
+          ],
+          [
+            10.01904,
+            13.264536
+          ],
+          [
+            8.155957,
+            9.213982
+          ],
+          [
+            8.281211,
+            9.769784
+          ],
+          [
+            11.059354,
+            9.631416
+          ],
+          [
+            11.630158,
+            10.788526
+          ],
+          [
+            9.587892,
+            12.800273
+          ],
+          [
+            7.851389,
+            11.021609
+          ],
+          [
+            10.759684,
+            11.937505
+          ],
+          [
+            15.045052,
+            11.461375
+          ],
+          [
+            10.637179,
+            10.610404
+          ],
+          [
+            7.854734,
+            10.912814
+          ],
+          [
+            7.367744,
+            9.059895
+          ],
+          [
+            7.318256,
+            9.892179
+          ],
+          [
+            8.133179,
+            9.2465
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": true
+      },
+      "native/index16": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.6915109132970282,
+        "baseline_ms_median": 8.094987,
+        "candidate_ms_median": 9.847963,
+        "paired_median_ratio": 1.2257994256548486,
+        "pairs_ms": [
+          [
+            11.103279,
+            9.790309
+          ],
+          [
+            7.637464,
+            12.646562
+          ],
+          [
+            7.499001,
+            9.193792
+          ],
+          [
+            7.081869,
+            8.025785
+          ],
+          [
+            7.93374,
+            9.17532
+          ],
+          [
+            7.84763,
+            11.542945
+          ],
+          [
+            9.109429,
+            9.833092
+          ],
+          [
+            10.237772,
+            13.979126
+          ],
+          [
+            12.775547,
+            9.468771
+          ],
+          [
+            7.441407,
+            9.920961
+          ],
+          [
+            7.759494,
+            9.847963
+          ],
+          [
+            8.50494,
+            11.565467
+          ],
+          [
+            12.174102,
+            10.135316
+          ],
+          [
+            8.094987,
+            9.441777
+          ],
+          [
+            9.58657,
+            11.751212
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": false
+      },
+      "native/bitmap_rank": {
+        "all_slot_map_equal": true,
+        "dev_outputs_equal": true,
+        "stress_outputs_equal": true,
+        "dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "baseline_dev_stdout_sha256": "7c8572bfd1e999ed3fc564a80a54f27d634e34672d02b80ad36b39970226cadb",
+        "weight_ratio": 0.4668250524432204,
+        "baseline_ms_median": 9.361168,
+        "candidate_ms_median": 9.851749,
+        "paired_median_ratio": 1.1473096242290655,
+        "pairs_ms": [
+          [
+            7.999522,
+            9.851749
+          ],
+          [
+            8.073906,
+            8.576635
+          ],
+          [
+            12.55332,
+            8.978051
+          ],
+          [
+            9.810609,
+            18.460417
+          ],
+          [
+            9.4366,
+            10.826702
+          ],
+          [
+            10.215934,
+            12.789507
+          ],
+          [
+            9.527252,
+            9.485902
+          ],
+          [
+            10.916364,
+            9.136348
+          ],
+          [
+            9.196657,
+            11.076459
+          ],
+          [
+            7.66852,
+            11.394096
+          ],
+          [
+            7.135107,
+            9.590535
+          ],
+          [
+            8.253425,
+            9.444385
+          ],
+          [
+            9.200427,
+            11.088281
+          ],
+          [
+            9.551808,
+            9.615012
+          ],
+          [
+            9.361168,
+            9.97131
+          ]
+        ],
+        "function_space_gate": true,
+        "timing_guardrail": true
+      }
+    },
+    "dev_accuracy": 0.5156666666666667
+  },
+  "dev_accuracy": 0.5156666666666667,
+  "post_measurement_checks": {
+    "serialized_slot_equality": "both layouts",
+    "truncated_size_and_bad_layout_kind": "both reject"
+  },
+  "limitations": [
+    "exploratory native wall clock including process and I/O, no Valgrind/energy meter or real-hardware calibration",
+    "no formal ledger test set read or scored",
+    "only one task/candidate",
+    "timing gate inconsistent across repeats",
+    "independent review pending",
+    "no production integration"
+  ]
+}
