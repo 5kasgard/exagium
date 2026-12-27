@@ -2868,8 +2868,9 @@ class GraphQuery(unittest.TestCase):
             {"id": "C", "status": "open", "title": "", "touches": ["worker/"]},
             {"id": "D", "status": "open", "title": "", "touches": ["worker/x.py"]}]}
         r = G.Record(q, [], {})
-        self.assertIn("A[open]", r.file("anchor-test")[0])
-        self.assertIn("A[open]", r.file("experiments/k")[0])
+        # GPT #299: a branch note is not a path and another branch's path is not main's; both stay findable, labelled
+        self.assertIn("note naming it (a branch, not a path): A[open]", "\n".join(r.file("anchor-test")))
+        self.assertIn("write it on another branch: A[open]", "\n".join(r.file("experiments/k")))
         x = r.file("worker/x.py")
         self.assertEqual(x[0], "open items that write worker/x.py: D[open]")      # parked B is not a writer, C only by folder
         self.assertEqual(x[1], "open items that write a folder holding it: C[open]")
@@ -4147,6 +4148,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.append(_REPO_ROOT)
 from worker.test_change_facts import FactNames, FactCalls, FactLook, FactsAgainstARun, FactsInTheCoderJob, MainFails, ReviewerProbe  # noqa: E402, F401
 from worker.test_flowmap import TestFlowmap  # noqa: E402, F401
+from worker.test_graph_q_view import TestGraphView  # noqa: E402, F401   # GPT #291: graph_q projection, conformance, outward
 from worker.test_provenance import TestProvenance  # noqa: E402, F401
 from worker.test_spine import TestSpine  # noqa: E402, F401
 
