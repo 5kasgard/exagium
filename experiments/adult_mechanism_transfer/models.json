@@ -1,0 +1,79 @@
+[
+  {
+    "model": "model0.json",
+    "sha256": "6c9af643c8baf21779853562a94d8814c589349932e6f17fc1a65c32f1941581",
+    "fit_seconds": 0.023966359000041848,
+    "train_correct": 20863,
+    "arm": "random",
+    "T": 8,
+    "D": 2,
+    "val_correct": 4159,
+    "val_logloss": 0.3993911464024042
+  },
+  {
+    "model": "model1.json",
+    "sha256": "33147b4cd9984c317689b433aba3bef9edea8362f27032a8a49299cad540cacb",
+    "fit_seconds": 0.019411606000005577,
+    "train_correct": 21353,
+    "arm": "adaptive",
+    "T": 8,
+    "D": 2,
+    "val_correct": 4273,
+    "val_logloss": 0.3963939669508304
+  },
+  {
+    "model": "model2.json",
+    "sha256": "4380ea12190748552996b557d83762b5a2d461a28b2ab5486c0aa5754257b905",
+    "fit_seconds": 0.0784502669999938,
+    "train_correct": 21501,
+    "arm": "random",
+    "T": 16,
+    "D": 2,
+    "val_correct": 4315,
+    "val_logloss": 0.3708394284812225
+  },
+  {
+    "model": "model3.json",
+    "sha256": "877e997297419a3e87816ab40ce4d64c8d5bea0af17034924da44c8b11ce4480",
+    "fit_seconds": 0.0734356509999543,
+    "train_correct": 21424,
+    "arm": "adaptive",
+    "T": 16,
+    "D": 2,
+    "val_correct": 4302,
+    "val_logloss": 0.3810360826543164
+  },
+  {
+    "model": "model4.json",
+    "sha256": "1d668015b133447c14f07c07b7dec708f007bce6d79a3930746cef26aa712fad",
+    "fit_seconds": 0.23137823500002241,
+    "train_correct": 22010,
+    "arm": "random",
+    "T": 24,
+    "D": 3,
+    "val_correct": 4421,
+    "val_logloss": 0.3458496693074275
+  },
+  {
+    "model": "model5.json",
+    "sha256": "84486ed2c7344f48e8988cc905aa9f407123801b866f6aaf311342e3a65a35ef",
+    "fit_seconds": 0.2736088420000442,
+    "train_correct": 22084,
+    "arm": "adaptive",
+    "T": 24,
+    "D": 3,
+    "val_correct": 4437,
+    "val_logloss": 0.323125399489847
+  },
+  {
+    "model": "model6.json",
+    "sha256": "c2e740325e0fa844270060f3bb16c91e87a8086cec799013bfb8c1d95235bea8",
+    "fit_seconds": 0.6600934209999991,
+    "train_correct": 22258,
+    "arm": "all",
+    "T": 24,
+    "D": 3,
+    "val_correct": 4443,
+    "val_logloss": 0.3124672236015151
+  }
+]
