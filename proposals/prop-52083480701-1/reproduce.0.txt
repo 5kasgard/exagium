@@ -1,0 +1,12 @@
+FAILED: prop-52083480701-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 91, in <module>
+    main()
+  File "/w/train.py", line 65, in main
+    Fa = features(Xa.astype(np.float64), mu_a, sd_a, sigma, W0, phase)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 29, in features
+    return np.cos(Z @ (W0 / sigma) + phase) * math.sqrt(2.0 / D)
+                                              ^^^^
+NameError: name 'math' is not defined. Did you forget to import 'math'?
+
