@@ -89150,7 +89150,7 @@
    "id": "K540",
    "title": "Declare context limits for the Kimi K3.1 Pro and Step 5 NVIDIA lead ids in router/workers/cards.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89215,6 +89215,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: I cannot verify that the 262144 context value matches the cited models.list record from run 48626064191, and the test uses DECLARED_LIMITS without any import shown in the diff, so it may fail with a NameError; under the when-in-doubt rule this is rejected."
+     ],
+     "at": "2026-12-27T01:53:47Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #860 not merged: files a person merges, or not the item's own: router/workers/cards.py, router/workers/test_workers.py; model verdict: reject; model: I cannot verify that the 262144 context value matches the cited models.list record from run 48626064191, and the test uses DECLARED_LIMITS without any import shown in the diff, so it may fail wit",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
