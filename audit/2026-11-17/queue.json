@@ -93687,7 +93687,7 @@
    "id": "R230",
    "title": "How does the G/(G-1) degrees-of-freedom correction in cluster-robust standard errors change inference for paired mean differences compared with item-level stand",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K564",
    "generated_at": "2026-12-27T13:41:49Z",
@@ -93759,11 +93759,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52135963179",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52135963179",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 2 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-52135963179",
+     "at": "2026-12-27T16:19:36Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52135963179",
-   "claimed_at": "2026-12-27T16:15:34Z",
-   "lease_until": "2026-12-27T18:15:34Z"
+   ]
   }
  ],
  "batches": [

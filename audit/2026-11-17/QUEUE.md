@@ -175,11 +175,9 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | B6 Compartments and connections | P6 | - |  | Needs per-item data from B1's suite and B3's proposals. | Analysis code runs on CI; free models describe the clusters; Claude checks the claims. |
 | B7 Research worker | P7e | - |  | New research/ folder and one workflow; reads (not writes) router/engines.py to call free models, so it overlaps nothing. | API scripts and free models on CI; a script checks every quote; Claude only judges the final card. |
 
-## Can run now (1)
+## Can run now (0)
 
-| id | batch | unlocks | severity | value | kind | title | next | refs |
-|---|---|---|---|---|---|---|---|---|
-| R230 | B3 |  | minor | medium | test | How does the G/(G-1) degrees-of-freedom correction in cluster-robust standard errors change inference for paired mean differences compared with item-level stand | Worker job (research): literature card for K564. Why: It validates the inline clustered-SE formula and verdict logic before implementing run() and rule(). | queue K564; queue P27 (generator) |
+No open item has a job a worker can claim.
 
 ## Open with no executor yet (its work type has no job a worker can run; see worker/classify.py) (77)
 
@@ -296,7 +294,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | K562 | B3 |  | minor | medium | fix | Q93: rule() in the verdict experiment recomputes verdict(row) for each row run() returns, reading only keys run() sets | In experiments/workflow_verdict.py, make rule(result) take result['rows'] (the list run() returns) and, for each row, call verdict(row) and compare it with the verdict run() recorded for that row. Read only keys that run() itself sets, using row.get('name', '?') so a missing key cannot raise KeyError. Return {"verdict": "holds", "why": ...} when every row matches and the known deploy rows (the 7 *-deploy.yml, verdict keep) are among them, "fails" with the first mismatch named otherwise, and "invalid" when result has no rows. Do not change verdict(), PLAN or run(). Show it is right by running test_file_has_plan_run_rule in experiments/test_experiments.py: it must pass, and rule() on the real run() output must return holds. | queue Q93; worker/split.py |
 | R210 | B3 |  | minor | medium | test | What is the typical observer effect (measurement overhead) of runtime telemetry on CPU and wall-clock time, and what calibration thresholds are used when compar | Worker job (research): literature card for K501. Why: Established observer-effect magnitudes and calibration thresholds will inform the agreement rules and overhead limits implemented in outside_compare.py. | queue K501; queue P27 (generator) |
 
-## Escalated (a check failed; the next tier takes it) (7)
+## Escalated (a check failed; the next tier takes it) (8)
 
 | id | batch | unlocks | severity | value | kind | title | next | refs |
 |---|---|---|---|---|---|---|---|---|
@@ -307,6 +305,7 @@ Built from six skill-group audits (A security, B tests/bugs/state, C structure, 
 | R229 | B3 |  | minor | high | test | How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt an | Worker job (research): literature card for K555. Why: This identifies established conventions for filtering by engine, summing token fields, and returning a safe None when no findings landed, directly shaping the helper implementation and its test assert | queue K555; queue P27 (generator) |
 | K561 | B3 |  | minor | medium | fix | Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed | In worker/digest.py, make facts() call moves_from_runs(runs, since) from the runs the digest already reads through runs_wt. Remove the `git(main_wt, "log", ..., "--format=%h %s")` call at line 48 and the regex that parses move and lease counts from commit subjects. Keep every other count unchanged. In worker/test_worker.py, update the existing Digest test that counted commit subjects so it builds its moves and lease expiries as run records instead. Add one test that has a commit subject reading like a move but no matching run record, and asserts facts() reports zero moves for it. Both tests pass after the change, and the old subject-based expectations are gone. | queue G7; worker/split.py |
 | K563 | B3 |  | minor | medium | fix | Writer-clustered SE helper in judge.py (function and tests only) | In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None. | queue Q81; worker/split.py |
+| R230 | B3 |  | minor | medium | test | How does the G/(G-1) degrees-of-freedom correction in cluster-robust standard errors change inference for paired mean differences compared with item-level stand | Worker job (research): literature card for K564. Why: It validates the inline clustered-SE formula and verdict logic before implementing run() and rule(). | queue K564; queue P27 (generator) |
 
 ## Needs the owner (2)
 
