@@ -319,6 +319,22 @@ def candidates(q):
     return sorted(out, key=lambda i: ({"high": 0, "medium": 1, "low": 2}.get(i.get("value"), 3), G.area_rank(i), i["id"]))
 
 
+def verdicts(log):
+    """One compact line per parent of a split run: the parent, whether a sub-item passed check(), and each reason given
+    (the model's empty reply, a reply that was not the JSON, or check()'s refusal), so the logs show why goals stay
+    unsplit (fault (c): worker lane empty while the claude lane holds 70+)."""
+    out = {}
+    for e in log:
+        if "parent" not in e or e.get("achieved_claim"):
+            continue
+        v = out.setdefault(e["parent"], {"parent": e["parent"], "passed": 0, "why": []})
+        if e.get("ok"):
+            v["passed"] += 1
+        else:
+            v["why"].append(str(e.get("why", ""))[:160])
+    return list(out.values())
+
+
 def gate_fn(calls):
     return lambda pr: G.decide(pr, calls, ask=ASK, label="SUBITEM")
 
@@ -399,6 +415,9 @@ def run(wt, repo, out, ask=None, decide_fn=None):
                     subs.append((parent, ok)); got += 1
             if not got:
                 tried.add(parent["id"])
+        # every run prints why each parent gave nothing: split.json is not uploaded, and the "nothing passed" line below
+        # only runs when no parent gave a sub-item, so shift 2026-12-26's planned read of the rejections found none
+        print("split: verdicts", json.dumps(verdicts(log))[:4000])
         closed = close_achieved(wt, achieved, decide_fn or gate_fn_achieved(calls))
         log.append({"goals_closed": closed})
         # a goal judged not achieved (or not judged) waits for new evidence like any other: no re-ask every run
