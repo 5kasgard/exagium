@@ -318,6 +318,19 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows):
+    """K555: Claude tokens per landed finding. Takes plain rows {'engine', 'prompt_tokens', 'completion_tokens',
+    'landed'}; reads no file and makes no call. Returns (total_tokens, landed_count, tokens_per_landed),
+    with tokens_per_landed None when nothing landed."""
+    total = landed = 0
+    for r in rows:
+        if str(r.get("engine")) != "claude":
+            continue
+        total += int(r.get("prompt_tokens") or 0) + int(r.get("completion_tokens") or 0)
+        landed += 1 if r.get("landed") else 0
+    return total, landed, (total / landed if landed else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
