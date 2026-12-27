@@ -91242,7 +91242,7 @@
    "id": "R226",
    "title": "What field names, outcome values, and timestamp formats are commonly used in published run-record schemas for counting move and lease-expiry events at or after ",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K548",
    "generated_at": "2026-12-27T04:44:11Z",
@@ -91269,7 +91269,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T05:46:41Z",
+     "worker": "generator-run52064484750",
+     "result": "decision model p=0.011; controls 0.983/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K550",
