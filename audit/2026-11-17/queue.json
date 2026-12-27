@@ -88942,18 +88942,18 @@
    "id": "R221",
    "title": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside t",
    "kind": "test",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K537",
    "generated_at": "2026-12-26T14:33:38Z",
    "research": {
-    "question": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside the validator?",
+    "question": "Which metamorphic testing relations let you validate a rule-based classifier's verdicts against labeled ground-truth cases without re-implementing the rule logic in the validator?",
     "queries": [
-     "test oracle independent validation rule-based software verdict ground truth",
-     "separating execution and validation in software experiment frameworks",
-     "avoiding circular logic in self-checking verdict validators",
-     "ground truth labeled rows deploy idle archive keep software experiment",
-     "metamorphic testing independent oracle classifier output validation"
+     "metamorphic relations classifier oracle without expected output",
+     "metamorphic testing rule-based system verdict validation",
+     "test oracle survey specified versus derived oracles",
+     "differential testing independent oracle software verdicts",
+     "labeled ground truth test cases classifier validation"
     ]
    },
    "touches": [
@@ -89008,6 +89008,26 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T01:52:47Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier (claude-haiku-5-5, controls passed): redo: The sources touch on test oracles and metamorphic testing but mostly in general or deep-learning settings, and the claims failed on quote matching and low support, so a narrower question tied to metamorphic relations for rule-based verdicts may find usable evidence.",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
+    }
+   ],
+   "research_history": [
+    {
+     "question": "What established test-oracle patterns exist for validating rule-based software verdicts against a known ground truth without duplicating the rule logic inside the validator?",
+     "queries": [
+      "test oracle independent validation rule-based software verdict ground truth",
+      "separating execution and validation in software experiment frameworks",
+      "avoiding circular logic in self-checking verdict validators",
+      "ground truth labeled rows deploy idle archive keep software experiment",
+      "metamorphic testing independent oracle classifier output validation"
+     ]
     }
    ]
   },
