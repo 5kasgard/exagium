@@ -168,11 +168,25 @@ class TestFlowmap(unittest.TestCase):
         self.assertEqual(res["per_item"]["R165"]["calls"], 3)
         self.assertEqual((a["unmatched_writer_disagrees"], a["unmatched_no_item_writer"]), (2, 1))
 
-    def test_attach_jobs_event_owns_no_calls(self):
-        """generate.attach_jobs writes a generator-run event with no outcome on a source item; it ran no subjob there."""
+    def test_attach_jobs_event_owns_no_split_calls(self):
+        """generate.attach_jobs writes a generator-run event with no outcome on a source item; no split ran for it there."""
         q = {"items": [{"id": "L", "status": "open", "split_from": "P", "runs": [{"worker": "generator-run77", "from": "open", "to": "open"}]}]}
         s = flowmap.summary(q, [{"run": "split-77"}])
-        self.assertEqual((s["joined_calls"], s["unmatched_by_reason"]["no_event_in_run"]), (0, 1))
+        self.assertEqual((s["joined_calls"], s["unmatched_by_reason"]["writer_disagrees"]), (0, 1))
+
+    def test_gen_run_with_a_literature_attachment_is_shared(self):
+        """GPT re-review of #855: a gen run drafts per source and gates them together. L got a literature attachment
+        (outcome None), R was generated (generated_from S): either may own a gen call, so all 3 are shared, none on R."""
+        q = {"items": [{"id": "L", "status": "open", "runs": [{"worker": "generator-run123", "from": "open", "to": "open"}]},
+                       {"id": "R", "status": "proposed", "generated_from": "S",
+                        "runs": [{"worker": "generator-run123", "outcome": "generated"}]}]}
+        calls = [{"run": "gen-123", "usage": {"total_tokens": n}} for n in (10, 20, 30)]
+        res = flowmap.build(q, calls)
+        a = res["accounting"]
+        self.assertEqual((res["per_item"]["R"]["calls"], res["per_item"]["L"]["calls"]), (0, 0))
+        self.assertEqual((a["shared"], a["shared_tokens_known"], a["attributed"] + a["shared"] + a["unmatched"]), (3, 60, 3))
+        alone = {"items": q["items"][:1]}   # an attachment alone: the run's gen calls are associated with it
+        self.assertEqual(flowmap.build(alone, calls)["per_item"]["L"]["calls"], 3)
 
     def test_split_move_like_k451(self):
         """GPT #299, run 51513766067: split moved K451 (split_from K116) through generate.move_all, so its event says

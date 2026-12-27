@@ -4,13 +4,13 @@ import json, re, sys
 
 FAILS = frozenset({"failed", "redo", "resplit", "reject"})
 SKIP_OUTCOMES = frozenset({"claim"})
-# A call's run id is only the Actions run; one run holds several subjobs (gen, split, classify; GPT #299). So a call goes
-# to an item only when its ledger prefix and the item's event in that run name the same kind of writer. Events from
-# generator-run are written for gen AND split (split uses generate.move_all): the item's lineage tells which.
-WRITERS = {"worker": lambda a, i: a == "worker", "tier": lambda a, i: a == "tier",
-           "gen": lambda a, i: a == "generator" and bool(i.get("generated_from")),
-           "split": lambda a, i: a == "split" or (a == "generator" and bool(i.get("split_from")))}
-ATTRIBUTION = "partial: a call counts for an item only when its ledger prefix and the item's event in that run agree"
+# One Actions run holds several subjobs (GPT #299): a call is associated with an item only when its ledger prefix and the
+# item's event in that run name the same writer. generator-run events serve gen and split (generate.move_all); a gen
+# run gates all its sources together, attachments too (attach_jobs: no outcome), so all of them count (GPT, 2026-12-27).
+WRITERS = {"worker": lambda a, i, o: a == "worker", "tier": lambda a, i, o: a == "tier",
+           "gen": lambda a, i, o: a == "generator" and (bool(i.get("generated_from")) or o is None),
+           "split": lambda a, i, o: a == "split" or (a == "generator" and bool(i.get("split_from")) and o is not None)}
+ATTRIBUTION = "partial: ledger rows associated with an item when its ledger prefix and its event in that run agree; not exact ownership or a cost bound"
 ACCT = ("ledger_rows", "duplicate_rows", "attributed", "shared", "unmatched", "usage_unknown", "shared_tokens_known",
         "unmatched_tokens_known", "unmatched_no_run_id", "unmatched_no_event_in_run", "unmatched_no_item_writer",
         "unmatched_writer_disagrees")
@@ -41,14 +41,14 @@ def build(queue, calls):
     items = (queue or {}).get("items") or []
     for item in items:
         for r in item.get("runs") or []:
-            if event_run_id(r.get("worker")) and not (actor(r.get("worker")) == "generator" and r.get("outcome") is None):   # attach_jobs
-                events[event_run_id(r.get("worker"))].append((actor(r.get("worker")), item))
+            if event_run_id(r.get("worker")):
+                events[event_run_id(r.get("worker"))].append((actor(r.get("worker")), item, r.get("outcome")))
     by_item, acct = defaultdict(list), Counter(dict.fromkeys(ACCT, 0))
     acct["ledger_rows"], acct["duplicate_rows"] = len(calls or []), len(calls or []) - len({json.dumps(c, sort_keys=True) for c in calls or []})
     for row in calls or []:
         rid, kind = call_run_id(row.get("run")), str(row.get("run") or "").split("-", 1)[0]
         fits = WRITERS.get(kind)
-        who = {i["id"] for a, i in events.get(rid, ()) if fits and fits(a, i)}
+        who = {i["id"] for a, i, o in events.get(rid, ()) if fits and fits(a, i, o)}
         acct["usage_unknown"] += known_tokens(row) is None
         if len(who) == 1:
             acct["attributed"] += 1

@@ -915,7 +915,7 @@ def ingest_actors(db, repo, worker_runs_ref=None, pilot_ref=None):
         "shared_calls": fm["shared_calls"],
         "unmatched_calls": fm["unmatched_calls"],
         "usage_unknown_calls": fm["usage_unknown_calls"],
-        "attribution": fm["attribution"],   # the value is a lower bound on calls per finished item, not system efficiency
+        "attribution": fm["attribution"],   # the value counts associated ledger rows per finished item: not ownership, not a cost bound
         "unmatched_by_reason": fm["unmatched_by_reason"],
         "duplicate_rows": fm["duplicate_rows"],
         "finished_items": fm["finished_items"],
