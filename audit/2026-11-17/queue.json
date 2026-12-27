@@ -93203,7 +93203,7 @@
    "id": "K562",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for each row run() returns, reading only keys run() sets",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T11:59:49Z",
@@ -93237,7 +93237,17 @@
     "code_change": 0.994
    },
    "work_types_key": "6620e45e81737ff1",
-   "work_types_at": "2026-12-27T12:12:06Z"
+   "work_types_at": "2026-12-27T12:12:06Z",
+   "runs": [
+    {
+     "at": "2026-12-27T12:24:01Z",
+     "worker": "generator-run52107829574",
+     "result": "decision model p=0.560; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K563",
