@@ -93794,7 +93794,7 @@
    "id": "K566",
    "title": "Count keyed-job hops as distinct job boundaries, not per call site, in worker/callsites.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T17:49:52Z",
@@ -93832,6 +93832,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T18:14:57Z",
+     "worker": "drain-script-run52150569058",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.357; controls 0.996/0.003",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   }
