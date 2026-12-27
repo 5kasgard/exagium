@@ -92041,7 +92041,7 @@
    "id": "K555",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, keyed as the experiment confirmed",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -92172,16 +92172,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/888",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52095251623",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52095251623",
+     "at": "2026-12-27T10:45:00Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.991
    },
    "work_types_key": "ef2024efe47c37ae",
-   "work_types_at": "2026-12-27T07:32:31Z",
-   "claimed_by": "worker-52095251623",
-   "claimed_at": "2026-12-27T10:32:05Z",
-   "lease_until": "2026-12-27T12:32:05Z"
+   "work_types_at": "2026-12-27T07:32:31Z"
   },
   {
    "id": "K556",
