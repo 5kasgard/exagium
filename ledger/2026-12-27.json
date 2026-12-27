@@ -22,6 +22,35 @@
   ],
   "tokens": 0
  },
+ "cloudflare": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 600,
+  "pending": {
+   "worker-52031861400": 600
+  },
+  "pending_calls": {
+   "worker-52031861400": 1
+  },
+  "reserved": 1,
+  "runs": [
+   "worker-52031861400"
+  ],
+  "tokens": 0
+ },
+ "nvidia": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "worker-52031861400": 1
+  },
+  "reserved": 1,
+  "runs": [
+   "worker-52031861400"
+  ],
+  "tokens": 0
+ },
  "openrouter": {
   "by_dept": {
    "gen": {
@@ -32,15 +61,18 @@
   "calls": 2,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 18,
+  "pending_calls": {
+   "worker-52031861400": 4
+  },
+  "reserved": 22,
   "runs": [
    "gen-52029160583",
    "split-52029160583",
    "classify-52029160583",
    "gen-52030517060",
    "split-52030517060",
-   "classify-52030517060"
+   "classify-52030517060",
+   "worker-52031861400"
   ],
   "tokens": 0
  }
