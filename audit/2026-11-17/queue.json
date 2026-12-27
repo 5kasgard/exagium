@@ -91775,7 +91775,7 @@
    "id": "K554",
    "title": "Run experiment ledger_keys (P9)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91797,7 +91797,17 @@
    "blocked_by": [
     "K553"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T07:25:52Z",
+     "worker": "generator-run52074660550",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K555",
