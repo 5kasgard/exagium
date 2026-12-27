@@ -50,6 +50,39 @@ def measure(argv, timeout_s):
     return r
 
 
+def agree(self_rep, outside, overhead_s):
+    """Pure rule for one run: does run_one.py's own Telemetry agree with measure()'s outside tree?
+    Telemetry's total CPU is self user+system; the outside tree's is user_s+sys_s plus the allowed overhead.
+    Wall must also agree. Any reading missing (None) gives agree None with the reason named, never 0."""
+    why = []
+    self_cpu = None if self_rep is None else None if self_rep.get("waited_children_cpu_user_s") is None or \
+        self_rep.get("waited_children_cpu_system_s") is None or self_rep.get("self_cpu_user_s") is None or \
+        self_rep.get("self_cpu_system_s") is None else \
+        self_rep["self_cpu_user_s"] + self_rep["self_cpu_system_s"] + \
+        self_rep["waited_children_cpu_user_s"] + self_rep["waited_children_cpu_system_s"]
+    if self_cpu is None:
+        why.append("self cpu unreadable")
+    out_cpu = None if outside.get("user_s") is None or outside.get("sys_s") is None else \
+        outside["user_s"] + outside["sys_s"]
+    if out_cpu is None:
+        why.append("outside cpu unreadable")
+    if self_rep is None or self_rep.get("wall_s") is None:
+        why.append("self wall unreadable")
+    if outside.get("wall_s") is None:
+        why.append("outside wall unreadable")
+    if why:
+        return {"agree": None, "why": "; ".join(why)}
+    ok = self_cpu <= out_cpu + overhead_s and self_rep["wall_s"] <= outside["wall_s"]
+    if ok:
+        return {"agree": True, "why": ""}
+    bad = []
+    if self_cpu > out_cpu + overhead_s:
+        bad.append(f"cpu {self_cpu} > outside {out_cpu} + {overhead_s}")
+    if self_rep["wall_s"] > outside["wall_s"]:
+        bad.append(f"wall {self_rep['wall_s']} > outside {outside['wall_s']}")
+    return {"agree": False, "why": "; ".join(bad)}
+
+
 def run():
     return {"status": "not_run", "note": "measure() is a pure function; no experiment is run from here"}
 

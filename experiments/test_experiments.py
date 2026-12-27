@@ -3214,6 +3214,45 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class OutsideAgree(unittest.TestCase):
+    """K546: the pure agreement rule between run_one.py's Telemetry and measure()'s record."""
+
+    def _self(self, wall=1.0, cpu=0.5):
+        return {"wall_s": wall, "self_cpu_user_s": cpu / 2, "self_cpu_system_s": cpu / 2,
+                "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0}
+
+    def _out(self, wall=2.0, user=1.0, sys=1.0):
+        return {"wall_s": wall, "user_s": user, "sys_s": sys}
+
+    def test_agreement(self):
+        import run_outside as m
+        self.assertEqual(m.agree(self._self(), self._out(), 0.1), {"agree": True, "why": ""})
+
+    def test_cpu_disagreement(self):
+        import run_outside as m
+        r = m.agree(self._self(cpu=5.0), self._out(), 0.1)
+        self.assertEqual(r["agree"], False)
+        self.assertIn("cpu", r["why"])
+
+    def test_wall_disagreement(self):
+        import run_outside as m
+        r = m.agree(self._self(wall=5.0), self._out(), 0.1)
+        self.assertEqual(r["agree"], False)
+        self.assertIn("wall", r["why"])
+
+    def test_none_reading_gives_none_with_reason(self):
+        import run_outside as m
+        s = self._self(); s["self_cpu_user_s"] = None
+        r = m.agree(s, self._out(), 0.1)
+        self.assertIsNone(r["agree"])
+        self.assertTrue(r["why"])
+        r = m.agree(self._self(), {"wall_s": 1.0, "user_s": None, "sys_s": 0.0}, 0.1)
+        self.assertIsNone(r["agree"])
+        self.assertIn("outside cpu", r["why"])
+        r = m.agree(None, self._out(), 0.1)
+        self.assertIsNone(r["agree"])
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
