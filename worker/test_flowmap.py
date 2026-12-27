@@ -188,6 +188,14 @@ class TestFlowmap(unittest.TestCase):
         alone = {"items": q["items"][:1]}   # an attachment alone: the run's gen calls are associated with it
         self.assertEqual(flowmap.build(alone, calls)["per_item"]["L"]["calls"], 3)
 
+    def test_unrecorded_draft_is_still_associated_not_owned(self):
+        """A source whose draft failed or was rejected as badly shaped writes no queue event (generate.json only), so the
+        run's gen rows are associated with the one recorded item. That is why the label says association, not cost."""
+        q = {"items": [{"id": "R", "status": "proposed", "generated_from": "S", "runs": [{"worker": "generator-run5", "outcome": "generated"}]}]}
+        s = flowmap.summary(q, [{"run": "gen-5"}, {"run": "gen-5"}])
+        self.assertEqual(s["joined_calls"], 2)
+        self.assertIn("not exact ownership or a cost bound", s["attribution"])
+
     def test_split_move_like_k451(self):
         """GPT #299, run 51513766067: split moved K451 (split_from K116) through generate.move_all, so its event says
         generator-run; split calls fit it, gen calls don't (K451 has no generated_from)."""
