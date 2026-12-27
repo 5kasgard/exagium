@@ -1,0 +1,59 @@
+{
+ "name": "prop-52127281095-0",
+ "task": "optdigits",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "extracted": false,
+ "extract": "not extracted: cut off by the model's output limit; missing block(s): hypothesis, python, c",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "2f5ad2ab6b3b4838d6d7345ae4e37465219747a2b02e109b55ec18ed4a416656",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 404,
+   "latency_s": 0.29,
+   "usage": null
+  },
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 504,
+   "latency_s": 302.19,
+   "usage": null
+  },
+  {
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "status": 200,
+   "latency_s": 322.25,
+   "usage": {
+    "prompt_tokens": 5176,
+    "completion_tokens": 16000,
+    "total_tokens": 21176,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 4336,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 16000,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  }
+ ],
+ "n_attempts": 3
+}
