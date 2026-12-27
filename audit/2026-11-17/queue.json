@@ -88511,7 +88511,7 @@
    "id": "K534",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records, with a test",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88612,6 +88612,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item required reading runner/records.py for the exact field names before writing code, but the diff's own docstring says records.py has no field names and the code guesses 'at', 'outcome' and 'lost_lease' from the digest's reads, so the counting logic is unverified."
+     ],
+     "at": "2026-12-27T01:53:12Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier (claude-haiku-5-5): PR #857 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The item required reading runner/records.py for the exact field names before writing code, but the diff's own docstring says records.py has no field names and the code guesses 'at', 'outcome' and 'lost_lease' from the digest's reads, so the counting logic is unverified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
