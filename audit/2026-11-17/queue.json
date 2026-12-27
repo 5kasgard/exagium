@@ -91441,7 +91441,7 @@
    "id": "K550",
    "title": "Grep arm: fix the git grep parser and record hits per question at the pinned commit",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91544,6 +91544,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The new test uses importlib.util, but the diff adds no import for it and the existing imports in store/test_store.py are not shown, so the test may fail with an AttributeError or NameError; the rest of the change matches the item, so this is a doubt to resolve rather than a clear defect."
+     ],
+     "at": "2026-12-27T08:37:47Z",
+     "worker": "tier-claude-haiku-5-5-run52082375274",
+     "result": "tier (claude-haiku-5-5): PR #875 not merged: files a person merges, or not the item's own: store/gnomon-trial/grep_arm.py, store/test_store.py; model verdict: reject; model: The new test uses importlib.util, but the diff adds no import for it and the existing imports in store/test_store.py are not shown, so the test may fail with an AttributeError or NameError; the rest of the change matches the item, so this is a doubt to resolve rather than a clear defect.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
