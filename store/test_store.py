@@ -35,6 +35,30 @@ def result(task, split, run, parts):
         for p, (s, cost) in parts.items()}}
 
 
+class GnomonClaims(unittest.TestCase):
+    def test_export_claims(self):
+        spec = importlib.util.spec_from_file_location("export", os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "gnomon-trial", "export.py"))
+        export = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(export)
+        with tempfile.TemporaryDirectory() as r:
+            write(r, "store/gnomon-trial/QUESTIONS.md", "Cards: research/cards/R1.md\n")
+            write(r, "research/cards/R1.md", "CLAIM C1: the first claim\nCLAIM C2: the second claim\n")
+            write(r, "runner/results/2026-01-01/run.json", {"run_id": "44486290814", "claims": ["C1"]})
+            write(r, "transfer/results/2026-01-02/t.json", {"run_id": "99", "claims": ["C2"]})
+            got = export.build(r)
+            self.assertTrue(any("44486290814" in c["run_ids"] for c in got))
+            for c in got:
+                self.assertTrue(os.path.exists(os.path.join(r, c["evidence"])))
+            named = set()
+            for p in glob.glob(os.path.join(r, "runner/results/**/*.json"), recursive=True):
+                with open(p) as f:
+                    d = json.load(f)
+                if str(d.get("run_id")) == "44486290814":
+                    named.update(d.get("claims", []))
+            self.assertEqual({c["id"] for c in got if "44486290814" in c["run_ids"]}, named)
+
+
 class Store(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
