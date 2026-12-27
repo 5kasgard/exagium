@@ -89299,7 +89299,7 @@
    "id": "K540",
    "title": "Declare context limits for the Kimi K3.1 Pro and Step 5 NVIDIA lead ids in router/workers/cards.py",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89401,6 +89401,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item says to copy the context-window value from the models.list record cited in K322 (run 48626064191), but both new entries use default_max_tokens=16000 taken from slots.py's max_tokens, so the values don't match the required source and the added test only checks that the entries exist, not that they are correct."
+     ],
+     "at": "2026-12-27T02:30:27Z",
+     "worker": "tier-claude-haiku-5-5-run52044503312",
+     "result": "tier (claude-haiku-5-5): PR #864 not merged: files a person merges, or not the item's own: router/workers/cards.py, router/workers/test_workers.py; model verdict: reject; model: The item says to copy the context-window value from the models.list record cited in K322 (run 48626064191), but both new entries use default_max_tokens=16000 taken from slots.py's max_tokens, so the values don't match the required source and the added test only checks that the entries exist, not that they are correct.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
