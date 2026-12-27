@@ -897,5 +897,20 @@ class ActorsAndLoops(unittest.TestCase):
                 db.close()
 
 
+class GrepArm(unittest.TestCase):
+    def test_parse_and_every_question_has_a_hit_list(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gnomon-trial", "grep_arm.py")
+        spec = importlib.util.spec_from_file_location("grep_arm", path)
+        ga = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ga)
+        self.assertEqual(ga.parse("a/b.py:12:x: y"), {"path": "a/b.py", "line": 12, "text": "x: y"})
+        qs = {"Q%d" % i: ["term"] for i in range(1, 11)}
+        # fake runner: no git call, so the test does not depend on any repository state
+        res = ga.hits("c0ffee", qs, run=lambda commit, term: [])
+        self.assertEqual(sorted(res), sorted(qs))
+        for q in qs:
+            self.assertIsInstance(res[q], list)
+
+
 if __name__ == "__main__":
     unittest.main()
