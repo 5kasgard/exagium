@@ -90335,7 +90335,7 @@
    "id": "R224",
    "title": "What published methods exist for extracting grep-style code matches (file, line, matched text) from a Git repository at a specific commit using only standard li",
    "kind": "test",
-   "status": "escalated",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K543",
    "generated_at": "2026-12-27T02:31:25Z",
@@ -90429,6 +90429,14 @@
      "outcome": "no_claims",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T04:27:05Z",
+     "worker": "tier-claude-haiku-5-5-run52056583043",
+     "result": "tier (claude-haiku-5-5, controls passed): null: null result: narrowed 1 time(s) and still no claim survived both checks; its next suggestion was: Which published mining-software-repositories studies check out a pinned commit and run grep or regex over file contents to count line-level pattern occurrences?",
+     "outcome": "solved",
+     "from": "escalated",
+     "to": "done"
     }
    ],
    "work_types": {
