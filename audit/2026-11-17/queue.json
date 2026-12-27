@@ -90177,7 +90177,7 @@
    "id": "K544",
    "title": "Add the propose keyed job's real call sites to worker/callsites.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T02:17:05Z",
@@ -90329,6 +90329,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T05:46:35Z",
+     "worker": "drain-script-run52064484750",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -90341,7 +90349,7 @@
    "id": "K545",
    "title": "Add the worker keyed job's real call sites to worker/callsites.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T02:17:05Z",
@@ -90493,6 +90501,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T05:46:35Z",
+     "worker": "drain-script-run52064484750",
+     "result": "closed by rule: failed sub-item of P33 (parent live); last: tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
