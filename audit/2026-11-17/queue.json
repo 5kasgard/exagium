@@ -88960,7 +88960,7 @@
    "id": "K537",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for the known deploy and idle rows",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -89069,6 +89069,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of Q93 (parent live); last: tier (claude-haiku-5-5): PR #867 not merged: model verdict: reject; model: The added test uses row names ('old-report.yml', 'a-deploy.yml', 'live.yml') that do not match the real ROWS, so rule() would return 'fails' from the name-mismatch check before reaching the deploy-archive check, and the test would pass without exercising the behavi",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -89083,7 +89091,7 @@
    "id": "K538",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "open",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -89114,6 +89122,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: waited on K537 (directly or through a sibling), a failed sub-item of Q93 closed with it; the parent's next split cuts a new pair",
+     "outcome": "decide_done",
+     "from": "open",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -89253,7 +89269,7 @@
    "id": "K539",
    "title": "Add a pure Claude-tokens-per-landed-finding helper to digest.py, taking plain rows",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89390,6 +89406,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of P9 (parent live); last: tier (claude-haiku-5-5): PR #868 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff uses the keys `kept` and `offered` and the usage fields `prompt_tokens` and `completion_tokens`, but source_ledger.py and engines.py are not in the diff, so I cannot conf",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -89402,7 +89426,7 @@
    "id": "K540",
    "title": "Declare context limits for the Kimi K3.1 Pro and Step 5 NVIDIA lead ids in router/workers/cards.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89515,6 +89539,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of S1-08 (parent live); last: tier (claude-haiku-5-5): PR #864 not merged: files a person merges, or not the item's own: router/workers/cards.py, router/workers/test_workers.py; model verdict: reject; model: The item says to copy the context-window value from the models.list record cited in K322 (run 48626064191), but both new entries use default_max_tokens=16000 ta",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -89527,7 +89559,7 @@
    "id": "K541",
    "title": "Put Kimi K3.1 Pro first and Step 5 second in the coder chain in router/slots.py",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89704,6 +89736,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of S1-08 (parent live); last: tier: failed after its retry, parked for a smaller split; last: router/test_router.py rc 1: test_dead_pools_go_last_unless_probed: AssertionError: 7 != 5",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -89716,7 +89756,7 @@
    "id": "K542",
    "title": "Export the trial record as claims.json by discovering result files (no hard-coded dates, no subprocess)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89854,6 +89894,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier (claude-haiku-5-5): PR #866 not merged: files a person merges, or not the item's own: store/gnomon-trial/export.py, store/test_store.py; model verdict: reject; model: The export logic stays within the item's scope, but the test uses `write`, `glob`, `importlib` and `tempfile` without showing that they are defined or imported in test_",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -89868,7 +89916,7 @@
    "id": "K543",
    "title": "Grep arm: print the repo hits for each of the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89995,6 +90043,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The grep output parsing expects four colon‑separated fields, but git grep produces three, causing no hits to be recorded and the test for Q1 to fail.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -90009,7 +90065,7 @@
    "id": "R222",
    "title": "What are accepted methods for calculating token efficiency (tokens per landed finding) in LLM-based discovery systems that mix Claude and non-Claude calls?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K539",
    "generated_at": "2026-12-27T02:16:40Z",
@@ -90050,6 +90106,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.299; controls 0.976/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -90057,7 +90121,7 @@
    "id": "R223",
    "title": "How does relocating calibration from controlled indoor environments to uncontrolled outdoor settings affect measurement reliability?",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K533",
    "generated_at": "2026-12-27T02:16:40Z",
@@ -90098,6 +90162,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.242; controls 0.976/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
@@ -90696,7 +90768,7 @@
    "id": "K546",
    "title": "Pure agreement rule for one run: self-report vs outside tree (null with reason when unreadable)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -90808,6 +90880,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T04:43:41Z",
+     "worker": "drain-script-run52057868168",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #870 not merged: model verdict: reject; model: The function reads self CPU from `self_cpu_user_s` and `self_cpu_system_s`, but the item specifies the Telemetry dict's CPU field as `cpu_s`, and the diff doesn't show run_one.py to confirm those keys exist, so the rule may always return None against the real dict",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
