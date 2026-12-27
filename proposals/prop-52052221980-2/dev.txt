@@ -1,0 +1,12 @@
+FAILED: prop-52052221980-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 103, in <module>
+    main()
+  File "/w/train.py", line 90, in main
+    mu, sd, w, b0 = fit(feats(X[:ntr]), y[:ntr])
+                        ^^^^^^^^^^^^^^
+  File "/w/train.py", line 34, in feats
+    sse = (v * v).sum(1)[:, None] - (a * a + b * b) * (2.0 / d) - (c0 * c0) / d
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3200,16) (3200,) 
+
