@@ -1996,6 +1996,19 @@ class NewFiles(unittest.TestCase):
             for bad in (".github/x.py", "worker/nu.sh", "nofolder/x.py"):
                 self.assertFalse(C.new_ok(repo, bad), bad)
 
+    def test_split_verdicts_name_each_parents_reason(self):
+        import split as SP
+        log = [{"parent": "P1", "ok": False, "why": "model: nothing worker-sized", "raw": "{}"},
+               {"parent": "P2", "ok": False, "why": "file x.py does not exist", "sub": {}},
+               {"parent": "P2", "ok": True, "why": "", "sub": {}},
+               {"parent": "P3", "achieved_claim": True, "evidence": [], "why": "done"},
+               {"goals_closed": []}]
+        v = {d["parent"]: d for d in SP.verdicts(log)}
+        self.assertEqual(sorted(v), ["P1", "P2"])
+        self.assertEqual(v["P1"], {"parent": "P1", "passed": 0, "why": ["model: nothing worker-sized"]})
+        self.assertEqual(v["P2"]["passed"], 1)
+        self.assertEqual(v["P2"]["why"], ["file x.py does not exist"])
+
     def test_split_allows_one_new_file_in_an_existing_folder(self):
         import split as SP
         lines, tests = {"worker/a.py": 10, "worker/test_worker.py": 50}, ["worker/test_worker.py"]
