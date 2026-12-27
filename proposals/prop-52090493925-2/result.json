@@ -1,0 +1,38 @@
+{
+ "name": "prop-52090493925-2",
+ "task": "anomaly",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "extracted": false,
+ "extract": "not scored",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "control",
+ "assignment": {
+  "arm": "control",
+  "history_sha256": "0ebb2cb996a20e130b76b64ffe0321fe4129131c4d0c5f659151dd0ba4e2231f",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 504,
+   "latency_s": 302.16,
+   "usage": null
+  },
+  {
+   "model": "nvidia/nemotron-3.5-super-vl:free",
+   "status": 502,
+   "latency_s": 0.31,
+   "usage": null
+  },
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 404,
+   "latency_s": 0.21,
+   "usage": null
+  }
+ ],
+ "n_attempts": 3,
+ "not_scored_why": "no model reply: status 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for account '***'\"})"
+}
