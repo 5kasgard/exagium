@@ -1,10 +1,10 @@
 # Regional composition: four-task exploratory pilot
-Follow-up to Q104/#845 and #862, at exact task-card snapshot a515782e8e8a3c5afeb826d4a1643b50db86368a and Q104 source dffb80ec3031d8b65ab4b863931d736a1298dd84. Rule and four frozen model selections on training only. This is direct local dev, no model calls, no formal test split, no guarded-runner claim. Existing Q104 baselines remeasured; exact framed outputs match Q104. No change to system or policy.
+Follow-up to Q104/#845 and #862, at exact task-card snapshot a515782e8e8a3c5afeb826d4a1643b50db86368a and Q104 source dffb80ec3031d8b65ab4b863931d736a1298dd84. Rule and four frozen model selections on training only. The rule was committed with the results, so its timing is not independently attested. These already-seen dev sets were reused from Q104 and prior follow-ups, so this is exploratory direct local dev, no model calls, no formal test split, no guarded-runner claim. Existing Q104 baselines remeasured; exact framed outputs match Q104. No change to system or policy.
 
 The trunk divides input into regions; each region learns its own feature selection and additive discrete likelihood. The gate chooses whether to spend additional computation in that region. Compare the trunk, uniform experts, selective experts, and global four-feature likelihood.
 
 | Task | Trunk (accuracy / Ir) | Uniform | Gated | Global | Existing Q104 tree | Active leaves / expert calls (dev) |
-|---|---:|---:|---:|---:|---:|---:|---|
+|---|---:|---:|---:|---:|---:|---|
 | Adult | 85.32% / 218.48 | 86.38% / 276.86 | 85.32% / 218.48 | 79.00% / 225.60 | 85.71% / 253.70 | 0/16 / 0/6513 |
 | Optdigits | 71.65% / 229.57 | 85.88% / 331.29 | 73.64% / 234.01 | 64.75% / 313.13 | 88.28% / 243.27 | 1/16 / 39/956 |
 | Text | 27.62% / 234.18 | 36.97% / 642.00 | 36.73% / 541.65 | 32.32% / 840.15 | 41.77% / 325.30 | 8/16 / 4428/6000 |

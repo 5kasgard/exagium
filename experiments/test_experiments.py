@@ -50,6 +50,29 @@ class Contract(unittest.TestCase):
         self.assertEqual(v["verdict"], "invalid")
         self.assertTrue(v["why"])
 
+    def _rec(self, d, dom, kind, kept):
+        return {"date": d, "domain": dom, "kind": kind, "kept": kept, "offered": 1}
+
+    def test_source_domain_credibility_rule(self):
+        import source_domain_credibility as m
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"records": []})["verdict"], "invalid")
+        r = self._rec
+        before = [r("2026-11-01", "good.example", k, 8) for k in ("paper", "forum")] + \
+                 [r("2026-11-01", "bad.example", k, 2) for k in ("paper", "forum")]
+        after = [r("2026-12-02", d, k, kept) for d, kept in (("good.example", 1), ("bad.example", 0))
+                 for k in ("paper", "forum")]
+        # domain separates kept claims, kind does not
+        self.assertEqual(m.rule({"records": before + after})["verdict"], "holds")
+        # domain carries no signal: kept claims on both domains, not-kept on both
+        after2 = [r("2026-12-02", d, "paper", 1) for d in ("good.example", "bad.example")] + \
+                 [r("2026-12-02", d, "forum", 0) for d in ("good.example", "bad.example")]
+        self.assertEqual(m.rule({"records": before + after2})["verdict"], "fails")
+        self.assertEqual(m.rule({"records": before + after[:2]})["verdict"], "invalid")   # only kept after cut
+        run = m.run()
+        json.dumps(run)
+        self.assertEqual(m.rule(run)["verdict"], "invalid")
+
     def test_proposer_stall_blocks(self):
         # 1200 records: two full blocks of 500, one partial of 200
         records = []
@@ -3189,6 +3212,23 @@ class TestSkippedBySource(unittest.TestCase):
                 self.assertEqual(m.rule(m.run(p))["verdict"], "invalid")   # a builder that refuses: invalid, not a crash
             git("branch", "-D", "worker-runs")
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
+
+
+class OutsideCalibrate(unittest.TestCase):
+    def test_rule_all_nulls_is_invalid(self):
+        import outside_calibrate as m
+        self.assertTrue(m.PLAN)
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"kinds": {}, "records": []})["verdict"], "invalid")
+        self.assertEqual(m.rule({"kinds": {"noop": {"n": 0}}, "records": []})["verdict"], "invalid")
+
+    def test_run_completes_and_holds(self):
+        import json, outside_calibrate as m
+        r = m.run()
+        text = json.dumps(r)   # JSON-able; no secrets in it
+        self.assertNotIn("api_key", text)
+        self.assertEqual(len(r["records"]), 60)   # 3 kinds x 20 runs, no paid or GPU calls
+        self.assertEqual(m.rule(r)["verdict"], "holds")
 
 
 if __name__ == "__main__":
