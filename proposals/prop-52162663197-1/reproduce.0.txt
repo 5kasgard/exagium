@@ -1,0 +1,12 @@
+FAILED: prop-52162663197-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 144, in <module>
+    main()
+  File "/w/train.py", line 117, in main
+    F = features(X)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 51, in features
+    fit = (x @ np.linalg.pinv(A)) @ A.T
+           ~~^~~~~~~~~~~~~~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 3 is different from 64)
+

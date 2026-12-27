@@ -1,0 +1,15 @@
+FAILED: prop-52162663197-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 100, in <module>
+    main()
+  File "/w/train.py", line 62, in main
+    Kcc = kernel(ctr, ctr, g)  # placeholder shape only if empty; ctr are rows
+          ^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 28, in kernel
+    a2 = (A * A).sum(axis=1)[:, None]
+         ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 49, in _sum
+    return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 1 is out of bounds for array of dimension 1
+
