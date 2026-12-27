@@ -90341,7 +90341,7 @@
    "id": "K545",
    "title": "Add the worker keyed job's real call sites to worker/callsites.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T02:17:05Z",
@@ -90485,6 +90485,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T05:40:49Z",
+     "worker": "tier-claude-haiku-5-5-run52063990993",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
