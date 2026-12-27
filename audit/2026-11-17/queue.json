@@ -91625,7 +91625,7 @@
    "id": "R227",
    "title": "Does published evidence show that extracting operational facts such as moves and lease expiries from structured run records is more reliable than parsing unstru",
    "kind": "test",
-   "status": "proposed",
+   "status": "parked",
    "origin": "generated",
    "generated_from": "K549",
    "generated_at": "2026-12-27T05:46:57Z",
@@ -91651,7 +91651,17 @@
    "cost": 0,
    "value": "medium",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T06:12:30Z",
+     "worker": "generator-run52066775464",
+     "result": "decision model p=0.237; controls 0.984/0.002",
+     "outcome": "reject",
+     "from": "proposed",
+     "to": "parked"
+    }
+   ]
   },
   {
    "id": "K558",
