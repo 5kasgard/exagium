@@ -89868,7 +89868,7 @@
    "id": "K543",
    "title": "Grep arm: print the repo hits for each of the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89987,6 +89987,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T03:56:12Z",
+     "worker": "tier-claude-haiku-5-5-run52053326025",
+     "result": "tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The grep output parsing expects four colon‑separated fields, but git grep produces three, causing no hits to be recorded and the test for Q1 to fail.",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
