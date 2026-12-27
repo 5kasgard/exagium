@@ -91441,7 +91441,7 @@
    "id": "K552",
    "title": "Blind scorer that imports the fixed key's normaliser from answers.py",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91472,7 +91472,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B9"
+   "batch": "B9",
+   "runs": [
+    {
+     "at": "2026-12-27T06:12:44Z",
+     "worker": "generator-run52066775464",
+     "result": "decision model p=0.949; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K553",
