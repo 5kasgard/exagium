@@ -89694,6 +89694,72 @@
    },
    "work_types_key": "0f1db55a8ec683c3",
    "work_types_at": "2026-12-26T21:36:30Z"
+  },
+  {
+   "id": "R222",
+   "title": "What are accepted methods for calculating token efficiency (tokens per landed finding) in LLM-based discovery systems that mix Claude and non-Claude calls?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K539",
+   "generated_at": "2026-12-27T02:16:40Z",
+   "research": {
+    "question": "What are accepted methods for calculating token efficiency (tokens per landed finding) in LLM-based discovery systems that mix Claude and non-Claude calls?",
+    "queries": [
+     "tokens per landed finding LLM metric",
+     "Claude prompt completion tokens usage attribution",
+     "LLM cost per successful retrieval production pipeline",
+     "safe division zero denominator metric tokens per success",
+     "mixed provider LLM call log filtering pool engine"
+    ]
+   },
+   "touches": [
+    "research/cards/R222.md"
+   ],
+   "refs": [
+    "queue K539",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K539. Why: Published definitions of token-efficiency metrics and zero-safe aggregation will guide the helper’s formula, row filtering, and None-handling for the landed-count edge case.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "R223",
+   "title": "How does relocating calibration from controlled indoor environments to uncontrolled outdoor settings affect measurement reliability?",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K533",
+   "generated_at": "2026-12-27T02:16:40Z",
+   "research": {
+    "question": "How does relocating calibration from controlled indoor environments to uncontrolled outdoor settings affect measurement reliability?",
+    "queries": [
+     "indoor to outdoor calibration reliability measurement",
+     "environmental effects on outdoor calibration accuracy",
+     "calibration drift uncontrolled outdoor conditions",
+     "field calibration versus laboratory calibration stability",
+     "outdoor calibration temperature humidity impact"
+    ]
+   },
+   "touches": [
+    "research/cards/R223.md"
+   ],
+   "refs": [
+    "queue K533",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K533. Why: The findings determine what compensation logic outside_calibrate.py needs before running after K532.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
