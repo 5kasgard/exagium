@@ -92100,7 +92100,7 @@
    "id": "K556",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) from run()'s own rows, using the real row names",
    "kind": "fix",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -92197,6 +92197,14 @@
      "outcome": "redo",
      "from": "escalated",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T08:59:10Z",
+     "worker": "worker-52084697100",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -92205,7 +92213,10 @@
     "experiment": 0.481
    },
    "work_types_key": "714bf6bc5b71978f",
-   "work_types_at": "2026-12-27T07:32:31Z"
+   "work_types_at": "2026-12-27T07:32:31Z",
+   "claimed_by": "worker-52084697100",
+   "claimed_at": "2026-12-27T08:59:10Z",
+   "lease_until": "2026-12-27T10:59:10Z"
   },
   {
    "id": "K557",
