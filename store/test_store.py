@@ -753,6 +753,27 @@ class ExperimentsAndStructuredForecasts(unittest.TestCase):
                 db.close()
 
 
+class GnomonScorer(unittest.TestCase):
+    """K552: score.py uses answers.py's own normaliser and defines no _norm of its own."""
+
+    def test_scores_with_imported_normaliser(self):
+        base = os.path.dirname(os.path.abspath(__file__))
+        src = os.path.join(base, "gnomon-trial", "score.py")
+        self.assertNotIn("def _norm", open(src).read())
+        self.assertNotIn("def norm", open(src).read())
+        with tempfile.TemporaryDirectory() as r:
+            shutil.copy(os.path.join(base, "gnomon-trial", "answers.py"), r)
+            shutil.copy(src, r)
+            write(r, "answers.json", {"Q1": 0.1235, "Q2": 0.4})
+            write(r, "arm.json", {"Q1": 0.123456789, "Q2": 0.5})
+            out = subprocess.run(
+                [sys.executable, "-I", os.path.join(r, "score.py"), os.path.join(r, "arm.json")],
+                capture_output=True, text=True, check=True).stdout
+            res = json.loads(out)
+            self.assertEqual(res["correct"], 1)
+            self.assertEqual(res["wrong"], ["Q2"])
+
+
 class ActorsAndLoops(unittest.TestCase):
     """S1-11: multi-level actor_measure, loop_health, fills edges, and zero skipped debt on valid inputs."""
 
