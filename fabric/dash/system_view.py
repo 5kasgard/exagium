@@ -28,50 +28,28 @@ def git(repo, *args):
 
 
 def project(record):
-    """One projection; preserve direction, typed links, missing nodes and event order."""
-    nodes, edges, events = {}, set(), []
-    def node(kind, key, **fields):
-        ident = f"{kind}:{key}"
-        nodes.setdefault(ident, {"id": ident, "kind": kind, "key": key,
-                                 "present": None if kind == "file" else False})
-        nodes[ident].update(fields)
-        return ident
+    """Enrich the canonical graph with view fields and recorded run history.
 
-    def edge(src, relation, dst):
-        edges.add((src, relation, dst))
-
-    for key, i in record.items.items():
-        src = node("item", key, present=True, title=i.get("title", ""),
-                   status=i["status"], needs=i.get("needs"), work_kind=i.get("kind"),
-                   next=i.get("next"), value=i.get("value"))
-        for b in i.get("blocked_by") or []:
-            edge(src, "blocked_by", node("item", b))
-        for relation in ("parent", "split_from", "generated_from"):
-            target = i.get(relation)
-            if isinstance(target, str) and target:
-                edge(src, relation, node("item", target))
-        for target in i.get("informs") or []:
-            edge(src, "informs", node("item", target))
-        # Keep normalized path semantics from P21; a touch is not proof of a write.
-        for touch in i.get("touches") or []:
-            edge(src, "touches", node("file", G.touch_key(touch)))
-        for ordinal, run in enumerate(i.get("runs") or []):
-            events.append({"item": src, "ordinal": ordinal, "at": run.get("at"),
-                           "actor": run.get("actor") or run.get("worker"),
-                           "from": run.get("from"), "to": run.get("to"),
-                           "outcome": run.get("outcome"),
-                           "reason": run.get("reason") or run.get("result")})
-    for key, f in record.findings.items():
-        src = node("finding", key, present=True, title=f.get("claim", ""),
-                   status=f.get("status"), severity=f.get("severity"))
-        if f.get("file"):
-            edge(src, "located_in", node("file", f["file"]))
-        for item in record.carried.get(key, []):
-            edge(src, "carried_by", node("item", item))
+    Record.graph() owns all identities, path namespaces, link direction,
+    raw statements and weak links. Do not infer additional topology here.
+    """
+    graph = record.graph()
+    events = []
+    for n in graph["nodes"]:
+        if n["kind"] == "item":
+            item = record.items[n["key"]]
+            n.update(needs=item.get("needs"), next=item.get("next"),
+                     value=item.get("value"))
+            for ordinal, run in enumerate(item.get("runs") or []):
+                events.append({"item": n["id"], "ordinal": ordinal, "at": run.get("at"),
+                               "actor": run.get("actor") or run.get("worker"),
+                               "from": run.get("from"), "to": run.get("to"),
+                               "outcome": run.get("outcome"),
+                               "reason": run.get("reason") or run.get("result")})
+        elif n["kind"] == "finding":
+            n["severity"] = record.findings[n["key"]].get("severity")
     counts = collections.Counter(i["status"] for i in record.items.values())
-    return {"nodes": sorted(nodes.values(), key=lambda n: n["id"]),
-            "edges": [{"source": s, "relation": r, "target": t} for s, r, t in sorted(edges)],
-            "events": events, "status_counts": dict(counts)}
+    return {**graph, "events": events, "status_counts": dict(counts)}
 
 
 def read(repo, local=False):

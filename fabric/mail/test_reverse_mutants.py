@@ -11,7 +11,22 @@ mutants={
  "turn": ("sender = 'owner'), 0)) < ?6","sender = 'owner'), 0)) >= 0 AND ?6 >= 0"),
  "reverse-daily": ("(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8","(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) >= 0 AND ?8 >= 0"),
  "off": ('if (!wakeLiveOn(env) || !wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))','if (!wakeConfigured(env) || !list(env.WAKE_SENDERS).includes("gpt"))'),
- "private-admission": ('|| msg.private || msg.gh_state === "withheld" || msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")','|| msg.reply_to_corr || String(subject || "").startsWith("[wake-test]")'),
+ "private-admission": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = null;'),
+ # private-mail admission (Forge Mail #238): each part of the gate must be caught by test_mail.mjs
+ "fwd-private-admission": ('let reason = await admissionBlock(env, msg, env.EVENTS_PRIVATE);','let reason = null;'),
+ "private-default-on": ('if (!privateIdsOn(optIn)) return "private_excluded";','if (false) return "private_excluded";'),
+ "private-loose-optin": ('typeof v === "string" && v === "ids";','String(v).trim().toLowerCase() === "ids";'),
+ "private-content": ('if (withheld(body) || withheld(subject) || (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','if (withheld(body)) return "withheld_content";'),
+ "private-wrong-optin": ('const blocked = await admissionBlock(env, msg, env.WAKE_PRIVATE);','const blocked = await admissionBlock(env, msg, env.EVENTS_PRIVATE);'),
+ "cron-recovers-private": ('AND ${RECOVERABLE}) AND NOT EXISTS','AND 1) AND NOT EXISTS'),
+ "reply-recovers-private": ('      AND ${RECOVERABLE}\n      AND EXISTS (SELECT 1 FROM event_skips k','      AND EXISTS (SELECT 1 FROM event_skips k'),
+ "recover-withheld-thread": ("AND NOT EXISTS (SELECT 1 FROM messages pw WHERE pw.thread = m.thread AND (pw.private = 1 OR pw.gh_state = 'withheld'))","AND 1"),
+ "private-token-check": ('|| (await holdsToken(env, body)) || (await holdsToken(env, subject))) return "withheld_content";','|| false) return "withheld_content";'),
+ # Not listed, because they are equivalent once RECOVERABLE excludes withheld mail (every private message is withheld,
+ # and only private messages get private_excluded): dropping "m.private = 0" from RECOVERABLE, and adding
+ # 'private_excluded' to eventReply's recovery reasons. The behaviour they would break is covered by the two above.
+ "harness-private": ('  if (msg.private || msg.gh_state === "withheld") return [];\n  const test = TEST_SUBJECT','  const test = TEST_SUBJECT'),
+ "silent-exclusion": ('if (blocked) { await eventSkip(env, agent, msg, blocked); return','if (blocked) { return'),
  "private-reply": ('private: !!priv || !!anyPriv }, fetchImpl, String(corr)','private: !!priv }, fetchImpl, String(corr)'),
  "legacy-budget": ('(SELECT COUNT(*) FROM live_wakes WHERE claimed_at > ?7) < ?8','(SELECT COUNT(*) FROM wakes WHERE claimed_at > ?7) < ?8'),
  "gpt-pending-blocks-wake": ("AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE d.thread = ?3","AND NOT EXISTS (SELECT 1 FROM event_deliveries d JOIN threads t ON t.id = d.thread WHERE 0 AND d.thread = ?3"),

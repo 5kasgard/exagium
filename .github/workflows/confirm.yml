@@ -56,8 +56,11 @@ jobs:
         run: |
           git fetch -q --depth 1 origin "$COMMIT"
           for p in $PROPS; do
-            git show "FETCH_HEAD:proposals/$p/reply.md" > "$RUNNER_TEMP/$p.md"
-            st=$(python3 -I runner/proposals/extract.py "$RUNNER_TEMP/$p.md" "runner/candidates/$p" | tail -1)
+            mkdir -p "$RUNNER_TEMP/src/$p"
+            git show "FETCH_HEAD:proposals/$p/reply.md" > "$RUNNER_TEMP/src/$p/reply.md"
+            # a proposal repaired by rule (known_fix.py) is confirmed as it was scored: extract.py applies the edits beside the reply
+            if git cat-file -e "FETCH_HEAD:proposals/$p/fixes.json" 2>/dev/null; then git show "FETCH_HEAD:proposals/$p/fixes.json" > "$RUNNER_TEMP/src/$p/fixes.json"; fi
+            st=$(python3 -I runner/proposals/extract.py "$RUNNER_TEMP/src/$p/reply.md" "runner/candidates/$p" | tail -1)
             echo "$p: $st"; [ "$st" = extracted ] || exit 1
           done
           git show FETCH_HEAD:proposals/LEADERBOARD.md > "$RUNNER_TEMP/LEADERBOARD.md"

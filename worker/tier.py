@@ -423,6 +423,22 @@ def merge_decision(item, files, verdict):
     return not why, why
 
 
+SECOND_LOOKS = 3   # a run, and only in one that leaves them room under MAX_PRS, the number of verdicts tier.yml reserves calls for
+
+
+def second_look(ctx, ask, item_id, pr):
+    """Shadow, decides nothing: a refused change is put to the same model once more, unchanged. The answer goes to the run's log and nowhere
+    else: the event note is read by the coder's prompt, the splitter and the digest (two reviews of #850).
+    2026-12-26: of 22 refusals read again in the repository by a separate model, 10 were of good changes; a second answer to
+    the same text approved 6 of these and none of the 12 bad ones. The rule for acting on it, fixed before the first
+    shadow answer: audit/notes/2026-12-26/tier-context/PLAN-second-look.md on the queue branch."""
+    try:
+        verdict, reason = code_verdict(ctx, ask)
+    except Exception as e:   # a shadow must not cost the run its verdict
+        verdict, reason = None, type(e).__name__
+    print("SECOND-LOOK " + json.dumps({"item": item_id, "pr": pr, "verdict": verdict, "reason": str(reason)[:300]}))
+
+
 def drain_code(wt, ask, record):
     for ctx, want in CODE_CONTROLS:
         got, _ = code_verdict(ctx, ask)
@@ -431,7 +447,9 @@ def drain_code(wt, ask, record):
         return
     Q.sync(wt)
     q = Q.load(wt)
-    for item, n in code_prs(q):
+    prs = code_prs(q)
+    looks = 0 if len(prs) + SECOND_LOOKS <= MAX_PRS else SECOND_LOOKS   # no room: every reserved call is for a real verdict
+    for item, n in prs:
         before = pr_snapshot(n)
         if not before or before["state"] != "open" or before["draft"]:
             record["code_prs"].append({"id": item["id"], "pr": n, "merged": False,
@@ -449,12 +467,15 @@ def drain_code(wt, ask, record):
             continue
         reviewed_head = after_files["head_sha"]
         full = "\n".join(f"--- {f['filename']}\n{f.get('patch', '')}" for f in files)
-        verdict, reason = code_verdict({"title": item["title"], "next": CJ.spec(item)[:1500], "blockers": blockers(item, q),
-                                        "diff": full[:DIFF_SEEN]}, ask)
+        ctx = {"title": item["title"], "next": CJ.spec(item)[:1500], "blockers": blockers(item, q), "diff": full[:DIFF_SEEN]}
+        verdict, reason = code_verdict(ctx, ask)
         if verdict is None:   # no answer (outage, empty or unparsable reply) is not a judgement: leave it for the next run
             # audit 2026-11-21 (A F3, GLM F115): this closed good PRs and spent the redo
             record["code_prs"].append(_defer(wt, item, n, "no verdict from the reviewing model"))
             continue
+        if verdict == "reject" and looks < SECOND_LOOKS:
+            looks += 1
+            second_look(ctx, ask, item["id"], n)
         ok, why = merge_decision(item, files, verdict)
         # what goes back to the coder: `why` says "model verdict: reject"; the reason was only in the event note, cut short (73 of
         # 210 retries carried those three words and nothing else, 2026-12-22)

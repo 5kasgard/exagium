@@ -87,7 +87,7 @@ class EveryWaitingStateHasAnExit(unittest.TestCase):
 
     def test_walk(self):
         now = dt.datetime(2026, 12, 22, tzinfo=dt.timezone.utc)
-        known = set(T.WORKER) - {"merged", "budget", "retry"} | {o for f, o in T.TABLE if f == "scheduled" and T.TABLE[f, o] in ("escalated", "open")}
+        known = set(T.WORKER) - {"merged", "budget", "retry", "outage"} | {o for f, o in T.TABLE if f == "scheduled" and T.TABLE[f, o] in ("escalated", "open")}
         self.assertLessEqual(known - {o for w in self.WRITES.values() for o in w}, {"decide_open"}, "a new outcome: say here which kind writes it")
         dead = set()
         for kind, outs in self.WRITES.items():

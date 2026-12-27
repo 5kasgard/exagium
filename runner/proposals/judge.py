@@ -105,6 +105,56 @@ def _wrote(path):
         return {}
 
 
+ATTEMPTS = 8   # propose.py makes at most two calls a proposal (repair.py) times two models; more is kept as a count
+
+
+def _assigned(path):
+    """What propose.py fixed before its first call (assignment.json: the arm, the history text's sha256, the trial's rule) and
+    this proposal's own calls in order (attempts.jsonl: model, status, latency, usage), from the folder of path. A result
+    without them was made before 2026-12-25."""
+    v, d = {}, os.path.dirname(path)
+    try:
+        a = json.load(open(os.path.join(d, "assignment.json")))
+        v["assignment"] = {k: a.get(k) for k in ("arm", "history_sha256", "policy")}
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, AttributeError):   # there, but not readable: kept as such, never as a slot of no trial
+        v["assignment"] = {"arm": None, "history_sha256": None, "policy": None, "unreadable": True}
+    try:
+        with open(os.path.join(d, "attempts.jsonl")) as f:
+            rows = [json.loads(x) for x in f if x.strip()]
+        v["attempts"] = [{k: r.get(k) for k in ("model", "status", "latency_s", "usage")} for r in rows[:ATTEMPTS]]
+        v["n_attempts"] = len(rows)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return v
+
+
+def restore(manifest, replies):
+    """For each slot of manifest.jsonl (propose.py --assign-only) with no replies/<k>/task, write its task, arm and assignment
+    there, so the record job keeps it as assigned and lost. Returns the slots written. Lines that do not fit are skipped."""
+    done = []
+    for line in open(manifest):
+        try:
+            a = json.loads(line)
+            k, task, arm = int(a["k"]), str(a["task"]), str(a["arm"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        if not (0 <= k < 100 and re.fullmatch(r"[a-z0-9_]{1,40}", task) and arm in ("history", "control", "baseline", "packet")):
+            continue
+        d = os.path.join(replies, str(k))
+        if os.path.exists(os.path.join(d, "task")):
+            continue
+        os.makedirs(d, exist_ok=True)
+        for f, t in (("task", task), ("shown", arm)):
+            with open(os.path.join(d, f), "w") as fh:
+                fh.write(t)
+        with open(os.path.join(d, "assignment.json"), "w") as fh:
+            json.dump({x: a.get(x) for x in ("k", "task", "arm", "policy", "history_sha256")}, fh)
+        done.append(k)
+    return done
+
+
 def load_result(path):
     """One recorded result. A record made before no_reply() existed says "missing block(s)" where the provider gave no
     answer: it is read as not scored. So is one whose score job never ran (propose.yml then writes "not scored" and no
@@ -141,8 +191,23 @@ def own_fault(log_path, name):
 def one(name, extract_status, rep_path, dev_path, task=""):
     v = {"name": name, "task": task, **_wrote(rep_path), "extracted": extract_status == "extracted", "extract": extract_status,
          "reproduced": False, "valid": False, "beats_linear": False}
+    try:   # what the prompt showed (propose.py --history): kept in the record, or the two arms could not be compared
+        shown = open(os.path.join(os.path.dirname(rep_path), "shown")).read().strip()
+    except OSError:
+        shown = ""
+    if shown in ("history", "control", "packet"):
+        v["arm"] = shown
+    v.update(_assigned(rep_path))
+    if extract_status.startswith("not extracted:") and "fixes.json does not fit" in extract_status:
+        # recorded edits that no longer fit their reply: a fault of the record, not of the idea (also after a cut-off prefix)
+        v.update(extract="not scored", not_scored_why=extract_status[len("not extracted: "):])
+        return v
     if not v["extracted"]:
         why = _reply_beside(rep_path)   # reply.md sits beside reproduce.json in out/<k>/
+        if _reply_text(rep_path) is None and os.path.exists(os.path.join(os.path.dirname(rep_path), "assignment.json")):
+            # assigned, never answered: lost, not a failed idea
+            asked = os.path.exists(os.path.join(os.path.dirname(rep_path), "asked"))
+            why = "no reply recorded: " + ("the job stopped during this proposal's call" if asked else "the batch stopped before this proposal")
         if why:
             v.update(extract="not scored", not_scored_why=why)
         return v
@@ -209,6 +274,23 @@ COST = "ir_per_item_with_startup"   # whole-run Ir/item ranks the front (decided
 
 def _beaten(p, b, key):
     return b is not p and b["task"] == p["task"] and b["mean"] >= p["mean"] - p["se"] and b[key] < p[key]
+
+
+def repaired(d):
+    """{"fixes": n, "after_repair": True} if a proposal was edited by rule before it was scored (known_fix.py): the program is
+    reply.md with these applied, and the outcome is the repaired program's, not the model's own (which crashed on the first
+    edit's line). A result without the keys was scored as the model wrote it, so the two are counted apart."""
+    try:
+        n = len(json.load(open(os.path.join(d, "fixes.json"))))
+    except (OSError, ValueError, TypeError):
+        return {}
+    v = {"fixes": n, "after_repair": n > 0}
+    try:   # the reruns' wall and CPU seconds (propose.yml): a repair is computation spent, counted beside the outcome
+        c = json.load(open(os.path.join(d, "repair_cost.json")))
+        v["repair_cost"] = {k: c[k] for k in ("reruns", "wall_s", "cpu_s")}
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return v
 
 
 def fronts(rs):
@@ -311,6 +393,11 @@ def board(d):
              f"(no other valid proposal at least as accurate within 1 SE and cheaper in whole-run Ir/item, startup "
              f"included; the marginal Ir/item is shown, not ranked).", "",
              f"Distinct designs: {distinct} (of {k} valid).", ""]
+    fixed = [r for r in rs if r.get("fixes")]
+    if fixed:
+        lines += [f"Repaired by rule before scoring (runner/proposals/known_fix.py; the program is reply.md with fixes.json applied): "
+                  f"{len(fixed)}, valid {sum(bool(r.get('valid')) for r in fixed)}, on the front "
+                  f"{', '.join(r['name'] for r in fixed if r['name'] in fr) or 'none'}.", ""]
     if rc or prov:
         lines += [f"Scored before the whole-run count was recorded, on the front at the task's measured startup floor "
                   f"(marginal Ir/item plus the smallest startup cost measured on the task; front column 'rescore'): {len(rc)}"
@@ -348,8 +435,10 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "bar":   # the task's best-known baseline name, or nothing (propose.yml scores it beside the proposal)
         print(BAR.get(a[1], ("",))[0])
+    elif a[0] == "lost":   # propose.yml record job: slots the manifest assigned and the replies never brought back
+        print("slots restored from the manifest:", restore(a[1], a[2]))
     elif a[0] == "one":
-        v = one(a[1], a[2], a[3], a[4], a[6] if len(a) > 6 else "")
+        v = dict(one(a[1], a[2], a[3], a[4], a[6] if len(a) > 6 else ""), **repaired(os.path.dirname(a[3])))
         json.dump(v, open(a[5], "w"), indent=1)
         print(json.dumps(v))
     else:
