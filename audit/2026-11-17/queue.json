@@ -93303,7 +93303,7 @@
    "id": "K564",
    "title": "Experiment writer_cluster_verdicts: rule fixed before the run",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q81",
    "generated_at": "2026-12-27T12:11:56Z",
@@ -93343,7 +93343,17 @@
     "code_change": 0.741
    },
    "work_types_key": "f00e1336e35e6b35",
-   "work_types_at": "2026-12-27T12:12:06Z"
+   "work_types_at": "2026-12-27T12:12:06Z",
+   "runs": [
+    {
+     "at": "2026-12-27T12:24:06Z",
+     "worker": "generator-run52107829574",
+     "result": "decision model p=0.779; controls 0.997/0.002",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K565",
