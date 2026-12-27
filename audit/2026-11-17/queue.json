@@ -91092,6 +91092,39 @@
    },
    "work_types_key": "ddbe5c31741d1544",
    "work_types_at": "2026-12-27T02:32:17Z"
+  },
+  {
+   "id": "R226",
+   "title": "What field names, outcome values, and timestamp formats are commonly used in published run-record schemas for counting move and lease-expiry events at or after ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K548",
+   "generated_at": "2026-12-27T04:44:11Z",
+   "research": {
+    "question": "What field names, outcome values, and timestamp formats are commonly used in published run-record schemas for counting move and lease-expiry events at or after a given time?",
+    "queries": [
+     "run record schema move lease expiry timestamp format",
+     "worker run records outcome values since timestamp",
+     "digest count moves lease expiries run records",
+     "site:stackoverflow.com run record move lease expiry",
+     "site:github.com run records moves_from_runs since"
+    ]
+   },
+   "touches": [
+    "research/cards/R226.md"
+   ],
+   "refs": [
+    "queue K548",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K548. Why: Established conventions for run-record fields and timestamps will guide the exact schema inspection in runner/records.py before coding moves_from_runs.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
