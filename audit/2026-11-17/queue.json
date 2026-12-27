@@ -90813,7 +90813,7 @@
    "id": "K548",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -90875,6 +90875,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T04:27:23Z",
+     "worker": "tier-claude-haiku-5-5-run52056583043",
+     "result": "tier: one retry, told why: reviewer: reject: The new test was added to the wrong class (DigestOwnerShare) instead of inside the existing class Digest as required",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
