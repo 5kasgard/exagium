@@ -91488,7 +91488,7 @@
    "id": "K553",
    "title": "Experiment: check that the ledger and router write the keys a Claude-tokens-per-finding helper needs",
    "kind": "fix",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91521,7 +91521,17 @@
    "cost": 0,
    "value": "high",
    "blocked_by": [],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T06:12:46Z",
+     "worker": "generator-run52066775464",
+     "result": "decision model p=0.953; controls 0.997/0.001",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "K554",
