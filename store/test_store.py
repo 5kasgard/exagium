@@ -897,5 +897,21 @@ class ActorsAndLoops(unittest.TestCase):
                 db.close()
 
 
+class GrepArm(unittest.TestCase):
+    """K550: the grep arm's parser, and a hit list for every question even when empty."""
+
+    def test_parse_and_every_question_has_hits(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gnomon-trial", "grep_arm.py")
+        spec = importlib.util.spec_from_file_location("grep_arm", path)
+        ga = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ga)
+        self.assertEqual(ga.parse("a/b.py:12:x: y"), ("a/b.py", 12, "x: y"))
+        terms = {f"Q{n}": ["zzz-no-such-term-K550"] for n in range(1, 11)}
+        got = ga.hits("HEAD", terms)
+        self.assertEqual(sorted(got), sorted(terms))
+        for q in terms:
+            self.assertIsInstance(got[q], list)
+
+
 if __name__ == "__main__":
     unittest.main()
