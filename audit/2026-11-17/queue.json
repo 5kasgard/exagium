@@ -92463,7 +92463,7 @@
    "id": "K558",
    "title": "Add the propose keyed job's real call sites to worker/callsites.py, checked against the source",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P33",
    "generated_at": "2026-12-27T05:47:14Z",
@@ -92614,16 +92614,29 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52099314316",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52099314316",
+     "edits": 0,
+     "kind": "outage",
+     "why": [
+      "outage: coder gave no usable reply"
+     ],
+     "worker": "worker-52099314316",
+     "at": "2026-12-27T11:19:36Z",
+     "lost_lease": false,
+     "outcome": "outage",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
     "code_change": 0.984
    },
    "work_types_key": "d4956221cdcc1866",
-   "work_types_at": "2026-12-27T07:32:31Z",
-   "claimed_by": "worker-52099314316",
-   "claimed_at": "2026-12-27T11:08:30Z",
-   "lease_until": "2026-12-27T13:08:30Z"
+   "work_types_at": "2026-12-27T07:32:31Z"
   },
   {
    "id": "K559",
