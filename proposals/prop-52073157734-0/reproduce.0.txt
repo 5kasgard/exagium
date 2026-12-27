@@ -1,0 +1,9 @@
+FAILED: prop-52073157734-0 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 95, in <module>
+    main()
+  File "/w/train.py", line 72, in main
+    alpha = np.linalg.solve(Ktr + lam * np.eye(ntr), Ytr)
+                            ~~~~^~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2294,256) (2294,2294) 
+

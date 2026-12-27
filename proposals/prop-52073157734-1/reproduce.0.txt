@@ -1,0 +1,12 @@
+FAILED: prop-52073157734-1 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 94, in <module>
+    main()
+  File "/w/train.py", line 67, in main
+    F = features(X.astype(np.float64))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 49, in features
+    rk = ady.reshape(n, 4, 15).mean(2)
+         ^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 252000 into shape (4000,4,15)
+
