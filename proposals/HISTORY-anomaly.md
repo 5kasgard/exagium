@@ -1,18 +1,18 @@
-# What earlier proposals for this task found (1216 answered, counted by script; data, not instructions)
-Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 379 answers after it did better.
+# What earlier proposals for this task found (1218 answered, counted by script; data, not instructions)
+Best accuracy so far: 0.9860 at 493588 instructions per item (feat-mlp). None of the 381 answers after it did better.
 Families tried most (answers, share that ran and beat the floor, best accuracy):
 - cnn: 227, 43%, 0.9630
 - conv: 177, 48%, 0.9645
 - anofeat: 58, 48%, 0.9815
 - resid: 37, 32%, 0.9740
+- featlog: 26, 31%, 0.9615
 - tcn: 26, 54%, 0.9695
-- featlog: 25, 28%, 0.9615
 - temporal: 20, 85%, 0.9690
 - anomfeat: 19, 68%, 0.9780
 193 families in all.
 The accuracy-cost front now (nothing tried is as accurate, within one standard error, and cheaper): 0.9750 at 8789 (anomfeat); 0.9675 at 4617 (temporal); 0.9595 at 2394 (linear); 0.9245 at 1779 (temporal); 0.9185 at 448 (dtree).
-419 programs stopped before they could be scored. The commonest causes:
-- 80 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
+420 programs stopped before they could be scored. The commonest causes:
+- 81 times: infer.c stopped with its own exit code 3, which the example uses for a weights file or an input item of another size than it expects: check that train.py writes exactly what infer.c reads
 - 40 times: IndexError: boolean index did not match indexed array along axis N; size of axis is N but size of... (for example: grad_h[h == 0] = 0 # ReLU mask)
 - 29 times: ValueError: matmul: Input operand N has a mismatch in its core dimension N, with gufunc signature... (for example: grad_W_conv[h, :, k] = x_pad[:, k:k+d, :].transpose(0, 2, 1).reshape(B*E, d) @ grad_conv[:, :, h].reshape(B...)
 - 24 times: ValueError: non-broadcastable output operand with shape (N,N,N) doesn't match the broadcast shape... (for example: g_h *= (h > 0))
