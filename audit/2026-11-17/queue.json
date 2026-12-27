@@ -89813,7 +89813,7 @@
    "id": "K543",
    "title": "Grep arm: print the repo hits for each of the 10 questions at the pinned commit, key withheld",
    "kind": "fix",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-26T21:36:16Z",
@@ -89916,6 +89916,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52046451948",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52046451948",
+     "edits": 0,
+     "kind": "rejected",
+     "why": [
+      "reviewer: reject: The grep output parsing expects four colon‑separated fields, but git grep produces three, causing no hits to be recorded and the test for Q1 to fail."
+     ],
+     "worker": "worker-52046451948",
+     "at": "2026-12-27T03:08:44Z",
+     "lost_lease": false,
+     "outcome": "guard_blocked",
+     "from": "in progress",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -89924,10 +89940,7 @@
     "data": 0.415
    },
    "work_types_key": "0f1db55a8ec683c3",
-   "work_types_at": "2026-12-26T21:36:30Z",
-   "claimed_by": "worker-52046451948",
-   "claimed_at": "2026-12-27T02:48:32Z",
-   "lease_until": "2026-12-27T04:48:32Z"
+   "work_types_at": "2026-12-26T21:36:30Z"
   },
   {
    "id": "R222",
