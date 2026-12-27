@@ -1,0 +1,32 @@
+{
+ "name": "prop-52187135675-0",
+ "task": "anomaly",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": false,
+ "valid": false,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "551d918515fcc8a0cd176813de76f5b77307d9a7f2f50f18ff8ab9e77813a6b2",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": 404,
+   "latency_s": 0.1,
+   "usage": null
+  },
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 116.1,
+   "usage": null
+  }
+ ],
+ "n_attempts": 2,
+ "failed_why": "FAILED: prop-52187135675-0 on anomaly: train.py exited 1:"
+}

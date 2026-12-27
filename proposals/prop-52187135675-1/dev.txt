@@ -1,0 +1,9 @@
+FAILED: prop-52187135675-1 on optdigits: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 85, in <module>
+    main()
+  File "/w/train.py", line 79, in main
+    out += np.array(l, "<i4").tobytes() + np.array(r, "<i4").tobytes()
+           ^^^^^^^^^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
