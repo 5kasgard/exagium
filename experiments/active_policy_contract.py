@@ -239,6 +239,65 @@ def run():
     }
 
 
+def validate_evidence(result):
+    """Require the recorded numeric evidence, not merely asserted success flags.
+
+    This is a schema/consistency check, not independent authentication of a
+    result. The separate replay/review establishes the finite claim.
+    """
+    digest = result["trace_sha256"]
+    if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("invalid trace digest")
+    for x, row in result["objectives"].items():
+        vectors = {}
+        for key in ("table_objective", "recursive_optimum", "compiled_value", "open_loop_optimum"):
+            v = row[key]
+            if not isinstance(v, list) or len(v) != 3 or any(not isinstance(q, str) for q in v):
+                raise ValueError("invalid objective vector")
+            vectors[key] = tuple(Fraction(q) for q in v)
+            if any(q < 0 or q > bound for q, bound in zip(vectors[key], (H*max(DIST), H*max(ACTIONS), CAP))):
+                raise ValueError("objective outside finite bounds")
+        same = vectors["table_objective"] == vectors["recursive_optimum"] == vectors["compiled_value"]
+        if row["exact_optimum_agreement"] is not same:
+            raise ValueError("objective agreement flag conflicts with values")
+        seq = row["open_loop_actions"]
+        if len(seq) != H or any(type(a) is not int or a not in ACTIONS for a in seq):
+            raise ValueError("invalid fixed schedule")
+        actual = expectation([simulate(lambda t, _: seq[t], int(x), d)[1] for d in SCENARIOS])
+        if actual != vectors["open_loop_optimum"]:
+            raise ValueError("fixed schedule objective conflicts with values")
+    c = result["causal_intervention"]
+    if c != {"initial": 2, "arrival": 0, "a0_next": transition(2, 0, 0)[0],
+             "a1_next": transition(2, 1, 0)[0]}:
+        raise ValueError("invalid causal witness")
+    w = result["contingent_action"]
+    if w is not None:
+        table, _, _ = compile_table()
+        t = w["time"]
+        if type(t) is not int or not 0 <= t < H:
+            raise ValueError("invalid witness time")
+        a, b = tuple(w["arrivals_a"]), tuple(w["arrivals_b"])
+        first, second = (interpret(table, w["initial"], d)[0][t] for d in (a, b))
+        if (a[:t] == b[:t] or first[1] == second[1]
+                or (first[0], first[1], second[0], second[1]) !=
+                (w["observation_a"], w["action_a"], w["observation_b"], w["action_b"])):
+            raise ValueError("invalid contingent action witness")
+    meters = result["meters"]
+    names = ("policy_payload_bytes", "one_policy_record_bytes", "all_output_bytes",
+             "offline_compile_transition_evaluations", "recursive_online_transition_evaluations",
+             "recursive_reference_transition_evaluations", "fixed_schedule_candidates_per_initial",
+             "table_online_action_lookups", "environment_steps_per_form")
+    if set(meters) != set(names) or any(type(v) is not int or v <= 0 for v in meters.values()):
+        raise ValueError("missing or invalid meters")
+    if (meters["one_policy_record_bytes"] != len(records.pack([bytes(TABLE_BYTES)]))
+            or meters["all_output_bytes"] != meters["one_policy_record_bytes"] * len(EPISODES)
+            or meters["table_online_action_lookups"] != len(EPISODES) * H
+            or meters["environment_steps_per_form"] != len(EPISODES) * H):
+        raise ValueError("inconsistent framing or episode meters")
+    if type(result["exact_trace_agreement"]) is not int or not 0 <= result["exact_trace_agreement"] <= len(EPISODES):
+        raise ValueError("invalid trace count")
+
+
 def rule(result):
     try:
         if result["episodes"] != len(EPISODES):
@@ -250,6 +309,7 @@ def rule(result):
                     "wrong_count", "short_table", "out_of_range_action", "invalid_initial", "invalid_arrival"}
         if set(controls) != required:
             return {"verdict": "invalid", "why": "incomplete controls"}
+        validate_evidence(result)
         c = result["causal_intervention"]
         holds = (
             c["a0_next"] != c["a1_next"]
@@ -259,7 +319,7 @@ def rule(result):
             and all(v is True for v in controls.values())
             and result["meters"]["policy_payload_bytes"] == TABLE_BYTES
         )
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, IndexError):
         return {"verdict": "invalid", "why": "malformed measurement"}
     return {"verdict": "holds" if holds else "fails",
             "why": "all declared finite record-contract criteria hold" if holds else "at least one declared criterion fails"}
