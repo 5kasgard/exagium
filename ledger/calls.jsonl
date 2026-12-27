@@ -20185,3 +20185,8 @@
 {"t": "2026-12-27T08:47:26Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 184.38, "usage": null, "run": "propose-52083480701"}
 {"t": "2026-12-27T08:50:30Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 160.5, "usage": null, "run": "propose-52083480701"}
 {"t": "2026-12-27T08:53:11Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 265.65, "usage": null, "run": "propose-52083480701"}
+{"t": "2026-12-27T08:57:42Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": false, "status": 504, "latency_s": 302.05, "usage": null, "run": "worker-52084179410", "slot": "coder", "parse_ok": false}
+{"t": "2026-12-27T09:02:44Z", "engine": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b", "ok": false, "status": 404, "latency_s": 0.06, "usage": null, "run": "worker-52084179410", "slot": "coder", "parse_ok": false}
+{"t": "2026-12-27T09:02:44Z", "engine": "anthropic", "model": "claude-haiku-5-5", "ok": true, "status": 200, "latency_s": 6.03, "usage": {"prompt_tokens": 10484, "completion_tokens": 1092, "total_tokens": 11576, "cost": 0.001594}, "run": "worker-52084179410", "slot": "coder", "parse_ok": false}
+{"t": "2026-12-27T09:02:50Z", "engine": "openrouter_paid", "model": "deepseek/deepseek-v4.1-flash-1017", "ok": false, "status": 403, "latency_s": 0.09, "usage": null, "run": "worker-52084179410", "slot": "coder", "parse_ok": false}
+{"t": "2026-12-27T09:02:50Z", "engine": "openrouter_paid", "model": "z-ai/glm-5.3-flash", "ok": false, "status": 403, "latency_s": 0.04, "usage": null, "run": "worker-52084179410", "slot": "coder", "parse_ok": false}
