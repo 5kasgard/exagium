@@ -91260,7 +91260,7 @@
    "id": "K549",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91386,6 +91386,14 @@
      "outcome": "resplit",
      "from": "escalated",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T09:42:09Z",
+     "worker": "drain-script-run52089497379",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier: failed after its retry, parked for a smaller split; last: reviewer: reject: The change adds new run‑record parsing but does not remove the existing commit‑subject regex parsing nor update the existing Digest test that relied on commit subjects, so it does not fully satisfy the item.",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
