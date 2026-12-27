@@ -1,0 +1,42 @@
+{
+ "name": "prop-52171937178-2",
+ "task": "adult",
+ "model": "z-ai/glm-5.3-flash",
+ "extracted": true,
+ "extract": "extracted",
+ "reproduced": true,
+ "valid": true,
+ "beats_linear": false,
+ "arm": "history",
+ "assignment": {
+  "arm": "history",
+  "history_sha256": "8ad1b0d8f41a05ba9f84e552215eca6d43ea04addf3f7b5c41d48fc7c828efde",
+  "policy": "history-trial 2026-12-25"
+ },
+ "attempts": [
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "status": 200,
+   "latency_s": 134.79,
+   "usage": null
+  }
+ ],
+ "n_attempts": 1,
+ "mean": 0.8278826961461692,
+ "se": 0.004677776566582371,
+ "ir_per_item": 1731.9040380776908,
+ "ns_per_item": 118.44961359332616,
+ "over_floor": 0.0735452172577921,
+ "over_floor_se": 0.006064329674654501,
+ "ir_per_item_with_startup": 1752.9115614923999,
+ "ns_per_item_with_startup": 211.0067045396387,
+ "over_linear": -0.02456625211116229,
+ "over_linear_se": 0.004487441974386141,
+ "refs": {
+  "label-linear": {
+   "mean": 0.8524489482573315,
+   "se": 0.004394891405444299,
+   "ir_per_item": 719.1088592046676
+  }
+ }
+}
