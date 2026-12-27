@@ -50,9 +50,11 @@ SLOTS = {
     "coder": [("anthropic", "claude-haiku-5-5"), ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017"),
               ("nvidia", "z-ai/glm-5.3-flash"), ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
               ("openrouter_paid", "z-ai/glm-5.3-flash")],
-    # code reviewer of another family than the first coder: gpt-oss-120b (Groq, Cloudflare), then paid GLM-5.3 Flash
-    "code_reviewer": [("nvidia", "stepfun-ai/step-5-preview"), ("nvidia", "moonshotai/kimi-k3.1-pro"),
-                      ("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
+    # code reviewer of another family than the first coder: gpt-oss-120b (Groq, Cloudflare), then NIM step-5/kimi, then
+    # paid GLM-5.3 Flash. Step-5 and kimi led until 2026-12-27: 0 ok of 7 each (12-26) and 0 of 6 each (12-27 ledger,
+    # worker-runs ledger/calls.jsonl), every call a 504 at a median 302 s; rule from shift 12-26: 0 of >=5 -> behind gpt-oss.
+    "code_reviewer": [("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b"),
+                      ("nvidia", "stepfun-ai/step-5-preview"), ("nvidia", "moonshotai/kimi-k3.1-pro"),
                       ("openrouter_paid", "z-ai/glm-5.3-flash")],
     "reader": [("cloudflare", "@cf/openai/gpt-oss-120b"), ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
                ("openrouter_paid", "z-ai/glm-5.3-flash"), ("openrouter_paid", "deepseek/deepseek-v4.1-flash-1017")],
