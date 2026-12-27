@@ -90494,7 +90494,7 @@
    "id": "R225",
    "title": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K541",
    "generated_at": "2026-12-27T02:31:25Z",
@@ -90644,6 +90644,23 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52057070079",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52057070079",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 1 of 4: HTTP 429 HTTP Error 429: Too Many Requests"
+     ],
+     "worker": "worker-52057070079",
+     "at": "2026-12-27T04:38:22Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "escalated": "failed 2 times in a row",
+     "to": "escalated"
     }
    ],
    "work_types": {
@@ -90662,10 +90679,7 @@
       "mixture of agents model ordering coding benchmarks"
      ]
     }
-   ],
-   "claimed_by": "worker-52057070079",
-   "claimed_at": "2026-12-27T04:34:24Z",
-   "lease_until": "2026-12-27T06:34:24Z"
+   ]
   },
   {
    "id": "K546",
