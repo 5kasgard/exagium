@@ -104,6 +104,14 @@ class TestGraphView(unittest.TestCase):
         self.assertEqual(r.focus("foo/bar.py", g=g)["ambiguous"], ["path:branch-1:foo/bar.py", "path:branch-2:foo/bar.py"])
         self.assertIn("on several branches", r.focus_lines("foo/bar.py")[0])
         self.assertTrue(r.focus("branch-1:foo/bar.py", g=g)["found"])
+        # GPT re-review: with main's foo/bar.py too, a bare path is still ambiguous; "path:foo/bar.py" picks main
+        q["items"].append({"id": "M", "status": "open", "touches": ["foo/bar.py"]})
+        r2 = G.Record(q, [])
+        self.assertEqual(r2.focus("foo/bar.py", hops=0)["ambiguous"],
+                         ["path:branch-1:foo/bar.py", "path:branch-2:foo/bar.py", "path:foo/bar.py"])
+        self.assertTrue(r2.focus("path:foo/bar.py")["found"])
+        self.assertNotIn("item:X", {n["id"] for n in r2.focus("path:foo/bar.py", hops=2)["nodes"]})
+        self.assertEqual((r.focus("path:foo/bar.py")["focus"], r.focus("path:foo/bar.py")["found"]), ("path:foo/bar.py", False))
         # the older views keep branches apart too: no path X -> foo/bar.py -> Y, and a branch note writes no folder
         self.assertEqual(r.path("X", "Y"), ["no chain of 8 links or fewer between X and Y"])
         self.assertIn("none", r.file("transfer/test/a.py")[0])

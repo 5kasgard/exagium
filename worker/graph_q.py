@@ -405,13 +405,13 @@ class Record:
         several branches is ambiguous, and says so."""
         g = g or self.graph()
         ids = {n["id"] for n in g["nodes"]}
-        if nid not in ids:
+        if nid not in ids and not nid.startswith(("item:", "finding:", "ref:", "path:")):   # an explicit id is taken as given
             part = touch_parts(nid)
             want = "item:" + nid if nid in self.items else "finding:" + nid if nid in self.findings else \
                 "ref:" + nid if "ref:" + nid in ids else path_id(part[1], part[2]) if part[0] == "path" else "ref:" + part[1]
-            if want not in ids and want.startswith("path:") and not part[1]:
+            if want.startswith("path:") and not part[1]:   # a bare path: main's node is only one of its branches
                 alts = sorted(n["id"] for n in g["nodes"] if n["kind"] == "path" and n.get("path") == part[2])
-                if len(alts) > 1:
+                if len(alts) > 1:   # name one: "path:foo/bar.py" (main) or "branch-1:foo/bar.py" (GPT re-review of #856)
                     return {"focus": want, "found": False, "ambiguous": alts, "edges": [], "truncated": 0, "nodes": []}
                 want = alts[0] if alts else want
             nid = want
