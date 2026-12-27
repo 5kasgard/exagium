@@ -90440,7 +90440,7 @@
    "id": "R225",
    "title": "In published LLM cascade studies, does placing the highest-capability model first in a sequential model chain improve task success rate and reduce fallback cost",
    "kind": "test",
-   "status": "open",
+   "status": "in progress",
    "origin": "generated",
    "generated_from": "K541",
    "generated_at": "2026-12-27T02:31:25Z",
@@ -90557,6 +90557,14 @@
      "outcome": "failed",
      "from": "in progress",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T04:08:55Z",
+     "worker": "worker-52054514147",
+     "result": "claimed",
+     "outcome": "claim",
+     "from": "open",
+     "to": "in progress"
     }
    ],
    "work_types": {
@@ -90575,7 +90583,10 @@
       "mixture of agents model ordering coding benchmarks"
      ]
     }
-   ]
+   ],
+   "claimed_by": "worker-52054514147",
+   "claimed_at": "2026-12-27T04:08:55Z",
+   "lease_until": "2026-12-27T06:08:55Z"
   },
   {
    "id": "K546",
