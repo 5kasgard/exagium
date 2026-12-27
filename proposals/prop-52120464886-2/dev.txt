@@ -1,0 +1,12 @@
+FAILED: prop-52120464886-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 77, in main
+    Fraw = features(X)
+           ^^^^^^^^^^^
+  File "/w/train.py", line 53, in features
+    np.abs(x - med7[:, None]).max(axis=1)[:, None],
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 7.63 GiB for an array with shape (4000, 4000, 64) and data type float64
+
