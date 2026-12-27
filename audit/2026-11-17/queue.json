@@ -91244,7 +91244,7 @@
    "id": "K549",
    "title": "Digest: facts() takes moves and lease expiries from run records, and the commit-subject regex is removed",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91306,6 +91306,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T06:36:40Z",
+     "worker": "tier-claude-haiku-5-5-run52069625333",
+     "result": "tier: one retry, told why: reviewer: reject: The change adds a new test but does not modify the existing Digest test to use run records nor add the required test in the Digest class, so the item is not fully satisfied",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
