@@ -2660,14 +2660,28 @@ class CallSites(unittest.TestCase):
             with open(os.path.join(d, "mod.py"), "w") as f:
                 f.write("a = engines.call('x')\n"
                         "b = slots.call('x')\n"
-                        "c = anthropic_call('x')\n")
+                        "c = anthropic_call('x')\n"
+                        "e = engines.compat_call('h', 'm', 'x')\n"
+                        "f = slots.run('coder', 'x', ask, parse)\n")
             with open(os.path.join(d, "test_mod.py"), "w") as f:
                 f.write("d = engines.call('x')\n")
             got = callsites.sites(d)
         self.assertEqual([(r["file"], r["line"], r["call"]) for r in got],
                          [("mod.py", 1, "engines.call"),
                           ("mod.py", 2, "slots.call"),
-                          ("mod.py", 3, "anthropic_call")])
+                          ("mod.py", 3, "anthropic_call"),
+                          ("mod.py", 4, "engines.compat_call"),
+                          ("mod.py", 5, "slots.run")])
+
+    def test_propose_and_worker_keyed_jobs_have_call_sites(self):
+        import sys
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import callsites
+        files = {r["file"] for r in callsites.sites(os.path.dirname(here))}
+        for f in ("runner/proposals/propose.py", "worker/code_job.py", "worker/doc_job.py", "worker/research_job.py"):
+            self.assertIn(f, files)
 
 
 class PrSync(unittest.TestCase):

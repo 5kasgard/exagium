@@ -1,7 +1,10 @@
 """List model call sites per file (K62)."""
 import json, os, sys
 
-PATTERNS = ("engines.call(", "slots.call(", "anthropic_call(")
+# engines.compat_call is the proposer's call (runner/proposals/propose.py) and slots.run the code, doc and research jobs':
+# without them the propose and worker keyed jobs had no call site, and P33's sub-items K502..K558 (told to use only the
+# first three names) could not succeed (shift 2026-12-27)
+PATTERNS = ("engines.call(", "slots.call(", "anthropic_call(", "engines.compat_call(", "slots.run(")
 
 
 def _skip(rel):
