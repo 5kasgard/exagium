@@ -1,0 +1,9 @@
+FAILED: prop-52068240067-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 101, in <module>
+    main()
+  File "/w/train.py", line 79, in main
+    p = 1.0 / (1.0 + np.exp(-(Z @ w + b)))
+                              ~~^~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 15 is different from 14)
+
