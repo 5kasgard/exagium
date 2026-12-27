@@ -3214,6 +3214,24 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class OutsideCompare(unittest.TestCase):
+    def test_agree(self):
+        import outside_compare as m
+        self.assertEqual(m.run(), {})   # run() returns an empty JSON-able dict until K-with-measurement lands
+        out = {"wall_s": 1.0, "user_s": 0.4, "sys_s": 0.1, "reasons": {}}
+        self_rec = {"wall_s": 0.9, "self_cpu_user_s": 0.3, "self_cpu_system_s": 0.1,
+                    "waited_children_cpu_user_s": 0.0, "waited_children_cpu_system_s": 0.0}
+        self.assertEqual(m.agree(self_rec, out, m.OVERHEAD_S)[0], True)
+        hot = dict(self_rec, self_cpu_user_s=0.9)   # self CPU above outside CPU plus overhead
+        self.assertEqual(m.agree(hot, out, m.OVERHEAD_S)[0], False)
+        for bad in (dict(out, user_s=None), dict(out, sys_s=None), dict(out, wall_s=None)):
+            v, why = m.agree(self_rec, bad, m.OVERHEAD_S)
+            self.assertIsNone(v)   # null with a reason, never 0
+            self.assertTrue(why)
+        v, why = m.agree(dict(self_rec, wall_s=None), out, m.OVERHEAD_S)
+        self.assertIsNone(v) and self.assertTrue(why)
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m
