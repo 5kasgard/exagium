@@ -89527,7 +89527,7 @@
    "id": "K541",
    "title": "Put Kimi K3.1 Pro first and Step 5 second in the coder chain in router/slots.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "S1-08",
    "generated_at": "2026-12-26T17:46:12Z",
@@ -89696,6 +89696,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T03:56:09Z",
+     "worker": "tier-claude-haiku-5-5-run52053326025",
+     "result": "tier: failed after its retry, parked for a smaller split; last: router/test_router.py rc 1: test_dead_pools_go_last_unless_probed: AssertionError: 7 != 5",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
