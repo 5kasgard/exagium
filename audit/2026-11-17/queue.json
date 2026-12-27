@@ -90497,7 +90497,7 @@
    "id": "K546",
    "title": "Pure agreement rule for one run: self-report vs outside tree (null with reason when unreadable)",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -90561,6 +90561,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The item specifies self_rep as having wall_s and cpu_s keys, but agree() reads four different keys (self_cpu_user_s, self_cpu_system_s, waited_children_cpu_user_s, waited_children_cpu_system_s) and sums in waited-children CPU, which the item did not ask for. If the real Telemetry dict uses cpu_s, agree() would always return None, and the tests mirror the same invented schema so they would not catc"
+     ],
+     "at": "2026-12-27T03:56:06Z",
+     "worker": "tier-claude-haiku-5-5-run52053326025",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #869 not merged: model verdict: reject; model: The item specifies self_rep as having wall_s and cpu_s keys, but agree() reads four different keys (self_cpu_user_s, self_cpu_system_s, waited_children_cpu_user_s, waited_children_cpu_system_s) and sums in waited-children CPU, which the item did not ask for. If the real Telemetry dict uses cpu_s, ",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
