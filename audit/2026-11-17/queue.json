@@ -91591,7 +91591,7 @@
    "id": "K551",
    "title": "Export the trial record as claims.json, tested for run 44486290814",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91694,6 +91694,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test builds synthetic fixtures in a temp directory instead of running export on a temporary copy of the real inputs, and it checks evidence_path existence under that temp root rather than in the repo as the item requires. The test file's imports (importlib, tempfile, json, and the write helper) are also not shown in the diff, so the 'import every name' requirement cannot be verified."
+     ],
+     "at": "2026-12-27T10:15:03Z",
+     "worker": "tier-claude-haiku-5-5-run52093292906",
+     "result": "tier (claude-haiku-5-5): PR #885 not merged: files a person merges, or not the item's own: store/gnomon-trial/export.py, store/test_store.py; model verdict: reject; model: The test builds synthetic fixtures in a temp directory instead of running export on a temporary copy of the real inputs, and it checks evidence_path existence under that temp root rather than in the repo as the item requires. The test file's imports (importlib, tempfile, json, and the write helper) are also not shown in the diff, so the 'import every name' requirement cannot be verified.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
