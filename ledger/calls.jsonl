@@ -20386,3 +20386,6 @@
 {"t": "2026-12-27T14:26:37Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 94.7, "usage": null, "run": "propose-52122513206"}
 {"t": "2026-12-27T14:28:12Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 185.42, "usage": null, "run": "propose-52122513206"}
 {"t": "2026-12-27T14:31:17Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 174.22, "usage": null, "run": "propose-52122513206"}
+{"t": "2026-12-27T14:39:51Z", "engine": "nvidia", "model": "z-ai/glm-5.3-flash", "ok": true, "status": 200, "latency_s": 338.62, "usage": null, "run": "worker-52123773150", "slot": "coder", "parse_ok": true}
+{"t": "2026-12-27T14:45:33Z", "engine": "cloudflare", "model": "@cf/openai/gpt-oss-120b", "ok": true, "status": 200, "latency_s": 12.98, "usage": {"prompt_tokens": 1739, "completion_tokens": 848, "total_tokens": 2587, "prompt_tokens_details": {"cached_tokens": 0}, "neurons": 113.14966583251953}, "run": "worker-52123773150", "slot": "code_reviewer", "parse_ok": true}
+{"t": "2026-12-27T14:45:46Z", "engine": "openrouter_paid", "model": "z-ai/glm-5.3-flash", "ok": false, "status": 403, "latency_s": 0.13, "usage": null, "run": "worker-52123773150"}

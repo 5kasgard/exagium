@@ -192,7 +192,8 @@
    "worker-52112559599": "25af02f69c24dbf12191a687fa22462340f8c742625bf2d676110481e99b8fb9",
    "worker-52116070712": "2bf55235c0595ef9e15f570e56f19dbbe258e48adce3627f5e3c38747bb7e660",
    "worker-52116549933": "be04dd4a50895aa42caca20459b09f44089f9b8fdba7336dce52ad2defe07fbf",
-   "worker-52120307419": "2f832491b5619af6a5568aa687860a2c632fa4723530822a510464abfa71afa1"
+   "worker-52120307419": "2f832491b5619af6a5568aa687860a2c632fa4723530822a510464abfa71afa1",
+   "worker-52123773150": "9df2aeff2f83d3852436dbdcd589169c018d8ffb11ee60f3ccf3e216e4e09067"
   }
  },
  "anthropic": {
@@ -308,12 +309,12 @@
  "cloudflare": {
   "by_dept": {
    "worker": {
-    "calls": 15,
-    "neurons": 1764.764
+    "calls": 16,
+    "neurons": 1877.914
    }
   },
-  "calls": 15,
-  "neurons": 1764.7635917663574,
+  "calls": 16,
+  "neurons": 1877.913257598877,
   "neurons_reserved": 6600,
   "pending": {},
   "pending_calls": {},
@@ -331,7 +332,7 @@
    "worker-52091896914",
    "worker-52093300163"
   ],
-  "tokens": 38407
+  "tokens": 40994
  },
  "groq": {
   "by_dept": {
@@ -343,9 +344,7 @@
   "calls": 45,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52123773150": 1
-  },
+  "pending_calls": {},
   "reserved": 65,
   "runs": [
    "worker-52040815546",
@@ -423,16 +422,15 @@
     "neurons": 0.0
    },
    "worker": {
-    "calls": 140,
+    "calls": 141,
     "neurons": 0.0
    }
   },
-  "calls": 269,
+  "calls": 270,
   "neurons": 0.0,
   "neurons_reserved": 0,
   "pending_calls": {
-   "propose-52124434067": 3,
-   "worker-52123773150": 2
+   "propose-52124434067": 3
   },
   "reserved": 252,
   "runs": [
@@ -709,19 +707,15 @@
  "openrouter_paid": {
   "by_dept": {
    "worker": {
-    "calls": 66,
+    "calls": 67,
     "neurons": 0.0
    }
   },
-  "calls": 66,
+  "calls": 67,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {
-   "worker-52123773150": 3
-  },
-  "pending_usd": {
-   "worker-52123773150": 0.024
-  },
+  "pending_calls": {},
+  "pending_usd": {},
   "reserved": 228,
   "runs": [
    "worker-52031861400",
