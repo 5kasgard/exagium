@@ -93228,6 +93228,108 @@
    "value": "medium",
    "blocked_by": [],
    "batch": "B3"
+  },
+  {
+   "id": "K563",
+   "title": "Writer-clustered SE helper in judge.py (function and tests only)",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q81",
+   "generated_at": "2026-12-27T12:11:56Z",
+   "code": {
+    "files": [
+     "runner/proposals/judge.py"
+    ],
+    "test": "runner/proposals/test_proposals.py",
+    "context": [
+     "runner/proposals/peritem.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "runner/proposals/judge.py",
+    "runner/proposals/test_proposals.py"
+   ],
+   "next": "In runner/proposals/judge.py, next to paired(a, b), add clustered_se(diffs, writers): the mean of the per-item differences and its standard error when items are grouped by writer id. Use the same mean-and-SE convention as paired() so the two are comparable. Each writer's sum of deviations is one cluster; use the G/(G-1) small-sample correction, and return None when there are fewer than 2 writers. In runner/proposals/test_proposals.py, which already imports judge, add three tests: (1) with one writer per item, clustered_se equals paired()'s SE; (2) with several items per writer and identical values inside each writer, the clustered SE is larger than paired()'s SE; (3) with fewer than 2 writers, it returns None.",
+   "refs": [
+    "queue Q81",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K564",
+   "title": "Experiment writer_cluster_verdicts: rule fixed before the run",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q81",
+   "generated_at": "2026-12-27T12:11:56Z",
+   "code": {
+    "files": [
+     "experiments/writer_cluster_verdicts.py"
+    ],
+    "test": "experiments/test_experiments.py",
+    "context": [
+     "experiments/checks_due.py",
+     "runner/proposals/judge.py"
+    ],
+    "new": [
+     "experiments/writer_cluster_verdicts.py"
+    ],
+    "lane": "auto",
+    "experiment": "writer_cluster_verdicts"
+   },
+   "touches": [
+    "experiments/writer_cluster_verdicts.py",
+    "experiments/test_experiments.py"
+   ],
+   "next": "Create experiments/writer_cluster_verdicts.py (under 80 lines) with PLAN, run() and rule() present from its first commit. PLAN states: for the plan-2 and P5 comparisons on optdigits, recompute each per-item SE with writers as clusters, and report which keep-or-switch verdicts change. run() reads the existing per-item comparison records from the repository, groups items by writer id, and returns for each comparison the paired mean, the item-level SE, the clustered SE, and the verdict under each. Inline the clustered-SE formula (G/(G-1) correction, None under 2 writers) so the file does not depend on judge.py. rule() returns 'invalid' with a why when writer ids are absent from the data, 'holds' when no verdict changes, and 'fails' when at least one verdict changes. In experiments/test_experiments.py, add a test that calls rule() on a hand-made result with no writer ids and expects 'invalid', and one with a changed verdict that expects 'fails'. Contract: experiments/<name>.py defines PLAN (str), run() returning a JSON-able dict and rule(r) returning {'verdict': 'holds'|'fails'|'invalid', 'why': str}, no other verdict words. It is run once before this lands and refused if it crashes or says invalid, so no stub: read only data that exist today.",
+   "refs": [
+    "queue Q81",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [],
+   "batch": "B3"
+  },
+  {
+   "id": "K565",
+   "title": "Run experiment writer_cluster_verdicts (Q81)",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "Q81",
+   "generated_at": "2026-12-27T12:11:56Z",
+   "experiment": {
+    "name": "writer_cluster_verdicts"
+   },
+   "touches": [
+    "router-runs:experiments/writer_cluster_verdicts/"
+   ],
+   "next": "Runs experiments/writer_cluster_verdicts.py once K564 lands; its own rule decides.",
+   "refs": [
+    "queue K564",
+    "experiments/README.md"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "medium",
+   "blocked_by": [
+    "K564"
+   ],
+   "batch": "B3"
   }
  ],
  "batches": [
