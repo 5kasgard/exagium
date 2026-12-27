@@ -88499,7 +88499,7 @@
    "id": "K533",
    "title": "Run experiment outside_calibrate (Q105)",
    "kind": "test",
-   "status": "open",
+   "status": "scheduled",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88530,6 +88530,14 @@
      "outcome": "accept",
      "from": "proposed",
      "to": "open"
+    },
+    {
+     "at": "2026-12-27T02:17:23Z",
+     "worker": "experiment-dispatch-run52042927709",
+     "result": "experiment outside_calibrate started",
+     "outcome": "dispatch",
+     "from": "open",
+     "to": "scheduled"
     }
    ],
    "work_types": {
