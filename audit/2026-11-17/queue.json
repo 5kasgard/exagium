@@ -91748,7 +91748,7 @@
    "id": "K553",
    "title": "Experiment: check that the ledger and router write the keys a Claude-tokens-per-finding helper needs",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91816,6 +91816,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The new test asserts the verdict is only 'holds' or 'fails', but the item asks it to accept 'holds', 'fails', or 'invalid', so the diff does not match the spec and the test does not check what was asked."
+     ],
+     "at": "2026-12-27T08:38:21Z",
+     "worker": "tier-claude-haiku-5-5-run52082375274",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #874 not merged: model verdict: reject; model: The new test asserts the verdict is only 'holds' or 'fails', but the item asks it to accept 'holds', 'fails', or 'invalid', so the diff does not match the spec and the test does not check what was asked.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
