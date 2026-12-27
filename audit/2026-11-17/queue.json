@@ -90627,7 +90627,7 @@
    "id": "K546",
    "title": "Pure agreement rule for one run: self-report vs outside tree (null with reason when unreadable)",
    "kind": "fix",
-   "status": "review",
+   "status": "parked",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -90728,6 +90728,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The function reads self CPU from self_cpu_user_s and self_cpu_system_s , but the item specifies the Telemetry dict's CPU field as cpu_s , and the diff doesn't show run_one.py to confirm those keys exist, so the rule may always return None against the real dict and the test only passes because it uses the same invented keys."
+     ],
+     "at": "2026-12-27T04:27:18Z",
+     "worker": "tier-claude-haiku-5-5-run52056583043",
+     "result": "tier (claude-haiku-5-5): PR #870 not merged: model verdict: reject; model: The function reads self CPU from `self_cpu_user_s` and `self_cpu_system_s`, but the item specifies the Telemetry dict's CPU field as `cpu_s`, and the diff doesn't show run_one.py to confirm those keys exist, so the rule may always return None against the real dict and the test only passes because it uses the same invented keys.; parked for a smaller split",
+     "outcome": "resplit",
+     "from": "review",
+     "to": "parked"
     }
    ],
    "work_types": {
