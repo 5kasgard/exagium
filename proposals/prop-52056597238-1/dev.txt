@@ -1,0 +1,7 @@
+FAILED: /home/runner/work/exagium/exagium/runner/candidates/prop-52056597238-1/infer.c does not compile in the jail:
+/w/infer.c: In function 'main':
+/w/infer.c:135:19: error: 'w' undeclared (first use in this function)
+  135 |             (void)w;
+      |                   ^
+/w/infer.c:135:19: note: each undeclared identifier is reported only once for each function it appears in
+
