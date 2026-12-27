@@ -92657,7 +92657,7 @@
    "id": "R228",
    "title": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest ",
    "kind": "test",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "generated_from": "K551",
    "generated_at": "2026-12-27T08:39:06Z",
@@ -92706,11 +92706,24 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52091896914",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52091896914",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "relevance filter failed: batch 3 of 4: controls wrong (answering 0.24, unrelated 0.00)"
+     ],
+     "worker": "worker-52091896914",
+     "at": "2026-12-27T10:11:29Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
-   ],
-   "claimed_by": "worker-52091896914",
-   "claimed_at": "2026-12-27T10:03:01Z",
-   "lease_until": "2026-12-27T12:03:01Z"
+   ]
   },
   {
    "id": "K560",
