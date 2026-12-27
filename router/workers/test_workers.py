@@ -50,6 +50,15 @@ class TestDeclaredLimitsAudit(unittest.TestCase):
         self.assertIsNone(check_request(haiku_card, 1000, 4000))
 
 
+class TestNvidiaLeadEntries(unittest.TestCase):
+    def test_kimi_and_step5_have_declared_entries(self):
+        for model in ("moonshotai/kimi-k3.1-pro", "stepfun-ai/step-5"):
+            entry = DECLARED_LIMITS.get(("nvidia", model))
+            self.assertIsNotNone(entry, f"nvidia:{model} has no DECLARED_LIMITS entry")
+            self.assertIsNotNone(entry["default_max_tokens"]["value"], f"nvidia:{model} default_max_tokens unset")
+            self.assertTrue(entry["default_max_tokens"]["source"].strip())
+
+
 class TestWilsonInterval(unittest.TestCase):
     def test_zero_of_zero(self):
         self.assertEqual(wilson_interval(0, 0), (0.0, 1.0))
