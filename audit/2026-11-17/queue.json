@@ -92302,7 +92302,7 @@
    "id": "K559",
    "title": "Agreement rule for one run as a pure function, in a new experiment file with a stubbed rule",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T07:26:10Z",
@@ -92393,6 +92393,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test's final check self.assertIsNone(v) and self.assertTrue(why) short-circuits, so the reason is never asserted, and the diff shows no evidence that the Telemetry key names (self_cpu_*, waited_children_*, wall_s, unavailable) were read from run_one.py as the item required."
+     ],
+     "at": "2026-12-27T08:38:37Z",
+     "worker": "tier-claude-haiku-5-5-run52082375274",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #884 not merged: model verdict: reject; model: The test's final check `self.assertIsNone(v) and self.assertTrue(why)` short-circuits, so the reason is never asserted, and the diff shows no evidence that the Telemetry key names (self_cpu_*, waited_children_*, wall_s, unavailable) were read from run_one.py as the item required.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
