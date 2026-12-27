@@ -91441,7 +91441,7 @@
    "id": "K550",
    "title": "Grep arm: fix the git grep parser and record hits per question at the pinned commit",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91555,6 +91555,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T08:38:30Z",
+     "worker": "drain-script-run52082382213",
+     "result": "closed by rule: failed sub-item of P25 (parent live); last: tier (claude-haiku-5-5): PR #875 not merged: files a person merges, or not the item's own: store/gnomon-trial/grep_arm.py, store/test_store.py; model verdict: reject; model: The new test uses importlib.util, but the diff adds no import for it and the existing imports in store/test_store.py are not shown, so the test may fail with an Attri",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
