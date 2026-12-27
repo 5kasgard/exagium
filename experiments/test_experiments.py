@@ -3231,5 +3231,12 @@ class OutsideCalibrate(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "holds")
 
 
+class WorkflowVerdictRule(unittest.TestCase):
+    def test_deploy_row_set_to_archive_fails(self):
+        import workflow_verdict as wv
+        r = {"verdicts": {"old-report.yml": "archive", "a-deploy.yml": "archive", "live.yml": "keep"}, "triggers": {}}
+        self.assertEqual(wv.rule(r)["verdict"], "fails")
+
+
 if __name__ == "__main__":
     unittest.main()
