@@ -4126,6 +4126,18 @@ class CardCheckedBy(unittest.TestCase):
             self.assertNotIn(R.DECIDER, line)
 
 
+class MovesFromRuns(unittest.TestCase):
+    """K560: counts of moves and lease expiries from run records in the window."""
+
+    def test_one_move_one_lease_expiry_one_before_window_excluded(self):
+        runs = [
+            {"at": "2026-12-30T12:00:00Z", "outcome": "merged", "worker": "worker-1"},
+            {"at": "2026-12-30T13:00:00Z", "outcome": "failed", "worker": "worker-2", "lost_lease": True},
+            {"at": "2026-12-29T23:00:00Z", "outcome": "merged", "worker": "worker-3", "lost_lease": True},
+        ]
+        self.assertEqual(digest.moves_from_runs(runs, "2026-12-30T00:00:00Z"), (1, 1))
+
+
 class NoHumanTrend(unittest.TestCase):
     """K505: pure weekly no-human share trend (digest.no_human_trend)."""
 
