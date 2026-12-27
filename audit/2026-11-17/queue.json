@@ -92437,6 +92437,39 @@
    },
    "work_types_key": "32282e41cf54cb62",
    "work_types_at": "2026-12-27T07:32:31Z"
+  },
+  {
+   "id": "R228",
+   "title": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest ",
+   "kind": "test",
+   "status": "proposed",
+   "origin": "generated",
+   "generated_from": "K551",
+   "generated_at": "2026-12-27T08:39:06Z",
+   "research": {
+    "question": "Which documented, standard-library-only Python patterns exist for generating a reproducible JSON claims manifest (claim, run_id, evidence_path) from a manifest of committed result files, using repo-relative paths, avoiding date-derived paths and subprocess calls?",
+    "queries": [
+     "Python standard library JSON manifest evidence path reproducibility",
+     "repo-relative file path JSON export trial run id best practices",
+     "pytest temporary directory copy input files test export script",
+     "claims.json evidence path run_id reproducibility schema",
+     "avoid subprocess file listing pathlib standard library Python"
+    ]
+   },
+   "touches": [
+    "research/cards/R228.md"
+   ],
+   "refs": [
+    "queue K551",
+    "queue P27 (generator)"
+   ],
+   "next": "Worker job (research): literature card for K551. Why: This question identifies published patterns for the deterministic, dependency-free export and test structure required by item K551.",
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B9"
   }
  ],
  "batches": [
