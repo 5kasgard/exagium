@@ -91989,7 +91989,7 @@
    "id": "K557",
    "title": "Run experiment workflow_verdict (Q93)",
    "kind": "test",
-   "status": "proposed",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -92011,7 +92011,17 @@
    "blocked_by": [
     "K556"
    ],
-   "batch": "B3"
+   "batch": "B3",
+   "runs": [
+    {
+     "at": "2026-12-27T07:25:54Z",
+     "worker": "generator-run52074660550",
+     "result": "decision model p=1.000; controls 1.000/0.000",
+     "outcome": "accept",
+     "from": "proposed",
+     "to": "open"
+    }
+   ]
   },
   {
    "id": "R227",
