@@ -318,6 +318,20 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_tokens_per_landed(rows):
+    """K555: (total Claude tokens, landed count, tokens per landed) over rows keyed like the call ledger
+    (engine key as in experiments/ledger_keys.py; prompt_tokens and completion_tokens as found there).
+    Takes plain rows {'engine', 'prompt_tokens', 'completion_tokens', 'landed'}; reads no file, makes no call.
+    tokens_per_landed is None when nothing landed."""
+    total = landed = 0
+    for r in rows:
+        if str(r.get("engine")) != "claude":
+            continue
+        total += int(r.get("prompt_tokens", 0)) + int(r.get("completion_tokens", 0))
+        landed += 1 if r.get("landed") else 0
+    return total, landed, (total / landed if landed else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):

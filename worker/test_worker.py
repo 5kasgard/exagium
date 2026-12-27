@@ -4111,6 +4111,22 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class Digest(unittest.TestCase):
+    """K555: pure Claude tokens per landed finding (digest.claude_tokens_per_landed)."""
+
+    def test_two_claude_rows_one_non_claude(self):
+        rows = [
+            {"engine": "claude", "prompt_tokens": 100, "completion_tokens": 50, "landed": True},
+            {"engine": "claude", "prompt_tokens": 20, "completion_tokens": 10, "landed": False},
+            {"engine": "other", "prompt_tokens": 999, "completion_tokens": 999, "landed": True},
+        ]
+        self.assertEqual(digest.claude_tokens_per_landed(rows), (180, 1, 180.0))
+
+    def test_no_landed_gives_none(self):
+        rows = [{"engine": "claude", "prompt_tokens": 7, "completion_tokens": 3, "landed": False}]
+        self.assertEqual(digest.claude_tokens_per_landed(rows), (10, 0, None))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 
