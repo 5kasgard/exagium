@@ -4111,6 +4111,25 @@ class CostPerAccepted(unittest.TestCase):
         })
 
 
+class ClaudePerLanded(unittest.TestCase):
+    """K539: pure Claude tokens per landed finding (digest.claude_per_landed). Rows carry the keys
+    worker/source_ledger.py writes (kept, offered) and the usage fields of engines.anthropic_call
+    (prompt_tokens, completion_tokens); no pool or engine key is read, and free-pool rows are ignored."""
+
+    def test_two_claude_rows_one_landed_free_pool_ignored(self):
+        rows = [
+            {"kept": 1, "offered": 1, "prompt_tokens": 100, "completion_tokens": 50},
+            {"kept": 0, "offered": 1, "prompt_tokens": 200, "completion_tokens": 20},
+            {"offered": 1, "model": "free"},   # no kept flag, no token fields: a free-pool row, ignored
+        ]
+        self.assertEqual(digest.claude_per_landed(rows), (150, 1, 150.0))
+
+    def test_no_landed_rows_gives_none(self):
+        rows = [{"kept": 0, "offered": 1, "prompt_tokens": 10, "completion_tokens": 5},
+                {"offered": 1}]
+        self.assertEqual(digest.claude_per_landed(rows), (0, 0, None))
+
+
 class CardCheckedBy(unittest.TestCase):
     """The card names the model that decided which claims stay: the decision model when it answered, else the majority."""
 

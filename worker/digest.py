@@ -318,6 +318,17 @@ def cost_per_accepted(rows):
     return out
 
 
+def claude_per_landed(rows):
+    """K539: (total Claude tokens, landed count, tokens per landed; None when nothing landed) from plain rows.
+    The keys are the ones worker/source_ledger.py writes for a kept call (kept, offered) plus the token fields
+    router/engines.py anthropic_call returns in usage (prompt_tokens, completion_tokens). source_ledger.py writes
+    no pool or engine key, so none is read here; rows without a kept flag or the token fields (free-pool calls)
+    are ignored. Pure: takes rows, reads no file, makes no call."""
+    landed = [r for r in rows if r.get("kept") and "prompt_tokens" in r and "completion_tokens" in r]
+    total = sum(int(r["prompt_tokens"]) + int(r["completion_tokens"]) for r in landed)
+    return total, len(landed), (total / len(landed) if landed else None)
+
+
 def flag(summary):
     out = []
     for s in re.split(r"(?<=[.!?])\s+", summary or ""):
