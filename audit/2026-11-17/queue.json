@@ -91719,7 +91719,7 @@
    "id": "K552",
    "title": "Blind scorer that imports the fixed key's normaliser from answers.py",
    "kind": "fix",
-   "status": "escalated",
+   "status": "parked",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91845,6 +91845,14 @@
      "from": "in progress",
      "escalated": "failed 2 times in a row",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T10:15:35Z",
+     "worker": "tier-claude-haiku-5-5-run52093292906",
+     "result": "tier: failed after its retry, parked for a smaller split; last: no accepted edit",
+     "outcome": "resplit",
+     "from": "escalated",
+     "to": "parked"
     }
    ],
    "work_types": {
