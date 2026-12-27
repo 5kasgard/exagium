@@ -192,6 +192,19 @@ def chain(slot, override=None, calibration=None, outcomes=None, rng=None, weight
     return sorted(fillers, key=lambda fm: calibration.get((f"{fm[0]}:{fm[1]}", slot), 0.0), reverse=True)
 
 
+REQUEST_AT_FAULT = (400, 413, 422)   # the provider answered and refused this very request (too long, malformed)
+
+
+def no_answer(tries):
+    """What a run() without a usable reply says about the providers, as the prefix of the reason: "quota: " when every filler's
+    allowance is spent, "outage: " when no filler answered at all, "" when one did (its reply was not usable, or it refused
+    this request). 2026-12-22 to 26: 117 of 228 code attempts met only 404, 403 and 504, and each counted as a failed job."""
+    s = [t.get("status") for t in tries]
+    if all(x == 429 for x in s):
+        return "quota: "
+    return "" if any(x == 200 or x in REQUEST_AT_FAULT for x in s) else "outage: "
+
+
 def run(slot, prompt, ask, parse, override=None, registry=None, outcomes=None, rng=None, weights=None, decay=None):
     """Try each filler until one returns a reply that parses. Returns (parsed or None, last reply, tries list).
     If registry is provided, record via registry.record(actor, slot_family, ok). If outcomes is provided

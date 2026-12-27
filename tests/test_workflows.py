@@ -334,6 +334,26 @@ if __name__ == "__main__":
 
 
 
+class PreflightTestsNeedNoPackages(unittest.TestCase):
+    """worker.yml, propose.yml and confirm.yml run test files with the system's python3 before their real work. A test that needs
+    numpy, or a module some other file happened to import, passes in tests.yml and would stop every claim or every score
+    (2026-12-22: two such tests for propose.yml, found before they were merged)."""
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def test_with_the_standard_library_alone(self):
+        import subprocess
+        cmds = set()
+        for f in glob.glob(os.path.join(self.ROOT, ".github", "workflows", "*.yml")):
+            if os.path.basename(f) != "tests.yml":
+                cmds |= set(re.findall(r"^\s*(?:run: )?python3 -m unittest ((?:[\w/.-]+\.py ?)+)$", open(f, encoding="utf-8").read(), re.M))
+        self.assertLessEqual({"worker/test_worker.py", "runner/proposals/test_proposals.py"}, cmds)
+        env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "PYTHONPATH")}
+        for c in sorted(cmds):
+            with self.subTest(c):   # -S: no installed packages
+                r = subprocess.run([sys.executable, "-S", "-W", "ignore", "-m", "unittest", *c.split()], cwd=self.ROOT, env=env, capture_output=True, text=True, timeout=600)
+                self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+
+
 class TestIfHasNoComment(unittest.TestCase):
     """2026-11-25: a '# ...' comment inside a folded `if: >-` became part of the expression; GitHub refused opencode.yml
     and every /oc request failed for ~1.5 h (5 failed runs, 0 jobs). No `if` may hold a '#'."""

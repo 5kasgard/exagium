@@ -20,6 +20,75 @@ to be worth running unattended.
    proposal goes to the test gate (Q25: public test labels could be memorised).
 4. **record** (no key; writes the `proposals` branch and the ledger): prompt, reply, files, result and a leaderboard.
 
+**Amendment 2026-12-22 to steps 2 and 4: half of the proposals are shown what earlier ones found.** Up to 2026-12-21 the proposer had been
+sent 26 different prompts for 5,655 answered proposals and never a result of its own, and it repeated itself: 752 of 1,674
+answers for adult were called label-fm, 334 adult programs crashed on one and the same numpy mistake, and none of the last
+1,325 beat adult's best accuracy. From now on the record job writes `HISTORY-<task>.md` (`history.py`, counted by script: the
+best so far, the families tried most, the front, the commonest crashes) and `propose.py` tosses a coin per proposal, fixed by
+the run id: "history" sees the text, "control" does not. Same model, same one call. Rule, fixed before the first one
+(`experiments/proposer_history.py`): over the first 800 answered proposals of each arm, the mean normalised gain (0 for an
+answer that did not run or did not beat the floor, 1 for one as accurate as today's best) must be higher with the text by
+at least 2 standard errors, tasks weighted by their share. The count is fixed so that looking twice cannot help; 800 find a
+true gain of 0.05 (the mean so far is 0.43) 4 times in 5, in about 10 days at 158 answers a day. If it holds, every proposal
+gets the text; otherwise the text goes, or is changed and tested again. Hypothesis: it holds, p = 0.6 (Claude Opus 5.6).
+
+**Amendment 2026-12-23, before the first toss (GPT's review of #699 and #700).** The cohort is the first 800 proposals
+*assigned* to each arm, in the order their results reached the `proposals` branch, each with the result as first committed
+there, so neither a later rescore nor a result recorded late can change a counted outcome or displace one already counted. The measure is the gain per assigned proposal: a proposal with no reply or no score counts 0 against its own
+arm, so a longer prompt that times out more often pays for it. The record job keeps task and arm even when no score comes
+back. Invalid, never a verdict: under 600 scored in either arm, or when the tasks with 30 or more proposals in each arm hold
+under 90% of the cohort. Variance is computed in two passes. Reported beside the verdict and never deciding it: the gain among
+scored proposals only, scored and repaired (`known_fix.py`) counts per arm. The repair rule lands with the history coin in one
+merge, so the whole cohort is scored under one policy; no bulk rescore counts. A repaired proposal keeps the model's own crash log
+(`reproduce.0.txt`) and records what the reruns cost (`repair_cost`: reruns, wall and CPU seconds); recorded edits that no
+longer fit their reply are "not scored", a fault of the record, not of the idea. The threshold, the 800 and BEST are unchanged. The
+count fails closed (invalid) where the first version of a result cannot be known: a shallow clone, a result whose adding
+commit the log does not show, a missing object. Known gap: a batch whose propose job dies before its replies are uploaded
+leaves no record, so its proposals are not in the cohort; both arms are assigned within a batch, so such a loss is not
+expected to favour either.
+
+**Amendment 2026-12-25, before the first toss (GPT's review #237 of #699 and #700).** Sized from what a proposal actually got
+since the second model came (#758, 2026-12-24 01:39Z to 12-25 00:00Z, proposals branch): 186 slots assigned in 62 batches, 108
+scored (58%), 44 valid; per batch 0, 1, 2 or 3 of 3 scored in 14, 11, 14 and 23 batches; gain per assigned proposal mean 0.18,
+SD 0.34; correlation within a batch 0.19 for the gain and 0.45 for being scored. With those numbers, at 80% power under the
+2-standard-error rule, the smallest difference found per assigned proposal is 0.050 at 800 a arm (8 days at 186 slots a day),
+0.041 at 1,200, 0.035 at 1,600 (17 days) and 0.032 at 2,000. The cohort becomes the first **1,600** assigned to each arm, and the
+floor **640 scored** in each arm (40%): the 1% quantile of the coverage those batches give at 1,600 is 55%, so ordinary failures
+leave margin and an outage like 2026-12-19..21 makes the trial invalid. One day of data: if coverage or the variance moves far
+from these before the cohort fills, a new amendment says so before the count is read. The standard error that decides is the
+larger of the one with proposals taken as independent and the one with batches (`prop-<run>`) as the units, since a batch's
+slots share an outage and a model order. Every slot's task, arm, the sha256 of the history text it could be shown (in both
+arms) and this policy's name are written and uploaded before the batch's first call (`propose.py --assign-only`,
+`manifest.jsonl`, one `assignment.json` a slot); only results assigned under this policy enter the cohort. A slot the batch
+never answered is rebuilt from the manifest and recorded as not scored, "no reply recorded" (during its call, or before it),
+and counts 0 against its arm. The record job keeps each run's first manifest (`proposals/manifests/<run>.jsonl`); a batch with
+no manifest at all gets a line in `proposals/lost.jsonl`, reported beside the verdict. Each result keeps its proposal's own calls in order (model, status, latency, tokens), the
+second model's included. Reported beside the verdict, never deciding it: gain per model call, calls, model seconds and repair CPU
+seconds per arm (failed repair reruns included), slots lost before their call, and which model gave the reply against which was
+tried last. No result is dropped or chosen by model.
+
+**Amendment 2026-12-25, later still, and 2026-12-26, before the first toss (GPT's reviews #248 and #255): the denominator is
+what the ledger reserved, and no reserved slot may be unknown.** A slot that never reaches the proposals branch is not in the
+cohort, so a cohort could look complete while assigned slots are unknown. The slots the ledger reserved
+(`ledger: propose-<run> reserves nvidia:N,...` on `worker-runs`, which the record job cannot rewrite) for every batch from the
+cohort's first to its last are the denominator. A reserved slot with no record under this policy is unknown, and so is every
+slot of `lost.jsonl`. One unknown slot makes the trial invalid: its arm, task and outcome are not known, and no assumed split
+or gain cap bounds them (GPT #255 showed a "worst case" with half in each arm was not one). Of 1,103 batches and 3,309 slots
+reserved 2026-12-15..25, all were recorded. Also invalid: the ledger not readable; an unreadable line in `lost.jsonl`; a batch
+recorded under this policy that the ledger reserved no or fewer slots for (a ledger rebuilt, compacted or reworded). A
+reserved slot counts as recorded only by a readable first-committed result for that very slot (0..n-1) whose own arm agrees
+with its assignment and, where the batch's manifest was kept, whose slot, task and arm are the ones the manifest fixed (GPT
+#268); anything else is unknown, and a trial record that repeats a slot, is named for another folder, or names a batch
+or slot the ledger did not reserve makes the trial invalid. A reserved batch is set aside as another rule's (a dispatch from another branch) only if every
+slot it reserved has a readable first result with no assignment, since this trial's code writes one for every slot, and
+no manifest was kept for it (a kept manifest proves the batch was assigned, GPT #279); a folder
+alone, a result short, or an assignment of any rule, even unreadable, leaves its slots unknown. An unreadable manifest makes
+the trial invalid. The record job rebuilds lost slots from whichever copy of the manifest
+arrived, and its step is tested end to end against a local origin for every way the artifacts can arrive. While the cohort fills,
+the proposer runs only from main (the chain and keeper.yml dispatch `--ref main`): a batch dispatched by hand from another
+branch whose code writes another policy, or one cancelled before its record job, leaves its reserved slots unknown and makes the
+trial invalid.
+
 ## Measures, fixed now
 Over the first 20 proposals:
 - **valid**: extracted, compiled in the jail, trained twice to identical weights, and dev accuracy above the floor
@@ -35,6 +104,22 @@ Over the first 20 proposals:
 - **Keep rule**: at least 2 valid of the first 20 keeps the one-call proposer running, with the same measures
   reported per batch.
 - No proposal enters `runner/candidates/` on `main` without a separate check by Claude or the owner (code from a model).
+
+**Amendment 2026-12-22 to step 3: a crash with exactly one right fix is repaired by rule.** 444 of the 5,655 answered proposals
+stopped on one numpy slip, `W[np.arange(d), X.T]`, before anything about the idea could be measured. The error names the two
+shapes, so there is one way to read the line, and `known_fix.py` makes that edit and runs the program again (at most 8 edits,
+no model call); it fits 409 of the 444. It edits only when that error is the one that ended the run, only the indexing
+`W[np.arange(..), Y]` itself on the line of its own traceback, and nothing if anything else on that line may index with
+arrays (2026-12-23: of the 419 saved replies the first rule fitted, this one makes the same edit on 414 and none
+elsewhere). The model's reply is kept as it was; the edits lie beside it in `fixes.json`, each pinned to the sha256 of the text
+before and after it, and `extract.py` applies them for every reader and fails if one does not replay exactly. The result
+says that a proposal was repaired (`fixes`, `after_repair`), so repaired and unrepaired outcomes are counted apart, and so
+does the leaderboard. Validity,
+the front and every comparison are judged on the program that ran. Both arms of the comparison under "How" get it alike, so the
+hint about this slip in the history text can only show in the programs the rule does not fit. Tried on 48 drawn at random,
+with made-up data and outside the jail: 35 then trained. Whether they are valid is not measured; of the proposals that ran
+to a score so far, 93% are. Check, fixed now: as soon as the leaderboard counts 20 repaired proposals or more, at least 4 in
+10 of them are valid, or the rule goes.
 
 ## Forecasts (Claude's, for later calibration scoring)
 - At least 2 valid of 20 (keep rule): p = 0.7.

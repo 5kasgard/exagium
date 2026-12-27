@@ -14,6 +14,8 @@ another family.
 import difflib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import transitions as T  # noqa: E402
 DRAFTER = ("groq", "openai/gpt-oss-120b")             # same model on Groq's free tier, so Cloudflare's neurons go to research (P8r)
 DRAFTER_FALLBACK = ("cloudflare", "@cf/openai/gpt-oss-120b")
 REVIEWER = ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b")
@@ -219,18 +221,18 @@ def _draft(out, b, item, files, calls, ask):
     proposal, d, dtries = slots.run("drafter", b["prompt"], ask, obj)
     model_fail = []   # a failed model call is an infrastructure failure, never a judgement on the item (review of Q60, 1)
     if proposal is None:
-        quota = all(t["status"] == 429 for t in dtries)   # every filler's allowance spent: a budget wait, not a failure
-        model_fail.append(("quota: " if quota else "") + ("drafter call failed" if not (d or {}).get("ok") else "drafter reply was not JSON"))
+        model_fail.append(slots.no_answer(dtries) + (   # an allowance spent or a provider away: a wait, not a failure
+            "drafter call failed" if not (d or {}).get("ok") else "drafter reply was not JSON"))
         proposal = {"edits": [], "note": model_fail[-1]}
     d = d or {"ok": False}
     edits, reasons = check_edits(item, files, proposal.get("edits"))
     review = None
     if edits:
         dd = diff(files, apply_edits(files, edits))
-        review, r, _ = slots.run("reviewer", REVIEW_PROMPT.format(id=item["id"], title=item["title"], next=item["next"], diff=dd), ask, obj)
+        review, r, rtries = slots.run("reviewer", REVIEW_PROMPT.format(id=item["id"], title=item["title"], next=item["next"], diff=dd), ask, obj)
         if review is None:
             r = r or {"ok": False, "error": "no reviewer"}
-            model_fail.append("reviewer call failed" if not r["ok"] else "reviewer reply was not JSON")
+            model_fail.append(slots.no_answer(rtries) + "reviewer call failed" if not r["ok"] else "reviewer reply was not JSON")
             review = {"verdict": "none", "reason": model_fail[-1] + ": " + str(r.get("error"))[:200]}
     json.dump({"proposal": proposal, "review": review, "pre_check": reasons, "model_fail": model_fail},
               open(os.path.join(out, "draft.json"), "w"), indent=1)
@@ -248,8 +250,7 @@ def apply(repo, out):
     if files != b["files"]:
         res = {"result": "stale", "why": ["a target file changed since the bundle was made"], "edits": 0}
     elif d.get("model_fail"):
-        quota = all(str(m).startswith("quota: ") for m in d["model_fail"])
-        res = {"result": "quota" if quota else "failed_call", "why": d["model_fail"], "edits": 0}
+        res = {"result": T.call_failure(d["model_fail"]), "why": d["model_fail"], "edits": 0}
     elif d.get("review") and d["review"].get("verdict") not in ("approve", "reject"):   # GLM F025: no review happened
         res = {"result": "failed_call", "why": [f"reviewer gave no verdict: {d['review'].get('verdict')!r}"[:300]], "edits": 0}
     else:

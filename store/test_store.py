@@ -832,6 +832,9 @@ class ActorsAndLoops(unittest.TestCase):
                 self.assertIn("loop:worker", lps)
                 self.assertEqual(lps["loop:worker"]["status"], "degraded")
                 self.assertEqual(lps["loop:worker"]["detail"]["failed_to_failed_all"], 1)
+                d = lps["loop:worker"]["detail"]   # GPT #299: the partial attribution travels with the number
+                self.assertEqual(d["joined_calls"] + d["shared_calls"] + d["unmatched_calls"], d["calls_total"])
+                self.assertTrue(d["attribution"].startswith("partial"))
 
                 st = db.execute("select status from node where id='actor:anthropic:claude-haiku-4-5-20251001'").fetchone()[0]
                 self.assertEqual(st, "evaluated")
