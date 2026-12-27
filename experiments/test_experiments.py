@@ -3214,6 +3214,21 @@ class TestSkippedBySource(unittest.TestCase):
             self.assertIn("missing branch worker-runs", m.run(p)["error"])
 
 
+class WorkflowVerdictRule(unittest.TestCase):
+    def test_rule_matches_run(self):
+        """K562: rule() re-checks each row run() recorded, reading only keys run() sets."""
+        import workflow_verdict as m
+        self.assertEqual(m.rule({})["verdict"], "invalid")
+        self.assertEqual(m.rule({"verdicts": {}})["verdict"], "invalid")
+        r = m.run()
+        self.assertEqual(m.rule(r)["verdict"], "holds")
+        bad = {"verdicts": dict(r["verdicts"]), "triggers": dict(r["triggers"])}
+        bad["verdicts"]["old-report.yml"] = "merge"
+        v = m.rule(bad)
+        self.assertEqual(v["verdict"], "fails")
+        self.assertIn("old-report.yml", v["why"])
+
+
 class OutsideCalibrate(unittest.TestCase):
     def test_rule_all_nulls_is_invalid(self):
         import outside_calibrate as m

@@ -55,4 +55,19 @@ def run():
 
 
 def rule(result):
-    return {"verdict": "invalid", "why": "stub until the trap rows are checked"}
+    recorded = result.get("verdicts") if isinstance(result, dict) else None
+    if not isinstance(recorded, dict) or not recorded:
+        return {"verdict": "invalid", "why": "run() recorded no verdicts"}
+    rows = result.get("rows") if isinstance(result.get("rows"), list) \
+        else [r for r in ROWS if r.get("name") in recorded]
+    if not rows:
+        return {"verdict": "invalid", "why": "no rows to check"}
+    for r in rows:
+        name = r.get("name", "?")
+        want, got = verdict(r), recorded.get(name)
+        if want != got:
+            return {"verdict": "fails", "why": f"{name}: run() recorded {got!r}, verdict() gives {want!r}"}
+    deploys = [r for r in rows if r.get("name", "?").endswith("-deploy.yml")]
+    if not deploys:
+        return {"verdict": "fails", "why": "no known *-deploy.yml row among the checked rows"}
+    return {"verdict": "holds", "why": f"{len(rows)} rows match verdict(), including {len(deploys)} deploy row(s)"}
