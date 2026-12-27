@@ -91401,7 +91401,7 @@
    "id": "K550",
    "title": "Grep arm: fix the git grep parser and record hits per question at the pinned commit",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91486,16 +91486,31 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/875",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52069782184",
+     "edits": 2,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "second",
+     "worker": "worker-52069782184",
+     "at": "2026-12-27T06:53:00Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
    ],
    "work_types": {
     "code_change": 0.992
    },
    "work_types_key": "29c8c03511744bd9",
-   "work_types_at": "2026-12-27T06:13:02Z",
-   "claimed_by": "worker-52069782184",
-   "claimed_at": "2026-12-27T06:40:39Z",
-   "lease_until": "2026-12-27T08:40:39Z"
+   "work_types_at": "2026-12-27T06:13:02Z"
   },
   {
    "id": "K551",
