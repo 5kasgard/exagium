@@ -91700,7 +91700,7 @@
    "id": "K552",
    "title": "Blind scorer that imports the fixed key's normaliser from answers.py",
    "kind": "fix",
-   "status": "in progress",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91785,6 +91785,22 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52084179410",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52084179410",
+     "edits": 0,
+     "kind": "failed_call",
+     "why": [
+      "coder gave no usable reply"
+     ],
+     "worker": "worker-52084179410",
+     "at": "2026-12-27T09:03:49Z",
+     "lost_lease": false,
+     "outcome": "failed",
+     "from": "in progress",
+     "to": "open"
     }
    ],
    "work_types": {
@@ -91792,10 +91808,7 @@
     "analysis": 0.502
    },
    "work_types_key": "88fbbc66876342d1",
-   "work_types_at": "2026-12-27T06:13:02Z",
-   "claimed_by": "worker-52084179410",
-   "claimed_at": "2026-12-27T08:56:29Z",
-   "lease_until": "2026-12-27T10:56:29Z"
+   "work_types_at": "2026-12-27T06:13:02Z"
   },
   {
    "id": "K553",
