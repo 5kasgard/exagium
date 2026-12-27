@@ -90978,7 +90978,7 @@
    "id": "K547",
    "title": "Draft comparison experiment outside_compare: paired runs, agreement share and missingness (rule stubbed)",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91088,6 +91088,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T07:25:40Z",
+     "worker": "drain-script-run52074660550",
+     "result": "closed by rule: failed sub-item of Q105 (parent live); last: tier (claude-haiku-5-5): PR #872 not merged: model verdict: reject; model: The child invocation (`CHILD + [d]`, argv convention and script path) is explicitly marked ASSUMED and not checked against outside_calibrate.py, so the experiment may not measure the specified no-op child, and the test then spawns five unverified subprocesses.; pa",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -91101,7 +91109,7 @@
    "id": "K548",
    "title": "Digest: add moves_from_runs(runs, since) that counts moves and lease expiries from run records",
    "kind": "fix",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "split_from": "G7",
    "generated_at": "2026-12-27T02:31:59Z",
@@ -91232,6 +91240,14 @@
      "outcome": "resplit",
      "from": "review",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T07:25:40Z",
+     "worker": "drain-script-run52074660550",
+     "result": "closed by rule: failed sub-item of G7 (parent live); last: tier (claude-haiku-5-5): PR #871 not merged: files a person merges, or not the item's own: worker/digest.py, worker/test_worker.py; model verdict: reject; model: The diff never shows that runner/records.py was read, so the field names ('at', 'lost_lease'), the outcome values ('claim', 'merged', 'failed') and the timestamp format are unveri",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ],
    "work_types": {
@@ -91991,7 +92007,7 @@
    "id": "R227",
    "title": "Does published evidence show that extracting operational facts such as moves and lease expiries from structured run records is more reliable than parsing unstru",
    "kind": "test",
-   "status": "parked",
+   "status": "done",
    "origin": "generated",
    "generated_from": "K549",
    "generated_at": "2026-12-27T05:46:57Z",
@@ -92026,6 +92042,14 @@
      "outcome": "reject",
      "from": "proposed",
      "to": "parked"
+    },
+    {
+     "at": "2026-12-27T07:25:40Z",
+     "worker": "drain-script-run52074660550",
+     "result": "closed by rule: rejected at the generator gate; last: decision model p=0.237; controls 0.984/0.002",
+     "outcome": "decide_done",
+     "from": "parked",
+     "to": "done"
     }
    ]
   },
