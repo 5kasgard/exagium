@@ -3231,5 +3231,17 @@ class OutsideCalibrate(unittest.TestCase):
         self.assertEqual(m.rule(r)["verdict"], "holds")
 
 
+class OutsideCompare(unittest.TestCase):
+    def test_file_has_plan_run_rule_and_run_reports_agreement_and_missingness(self):
+        import outside_compare as m
+        self.assertTrue(isinstance(m.PLAN, str) and m.PLAN)
+        r = m.run()
+        self.assertIsInstance(r, dict)
+        self.assertIn("agree_true_share", r)
+        self.assertIn("missing", r)
+        json.dumps(r)
+        self.assertEqual(m.rule(r)["verdict"], "invalid")
+
+
 if __name__ == "__main__":
     unittest.main()
