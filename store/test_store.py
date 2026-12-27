@@ -17,6 +17,9 @@ import build  # noqa: E402
 import query  # noqa: E402
 import seed  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gnomon-trial"))
+import export  # noqa: E402
+
 
 def write(root, path, obj):
     p = os.path.join(root, path)
@@ -751,6 +754,30 @@ class ExperimentsAndStructuredForecasts(unittest.TestCase):
                 self.assertEqual(qlin[0]["dst"], "part:label-kn-lut")
             finally:
                 db.close()
+
+
+class GnomonTrialExport(unittest.TestCase):
+    """K551: export.py writes claims.json from a temporary copy of the repo's inputs."""
+
+    def test_export_claims(self):
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with tempfile.TemporaryDirectory() as r:
+            found = 0
+            for pat in export.PATTERNS:
+                for src in glob.glob(os.path.join(repo, pat)):
+                    rel = os.path.relpath(src, repo)
+                    with open(src) as f:
+                        write(r, rel, f.read())
+                    found += 1
+            self.assertTrue(found, "no committed result files matched")
+            export.main(r)
+            with open(os.path.join(r, "store", "gnomon-trial", "claims.json")) as f:
+                claims = json.load(f)
+            self.assertTrue(claims)
+            self.assertTrue(any(str(c["run_id"]) == export.RUN for c in claims))
+            for c in claims:
+                self.assertTrue(os.path.exists(os.path.join(repo, c["evidence_path"])),
+                                c["evidence_path"])
 
 
 class ActorsAndLoops(unittest.TestCase):
