@@ -91543,7 +91543,7 @@
    "id": "K553",
    "title": "Experiment: check that the ledger and router write the keys a Claude-tokens-per-finding helper needs",
    "kind": "fix",
-   "status": "in progress",
+   "status": "review",
    "origin": "generated",
    "split_from": "P9",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91593,11 +91593,26 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "pr",
+     "where": "https://github.com/5kasgard/exagium/pull/874",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52067824376",
+     "edits": 3,
+     "kind": "pr",
+     "why": [
+      "code change: tests passed; a PR for the next tier"
+     ],
+     "arm": "two",
+     "chosen": "first",
+     "worker": "worker-52067824376",
+     "at": "2026-12-27T06:36:13Z",
+     "lost_lease": false,
+     "outcome": "pr",
+     "from": "in progress",
+     "to": "review"
     }
-   ],
-   "claimed_by": "worker-52067824376",
-   "claimed_at": "2026-12-27T06:18:35Z",
-   "lease_until": "2026-12-27T08:18:35Z"
+   ]
   },
   {
    "id": "K554",
