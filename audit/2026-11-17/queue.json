@@ -88960,7 +88960,7 @@
    "id": "K537",
    "title": "Q93: rule() in the verdict experiment recomputes verdict(row) for the known deploy and idle rows",
    "kind": "fix",
-   "status": "escalated",
+   "status": "open",
    "origin": "generated",
    "split_from": "Q93",
    "generated_at": "2026-12-26T13:53:37Z",
@@ -89024,6 +89024,14 @@
      "outcome": "guard_blocked",
      "from": "in progress",
      "to": "escalated"
+    },
+    {
+     "at": "2026-12-27T02:30:46Z",
+     "worker": "tier-claude-haiku-5-5-run52044503312",
+     "result": "tier: one retry, told why: reviewer: reject: rule() allows deploy rows to be 'merge' instead of enforcing they must be 'keep', violating the specification",
+     "outcome": "redo",
+     "from": "escalated",
+     "to": "open"
     }
    ],
    "work_types": {
