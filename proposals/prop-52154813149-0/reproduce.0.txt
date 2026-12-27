@@ -1,0 +1,15 @@
+FAILED: prop-52154813149-0 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 115, in <module>
+    main()
+  File "/w/train.py", line 87, in main
+    F = features(V)
+        ^^^^^^^^^^^
+  File "/w/train.py", line 67, in features
+    rw, mw = best_fit(V, d, d // 2 - 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/w/train.py", line 44, in best_fit
+    res = R - A[kb, rows][:, None] * np.cos(2 * np.pi * (kb + 1) * t / d)[None, :] \
+                                            ~~~~~~~~~~~~~~~~~~~~~^~~
+ValueError: operands could not be broadcast together with shapes (4000,) (64,) 
+
