@@ -995,10 +995,10 @@ class CodeReviewerChain(unittest.TestCase):
         with mock.patch.dict(os.environ, {"PAID_FALLBACK": "0"}):
             os.environ.pop("ROUTER_OUTCOMES_JSON", None)   # no recorded outcomes: static order
             c = slots.chain("code_reviewer")
-        self.assertEqual(c[0], ("nvidia", "stepfun-ai/step-5-preview"))
-        self.assertEqual(c[1], ("nvidia", "moonshotai/kimi-k3.1-pro"))
-        self.assertNotEqual(c[0][1].split("/")[0], c[1][1].split("/")[0])
-        for f in (("groq", "openai/gpt-oss-120b"), ("cloudflare", "@cf/openai/gpt-oss-120b")):
+        # gpt-oss leads since 2026-12-27: NIM step-5 and kimi answered 0 of 13 calls (all 504 at ~302 s)
+        self.assertEqual(c[0], ("groq", "openai/gpt-oss-120b"))
+        self.assertEqual(c[1], ("cloudflare", "@cf/openai/gpt-oss-120b"))
+        for f in (("nvidia", "stepfun-ai/step-5-preview"), ("nvidia", "moonshotai/kimi-k3.1-pro")):
             self.assertIn(f, c[2:])
 
 
