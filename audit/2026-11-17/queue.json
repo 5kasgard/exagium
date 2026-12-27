@@ -88347,7 +88347,7 @@
    "id": "K532",
    "title": "Calibration experiment outside_calibrate: no-op and known CPU burns measured through measure(), with overhead and spread",
    "kind": "fix",
-   "status": "review",
+   "status": "done",
    "origin": "generated",
    "split_from": "Q105",
    "generated_at": "2026-12-26T12:39:27Z",
@@ -88446,6 +88446,14 @@
      "outcome": "defer",
      "from": "review",
      "to": "review"
+    },
+    {
+     "at": "2026-12-27T01:53:04Z",
+     "worker": "tier-claude-haiku-5-5-run52040590846",
+     "result": "tier (claude-haiku-5-5): PR #854 merged; model: The diff adds only the requested experiment file and its tests, uses only run_outside.measure with inline child scripts (the grandchild's subprocess is the requested waited child), and its rule returns only holds/fails/invalid as specified; it does not verify that measure() returns the 'reasons' key the summary reads.",
+     "outcome": "confirm",
+     "from": "review",
+     "to": "done"
     }
    ],
    "work_types": {
