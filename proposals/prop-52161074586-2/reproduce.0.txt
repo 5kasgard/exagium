@@ -1,0 +1,15 @@
+FAILED: prop-52161074586-2 on anomaly: train.py exited 1:
+Traceback (most recent call last):
+  File "/w/train.py", line 112, in <module>
+    main()
+  File "/w/train.py", line 88, in main
+    Ft, Fv = feats(X[:ntr]), feats(X[ntr:])
+             ^^^^^^^^^^^^^^
+  File "/w/train.py", line 48, in feats
+    re = (b * np.cos(ang)).sum(3)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/venv/lib/python3.12/site-packages/numpy/_core/_methods.py", line 49, in _sum
+    return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis 3 is out of bounds for array of dimension 3
+
