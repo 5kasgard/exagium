@@ -93786,6 +93786,41 @@
      "to": "escalated"
     }
    ]
+  },
+  {
+   "id": "K566",
+   "title": "Count keyed-job hops as distinct job boundaries, not per call site, in worker/callsites.py",
+   "kind": "fix",
+   "status": "proposed",
+   "origin": "generated",
+   "split_from": "P33",
+   "generated_at": "2026-12-27T17:49:52Z",
+   "code": {
+    "files": [
+     "worker/callsites.py"
+    ],
+    "test": "worker/test_worker.py",
+    "context": [
+     "worker/digest.py"
+    ],
+    "new": [],
+    "lane": "owner"
+   },
+   "touches": [
+    "worker/callsites.py",
+    "worker/test_worker.py"
+   ],
+   "next": "In worker/callsites.py add a pure function hops(records, job_of_file) that takes the existing per-site records (the file path for each call site) and a mapping from file path to the keyed job it runs under, and returns {job: n} where n is the number of distinct job labels reached for that keyed job, so a job with several sites in one file counts once and two files under one job count once. Keep sites() and counts() unchanged. In worker/test_worker.py add a test class KeyedHops: three sites in one file under 'worker' give {'worker': 1}; sites in two files both mapped to 'propose' give {'propose': 1}; a file with no mapping is left out, not counted. Run python3 -m unittest worker/test_worker.py and expect it to pass.",
+   "refs": [
+    "queue P33",
+    "worker/split.py"
+   ],
+   "severity": "minor",
+   "needs": "free",
+   "cost": 0,
+   "value": "high",
+   "blocked_by": [],
+   "batch": "B3"
   }
  ],
  "batches": [
