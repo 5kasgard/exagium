@@ -93165,7 +93165,7 @@
    "id": "R229",
    "title": "How do published engineering practices define and calculate large language model token usage per successfully landed finding, including aggregation of prompt an",
    "kind": "test",
-   "status": "in progress",
+   "status": "escalated",
    "origin": "generated",
    "generated_from": "K555",
    "generated_at": "2026-12-27T09:42:49Z",
@@ -93214,11 +93214,25 @@
      "outcome": "claim",
      "from": "open",
      "to": "in progress"
+    },
+    {
+     "result": "no accepted edit",
+     "where": "https://github.com/5kasgard/exagium/actions/runs/52132909121",
+     "run": "https://github.com/5kasgard/exagium/actions/runs/52132909121",
+     "edits": 0,
+     "kind": "no claims",
+     "why": [
+      "no claim survived both checks; the card was not written",
+      "stages: sources 6, reader_claims 0, script_dropped 0, script_kept 0, checker_kept 0"
+     ],
+     "worker": "worker-52132909121",
+     "at": "2026-12-27T15:55:07Z",
+     "lost_lease": false,
+     "outcome": "no_claims",
+     "from": "in progress",
+     "to": "escalated"
     }
-   ],
-   "claimed_by": "worker-52132909121",
-   "claimed_at": "2026-12-27T15:50:41Z",
-   "lease_until": "2026-12-27T17:50:41Z"
+   ]
   },
   {
    "id": "K562",
