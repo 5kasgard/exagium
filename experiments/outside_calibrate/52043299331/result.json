@@ -1,0 +1,983 @@
+{
+ "plan": "20 runs each of three children measured from outside with run_outside.measure: a no-op 'pass'; a child that burns 0.3 s of CPU itself; a child that spawns a waited grandchild burning 0.3 s. The no-op wall_s p50 is the wrapper's own overhead. Per kind, p50 and spread of wall_s, user_s, sys_s, and the count of null readings with their reasons.",
+ "overhead_wall_s_p50": 0.0204,
+ "kinds": {
+  "noop": {
+   "n": 20,
+   "nulls": {
+    "wall_s": 0,
+    "user_s": 0,
+    "sys_s": 0
+   },
+   "null_reasons": {
+    "kill_s": {
+     "not killed": 20
+    }
+   },
+   "wall_s": {
+    "p50": 0.0204,
+    "spread": 0.0001
+   },
+   "user_s": {
+    "p50": 0.0099,
+    "spread": 0.0069
+   },
+   "sys_s": {
+    "p50": 0.0034,
+    "spread": 0.0055
+   }
+  },
+  "burn_self": {
+   "n": 20,
+   "nulls": {
+    "wall_s": 0,
+    "user_s": 0,
+    "sys_s": 0
+   },
+   "null_reasons": {
+    "kill_s": {
+     "not killed": 20
+    }
+   },
+   "wall_s": {
+    "p50": 0.3233,
+    "spread": 0.0007
+   },
+   "user_s": {
+    "p50": 0.3107,
+    "spread": 0.0063
+   },
+   "sys_s": {
+    "p50": 0.0035,
+    "spread": 0.006
+   }
+  },
+  "burn_grandchild": {
+   "n": 20,
+   "nulls": {
+    "wall_s": 0,
+    "user_s": 0,
+    "sys_s": 0
+   },
+   "null_reasons": {
+    "kill_s": {
+     "not killed": 20
+    }
+   },
+   "wall_s": {
+    "p50": 0.3429,
+    "spread": 0.0007
+   },
+   "user_s": {
+    "p50": 0.327,
+    "spread": 0.0094
+   },
+   "sys_s": {
+    "p50": 0.0089,
+    "spread": 0.009
+   }
+  }
+ },
+ "records": [
+  {
+   "kind": "noop",
+   "wall_s": 0.020434,
+   "user_s": 0.013436,
+   "sys_s": 0.001033,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020434,
+   "user_s": 0.008189,
+   "sys_s": 0.005118,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.02043,
+   "user_s": 0.006533,
+   "sys_s": 0.006533,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020419,
+   "user_s": 0.011314,
+   "sys_s": 0.002057,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020415,
+   "user_s": 0.008025,
+   "sys_s": 0.005015,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020417,
+   "user_s": 0.01017,
+   "sys_s": 0.003051,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020408,
+   "user_s": 0.007984,
+   "sys_s": 0.00499,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020398,
+   "user_s": 0.008946,
+   "sys_s": 0.003976,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.0204,
+   "user_s": 0.008998,
+   "sys_s": 0.003999,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020407,
+   "user_s": 0.010715,
+   "sys_s": 0.002143,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020455,
+   "user_s": 0.010235,
+   "sys_s": 0.00307,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020478,
+   "user_s": 0.0113,
+   "sys_s": 0.001883,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.02045,
+   "user_s": 0.007076,
+   "sys_s": 0.006065,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020492,
+   "user_s": 0.009359,
+   "sys_s": 0.003743,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020464,
+   "user_s": 0.010196,
+   "sys_s": 0.003058,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020447,
+   "user_s": 0.009839,
+   "sys_s": 0.003935,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020452,
+   "user_s": 0.012268,
+   "sys_s": 0.001022,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.02044,
+   "user_s": 0.010383,
+   "sys_s": 0.002831,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.02041,
+   "user_s": 0.010023,
+   "sys_s": 0.003006,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "noop",
+   "wall_s": 0.020407,
+   "user_s": 0.00904,
+   "sys_s": 0.004018,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.32275,
+   "user_s": 0.310999,
+   "sys_s": 0.002999,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.3232,
+   "user_s": 0.312739,
+   "sys_s": 0.002004,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323426,
+   "user_s": 0.310359,
+   "sys_s": 0.004004,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323352,
+   "user_s": 0.30716,
+   "sys_s": 0.00698,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323313,
+   "user_s": 0.311344,
+   "sys_s": 0.003003,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.32344,
+   "user_s": 0.312254,
+   "sys_s": 0.002001,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323255,
+   "user_s": 0.312289,
+   "sys_s": 0.002001,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323091,
+   "user_s": 0.307145,
+   "sys_s": 0.007003,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323317,
+   "user_s": 0.31319,
+   "sys_s": 0.001,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323329,
+   "user_s": 0.311337,
+   "sys_s": 0.003003,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323284,
+   "user_s": 0.307878,
+   "sys_s": 0.006997,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323381,
+   "user_s": 0.312359,
+   "sys_s": 0.001995,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323257,
+   "user_s": 0.309707,
+   "sys_s": 0.005011,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323314,
+   "user_s": 0.309311,
+   "sys_s": 0.005005,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323439,
+   "user_s": 0.308347,
+   "sys_s": 0.005987,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323323,
+   "user_s": 0.311267,
+   "sys_s": 0.003002,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323272,
+   "user_s": 0.310278,
+   "sys_s": 0.00399,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323416,
+   "user_s": 0.313412,
+   "sys_s": 0.001001,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.323399,
+   "user_s": 0.310219,
+   "sys_s": 0.004002,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_self",
+   "wall_s": 0.322981,
+   "user_s": 0.309243,
+   "sys_s": 0.005003,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.343036,
+   "user_s": 0.327575,
+   "sys_s": 0.009929,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342891,
+   "user_s": 0.327599,
+   "sys_s": 0.007122,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342926,
+   "user_s": 0.330644,
+   "sys_s": 0.005108,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.343483,
+   "user_s": 0.325477,
+   "sys_s": 0.010023,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.343529,
+   "user_s": 0.324783,
+   "sys_s": 0.00994,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.343397,
+   "user_s": 0.325221,
+   "sys_s": 0.010042,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.343369,
+   "user_s": 0.329911,
+   "sys_s": 0.004986,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342962,
+   "user_s": 0.327621,
+   "sys_s": 0.008231,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.34342,
+   "user_s": 0.325069,
+   "sys_s": 0.010028,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.34345,
+   "user_s": 0.326927,
+   "sys_s": 0.008848,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.34294,
+   "user_s": 0.326976,
+   "sys_s": 0.007995,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342895,
+   "user_s": 0.32736,
+   "sys_s": 0.008169,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342906,
+   "user_s": 0.328826,
+   "sys_s": 0.006141,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.343565,
+   "user_s": 0.333863,
+   "sys_s": 0.001941,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342951,
+   "user_s": 0.326969,
+   "sys_s": 0.008897,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342947,
+   "user_s": 0.326186,
+   "sys_s": 0.009103,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.34294,
+   "user_s": 0.327837,
+   "sys_s": 0.006943,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342943,
+   "user_s": 0.325469,
+   "sys_s": 0.01002,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342916,
+   "user_s": 0.325841,
+   "sys_s": 0.008925,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  },
+  {
+   "kind": "burn_grandchild",
+   "wall_s": 0.342924,
+   "user_s": 0.324501,
+   "sys_s": 0.010982,
+   "peak_rss_kb": 17760,
+   "exit_code": 0,
+   "signal": null,
+   "kill_s": null,
+   "killed": false,
+   "reason": null,
+   "reasons": {
+    "kill_s": "not killed"
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "outside_calibrate",
+ "plan": "20 runs each of three children measured from outside with run_outside.measure: a no-op 'pass'; a child that burns 0.3 s of CPU itself; a child that spawns a waited grandchild burning 0.3 s. The no-op wall_s p50 is the wrapper's own overhead. Per kind, p50 and spread of wall_s, user_s, sys_s, and the count of null readings with their reasons.",
+ "file": "experiments/outside_calibrate.py",
+ "file_commit": "1313e0380e9b5d678670a2b0031dd359bede56ee 2026-12-27T01:53:02Z",
+ "content_sha256": "0251ec5902659812aae2421b1d04880b48b16383db3ac4fae6f5b003a98d8caf",
+ "started": "2026-12-27T02:18:18Z",
+ "telemetry": {
+  "version": 1,
+  "scope": "run() only",
+  "run": "returned",
+  "wall_s": 13.739517,
+  "self_cpu_user_s": 0.028946,
+  "self_cpu_system_s": 0.014348,
+  "waited_children_cpu_user_s": 12.949553,
+  "waited_children_cpu_system_s": 0.309942,
+  "unavailable": {}
+ },
+ "verdict": {
+  "verdict": "holds",
+  "why": "20 runs of each kind read; no-op and burn wall_s/user_s non-null; burn p50 user_s within 0.1 s of 0.3"
+ },
+ "finished": "2026-12-27T02:18:32Z"
+}
