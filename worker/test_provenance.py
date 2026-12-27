@@ -93,6 +93,38 @@ class TestProvenance(unittest.TestCase):
         self.assertNotIn("missing_where_on_done", tr_good["breaks"])
         self.assertNotIn("missing_store_lineage_or_contribution", tr_good["breaks"])
 
+    def test_trace_matches_row_partition_with_shared_runs_and_subjobs(self):
+        queue = {"items": [
+            {"id": "A", "status": "open", "runs": [
+                {"worker": "tier-a-run77", "outcome": "failed"},
+                {"worker": "worker-77", "outcome": "claim"},
+                {"worker": "worker-77", "outcome": "failed"},
+                {"worker": "worker-78", "outcome": "claim"}]},
+            {"id": "B", "status": "open", "runs": [
+                {"worker": "tier-b-run77", "outcome": "failed"}]},
+            {"id": "C", "status": "open", "runs": [
+                {"worker": "generator-run77", "outcome": "generated"}], "generated_from": "P"},
+        ]}
+        calls = [{"run": "worker-77", "usage": {"total_tokens": 11}},
+                 {"run": "tier-77", "usage": {"total_tokens": 22}},
+                 {"run": "gen-77", "usage": {"total_tokens": 33}},
+                 {"run": "classify-77", "usage": {"total_tokens": 44}},
+                 {"run": "worker-78", "usage": None}]
+        from worker import flowmap
+        expected = flowmap.build(queue, calls)
+        self.assertEqual(expected["accounting"]["shared"], 1)
+        self.assertEqual(expected["accounting"]["unmatched"], 1)
+        traces = {i["id"]: provenance.trace_item(i["id"], queue, calls) for i in queue["items"]}
+        for iid, tr in traces.items():
+            rows = [c for ev in tr["runs"] for c in ev["calls"]]
+            self.assertEqual(len(rows), expected["per_item"][iid]["calls"])
+            self.assertEqual(sum(c["tokens"] for c in rows), expected["per_item"][iid]["tokens"])
+            self.assertEqual(sum(not c["tokens_known"] for c in rows), expected["per_item"][iid]["tokens_unknown_calls"])
+        self.assertEqual([len(ev["calls"]) for ev in traces["A"]["runs"]], [0, 0, 1, 1])
+        self.assertIsNone(traces["A"]["runs"][0]["run_classification"])
+        self.assertEqual(traces["C"]["runs"][0]["calls"][0]["ledger_prefix"], "gen")
+        self.assertTrue(all(not c["credit"] for tr in traces.values() for ev in tr["runs"] for c in ev["calls"]))
+
     def test_triage_loops_classifies_root_causes(self):
         queue, calls = self._fixture()
         tg = provenance.triage_loops(queue, calls, since="2026-12-12")

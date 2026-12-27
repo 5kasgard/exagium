@@ -34,12 +34,10 @@ def known_tokens(row):
     return None if parts == [None, None] else int(sum(x or 0 for x in parts))
 def call_tokens(row):   # old callers (provenance, audits) expect an int
     return known_tokens(row) or 0
-def build(queue, calls):
-    """A call whose writer fits several items' events in its run is shared, never put on each (GPT #291); one that fits
-    none is unmatched, with the reason. ledger_rows = attributed + shared + unmatched (see ATTRIBUTION)."""
-    transitions, loops, per_item, events = Counter(), [], {}, defaultdict(list)
-    items = (queue or {}).get("items") or []
-    for item in items:
+def associate(queue, calls):
+    """Partition ledger rows once; only unique associations are returned by item."""
+    events = defaultdict(list)
+    for item in (queue or {}).get("items") or []:
         for r in item.get("runs") or []:
             if event_run_id(r.get("worker")):
                 events[event_run_id(r.get("worker"))].append((actor(r.get("worker")), item, r.get("outcome")))
@@ -59,7 +57,12 @@ def build(queue, calls):
         if not who:
             acct["unmatched_" + ("no_run_id" if not rid else "no_item_writer" if not fits else
                                  "no_event_in_run" if rid not in events else "writer_disagrees")] += 1
-    for item in items:
+    return by_item, dict(acct)
+def build(queue, calls):
+    """ledger_rows = attributed + shared + unmatched (see ATTRIBUTION)."""
+    by_item, acct = associate(queue, calls)
+    transitions, loops, per_item = Counter(), [], {}
+    for item in (queue or {}).get("items") or []:
         iid, runs = item["id"], item.get("runs") or []
         outs = [r.get("outcome") for r in runs if r.get("outcome") and r.get("outcome") not in SKIP_OUTCOMES]
         for a, b in zip(outs, outs[1:]):
@@ -69,7 +72,7 @@ def build(queue, calls):
         mine = by_item[iid]
         per_item[iid] = {"attempts": len(outs), "calls": len(mine), "tokens": sum(known_tokens(c) or 0 for c in mine),
                          "tokens_unknown_calls": sum(known_tokens(c) is None for c in mine)}
-    return {"transitions": transitions, "loops": loops, "per_item": per_item, "accounting": dict(acct)}
+    return {"transitions": transitions, "loops": loops, "per_item": per_item, "accounting": acct}
 def _is_drained(it):
     ends = [r for r in (it.get("runs") or []) if r.get("to") == "done" or r.get("outcome") in ("merged", "solved", "confirm", "decide_done")]
     return bool(ends and (str(ends[-1].get("worker") or "").startswith("drain-script") or "closed by rule:" in str(ends[-1].get("result") or ends[-1].get("reason") or "").lower()))

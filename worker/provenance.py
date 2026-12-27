@@ -297,15 +297,29 @@ def _store_links(db, item_id, prs, touches):
 
 
 def trace_item(item_id, queue, calls, db=None):
-    """End-to-end causal trace of one queue item across queue -> worker calls -> PR/merge -> store/."""
+    """Trace recorded queue, ledger, PR/merge and store links; not proof of causality.
+
+    unjoined_worker_runs means no uniquely associated rows, which can include
+    shared rows, not necessarily missing calls.
+    """
     item = next((it for it in (queue or {}).get("items") or [] if it.get("id") == item_id), None)
     if not item:
         return {"item_id": item_id, "found": False, "breaks": ["item_missing"]}
     run_cls = classify_worker_runs(queue)
     closure_cls = classify_closure(item)
-    by_rid = _by_run_id(calls)
+    associated, _ = flowmap.associate(queue, calls)
+    by_writer = defaultdict(list)
+    for c in associated.get(item_id, []):
+        key = (flowmap.call_run_id(c.get("run")), str(c.get("run") or "").split("-", 1)[0])
+        by_writer[key].append(c)
+    # Prefer outcome events; when only a claim exists, the association is still
+    # recorded on that event, not treated as evidence of successful completion.
+    outcome_keys = {(flowmap.event_run_id(ev.get("worker")), kind)
+                    for ev in item.get("runs") or [] if ev.get("outcome") != "claim"
+                    for kind, fits in flowmap.WRITERS.items()
+                    if fits(flowmap.actor(ev.get("worker")), item, ev.get("outcome"))}
     runs_out, prs, shas, breaks = [], [], [], []
-    seen_worker_rids = set()
+    seen_writer_keys = set()
     outs_seq = []
     any_call_missing_meta = False
     unjoined_workers = 0
@@ -324,13 +338,22 @@ def trace_item(item_id, queue, calls, db=None):
                 shas.append(s)
         rid = flowmap.event_run_id(worker)
         joined = []
-        rinfo = run_cls.get(rid) if rid else None
-        if rid and rid not in seen_worker_rids and out != "claim":
-            seen_worker_rids.add(rid)
-            cs = by_rid.get(rid, [])
-            if worker.startswith("worker-") and not cs:
+        # A numeric run may contain several jobs. Worker verification cannot
+        # confer credit on a different prefix or a different item.
+        rinfo = run_cls.get(rid) if rid and worker.startswith("worker-") else None
+        if rinfo and rinfo.get("item_id") != item_id:
+            rinfo = None
+        for kind, fits in flowmap.WRITERS.items():
+            key = (rid, kind)
+            if (not rid or key in seen_writer_keys or
+                    not fits(flowmap.actor(worker), item, out) or
+                    (out == "claim" and key in outcome_keys)):
+                continue
+            seen_writer_keys.add(key)
+            cs = by_writer.get(key, [])
+            if kind == "worker" and out != "claim" and not cs:
                 unjoined_workers += 1
-            attrs = attribute_run_calls(cs, rinfo, item_id)
+            attrs = attribute_run_calls(cs, rinfo if kind == "worker" else None, item_id)
             for c, attr in zip(cs, attrs):
                 if "slot" not in c or ("pr" not in c and "parse_ok" not in c):
                     any_call_missing_meta = True
@@ -346,6 +369,8 @@ def trace_item(item_id, queue, calls, db=None):
                     "status": c.get("status"),
                     "latency_s": c.get("latency_s"),
                     "tokens": flowmap.call_tokens(c),
+                    "tokens_known": flowmap.known_tokens(c) is not None,
+                    "ledger_prefix": kind,
                     "usd": float(u.get("cost") or 0.0) if u else 0.0,
                 })
         runs_out.append({"at": ev.get("at"), "worker": worker, "run_id": rid, "outcome": out,
@@ -373,6 +398,7 @@ def trace_item(item_id, queue, calls, db=None):
         "prs": prs,
         "merge_shas": shas,
         "runs": runs_out,
+        "call_attribution": flowmap.ATTRIBUTION,
         "store": store_info,
         "breaks": breaks,
     }

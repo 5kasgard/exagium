@@ -14,12 +14,12 @@ import flowmap  # noqa: E402
 
 
 class TestFlowmap(unittest.TestCase):
-    def test_module_under_100_lines(self):
+    def test_module_under_103_lines(self):
         # was 80; the shared-call accounting (GPT #291) needs ~10 more lines, and an independent review found 80 was
         # forcing one-line tricks into it. Still a budget: grow it only with a reason.
         with open(os.path.join(HERE, "flowmap.py"), encoding="utf-8") as fh:
             lines = fh.readlines()
-        self.assertLess(len(lines), 100)
+        self.assertLess(len(lines), 103)  # 102 measured after exposing the same row partition to trace_item
 
     def test_failed_failed_pr_fixture_and_call_join(self):
         q = {
