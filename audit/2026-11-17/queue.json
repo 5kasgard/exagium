@@ -91658,7 +91658,7 @@
    "id": "K552",
    "title": "Blind scorer that imports the fixed key's normaliser from answers.py",
    "kind": "fix",
-   "status": "review",
+   "status": "open",
    "origin": "generated",
    "split_from": "P25",
    "generated_at": "2026-12-27T04:45:10Z",
@@ -91724,6 +91724,17 @@
      "outcome": "pr",
      "from": "in progress",
      "to": "review"
+    },
+    {
+     "why": [
+      "model verdict: reject: The test adds a subprocess call that the item did not request (it could import the scorer directly), and it adds an unrequested def norm assertion, so the change goes beyond the item's scope."
+     ],
+     "at": "2026-12-27T08:38:12Z",
+     "worker": "tier-claude-haiku-5-5-run52082375274",
+     "result": "tier: one retry, told why: tier (claude-haiku-5-5): PR #879 not merged: files a person merges, or not the item's own: store/gnomon-trial/score.py, store/test_store.py; model verdict: reject; model: The test adds a subprocess call that the item did not request (it could import the scorer directly), and it adds an unrequested `def norm` assertion, so the change goes beyond the item's scope.",
+     "outcome": "redo",
+     "from": "review",
+     "to": "open"
     }
    ],
    "work_types": {
