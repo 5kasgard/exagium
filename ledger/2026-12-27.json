@@ -4,6 +4,22 @@
    "gen-52029160583": "de03fab2483c199468eda2584148ab89aa5f5ab2d4af627f4028589ce703da6a"
   }
  },
+ "anthropic": {
+  "calls": 0,
+  "neurons": 0.0,
+  "neurons_reserved": 0,
+  "pending_calls": {
+   "split-52029160583": 6
+  },
+  "pending_usd": {
+   "split-52029160583": 0.024
+  },
+  "reserved": 6,
+  "runs": [
+   "split-52029160583"
+  ],
+  "tokens": 0
+ },
  "openrouter": {
   "by_dept": {
    "gen": {
@@ -14,10 +30,13 @@
   "calls": 1,
   "neurons": 0.0,
   "neurons_reserved": 0,
-  "pending_calls": {},
-  "reserved": 4,
+  "pending_calls": {
+   "split-52029160583": 1
+  },
+  "reserved": 5,
   "runs": [
-   "gen-52029160583"
+   "gen-52029160583",
+   "split-52029160583"
   ],
   "tokens": 0
  }
